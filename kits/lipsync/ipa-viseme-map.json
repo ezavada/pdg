@@ -1,0 +1,1679 @@
+{
+  "title": "IPA 2020: practical viseme reference",
+  "scope": "107 base segment symbols, plus the 4 printed ejective examples; compositional rules cover modifiers and combinations.",
+  "warning": "An authored animation approximation, not an official IPA viseme classification. Still images do not encode all articulatory distinctions.",
+  "reference": "IPA_chart_2020.svg",
+  "atlas_layout": {
+    "front": {
+      "image": "mouth-atlas-front.png",
+      "width": 1536,
+      "height": 1024,
+      "poses": {
+        "P01": {
+          "x": 0,
+          "y": 20,
+          "width": 384,
+          "height": 302
+        },
+        "P02": {
+          "x": 384,
+          "y": 20,
+          "width": 384,
+          "height": 302
+        },
+        "P03": {
+          "x": 768,
+          "y": 20,
+          "width": 384,
+          "height": 302
+        },
+        "P04": {
+          "x": 1152,
+          "y": 20,
+          "width": 384,
+          "height": 302
+        },
+        "P05": {
+          "x": 0,
+          "y": 322,
+          "width": 384,
+          "height": 302
+        },
+        "P06": {
+          "x": 384,
+          "y": 322,
+          "width": 384,
+          "height": 302
+        },
+        "P07": {
+          "x": 768,
+          "y": 322,
+          "width": 384,
+          "height": 302
+        },
+        "P08": {
+          "x": 1152,
+          "y": 322,
+          "width": 384,
+          "height": 302
+        },
+        "P09": {
+          "x": 0,
+          "y": 624,
+          "width": 384,
+          "height": 356
+        },
+        "P10": {
+          "x": 384,
+          "y": 624,
+          "width": 384,
+          "height": 356
+        },
+        "P11": {
+          "x": 768,
+          "y": 624,
+          "width": 384,
+          "height": 356
+        },
+        "P12": {
+          "x": 1152,
+          "y": 624,
+          "width": 384,
+          "height": 356
+        }
+      }
+    },
+    "45deg": {
+      "image": "mouth-atlas-45deg.png",
+      "width": 1536,
+      "height": 1024,
+      "poses": {
+        "P01": {
+          "x": 0,
+          "y": 20,
+          "width": 384,
+          "height": 300
+        },
+        "P02": {
+          "x": 384,
+          "y": 20,
+          "width": 384,
+          "height": 300
+        },
+        "P03": {
+          "x": 768,
+          "y": 20,
+          "width": 384,
+          "height": 300
+        },
+        "P04": {
+          "x": 1152,
+          "y": 20,
+          "width": 384,
+          "height": 300
+        },
+        "P05": {
+          "x": 0,
+          "y": 320,
+          "width": 384,
+          "height": 298
+        },
+        "P06": {
+          "x": 384,
+          "y": 320,
+          "width": 384,
+          "height": 298
+        },
+        "P07": {
+          "x": 768,
+          "y": 320,
+          "width": 384,
+          "height": 298
+        },
+        "P08": {
+          "x": 1152,
+          "y": 320,
+          "width": 384,
+          "height": 298
+        },
+        "P09": {
+          "x": 0,
+          "y": 618,
+          "width": 384,
+          "height": 362
+        },
+        "P10": {
+          "x": 384,
+          "y": 618,
+          "width": 384,
+          "height": 362
+        },
+        "P11": {
+          "x": 768,
+          "y": 618,
+          "width": 384,
+          "height": 362
+        },
+        "P12": {
+          "x": 1152,
+          "y": 618,
+          "width": 384,
+          "height": 362
+        }
+      }
+    },
+    "side": {
+      "image": "mouth-atlas-side.png",
+      "width": 1536,
+      "height": 1024,
+      "poses": {
+        "P01": {
+          "x": 0,
+          "y": 0,
+          "width": 384,
+          "height": 318
+        },
+        "P02": {
+          "x": 384,
+          "y": 0,
+          "width": 384,
+          "height": 318
+        },
+        "P03": {
+          "x": 768,
+          "y": 0,
+          "width": 384,
+          "height": 318
+        },
+        "P04": {
+          "x": 1152,
+          "y": 0,
+          "width": 384,
+          "height": 318
+        },
+        "P05": {
+          "x": 0,
+          "y": 318,
+          "width": 384,
+          "height": 315
+        },
+        "P06": {
+          "x": 384,
+          "y": 318,
+          "width": 384,
+          "height": 315
+        },
+        "P07": {
+          "x": 768,
+          "y": 318,
+          "width": 384,
+          "height": 315
+        },
+        "P08": {
+          "x": 1152,
+          "y": 318,
+          "width": 384,
+          "height": 315
+        },
+        "P09": {
+          "x": 0,
+          "y": 633,
+          "width": 384,
+          "height": 361
+        },
+        "P10": {
+          "x": 384,
+          "y": 633,
+          "width": 384,
+          "height": 361
+        },
+        "P11": {
+          "x": 768,
+          "y": 633,
+          "width": 384,
+          "height": 361
+        },
+        "P12": {
+          "x": 1152,
+          "y": 633,
+          "width": 384,
+          "height": 361
+        }
+      }
+    }
+  },
+  "source": "https://www.internationalphoneticassociation.org/content/ipa-chart-archive",
+  "poses": [
+    {
+      "id": "P01",
+      "name": "Closed lips",
+      "note": "Lips meet; use for the closure phase, then release toward the next sound.",
+      "images": {
+        "front": "poses/P01-front.png",
+        "45deg": "poses/P01-45deg.png",
+        "side": "poses/P01-side.png"
+      },
+      "symbols": [
+        "p",
+        "b",
+        "m",
+        "ʙ",
+        "ʘ",
+        "ɓ",
+        "pʼ"
+      ]
+    },
+    {
+      "id": "P02",
+      "name": "Lip / teeth",
+      "note": "Upper incisors touch the lower lip. A flap needs a brief contact-and-release.",
+      "images": {
+        "front": "poses/P02-front.png",
+        "45deg": "poses/P02-45deg.png",
+        "side": "poses/P02-side.png"
+      },
+      "symbols": [
+        "ɱ",
+        "ⱱ",
+        "f",
+        "v",
+        "ʋ"
+      ]
+    },
+    {
+      "id": "P03",
+      "name": "Dental tongue",
+      "note": "Tongue approaches or appears between the incisors; protrusion varies by speaker.",
+      "images": {
+        "front": "poses/P03-front.png",
+        "45deg": "poses/P03-45deg.png",
+        "side": "poses/P03-side.png"
+      },
+      "symbols": [
+        "θ",
+        "ð",
+        "ǀ"
+      ]
+    },
+    {
+      "id": "P04",
+      "name": "Narrow / spread",
+      "note": "Small aperture, teeth close. Tongue detail distinguishes sounds internally.",
+      "images": {
+        "front": "poses/P04-front.png",
+        "45deg": "poses/P04-45deg.png",
+        "side": "poses/P04-side.png"
+      },
+      "symbols": [
+        "s",
+        "z",
+        "ʂ",
+        "ʐ",
+        "sʼ",
+        "ɕ",
+        "ʑ"
+      ]
+    },
+    {
+      "id": "P05",
+      "name": "Raised tongue",
+      "note": "Tongue tip approaches the upper gum ridge. Use a brief contact for stops/taps.",
+      "images": {
+        "front": "poses/P05-front.png",
+        "45deg": "poses/P05-45deg.png",
+        "side": "poses/P05-side.png"
+      },
+      "symbols": [
+        "t",
+        "d",
+        "ʈ",
+        "ɖ",
+        "n",
+        "ɳ",
+        "r",
+        "ɾ",
+        "ɽ",
+        "ɬ",
+        "ɮ",
+        "l",
+        "ɭ",
+        "ǃ",
+        "ǂ",
+        "ǁ",
+        "ɗ",
+        "tʼ",
+        "ɺ"
+      ]
+    },
+    {
+      "id": "P06",
+      "name": "Protruded / narrow",
+      "note": "A useful rounded postalveolar pose; rounding is speaker- and context-dependent.",
+      "images": {
+        "front": "poses/P06-front.png",
+        "45deg": "poses/P06-45deg.png",
+        "side": "poses/P06-side.png"
+      },
+      "symbols": [
+        "ʃ",
+        "ʒ",
+        "ɧ"
+      ]
+    },
+    {
+      "id": "P07",
+      "name": "Close / unrounded",
+      "note": "Small vertical opening; lips unrounded. Frontness changes the tongue, not this image.",
+      "images": {
+        "front": "poses/P07-front.png",
+        "45deg": "poses/P07-45deg.png",
+        "side": "poses/P07-side.png"
+      },
+      "symbols": [
+        "ç",
+        "ʝ",
+        "j",
+        "ɰ",
+        "i",
+        "ɨ",
+        "ɯ",
+        "ɪ"
+      ]
+    },
+    {
+      "id": "P08",
+      "name": "Mid / unrounded",
+      "note": "Relaxed medium opening. Jaw height is an adjustable parameter, not a fixed phonetic measurement.",
+      "images": {
+        "front": "poses/P08-front.png",
+        "45deg": "poses/P08-45deg.png",
+        "side": "poses/P08-side.png"
+      },
+      "symbols": [
+        "c",
+        "ɟ",
+        "k",
+        "ɡ",
+        "q",
+        "ɢ",
+        "ʔ",
+        "ɲ",
+        "ŋ",
+        "ɴ",
+        "ʀ",
+        "x",
+        "ɣ",
+        "χ",
+        "ʁ",
+        "ħ",
+        "ʕ",
+        "h",
+        "ɦ",
+        "ɹ",
+        "ɻ",
+        "ʎ",
+        "ʟ",
+        "e",
+        "ɘ",
+        "ɤ",
+        "ə",
+        "ɛ",
+        "ɜ",
+        "ʌ",
+        "ʄ",
+        "ɠ",
+        "ʛ",
+        "kʼ",
+        "ʜ",
+        "ʢ",
+        "ʡ"
+      ]
+    },
+    {
+      "id": "P09",
+      "name": "Open / unrounded",
+      "note": "Lowered jaw and unrounded lips. Internal consonants inherit neighboring vowel shapes.",
+      "images": {
+        "front": "poses/P09-front.png",
+        "45deg": "poses/P09-45deg.png",
+        "side": "poses/P09-side.png"
+      },
+      "symbols": [
+        "æ",
+        "ɐ",
+        "a",
+        "ɑ"
+      ]
+    },
+    {
+      "id": "P10",
+      "name": "Close / rounded",
+      "note": "Small rounded aperture and protrusion. The oblique and profile views show projection.",
+      "images": {
+        "front": "poses/P10-front.png",
+        "45deg": "poses/P10-45deg.png",
+        "side": "poses/P10-side.png"
+      },
+      "symbols": [
+        "ɸ",
+        "β",
+        "y",
+        "ʉ",
+        "u",
+        "ʏ",
+        "ʊ",
+        "ʍ",
+        "w",
+        "ɥ"
+      ]
+    },
+    {
+      "id": "P11",
+      "name": "Mid / rounded",
+      "note": "Medium rounded aperture. Adjust degree of rounding to the speaker.",
+      "images": {
+        "front": "poses/P11-front.png",
+        "45deg": "poses/P11-45deg.png",
+        "side": "poses/P11-side.png"
+      },
+      "symbols": [
+        "ø",
+        "ɵ",
+        "o",
+        "œ",
+        "ɞ",
+        "ɔ"
+      ]
+    },
+    {
+      "id": "P12",
+      "name": "Open / rounded",
+      "note": "Lowered jaw with rounded lips; preserve rounding as the aperture opens.",
+      "images": {
+        "front": "poses/P12-front.png",
+        "45deg": "poses/P12-45deg.png",
+        "side": "poses/P12-side.png"
+      },
+      "symbols": [
+        "ɶ",
+        "ɒ"
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "symbol": "p",
+      "name": "voiceless bilabial plosive",
+      "category": "Pulmonic consonants",
+      "pose": "P01",
+      "note": "",
+      "motion": "Lip closure -> release toward next segment."
+    },
+    {
+      "symbol": "b",
+      "name": "voiced bilabial plosive",
+      "category": "Pulmonic consonants",
+      "pose": "P01",
+      "note": "",
+      "motion": "Lip closure -> release toward next segment."
+    },
+    {
+      "symbol": "t",
+      "name": "voiceless alveolar plosive",
+      "category": "Pulmonic consonants",
+      "pose": "P05",
+      "note": "",
+      "motion": "Brief tongue contact -> release; dental realizations may use P03."
+    },
+    {
+      "symbol": "d",
+      "name": "voiced alveolar plosive",
+      "category": "Pulmonic consonants",
+      "pose": "P05",
+      "note": "",
+      "motion": "Brief tongue contact -> release; dental realizations may use P03."
+    },
+    {
+      "symbol": "ʈ",
+      "name": "voiceless retroflex plosive",
+      "category": "Pulmonic consonants",
+      "pose": "P05",
+      "note": "Proxy only: curled tongue tip is internal.",
+      "motion": "Contact -> release."
+    },
+    {
+      "symbol": "ɖ",
+      "name": "voiced retroflex plosive",
+      "category": "Pulmonic consonants",
+      "pose": "P05",
+      "note": "Proxy only: curled tongue tip is internal.",
+      "motion": "Contact -> release."
+    },
+    {
+      "symbol": "c",
+      "name": "voiceless palatal plosive",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure.",
+      "motion": "Internal closure -> release; glottal closure does not close the lips."
+    },
+    {
+      "symbol": "ɟ",
+      "name": "voiced palatal plosive",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure.",
+      "motion": "Internal closure -> release; glottal closure does not close the lips."
+    },
+    {
+      "symbol": "k",
+      "name": "voiceless velar plosive",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure.",
+      "motion": "Internal closure -> release; glottal closure does not close the lips."
+    },
+    {
+      "symbol": "ɡ",
+      "name": "voiced velar plosive",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure.",
+      "motion": "Internal closure -> release; glottal closure does not close the lips."
+    },
+    {
+      "symbol": "q",
+      "name": "voiceless uvular plosive",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure.",
+      "motion": "Internal closure -> release; glottal closure does not close the lips."
+    },
+    {
+      "symbol": "ɢ",
+      "name": "voiced uvular plosive",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure.",
+      "motion": "Internal closure -> release; glottal closure does not close the lips."
+    },
+    {
+      "symbol": "ʔ",
+      "name": "glottal plosive",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure.",
+      "motion": "Internal closure -> release; glottal closure does not close the lips."
+    },
+    {
+      "symbol": "m",
+      "name": "bilabial nasal",
+      "category": "Pulmonic consonants",
+      "pose": "P01",
+      "note": "",
+      "motion": ""
+    },
+    {
+      "symbol": "ɱ",
+      "name": "labiodental nasal",
+      "category": "Pulmonic consonants",
+      "pose": "P02",
+      "note": "",
+      "motion": ""
+    },
+    {
+      "symbol": "n",
+      "name": "alveolar nasal",
+      "category": "Pulmonic consonants",
+      "pose": "P05",
+      "note": "Dental realizations may use P03.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɳ",
+      "name": "retroflex nasal",
+      "category": "Pulmonic consonants",
+      "pose": "P05",
+      "note": "Proxy only: tongue curl is internal.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɲ",
+      "name": "palatal nasal",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: inherit vowel aperture and rounding.",
+      "motion": ""
+    },
+    {
+      "symbol": "ŋ",
+      "name": "velar nasal",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: inherit vowel aperture and rounding.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɴ",
+      "name": "uvular nasal",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: inherit vowel aperture and rounding.",
+      "motion": ""
+    },
+    {
+      "symbol": "ʙ",
+      "name": "bilabial trill",
+      "category": "Pulmonic consonants",
+      "pose": "P01",
+      "note": "P01 marks contact, not the complete trill.",
+      "motion": "Repeated lip contact and opening; animate deformation."
+    },
+    {
+      "symbol": "r",
+      "name": "alveolar trill",
+      "category": "Pulmonic consonants",
+      "pose": "P05",
+      "note": "",
+      "motion": "Rapid tongue-tip contacts; lips follow context."
+    },
+    {
+      "symbol": "ʀ",
+      "name": "uvular trill",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven; uvular vibration is hidden.",
+      "motion": "Internal vibration; no mandatory lip cycle."
+    },
+    {
+      "symbol": "ⱱ",
+      "name": "labiodental flap",
+      "category": "Pulmonic consonants",
+      "pose": "P02",
+      "note": "",
+      "motion": "Brief lower-lip / upper-teeth contact -> release."
+    },
+    {
+      "symbol": "ɾ",
+      "name": "alveolar tap or flap",
+      "category": "Pulmonic consonants",
+      "pose": "P05",
+      "note": "Retroflex tongue curl is not shown.",
+      "motion": "Single rapid tongue contact -> release."
+    },
+    {
+      "symbol": "ɽ",
+      "name": "retroflex flap",
+      "category": "Pulmonic consonants",
+      "pose": "P05",
+      "note": "Retroflex tongue curl is not shown.",
+      "motion": "Single rapid tongue contact -> release."
+    },
+    {
+      "symbol": "ɸ",
+      "name": "voiceless bilabial fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P10",
+      "note": "Approximation: near-contact lips with a slit, not a vowel-like round hole. Morph the aperture flatter; do not fully close.",
+      "motion": ""
+    },
+    {
+      "symbol": "β",
+      "name": "voiced bilabial fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P10",
+      "note": "Approximation: near-contact lips with a slit, not a vowel-like round hole. Morph the aperture flatter; do not fully close.",
+      "motion": ""
+    },
+    {
+      "symbol": "f",
+      "name": "voiceless labiodental fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P02",
+      "note": "",
+      "motion": ""
+    },
+    {
+      "symbol": "v",
+      "name": "voiced labiodental fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P02",
+      "note": "",
+      "motion": ""
+    },
+    {
+      "symbol": "θ",
+      "name": "voiceless dental fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P03",
+      "note": "",
+      "motion": ""
+    },
+    {
+      "symbol": "ð",
+      "name": "voiced dental fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P03",
+      "note": "",
+      "motion": ""
+    },
+    {
+      "symbol": "s",
+      "name": "voiceless alveolar fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P04",
+      "note": "",
+      "motion": ""
+    },
+    {
+      "symbol": "z",
+      "name": "voiced alveolar fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P04",
+      "note": "",
+      "motion": ""
+    },
+    {
+      "symbol": "ʃ",
+      "name": "voiceless postalveolar fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P06",
+      "note": "Rounding is common but not obligatory; use P04 for an unrounded realization.",
+      "motion": ""
+    },
+    {
+      "symbol": "ʒ",
+      "name": "voiced postalveolar fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P06",
+      "note": "Rounding is common but not obligatory; use P04 for an unrounded realization.",
+      "motion": ""
+    },
+    {
+      "symbol": "ʂ",
+      "name": "voiceless retroflex fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P04",
+      "note": "Neutral unrounded proxy; curl is internal. Add rounding only when supported by the speaker.",
+      "motion": ""
+    },
+    {
+      "symbol": "ʐ",
+      "name": "voiced retroflex fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P04",
+      "note": "Neutral unrounded proxy; curl is internal. Add rounding only when supported by the speaker.",
+      "motion": ""
+    },
+    {
+      "symbol": "ç",
+      "name": "voiceless palatal fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P07",
+      "note": "Tongue constriction is internal; lips follow context.",
+      "motion": ""
+    },
+    {
+      "symbol": "ʝ",
+      "name": "voiced palatal fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P07",
+      "note": "Tongue constriction is internal; lips follow context.",
+      "motion": ""
+    },
+    {
+      "symbol": "x",
+      "name": "voiceless velar fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɣ",
+      "name": "voiced velar fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.",
+      "motion": ""
+    },
+    {
+      "symbol": "χ",
+      "name": "voiceless uvular fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.",
+      "motion": ""
+    },
+    {
+      "symbol": "ʁ",
+      "name": "voiced uvular fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.",
+      "motion": ""
+    },
+    {
+      "symbol": "ħ",
+      "name": "voiceless pharyngeal fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.",
+      "motion": ""
+    },
+    {
+      "symbol": "ʕ",
+      "name": "voiced pharyngeal fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.",
+      "motion": ""
+    },
+    {
+      "symbol": "h",
+      "name": "voiceless glottal fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɦ",
+      "name": "voiced glottal fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɬ",
+      "name": "voiceless alveolar lateral fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P05",
+      "note": "Lateral airflow is not visible in a still image.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɮ",
+      "name": "voiced alveolar lateral fricative",
+      "category": "Pulmonic consonants",
+      "pose": "P05",
+      "note": "Lateral airflow is not visible in a still image.",
+      "motion": ""
+    },
+    {
+      "symbol": "ʋ",
+      "name": "labiodental approximant",
+      "category": "Pulmonic consonants",
+      "pose": "P02",
+      "note": "Lighter approach/contact than f or v; speaker-dependent.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɹ",
+      "name": "alveolar approximant",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "No obligatory lip shape. Use P06/P11 only for a speaker with visible rounding; tongue bunching/curl is internal.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɻ",
+      "name": "retroflex approximant",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "No obligatory lip shape. Use P06/P11 only for a speaker with visible rounding; tongue bunching/curl is internal.",
+      "motion": ""
+    },
+    {
+      "symbol": "j",
+      "name": "palatal approximant",
+      "category": "Pulmonic consonants",
+      "pose": "P07",
+      "note": "",
+      "motion": "Glide toward the following vowel."
+    },
+    {
+      "symbol": "ɰ",
+      "name": "velar approximant",
+      "category": "Pulmonic consonants",
+      "pose": "P07",
+      "note": "Unrounded; internal tongue position differs from j.",
+      "motion": "Glide toward the following vowel."
+    },
+    {
+      "symbol": "l",
+      "name": "alveolar lateral approximant",
+      "category": "Pulmonic consonants",
+      "pose": "P05",
+      "note": "Tongue-tip contact proxy; retroflex curl and lateral opening are internal.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɭ",
+      "name": "retroflex lateral approximant",
+      "category": "Pulmonic consonants",
+      "pose": "P05",
+      "note": "Tongue-tip contact proxy; retroflex curl and lateral opening are internal.",
+      "motion": ""
+    },
+    {
+      "symbol": "ʎ",
+      "name": "palatal lateral approximant",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: contact is farther back and need not be visible.",
+      "motion": ""
+    },
+    {
+      "symbol": "ʟ",
+      "name": "velar lateral approximant",
+      "category": "Pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven: contact is farther back and need not be visible.",
+      "motion": ""
+    },
+    {
+      "symbol": "i",
+      "name": "close front unrounded vowel",
+      "category": "Vowels",
+      "pose": "P07",
+      "note": "Shared external pose; tongue position differs.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɨ",
+      "name": "close central unrounded vowel",
+      "category": "Vowels",
+      "pose": "P07",
+      "note": "Shared external pose; tongue position differs.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɯ",
+      "name": "close back unrounded vowel",
+      "category": "Vowels",
+      "pose": "P07",
+      "note": "Shared external pose; tongue position differs.",
+      "motion": ""
+    },
+    {
+      "symbol": "y",
+      "name": "close front rounded vowel",
+      "category": "Vowels",
+      "pose": "P10",
+      "note": "Shared rounded pose; tongue position and protrusion/compression vary.",
+      "motion": ""
+    },
+    {
+      "symbol": "ʉ",
+      "name": "close central rounded vowel",
+      "category": "Vowels",
+      "pose": "P10",
+      "note": "Shared rounded pose; tongue position and protrusion/compression vary.",
+      "motion": ""
+    },
+    {
+      "symbol": "u",
+      "name": "close back rounded vowel",
+      "category": "Vowels",
+      "pose": "P10",
+      "note": "Shared rounded pose; tongue position and protrusion/compression vary.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɪ",
+      "name": "near-close near-front unrounded vowel",
+      "category": "Vowels",
+      "pose": "P07",
+      "note": "Slightly greater aperture than i; adjust the pose continuously.",
+      "motion": ""
+    },
+    {
+      "symbol": "ʏ",
+      "name": "near-close near-front rounded vowel",
+      "category": "Vowels",
+      "pose": "P10",
+      "note": "Slightly greater aperture than y/u; adjust continuously.",
+      "motion": ""
+    },
+    {
+      "symbol": "ʊ",
+      "name": "near-close near-back rounded vowel",
+      "category": "Vowels",
+      "pose": "P10",
+      "note": "Slightly greater aperture than y/u; adjust continuously.",
+      "motion": ""
+    },
+    {
+      "symbol": "e",
+      "name": "close-mid front unrounded vowel",
+      "category": "Vowels",
+      "pose": "P08",
+      "note": "Use the smaller end of the mid aperture range.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɘ",
+      "name": "close-mid central unrounded vowel",
+      "category": "Vowels",
+      "pose": "P08",
+      "note": "Use the smaller end of the mid aperture range.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɤ",
+      "name": "close-mid back unrounded vowel",
+      "category": "Vowels",
+      "pose": "P08",
+      "note": "Use the smaller end of the mid aperture range.",
+      "motion": ""
+    },
+    {
+      "symbol": "ø",
+      "name": "close-mid front rounded vowel",
+      "category": "Vowels",
+      "pose": "P11",
+      "note": "Use the smaller end of the rounded mid aperture range.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɵ",
+      "name": "close-mid central rounded vowel",
+      "category": "Vowels",
+      "pose": "P11",
+      "note": "Use the smaller end of the rounded mid aperture range.",
+      "motion": ""
+    },
+    {
+      "symbol": "o",
+      "name": "close-mid back rounded vowel",
+      "category": "Vowels",
+      "pose": "P11",
+      "note": "Use the smaller end of the rounded mid aperture range.",
+      "motion": ""
+    },
+    {
+      "symbol": "ə",
+      "name": "mid central vowel",
+      "category": "Vowels",
+      "pose": "P08",
+      "note": "Relaxed mid aperture; often a small opening in unstressed speech.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɛ",
+      "name": "open-mid front unrounded vowel",
+      "category": "Vowels",
+      "pose": "P08",
+      "note": "Use the larger end of the mid aperture range.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɜ",
+      "name": "open-mid central unrounded vowel",
+      "category": "Vowels",
+      "pose": "P08",
+      "note": "Use the larger end of the mid aperture range.",
+      "motion": ""
+    },
+    {
+      "symbol": "ʌ",
+      "name": "open-mid back unrounded vowel",
+      "category": "Vowels",
+      "pose": "P08",
+      "note": "Use the larger end of the mid aperture range.",
+      "motion": ""
+    },
+    {
+      "symbol": "œ",
+      "name": "open-mid front rounded vowel",
+      "category": "Vowels",
+      "pose": "P11",
+      "note": "Use the larger end of the rounded mid aperture range.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɞ",
+      "name": "open-mid central rounded vowel",
+      "category": "Vowels",
+      "pose": "P11",
+      "note": "Use the larger end of the rounded mid aperture range.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɔ",
+      "name": "open-mid back rounded vowel",
+      "category": "Vowels",
+      "pose": "P11",
+      "note": "Use the larger end of the rounded mid aperture range.",
+      "motion": ""
+    },
+    {
+      "symbol": "æ",
+      "name": "near-open front unrounded vowel",
+      "category": "Vowels",
+      "pose": "P09",
+      "note": "Use a smaller opening for near-open vowels; tongue position differs.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɐ",
+      "name": "near-open central vowel",
+      "category": "Vowels",
+      "pose": "P09",
+      "note": "Use a smaller opening for near-open vowels; tongue position differs.",
+      "motion": ""
+    },
+    {
+      "symbol": "a",
+      "name": "open front unrounded vowel",
+      "category": "Vowels",
+      "pose": "P09",
+      "note": "Use a smaller opening for near-open vowels; tongue position differs.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɑ",
+      "name": "open back unrounded vowel",
+      "category": "Vowels",
+      "pose": "P09",
+      "note": "Use a smaller opening for near-open vowels; tongue position differs.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɶ",
+      "name": "open front rounded vowel",
+      "category": "Vowels",
+      "pose": "P12",
+      "note": "Shared external pose; tongue position differs.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɒ",
+      "name": "open back rounded vowel",
+      "category": "Vowels",
+      "pose": "P12",
+      "note": "Shared external pose; tongue position differs.",
+      "motion": ""
+    },
+    {
+      "symbol": "ʘ",
+      "name": "bilabial click",
+      "category": "Non-pulmonic consonants",
+      "pose": "P01",
+      "note": "P01 is the sealed phase; aperture/protrusion varies.",
+      "motion": "Lip seal -> sharp release. Requires motion."
+    },
+    {
+      "symbol": "ǀ",
+      "name": "dental click",
+      "category": "Non-pulmonic consonants",
+      "pose": "P03",
+      "note": "Tongue is against teeth, not necessarily protruding like θ.",
+      "motion": "Tongue seal -> release; simultaneous rear closure is hidden."
+    },
+    {
+      "symbol": "ǃ",
+      "name": "postalveolar click",
+      "category": "Non-pulmonic consonants",
+      "pose": "P05",
+      "note": "Contact proxy only; click cavity and release direction are internal.",
+      "motion": "Seal -> release; lateral click releases at the sides."
+    },
+    {
+      "symbol": "ǂ",
+      "name": "palatoalveolar click",
+      "category": "Non-pulmonic consonants",
+      "pose": "P05",
+      "note": "Contact proxy only; click cavity and release direction are internal.",
+      "motion": "Seal -> release; lateral click releases at the sides."
+    },
+    {
+      "symbol": "ǁ",
+      "name": "alveolar lateral click",
+      "category": "Non-pulmonic consonants",
+      "pose": "P05",
+      "note": "Contact proxy only; click cavity and release direction are internal.",
+      "motion": "Seal -> release; lateral click releases at the sides."
+    },
+    {
+      "symbol": "ɓ",
+      "name": "voiced bilabial implosive",
+      "category": "Non-pulmonic consonants",
+      "pose": "P01",
+      "note": "",
+      "motion": "Lip closure -> release; inward airflow has no separate lip image."
+    },
+    {
+      "symbol": "ɗ",
+      "name": "voiced dental/alveolar implosive",
+      "category": "Non-pulmonic consonants",
+      "pose": "P05",
+      "note": "Dental realization may use P03.",
+      "motion": "Tongue closure -> release."
+    },
+    {
+      "symbol": "ʄ",
+      "name": "voiced palatal implosive",
+      "category": "Non-pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven; internal closure and larynx movement.",
+      "motion": "Internal closure -> release."
+    },
+    {
+      "symbol": "ɠ",
+      "name": "voiced velar implosive",
+      "category": "Non-pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven; internal closure and larynx movement.",
+      "motion": "Internal closure -> release."
+    },
+    {
+      "symbol": "ʛ",
+      "name": "voiced uvular implosive",
+      "category": "Non-pulmonic consonants",
+      "pose": "P08",
+      "note": "Context-driven; internal closure and larynx movement.",
+      "motion": "Internal closure -> release."
+    },
+    {
+      "symbol": "pʼ",
+      "name": "bilabial ejective",
+      "category": "Ejective examples on chart",
+      "pose": "P01",
+      "note": "",
+      "motion": "Lip closure -> release; ejective mechanism is internal."
+    },
+    {
+      "symbol": "tʼ",
+      "name": "dental/alveolar ejective",
+      "category": "Ejective examples on chart",
+      "pose": "P05",
+      "note": "",
+      "motion": "Tongue closure -> release."
+    },
+    {
+      "symbol": "kʼ",
+      "name": "velar ejective",
+      "category": "Ejective examples on chart",
+      "pose": "P08",
+      "note": "Context-driven.",
+      "motion": "Internal closure -> release."
+    },
+    {
+      "symbol": "sʼ",
+      "name": "alveolar fricative ejective",
+      "category": "Ejective examples on chart",
+      "pose": "P04",
+      "note": "Ejective mechanism adds no unique lip image.",
+      "motion": ""
+    },
+    {
+      "symbol": "ʍ",
+      "name": "voiceless labial-velar fricative",
+      "category": "Other symbols",
+      "pose": "P10",
+      "note": "Voicing and velar constriction are not distinguished by the image.",
+      "motion": "For w, glide from rounding into the next vowel."
+    },
+    {
+      "symbol": "w",
+      "name": "voiced labial-velar approximant",
+      "category": "Other symbols",
+      "pose": "P10",
+      "note": "Voicing and velar constriction are not distinguished by the image.",
+      "motion": "For w, glide from rounding into the next vowel."
+    },
+    {
+      "symbol": "ɥ",
+      "name": "voiced labial-palatal approximant",
+      "category": "Other symbols",
+      "pose": "P10",
+      "note": "Internal tongue position differs from w.",
+      "motion": "Glide into the following vowel."
+    },
+    {
+      "symbol": "ʜ",
+      "name": "voiceless epiglottal fricative",
+      "category": "Other symbols",
+      "pose": "P08",
+      "note": "Context-driven: epiglottal articulation is hidden.",
+      "motion": "ʡ has an internal closure and release."
+    },
+    {
+      "symbol": "ʢ",
+      "name": "voiced epiglottal fricative",
+      "category": "Other symbols",
+      "pose": "P08",
+      "note": "Context-driven: epiglottal articulation is hidden.",
+      "motion": "ʡ has an internal closure and release."
+    },
+    {
+      "symbol": "ʡ",
+      "name": "epiglottal plosive",
+      "category": "Other symbols",
+      "pose": "P08",
+      "note": "Context-driven: epiglottal articulation is hidden.",
+      "motion": "ʡ has an internal closure and release."
+    },
+    {
+      "symbol": "ɕ",
+      "name": "voiceless alveolo-palatal fricative",
+      "category": "Other symbols",
+      "pose": "P04",
+      "note": "Usually less lip rounding than ʃ/ʒ; adjust for speaker and context.",
+      "motion": ""
+    },
+    {
+      "symbol": "ʑ",
+      "name": "voiced alveolo-palatal fricative",
+      "category": "Other symbols",
+      "pose": "P04",
+      "note": "Usually less lip rounding than ʃ/ʒ; adjust for speaker and context.",
+      "motion": ""
+    },
+    {
+      "symbol": "ɺ",
+      "name": "voiced alveolar lateral flap",
+      "category": "Other symbols",
+      "pose": "P05",
+      "note": "",
+      "motion": "Brief lateral tongue-tip flap; use transition frames."
+    },
+    {
+      "symbol": "ɧ",
+      "name": "simultaneous ʃ and x (chart description)",
+      "category": "Other symbols",
+      "pose": "P06",
+      "note": "Strongly language- and speaker-dependent. Match observed lip rounding; internal double articulation is not depicted.",
+      "motion": ""
+    }
+  ],
+  "modifiers": [
+    {
+      "symbols": "◌̥ ◌̊",
+      "name": "Voiceless",
+      "rule": "Keep base pose. Above-ring is the placement alternative for a descender."
+    },
+    {
+      "symbols": "◌̬",
+      "name": "Voiced",
+      "rule": "Keep base pose; voicing is not a lip shape."
+    },
+    {
+      "symbols": "◌ʰ",
+      "name": "Aspirated",
+      "rule": "Keep base pose and add the release/airflow timing."
+    },
+    {
+      "symbols": "◌̹",
+      "name": "More rounded",
+      "rule": "Increase rounding/protrusion or blend toward P10/P11/P12 at the same jaw height."
+    },
+    {
+      "symbols": "◌̜",
+      "name": "Less rounded",
+      "rule": "Reduce rounding; blend toward P07/P08/P09 at the same jaw height."
+    },
+    {
+      "symbols": "◌̟",
+      "name": "Advanced",
+      "rule": "Adjust tongue position if visible; no mandatory new lip image."
+    },
+    {
+      "symbols": "◌̠",
+      "name": "Retracted",
+      "rule": "Adjust tongue position if visible; no mandatory new lip image."
+    },
+    {
+      "symbols": "◌̈",
+      "name": "Centralized",
+      "rule": "Keep base lip rounding; adjust tongue/relaxation as observed."
+    },
+    {
+      "symbols": "◌̽",
+      "name": "Mid-centralized",
+      "rule": "Move toward a relaxed central vowel; adjust aperture as needed."
+    },
+    {
+      "symbols": "◌̩",
+      "name": "Syllabic",
+      "rule": "Keep consonant pose; sustain it as a syllable nucleus."
+    },
+    {
+      "symbols": "◌̯",
+      "name": "Non-syllabic",
+      "rule": "Keep base pose; shorten and blend as a glide."
+    },
+    {
+      "symbols": "◌˞",
+      "name": "Rhoticity",
+      "rule": "Keep vowel aperture; adjust tongue internally and add rounding only if observed."
+    },
+    {
+      "symbols": "◌̤",
+      "name": "Breathy voiced",
+      "rule": "Keep base pose; phonation changes internally."
+    },
+    {
+      "symbols": "◌̰",
+      "name": "Creaky voiced",
+      "rule": "Keep base pose; phonation changes internally."
+    },
+    {
+      "symbols": "◌̼",
+      "name": "Linguolabial",
+      "rule": "Move tongue to upper lip; adapt P03. This needs a tongue-contact morph beyond the base artwork."
+    },
+    {
+      "symbols": "◌ʷ",
+      "name": "Labialized",
+      "rule": "Round/protrude lips during the consonant, blending toward P10/P11/P12."
+    },
+    {
+      "symbols": "◌ʲ",
+      "name": "Palatalized",
+      "rule": "Add palatal tongue gesture; keep lips unless the speaker changes them."
+    },
+    {
+      "symbols": "◌ˠ",
+      "name": "Velarized",
+      "rule": "Add internal back-tongue gesture; no mandatory lip rounding."
+    },
+    {
+      "symbols": "◌ˤ",
+      "name": "Pharyngealized",
+      "rule": "Keep base pose; internal throat gesture."
+    },
+    {
+      "symbols": "◌̴",
+      "name": "Velarized or pharyngealized",
+      "rule": "Same base image; internal gesture. This mark does not select between the two."
+    },
+    {
+      "symbols": "◌̝",
+      "name": "Raised",
+      "rule": "Raise tongue; adjust visible aperture only when observed, not automatically for every consonant."
+    },
+    {
+      "symbols": "◌̞",
+      "name": "Lowered",
+      "rule": "Lower tongue; adjust visible aperture when observed."
+    },
+    {
+      "symbols": "◌̘",
+      "name": "Advanced tongue root",
+      "rule": "Keep base pose; tongue-root movement is internal."
+    },
+    {
+      "symbols": "◌̙",
+      "name": "Retracted tongue root",
+      "rule": "Keep base pose; tongue-root movement is internal."
+    },
+    {
+      "symbols": "◌̪",
+      "name": "Dental",
+      "rule": "Move tongue contact to teeth; P03 is a proxy, without obligatory protrusion."
+    },
+    {
+      "symbols": "◌̺",
+      "name": "Apical",
+      "rule": "Use tongue tip rather than blade; usually keep base external pose."
+    },
+    {
+      "symbols": "◌̻",
+      "name": "Laminal",
+      "rule": "Use tongue blade rather than tip; usually keep base external pose."
+    },
+    {
+      "symbols": "◌̃",
+      "name": "Nasalized",
+      "rule": "Keep base pose; velum opening is not a visible mouth shape."
+    },
+    {
+      "symbols": "◌ⁿ",
+      "name": "Nasal release",
+      "rule": "Release into the nasal gesture; preserve lip closure when appropriate (e.g. bilabial)."
+    },
+    {
+      "symbols": "◌ˡ",
+      "name": "Lateral release",
+      "rule": "Release at the sides of the tongue; keep the relevant tongue contact."
+    },
+    {
+      "symbols": "◌̚",
+      "name": "No audible release",
+      "rule": "Hold closure until the following segment; omit the release burst, not necessarily all later motion."
+    },
+    {
+      "symbols": "◌ʼ",
+      "name": "Ejective",
+      "rule": "Keep base articulation; add ejective closure/release timing. The chart shows pʼ tʼ kʼ sʼ as examples, not an exhaustive set."
+    }
+  ],
+  "prosody": [
+    {
+      "symbols": "ˈ ˌ",
+      "name": "Primary / secondary stress",
+      "rule": "Timing and emphasis; aperture may increase with emphasis. No fixed extra image."
+    },
+    {
+      "symbols": "ː ˑ ◌̆",
+      "name": "Long / half-long / extra-short",
+      "rule": "Scale pose duration; no new image."
+    },
+    {
+      "symbols": "| ‖",
+      "name": "Minor / major group",
+      "rule": "Phrase timing; use a rest pose only if an actual pause is present."
+    },
+    {
+      "symbols": ".",
+      "name": "Syllable break",
+      "rule": "Segment timing only; no forced lip closure."
+    },
+    {
+      "symbols": "‿",
+      "name": "Linking / absence of a break",
+      "rule": "Blend continuously between adjacent segments."
+    },
+    {
+      "symbols": "◌̋ ◌́ ◌̄ ◌̀ ◌̏",
+      "name": "Extra-high / high / mid / low / extra-low level tone",
+      "rule": "Pitch only; keep the segment pose."
+    },
+    {
+      "symbols": "˥ ˦ ˧ ˨ ˩",
+      "name": "Equivalent level tone letters",
+      "rule": "Pitch only; keep the segment pose."
+    },
+    {
+      "symbols": "↓ ↑ (ꜜ ꜛ)",
+      "name": "Downstep / upstep",
+      "rule": "Pitch register change; no new image. Parenthesized forms are Unicode modifier-letter alternatives."
+    },
+    {
+      "symbols": "◌̌ ◌̂ ◌᷄ ◌᷅ ◌᷈",
+      "name": "Rising / falling / high rising / low rising / rising-falling",
+      "rule": "Contour tone diacritics; keep the segment pose."
+    },
+    {
+      "symbols": "˩˥ ˥˩ ˧˥ ˩˧ ˦˥˦",
+      "name": "Equivalent contour tone letters",
+      "rule": "Pitch trajectory only; keep the segment pose."
+    },
+    {
+      "symbols": "↗ ↘",
+      "name": "Global rise / global fall",
+      "rule": "Intonation only; no fixed extra image."
+    },
+    {
+      "symbols": "◌͡◌ ◌͜◌",
+      "name": "Above / below tie bar",
+      "rule": "Combine segment gestures: affricates transition through both; double articulations may overlap."
+    }
+  ],
+  "sequences": [
+    {
+      "symbols": "t͡s",
+      "poses": [
+        "P05",
+        "P04"
+      ],
+      "note": "Stop contact -> narrow fricative; one coordinated affricate."
+    },
+    {
+      "symbols": "d͡z",
+      "poses": [
+        "P05",
+        "P04"
+      ],
+      "note": "Voiced counterpart; identical visible sequence."
+    },
+    {
+      "symbols": "t͡ʃ d͡ʒ",
+      "poses": [
+        "P05",
+        "P06"
+      ],
+      "note": "Stop contact -> postalveolar fricative; anticipate rounding if present."
+    },
+    {
+      "symbols": "k͡p",
+      "poses": [
+        "P01"
+      ],
+      "note": "Simultaneous velar and bilabial closures; lips show P01 while the tongue closes internally."
+    },
+    {
+      "symbols": "aɪ",
+      "poses": [
+        "P09",
+        "P07"
+      ],
+      "note": "Diphthong: interpolate continuously, without inserting a new consonant."
+    },
+    {
+      "symbols": "aʊ",
+      "poses": [
+        "P09",
+        "P10"
+      ],
+      "note": "Diphthong: opening -> close rounding."
+    },
+    {
+      "symbols": "oʊ",
+      "poses": [
+        "P11",
+        "P10"
+      ],
+      "note": "Diphthong: mid rounding -> close rounding."
+    }
+  ],
+  "aliases": {
+    "g": "ɡ",
+    "'": "ʼ"
+  },
+  "matching": "Normalize input to Unicode NFD for combining marks, apply aliases conservatively, parse modifiers separately, and resolve tie bars before base segments. ASCII apostrophe alias is valid only when used as an ejective marker. Do not match raw code points independently."
+}

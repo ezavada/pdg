@@ -1380,7 +1380,8 @@ PortImpl::setOpenGLModesForDrawing(bool useAlpha, BlendMode blendMode, bool prem
 				break;
 			case blendMode_Additive:
 				glBlendEquation(GL_FUNC_ADD);
-				glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+				if (mOffscreen || mCameraCaptureDepth) framebuffer::BlendFuncSeparate(premultiplied ? GL_ONE : GL_SRC_ALPHA, GL_ONE, GL_ONE, GL_ONE);
+                else glBlendFunc(premultiplied ? GL_ONE : GL_SRC_ALPHA, GL_ONE);
 				break;
 			case blendMode_Multiply:
 				glBlendEquation(GL_FUNC_ADD);

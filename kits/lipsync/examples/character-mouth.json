@@ -1,0 +1,12 @@
+{
+  "style": "drawn",
+  "widthScale": 0.9,
+  "upperLip": {"fullness": 1.25},
+  "lowerLip": {"fullness": 0.85},
+  "upperTeeth": {
+    "toothHeightScale": 0.8,
+    "teeth": {"upper.right.lateralIncisor": {"visible": false}}
+  },
+  "lowerTeeth": {"toothWidthScale": 0.9},
+  "tongue": {"thProtrusionScale": 0.2}
+}

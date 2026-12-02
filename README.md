@@ -244,8 +244,9 @@ generation, segmented loading of large maps, etc.. You should be able to build t
 things as needed for your game.
 
 Reusable kits are available for experimental [tile transitions](kits/tilegrid/README.md),
-[hex maps](kits/hexgrid/README.md), [planet textures](kits/planets/README.md), and
-[vector atlas maps](kits/mapview/README.md). See each kit's guide for its status,
+[hex maps](kits/hexgrid/README.md), [planet textures](kits/planets/README.md),
+[vector atlas maps](kits/mapview/README.md), and the experimental
+[lip-sync kit](kits/lipsync/README.md). See each kit's guide for its status,
 examples and tests.
 
 

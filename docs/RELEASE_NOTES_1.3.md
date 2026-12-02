@@ -146,6 +146,12 @@ features already available in that release.
 - A local illustration converter and pose Drawing viewer support layered Drawing
   workflows, native stream round trips and opening artwork in Skrybble. Skrybble
   remains a separate application.
+- The experimental [lip-sync kit](../kits/lipsync/README.md) provides four
+  configurable mouth styles, three views, phoneme/rest navigation, native audio
+  rate controls, transparent character compositing and weighted dissolves.
+  Character-owned caches and explicit rig/mouth disposal bound resource lifetimes.
+  It ships the IPA reference, CSV mapping and sample-asset provenance. Bundled
+  phoneme timing is estimated; exact Kokoro voice/model revisions were not retained.
 
 ## TypeScript, graphics and UI
 
