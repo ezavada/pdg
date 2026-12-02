@@ -866,6 +866,13 @@ protected:
 	mutable std::unique_ptr<SpriterPoseAdapter> mAnimationPoseAdapter;
     mutable std::shared_ptr<AnimationPipeline> mAnimationPipeline;
     mutable std::map<AnimationBoneId,std::shared_ptr<Bone>> mBones;
+    struct OrderedBoneControls {
+        std::shared_ptr<const AnimationRigDefinition> rig;
+        std::vector<std::shared_ptr<Bone>> bones;
+    };
+    mutable std::shared_ptr<const OrderedBoneControls> mOrderedBoneControls;
+    std::shared_ptr<const OrderedBoneControls> orderedBoneControls(
+        const std::shared_ptr<const AnimationRigDefinition>& rig) const;
     void clearBoneControls();
     struct AnimationIKState { AnimationTwoBoneIK config; AnimationIKResult result; std::shared_ptr<struct SpriteJiggleState> jiggle; };
     mutable std::map<AnimationModifierId, std::shared_ptr<AnimationIKState>> mAnimationIK;

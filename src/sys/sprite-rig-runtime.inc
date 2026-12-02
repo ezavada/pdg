@@ -344,14 +344,37 @@ std::vector<std::string> Sprite::getAnimationBoneNames() const {
     return names;
 }
 
-void Sprite::clearBoneControls(){for(auto& [id,bone]:mBones)bone->invalidate();mBones.clear();}
+void Sprite::clearBoneControls(){mOrderedBoneControls.reset();for(auto& [id,bone]:mBones)bone->invalidate();mBones.clear();}
 
 Bone* Sprite::getBone(const char* name){auto rig=getAnimationRig();if(!rig)throw std::logic_error("Enable an animation pose first");return getBone(rig->findBone(name?name:""));}
 
 Bone* Sprite::getBone(AnimationBoneId id){
     auto rig=getAnimationRig();if(!rig)throw std::logic_error("Enable an animation pose first");rig->getBone(id);
-    auto& bone=mBones[id];if(bone && bone->mRig!=rig){bone->invalidate();bone.reset();}if(!bone){auto* value=new Bone(this,rig,id);value->addRef();bone=std::shared_ptr<Bone>(value,[](Bone* b){b->release();});value->sample(getAnimationPose());}
+    auto& bone=mBones[id];
+    if(bone && bone->mRig!=rig){mOrderedBoneControls.reset();bone->invalidate();bone.reset();}
+    if(!bone){
+        mOrderedBoneControls.reset();
+        auto* value=new Bone(this,rig,id);value->addRef();
+        bone=std::shared_ptr<Bone>(value,[](Bone* b){b->release();});
+        value->sample(getAnimationPose());
+    }
     return bone.get();
+}
+
+std::shared_ptr<const Sprite::OrderedBoneControls> Sprite::orderedBoneControls(
+        const std::shared_ptr<const AnimationRigDefinition>& rig) const {
+    if(mOrderedBoneControls && mOrderedBoneControls->rig==rig)return mOrderedBoneControls;
+    auto ordered=std::make_shared<OrderedBoneControls>();
+    ordered->rig=rig;ordered->bones.reserve(mBones.size());
+    for(const auto& [id,bone]:mBones) {
+        if(!bone)continue;
+        if(bone->mRig!=rig){bone->invalidate();continue;}
+        ordered->bones.push_back(bone);
+    }
+    const auto depth=[&rig](AnimationBoneId id){unsigned n=0;for(auto p=rig->getBone(id).parent;p!=animation_NoBone;p=rig->getBone(p).parent)++n;return n;};
+    std::stable_sort(ordered->bones.begin(),ordered->bones.end(),[&](const auto& a,const auto& b){return depth(a->mId)<depth(b->mId);});
+    mOrderedBoneControls=std::move(ordered);
+    return mOrderedBoneControls;
 }
 
 std::vector<std::string> Sprite::getRigObjectNames() const {
@@ -398,14 +421,10 @@ void Sprite::publishSpriterPose(double deltaSeconds,double boneSeconds) const {
     try {
         const auto controls=[this,seconds=boneSeconds<0?deltaSeconds:boneSeconds](AnimationPose& pose,bool final){
             detail::RigProfile::Scope profile(detail::RigProfile::NativePose);
-            std::vector<std::shared_ptr<Bone>> bones;
-            for(const auto& [id,bone]:mBones) {
-                if(bone->mRig!=pose.getRig()){bone->invalidate();continue;}
-                bones.push_back(bone);
-            }
-            const auto depth=[&](AnimationBoneId id){unsigned n=0;for(auto p=pose.getRig()->getBone(id).parent;p!=animation_NoBone;p=pose.getRig()->getBone(p).parent)++n;return n;};
-            std::stable_sort(bones.begin(),bones.end(),[&](const auto& a,const auto& b){return depth(a->mId)<depth(b->mId);});
-            for(const auto& bone:bones)if(bone->isAttached()) {
+            // Hold an immutable snapshot: callbacks may invalidate the cache
+            // or replace controls while this pass is still using its Bones.
+            const auto ordered=orderedBoneControls(pose.getRig());
+            for(const auto& bone:ordered->bones)if(bone->isAttached()) {
                 if(!final){bone->sample(pose);if(seconds>0)bone->animate(seconds);}
                 if(bone->isAttached())bone->apply(pose,final);
             }

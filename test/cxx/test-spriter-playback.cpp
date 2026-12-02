@@ -62,6 +62,29 @@ void near(double actual, double expected, const std::string& message) {
 void step(pdg::Sprite& sprite, unsigned milliseconds) {
     sprite.doAnimate(milliseconds, false);
 }
+struct ClearBoneControlsHelper : pdg::IAnimationHelper {
+    pdg::Sprite& sprite;
+    bool called=false;
+    explicit ClearBoneControlsHelper(pdg::Sprite& owner):sprite(owner) {}
+    bool animate(pdg::AnimatedBase*,double) override {
+        called=true;sprite.clearBoneControls();return false;
+    }
+    bool ownedByAnimated() override {return false;}
+};
+void boneControlTraversalLifetime(SpriterEngine::SpriterModel& model) {
+    pdg::Sprite sprite(model.getNewEntityInstance(0),&model);
+    expect(sprite.enableAnimationPose("reference"),"Control traversal fixture enabled");
+    sprite.pauseAnimation();
+    const auto baseline=sprite.getAnimationBoneTransform("hand");
+    ClearBoneControlsHelper helper(sprite);
+    sprite.getBone("shoulder")->addAnimationHelper(&helper);
+    step(sprite,100);
+    expect(helper.called,"Bone helper ran during control traversal");
+    expect(sprite.isAnimationPoseEnabled(),"Clearing controls during traversal preserves the rig");
+    near(sprite.getAnimationBoneTransform("hand").x,baseline.x,"Detached controls do not alter the published pose");
+    sprite.getBone("hand")->moveBy(3,0);
+    near(sprite.getAnimationBoneTransform("hand").x,baseline.x+3,"A new control is included after the active snapshot was cleared");
+}
 void animatedBones(SpriterEngine::SpriterModel& model) {
     pdg::Sprite sprite(model.getNewEntityInstance(0), &model);
     expect(sprite.enableAnimationPose("reference"),"Bone fixture pose enabled");
@@ -1602,6 +1625,7 @@ int main(int argc, char** argv) {
         SpriterEngine::SpriterModel arm(armPath, new pdg::PDGFileFactory(), new pdg::PDGObjectFactory());
         independentParts(arm);
         animatedBones(arm);
+        boneControlTraversalLifetime(arm);
         boneReferences(arm);
     }
     pdg::cleanupLayer(layer);

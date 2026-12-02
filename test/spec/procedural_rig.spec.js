@@ -22,6 +22,35 @@ describe('Procedural rigs',function(){
         expect(()=>sprite.setBoneDefinition('root',{parent:'child'})).toThrow();
         expect(sprite.getAnimationBoneNames()).toEqual(['root','child']);
     });
+    it('applies parent controls first when a child has an earlier rig ID',function(){
+        const sprite=new pdg.Sprite();sprite.createRig();
+        sprite.createBone('child',{x:20,length:10});
+        sprite.createBone('root',{length:20});
+        sprite.setBoneDefinition('child',{parent:'root',x:20,length:10});
+        const child=sprite.getBone('child'),root=sprite.getBone('root');
+        expect(child.getId()).toBeLessThan(root.getId());
+        root.resizeTo(root.getWidth(),40,0);child.moveTo(7,0);
+        for(let i=0;i<3;i++) {
+            root.setRotation(.1*i);
+            expect(sprite.getAnimationBoneTransform('child').x).toBeCloseTo(7,5);
+            expect(sprite.getBone('child')).toBe(child);
+        }
+    });
+    it('replaces cached controls after a same-size hierarchy edit',function(){
+        const sprite=fixture(),old=sprite.getBone('hand');
+        sprite.getAnimationPose();
+        sprite.setBoneDefinition('hand',{parent:'root',x:30});
+        expect(old.isAttached()).toBe(false);
+        const root=sprite.getBone('root'),hand=sprite.getBone('hand');
+        root.resizeTo(root.getWidth(),40,0);
+        expect(sprite.getAnimationBoneTransform('hand').x).toBeCloseTo(60,5);
+        hand.moveTo(5,0);
+        for(let i=0;i<3;i++) {
+            root.setRotation(.1*i);
+            expect(sprite.getAnimationBoneTransform('hand').x).toBeCloseTo(5,5);
+            expect(hand.isAttached()).toBe(true);
+        }
+    });
     it('retains artwork Parts and unchanged Joint tuning across topology revisions',function(){
         const sprite=fixture(),art=sprite.createPart('sleeve');art.bindToBone(sprite.getBone('elbow'));
         sprite.getBone('elbow').getJoint().updateAttributes(new pdg.JointAttributes().setAngleLimits(-.8,.9));
