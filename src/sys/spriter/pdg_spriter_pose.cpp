@@ -313,9 +313,10 @@ void SpriterPoseAdapter::evaluate(const std::string& blendTarget, double blendRa
         base = AnimationPose::blend(outgoing,base,transitionProgress());
         if (mTransitionElapsed >= mTransitionDuration) { mTransitionActive=false; mTransitionCompleted=true; mTransitionSnapshot.reset(); }
     }
-    auto final = base.copy();
-    if (pipeline) final = pipeline->evaluate(base, root, deltaSeconds, mOverrides,controls,simulationDeltaSeconds);
-    else for (const auto& override : mOverrides) final.setLocalTransform(override.first, override.second);
+    auto final = pipeline
+        ? pipeline->evaluate(base, root, deltaSeconds, mOverrides,controls,simulationDeltaSeconds)
+        : base.copy();
+    if (!pipeline) for (const auto& override : mOverrides) final.setLocalTransform(override.first, override.second);
     mBase = std::move(base);
     publish(std::move(final),root);
 }
