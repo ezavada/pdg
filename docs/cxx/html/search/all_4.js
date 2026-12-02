@@ -90,7 +90,7 @@ var searchData=
   ['distancesquared_87',['distanceSquared',['../classpdg_1_1_point_t.html#ab7356d66097dda8cf4d59c2123434660',1,'pdg::PointT']]],
   ['divide_88',['divide',['../classpdg_1_1_grid_cells.html#afdfbf791c56c1b85201735ff14220823',1,'pdg::GridCells']]],
   ['donewaitingfornetwork_89',['doneWaitingForNetwork',['../classpdg_1_1_network_manager.html#a04ddcca4721466919cbdde6b3535fb0b',1,'pdg::NetworkManager']]],
-  ['dontaddsprites_90',['dontAddSprites',['../classpdg_1_1_sprite_layer.html#acfcbff3bd6bc2c008a498a050b608ddcadca714bda3a385885506609d1bcb3a70',1,'pdg::SpriteLayer']]],
+  ['dontaddsprites_90',['dontAddSprites',['../classpdg_1_1_sprite_layer.html#a822c1d39c2926925dff959370dd233bdadca714bda3a385885506609d1bcb3a70',1,'pdg::SpriteLayer']]],
   ['doppler_91',['doppler',['../structpdg_1_1_sound_emitter_definition.html#a3a620fc976b3644e72335ec239fed902',1,'pdg::SoundEmitterDefinition']]],
   ['doppleroctaves_92',['dopplerOctaves',['../structpdg_1_1_sound_spatial_result.html#a0c80021f6243aabd6910228d4cfb22f0',1,'pdg::SoundSpatialResult']]],
   ['dopplerstrength_93',['dopplerStrength',['../structpdg_1_1_sound_spatial_profile.html#a705fc2581c1602691ca6fdf851bded99',1,'pdg::SoundSpatialProfile']]],

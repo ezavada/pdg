@@ -9,5 +9,5 @@ var searchData=
   ['delta_6',['Delta',['../namespacepdg.html#a0bc934504cd34101e931c5348855cfb1adb1f4ab5845def61a83d5df13e0c2397',1,'pdg']]],
   ['detail_7',['detail',['../classpdg_1_1log.html#a7362dd6fce60e092ae37b7496b83de0aa669206a26dbe6b747cfb217666013bba',1,'pdg::log']]],
   ['direction_8',['Direction',['../namespacepdg.html#a0bc934504cd34101e931c5348855cfb1a02674a4ef33e11c879283629996c8ff8',1,'pdg']]],
-  ['dontaddsprites_9',['dontAddSprites',['../classpdg_1_1_sprite_layer.html#acfcbff3bd6bc2c008a498a050b608ddcadca714bda3a385885506609d1bcb3a70',1,'pdg::SpriteLayer']]]
+  ['dontaddsprites_9',['dontAddSprites',['../classpdg_1_1_sprite_layer.html#a822c1d39c2926925dff959370dd233bdadca714bda3a385885506609d1bcb3a70',1,'pdg::SpriteLayer']]]
 ];
