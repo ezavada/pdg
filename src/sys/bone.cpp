@@ -392,7 +392,9 @@ void Bone::apply(AnimationPose& pose,bool constraintsOnly){
     detail::RigProfile::Scope profile(detail::RigProfile::BoneApply);
     auto local=pose.getLocalTransform(mId);
     if(!constraintsOnly){
-        const auto fields=tweenFields();double* components[]={&local.x,&local.y,&local.rotation,nullptr,nullptr,&local.scaleX,&local.scaleY};
+        // These fixed transform channels need no dynamically allocated tween list.
+        const float* fields[]={&mLocation.x,&mLocation.y,&mFacing,nullptr,nullptr,&mScaleX,&mScaleY};
+        double* components[]={&local.x,&local.y,&local.rotation,nullptr,nullptr,&local.scaleX,&local.scaleY};
         for(unsigned i=0;i<7;++i)if(components[i] && mModes[i]>=0){double& value=*components[i];const double controlled=mModes[i]==0?*fields[i]:mModes[i]==2?value*(*fields[i]):value+(*fields[i]);value+=(controlled-value)*mInfluence;}
         const auto& reference=mRig->getBone(mId).reference;
         if(mModes[7]>=0)local.x+=(mModes[7]==0?mCenterOffset.x-reference.x:mCenterOffset.x)*mInfluence;

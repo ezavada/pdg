@@ -40,6 +40,25 @@ describe('Animated bones',function(){
         advanceTestAnimation(bone,.125);expect(sprite.getAnimationBoneTransform('hand').rotation).toBeCloseTo(original.rotation,5);
     });
 
+    it('combines independent transform channels and influence across fresh authored samples',function(){
+        bone.moveTo(4,-3,0).rotateBy(.4).changeScaleTo(-1.5,.7,0).diminish(.5,0);
+        [.15,.65].forEach(function(time){
+            var sample=sprite.sampleAnimationPose('reach',time).bones[bone.getId()];
+            sprite.seekAnimation('reach',time);
+            for(var query=0;query<2;++query){
+                var actual=sprite.getAnimationBoneTransform('hand');
+                expect(actual.x).toBeCloseTo((sample.x+4)/2,5);
+                expect(actual.y).toBeCloseTo((sample.y-3)/2,5);
+                expect(actual.rotation).toBeCloseTo(sample.rotation+.2,5);
+                expect(actual.scaleX).toBeCloseTo((sample.scaleX-1.5)/2,5);
+                expect(actual.scaleY).toBeCloseTo((sample.scaleY+.7)/2,5);
+            }
+        });
+        bone.diminish(0,0);
+        var sample=sprite.sampleAnimationPose('reach',.65).bones[bone.getId()];
+        var released=sprite.getAnimationBoneTransform('hand');
+        ['x','y','rotation','scaleX','scaleY'].forEach(function(field){expect(released[field]).toBeCloseTo(sample[field],5);});
+    });
     it('resizes child connection distances without scaling descendants',function(){
         var parent=sprite.getBone('forearm'),local=sprite.getAnimationBoneTransform('hand'),size=parent.getSize();
         parent.resizeTo(size.x,size.y*2,0);var after=sprite.getAnimationBoneTransform('hand');
