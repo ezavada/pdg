@@ -80,6 +80,9 @@
 #define SYMBOL(sym)			((symbol_##sym) ? symbol_##sym \
 								: symbol_##sym = JSStringCreateWithUTF8CString(#sym))
 
+// JavaScriptCore already retains one JSStringRef per declared literal key.
+#define LITERAL_PROPERTY_KEY(sym) SYMBOL(sym)
+
 // conversion between C++ primitives and the all-encompassing JavaScript Value type
 #define STR2VAL(s)			JSC_MakeValueFromCString(ctx, s)
 #define INT2VAL(n)			JSValueMakeNumber(ctx, n)

@@ -101,17 +101,17 @@ DECLARE_SYMBOL(tags);
 
 static OBJECT_REF animationTransformValue(PDG_POSE_SCRIPT_PARAMETERS, const AnimationTransform& transform) {
     OBJECT_REF result = OBJECT_CREATE_EMPTY(0);
-    OBJECT_SET_PROPERTY_VALUE(result, SYMBOL(x), NUM2VAL(transform.x));
-    OBJECT_SET_PROPERTY_VALUE(result, SYMBOL(y), NUM2VAL(transform.y));
-    OBJECT_SET_PROPERTY_VALUE(result, SYMBOL(rotation), NUM2VAL(transform.rotation));
-    OBJECT_SET_PROPERTY_VALUE(result, SYMBOL(scaleX), NUM2VAL(transform.scaleX));
-    OBJECT_SET_PROPERTY_VALUE(result, SYMBOL(scaleY), NUM2VAL(transform.scaleY));
-    OBJECT_SET_PROPERTY_VALUE(result, SYMBOL(alpha), NUM2VAL(transform.alpha));
+    OBJECT_SET_PROPERTY_VALUE(result, LITERAL_PROPERTY_KEY(x), NUM2VAL(transform.x));
+    OBJECT_SET_PROPERTY_VALUE(result, LITERAL_PROPERTY_KEY(y), NUM2VAL(transform.y));
+    OBJECT_SET_PROPERTY_VALUE(result, LITERAL_PROPERTY_KEY(rotation), NUM2VAL(transform.rotation));
+    OBJECT_SET_PROPERTY_VALUE(result, LITERAL_PROPERTY_KEY(scaleX), NUM2VAL(transform.scaleX));
+    OBJECT_SET_PROPERTY_VALUE(result, LITERAL_PROPERTY_KEY(scaleY), NUM2VAL(transform.scaleY));
+    OBJECT_SET_PROPERTY_VALUE(result, LITERAL_PROPERTY_KEY(alpha), NUM2VAL(transform.alpha));
     return result;
 }
 static OBJECT_REF animationSnapshotValue(PDG_POSE_SCRIPT_PARAMETERS, const AnimationPose& pose) {
     OBJECT_REF result = OBJECT_CREATE_EMPTY(0);
-    OBJECT_SET_PROPERTY_VALUE(result, SYMBOL(rigRevision), STR2VAL(std::to_string(pose.getRig()->getRevision()).c_str()));
+    OBJECT_SET_PROPERTY_VALUE(result, LITERAL_PROPERTY_KEY(rigRevision), STR2VAL(std::to_string(pose.getRig()->getRevision()).c_str()));
     %#ifdef PDG_USING_JAVASCRIPT_CORE
     auto bones = JSObjectMakeArray(ctx, 0, nullptr, exception);
     %#else
@@ -120,21 +120,21 @@ static OBJECT_REF animationSnapshotValue(PDG_POSE_SCRIPT_PARAMETERS, const Anima
     for (uint32_t id = 0; id < pose.getRig()->getBoneCount(); ++id) {
         const auto& definition = pose.getRig()->getBone(id);
         OBJECT_REF item = animationTransformValue(PDG_POSE_SCRIPT_ARGUMENTS, pose.getLocalTransform(id));
-        OBJECT_SET_PROPERTY_VALUE(item, SYMBOL(name), STR2VAL(definition.name.c_str()));
+        OBJECT_SET_PROPERTY_VALUE(item, LITERAL_PROPERTY_KEY(name), STR2VAL(definition.name.c_str()));
         VALUE parentValue = NUM2VAL(definition.parent);
         %#ifdef PDG_USING_JAVASCRIPT_CORE
         if (definition.parent == animation_NoBone) parentValue = JSValueMakeNull(ctx);
         %#else
         if (definition.parent == animation_NoBone) parentValue = v8::Null(isolate);
         %#endif
-        OBJECT_SET_PROPERTY_VALUE(item, SYMBOL(parent), parentValue);
+        OBJECT_SET_PROPERTY_VALUE(item, LITERAL_PROPERTY_KEY(parent), parentValue);
         %#ifdef PDG_USING_JAVASCRIPT_CORE
         JSObjectSetPropertyAtIndex(ctx, bones, id, item, exception);
         %#else
         (void)bones->Set(isolate->GetCurrentContext(), id, item).ToChecked();
         %#endif
     }
-    OBJECT_SET_PROPERTY_VALUE(result, SYMBOL(bones), bones);
+    OBJECT_SET_PROPERTY_VALUE(result, LITERAL_PROPERTY_KEY(bones), bones);
     %#ifdef PDG_USING_JAVASCRIPT_CORE
     auto bindings = JSObjectMakeArray(ctx, 0, nullptr, exception);
     %#else
@@ -143,22 +143,22 @@ static OBJECT_REF animationSnapshotValue(PDG_POSE_SCRIPT_PARAMETERS, const Anima
     for (uint32_t id = 0; id < pose.getRig()->getRigObjectCount(); ++id) {
         const auto& definition = pose.getRig()->getRigObject(id);
         OBJECT_REF item = animationTransformValue(PDG_POSE_SCRIPT_ARGUMENTS, pose.getRigObjectLocalTransform(id));
-        OBJECT_SET_PROPERTY_VALUE(item, SYMBOL(name), STR2VAL(definition.name.c_str()));
+        OBJECT_SET_PROPERTY_VALUE(item, LITERAL_PROPERTY_KEY(name), STR2VAL(definition.name.c_str()));
         VALUE parentValue = NUM2VAL(definition.bone);
         %#ifdef PDG_USING_JAVASCRIPT_CORE
         if (definition.bone == animation_NoBone) parentValue = JSValueMakeNull(ctx);
         %#else
         if (definition.bone == animation_NoBone) parentValue = v8::Null(isolate);
         %#endif
-        OBJECT_SET_PROPERTY_VALUE(item, SYMBOL(parent), parentValue);
-        OBJECT_SET_PROPERTY_VALUE(item, SYMBOL(kind), INT2VAL(static_cast<int>(definition.kind)));
+        OBJECT_SET_PROPERTY_VALUE(item, LITERAL_PROPERTY_KEY(parent), parentValue);
+        OBJECT_SET_PROPERTY_VALUE(item, LITERAL_PROPERTY_KEY(kind), INT2VAL(static_cast<int>(definition.kind)));
         %#ifdef PDG_USING_JAVASCRIPT_CORE
         JSObjectSetPropertyAtIndex(ctx, bindings, id, item, exception);
         %#else
         (void)bindings->Set(isolate->GetCurrentContext(), id, item).ToChecked();
         %#endif
     }
-    OBJECT_SET_PROPERTY_VALUE(result, SYMBOL(rigObjects), bindings);
+    OBJECT_SET_PROPERTY_VALUE(result, LITERAL_PROPERTY_KEY(rigObjects), bindings);
     %#ifdef PDG_USING_JAVASCRIPT_CORE
     auto variables = JSObjectMakeArray(ctx, 0, nullptr, exception);
     %#else
@@ -167,17 +167,17 @@ static OBJECT_REF animationSnapshotValue(PDG_POSE_SCRIPT_PARAMETERS, const Anima
     for (size_t id = 0; id < pose.getMetadata().variables.size(); ++id) {
         const auto& definition = pose.getMetadata().variables[id];
         OBJECT_REF item = OBJECT_CREATE_EMPTY(0);
-        OBJECT_SET_PROPERTY_VALUE(item, SYMBOL(object), STR2VAL(definition.object.c_str()));
-        OBJECT_SET_PROPERTY_VALUE(item, SYMBOL(name), STR2VAL(definition.name.c_str()));
+        OBJECT_SET_PROPERTY_VALUE(item, LITERAL_PROPERTY_KEY(object), STR2VAL(definition.object.c_str()));
+        OBJECT_SET_PROPERTY_VALUE(item, LITERAL_PROPERTY_KEY(name), STR2VAL(definition.name.c_str()));
         if (const auto* number = std::get_if<double>(&definition.value)) {
-            OBJECT_SET_PROPERTY_VALUE(item, SYMBOL(type), INT2VAL(animationVariable_Float));
-            OBJECT_SET_PROPERTY_VALUE(item, SYMBOL(value), NUM2VAL(*number));
+            OBJECT_SET_PROPERTY_VALUE(item, LITERAL_PROPERTY_KEY(type), INT2VAL(animationVariable_Float));
+            OBJECT_SET_PROPERTY_VALUE(item, LITERAL_PROPERTY_KEY(value), NUM2VAL(*number));
         } else if (const auto* integer = std::get_if<int>(&definition.value)) {
-            OBJECT_SET_PROPERTY_VALUE(item, SYMBOL(type), INT2VAL(animationVariable_Int));
-            OBJECT_SET_PROPERTY_VALUE(item, SYMBOL(value), INT2VAL(*integer));
+            OBJECT_SET_PROPERTY_VALUE(item, LITERAL_PROPERTY_KEY(type), INT2VAL(animationVariable_Int));
+            OBJECT_SET_PROPERTY_VALUE(item, LITERAL_PROPERTY_KEY(value), INT2VAL(*integer));
         } else {
-            OBJECT_SET_PROPERTY_VALUE(item, SYMBOL(type), INT2VAL(animationVariable_String));
-            OBJECT_SET_PROPERTY_VALUE(item, SYMBOL(value), STR2VAL(std::get<std::string>(definition.value).c_str()));
+            OBJECT_SET_PROPERTY_VALUE(item, LITERAL_PROPERTY_KEY(type), INT2VAL(animationVariable_String));
+            OBJECT_SET_PROPERTY_VALUE(item, LITERAL_PROPERTY_KEY(value), STR2VAL(std::get<std::string>(definition.value).c_str()));
         }
         %#ifdef PDG_USING_JAVASCRIPT_CORE
         JSObjectSetPropertyAtIndex(ctx, variables, id, item, exception);
@@ -185,7 +185,7 @@ static OBJECT_REF animationSnapshotValue(PDG_POSE_SCRIPT_PARAMETERS, const Anima
         (void)variables->Set(isolate->GetCurrentContext(), id, item).ToChecked();
         %#endif
     }
-    OBJECT_SET_PROPERTY_VALUE(result, SYMBOL(variables), variables);
+    OBJECT_SET_PROPERTY_VALUE(result, LITERAL_PROPERTY_KEY(variables), variables);
     %#ifdef PDG_USING_JAVASCRIPT_CORE
     auto tags = JSObjectMakeArray(ctx, 0, nullptr, exception);
     %#else
@@ -194,7 +194,7 @@ static OBJECT_REF animationSnapshotValue(PDG_POSE_SCRIPT_PARAMETERS, const Anima
     for (size_t id = 0; id < pose.getMetadata().tags.size(); ++id) {
         const auto& definition = pose.getMetadata().tags[id];
         OBJECT_REF item = OBJECT_CREATE_EMPTY(0);
-        OBJECT_SET_PROPERTY_VALUE(item, SYMBOL(object), STR2VAL(definition.object.c_str()));
+        OBJECT_SET_PROPERTY_VALUE(item, LITERAL_PROPERTY_KEY(object), STR2VAL(definition.object.c_str()));
         %#ifdef PDG_USING_JAVASCRIPT_CORE
         auto names = JSObjectMakeArray(ctx, 0, nullptr, exception);
         for (size_t n = 0; n < definition.tags.size(); ++n) JSObjectSetPropertyAtIndex(ctx, names, n, STR2VAL(definition.tags[n].c_str()), exception);
@@ -202,14 +202,14 @@ static OBJECT_REF animationSnapshotValue(PDG_POSE_SCRIPT_PARAMETERS, const Anima
         auto names = v8::Array::New(isolate);
         for (size_t n = 0; n < definition.tags.size(); ++n) (void)names->Set(isolate->GetCurrentContext(), n, STR2VAL(definition.tags[n].c_str())).ToChecked();
         %#endif
-        OBJECT_SET_PROPERTY_VALUE(item, SYMBOL(tags), names);
+        OBJECT_SET_PROPERTY_VALUE(item, LITERAL_PROPERTY_KEY(tags), names);
         %#ifdef PDG_USING_JAVASCRIPT_CORE
         JSObjectSetPropertyAtIndex(ctx, tags, id, item, exception);
         %#else
         (void)tags->Set(isolate->GetCurrentContext(), id, item).ToChecked();
         %#endif
     }
-    OBJECT_SET_PROPERTY_VALUE(result, SYMBOL(tags), tags);
+    OBJECT_SET_PROPERTY_VALUE(result, LITERAL_PROPERTY_KEY(tags), tags);
     return result;
 }
 

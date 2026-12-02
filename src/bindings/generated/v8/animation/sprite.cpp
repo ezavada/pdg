@@ -191,18 +191,18 @@ namespace pdg
     static v8::Local<v8::Object> animationTransformValue(PDG_POSE_SCRIPT_PARAMETERS, const AnimationTransform& transform)
     {
         v8::Local<v8::Object> result = v8_ObjectCreateEmpty(isolate, 0);
-        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "x").ToLocalChecked(), v8::Number::New(isolate, transform.x)).ToChecked();
-        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "y").ToLocalChecked(), v8::Number::New(isolate, transform.y)).ToChecked();
-        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "rotation").ToLocalChecked(), v8::Number::New(isolate, transform.rotation)).ToChecked();
-        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "scaleX").ToLocalChecked(), v8::Number::New(isolate, transform.scaleX)).ToChecked();
-        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "scaleY").ToLocalChecked(), v8::Number::New(isolate, transform.scaleY)).ToChecked();
-        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "alpha").ToLocalChecked(), v8::Number::New(isolate, transform.alpha)).ToChecked();
+        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "x", v8::NewStringType::kInternalized), v8::Number::New(isolate, transform.x)).ToChecked();
+        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "y", v8::NewStringType::kInternalized), v8::Number::New(isolate, transform.y)).ToChecked();
+        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "rotation", v8::NewStringType::kInternalized), v8::Number::New(isolate, transform.rotation)).ToChecked();
+        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "scaleX", v8::NewStringType::kInternalized), v8::Number::New(isolate, transform.scaleX)).ToChecked();
+        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "scaleY", v8::NewStringType::kInternalized), v8::Number::New(isolate, transform.scaleY)).ToChecked();
+        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "alpha", v8::NewStringType::kInternalized), v8::Number::New(isolate, transform.alpha)).ToChecked();
         return result;
     }
     static v8::Local<v8::Object> animationSnapshotValue(PDG_POSE_SCRIPT_PARAMETERS, const AnimationPose& pose)
     {
         v8::Local<v8::Object> result = v8_ObjectCreateEmpty(isolate, 0);
-        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "rigRevision").ToLocalChecked(), v8::String::NewFromUtf8(isolate, std::to_string(pose.getRig()->getRevision()).c_str()).ToLocalChecked()).ToChecked();
+        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "rigRevision", v8::NewStringType::kInternalized), v8::String::NewFromUtf8(isolate, std::to_string(pose.getRig()->getRevision()).c_str()).ToLocalChecked()).ToChecked();
 #ifdef PDG_USING_JAVASCRIPT_CORE
         auto bones = JSObjectMakeArray(ctx, 0, nullptr, exception);
 #else
@@ -212,21 +212,21 @@ namespace pdg
         {
             const auto& definition = pose.getRig()->getBone(id);
             v8::Local<v8::Object> item = animationTransformValue(PDG_POSE_SCRIPT_ARGUMENTS, pose.getLocalTransform(id));
-            (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "name").ToLocalChecked(), v8::String::NewFromUtf8(isolate, definition.name.c_str()).ToLocalChecked()).ToChecked();
+            (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "name", v8::NewStringType::kInternalized), v8::String::NewFromUtf8(isolate, definition.name.c_str()).ToLocalChecked()).ToChecked();
             v8::Local<v8::Value> parentValue = v8::Number::New(isolate, definition.parent);
 #ifdef PDG_USING_JAVASCRIPT_CORE
             if (definition.parent == animation_NoBone) parentValue = JSValueMakeNull(ctx);
 #else
             if (definition.parent == animation_NoBone) parentValue = v8::Null(isolate);
 #endif
-            (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "parent").ToLocalChecked(), parentValue).ToChecked();
+            (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "parent", v8::NewStringType::kInternalized), parentValue).ToChecked();
 #ifdef PDG_USING_JAVASCRIPT_CORE
             JSObjectSetPropertyAtIndex(ctx, bones, id, item, exception);
 #else
             (void)bones->Set(isolate->GetCurrentContext(), id, item).ToChecked();
 #endif
         }
-        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "bones").ToLocalChecked(), bones).ToChecked();
+        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "bones", v8::NewStringType::kInternalized), bones).ToChecked();
 #ifdef PDG_USING_JAVASCRIPT_CORE
         auto bindings = JSObjectMakeArray(ctx, 0, nullptr, exception);
 #else
@@ -236,22 +236,22 @@ namespace pdg
         {
             const auto& definition = pose.getRig()->getRigObject(id);
             v8::Local<v8::Object> item = animationTransformValue(PDG_POSE_SCRIPT_ARGUMENTS, pose.getRigObjectLocalTransform(id));
-            (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "name").ToLocalChecked(), v8::String::NewFromUtf8(isolate, definition.name.c_str()).ToLocalChecked()).ToChecked();
+            (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "name", v8::NewStringType::kInternalized), v8::String::NewFromUtf8(isolate, definition.name.c_str()).ToLocalChecked()).ToChecked();
             v8::Local<v8::Value> parentValue = v8::Number::New(isolate, definition.bone);
 #ifdef PDG_USING_JAVASCRIPT_CORE
             if (definition.bone == animation_NoBone) parentValue = JSValueMakeNull(ctx);
 #else
             if (definition.bone == animation_NoBone) parentValue = v8::Null(isolate);
 #endif
-            (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "parent").ToLocalChecked(), parentValue).ToChecked();
-            (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "kind").ToLocalChecked(), v8::Integer::New(isolate, static_cast<int>(definition.kind))).ToChecked();
+            (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "parent", v8::NewStringType::kInternalized), parentValue).ToChecked();
+            (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "kind", v8::NewStringType::kInternalized), v8::Integer::New(isolate, static_cast<int>(definition.kind))).ToChecked();
 #ifdef PDG_USING_JAVASCRIPT_CORE
             JSObjectSetPropertyAtIndex(ctx, bindings, id, item, exception);
 #else
             (void)bindings->Set(isolate->GetCurrentContext(), id, item).ToChecked();
 #endif
         }
-        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "rigObjects").ToLocalChecked(), bindings).ToChecked();
+        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "rigObjects", v8::NewStringType::kInternalized), bindings).ToChecked();
 #ifdef PDG_USING_JAVASCRIPT_CORE
         auto variables = JSObjectMakeArray(ctx, 0, nullptr, exception);
 #else
@@ -261,22 +261,22 @@ namespace pdg
         {
             const auto& definition = pose.getMetadata().variables[id];
             v8::Local<v8::Object> item = v8_ObjectCreateEmpty(isolate, 0);
-            (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "object").ToLocalChecked(), v8::String::NewFromUtf8(isolate, definition.object.c_str()).ToLocalChecked()).ToChecked();
-            (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "name").ToLocalChecked(), v8::String::NewFromUtf8(isolate, definition.name.c_str()).ToLocalChecked()).ToChecked();
+            (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "object", v8::NewStringType::kInternalized), v8::String::NewFromUtf8(isolate, definition.object.c_str()).ToLocalChecked()).ToChecked();
+            (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "name", v8::NewStringType::kInternalized), v8::String::NewFromUtf8(isolate, definition.name.c_str()).ToLocalChecked()).ToChecked();
             if (const auto* number = std::get_if<double>(&definition.value))
             {
-                (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "type").ToLocalChecked(), v8::Integer::New(isolate, animationVariable_Float)).ToChecked();
-                (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "value").ToLocalChecked(), v8::Number::New(isolate, *number)).ToChecked();
+                (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "type", v8::NewStringType::kInternalized), v8::Integer::New(isolate, animationVariable_Float)).ToChecked();
+                (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "value", v8::NewStringType::kInternalized), v8::Number::New(isolate, *number)).ToChecked();
             }
             else if (const auto* integer = std::get_if<int>(&definition.value))
             {
-                (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "type").ToLocalChecked(), v8::Integer::New(isolate, animationVariable_Int)).ToChecked();
-                (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "value").ToLocalChecked(), v8::Integer::New(isolate, *integer)).ToChecked();
+                (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "type", v8::NewStringType::kInternalized), v8::Integer::New(isolate, animationVariable_Int)).ToChecked();
+                (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "value", v8::NewStringType::kInternalized), v8::Integer::New(isolate, *integer)).ToChecked();
             }
             else
             {
-                (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "type").ToLocalChecked(), v8::Integer::New(isolate, animationVariable_String)).ToChecked();
-                (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "value").ToLocalChecked(), v8::String::NewFromUtf8(isolate, std::get<std::string>(definition.value).c_str()).ToLocalChecked()).ToChecked();
+                (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "type", v8::NewStringType::kInternalized), v8::Integer::New(isolate, animationVariable_String)).ToChecked();
+                (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "value", v8::NewStringType::kInternalized), v8::String::NewFromUtf8(isolate, std::get<std::string>(definition.value).c_str()).ToLocalChecked()).ToChecked();
             }
 #ifdef PDG_USING_JAVASCRIPT_CORE
             JSObjectSetPropertyAtIndex(ctx, variables, id, item, exception);
@@ -284,7 +284,7 @@ namespace pdg
             (void)variables->Set(isolate->GetCurrentContext(), id, item).ToChecked();
 #endif
         }
-        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "variables").ToLocalChecked(), variables).ToChecked();
+        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "variables", v8::NewStringType::kInternalized), variables).ToChecked();
 #ifdef PDG_USING_JAVASCRIPT_CORE
         auto tags = JSObjectMakeArray(ctx, 0, nullptr, exception);
 #else
@@ -294,7 +294,7 @@ namespace pdg
         {
             const auto& definition = pose.getMetadata().tags[id];
             v8::Local<v8::Object> item = v8_ObjectCreateEmpty(isolate, 0);
-            (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "object").ToLocalChecked(), v8::String::NewFromUtf8(isolate, definition.object.c_str()).ToLocalChecked()).ToChecked();
+            (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "object", v8::NewStringType::kInternalized), v8::String::NewFromUtf8(isolate, definition.object.c_str()).ToLocalChecked()).ToChecked();
 #ifdef PDG_USING_JAVASCRIPT_CORE
             auto names = JSObjectMakeArray(ctx, 0, nullptr, exception);
             for (size_t n = 0; n < definition.tags.size(); ++n) JSObjectSetPropertyAtIndex(ctx, names, n, v8::String::NewFromUtf8(isolate, definition.tags[n].c_str()).ToLocalChecked(), exception);
@@ -302,14 +302,14 @@ namespace pdg
             auto names = v8::Array::New(isolate);
             for (size_t n = 0; n < definition.tags.size(); ++n) (void)names->Set(isolate->GetCurrentContext(), n, v8::String::NewFromUtf8(isolate, definition.tags[n].c_str()).ToLocalChecked()).ToChecked();
 #endif
-            (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "tags").ToLocalChecked(), names).ToChecked();
+            (void)item->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "tags", v8::NewStringType::kInternalized), names).ToChecked();
 #ifdef PDG_USING_JAVASCRIPT_CORE
             JSObjectSetPropertyAtIndex(ctx, tags, id, item, exception);
 #else
             (void)tags->Set(isolate->GetCurrentContext(), id, item).ToChecked();
 #endif
         }
-        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "tags").ToLocalChecked(), tags).ToChecked();
+        (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8Literal(isolate, "tags", v8::NewStringType::kInternalized), tags).ToChecked();
         return result;
     }
 

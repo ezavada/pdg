@@ -99,6 +99,10 @@
 #define DECLARE_SYMBOL(sym)	
 #define SYMBOL(sym)			v8::String::NewFromUtf8(isolate, #sym).ToLocalChecked()
 
+// Frequently copied records reuse internalized keys in the current isolate.
+#define LITERAL_PROPERTY_KEY(sym) \
+    v8::String::NewFromUtf8Literal(isolate, #sym, v8::NewStringType::kInternalized)
+
 // conversion between C++ primitives and the all-encompassing JavaScript Value type
 #define STR2VAL_SAFE(s)		_V8_STR_SAFE(s)
 #define STR2VAL(s)			v8::String::NewFromUtf8(isolate, s).ToLocalChecked()
