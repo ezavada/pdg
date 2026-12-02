@@ -65,10 +65,12 @@ enum { all_events = 0 };
  */
 class EventEmitter {
 friend class EventManager;
+friend class SpriteManager;
 public:
 
 	//! add a new handler for some event type, or for all events if no type specified
     virtual void addHandler(IEventHandler *inHandler, long inType = all_events);
+    bool hasHandlers(long type) const {for(auto key:{type,long(all_events)}){auto i=mHandlers.find(key);if(i!=mHandlers.end()&&!i->second.blocked)for(auto& h:i->second.handlerList)if(!h.removed)return true;}return false;}
 
 	/** Remove a handler for some event type, or for all events if no type specified.
 	 * If the handler is listed multiple times it will only remove it once.
@@ -147,4 +149,3 @@ protected:
 
 
 #endif // PDG_EVENT_MANAGER_H_INCLUDED
-

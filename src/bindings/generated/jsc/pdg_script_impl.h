@@ -44,7 +44,9 @@ namespace pdg
     extern bool s_HaveSavedError;
     extern std::ostringstream s_SavedError;
 
+    TileDrawCallback MakeTileDrawCallback(JSObjectRef handler);
     AnimationEvaluator MakeAnimationEvaluator(JSObjectRef evaluator);
+    void RegisterScriptAnimatedValue(AnimatedBase&,const std::string&,JSObjectRef getter,JSObjectRef setter);
     AnimationEventHandler MakeAnimationEventHandler(JSObjectRef handler);
 #ifdef PDG_USING_V8
     void ClearAnimationEvaluatorCallbacks();

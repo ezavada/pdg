@@ -53,6 +53,8 @@ namespace pdg {
             HAS_METHOD(GraphicsManager, "switchToFullScreenMode", SwitchToFullScreenMode)
             HAS_METHOD(GraphicsManager, "switchToWindowMode", SwitchToWindowMode)
             HAS_METHOD(GraphicsManager, "inFullScreenMode", InFullScreenMode)
+            HAS_METHOD(GraphicsManager, "isApplicationFocused", IsApplicationFocused)
+            HAS_METHOD(GraphicsManager, "requestWindowFocus", RequestWindowFocus)
         );
         END
     GETTER_IMPL(GraphicsManager, NumScreens, INTEGER)
@@ -158,12 +160,26 @@ namespace pdg {
         bool result = self->switchToWindowMode(port, windName);
         RETURN_BOOL(result);
         END
+    METHOD_IMPL(GraphicsManager, IsApplicationFocused)
+        METHOD_SIGNATURE("return whether any application graphics window has input focus", boolean, 0, ());
+        REQUIRE_ARG_COUNT(0);
+        bool focused = self->isApplicationFocused();
+        RETURN_BOOL(focused);
+        END
+
     METHOD_IMPL(GraphicsManager, InFullScreenMode)
         METHOD_SIGNATURE("return whether primary graphics port is fullscreen or not", 
             boolean, 0, ());
         REQUIRE_ARG_COUNT(0);
         bool fullscreen = self->inFullScreenMode();
         RETURN_BOOL(fullscreen);
+        END
+
+    METHOD_IMPL(GraphicsManager, RequestWindowFocus)
+        METHOD_SIGNATURE("request window focus without guaranteeing desktop activation", boolean, 1, ([object Port*] port = MAIN_PORT));
+        OPTIONAL_CPP_OBJECT_ARG(1, port, Port, 0);
+        bool requested = self->requestWindowFocus(port);
+        RETURN_BOOL(requested);
         END
 
     METHOD_IMPL(GraphicsManager, GetScreenBounds);
@@ -188,6 +204,7 @@ namespace pdg {
 // @pdg-member {"name":"GraphicsManager.createOffscreenPort","native_binding":{"allow_raw_pointers":true}}
 
 // @pdg-member {"name":"GraphicsManager.closeGraphicsPort","native_binding":{"allow_raw_pointers":true}}
+// @pdg-member {"name":"GraphicsManager.requestWindowFocus","native_binding":{"allow_raw_pointers":true}}
 
 
 // @pdg-member {"name":"GraphicsManager.createFont","native_binding":{"adapter":"browser.emscriptenGraphicsCreateFont","allow_raw_pointers":true,"binding_name":"_createFont"}}

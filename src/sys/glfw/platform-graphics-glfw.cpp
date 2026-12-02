@@ -1,3 +1,4 @@
+#include "../rig-profile.h"
 // -----------------------------------------------
 // platform-graphics-glfw.cpp
 // 
@@ -64,6 +65,7 @@ static GLFWwindow* sEmscriptenWindow = nullptr;
 namespace pdg {
 
 extern PortImpl* gMainPort;
+static bool sGlfwInitialized = false;
 
 struct PrivateWindowInfoT {
 	bool	isFullscreen;
@@ -97,7 +99,9 @@ void handle_windowclose_callback(GLFWwindow* window) {
 	if (gMainPort) {
 		GLFWwindow* mainWind = static_cast<GLFWwindow*>(gMainPort->mPlatformWindowRef);
 		if (window == mainWind) {
-			pdg_LibQuit();
+			// Keep the live window available while an application makes save decisions.
+			glfwSetWindowShouldClose(window, GLFW_FALSE);
+			main_requestQuit();
 		}
 	}
 	// TODO: do something about other windows being closed
@@ -134,6 +138,7 @@ void platform_startDrawing(void* windRef) {
 }
 
 void platform_finishDrawing(void* windRef) {
+    pdg::detail::RigProfile::Scope profile(pdg::detail::RigProfile::Swap);
 	glfwSwapBuffers(static_cast<GLFWwindow*>(windRef));
 }
 
@@ -141,7 +146,7 @@ int platform_getNumScreens(void) {
 	#ifdef __EMSCRIPTEN__
 	return 1;
 	#else
-	glfwInitIfNeeded();
+	if (!glfwInitIfNeeded()) return 0;
 	int count = 0;
 	glfwGetMonitors(&count);
 	return count;
@@ -158,10 +163,11 @@ void platform_getScreenSize(long* outWidth, long* outHeight, int screenNum) {
 	*outHeight = EM_ASM_INT({ return Math.max(600, globalThis.screen ? screen.height : 600); });
 	return;
 	#else
-	glfwInitIfNeeded();
+	if (!glfwInitIfNeeded()) { *outWidth = *outHeight = 0; return; }
 	if (screenNum >= screenNum_PrimaryScreen && screenNum < platform_getNumScreens()) {
 		GLFWmonitor* monitor = screenNumToGLFWmonitor(screenNum);
-		const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+		const GLFWvidmode* mode = monitor ? glfwGetVideoMode(monitor) : nullptr;
+		if (!mode) { *outWidth = *outHeight = 0; return; }
 		*outWidth = mode->width;
 		*outHeight = mode->height;
 	} else {
@@ -178,10 +184,11 @@ void platform_getScreenBounds(long* outX, long* outY, long* outWidth, long* outH
 	platform_getScreenSize(outWidth, outHeight, screenNum);
 	return;
 	#else
-	glfwInitIfNeeded();
+	if (!glfwInitIfNeeded()) { *outX = *outY = *outWidth = *outHeight = 0; return; }
 	if (screenNum >= screenNum_PrimaryScreen && screenNum < platform_getNumScreens()) {
 		GLFWmonitor* monitor = screenNumToGLFWmonitor(screenNum);
-		const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+		const GLFWvidmode* mode = monitor ? glfwGetVideoMode(monitor) : nullptr;
+		if (!mode) { *outX = *outY = *outWidth = *outHeight = 0; return; }
 		int x, y;
 		glfwGetMonitorPos(monitor, &x, &y);
 		*outX = (long)x;
@@ -209,11 +216,13 @@ void platform_getMaxWindowSize(long* outWidth, long* outHeight, int screenNum) {
 	static long primaryDeltaWidth = 0;
 	static long	primaryDeltaHeight = 0;
 	platform_getScreenSize(&screenWidth, &screenHeight, screenNum);
+	if (screenWidth <= 0 || screenHeight <= 0) { *outWidth = *outHeight = 0; return; }
 	if (!measuredWindows) {
-		measuredWindows = true;
 		// figure out how big our window frame is
 		int winWidth, winHeight, contentWidth, contentHeight;
 		GLFWwindow* window = glfwCreateWindow(64, 64, "test window", NULL, NULL);
+		if (!window) { *outWidth = screenWidth; *outHeight = screenHeight; return; }
+		measuredWindows = true;
 		glfwGetWindowSize(window, &winWidth, &winHeight);
 		glfwGetFramebufferSize(window, &contentWidth, &contentHeight);
 		windFrameWidth = winWidth - contentWidth;
@@ -232,7 +241,7 @@ void platform_getMaxWindowSize(long* outWidth, long* outHeight, int screenNum) {
 }
 
 void* platform_createOffscreenContext() {
-    glfwInitIfNeeded();
+    if (!glfwInitIfNeeded()) return nullptr;
 #ifdef __EMSCRIPTEN__
     // The browser owns the host canvas; no additional DOM/window is created.
     if (sEmscriptenWindow) return sEmscriptenWindow;
@@ -252,7 +261,7 @@ void* platform_createOffscreenContext() {
 }
 
 void* platform_createWindow(long width, long height, long xPos, long yPos, int bpp, const char* title) {
-	glfwInitIfNeeded();
+	if (!glfwInitIfNeeded()) return nullptr;
 	#ifdef __EMSCRIPTEN__
 	if (sEmscriptenWindow) {
 		glfwSetWindowSize(sEmscriptenWindow, width, height);
@@ -282,6 +291,7 @@ int platform_getNumSupportedScreenModes(int screenNum) {
 	if ((screenNum < screenNum_PrimaryScreen) || (screenNum >= platform_getNumScreens())) return 0;
 	int count = 1;
 	GLFWmonitor* monitor = screenNumToGLFWmonitor(screenNum);
+	if (!monitor) return 0;
 	glfwGetVideoModes(monitor, &count);
 	return count;
 }
@@ -294,8 +304,9 @@ void platform_getNthSupportedScreenMode(int screenNum, int n, long* outWidth, lo
 	if (n < 0) return;
 	int count = 1;
 	GLFWmonitor* monitor = screenNumToGLFWmonitor(screenNum);
+	if (!monitor) return;
 	const GLFWvidmode* modes = glfwGetVideoModes(monitor, &count);
-	if (n >= count) return;
+	if (!modes || n >= count) return;
 	*outWidth = modes[n].width;
 	*outHeight = modes[n].height;
 	*outBpp = bppFromGLFWvidmode(&modes[n]);
@@ -308,7 +319,9 @@ bool platform_closestScreenMode(int screenNum, long* ioWidth, long* ioHeight, in
 	int bpp = *ioBpp;
 	int count = 1;
 	GLFWmonitor* monitor = screenNumToGLFWmonitor(screenNum);
+	if (!monitor) return false;
 	const GLFWvidmode* modeList = glfwGetVideoModes(monitor, &count);
+	if (!modeList) return false;
 
     int highestRank = 0;
     
@@ -379,13 +392,15 @@ void platform_switchScreenResolution(int screenNum, long width, long height, int
 }
 
 void* platform_createFullscreenWindow(long width, long height, int bpp, int screenNum) {
-	glfwInitIfNeeded();
-	if (screenNum < screenNum_PrimaryScreen && screenNum >= platform_getNumScreens()) {
+	if (!glfwInitIfNeeded()) return nullptr;
+	if (screenNum < screenNum_PrimaryScreen || screenNum >= platform_getNumScreens()) {
 		screenNum = screenNum_PrimaryScreen;
 	}
     if (bpp == 0) bpp = platform_getCurrentScreenDepth(screenNum);
 	GLFWmonitor* monitor = screenNumToGLFWmonitor(screenNum);
+	if (!monitor) return nullptr;
 	GLFWwindow* window = glfwCreateWindow(width, height, "PDG", monitor, NULL);
+	if (!window) return nullptr;
 	PrivateWindowInfoT* winInfo = new PrivateWindowInfoT();
 	winInfo->isFullscreen = true;
 	glfwSetWindowUserPointer(window, winInfo);
@@ -410,15 +425,32 @@ void platform_destroyWindow(void* windRef) {
 }
 
 void platform_resizeWindow(void* windRef, long width, long height, bool fullscreen) {
-	GLFWwindow* window = static_cast<GLFWwindow*>(windRef);
-	PrivateWindowInfoT* winInfo = (PrivateWindowInfoT*)glfwGetWindowUserPointer(window);
-	glfwSetWindowSize(window, width, height);
-	if (winInfo->isFullscreen != fullscreen) {
-		// we are swapping between fullscreen and windowed mode
-		DEBUG_ONLY( OS::_DOUT("Can't swap between fullscreen and windowed mode in GLFW!!"); )
-	}
-//	winInfo->isFullscreen = fullscreen;
-}	
+    GLFWwindow* window = static_cast<GLFWwindow*>(windRef);
+    auto* winInfo = static_cast<PrivateWindowInfoT*>(glfwGetWindowUserPointer(window));
+#ifdef __EMSCRIPTEN__
+    // Browser fullscreen uses the DOM API; GLFW's browser monitor API cannot
+    // synchronously report or initiate a user-gesture fullscreen transition.
+    glfwSetWindowSize(window, width, height);
+#else
+    const bool wasFullscreen = glfwGetWindowMonitor(window) != nullptr;
+    if (wasFullscreen != fullscreen) {
+        int x = 0, y = 0;
+        glfwGetWindowPos(window, &x, &y);
+        GLFWmonitor* monitor = fullscreen ? screenNumToGLFWmonitor(platform_getWindowScreen(windRef)) : nullptr;
+        glfwSetWindowMonitor(window, monitor, fullscreen ? 0 : x, fullscreen ? 0 : y,
+            width, height, GLFW_DONT_CARE);
+        // A fullscreen window can auto-minimize when it loses focus. Leaving
+        // fullscreen must restore it before its drawable size is usable again.
+        if (!fullscreen && glfwGetWindowAttrib(window, GLFW_ICONIFIED)) {
+            glfwRestoreWindow(window);
+            glfwSetWindowSize(window, width, height);
+        }
+    } else {
+        glfwSetWindowSize(window, width, height);
+    }
+    winInfo->isFullscreen = glfwGetWindowMonitor(window) != nullptr;
+#endif
+}
 
 int platform_getWindowScreen(void* windRef) {
 	GLFWwindow* window = static_cast<GLFWwindow*>(windRef);
@@ -463,6 +495,25 @@ void platform_setHardwareCursorVisible(bool inVisible) {
 	}
 }
 
+bool platform_isWindowFocused(void* windRef) {
+    if (!windRef) return false;
+#ifdef __EMSCRIPTEN__
+    return EM_ASM_INT({ return !document.hidden && document.hasFocus(); }) != 0;
+#else
+    return glfwGetWindowAttrib(static_cast<GLFWwindow*>(windRef), GLFW_FOCUSED) == GLFW_TRUE;
+#endif
+}
+
+bool platform_requestWindowFocus(void* windRef) {
+    if (!windRef) return false;
+#ifdef __EMSCRIPTEN__
+    EM_ASM({ window.focus(); });
+#else
+    glfwFocusWindow(static_cast<GLFWwindow*>(windRef));
+#endif
+    return true;
+}
+
 bool platform_isFullScreen(void* windRef) {
 	GLFWwindow* window = static_cast<GLFWwindow*>(windRef);
 	PrivateWindowInfoT* winInfo = (PrivateWindowInfoT*)glfwGetWindowUserPointer(window);
@@ -473,7 +524,7 @@ int platform_getCurrentScreenDepth(int screenNum) {
 	#ifdef __EMSCRIPTEN__
 	return 32;
 	#else
-	glfwInitIfNeeded();
+	if (!glfwInitIfNeeded()) return 0;
 	if (screenNum >= screenNum_PrimaryScreen && screenNum < platform_getNumScreens()) {
 		GLFWmonitor* monitor = screenNumToGLFWmonitor(screenNum);
 		// The primary-screen sentinel is valid even when no monitor is available.
@@ -493,13 +544,21 @@ void platform_captureScreen(int screenNum) {
 void platform_releaseScreen(int screenNum) {
 }
 
-void glfwInitIfNeeded() {
-	static bool glfwInitialized = false;
-	if (!glfwInitialized) {
-		glfwInit();
-		glfwWindowHint(GLFW_VISIBLE, 0);  // always start off with invisible windows]
-		glfwInitialized = true;
-	}
+bool glfwInitIfNeeded() {
+    if (!sGlfwInitialized) {
+        if (!glfwInit()) return false;
+        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
+        sGlfwInitialized = true;
+    }
+    return true;
+}
+
+void glfwCleanup() {
+    glfwTerminate();
+    sGlfwInitialized = false;
+#ifdef __EMSCRIPTEN__
+    sEmscriptenWindow = nullptr;
+#endif
 }
 
 int bppFromGLFWvidmode(const GLFWvidmode* mode) {
@@ -512,6 +571,7 @@ int bppFromGLFWvidmode(const GLFWvidmode* mode) {
 }
 
 GLFWmonitor* screenNumToGLFWmonitor(int screenNum) {
+	if (!glfwInitIfNeeded()) return nullptr;
 	if (screenNum < 0) {
 		return glfwGetPrimaryMonitor();
 	} else {

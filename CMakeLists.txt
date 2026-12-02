@@ -1,5 +1,10 @@
 CMAKE_MINIMUM_REQUIRED(VERSION 3.16)
-PROJECT(PDG VERSION 1.2.0 LANGUAGES C CXX)
+PROJECT(PDG VERSION 1.3.0 LANGUAGES C CXX)
+
+# Keep ExternalProject install prefixes inside the build tree (CMake 4.5+).
+IF(POLICY CMP0225)
+    CMAKE_POLICY(SET CMP0225 NEW)
+ENDIF()
 
 # Apple's linker resolves archives without repeated entries on the link line.
 IF(APPLE)
@@ -11,6 +16,18 @@ IF(APPLE)
 ENDIF()
 
 INCLUDE(CTest)
+
+# CTest registers commands but does not build their executables. Give the unit
+# runner a build target for each test, including tests that share an executable
+# or invoke it through a CMake script.
+FUNCTION(PDG_ADD_TEST)
+    CMAKE_PARSE_ARGUMENTS(PDG_TEST "" "NAME;TARGET" "COMMAND" ${ARGN})
+    IF(NOT PDG_TEST_TARGET)
+        LIST(GET PDG_TEST_COMMAND 0 PDG_TEST_TARGET)
+    ENDIF()
+    ADD_TEST(NAME ${PDG_TEST_NAME} COMMAND ${PDG_TEST_COMMAND})
+    ADD_CUSTOM_TARGET(test-${PDG_TEST_NAME} DEPENDS ${PDG_TEST_TARGET})
+ENDFUNCTION()
 
 IF(NOT DEFINED PDG_SOURCE_DIR)
 	SET(PDG_SOURCE_DIR ${CMAKE_SOURCE_DIR})
@@ -56,7 +73,7 @@ ENDIF()
 
 IF(WIN32 AND CAN_BUILD_INTERFACES)
 	IF(NOT BCPP_EXECUTABLE)
-		SET(BCPP_EXECUTABLE "${CMAKE_SOURCE_DIR}/build/win32/${PDG_ARCH}/bcpp/Release/bcpp.exe" CACHE FILEPATH "bcpp pretty-printer (built by configure.ps1)")
+		SET(BCPP_EXECUTABLE "${CMAKE_SOURCE_DIR}/build/win32/${PDG_ARCH}/bcpp/Release/bcpp.exe" CACHE FILEPATH "bcpp pretty-printer (built by make bcpp)")
 	ENDIF()
 ENDIF()
 
@@ -98,8 +115,9 @@ IF (MACOSX)
     FIND_LIBRARY(COREFOUND CoreFoundation)
     FIND_LIBRARY(AUDIOTOOLBOX AudioToolbox)
     FIND_LIBRARY(IOKIT IOKit)
+    # Native image decoding and application paths also use AppKit headlessly.
+    FIND_LIBRARY(APPKIT AppKit)
     IF(NOT PDG_HEADLESS)
-        FIND_LIBRARY(APPKIT AppKit)
         FIND_LIBRARY(APPSERVICES ApplicationServices)
     ENDIF()
 ENDIF(MACOSX)
@@ -143,6 +161,12 @@ SET(PDG_NODE_RELEASE_DIR "${PDG_NODE_OUT_DIR}/Release")
 
 ADD_SUBDIRECTORY(src)
 
+IF(BUILD_TESTING)
+    ADD_EXECUTABLE(pdg-tilegrid-tests test/cxx/test-tilegrid.cpp)
+    TARGET_INCLUDE_DIRECTORIES(pdg-tilegrid-tests PRIVATE ${PDG_SOURCE_DIR}/src/inc ${PDG_SOURCE_DIR}/deps)
+    PDG_ADD_TEST(NAME pdg-tilegrid COMMAND pdg-tilegrid-tests)
+ENDIF()
+
 IF(BUILD_TESTING AND NOT PDG_HEADLESS)
     ADD_EXECUTABLE(pdg-app-view-utils-tests
         test/cxx/test-view-utils.cpp
@@ -152,7 +176,7 @@ IF(BUILD_TESTING AND NOT PDG_HEADLESS)
         ${PDG_SOURCE_DIR}/src/app
         ${PDG_SOURCE_DIR}/deps
     )
-    ADD_TEST(NAME pdg-app-view-utils COMMAND pdg-app-view-utils-tests)
+    PDG_ADD_TEST(NAME pdg-app-view-utils COMMAND pdg-app-view-utils-tests)
 
     ADD_EXECUTABLE(pdg-app-framework-tests
         test/cxx/test-app-framework.cpp
@@ -194,7 +218,7 @@ IF(BUILD_TESTING AND NOT PDG_HEADLESS)
         )
     ELSEIF(WIN32)
         TARGET_LINK_LIBRARIES(pdg-app-framework-tests PRIVATE
-            imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv msvcrt
+            imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv
             ${OPENGL_LIBRARIES}
         )
     ELSE()
@@ -202,5 +226,5 @@ IF(BUILD_TESTING AND NOT PDG_HEADLESS)
             ${OPENGL_LIBRARIES} dl pthread
         )
     ENDIF()
-    ADD_TEST(NAME pdg-app-framework COMMAND pdg-app-framework-tests)
+    PDG_ADD_TEST(NAME pdg-app-framework COMMAND pdg-app-framework-tests)
 ENDIF()

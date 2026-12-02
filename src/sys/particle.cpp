@@ -101,7 +101,11 @@ Particle::Particle() {
     INIT_SCRIPT_OBJECT(mParticleScriptObj);
 #endif
 }
-Particle::~Particle() { removeParticleEmitter(); removeCollider(); removePhysicsBody(); }
+Particle::~Particle() {
+#ifndef PDG_NO_SOUND
+    detachOwnedSounds();
+#endif
+    removeParticleEmitter(); removeCollider(); removePhysicsBody(); }
 Particle& Particle::setLifetime(double seconds) {
     if(recordOperation("setLifetime", captureAnimationArguments(seconds))) return *this;
     nonnegative(seconds, "Particle lifetime must be finite and nonnegative"); mLifetime = seconds; return *this;
@@ -126,6 +130,9 @@ std::vector<const float*> Particle::tweenFields() const {
 Particle& Particle::setDrawing(const Drawing& drawing) {
     if(recordOperation("setDrawing", captureAnimationArguments(drawing))) return *this;
     auto content = drawing.share(); auto bounds = content->getBounds();
+#ifndef PDG_NO_SOUND
+    setDrawingAudio(content.get());
+#endif
     setSize(bounds.width(), bounds.height()); mDrawing = std::move(content); return *this;
 }
 Particle& Particle::setImage(const Image& image) {
@@ -142,6 +149,9 @@ Particle& Particle::setImage(const Image& image) {
 }
 Particle& Particle::clearContent() {
     if(recordOperation("clearContent", captureAnimationArguments())) return *this;
+#ifndef PDG_NO_SOUND
+    setDrawingAudio(nullptr);
+#endif
     mDrawing.reset();
     return *this;
 }
@@ -250,6 +260,9 @@ uint32 Particle::getTrailPointCount() const { return mTrail && !mTrail->empty() 
 void Particle::expire() {
     if (!mAlive) return;
     Hold<Particle> retained(this, refs > 0); mAlive = false; mTrailStepping=false;
+#ifndef PDG_NO_SOUND
+    detachOwnedSounds();
+#endif
     if (emitter.mEmitter) emitter.mEmitter->stopEmitting();
     if (mLayer) {
         if(mTrail)mLayer->retireParticleTrail(std::move(mTrail));

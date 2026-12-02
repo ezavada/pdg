@@ -33,7 +33,7 @@ exports.listen = function(owner, opts) {
     server.on('request', function(req, res) { res.writeHead(404); res.end(); });
     var wss = new wsModule.WebSocketServer({noServer:true, perMessageDeflate:false,
         maxPayload: opts.maxPendingBytes || 4 * 1024 * 1024,
-        handleProtocols:function(protocols) { return protocols.has('pdg-net-v1') ? 'pdg-net-v1' : false; }});
+        handleProtocols:function(protocols) { return !owner._noFraming && protocols.has('pdg-net-v1') ? 'pdg-net-v1' : false; }});
     var peers = new Map();
     var originPeers = new Map();
     var attempts = new Map();
@@ -46,7 +46,7 @@ exports.listen = function(owner, opts) {
         var protocols = (req.headers['sec-websocket-protocol'] || '').split(',').map(function(s) { return s.trim(); });
         if (closed || req.url.split('?')[0] !== path) return reject(socket, '404 Not Found');
         if (origins.indexOf(origin) === -1 && origins.indexOf('*') === -1) return reject(socket, '403 Forbidden');
-        if (protocols.indexOf('pdg-net-v1') === -1) return reject(socket, '400 Bad Request');
+        if (!owner._noFraming && protocols.indexOf('pdg-net-v1') === -1) return reject(socket, '400 Bad Request');
         if (!owner._checkClientIP(ip)) return reject(socket, '403 Forbidden');
         var now = Date.now();
         // Bound the rate table as well as the admitted sessions.
@@ -70,7 +70,7 @@ exports.listen = function(owner, opts) {
                 var originCount = (originPeers.get(origin) || 1) - 1;
                 if (originCount) originPeers.set(origin, originCount); else originPeers.delete(origin);
             });
-            owner._handleConnect(new Transport(ws, Object.assign({}, opts, {secure:secure}), socket));
+            owner._handleConnect(new Transport(ws, Object.assign({}, opts, {secure:secure, noFraming:owner._noFraming}), socket));
         });
     });
     var ready = new Promise(function(resolve, rejectReady) {

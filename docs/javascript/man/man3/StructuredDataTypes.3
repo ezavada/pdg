@@ -1,4 +1,4 @@
-.TH "StructuredDataTypes" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "StructuredDataTypes" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -16,10 +16,6 @@ StructuredDataTypes \- Structured Data Types
 .RI "struct \fBAffineTransform\fP"
 .br
 .RI "\fBAffineTransform\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationBindingPose\fP"
-.br
-.RI "\fBAnimationBindingPose\fP\&. "
 .ti -1c
 .RI "struct \fBAnimationBonePose\fP"
 .br
@@ -53,57 +49,9 @@ StructuredDataTypes \- Structured Data Types
 .br
 .RI "\fBAnimationEvent\fP\&. "
 .ti -1c
-.RI "struct \fBAnimationFABRIKOptions\fP"
-.br
-.RI "\fBAnimationFABRIKOptions\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationIKOptions\fP"
-.br
-.RI "\fBAnimationIKOptions\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationIKResult\fP"
-.br
-.RI "\fBAnimationIKResult\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationJiggleJointOptions\fP"
-.br
-.RI "\fBAnimationJiggleJointOptions\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationJiggleKick\fP"
-.br
-.RI "\fBAnimationJiggleKick\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationJiggleOptions\fP"
-.br
-.RI "\fBAnimationJiggleOptions\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationJiggleSettings\fP"
-.br
-.RI "\fBAnimationJiggleSettings\fP\&. "
-.ti -1c
 .RI "struct \fBAnimationModifierContext\fP"
 .br
 .RI "\fBAnimationModifierContext\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationPhysicsBodyDefinition\fP"
-.br
-.RI "\fBAnimationPhysicsBodyDefinition\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationPhysicsDefinition\fP"
-.br
-.RI "\fBAnimationPhysicsDefinition\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationPhysicsDriveOptions\fP"
-.br
-.RI "\fBAnimationPhysicsDriveOptions\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationPhysicsDriveSettings\fP"
-.br
-.RI "\fBAnimationPhysicsDriveSettings\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationPhysicsJointDefinition\fP"
-.br
-.RI "\fBAnimationPhysicsJointDefinition\fP\&. "
 .ti -1c
 .RI "struct \fBAnimationPose\fP"
 .br
@@ -132,6 +80,10 @@ StructuredDataTypes \- Structured Data Types
 .RI "struct \fBByteArray\fP"
 .br
 .RI "\fBByteArray\fP\&. "
+.ti -1c
+.RI "struct \fBCameraFacing\fP"
+.br
+.RI "\fBCameraFacing\fP\&. "
 .ti -1c
 .RI "struct \fBCameraMatchCutOptions\fP"
 .br
@@ -185,33 +137,161 @@ StructuredDataTypes \- Structured Data Types
 .br
 .RI "\fBEventSubscription\fP\&. "
 .ti -1c
-.RI "struct \fBFABRIKResult\fP"
-.br
-.RI "\fBFABRIKResult\fP\&. "
-.ti -1c
 .RI "struct \fBFileFindData\fP"
 .br
 .RI "Native search handle\&. Obtain from findFirst and release using findClose\&. "
+.ti -1c
+.RI "struct \fBGearAttributes\fP"
+.br
+.RI "\fBGearAttributes\fP\&. "
+.ti -1c
+.RI "struct \fBIKOptions\fP"
+.br
+.RI "\fBIKOptions\fP\&. "
+.ti -1c
+.RI "struct \fBIKResult\fP"
+.br
+.RI "\fBIKResult\fP\&. "
+.ti -1c
+.RI "struct \fBIKSolverInput\fP"
+.br
+.RI "\fBIKSolverInput\fP\&. "
+.ti -1c
+.RI "struct \fBIKSolverOutput\fP"
+.br
+.RI "\fBIKSolverOutput\fP\&. "
+.ti -1c
+.RI "struct \fBIKTargetSpace\fP"
+.br
+.RI "\fBIKTargetSpace\fP\&. "
+.ti -1c
+.RI "struct \fBInputActionOptions\fP"
+.br
+.RI "\fBInputActionOptions\fP\&. "
+.ti -1c
+.RI "struct \fBInputActionState\fP"
+.br
+.RI "\fBInputActionState\fP\&. "
+.ti -1c
+.RI "struct \fBInputBinding\fP"
+.br
+.RI "\fBInputBinding\fP\&. "
+.ti -1c
+.RI "struct \fBInputBounds\fP"
+.br
+.RI "\fBInputBounds\fP\&. "
+.ti -1c
+.RI "struct \fBInputCaptureOptions\fP"
+.br
+.RI "\fBInputCaptureOptions\fP\&. "
+.ti -1c
+.RI "struct \fBInputCaptureResult\fP"
+.br
+.RI "\fBInputCaptureResult\fP\&. "
+.ti -1c
+.RI "struct \fBInputConflict\fP"
+.br
+.RI "\fBInputConflict\fP\&. "
+.ti -1c
+.RI "struct \fBInputContextOptions\fP"
+.br
+.RI "\fBInputContextOptions\fP\&. "
+.ti -1c
+.RI "struct \fBInputOverride\fP"
+.br
+.RI "\fBInputOverride\fP\&. "
+.ti -1c
+.RI "struct \fBInputOverrides\fP"
+.br
+.RI "\fBInputOverrides\fP\&. "
+.ti -1c
+.RI "struct \fBInputRecordedCancelEvent\fP"
+.br
+.RI "\fBInputRecordedCancelEvent\fP\&. "
+.ti -1c
+.RI "struct \fBInputRecordedCaptureEvent\fP"
+.br
+.RI "\fBInputRecordedCaptureEvent\fP\&. "
+.ti -1c
+.RI "struct \fBInputRecordedFrame\fP"
+.br
+.RI "\fBInputRecordedFrame\fP\&. "
+.ti -1c
+.RI "struct \fBInputRecordedSample\fP"
+.br
+.RI "\fBInputRecordedSample\fP\&. "
+.ti -1c
+.RI "struct \fBInputRecordedSampleEvent\fP"
+.br
+.RI "\fBInputRecordedSampleEvent\fP\&. "
+.ti -1c
+.RI "struct \fBInputReplayStatus\fP"
+.br
+.RI "\fBInputReplayStatus\fP\&. "
+.ti -1c
+.RI "struct \fBInputSample\fP"
+.br
+.RI "\fBInputSample\fP\&. "
+.ti -1c
+.RI "struct \fBInputStream\fP"
+.br
+.RI "\fBInputStream\fP\&. "
+.ti -1c
+.RI "struct \fBInputVector\fP"
+.br
+.RI "\fBInputVector\fP\&. "
 .ti -1c
 .RI "struct \fBInterfaceMetadata\fP"
 .br
 .RI "An independent metadata module, class or member record\&. Extension fields contain JSON metadata\&. "
 .ti -1c
-.RI "struct \fBJiggleJointState\fP"
+.RI "struct \fBJointBreakInfo\fP"
 .br
-.RI "\fBJiggleJointState\fP\&. "
+.RI "\fBJointBreakInfo\fP\&. "
 .ti -1c
-.RI "struct \fBJiggleResult\fP"
+.RI "struct \fBJointChainIKResult\fP"
 .br
-.RI "\fBJiggleResult\fP\&. "
+.RI "\fBJointChainIKResult\fP\&. "
 .ti -1c
-.RI "struct \fBJiggleState\fP"
+.RI "struct \fBJointCoordinateSample\fP"
 .br
-.RI "\fBJiggleState\fP\&. "
+.RI "\fBJointCoordinateSample\fP\&. "
 .ti -1c
-.RI "struct \fBJiggleTarget\fP"
+.RI "struct \fBJointDiagnostics\fP"
 .br
-.RI "\fBJiggleTarget\fP\&. "
+.RI "\fBJointDiagnostics\fP\&. "
+.ti -1c
+.RI "struct \fBJointFrame\fP"
+.br
+.RI "\fBJointFrame\fP\&. "
+.ti -1c
+.RI "struct \fBJointIKOptions\fP"
+.br
+.RI "\fBJointIKOptions\fP\&. "
+.ti -1c
+.RI "struct \fBJointIKSolverSet\fP"
+.br
+.RI "\fBJointIKSolverSet\fP\&. "
+.ti -1c
+.RI "struct \fBJointIKTarget\fP"
+.br
+.RI "\fBJointIKTarget\fP\&. "
+.ti -1c
+.RI "struct \fBJointSegmentDefinition\fP"
+.br
+.RI "\fBJointSegmentDefinition\fP\&. "
+.ti -1c
+.RI "struct \fBJointSlotDefinition\fP"
+.br
+.RI "\fBJointSlotDefinition\fP\&. "
+.ti -1c
+.RI "struct \fBJointSolverInfo\fP"
+.br
+.RI "\fBJointSolverInfo\fP\&. "
+.ti -1c
+.RI "struct \fBJointState\fP"
+.br
+.RI "\fBJointState\fP\&. "
 .ti -1c
 .RI "struct \fBJSONValue\fP"
 .br
@@ -225,13 +305,21 @@ StructuredDataTypes \- Structured Data Types
 .br
 .RI "\fBKeyPressEvent\fP\&. "
 .ti -1c
+.RI "struct \fBMorphPreparationOptions\fP"
+.br
+.RI "\fBMorphPreparationOptions\fP\&. "
+.ti -1c
 .RI "struct \fBMouseEvent\fP"
 .br
 .RI "\fBMouseEvent\fP\&. "
 .ti -1c
-.RI "struct \fBMouseTrackingEvent\fP"
+.RI "struct \fBNativeWebTransportTLSOptions\fP"
 .br
-.RI "Browser mouse tracking payload; the native V8 converter does not deliver these events\&. "
+.RI "\fBNativeWebTransportTLSOptions\fP\&. "
+.ti -1c
+.RI "struct \fBNetCertificateHash\fP"
+.br
+.RI "\fBNetCertificateHash\fP\&. "
 .ti -1c
 .RI "struct \fBNetClientOptions\fP"
 .br
@@ -253,6 +341,18 @@ StructuredDataTypes \- Structured Data Types
 .br
 .RI "\fBNetworkError\fP\&. "
 .ti -1c
+.RI "struct \fBNetworkListenerAddress\fP"
+.br
+.RI "\fBNetworkListenerAddress\fP\&. "
+.ti -1c
+.RI "struct \fBNetworkListenerOptions\fP"
+.br
+.RI "\fBNetworkListenerOptions\fP\&. "
+.ti -1c
+.RI "struct \fBNetworkListeners\fP"
+.br
+.RI "\fBNetworkListeners\fP\&. "
+.ti -1c
 .RI "struct \fBNetworkMessage\fP"
 .br
 .RI "\fBNetworkMessage\fP\&. "
@@ -261,13 +361,29 @@ StructuredDataTypes \- Structured Data Types
 .br
 .RI "\fBNetworkSendable\fP\&. "
 .ti -1c
+.RI "struct \fBNetworkSocket\fP"
+.br
+.RI "\fBNetworkSocket\fP\&. "
+.ti -1c
+.RI "struct \fBNetworkTLSOptions\fP"
+.br
+.RI "\fBNetworkTLSOptions\fP\&. "
+.ti -1c
 .RI "struct \fBParameterMetadata\fP"
 .br
 .RI "\fBParameterMetadata\fP\&. "
 .ti -1c
-.RI "struct \fBPartFABRIKOptions\fP"
+.RI "struct \fBPartDrawingTwistSample\fP"
 .br
-.RI "\fBPartFABRIKOptions\fP\&. "
+.RI "\fBPartDrawingTwistSample\fP\&. "
+.ti -1c
+.RI "struct \fBPartDrawingUpdate\fP"
+.br
+.RI "\fBPartDrawingUpdate\fP\&. "
+.ti -1c
+.RI "struct \fBPartDrawingUpdateOptions\fP"
+.br
+.RI "\fBPartDrawingUpdateOptions\fP\&. "
 .ti -1c
 .RI "struct \fBParticleBreakEvent\fP"
 .br
@@ -276,22 +392,6 @@ StructuredDataTypes \- Structured Data Types
 .RI "struct \fBParticleTrailOptions\fP"
 .br
 .RI "\fBParticleTrailOptions\fP\&. "
-.ti -1c
-.RI "struct \fBPartJiggleJointOptions\fP"
-.br
-.RI "\fBPartJiggleJointOptions\fP\&. "
-.ti -1c
-.RI "struct \fBPartJiggleKick\fP"
-.br
-.RI "\fBPartJiggleKick\fP\&. "
-.ti -1c
-.RI "struct \fBPartJiggleOptions\fP"
-.br
-.RI "\fBPartJiggleOptions\fP\&. "
-.ti -1c
-.RI "struct \fBPartJiggleSettings\fP"
-.br
-.RI "\fBPartJiggleSettings\fP\&. "
 .ti -1c
 .RI "struct \fBPhysicsBodyState\fP"
 .br
@@ -308,6 +408,30 @@ StructuredDataTypes \- Structured Data Types
 .RI "struct \fBPortResizeEvent\fP"
 .br
 .RI "\fBPortResizeEvent\fP\&. "
+.ti -1c
+.RI "struct \fBProceduralBoneOptions\fP"
+.br
+.RI "\fBProceduralBoneOptions\fP\&. "
+.ti -1c
+.RI "struct \fBRigBoneDefinition\fP"
+.br
+.RI "\fBRigBoneDefinition\fP\&. "
+.ti -1c
+.RI "struct \fBRigBoneOptions\fP"
+.br
+.RI "\fBRigBoneOptions\fP\&. "
+.ti -1c
+.RI "struct \fBRigObjectPose\fP"
+.br
+.RI "\fBRigObjectPose\fP\&. "
+.ti -1c
+.RI "struct \fBRigPhysicsDriveOptions\fP"
+.br
+.RI "\fBRigPhysicsDriveOptions\fP\&. "
+.ti -1c
+.RI "struct \fBRigPhysicsDriveSettings\fP"
+.br
+.RI "\fBRigPhysicsDriveSettings\fP\&. "
 .ti -1c
 .RI "struct \fBRuntimeProfile\fP"
 .br
@@ -329,6 +453,10 @@ StructuredDataTypes \- Structured Data Types
 .br
 .RI "\fBShutdownEvent\fP\&. "
 .ti -1c
+.RI "struct \fBSoundEmitterDefinition\fP"
+.br
+.RI "\fBSoundEmitterDefinition\fP\&. "
+.ti -1c
 .RI "struct \fBSoundEvent\fP"
 .br
 .RI "\fBSoundEvent\fP\&. "
@@ -345,6 +473,10 @@ StructuredDataTypes \- Structured Data Types
 .br
 .RI "\fBSpriteCollisionEvent\fP\&. "
 .ti -1c
+.RI "struct \fBSpriteIKTargetEvent\fP"
+.br
+.RI "\fBSpriteIKTargetEvent\fP\&. "
+.ti -1c
 .RI "struct \fBSpriteLayerEvent\fP"
 .br
 .RI "\fBSpriteLayerEvent\fP\&. "
@@ -359,15 +491,19 @@ StructuredDataTypes \- Structured Data Types
 .ti -1c
 .RI "struct \fBSpriteTouchNotification\fP"
 .br
-.RI "Touch convenience handlers expose the touched sprite, layer and touch type\&. "
+.RI "Convenience handlers expose full pointer data in graphical runtimes and the Sprite/layer identity summary in headless Node\&. "
 .ti -1c
 .RI "struct \fBSpriteTriggerEvent\fP"
 .br
 .RI "\fBSpriteTriggerEvent\fP\&. "
 .ti -1c
-.RI "struct \fBStartupEvent\fP"
+.RI "struct \fBStaggerOptions\fP"
 .br
-.RI "\fBStartupEvent\fP\&. "
+.RI "\fBStaggerOptions\fP\&. "
+.ti -1c
+.RI "struct \fBTileDrawContext\fP"
+.br
+.RI "\fBTileDrawContext\fP\&. "
 .ti -1c
 .RI "struct \fBTileInfo\fP"
 .br
@@ -380,6 +516,14 @@ StructuredDataTypes \- Structured Data Types
 .RI "struct \fBTimerSubscription\fP"
 .br
 .RI "\fBTimerSubscription\fP\&. "
+.ti -1c
+.RI "struct \fBTwistArmDrawing\fP"
+.br
+.RI "\fBTwistArmDrawing\fP\&. "
+.ti -1c
+.RI "struct \fBTwistArmDrawingOptions\fP"
+.br
+.RI "\fBTwistArmDrawingOptions\fP\&. "
 .ti -1c
 .RI "struct \fBXY\fP"
 .br
@@ -430,39 +574,6 @@ number \fItx\fP tx Type: \fRnumber\fP\&. Required\&.
 .br
 .PP
 number \fIty\fP ty Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-.RE
-.PP
-.SH "struct pdg::AnimationBindingPose"
-.PP 
-\fBAnimationBindingPose\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
-Extends: \fBAnimationTransform\fP\&.  
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  kind  \fRnumber\fP  Required  name  \fRstring\fP  Required  parent  \fRnumber\fP or \fRnull\fP  Required   
-.RE
-.PP
-
-.PP
-\fBClass Members:\fP
-.RS 4
-number \fIkind\fP kind Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-string \fIname\fP name Type: \fRstring\fP\&. Required\&. 
-.br
-.PP
-number \fIparent\fP parent Type: \fRnumber\fP or \fRnull\fP\&. Required\&. 
 .br
 .PP
 .RE
@@ -567,14 +678,14 @@ Documentation-only JavaScript shape, not a runtime constructor\&.
 .PP
 \fBFields\fP
 .RS 4
-Field  Type  Required/default  Meaning  bone  \fRstring\fP or \fRnumber\fP int  Required  Existing bone name or zero-based bone ID\&.  bounds  \fBAnimationDrawingBounds\fP  Optional  Omit if safe bounds are unknown\&.  order  \fRnumber\fP int  0  Lower values draw first within the same placement and slot; ties preserve registration order\&.  placement  \fRnumber\fP int  animationDraw_AfterAll  Use an animationDraw placement constant\&.  slot  \fRstring\fP  ""  Required for slot placements; omit for BeforeAll and AfterAll\&.  strokeSpace  \fRnumber\fP int  animationStroke_PortPixels  Use an animationStroke constant\&.  uncullable  \fRboolean\fP  Optional  Defaults to true without bounds and false with bounds\&.   
+Field  Type  Required/default  Meaning  bone  \fRstring\fP or \fRnumber\fP int or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP  Required  Existing bone name or zero-based bone ID\&.  bounds  \fBAnimationDrawingBounds\fP  Optional  Omit if safe bounds are unknown\&.  order  \fRnumber\fP int  0  Lower values draw first within the same placement and slot; ties preserve registration order\&.  placement  \fRnumber\fP int  animationDraw_AfterAll  Use an animationDraw placement constant\&.  slot  \fRstring\fP  ""  Required for slot placements; omit for BeforeAll and AfterAll\&.  strokeSpace  \fRnumber\fP int  animationStroke_PortPixels  Use an animationStroke constant\&.  uncullable  \fRboolean\fP  Optional  Defaults to true without bounds and false with bounds\&.   
 .RE
 .PP
 
 .PP
 \fBClass Members:\fP
 .RS 4
-object \fIbone\fP Existing bone name or zero-based bone ID\&. Type: \fRstring\fP or \fRnumber\fP int\&. Required\&. 
+object \fIbone\fP Existing bone name or zero-based bone ID\&. Type: \fRstring\fP or \fRnumber\fP int or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&. Required\&. 
 .br
 .PP
 \fBAnimationDrawingBounds\fP \fIbounds\fP Omit if safe bounds are unknown\&. Type: \fBAnimationDrawingBounds\fP\&. Optional\&. 
@@ -750,432 +861,6 @@ string \fItype\fP type Type: \fRstring\fP\&. Required\&.
 .PP
 .RE
 .PP
-.SH "struct pdg::AnimationFABRIKOptions"
-.PP 
-\fBAnimationFABRIKOptions\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
- 
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  bendDirection  \fRnumber\fP  Optional  chain  Array of \fRstring\fP or \fRnumber\fP uint  Required  influence  \fRnumber\fP  Optional  maximum  Array of \fRnumber\fP  Optional  maxIterations  \fRnumber\fP  Optional  minimum  Array of \fRnumber\fP  Optional  space  \fRnumber\fP  Optional  targetX  \fRnumber\fP  Optional  targetY  \fRnumber\fP  Optional  tolerance  \fRnumber\fP  Optional   
-.RE
-.PP
-
-.PP
-\fBClass Members:\fP
-.RS 4
-number \fIbendDirection\fP bendDirection Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-object \fIchain\fP chain Type: Array of \fRstring\fP or \fRnumber\fP uint\&. Required\&. 
-.br
-.PP
-number \fIinfluence\fP influence Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-object \fImaximum\fP maximum Type: Array of \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxIterations\fP maxIterations Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-object \fIminimum\fP minimum Type: Array of \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIspace\fP space Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fItargetX\fP targetX Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fItargetY\fP targetY Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fItolerance\fP tolerance Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-.RE
-.PP
-.SH "struct pdg::AnimationIKOptions"
-.PP 
-\fBAnimationIKOptions\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
- 
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  bendDirection  \fRnumber\fP  Optional  influence  \fRnumber\fP  Optional  matchOrientation  \fRboolean\fP  Optional  middle  \fRstring\fP or \fRnumber\fP  Required  middleLength  \fRnumber\fP  Optional  middleMax  \fRnumber\fP  Optional  middleMin  \fRnumber\fP  Optional  root  \fRstring\fP or \fRnumber\fP  Required  rootLength  \fRnumber\fP  Optional  rootMax  \fRnumber\fP  Optional  rootMin  \fRnumber\fP  Optional  space  \fRnumber\fP  Optional  stretch  \fRnumber\fP  Optional  targetRotation  \fRnumber\fP  Optional  targetX  \fRnumber\fP  Optional  targetY  \fRnumber\fP  Optional  tip  \fRstring\fP or \fRnumber\fP  Required   
-.RE
-.PP
-
-.PP
-\fBClass Members:\fP
-.RS 4
-number \fIbendDirection\fP bendDirection Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIinfluence\fP influence Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-boolean \fImatchOrientation\fP matchOrientation Type: \fRboolean\fP\&. Optional\&. 
-.br
-.PP
-object \fImiddle\fP middle Type: \fRstring\fP or \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fImiddleLength\fP middleLength Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImiddleMax\fP middleMax Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImiddleMin\fP middleMin Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-object \fIroot\fP root Type: \fRstring\fP or \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIrootLength\fP rootLength Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIrootMax\fP rootMax Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIrootMin\fP rootMin Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIspace\fP space Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIstretch\fP stretch Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fItargetRotation\fP targetRotation Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fItargetX\fP targetX Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fItargetY\fP targetY Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-object \fItip\fP tip Type: \fRstring\fP or \fRnumber\fP\&. Required\&. 
-.br
-.PP
-.RE
-.PP
-.SH "struct pdg::AnimationIKResult"
-.PP 
-\fBAnimationIKResult\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
- 
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  clamped  \fRboolean\fP  Required  limited  \fRboolean\fP  Required  reachable  \fRboolean\fP  Required  reachError  \fRnumber\fP  Required  stretched  \fRboolean\fP  Required   
-.RE
-.PP
-
-.PP
-\fBClass Members:\fP
-.RS 4
-boolean \fIclamped\fP clamped Type: \fRboolean\fP\&. Required\&. 
-.br
-.PP
-boolean \fIlimited\fP limited Type: \fRboolean\fP\&. Required\&. 
-.br
-.PP
-boolean \fIreachable\fP reachable Type: \fRboolean\fP\&. Required\&. 
-.br
-.PP
-number \fIreachError\fP reachError Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-boolean \fIstretched\fP stretched Type: \fRboolean\fP\&. Required\&. 
-.br
-.PP
-.RE
-.PP
-.SH "struct pdg::AnimationJiggleJointOptions"
-.PP 
-\fBAnimationJiggleJointOptions\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
- 
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  bone  \fRstring\fP or \fRnumber\fP uint  Optional  dampingRatio  \fRnumber\fP  Optional  frequency  \fRnumber\fP  Optional  gravityX  \fRnumber\fP  Optional  gravityY  \fRnumber\fP  Optional  inertia  \fRnumber\fP  Optional  length  \fRnumber\fP  Optional  maxAngle  \fRnumber\fP  Optional  maxAngularSpeed  \fRnumber\fP  Optional   
-.RE
-.PP
-
-.PP
-\fBClass Members:\fP
-.RS 4
-object \fIbone\fP bone Type: \fRstring\fP or \fRnumber\fP uint\&. Optional\&. 
-.br
-.PP
-number \fIdampingRatio\fP dampingRatio Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIfrequency\fP frequency Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIgravityX\fP gravityX Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIgravityY\fP gravityY Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIinertia\fP inertia Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIlength\fP length Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxAngle\fP maxAngle Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxAngularSpeed\fP maxAngularSpeed Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-.RE
-.PP
-.SH "struct pdg::AnimationJiggleKick"
-.PP 
-\fBAnimationJiggleKick\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
- 
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  angularVelocity  \fRnumber\fP  Optional  joint  \fRstring\fP or \fRnumber\fP uint  Optional  velocityX  \fRnumber\fP  Optional  velocityY  \fRnumber\fP  Optional   
-.RE
-.PP
-
-.PP
-\fBClass Members:\fP
-.RS 4
-number \fIangularVelocity\fP angularVelocity Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-object \fIjoint\fP joint Type: \fRstring\fP or \fRnumber\fP uint\&. Optional\&. 
-.br
-.PP
-number \fIvelocityX\fP velocityX Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIvelocityY\fP velocityY Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-.RE
-.PP
-.SH "struct pdg::AnimationJiggleOptions"
-.PP 
-\fBAnimationJiggleOptions\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
- 
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  chain  Array of \fRstring\fP or \fRnumber\fP uint  Optional  dampingRatio  \fRnumber\fP  Optional  enabled  \fRboolean\fP  Optional  frequency  \fRnumber\fP  Optional  gravityX  \fRnumber\fP  Optional  gravityY  \fRnumber\fP  Optional  ik  \fRnumber\fP uint  Optional  inertia  \fRnumber\fP  Optional  influence  \fRnumber\fP  Optional  joints  Array of \fBAnimationJiggleJointOptions\fP  Optional  length  \fRnumber\fP  Optional  maxAngle  \fRnumber\fP  Optional  maxAngularSpeed  \fRnumber\fP  Optional  maxDistance  \fRnumber\fP  Optional  maxSpeed  \fRnumber\fP  Optional  maxStepSeconds  \fRnumber\fP  Optional  maxSubsteps  \fRnumber\fP  Optional  mode  \fRnumber\fP uint  Required  resetOnSeek  \fRboolean\fP  Optional  resetOnTeleport  \fRboolean\fP  Optional  teleportAngle  \fRnumber\fP  Optional  teleportDistance  \fRnumber\fP  Optional   
-.RE
-.PP
-
-.PP
-\fBClass Members:\fP
-.RS 4
-object \fIchain\fP chain Type: Array of \fRstring\fP or \fRnumber\fP uint\&. Optional\&. 
-.br
-.PP
-number \fIdampingRatio\fP dampingRatio Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-boolean \fIenabled\fP enabled Type: \fRboolean\fP\&. Optional\&. 
-.br
-.PP
-number \fIfrequency\fP frequency Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIgravityX\fP gravityX Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIgravityY\fP gravityY Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number uint \fIik\fP ik Type: \fRnumber\fP uint\&. Optional\&. 
-.br
-.PP
-number \fIinertia\fP inertia Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIinfluence\fP influence Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-object \fIjoints\fP joints Type: Array of \fBAnimationJiggleJointOptions\fP\&. Optional\&. 
-.br
-.PP
-number \fIlength\fP length Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxAngle\fP maxAngle Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxAngularSpeed\fP maxAngularSpeed Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxDistance\fP maxDistance Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxSpeed\fP maxSpeed Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxStepSeconds\fP maxStepSeconds Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxSubsteps\fP maxSubsteps Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number uint \fImode\fP mode Type: \fRnumber\fP uint\&. Required\&. 
-.br
-.PP
-boolean \fIresetOnSeek\fP resetOnSeek Type: \fRboolean\fP\&. Optional\&. 
-.br
-.PP
-boolean \fIresetOnTeleport\fP resetOnTeleport Type: \fRboolean\fP\&. Optional\&. 
-.br
-.PP
-number \fIteleportAngle\fP teleportAngle Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIteleportDistance\fP teleportDistance Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-.RE
-.PP
-.SH "struct pdg::AnimationJiggleSettings"
-.PP 
-\fBAnimationJiggleSettings\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
- 
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  dampingRatio  \fRnumber\fP  Optional  enabled  \fRboolean\fP  Optional  frequency  \fRnumber\fP  Optional  gravityX  \fRnumber\fP  Optional  gravityY  \fRnumber\fP  Optional  inertia  \fRnumber\fP  Optional  influence  \fRnumber\fP  Optional  joints  Array of \fBAnimationJiggleJointOptions\fP  Optional  length  \fRnumber\fP  Optional  maxAngle  \fRnumber\fP  Optional  maxAngularSpeed  \fRnumber\fP  Optional  maxDistance  \fRnumber\fP  Optional  maxSpeed  \fRnumber\fP  Optional  maxStepSeconds  \fRnumber\fP  Optional  maxSubsteps  \fRnumber\fP  Optional  resetOnSeek  \fRboolean\fP  Optional  resetOnTeleport  \fRboolean\fP  Optional  teleportAngle  \fRnumber\fP  Optional  teleportDistance  \fRnumber\fP  Optional   
-.RE
-.PP
-
-.PP
-\fBClass Members:\fP
-.RS 4
-number \fIdampingRatio\fP dampingRatio Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-boolean \fIenabled\fP enabled Type: \fRboolean\fP\&. Optional\&. 
-.br
-.PP
-number \fIfrequency\fP frequency Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIgravityX\fP gravityX Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIgravityY\fP gravityY Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIinertia\fP inertia Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIinfluence\fP influence Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-object \fIjoints\fP joints Type: Array of \fBAnimationJiggleJointOptions\fP\&. Optional\&. 
-.br
-.PP
-number \fIlength\fP length Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxAngle\fP maxAngle Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxAngularSpeed\fP maxAngularSpeed Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxDistance\fP maxDistance Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxSpeed\fP maxSpeed Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxStepSeconds\fP maxStepSeconds Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxSubsteps\fP maxSubsteps Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-boolean \fIresetOnSeek\fP resetOnSeek Type: \fRboolean\fP\&. Optional\&. 
-.br
-.PP
-boolean \fIresetOnTeleport\fP resetOnTeleport Type: \fRboolean\fP\&. Optional\&. 
-.br
-.PP
-number \fIteleportAngle\fP teleportAngle Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIteleportDistance\fP teleportDistance Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-.RE
-.PP
 .SH "struct pdg::AnimationModifierContext"
 .PP 
 \fBAnimationModifierContext\fP\&. 
@@ -1212,240 +897,6 @@ number \fIsimulationDeltaSeconds\fP simulationDeltaSeconds Type: \fRnumber\fP\&.
 .PP
 .RE
 .PP
-.SH "struct pdg::AnimationPhysicsBodyDefinition"
-.PP 
-\fBAnimationPhysicsBodyDefinition\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
- 
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  bone  \fRstring\fP or \fRnumber\fP  Required  categories  \fRnumber\fP  Optional  elasticity  \fRnumber\fP  Optional  friction  \fRnumber\fP  Optional  length  \fRnumber\fP  Required  mask  \fRnumber\fP  Optional  mass  \fRnumber\fP  Required  mode  \fRnumber\fP  Optional  offsetRotation  \fRnumber\fP  Optional  offsetX  \fRnumber\fP  Optional  offsetY  \fRnumber\fP  Optional  radius  \fRnumber\fP  Required   
-.RE
-.PP
-
-.PP
-\fBClass Members:\fP
-.RS 4
-object \fIbone\fP bone Type: \fRstring\fP or \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIcategories\fP categories Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIelasticity\fP elasticity Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIfriction\fP friction Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIlength\fP length Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fImask\fP mask Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImass\fP mass Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fImode\fP mode Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIoffsetRotation\fP offsetRotation Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIoffsetX\fP offsetX Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIoffsetY\fP offsetY Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIradius\fP radius Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-.RE
-.PP
-.SH "struct pdg::AnimationPhysicsDefinition"
-.PP 
-\fBAnimationPhysicsDefinition\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
- 
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  bodies  Array of \fBAnimationPhysicsBodyDefinition\fP  Required  joints  Array of \fBAnimationPhysicsJointDefinition\fP  Optional  rootBody  \fRnumber\fP  Optional  rootMode  \fRnumber\fP  Optional  selfCollisions  \fRboolean\fP  Optional  version  \fR1\fP  Optional   
-.RE
-.PP
-
-.PP
-\fBClass Members:\fP
-.RS 4
-object \fIbodies\fP bodies Type: Array of \fBAnimationPhysicsBodyDefinition\fP\&. Required\&. 
-.br
-.PP
-object \fIjoints\fP joints Type: Array of \fBAnimationPhysicsJointDefinition\fP\&. Optional\&. 
-.br
-.PP
-number \fIrootBody\fP rootBody Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIrootMode\fP rootMode Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-boolean \fIselfCollisions\fP selfCollisions Type: \fRboolean\fP\&. Optional\&. 
-.br
-.PP
-object \fIversion\fP version Type: \fR1\fP\&. Optional\&. 
-.br
-.PP
-.RE
-.PP
-.SH "struct pdg::AnimationPhysicsDriveOptions"
-.PP 
-\fBAnimationPhysicsDriveOptions\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
- 
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  dampingRatio  \fRnumber\fP  Optional  direction  \fRnumber\fP  Optional  frequency  \fRnumber\fP  Optional  maxForce  \fRnumber\fP  Required  maxTorque  \fRnumber\fP  Required   
-.RE
-.PP
-
-.PP
-\fBClass Members:\fP
-.RS 4
-number \fIdampingRatio\fP dampingRatio Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIdirection\fP direction Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIfrequency\fP frequency Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxForce\fP maxForce Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fImaxTorque\fP maxTorque Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-.RE
-.PP
-.SH "struct pdg::AnimationPhysicsDriveSettings"
-.PP 
-\fBAnimationPhysicsDriveSettings\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
- 
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  dampingRatio  \fRnumber\fP  Required  direction  \fRnumber\fP  Required  frequency  \fRnumber\fP  Required  maxForce  \fRnumber\fP  Required  maxTorque  \fRnumber\fP  Required   
-.RE
-.PP
-
-.PP
-\fBClass Members:\fP
-.RS 4
-number \fIdampingRatio\fP dampingRatio Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIdirection\fP direction Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIfrequency\fP frequency Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fImaxForce\fP maxForce Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fImaxTorque\fP maxTorque Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-.RE
-.PP
-.SH "struct pdg::AnimationPhysicsJointDefinition"
-.PP 
-\fBAnimationPhysicsJointDefinition\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
- 
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  child  \fRnumber\fP  Required  childX  \fRnumber\fP  Optional  childY  \fRnumber\fP  Optional  collide  \fRboolean\fP  Optional  maxAngle  \fRnumber\fP  Optional  maxForce  \fRnumber\fP  Optional  minAngle  \fRnumber\fP  Optional  parent  \fRnumber\fP  Required  parentX  \fRnumber\fP  Optional  parentY  \fRnumber\fP  Optional   
-.RE
-.PP
-
-.PP
-\fBClass Members:\fP
-.RS 4
-number \fIchild\fP child Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIchildX\fP childX Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIchildY\fP childY Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-boolean \fIcollide\fP collide Type: \fRboolean\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxAngle\fP maxAngle Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxForce\fP maxForce Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIminAngle\fP minAngle Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIparent\fP parent Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIparentX\fP parentX Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIparentY\fP parentY Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-.RE
-.PP
 .SH "struct pdg::AnimationPose"
 .PP 
 Independent pose snapshot; bone and binding transforms are local to their parent\&. 
@@ -1461,17 +912,17 @@ Documentation-only JavaScript shape, not a runtime constructor\&.
 .PP
 \fBFields\fP
 .RS 4
-Field  Type  Required/default  Meaning  bindings  Array of \fBAnimationBindingPose\fP  Required  bones  Array of \fBAnimationBonePose\fP  Required  rigRevision  \fRstring\fP  Required  tags  Array of \fBAnimationTags\fP  Required  variables  Array of \fBAnimationVariable\fP  Required   
+Field  Type  Required/default  Meaning  bones  Array of \fBAnimationBonePose\fP  Required  rigObjects  Array of \fBRigObjectPose\fP  Required  rigRevision  \fRstring\fP  Required  tags  Array of \fBAnimationTags\fP  Required  variables  Array of \fBAnimationVariable\fP  Required   
 .RE
 .PP
 
 .PP
 \fBClass Members:\fP
 .RS 4
-object \fIbindings\fP bindings Type: Array of \fBAnimationBindingPose\fP\&. Required\&. 
+object \fIbones\fP bones Type: Array of \fBAnimationBonePose\fP\&. Required\&. 
 .br
 .PP
-object \fIbones\fP bones Type: Array of \fBAnimationBonePose\fP\&. Required\&. 
+object \fIrigObjects\fP rigObjects Type: Array of \fBRigObjectPose\fP\&. Required\&. 
 .br
 .PP
 string \fIrigRevision\fP rigRevision Type: \fRstring\fP\&. Required\&. 
@@ -1670,6 +1121,36 @@ Documentation-only JavaScript shape, not a runtime constructor\&.
 .RE
 .PP
 
+.SH "struct pdg::CameraFacing"
+.PP 
+\fBCameraFacing\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  pitch  \fRnumber\fP  Required  yaw  \fRnumber\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fIpitch\fP pitch Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIyaw\fP yaw Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
 .SH "struct pdg::CameraMatchCutOptions"
 .PP 
 \fBCameraMatchCutOptions\fP\&. 
@@ -2158,51 +1639,6 @@ Method  Result  Behavior  cancel()  \fRvoid\fP  Unregister this handler\&.
 .RE
 .PP
 
-.SH "struct pdg::FABRIKResult"
-.PP 
-\fBFABRIKResult\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
- 
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  converged  \fRboolean\fP  Required  iterations  \fRnumber\fP  Required  limited  \fRboolean\fP  Required  reached  \fRboolean\fP  Required  reachError  \fRnumber\fP  Required  solveError  \fRnumber\fP  Required  withinGeometricReach  \fRboolean\fP  Required   
-.RE
-.PP
-
-.PP
-\fBClass Members:\fP
-.RS 4
-boolean \fIconverged\fP converged Type: \fRboolean\fP\&. Required\&. 
-.br
-.PP
-number \fIiterations\fP iterations Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-boolean \fIlimited\fP limited Type: \fRboolean\fP\&. Required\&. 
-.br
-.PP
-boolean \fIreached\fP reached Type: \fRboolean\fP\&. Required\&. 
-.br
-.PP
-number \fIreachError\fP reachError Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIsolveError\fP solveError Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-boolean \fIwithinGeometricReach\fP withinGeometricReach Type: \fRboolean\fP\&. Required\&. 
-.br
-.PP
-.RE
-.PP
 .SH "struct pdg::FileFindData"
 .PP 
 Native search handle\&. Obtain from findFirst and release using findClose\&. 
@@ -2232,6 +1668,917 @@ boolean \fIisDirectory\fP isDirectory Type: \fRboolean\fP\&. Required\&.
 .br
 .PP
 string \fInodeName\fP nodeName Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::GearAttributes"
+.PP 
+\fBGearAttributes\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  maxTorque  \fRnumber\fP  Optional  mode  \fR"auto"\fP or \fR"animated"\fP or \fR"physical"\fP  Optional  phase  \fRnumber\fP  Optional  ratio  \fRnumber\fP  Optional   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fImaxTorque\fP maxTorque Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+object \fImode\fP mode Type: \fR"auto"\fP or \fR"animated"\fP or \fR"physical"\fP\&. Optional\&. 
+.br
+.PP
+number \fIphase\fP phase Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIratio\fP ratio Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::IKOptions"
+.PP 
+\fBIKOptions\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  bendDirection  \fRnumber\fP int  Optional  maxIterations  \fRnumber\fP int  Optional  tolerance  \fRnumber\fP  Optional   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+int \fIbendDirection\fP bendDirection Type: \fRnumber\fP int\&. Optional\&. 
+.br
+.PP
+int \fImaxIterations\fP maxIterations Type: \fRnumber\fP int\&. Optional\&. 
+.br
+.PP
+number \fItolerance\fP tolerance Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::IKResult"
+.PP 
+\fBIKResult\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  actualError  \fRnumber\fP  Required  blocked  \fRboolean\fP  Required  iterations  \fRnumber\fP int  Required  limited  \fRboolean\fP  Required  positionError  \fRnumber\fP  Required  reached  \fRboolean\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fIactualError\fP actualError Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+boolean \fIblocked\fP blocked Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+int \fIiterations\fP iterations Type: \fRnumber\fP int\&. Required\&. 
+.br
+.PP
+boolean \fIlimited\fP limited Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+number \fIpositionError\fP positionError Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+boolean \fIreached\fP reached Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::IKSolverInput"
+.PP 
+\fBIKSolverInput\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  locked  Array of \fRboolean\fP  Required  maximum  Array of \fRnumber\fP  Required  minimum  Array of \fRnumber\fP  Required  options  \fBIKOptions\fP  Required  parent  \fBAnimationTransform\fP  Required  target  \fBXY\fP  Required  transforms  Array of \fBAnimationTransform\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+object \fIlocked\fP locked Type: Array of \fRboolean\fP\&. Required\&. 
+.br
+.PP
+object \fImaximum\fP maximum Type: Array of \fRnumber\fP\&. Required\&. 
+.br
+.PP
+object \fIminimum\fP minimum Type: Array of \fRnumber\fP\&. Required\&. 
+.br
+.PP
+\fBIKOptions\fP \fIoptions\fP options Type: \fBIKOptions\fP\&. Required\&. 
+.br
+.PP
+\fBAnimationTransform\fP \fIparent\fP parent Type: \fBAnimationTransform\fP\&. Required\&. 
+.br
+.PP
+\fBXY\fP \fItarget\fP target Type: \fBXY\fP\&. Required\&. 
+.br
+.PP
+object \fItransforms\fP transforms Type: Array of \fBAnimationTransform\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::IKSolverOutput"
+.PP 
+\fBIKSolverOutput\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  iterations  \fRnumber\fP int  Optional  rotations  Array of \fRnumber\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+int \fIiterations\fP iterations Type: \fRnumber\fP int\&. Optional\&. 
+.br
+.PP
+object \fIrotations\fP rotations Type: Array of \fRnumber\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::IKTargetSpace"
+.PP 
+\fBIKTargetSpace\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+\fBType\fP
+.RS 4
+\fRnumber\fP int or \fR"world"\fP or \fR"sprite"\fP or \fR"rig"\fP or \fR"local"\fP\&. 
+.RE
+.PP
+
+.SH "struct pdg::InputActionOptions"
+.PP 
+\fBInputActionOptions\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  mode  \fR"direction"\fP or \fR"position"\fP or \fR"delta"\fP  Optional  type  \fR"button"\fP or \fR"axis"\fP or \fR"vector2"\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+object \fImode\fP mode Type: \fR"direction"\fP or \fR"position"\fP or \fR"delta"\fP\&. Optional\&. 
+.br
+.PP
+object \fItype\fP type Type: \fR"button"\fP or \fR"axis"\fP or \fR"vector2"\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::InputActionState"
+.PP 
+\fBInputActionState\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  cancellationReason  \fRstring\fP  Required  held  \fRboolean\fP  Required  pressed  \fRboolean\fP  Required  released  \fRboolean\fP  Required  value  \fRnumber\fP  Required  vector  \fBInputVector\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+string \fIcancellationReason\fP cancellationReason Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
+boolean \fIheld\fP held Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+boolean \fIpressed\fP pressed Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+boolean \fIreleased\fP released Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+number \fIvalue\fP value Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+\fBInputVector\fP \fIvector\fP vector Type: \fBInputVector\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::InputBinding"
+.PP 
+\fBInputBinding\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  bounds  \fBInputBounds\fP  Optional  button  \fRnumber\fP or \fR"left"\fP or \fR"right"\fP or \fR"middle"\fP  Optional  code  \fRstring\fP  Optional  component  \fR"x"\fP or \fR"y"\fP  Optional  coordinateSpace  \fR"port"\fP  Optional  down  \fRstring\fP  Optional  id  \fRstring\fP  Required  left  \fRstring\fP  Optional  modifiers  \fRnumber\fP  Optional  name  \fRstring\fP  Optional  negative  \fRstring\fP  Optional  normalize  \fRboolean\fP  Optional  positive  \fRstring\fP  Optional  radius  \fRnumber\fP  Optional  right  \fRstring\fP  Optional  share  \fRboolean\fP  Optional  source  \fR"key"\fP or \fR"mouseButton"\fP or \fR"keyAxis"\fP or \fR"keyVector"\fP or \fR"pointerPosition"\fP or \fR"pointerDelta"\fP or \fR"pointerDrag"\fP or \fR"wheel"\fP or \fR"touchButton"\fP or \fR"touchDrag"\fP or \fR"touchStick"\fP or \fR"programmatic"\fP  Required  up  \fRstring\fP  Optional   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+\fBInputBounds\fP \fIbounds\fP bounds Type: \fBInputBounds\fP\&. Optional\&. 
+.br
+.PP
+object \fIbutton\fP button Type: \fRnumber\fP or \fR"left"\fP or \fR"right"\fP or \fR"middle"\fP\&. Optional\&. 
+.br
+.PP
+string \fIcode\fP code Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+object \fIcomponent\fP component Type: \fR"x"\fP or \fR"y"\fP\&. Optional\&. 
+.br
+.PP
+object \fIcoordinateSpace\fP coordinateSpace Type: \fR"port"\fP\&. Optional\&. 
+.br
+.PP
+string \fIdown\fP down Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+string \fIid\fP id Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
+string \fIleft\fP left Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+number \fImodifiers\fP modifiers Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+string \fIname\fP name Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+string \fInegative\fP negative Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+boolean \fInormalize\fP normalize Type: \fRboolean\fP\&. Optional\&. 
+.br
+.PP
+string \fIpositive\fP positive Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+number \fIradius\fP radius Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+string \fIright\fP right Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+boolean \fIshare\fP share Type: \fRboolean\fP\&. Optional\&. 
+.br
+.PP
+object \fIsource\fP source Type: \fR"key"\fP or \fR"mouseButton"\fP or \fR"keyAxis"\fP or \fR"keyVector"\fP or \fR"pointerPosition"\fP or \fR"pointerDelta"\fP or \fR"pointerDrag"\fP or \fR"wheel"\fP or \fR"touchButton"\fP or \fR"touchDrag"\fP or \fR"touchStick"\fP or \fR"programmatic"\fP\&. Required\&. 
+.br
+.PP
+string \fIup\fP up Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::InputBounds"
+.PP 
+\fBInputBounds\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  bottom  \fRnumber\fP  Required  left  \fRnumber\fP  Required  right  \fRnumber\fP  Required  top  \fRnumber\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fIbottom\fP bottom Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIleft\fP left Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIright\fP right Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fItop\fP top Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::InputCaptureOptions"
+.PP 
+\fBInputCaptureOptions\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  devices  Array of \fR"keyboard"\fP or \fR"mouse"\fP or \fR"touch"\fP or \fR"programmatic"\fP  Optional  movementThreshold  \fRnumber\fP  Optional  timeoutSeconds  \fRnumber\fP  Optional   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+object \fIdevices\fP devices Type: Array of \fR"keyboard"\fP or \fR"mouse"\fP or \fR"touch"\fP or \fR"programmatic"\fP\&. Optional\&. 
+.br
+.PP
+number \fImovementThreshold\fP movementThreshold Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fItimeoutSeconds\fP timeoutSeconds Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::InputCaptureResult"
+.PP 
+\fBInputCaptureResult\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  binding  \fBInputBinding\fP or \fRnull\fP  Required  status  \fR"idle"\fP or \fR"waiting"\fP or \fR"candidate"\fP or \fR"cancelled"\fP or \fR"timeout"\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+\fBInputBinding\fP \fIbinding\fP binding Type: \fBInputBinding\fP or \fRnull\fP\&. Required\&. 
+.br
+.PP
+object \fIstatus\fP status Type: \fR"idle"\fP or \fR"waiting"\fP or \fR"candidate"\fP or \fR"cancelled"\fP or \fR"timeout"\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::InputConflict"
+.PP 
+\fBInputConflict\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  action  \fRstring\fP  Required  context  \fRstring\fP  Required  slot  \fRstring\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+string \fIaction\fP action Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
+string \fIcontext\fP context Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
+string \fIslot\fP slot Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::InputContextOptions"
+.PP 
+\fBInputContextOptions\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  modal  \fRboolean\fP  Optional   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+boolean \fImodal\fP modal Type: \fRboolean\fP\&. Optional\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::InputOverride"
+.PP 
+\fBInputOverride\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  action  \fRstring\fP  Required  binding  \fBInputBinding\fP or \fRnull\fP  Required  context  \fRstring\fP  Required  slot  \fRstring\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+string \fIaction\fP action Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
+\fBInputBinding\fP \fIbinding\fP binding Type: \fBInputBinding\fP or \fRnull\fP\&. Required\&. 
+.br
+.PP
+string \fIcontext\fP context Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
+string \fIslot\fP slot Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::InputOverrides"
+.PP 
+\fBInputOverrides\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  overrides  Array of \fBInputOverride\fP  Required  version  \fR1\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+object \fIoverrides\fP overrides Type: Array of \fBInputOverride\fP\&. Required\&. 
+.br
+.PP
+object \fIversion\fP version Type: \fR1\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::InputRecordedCancelEvent"
+.PP 
+\fBInputRecordedCancelEvent\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  cancel  \fRstring\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+string \fIcancel\fP cancel Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::InputRecordedCaptureEvent"
+.PP 
+\fBInputRecordedCaptureEvent\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  captureStatus  \fR"cancelled"\fP or \fR"timeout"\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+object \fIcaptureStatus\fP captureStatus Type: \fR"cancelled"\fP or \fR"timeout"\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::InputRecordedFrame"
+.PP 
+\fBInputRecordedFrame\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  deltaSeconds  \fRnumber\fP  Required  events  Array of \fBInputRecordedSampleEvent\fP or \fBInputRecordedCancelEvent\fP or \fBInputRecordedCaptureEvent\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fIdeltaSeconds\fP deltaSeconds Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+object \fIevents\fP events Type: Array of \fBInputRecordedSampleEvent\fP or \fBInputRecordedCancelEvent\fP or \fBInputRecordedCaptureEvent\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::InputRecordedSample"
+.PP 
+\fBInputRecordedSample\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  button  \fRnumber\fP  Optional  code  \fRstring\fP  Optional  contact  \fRnumber\fP or \fRstring\fP  Optional  coordinateSpace  \fR"port"\fP  Optional  displayLabel  \fRstring\fP  Optional  down  \fRboolean\fP  Optional  kind  \fR"key"\fP or \fR"mouseButton"\fP or \fR"pointer"\fP or \fR"wheel"\fP or \fR"touchBegin"\fP or \fR"touchMove"\fP or \fR"touchEnd"\fP or \fR"touchCancel"\fP or \fR"programmatic"\fP or \fR"focusLost"\fP  Required  modifiers  \fRnumber\fP  Optional  name  \fRstring\fP  Optional  x  \fRnumber\fP  Optional  y  \fRnumber\fP  Optional   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fIbutton\fP button Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+string \fIcode\fP code Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+object \fIcontact\fP contact Type: \fRnumber\fP or \fRstring\fP\&. Optional\&. 
+.br
+.PP
+object \fIcoordinateSpace\fP coordinateSpace Type: \fR"port"\fP\&. Optional\&. 
+.br
+.PP
+string \fIdisplayLabel\fP displayLabel Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+boolean \fIdown\fP down Type: \fRboolean\fP\&. Optional\&. 
+.br
+.PP
+object \fIkind\fP kind Type: \fR"key"\fP or \fR"mouseButton"\fP or \fR"pointer"\fP or \fR"wheel"\fP or \fR"touchBegin"\fP or \fR"touchMove"\fP or \fR"touchEnd"\fP or \fR"touchCancel"\fP or \fR"programmatic"\fP or \fR"focusLost"\fP\&. Required\&. 
+.br
+.PP
+number \fImodifiers\fP modifiers Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+string \fIname\fP name Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+number \fIx\fP x Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIy\fP y Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::InputRecordedSampleEvent"
+.PP 
+\fBInputRecordedSampleEvent\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  sample  \fBInputRecordedSample\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+\fBInputRecordedSample\fP \fIsample\fP sample Type: \fBInputRecordedSample\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::InputReplayStatus"
+.PP 
+\fBInputReplayStatus\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  deltaSeconds  \fRnumber\fP  Required  finished  \fRboolean\fP  Required  frame  \fRnumber\fP  Required  playing  \fRboolean\fP  Required  totalFrames  \fRnumber\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fIdeltaSeconds\fP deltaSeconds Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+boolean \fIfinished\fP finished Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+number \fIframe\fP frame Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+boolean \fIplaying\fP playing Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+number \fItotalFrames\fP totalFrames Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::InputSample"
+.PP 
+\fBInputSample\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  button  \fRnumber\fP  Optional  code  \fRstring\fP  Optional  contact  \fRnumber\fP  Optional  coordinateSpace  \fR"port"\fP  Optional  displayLabel  \fRstring\fP  Optional  down  \fRboolean\fP  Optional  kind  \fR"key"\fP or \fR"mouseButton"\fP or \fR"pointer"\fP or \fR"wheel"\fP or \fR"touchBegin"\fP or \fR"touchMove"\fP or \fR"touchEnd"\fP or \fR"touchCancel"\fP or \fR"programmatic"\fP or \fR"focusLost"\fP  Required  modifiers  \fRnumber\fP  Optional  name  \fRstring\fP  Optional  x  \fRnumber\fP  Optional  y  \fRnumber\fP  Optional   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fIbutton\fP button Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+string \fIcode\fP code Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+number \fIcontact\fP contact Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+object \fIcoordinateSpace\fP coordinateSpace Type: \fR"port"\fP\&. Optional\&. 
+.br
+.PP
+string \fIdisplayLabel\fP displayLabel Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+boolean \fIdown\fP down Type: \fRboolean\fP\&. Optional\&. 
+.br
+.PP
+object \fIkind\fP kind Type: \fR"key"\fP or \fR"mouseButton"\fP or \fR"pointer"\fP or \fR"wheel"\fP or \fR"touchBegin"\fP or \fR"touchMove"\fP or \fR"touchEnd"\fP or \fR"touchCancel"\fP or \fR"programmatic"\fP or \fR"focusLost"\fP\&. Required\&. 
+.br
+.PP
+number \fImodifiers\fP modifiers Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+string \fIname\fP name Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+number \fIx\fP x Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIy\fP y Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::InputStream"
+.PP 
+\fBInputStream\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  configuration  \fRobject\fP  Required  format  \fR"pdg-input-stream"\fP  Required  frames  Array of \fBInputRecordedFrame\fP  Required  initial  \fRobject\fP  Required  version  \fR1\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+object \fIconfiguration\fP configuration Type: \fRobject\fP\&. Required\&. 
+.br
+.PP
+object \fIformat\fP format Type: \fR"pdg-input-stream"\fP\&. Required\&. 
+.br
+.PP
+object \fIframes\fP frames Type: Array of \fBInputRecordedFrame\fP\&. Required\&. 
+.br
+.PP
+object \fIinitial\fP initial Type: \fRobject\fP\&. Required\&. 
+.br
+.PP
+object \fIversion\fP version Type: \fR1\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::InputVector"
+.PP 
+\fBInputVector\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  x  \fRnumber\fP  Required  y  \fRnumber\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fIx\fP x Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIy\fP y Type: \fRnumber\fP\&. Required\&. 
 .br
 .PP
 .RE
@@ -2287,9 +2634,9 @@ string \fItype\fP type Type: \fRstring\fP\&. Required\&.
 .PP
 .RE
 .PP
-.SH "struct pdg::JiggleJointState"
+.SH "struct pdg::JointBreakInfo"
 .PP 
-\fBJiggleJointState\fP\&. 
+\fBJointBreakInfo\fP\&. 
 
 
 .PP
@@ -2302,7 +2649,175 @@ Documentation-only JavaScript shape, not a runtime constructor\&.
 .PP
 \fBFields\fP
 .RS 4
-Field  Type  Required/default  Meaning  angle  \fRnumber\fP  Required  desired  \fRnumber\fP  Required  pivotVelocityX  \fRnumber\fP  Required  pivotVelocityY  \fRnumber\fP  Required  pivotX  \fRnumber\fP  Required  pivotY  \fRnumber\fP  Required  velocity  \fRnumber\fP  Required   
+Field  Type  Required/default  Meaning  bodyA  \fR\fBPhysicsBody\fP\fP  Required  bodyB  \fR\fBPhysicsBody\fP\fP  Required  force  \fRnumber\fP  Required  joint  \fR\fBJoint\fP\fP  Required  reason  \fR"force"\fP or \fR"torque"\fP  Required  threshold  \fRnumber\fP  Required  torque  \fRnumber\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+\fBPhysicsBody\fP \fIbodyA\fP bodyA Type: \fR\fBPhysicsBody\fP\fP\&. Required\&. 
+.br
+.PP
+\fBPhysicsBody\fP \fIbodyB\fP bodyB Type: \fR\fBPhysicsBody\fP\fP\&. Required\&. 
+.br
+.PP
+number \fIforce\fP force Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+\fBJoint\fP \fIjoint\fP joint Type: \fR\fBJoint\fP\fP\&. Required\&. 
+.br
+.PP
+object \fIreason\fP reason Type: \fR"force"\fP or \fR"torque"\fP\&. Required\&. 
+.br
+.PP
+number \fIthreshold\fP threshold Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fItorque\fP torque Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::JointChainIKResult"
+.PP 
+\fBJointChainIKResult\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  angleError  \fRnumber\fP  Required  converged  \fRboolean\fP  Required  coordinates  Array of Array of \fRnumber\fP  Required  frames  Array of \fBJointFrame\fP  Required  iterations  \fRnumber\fP uint  Required  limited  \fRboolean\fP  Required  positionError  \fRnumber\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fIangleError\fP angleError Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+boolean \fIconverged\fP converged Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+object \fIcoordinates\fP coordinates Type: Array of Array of \fRnumber\fP\&. Required\&. 
+.br
+.PP
+object \fIframes\fP frames Type: Array of \fBJointFrame\fP\&. Required\&. 
+.br
+.PP
+number uint \fIiterations\fP iterations Type: \fRnumber\fP uint\&. Required\&. 
+.br
+.PP
+boolean \fIlimited\fP limited Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+number \fIpositionError\fP positionError Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::JointCoordinateSample"
+.PP 
+\fBJointCoordinateSample\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  position  \fRnumber\fP  Required  seconds  \fRnumber\fP  Required  velocity  \fRnumber\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fIposition\fP position Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIseconds\fP seconds Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIvelocity\fP velocity Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::JointDiagnostics"
+.PP 
+\fBJointDiagnostics\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  angleError  \fRnumber\fP  Required  error  \fRstring\fP  Required  force  \fRnumber\fP  Required  positionError  \fRnumber\fP  Required  rank  \fRnumber\fP uint  Required  saturated  \fRboolean\fP  Required  torque  \fRnumber\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fIangleError\fP angleError Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+string \fIerror\fP error Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
+number \fIforce\fP force Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIpositionError\fP positionError Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number uint \fIrank\fP rank Type: \fRnumber\fP uint\&. Required\&. 
+.br
+.PP
+boolean \fIsaturated\fP saturated Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+number \fItorque\fP torque Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::JointFrame"
+.PP 
+\fBJointFrame\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  angle  \fRnumber\fP  Required  x  \fRnumber\fP  Required  y  \fRnumber\fP  Required   
 .RE
 .PP
 
@@ -2312,29 +2827,17 @@ Field  Type  Required/default  Meaning  angle  \fRnumber\fP  Required  desired  
 number \fIangle\fP angle Type: \fRnumber\fP\&. Required\&. 
 .br
 .PP
-number \fIdesired\fP desired Type: \fRnumber\fP\&. Required\&. 
+number \fIx\fP x Type: \fRnumber\fP\&. Required\&. 
 .br
 .PP
-number \fIpivotVelocityX\fP pivotVelocityX Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIpivotVelocityY\fP pivotVelocityY Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIpivotX\fP pivotX Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIpivotY\fP pivotY Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIvelocity\fP velocity Type: \fRnumber\fP\&. Required\&. 
+number \fIy\fP y Type: \fRnumber\fP\&. Required\&. 
 .br
 .PP
 .RE
 .PP
-.SH "struct pdg::JiggleResult"
+.SH "struct pdg::JointIKOptions"
 .PP 
-\fBJiggleResult\fP\&. 
+\fBJointIKOptions\fP\&. 
 
 
 .PP
@@ -2347,45 +2850,27 @@ Documentation-only JavaScript shape, not a runtime constructor\&.
 .PP
 \fBFields\fP
 .RS 4
-Field  Type  Required/default  Meaning  desiredTarget  \fBJiggleTarget\fP  Required  effectiveTarget  \fBJiggleTarget\fP  Required  filteredTarget  \fBJiggleTarget\fP  Required  influence  \fRnumber\fP  Required  lagDistance  \fRnumber\fP  Required  limited  \fRboolean\fP  Required  reset  \fRboolean\fP  Required  simulatedSeconds  \fRnumber\fP  Required  substeps  \fRnumber\fP  Required   
+Field  Type  Required/default  Meaning  matchOrientation  \fRboolean\fP  Optional  maxIterations  \fRnumber\fP uint  Optional  tolerance  \fRnumber\fP  Optional   
 .RE
 .PP
 
 .PP
 \fBClass Members:\fP
 .RS 4
-\fBJiggleTarget\fP \fIdesiredTarget\fP desiredTarget Type: \fBJiggleTarget\fP\&. Required\&. 
+boolean \fImatchOrientation\fP matchOrientation Type: \fRboolean\fP\&. Optional\&. 
 .br
 .PP
-\fBJiggleTarget\fP \fIeffectiveTarget\fP effectiveTarget Type: \fBJiggleTarget\fP\&. Required\&. 
+number uint \fImaxIterations\fP maxIterations Type: \fRnumber\fP uint\&. Optional\&. 
 .br
 .PP
-\fBJiggleTarget\fP \fIfilteredTarget\fP filteredTarget Type: \fBJiggleTarget\fP\&. Required\&. 
-.br
-.PP
-number \fIinfluence\fP influence Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIlagDistance\fP lagDistance Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-boolean \fIlimited\fP limited Type: \fRboolean\fP\&. Required\&. 
-.br
-.PP
-boolean \fIreset\fP reset Type: \fRboolean\fP\&. Required\&. 
-.br
-.PP
-number \fIsimulatedSeconds\fP simulatedSeconds Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIsubsteps\fP substeps Type: \fRnumber\fP\&. Required\&. 
+number \fItolerance\fP tolerance Type: \fRnumber\fP\&. Optional\&. 
 .br
 .PP
 .RE
 .PP
-.SH "struct pdg::JiggleState"
+.SH "struct pdg::JointIKSolverSet"
 .PP 
-\fBJiggleState\fP\&. 
+\fBJointIKSolverSet\fP\&. 
 
 
 .PP
@@ -2398,38 +2883,47 @@ Documentation-only JavaScript shape, not a runtime constructor\&.
 .PP
 \fBFields\fP
 .RS 4
-Field  Type  Required/default  Meaning  chain  Array of \fRnumber\fP uint  Required  ik  \fRnumber\fP uint  Required  initialized  \fRboolean\fP  Required  joints  Array of \fBJiggleJointState\fP  Required  mode  \fRnumber\fP uint  Required  rigRevision  \fRstring\fP  Required  velocityX  \fRnumber\fP  Required  velocityY  \fRnumber\fP  Required  version  \fR1\fP  Required  x  \fRnumber\fP  Required  y  \fRnumber\fP  Required   
+Field  Type  Required/default  Meaning  list  \fBJointIKList\fP  Required  reset  \fBJointIKReset\fP  Required  select  \fBJointIKSelect\fP  Required   
 .RE
 .PP
 
 .PP
 \fBClass Members:\fP
 .RS 4
-object \fIchain\fP chain Type: Array of \fRnumber\fP uint\&. Required\&. 
+\fBJointIKList\fP \fIlist\fP list Type: \fBJointIKList\fP\&. Required\&. 
 .br
 .PP
-number uint \fIik\fP ik Type: \fRnumber\fP uint\&. Required\&. 
+\fBJointIKReset\fP \fIreset\fP reset Type: \fBJointIKReset\fP\&. Required\&. 
 .br
 .PP
-boolean \fIinitialized\fP initialized Type: \fRboolean\fP\&. Required\&. 
+\fBJointIKSelect\fP \fIselect\fP select Type: \fBJointIKSelect\fP\&. Required\&. 
 .br
 .PP
-object \fIjoints\fP joints Type: Array of \fBJiggleJointState\fP\&. Required\&. 
-.br
+.RE
 .PP
-number uint \fImode\fP mode Type: \fRnumber\fP uint\&. Required\&. 
-.br
+.SH "struct pdg::JointIKTarget"
+.PP 
+\fBJointIKTarget\fP\&. 
+
+
 .PP
-string \fIrigRevision\fP rigRevision Type: \fRstring\fP\&. Required\&. 
-.br
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
 .PP
-number \fIvelocityX\fP velocityX Type: \fRnumber\fP\&. Required\&. 
-.br
+ 
 .PP
-number \fIvelocityY\fP velocityY Type: \fRnumber\fP\&. Required\&. 
-.br
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  angle  \fRnumber\fP  Optional  x  \fRnumber\fP  Required  y  \fRnumber\fP  Required   
+.RE
 .PP
-object \fIversion\fP version Type: \fR1\fP\&. Required\&. 
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fIangle\fP angle Type: \fRnumber\fP\&. Optional\&. 
 .br
 .PP
 number \fIx\fP x Type: \fRnumber\fP\&. Required\&. 
@@ -2440,9 +2934,9 @@ number \fIy\fP y Type: \fRnumber\fP\&. Required\&.
 .PP
 .RE
 .PP
-.SH "struct pdg::JiggleTarget"
+.SH "struct pdg::JointSegmentDefinition"
 .PP 
-\fBJiggleTarget\fP\&. 
+\fBJointSegmentDefinition\fP\&. 
 
 
 .PP
@@ -2455,17 +2949,134 @@ Documentation-only JavaScript shape, not a runtime constructor\&.
 .PP
 \fBFields\fP
 .RS 4
-Field  Type  Required/default  Meaning  x  \fRnumber\fP  Required  y  \fRnumber\fP  Required   
+Field  Type  Required/default  Meaning  direction  \fBXY\fP  Required  fixed  \fRboolean\fP  Required  frame  \fBJointFrame\fP  Required  id  \fRstring\fP  Required  kind  \fRnumber\fP int  Required  motion  \fR\fBJointMotionAttributes\fP\fP  Required   
 .RE
 .PP
 
 .PP
 \fBClass Members:\fP
 .RS 4
-number \fIx\fP x Type: \fRnumber\fP\&. Required\&. 
+\fBXY\fP \fIdirection\fP direction Type: \fBXY\fP\&. Required\&. 
 .br
 .PP
-number \fIy\fP y Type: \fRnumber\fP\&. Required\&. 
+boolean \fIfixed\fP fixed Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+\fBJointFrame\fP \fIframe\fP frame Type: \fBJointFrame\fP\&. Required\&. 
+.br
+.PP
+string \fIid\fP id Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
+int \fIkind\fP kind Type: \fRnumber\fP int\&. Required\&. 
+.br
+.PP
+\fBJointMotionAttributes\fP \fImotion\fP motion Type: \fR\fBJointMotionAttributes\fP\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::JointSlotDefinition"
+.PP 
+\fBJointSlotDefinition\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  direction  \fBXY\fP  Required  length  \fRnumber\fP  Required  motion  \fR\fBSlideAttributes\fP\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+\fBXY\fP \fIdirection\fP direction Type: \fBXY\fP\&. Required\&. 
+.br
+.PP
+number \fIlength\fP length Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+\fBSlideAttributes\fP \fImotion\fP motion Type: \fR\fBSlideAttributes\fP\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::JointSolverInfo"
+.PP 
+\fBJointSolverInfo\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  implementation  \fRstring\fP  Required  required  \fRboolean\fP  Required  role  \fRstring\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+string \fIimplementation\fP implementation Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
+boolean \fIrequired\fP required Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+string \fIrole\fP role Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::JointState"
+.PP 
+\fBJointState\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  active  \fRboolean\fP  Required  broken  \fRboolean\fP  Required  coordinates  Array of \fRnumber\fP  Required  revision  \fRnumber\fP  Required  velocities  Array of \fRnumber\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+boolean \fIactive\fP active Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+boolean \fIbroken\fP broken Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+object \fIcoordinates\fP coordinates Type: Array of \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIrevision\fP revision Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+object \fIvelocities\fP velocities Type: Array of \fRnumber\fP\&. Required\&. 
 .br
 .PP
 .RE
@@ -2503,7 +3114,7 @@ Documentation-only JavaScript shape, not a runtime constructor\&.
 .PP
 \fBFields\fP
 .RS 4
-Field  Type  Required/default  Meaning  emitter  \fR\fBEventEmitter\fP\fP  Required  eventType  \fRnumber\fP  Required  keyCode  \fRnumber\fP  Required  
+Field  Type  Required/default  Meaning  displayLabel  \fRstring\fP  Required  emitter  \fR\fBEventEmitter\fP\fP  Required  eventType  \fRnumber\fP  Required  keyCode  \fRnumber\fP  Required  modifiers  \fRnumber\fP  Required  physicalCode  \fRstring\fP  Required  
 .RE
 .PP
 Generated by the \fBEventManager\fP when the user pushes down on a key (\fBpdg\&.eventType_KeyDown\fP) or releases a key (\fBpdg\&.eventType_KeyUp\fP)\&. Use this for arcade style key handling\&.
@@ -2575,6 +3186,9 @@ If you need to check for specific keys in a cross-platform way, use \fBpdg\&.eve
 .PP
 \fBClass Members:\fP
 .RS 4
+string \fIdisplayLabel\fP displayLabel Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
 \fBEventEmitter\fP \fIemitter\fP emitter Type: \fR\fBEventEmitter\fP\fP\&. Required\&. 
 .br
 .PP
@@ -2582,6 +3196,12 @@ number \fIeventType\fP eventType Type: \fRnumber\fP\&. Required\&.
 .br
 .PP
 number \fIkeyCode\fP keyCode Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fImodifiers\fP modifiers Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+string \fIphysicalCode\fP physicalCode Type: \fRstring\fP\&. Required\&. 
 .br
 .PP
 .RE
@@ -2667,6 +3287,36 @@ number \fIunicode\fP unicode Type: \fRnumber\fP\&. Required\&.
 .PP
 .RE
 .PP
+.SH "struct pdg::MorphPreparationOptions"
+.PP 
+\fBMorphPreparationOptions\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  landmarks  Array of Array of \fRnumber\fP uint  Optional  maxPoints  \fRnumber\fP uint  Optional   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+object \fIlandmarks\fP landmarks Type: Array of Array of \fRnumber\fP uint\&. Optional\&. 
+.br
+.PP
+number uint \fImaxPoints\fP maxPoints Type: \fRnumber\fP uint\&. Optional\&. 
+.br
+.PP
+.RE
+.PP
 .SH "struct pdg::MouseEvent"
 .PP 
 \fBMouseEvent\fP\&. 
@@ -2683,7 +3333,7 @@ Documentation-only JavaScript shape, not a runtime constructor\&.
 .PP
 \fBFields\fP
 .RS 4
-Field  Type  Required/default  Meaning  alt  \fRboolean\fP  Required  buttonNumber  \fRnumber\fP  Required  ctrl  \fRboolean\fP  Required  emitter  \fR\fBEventEmitter\fP\fP  Required  eventType  \fRnumber\fP  Required  lastClickElapsed  \fRnumber\fP  Required  lastClickPos  \fR\fBPoint\fP\fP  Required  leftButton  \fRboolean\fP  Required  meta  \fRboolean\fP  Required  mousePos  \fR\fBPoint\fP\fP  Required  rightButton  \fRboolean\fP  Required  shift  \fRboolean\fP  Required  
+Field  Type  Required/default  Meaning  alt  \fRboolean\fP  Required  buttonNumber  \fRnumber\fP  Required  camera  \fR\fBCamera\fP\fP or \fRnull\fP  Required  cameraPos  \fR\fBPoint\fP\fP  Required  cancelled  \fRboolean\fP  Required  contactId  \fRnumber\fP  Required  ctrl  \fRboolean\fP  Required  deviceKind  \fRnumber\fP  Required  emitter  \fR\fBEventEmitter\fP\fP  Required  eventType  \fRnumber\fP  Required  lastClickElapsed  \fRnumber\fP  Required  lastClickPos  \fR\fBPoint\fP\fP  Required  leftButton  \fRboolean\fP  Required  meta  \fRboolean\fP  Required  mousePos  \fR\fBPoint\fP\fP  Required  port  \fR\fBPort\fP\fP or \fRnull\fP  Required  rightButton  \fRboolean\fP  Required  shift  \fRboolean\fP  Required  
 .RE
 .PP
 Generated by the \fBEventManager\fP whenever the user moves the mouse (\fBpdg\&.eventType_MouseMove\fP) or clicks a mouse button (\fBpdg\&.eventType_MouseDown\fP and \fBpdg\&.eventType_MouseUp\fP)\&.
@@ -2728,6 +3378,9 @@ on a touch device mouse moved events are only generated when the user is touchin
 A \fBSpriteLayer\fP has the ability to automatically handle these mouse events and generate \fBpdg\&.eventType_SpriteTouch\fP for any \fBSprite\fP that was clicked on, or pass these on as mouse events if no \fBSprite\fP was hit\&.
 .RE
 .PP
+The original \fR\fBmousePos\fP\fP remains in port coordinates\&. \fR\fBcamera\fP\fP identifies the frontmost eligible camera at that position on the main \fBPort\fP, or null when none matches\&. \fR\fBcameraPos\fP\fP converts that position through the camera without layer parallax; with no camera it equals \fR\fBmousePos\fP\fP\&.
+
+.PP
 \fBSee also\fP
 .RS 4
 \fBpdg\&.eventType_MouseDown\fP 
@@ -2767,7 +3420,22 @@ boolean \fIalt\fP alt Type: \fRboolean\fP\&. Required\&.
 number \fIbuttonNumber\fP buttonNumber Type: \fRnumber\fP\&. Required\&. 
 .br
 .PP
+\fBCamera\fP \fIcamera\fP camera Type: \fR\fBCamera\fP\fP or \fRnull\fP\&. Required\&. 
+.br
+.PP
+\fBPoint\fP \fIcameraPos\fP cameraPos Type: \fR\fBPoint\fP\fP\&. Required\&. 
+.br
+.PP
+boolean \fIcancelled\fP cancelled Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+number \fIcontactId\fP contactId Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
 boolean \fIctrl\fP ctrl Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+number \fIdeviceKind\fP deviceKind Type: \fRnumber\fP\&. Required\&. 
 .br
 .PP
 \fBEventEmitter\fP \fIemitter\fP emitter Type: \fR\fBEventEmitter\fP\fP\&. Required\&. 
@@ -2791,6 +3459,9 @@ boolean \fImeta\fP meta Type: \fRboolean\fP\&. Required\&.
 \fBPoint\fP \fImousePos\fP mousePos Type: \fR\fBPoint\fP\fP\&. Required\&. 
 .br
 .PP
+\fBPort\fP \fIport\fP port Type: \fR\fBPort\fP\fP or \fRnull\fP\&. Required\&. 
+.br
+.PP
 boolean \fIrightButton\fP rightButton Type: \fRboolean\fP\&. Required\&. 
 .br
 .PP
@@ -2799,11 +3470,10 @@ boolean \fIshift\fP shift Type: \fRboolean\fP\&. Required\&.
 .PP
 .RE
 .PP
-.SH "struct pdg::MouseTrackingEvent"
+.SH "struct pdg::NativeWebTransportTLSOptions"
 .PP 
-Browser mouse tracking payload; the native V8 converter does not deliver these events\&. 
+\fBNativeWebTransportTLSOptions\fP\&. 
 
-the mouse entered or left a tracking region (\fINOT IMPLEMENTED\fP)
 
 .PP
 \fBNote\fP
@@ -2815,50 +3485,44 @@ Documentation-only JavaScript shape, not a runtime constructor\&.
 .PP
 \fBFields\fP
 .RS 4
-Field  Type  Required/default  Meaning  alt  \fRboolean\fP  Required  buttonNumber  \fRnumber\fP  Required  ctrl  \fRboolean\fP  Required  emitter  \fR\fBEventEmitter\fP\fP  Required  eventType  \fRnumber\fP  Required  lastClickElapsed  \fRnumber\fP  Required  lastClickPos  \fR\fBPoint\fP\fP  Required  leftButton  \fRboolean\fP  Required  meta  \fRboolean\fP  Required  mousePos  \fR\fBPoint\fP\fP  Required  rightButton  \fRboolean\fP  Required  shift  \fRboolean\fP  Required  trackingRef  \fRnumber\fP  Required  
+Field  Type  Required/default  Meaning  caFile  \fRstring\fP  Optional   
 .RE
 .PP
 
 .PP
 \fBClass Members:\fP
 .RS 4
-boolean \fIalt\fP alt Type: \fRboolean\fP\&. Required\&. 
+string \fIcaFile\fP caFile Type: \fRstring\fP\&. Optional\&. 
 .br
 .PP
-number \fIbuttonNumber\fP buttonNumber Type: \fRnumber\fP\&. Required\&. 
+.RE
+.PP
+.SH "struct pdg::NetCertificateHash"
+.PP 
+\fBNetCertificateHash\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  algorithm  \fR"sha-256"\fP  Required  value  \fRUint8Array\fP or \fRArrayBuffer\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+object \fIalgorithm\fP algorithm Type: \fR"sha-256"\fP\&. Required\&. 
 .br
 .PP
-boolean \fIctrl\fP ctrl Type: \fRboolean\fP\&. Required\&. 
-.br
-.PP
-\fBEventEmitter\fP \fIemitter\fP emitter Type: \fR\fBEventEmitter\fP\fP\&. Required\&. 
-.br
-.PP
-number \fIeventType\fP eventType Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIlastClickElapsed\fP lastClickElapsed Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-\fBPoint\fP \fIlastClickPos\fP lastClickPos Type: \fR\fBPoint\fP\fP\&. Required\&. 
-.br
-.PP
-boolean \fIleftButton\fP leftButton Type: \fRboolean\fP\&. Required\&. 
-.br
-.PP
-boolean \fImeta\fP meta Type: \fRboolean\fP\&. Required\&. 
-.br
-.PP
-\fBPoint\fP \fImousePos\fP mousePos Type: \fR\fBPoint\fP\fP\&. Required\&. 
-.br
-.PP
-boolean \fIrightButton\fP rightButton Type: \fRboolean\fP\&. Required\&. 
-.br
-.PP
-boolean \fIshift\fP shift Type: \fRboolean\fP\&. Required\&. 
-.br
-.PP
-number \fItrackingRef\fP trackingRef Type: \fRnumber\fP\&. Required\&. 
+object \fIvalue\fP value Type: \fRUint8Array\fP or \fRArrayBuffer\fP\&. Required\&. 
 .br
 .PP
 .RE
@@ -2878,7 +3542,7 @@ Documentation-only JavaScript shape, not a runtime constructor\&.
 .PP
 \fBFields\fP
 .RS 4
-Field  Type  Required/default  Meaning  noDatagram  \fRboolean\fP  Optional   
+Field  Type  Required/default  Meaning  noDatagram  \fRboolean\fP  Optional  noFraming  \fRboolean\fP  Optional  noHandshake  \fRboolean\fP  Optional   
 .RE
 .PP
 
@@ -2886,6 +3550,12 @@ Field  Type  Required/default  Meaning  noDatagram  \fRboolean\fP  Optional
 \fBClass Members:\fP
 .RS 4
 boolean \fInoDatagram\fP noDatagram Type: \fRboolean\fP\&. Optional\&. 
+.br
+.PP
+boolean \fInoFraming\fP noFraming Type: \fRboolean\fP\&. Optional\&. 
+.br
+.PP
+boolean \fInoHandshake\fP noHandshake Type: \fRboolean\fP\&. Optional\&. 
 .br
 .PP
 .RE
@@ -2905,7 +3575,7 @@ Documentation-only JavaScript shape, not a runtime constructor\&.
 .PP
 \fBFields\fP
 .RS 4
-Field  Type  Required/default  Meaning  capabilityCacheTimeout  \fRnumber\fP  Optional  handshakeTimeout  \fRnumber\fP  Optional  host  \fRstring\fP  Optional  maxFrameSize  \fRnumber\fP  Optional  maxPendingBytes  \fRnumber\fP  Optional  port  \fRnumber\fP  Optional  secure  \fRboolean\fP  Optional  serverCertificateHashes  Array of \fRobject\fP  Optional  timeout  \fRnumber\fP  Optional  tls  \fRobject\fP  Optional  transportPolicy  \fRstring\fP  Optional  webPath  \fRstring\fP  Optional  webPort  \fRnumber\fP  Optional  webSocketUrl  \fRstring\fP  Optional  webTransportTimeout  \fRnumber\fP  Optional  webTransportUrl  \fRstring\fP  Optional   
+Field  Type  Required/default  Meaning  capabilityCacheTimeout  \fRnumber\fP  Optional  handshakeTimeout  \fRnumber\fP  Optional  host  \fRstring\fP  Optional  maxFrameSize  \fRnumber\fP  Optional  maxPendingBytes  \fRnumber\fP  Optional  port  \fRnumber\fP  Optional  secure  \fRboolean\fP  Optional  serverCertificateHashes  Array of \fBNetCertificateHash\fP  Optional  timeout  \fRnumber\fP  Optional  tls  native/node: \fBNodeTLSConnectionOptions\fP or \fBNativeWebTransportTLSOptions\fP; ios: \fBNativeWebTransportTLSOptions\fP; browser: \fRnever\fP  Optional  transportPolicy  \fRstring\fP  Optional  webPath  \fRstring\fP  Optional  webPort  \fRnumber\fP  Optional  webSocketUrl  \fRstring\fP  Optional  webTransportTimeout  \fRnumber\fP  Optional  webTransportUrl  \fRstring\fP  Optional   
 .RE
 .PP
 
@@ -2933,13 +3603,13 @@ number \fIport\fP port Type: \fRnumber\fP\&. Optional\&.
 boolean \fIsecure\fP secure Type: \fRboolean\fP\&. Optional\&. 
 .br
 .PP
-object \fIserverCertificateHashes\fP serverCertificateHashes Type: Array of \fRobject\fP\&. Optional\&. 
+object \fIserverCertificateHashes\fP serverCertificateHashes Type: Array of \fBNetCertificateHash\fP\&. Optional\&. 
 .br
 .PP
 number \fItimeout\fP timeout Type: \fRnumber\fP\&. Optional\&. 
 .br
 .PP
-object \fItls\fP tls Type: \fRobject\fP\&. Optional\&. 
+object \fItls\fP tls Type: native/node: \fBNodeTLSConnectionOptions\fP or \fBNativeWebTransportTLSOptions\fP; ios: \fBNativeWebTransportTLSOptions\fP; browser: \fRnever\fP\&. Optional\&. 
 .br
 .PP
 string \fItransportPolicy\fP transportPolicy Type: \fRstring\fP\&. Optional\&. 
@@ -2977,7 +3647,7 @@ Documentation-only JavaScript shape, not a runtime constructor\&.
 .PP
 \fBFields\fP
 .RS 4
-Field  Type  Required/default  Meaning  allowedOrigins  Array of \fRstring\fP  Optional  allowPartialListen  \fRboolean\fP  Optional  fixedPort  \fRboolean\fP  Optional  handshakeTimeout  \fRnumber\fP  Optional  native  \fRboolean\fP  Optional  noDatagram  \fRboolean\fP  Optional  port  \fRnumber\fP  Optional  reservationRequired  \fRboolean\fP  Optional  serverAddr  \fRstring\fP  Optional  serverPort  \fRnumber\fP  Optional  tls  \fRobject\fP  Optional  webPath  \fRstring\fP  Optional  webPort  \fRnumber\fP  Optional  webSocket  \fRboolean\fP or \fRobject\fP  Optional  webTransport  \fRboolean\fP or \fRobject\fP  Optional   
+Field  Type  Required/default  Meaning  allowedOrigins  Array of \fRstring\fP  Optional  allowPartialListen  \fRboolean\fP  Optional  fixedPort  \fRboolean\fP  Optional  handshakeTimeout  \fRnumber\fP  Optional  native  \fRboolean\fP  Optional  noDatagram  \fRboolean\fP  Optional  noFraming  \fRboolean\fP  Optional  noHandshake  \fRboolean\fP  Optional  port  \fRnumber\fP  Optional  reservationRequired  \fRboolean\fP  Optional  serverAddr  \fRstring\fP  Optional  serverPort  \fRnumber\fP  Optional  tls  \fBNetworkTLSOptions\fP  Optional  webPath  \fRstring\fP  Optional  webPort  \fRnumber\fP  Optional  webSocket  \fRboolean\fP or \fBNetworkListenerOptions\fP  Optional  webTransport  \fRboolean\fP or \fBNetworkListenerOptions\fP  Optional   
 .RE
 .PP
 
@@ -3002,6 +3672,12 @@ boolean \fInative\fP native Type: \fRboolean\fP\&. Optional\&.
 boolean \fInoDatagram\fP noDatagram Type: \fRboolean\fP\&. Optional\&. 
 .br
 .PP
+boolean \fInoFraming\fP noFraming Type: \fRboolean\fP\&. Optional\&. 
+.br
+.PP
+boolean \fInoHandshake\fP noHandshake Type: \fRboolean\fP\&. Optional\&. 
+.br
+.PP
 number \fIport\fP port Type: \fRnumber\fP\&. Optional\&. 
 .br
 .PP
@@ -3014,7 +3690,7 @@ string \fIserverAddr\fP serverAddr Type: \fRstring\fP\&. Optional\&.
 number \fIserverPort\fP serverPort Type: \fRnumber\fP\&. Optional\&. 
 .br
 .PP
-object \fItls\fP tls Type: \fRobject\fP\&. Optional\&. 
+\fBNetworkTLSOptions\fP \fItls\fP tls Type: \fBNetworkTLSOptions\fP\&. Optional\&. 
 .br
 .PP
 string \fIwebPath\fP webPath Type: \fRstring\fP\&. Optional\&. 
@@ -3023,10 +3699,10 @@ string \fIwebPath\fP webPath Type: \fRstring\fP\&. Optional\&.
 number \fIwebPort\fP webPort Type: \fRnumber\fP\&. Optional\&. 
 .br
 .PP
-object \fIwebSocket\fP webSocket Type: \fRboolean\fP or \fRobject\fP\&. Optional\&. 
+object \fIwebSocket\fP webSocket Type: \fRboolean\fP or \fBNetworkListenerOptions\fP\&. Optional\&. 
 .br
 .PP
-object \fIwebTransport\fP webTransport Type: \fRboolean\fP or \fRobject\fP\&. Optional\&. 
+object \fIwebTransport\fP webTransport Type: \fRboolean\fP or \fBNetworkListenerOptions\fP\&. Optional\&. 
 .br
 .PP
 .RE
@@ -3087,6 +3763,132 @@ string \fItransport\fP transport Type: \fRstring\fP\&. Optional\&.
 .PP
 .RE
 .PP
+.SH "struct pdg::NetworkListenerAddress"
+.PP 
+\fBNetworkListenerAddress\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  address  \fRstring\fP  Required  family  \fRstring\fP  Optional  path  \fRstring\fP  Optional  port  \fRnumber\fP  Required  secure  \fRboolean\fP  Required  transport  \fRstring\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+string \fIaddress\fP address Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
+string \fIfamily\fP family Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+string \fIpath\fP path Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+number \fIport\fP port Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+boolean \fIsecure\fP secure Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+string \fItransport\fP transport Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::NetworkListenerOptions"
+.PP 
+\fBNetworkListenerOptions\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  allowedOrigins  Array of \fRstring\fP  Optional  host  \fRstring\fP  Optional  maxFrameSize  \fRnumber\fP  Optional  maxIncompleteHandshakes  \fRnumber\fP  Optional  maxPendingBytes  \fRnumber\fP  Optional  path  \fRstring\fP  Optional  port  \fRnumber\fP  Optional  secure  \fRboolean\fP  Optional  tls  \fBNetworkTLSOptions\fP  Optional   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+object \fIallowedOrigins\fP allowedOrigins Type: Array of \fRstring\fP\&. Optional\&. 
+.br
+.PP
+string \fIhost\fP host Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+number \fImaxFrameSize\fP maxFrameSize Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fImaxIncompleteHandshakes\fP maxIncompleteHandshakes Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fImaxPendingBytes\fP maxPendingBytes Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+string \fIpath\fP path Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+number \fIport\fP port Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+boolean \fIsecure\fP secure Type: \fRboolean\fP\&. Optional\&. 
+.br
+.PP
+\fBNetworkTLSOptions\fP \fItls\fP tls Type: \fBNetworkTLSOptions\fP\&. Optional\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::NetworkListeners"
+.PP 
+\fBNetworkListeners\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  native  \fBNetworkListenerAddress\fP or \fRnull\fP  Required  websocket  \fBNetworkListenerAddress\fP or \fRnull\fP  Required  webtransport  \fBNetworkListenerAddress\fP or \fRnull\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+\fBNetworkListenerAddress\fP \fInative\fP native Type: \fBNetworkListenerAddress\fP or \fRnull\fP\&. Required\&. 
+.br
+.PP
+\fBNetworkListenerAddress\fP \fIwebsocket\fP websocket Type: \fBNetworkListenerAddress\fP or \fRnull\fP\&. Required\&. 
+.br
+.PP
+\fBNetworkListenerAddress\fP \fIwebtransport\fP webtransport Type: \fBNetworkListenerAddress\fP or \fRnull\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
 .SH "struct pdg::NetworkMessage"
 .PP 
 \fBNetworkMessage\fP\&. 
@@ -3121,6 +3923,59 @@ Documentation-only JavaScript shape, not a runtime constructor\&.
 .RE
 .PP
 
+.SH "struct pdg::NetworkSocket"
+.PP 
+\fBNetworkSocket\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+\fBType\fP
+.RS 4
+native/node: \fBNodeNetworkSocket\fP; browser/ios: \fBpdg::NetworkByteTransport\fP\&. 
+.RE
+.PP
+
+.SH "struct pdg::NetworkTLSOptions"
+.PP 
+\fBNetworkTLSOptions\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  cert  \fRstring\fP or \fRUint8Array\fP  Optional  certFile  \fRstring\fP  Optional  key  \fRstring\fP or \fRUint8Array\fP  Optional  keyFile  \fRstring\fP  Optional   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+object \fIcert\fP cert Type: \fRstring\fP or \fRUint8Array\fP\&. Optional\&. 
+.br
+.PP
+string \fIcertFile\fP certFile Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+object \fIkey\fP key Type: \fRstring\fP or \fRUint8Array\fP\&. Optional\&. 
+.br
+.PP
+string \fIkeyFile\fP keyFile Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+.RE
+.PP
 .SH "struct pdg::ParameterMetadata"
 .PP 
 \fBParameterMetadata\fP\&. 
@@ -3157,9 +4012,9 @@ string \fItype\fP type Type: \fRstring\fP\&. Required\&.
 .PP
 .RE
 .PP
-.SH "struct pdg::PartFABRIKOptions"
+.SH "struct pdg::PartDrawingTwistSample"
 .PP 
-\fBPartFABRIKOptions\fP\&. 
+\fBPartDrawingTwistSample\fP\&. 
 
 
 .PP
@@ -3172,26 +4027,101 @@ Documentation-only JavaScript shape, not a runtime constructor\&.
 .PP
 \fBFields\fP
 .RS 4
-Field  Type  Required/default  Meaning  bendDirection  \fRnumber\fP  Optional  influence  \fRnumber\fP  Optional  maxIterations  \fRnumber\fP  Optional  space  \fRnumber\fP  Optional  tolerance  \fRnumber\fP  Optional   
+Field  Type  Required/default  Meaning  broken  \fRboolean\fP  Required  chainTwist  \fRnumber\fP  Required  id  \fRnumber\fP uint  Required  previousBroken  \fRboolean\fP  Required  previousChainTwist  \fRnumber\fP  Required  previousTwist  \fRnumber\fP  Required  twist  \fRnumber\fP  Required   
 .RE
 .PP
 
 .PP
 \fBClass Members:\fP
 .RS 4
-number \fIbendDirection\fP bendDirection Type: \fRnumber\fP\&. Optional\&. 
+boolean \fIbroken\fP broken Type: \fRboolean\fP\&. Required\&. 
 .br
 .PP
-number \fIinfluence\fP influence Type: \fRnumber\fP\&. Optional\&. 
+number \fIchainTwist\fP chainTwist Type: \fRnumber\fP\&. Required\&. 
 .br
 .PP
-number \fImaxIterations\fP maxIterations Type: \fRnumber\fP\&. Optional\&. 
+number uint \fIid\fP id Type: \fRnumber\fP uint\&. Required\&. 
 .br
 .PP
-number \fIspace\fP space Type: \fRnumber\fP\&. Optional\&. 
+boolean \fIpreviousBroken\fP previousBroken Type: \fRboolean\fP\&. Required\&. 
 .br
 .PP
-number \fItolerance\fP tolerance Type: \fRnumber\fP\&. Optional\&. 
+number \fIpreviousChainTwist\fP previousChainTwist Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIpreviousTwist\fP previousTwist Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fItwist\fP twist Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::PartDrawingUpdate"
+.PP 
+\fBPartDrawingUpdate\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  bones  Array of \fBPartDrawingTwistSample\fP  Required  cameraFacing  \fBCameraFacing\fP  Required  initial  \fRboolean\fP  Required  part  \fR\fBPart\fP\fP  Required  previousCameraFacing  \fBCameraFacing\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+object \fIbones\fP bones Type: Array of \fBPartDrawingTwistSample\fP\&. Required\&. 
+.br
+.PP
+\fBCameraFacing\fP \fIcameraFacing\fP cameraFacing Type: \fBCameraFacing\fP\&. Required\&. 
+.br
+.PP
+boolean \fIinitial\fP initial Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+\fBPart\fP \fIpart\fP part Type: \fR\fBPart\fP\fP\&. Required\&. 
+.br
+.PP
+\fBCameraFacing\fP \fIpreviousCameraFacing\fP previousCameraFacing Type: \fBCameraFacing\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::PartDrawingUpdateOptions"
+.PP 
+\fBPartDrawingUpdateOptions\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  bones  Array of \fRstring\fP or \fRnumber\fP uint or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP  Required  bounds  \fR\fBRect\fP\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+object \fIbones\fP bones Type: Array of \fRstring\fP or \fRnumber\fP uint or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&. Required\&. 
+.br
+.PP
+\fBRect\fP \fIbounds\fP bounds Type: \fR\fBRect\fP\fP\&. Required\&. 
 .br
 .PP
 .RE
@@ -3285,264 +4215,6 @@ number \fIsampleInterval\fP Sampling interval in simulation seconds, at least 0\
 .br
 .PP
 number \fIwidth\fP Width at the head in layer units (default 6)\&. Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-.RE
-.PP
-.SH "struct pdg::PartJiggleJointOptions"
-.PP 
-\fBPartJiggleJointOptions\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
- 
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  bone  \fRnumber\fP uint  Optional  dampingRatio  \fRnumber\fP  Optional  frequency  \fRnumber\fP  Optional  gravityX  \fRnumber\fP  Optional  gravityY  \fRnumber\fP  Optional  inertia  \fRnumber\fP  Optional  length  \fRnumber\fP  Optional  maxAngle  \fRnumber\fP  Optional  maxAngularSpeed  \fRnumber\fP  Optional  part  \fR\fBPart\fP\fP  Optional   
-.RE
-.PP
-
-.PP
-\fBClass Members:\fP
-.RS 4
-number uint \fIbone\fP bone Type: \fRnumber\fP uint\&. Optional\&. 
-.br
-.PP
-number \fIdampingRatio\fP dampingRatio Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIfrequency\fP frequency Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIgravityX\fP gravityX Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIgravityY\fP gravityY Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIinertia\fP inertia Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIlength\fP length Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxAngle\fP maxAngle Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxAngularSpeed\fP maxAngularSpeed Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-\fBPart\fP \fIpart\fP part Type: \fR\fBPart\fP\fP\&. Optional\&. 
-.br
-.PP
-.RE
-.PP
-.SH "struct pdg::PartJiggleKick"
-.PP 
-\fBPartJiggleKick\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
- 
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  angularVelocity  \fRnumber\fP  Optional  joint  \fR\fBPart\fP\fP  Optional  velocityX  \fRnumber\fP  Optional  velocityY  \fRnumber\fP  Optional   
-.RE
-.PP
-
-.PP
-\fBClass Members:\fP
-.RS 4
-number \fIangularVelocity\fP angularVelocity Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-\fBPart\fP \fIjoint\fP joint Type: \fR\fBPart\fP\fP\&. Optional\&. 
-.br
-.PP
-number \fIvelocityX\fP velocityX Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIvelocityY\fP velocityY Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-.RE
-.PP
-.SH "struct pdg::PartJiggleOptions"
-.PP 
-\fBPartJiggleOptions\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
- 
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  chain  Array of \fR\fBPart\fP\fP  Optional  dampingRatio  \fRnumber\fP  Optional  enabled  \fRboolean\fP  Optional  frequency  \fRnumber\fP  Optional  gravityX  \fRnumber\fP  Optional  gravityY  \fRnumber\fP  Optional  inertia  \fRnumber\fP  Optional  influence  \fRnumber\fP  Optional  joints  Array of \fBPartJiggleJointOptions\fP  Optional  length  \fRnumber\fP  Optional  maxAngle  \fRnumber\fP  Optional  maxAngularSpeed  \fRnumber\fP  Optional  maxDistance  \fRnumber\fP  Optional  maxSpeed  \fRnumber\fP  Optional  maxStepSeconds  \fRnumber\fP  Optional  maxSubsteps  \fRnumber\fP  Optional  mode  \fRnumber\fP uint  Required  resetOnSeek  \fRboolean\fP  Optional  resetOnTeleport  \fRboolean\fP  Optional  teleportAngle  \fRnumber\fP  Optional  teleportDistance  \fRnumber\fP  Optional   
-.RE
-.PP
-
-.PP
-\fBClass Members:\fP
-.RS 4
-object \fIchain\fP chain Type: Array of \fR\fBPart\fP\fP\&. Optional\&. 
-.br
-.PP
-number \fIdampingRatio\fP dampingRatio Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-boolean \fIenabled\fP enabled Type: \fRboolean\fP\&. Optional\&. 
-.br
-.PP
-number \fIfrequency\fP frequency Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIgravityX\fP gravityX Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIgravityY\fP gravityY Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIinertia\fP inertia Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIinfluence\fP influence Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-object \fIjoints\fP joints Type: Array of \fBPartJiggleJointOptions\fP\&. Optional\&. 
-.br
-.PP
-number \fIlength\fP length Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxAngle\fP maxAngle Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxAngularSpeed\fP maxAngularSpeed Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxDistance\fP maxDistance Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxSpeed\fP maxSpeed Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxStepSeconds\fP maxStepSeconds Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxSubsteps\fP maxSubsteps Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number uint \fImode\fP mode Type: \fRnumber\fP uint\&. Required\&. 
-.br
-.PP
-boolean \fIresetOnSeek\fP resetOnSeek Type: \fRboolean\fP\&. Optional\&. 
-.br
-.PP
-boolean \fIresetOnTeleport\fP resetOnTeleport Type: \fRboolean\fP\&. Optional\&. 
-.br
-.PP
-number \fIteleportAngle\fP teleportAngle Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIteleportDistance\fP teleportDistance Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-.RE
-.PP
-.SH "struct pdg::PartJiggleSettings"
-.PP 
-\fBPartJiggleSettings\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
- 
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  dampingRatio  \fRnumber\fP  Optional  enabled  \fRboolean\fP  Optional  frequency  \fRnumber\fP  Optional  gravityX  \fRnumber\fP  Optional  gravityY  \fRnumber\fP  Optional  inertia  \fRnumber\fP  Optional  influence  \fRnumber\fP  Optional  joints  Array of \fBPartJiggleJointOptions\fP  Optional  length  \fRnumber\fP  Optional  maxAngle  \fRnumber\fP  Optional  maxAngularSpeed  \fRnumber\fP  Optional  maxDistance  \fRnumber\fP  Optional  maxSpeed  \fRnumber\fP  Optional  maxStepSeconds  \fRnumber\fP  Optional  maxSubsteps  \fRnumber\fP  Optional  resetOnSeek  \fRboolean\fP  Optional  resetOnTeleport  \fRboolean\fP  Optional  teleportAngle  \fRnumber\fP  Optional  teleportDistance  \fRnumber\fP  Optional   
-.RE
-.PP
-
-.PP
-\fBClass Members:\fP
-.RS 4
-number \fIdampingRatio\fP dampingRatio Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-boolean \fIenabled\fP enabled Type: \fRboolean\fP\&. Optional\&. 
-.br
-.PP
-number \fIfrequency\fP frequency Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIgravityX\fP gravityX Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIgravityY\fP gravityY Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIinertia\fP inertia Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIinfluence\fP influence Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-object \fIjoints\fP joints Type: Array of \fBPartJiggleJointOptions\fP\&. Optional\&. 
-.br
-.PP
-number \fIlength\fP length Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxAngle\fP maxAngle Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxAngularSpeed\fP maxAngularSpeed Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxDistance\fP maxDistance Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxSpeed\fP maxSpeed Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxStepSeconds\fP maxStepSeconds Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fImaxSubsteps\fP maxSubsteps Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-boolean \fIresetOnSeek\fP resetOnSeek Type: \fRboolean\fP\&. Optional\&. 
-.br
-.PP
-boolean \fIresetOnTeleport\fP resetOnTeleport Type: \fRboolean\fP\&. Optional\&. 
-.br
-.PP
-number \fIteleportAngle\fP teleportAngle Type: \fRnumber\fP\&. Optional\&. 
-.br
-.PP
-number \fIteleportDistance\fP teleportDistance Type: \fRnumber\fP\&. Optional\&. 
 .br
 .PP
 .RE
@@ -3760,6 +4432,261 @@ number \fIoldWidth\fP oldWidth Type: \fRnumber\fP\&. Required\&.
 .br
 .PP
 number \fIscreenPos\fP screenPos Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::ProceduralBoneOptions"
+.PP 
+\fBProceduralBoneOptions\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  alpha  \fRnumber\fP  Optional  length  \fRnumber\fP  Optional  parent  \fRstring\fP or \fR\fBBone\fP\fP or \fRnull\fP  Optional  rotation  \fRnumber\fP  Optional  scaleX  \fRnumber\fP  Optional  scaleY  \fRnumber\fP  Optional  x  \fRnumber\fP  Optional  y  \fRnumber\fP  Optional   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fIalpha\fP alpha Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIlength\fP length Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+object \fIparent\fP parent Type: \fRstring\fP or \fR\fBBone\fP\fP or \fRnull\fP\&. Optional\&. 
+.br
+.PP
+number \fIrotation\fP rotation Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIscaleX\fP scaleX Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIscaleY\fP scaleY Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIx\fP x Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIy\fP y Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::RigBoneDefinition"
+.PP 
+\fBRigBoneDefinition\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  alpha  \fRnumber\fP  Required  length  \fRnumber\fP  Required  parent  \fRstring\fP or \fRnull\fP  Required  rotation  \fRnumber\fP  Required  scaleX  \fRnumber\fP  Required  scaleY  \fRnumber\fP  Required  x  \fRnumber\fP  Required  y  \fRnumber\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fIalpha\fP alpha Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIlength\fP length Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+string \fIparent\fP parent Type: \fRstring\fP or \fRnull\fP\&. Required\&. 
+.br
+.PP
+number \fIrotation\fP rotation Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIscaleX\fP scaleX Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIscaleY\fP scaleY Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIx\fP x Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIy\fP y Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::RigBoneOptions"
+.PP 
+\fBRigBoneOptions\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  alpha  \fRnumber\fP  Optional  length  \fRnumber\fP  Optional  parent  \fRstring\fP or \fRnull\fP  Optional  rotation  \fRnumber\fP  Optional  scaleX  \fRnumber\fP  Optional  scaleY  \fRnumber\fP  Optional  x  \fRnumber\fP  Optional  y  \fRnumber\fP  Optional   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fIalpha\fP alpha Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIlength\fP length Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+string \fIparent\fP parent Type: \fRstring\fP or \fRnull\fP\&. Optional\&. 
+.br
+.PP
+number \fIrotation\fP rotation Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIscaleX\fP scaleX Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIscaleY\fP scaleY Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIx\fP x Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIy\fP y Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::RigObjectPose"
+.PP 
+\fBRigObjectPose\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+Extends: \fBAnimationTransform\fP\&.  
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  kind  \fRnumber\fP  Required  name  \fRstring\fP  Required  parent  \fRnumber\fP or \fRnull\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fIkind\fP kind Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+string \fIname\fP name Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
+number \fIparent\fP parent Type: \fRnumber\fP or \fRnull\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::RigPhysicsDriveOptions"
+.PP 
+\fBRigPhysicsDriveOptions\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  dampingRatio  \fRnumber\fP  Optional  direction  \fRnumber\fP  Optional  frequency  \fRnumber\fP  Optional  maxForce  \fRnumber\fP  Required  maxTorque  \fRnumber\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fIdampingRatio\fP dampingRatio Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIdirection\fP direction Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIfrequency\fP frequency Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fImaxForce\fP maxForce Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fImaxTorque\fP maxTorque Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::RigPhysicsDriveSettings"
+.PP 
+\fBRigPhysicsDriveSettings\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  dampingRatio  \fRnumber\fP  Required  direction  \fRnumber\fP  Required  frequency  \fRnumber\fP  Required  maxForce  \fRnumber\fP  Required  maxTorque  \fRnumber\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fIdampingRatio\fP dampingRatio Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIdirection\fP direction Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIfrequency\fP frequency Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fImaxForce\fP maxForce Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fImaxTorque\fP maxTorque Type: \fRnumber\fP\&. Required\&. 
 .br
 .PP
 .RE
@@ -3983,6 +4910,93 @@ number \fIexitReason\fP exitReason Type: \fRnumber\fP\&. Required\&.
 .PP
 .RE
 .PP
+.SH "struct pdg::SoundEmitterDefinition"
+.PP 
+\fBSoundEmitterDefinition\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  automaticPan  \fRboolean\fP  Optional  distanceGain  \fRboolean\fP  Optional  doppler  \fRboolean\fP  Optional  finishOneShot  \fRboolean\fP  Optional  followAnimClock  \fRboolean\fP  Optional  from  \fRnumber\fP  Optional  group  \fRstring\fP  Optional  length  \fRnumber\fP  Optional  looping  \fRboolean\fP  Optional  name  \fRstring\fP  Required  pan  \fRnumber\fP  Optional  pausePolicy  \fRnumber\fP  Optional  pitch  \fRnumber\fP  Optional  playbackRate  \fRnumber\fP  Optional  resource  \fRstring\fP  Required  script  \fRstring\fP  Optional  spatialMode  \fRnumber\fP  Optional  startOnActivation  \fRboolean\fP  Optional  volume  \fRnumber\fP  Optional  x  \fRnumber\fP  Optional  y  \fRnumber\fP  Optional   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+boolean \fIautomaticPan\fP automaticPan Type: \fRboolean\fP\&. Optional\&. 
+.br
+.PP
+boolean \fIdistanceGain\fP distanceGain Type: \fRboolean\fP\&. Optional\&. 
+.br
+.PP
+boolean \fIdoppler\fP doppler Type: \fRboolean\fP\&. Optional\&. 
+.br
+.PP
+boolean \fIfinishOneShot\fP finishOneShot Type: \fRboolean\fP\&. Optional\&. 
+.br
+.PP
+boolean \fIfollowAnimClock\fP followAnimClock Type: \fRboolean\fP\&. Optional\&. 
+.br
+.PP
+number \fIfrom\fP from Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+string \fIgroup\fP group Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+number \fIlength\fP length Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+boolean \fIlooping\fP looping Type: \fRboolean\fP\&. Optional\&. 
+.br
+.PP
+string \fIname\fP name Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
+number \fIpan\fP pan Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIpausePolicy\fP pausePolicy Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIpitch\fP pitch Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIplaybackRate\fP playbackRate Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+string \fIresource\fP resource Type: \fRstring\fP\&. Required\&. 
+.br
+.PP
+string \fIscript\fP script Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+number \fIspatialMode\fP spatialMode Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+boolean \fIstartOnActivation\fP startOnActivation Type: \fRboolean\fP\&. Optional\&. 
+.br
+.PP
+number \fIvolume\fP volume Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIx\fP x Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIy\fP y Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+.RE
+.PP
 .SH "struct pdg::SoundEvent"
 .PP 
 \fBSoundEvent\fP\&. 
@@ -4129,7 +5143,7 @@ Field  Meaning  emitter, eventType  Standard event emitter and eventType_SpriteB
 Angular-speed notifications do not clamp speed, apply braking, disconnect joints or split artwork, regardless of the handler's return value\&. They fire once per sampled excursion above the limit; returning to or below the limit rearms them\&. See \fBPhysicsBody\&.setBreakAngularSpeed()\fP for sampling and reference lifetime rules\&.
 
 .PP
-Legacy Chipmunk joint-force events retain their existing behavior: returning true handles the notification; an unhandled event invokes the existing disconnect path\&. Shared \fBPhysicsConstraint\fP force breaking retains its existing behavior too; this body feature does not add force events to that separate constraint path\&.
+Legacy Chipmunk joint-force events retain their existing behavior: returning true handles the notification; an unhandled event invokes the existing disconnect path\&. Shared \fBJoint\fP force breaking retains its existing behavior too; this body feature does not add force events to that separate constraint path\&.
 
 .PP
 \fBSee also\fP
@@ -4253,6 +5267,45 @@ number \fIkineticEnergy\fP kineticEnergy Type: \fRnumber\fP\&. Required\&.
 .br
 .PP
 string \fIwithCollisionName\fP withCollisionName Type: \fRstring\fP or \fRnull\fP\&. Optional\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::SpriteIKTargetEvent"
+.PP 
+\fBSpriteIKTargetEvent\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+Extends: \fBSpriteAnimationEvent\fP\&.  
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  partId  \fRnumber\fP  Required  positionError  \fRnumber\fP  Required  reason  \fRnumber\fP  Required  targetX  \fRnumber\fP  Required  targetY  \fRnumber\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+number \fIpartId\fP partId Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIpositionError\fP positionError Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIreason\fP reason Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fItargetX\fP targetX Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fItargetY\fP targetY Type: \fRnumber\fP\&. Required\&. 
 .br
 .PP
 .RE
@@ -4432,7 +5485,7 @@ Documentation-only JavaScript shape, not a runtime constructor\&.
 .PP
 \fBFields\fP
 .RS 4
-Field  Type  Required/default  Meaning  alt  \fRboolean\fP  Required  buttonNumber  \fRnumber\fP  Required  ctrl  \fRboolean\fP  Required  emitter  \fR\fBEventEmitter\fP\fP  Required  eventType  \fRnumber\fP  Required  inLayer  \fR\fBSpriteLayer\fP\fP  Required  lastClickElapsed  \fRnumber\fP  Required  lastClickPos  \fR\fBPoint\fP\fP  Required  leftButton  \fRboolean\fP  Required  meta  \fRboolean\fP  Required  mousePos  \fR\fBPoint\fP\fP  Required  rightButton  \fRboolean\fP  Required  shift  \fRboolean\fP  Required  touchedSprite  \fR\fBSprite\fP\fP  Required  touchType  \fRnumber\fP  Required  
+Field  Type  Required/default  Meaning  alt  \fRboolean\fP  Required  buttonNumber  \fRnumber\fP  Required  camera  \fR\fBCamera\fP\fP or \fRnull\fP  Required  cameraPos  \fR\fBPoint\fP\fP  Required  cancelled  \fRboolean\fP  Required  contactId  \fRnumber\fP  Required  ctrl  \fRboolean\fP  Required  deviceKind  \fRnumber\fP  Required  emitter  \fR\fBEventEmitter\fP\fP  Required  eventType  \fRnumber\fP  Required  inLayer  \fR\fBSpriteLayer\fP\fP  Required  lastClickElapsed  \fRnumber\fP  Required  lastClickPos  \fR\fBPoint\fP\fP  Required  layerPos  \fR\fBPoint\fP\fP  Required  leftButton  \fRboolean\fP  Required  meta  \fRboolean\fP  Required  mousePos  \fR\fBPoint\fP\fP  Required  port  \fR\fBPort\fP\fP or \fRnull\fP  Required  rightButton  \fRboolean\fP  Required  shift  \fRboolean\fP  Required  touchedSprite  \fR\fBSprite\fP\fP  Required  touchType  \fRnumber\fP  Required  
 .RE
 .PP
 This event is generated by a \fBSprite\fP whenever a user clicks on it (or touches it in on a touch device)\&.
@@ -4489,6 +5542,9 @@ If no \fBSprite\fP was hit by a mouse event, the original \fBpdg\&.eventType_Mou
 .PP
 
 .PP
+\fR\fBmousePos\fP\fP remains in port coordinates\&. \fR\fBcamera\fP\fP is the effective camera of \fR\fBinLayer\fP\fP, which can differ from the raw event's frontmost camera\&. \fR\fBcameraPos\fP\fP converts the position through that camera without parallax\&. \fR\fBlayerPos\fP\fP converts through the touched layer, including its camera movement and zoom parallax\&. These coordinates are captured for presses, releases and clicks\&.
+
+.PP
 \fBSee also\fP
 .RS 4
 \fBpdg\&.eventType_SpriteTouch\fP 
@@ -4516,7 +5572,22 @@ boolean \fIalt\fP alt Type: \fRboolean\fP\&. Required\&.
 number \fIbuttonNumber\fP buttonNumber Type: \fRnumber\fP\&. Required\&. 
 .br
 .PP
+\fBCamera\fP \fIcamera\fP camera Type: \fR\fBCamera\fP\fP or \fRnull\fP\&. Required\&. 
+.br
+.PP
+\fBPoint\fP \fIcameraPos\fP cameraPos Type: \fR\fBPoint\fP\fP\&. Required\&. 
+.br
+.PP
+boolean \fIcancelled\fP cancelled Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+number \fIcontactId\fP contactId Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
 boolean \fIctrl\fP ctrl Type: \fRboolean\fP\&. Required\&. 
+.br
+.PP
+number \fIdeviceKind\fP deviceKind Type: \fRnumber\fP\&. Required\&. 
 .br
 .PP
 \fBEventEmitter\fP \fIemitter\fP emitter Type: \fR\fBEventEmitter\fP\fP\&. Required\&. 
@@ -4534,6 +5605,9 @@ number \fIlastClickElapsed\fP lastClickElapsed Type: \fRnumber\fP\&. Required\&.
 \fBPoint\fP \fIlastClickPos\fP lastClickPos Type: \fR\fBPoint\fP\fP\&. Required\&. 
 .br
 .PP
+\fBPoint\fP \fIlayerPos\fP layerPos Type: \fR\fBPoint\fP\fP\&. Required\&. 
+.br
+.PP
 boolean \fIleftButton\fP leftButton Type: \fRboolean\fP\&. Required\&. 
 .br
 .PP
@@ -4541,6 +5615,9 @@ boolean \fImeta\fP meta Type: \fRboolean\fP\&. Required\&.
 .br
 .PP
 \fBPoint\fP \fImousePos\fP mousePos Type: \fR\fBPoint\fP\fP\&. Required\&. 
+.br
+.PP
+\fBPort\fP \fIport\fP port Type: \fR\fBPort\fP\fP or \fRnull\fP\&. Required\&. 
 .br
 .PP
 boolean \fIrightButton\fP rightButton Type: \fRboolean\fP\&. Required\&. 
@@ -4559,7 +5636,7 @@ number \fItouchType\fP touchType Type: \fRnumber\fP\&. Required\&.
 .PP
 .SH "struct pdg::SpriteTouchNotification"
 .PP 
-Touch convenience handlers expose the touched sprite, layer and touch type\&. 
+Convenience handlers expose full pointer data in graphical runtimes and the Sprite/layer identity summary in headless Node\&. 
 
 
 .PP
@@ -4568,34 +5645,12 @@ Touch convenience handlers expose the touched sprite, layer and touch type\&.
 Documentation-only JavaScript shape, not a runtime constructor\&.
 .RE
 .PP
- 
-.PP
-\fBFields\fP
+\fBType\fP
 .RS 4
-Field  Type  Required/default  Meaning  emitter  \fR\fBEventEmitter\fP\fP  Required  eventType  \fRnumber\fP  Required  inLayer  \fR\fBSpriteLayer\fP\fP  Required  touchedSprite  \fR\fBSprite\fP\fP  Required  touchType  \fRnumber\fP  Required   
+native/browser/ios: \fBSpriteTouchEvent\fP; node: \fBpdg::SpriteTouchNotificationSummary\fP\&. 
 .RE
 .PP
 
-.PP
-\fBClass Members:\fP
-.RS 4
-\fBEventEmitter\fP \fIemitter\fP emitter Type: \fR\fBEventEmitter\fP\fP\&. Required\&. 
-.br
-.PP
-number \fIeventType\fP eventType Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-\fBSpriteLayer\fP \fIinLayer\fP inLayer Type: \fR\fBSpriteLayer\fP\fP\&. Required\&. 
-.br
-.PP
-\fBSprite\fP \fItouchedSprite\fP touchedSprite Type: \fR\fBSprite\fP\fP\&. Required\&. 
-.br
-.PP
-number \fItouchType\fP touchType Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-.RE
-.PP
 .SH "struct pdg::SpriteTriggerEvent"
 .PP 
 \fBSpriteTriggerEvent\fP\&. 
@@ -4671,9 +5726,9 @@ string \fItriggerName\fP triggerName Type: \fRstring\fP\&. Required\&.
 .PP
 .RE
 .PP
-.SH "struct pdg::StartupEvent"
+.SH "struct pdg::StaggerOptions"
 .PP 
-\fBStartupEvent\fP\&. 
+\fBStaggerOptions\fP\&. 
 
 
 .PP
@@ -4686,20 +5741,65 @@ Documentation-only JavaScript shape, not a runtime constructor\&.
 .PP
 \fBFields\fP
 .RS 4
-Field  Type  Required/default  Meaning  emitter  \fR\fBEventEmitter\fP\fP  Required  eventType  \fRnumber\fP  Required  startupReason  \fRnumber\fP  Required   
+Field  Type  Required/default  Meaning  columns  \fRnumber\fP  Optional  easing  \fRnumber\fP  Optional  origin  \fR"first"\fP or \fR"last"\fP or \fR"center"\fP or \fRnumber\fP  Optional  rows  \fRnumber\fP  Optional   
 .RE
 .PP
 
 .PP
 \fBClass Members:\fP
 .RS 4
-\fBEventEmitter\fP \fIemitter\fP emitter Type: \fR\fBEventEmitter\fP\fP\&. Required\&. 
+number \fIcolumns\fP columns Type: \fRnumber\fP\&. Optional\&. 
 .br
 .PP
-number \fIeventType\fP eventType Type: \fRnumber\fP\&. Required\&. 
+number \fIeasing\fP easing Type: \fRnumber\fP\&. Optional\&. 
 .br
 .PP
-number \fIstartupReason\fP startupReason Type: \fRnumber\fP\&. Required\&. 
+object \fIorigin\fP origin Type: \fR"first"\fP or \fR"last"\fP or \fR"center"\fP or \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIrows\fP rows Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::TileDrawContext"
+.PP 
+\fBTileDrawContext\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  corners  Array of \fR\fBPoint\fP\fP  Required  port  \fR\fBPort\fP\fP  Required  q  \fRnumber\fP  Required  r  \fRnumber\fP  Required  userData  \fRnumber\fP  Required  word  \fRnumber\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+object \fIcorners\fP corners Type: Array of \fR\fBPoint\fP\fP\&. Required\&. 
+.br
+.PP
+\fBPort\fP \fIport\fP port Type: \fR\fBPort\fP\fP\&. Required\&. 
+.br
+.PP
+number \fIq\fP q Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIr\fP r Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIuserData\fP userData Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+number \fIword\fP word Type: \fRnumber\fP\&. Required\&. 
 .br
 .PP
 .RE
@@ -4818,6 +5918,102 @@ Field  Type  Required/default  Meaning  timer  \fRnumber\fP  Required
 \fBClass Members:\fP
 .RS 4
 number \fItimer\fP timer Type: \fRnumber\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::TwistArmDrawing"
+.PP 
+\fBTwistArmDrawing\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  dispose  \fBDisposeCallback\fP  Required  forearm  \fR\fBPart\fP\fP  Required  forearmDrawing  \fR\fBDrawing\fP\fP  Required  hand  \fR\fBPart\fP\fP  Required  handDrawing  \fR\fBDrawing\fP\fP  Required   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+\fBDisposeCallback\fP \fIdispose\fP dispose Type: \fBDisposeCallback\fP\&. Required\&. 
+.br
+.PP
+\fBPart\fP \fIforearm\fP forearm Type: \fR\fBPart\fP\fP\&. Required\&. 
+.br
+.PP
+\fBDrawing\fP \fIforearmDrawing\fP forearmDrawing Type: \fR\fBDrawing\fP\fP\&. Required\&. 
+.br
+.PP
+\fBPart\fP \fIhand\fP hand Type: \fR\fBPart\fP\fP\&. Required\&. 
+.br
+.PP
+\fBDrawing\fP \fIhandDrawing\fP handDrawing Type: \fR\fBDrawing\fP\fP\&. Required\&. 
+.br
+.PP
+.RE
+.PP
+.SH "struct pdg::TwistArmDrawingOptions"
+.PP 
+\fBTwistArmDrawingOptions\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  forearm  \fRstring\fP  Optional  forearmLength  \fRnumber\fP  Optional  forearmRadius  \fRnumber\fP  Optional  hand  \fRstring\fP  Optional  handLength  \fRnumber\fP  Optional  handRadius  \fRnumber\fP  Optional  lineWidth  \fRnumber\fP  Optional  namePrefix  \fRstring\fP  Optional  outline  \fRstring\fP  Optional  restAngle  \fRnumber\fP  Optional  skin  \fRstring\fP  Optional   
+.RE
+.PP
+
+.PP
+\fBClass Members:\fP
+.RS 4
+string \fIforearm\fP forearm Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+number \fIforearmLength\fP forearmLength Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIforearmRadius\fP forearmRadius Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+string \fIhand\fP hand Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+number \fIhandLength\fP handLength Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIhandRadius\fP handRadius Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+number \fIlineWidth\fP lineWidth Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+string \fInamePrefix\fP namePrefix Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+string \fIoutline\fP outline Type: \fRstring\fP\&. Optional\&. 
+.br
+.PP
+number \fIrestAngle\fP restAngle Type: \fRnumber\fP\&. Optional\&. 
+.br
+.PP
+string \fIskin\fP skin Type: \fRstring\fP\&. Optional\&. 
 .br
 .PP
 .RE

@@ -71,6 +71,10 @@ namespace pdg
         };
         static JSStaticFunction Drawing_staticFunctions[] =
         {
+            { "addSoundEmitter", Drawing_AddSoundEmitter, kJSPropertyAttributeDontDelete },
+#ifndef PDG_NO_SOUND
+            { "createSoundInstance", Drawing_CreateSoundInstance, kJSPropertyAttributeDontDelete },
+#endif
             { "addText", Drawing_AddText, kJSPropertyAttributeDontDelete },
             { "addLine", Drawing_AddLine, kJSPropertyAttributeDontDelete },
             { "addSpline", Drawing_AddSpline, kJSPropertyAttributeDontDelete },
@@ -96,7 +100,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "Drawing";
-            definition.staticFunctions = Drawing_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("Drawing", Drawing_staticFunctions);
             definition.staticValues = Drawing_staticValues;
             definition.callAsConstructor = Drawing_new;
             jsClass = JSClassCreate(&definition);
@@ -668,6 +672,221 @@ namespace pdg
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
         bool empty = self->empty();
         return JSValueMakeBoolean(ctx, empty);
+    }
+
+#ifndef PDG_NO_SOUND
+    JSValueRef Drawing_CreateSoundInstance(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Drawing* self = static_cast<Drawing*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            Scene* scene=nullptr;if(argumentCount>0 && !JSValueIsNull(ctx, arguments[0]))
+            {
+                Scene* selected = 0;
+                if (JSValueIsObject(ctx, arguments[1 -1]))
+                {
+                    JSObjectRef selected_ = JSValueToObject(ctx, arguments[1 -1], exception);
+                    selected = Scene_getCppObject(selected_);
+                }
+                if (!selected)
+                    return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""Scene"" (""selected"")");scene=selected;
+            }auto* instance=self->createSoundInstance(scene);
+#ifdef PDG_USING_V8
+            return AnimatedBaseWrap::NewFromCpp(isolate,instance);
+#else
+            return AnimatedBase_newFromCpp(ctx,instance);
+#endif
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+#endif
+
+    JSValueRef Drawing_AddSoundEmitter(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Drawing* self = static_cast<Drawing*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            if (argumentCount != 1)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
+            if (!JSValueIsObject(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object (""options"")");
+            JSObjectRef options = JSValueToObject(ctx, arguments[1 -1], exception);
+            SoundEmitterDefinition definition;
+            auto getSoundOption=[&](const char* name)
+            {
+#ifdef PDG_USING_JAVASCRIPT_CORE
+                auto key=JSStringCreateWithUTF8CString(name);auto result=JSObjectGetProperty(ctx,options,key,exception);JSStringRelease(key);if(exception && *exception)throw std::invalid_argument("Unable to read sound definition");return result;
+#else
+                v8::Local<v8::Value> result;if(!options->Get(isolate->GetCurrentContext(),v8::String::NewFromUtf8(isolate,name).ToLocalChecked()).ToLocal(&result))throw std::invalid_argument("Unable to read sound definition");return result;
+#endif
+            };
+            {
+                auto value=getSoundOption("name");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsString(ctx, value))throw std::invalid_argument("Expected string sound field: name");JSStringRef text_Str = JSValueToStringCopy(ctx, value, exception);
+                    MemBlock text_Mem(JSStringGetMaximumUTF8CStringSize(text_Str));
+                    JSStringGetUTF8CString(text_Str, text_Mem.ptr, text_Mem.bytes);
+                    const char* text = (const char*)text_Mem.ptr;
+                    JSStringRelease(text_Str);definition.name=text;
+                }
+            }
+            {
+                auto value=getSoundOption("resource");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsString(ctx, value))throw std::invalid_argument("Expected string sound field: resource");JSStringRef text_Str = JSValueToStringCopy(ctx, value, exception);
+                    MemBlock text_Mem(JSStringGetMaximumUTF8CStringSize(text_Str));
+                    JSStringGetUTF8CString(text_Str, text_Mem.ptr, text_Mem.bytes);
+                    const char* text = (const char*)text_Mem.ptr;
+                    JSStringRelease(text_Str);definition.resource=text;
+                }
+            }
+            {
+                auto value=getSoundOption("group");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsString(ctx, value))throw std::invalid_argument("Expected string sound field: group");JSStringRef text_Str = JSValueToStringCopy(ctx, value, exception);
+                    MemBlock text_Mem(JSStringGetMaximumUTF8CStringSize(text_Str));
+                    JSStringGetUTF8CString(text_Str, text_Mem.ptr, text_Mem.bytes);
+                    const char* text = (const char*)text_Mem.ptr;
+                    JSStringRelease(text_Str);definition.group=text;
+                }
+            }
+            {
+                auto value=getSoundOption("script");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsString(ctx, value))throw std::invalid_argument("Expected string sound field: script");JSStringRef text_Str = JSValueToStringCopy(ctx, value, exception);
+                    MemBlock text_Mem(JSStringGetMaximumUTF8CStringSize(text_Str));
+                    JSStringGetUTF8CString(text_Str, text_Mem.ptr, text_Mem.bytes);
+                    const char* text = (const char*)text_Mem.ptr;
+                    JSStringRelease(text_Str);definition.script=text;
+                }
+            }
+            {
+                auto value=getSoundOption("x");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsNumber(ctx, value))throw std::invalid_argument("Expected numeric sound field: x");const double number=JSValueToNumber(ctx, value, exception);definition.x=number;
+                }
+            }
+            {
+                auto value=getSoundOption("y");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsNumber(ctx, value))throw std::invalid_argument("Expected numeric sound field: y");const double number=JSValueToNumber(ctx, value, exception);definition.y=number;
+                }
+            }
+            {
+                auto value=getSoundOption("volume");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsNumber(ctx, value))throw std::invalid_argument("Expected numeric sound field: volume");const double number=JSValueToNumber(ctx, value, exception);definition.volume=number;
+                }
+            }
+            {
+                auto value=getSoundOption("pitch");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsNumber(ctx, value))throw std::invalid_argument("Expected numeric sound field: pitch");const double number=JSValueToNumber(ctx, value, exception);definition.pitch=number;
+                }
+            }
+            {
+                auto value=getSoundOption("pan");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsNumber(ctx, value))throw std::invalid_argument("Expected numeric sound field: pan");const double number=JSValueToNumber(ctx, value, exception);definition.pan=number;
+                }
+            }
+            {
+                auto value=getSoundOption("from");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsNumber(ctx, value))throw std::invalid_argument("Expected numeric sound field: from");const double number=JSValueToNumber(ctx, value, exception);definition.from=number;
+                }
+            }
+            {
+                auto value=getSoundOption("length");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsNumber(ctx, value))throw std::invalid_argument("Expected numeric sound field: length");const double number=JSValueToNumber(ctx, value, exception);definition.length=number;
+                }
+            }
+            {
+                auto value=getSoundOption("pausePolicy");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsNumber(ctx, value))throw std::invalid_argument("Expected numeric sound field: pausePolicy");const double number=JSValueToNumber(ctx, value, exception);if(!std::isfinite(number) || number!=std::floor(number) || number<0 || number>2)throw std::invalid_argument("Expected sound enum field: pausePolicy");definition.pausePolicy=number;
+                }
+            }
+            {
+                auto value=getSoundOption("spatialMode");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsNumber(ctx, value))throw std::invalid_argument("Expected numeric sound field: spatialMode");const double number=JSValueToNumber(ctx, value, exception);if(!std::isfinite(number) || number!=std::floor(number) || number<0 || number>2)throw std::invalid_argument("Expected sound enum field: spatialMode");definition.spatialMode=number;
+                }
+            }
+            {
+                auto value=getSoundOption("looping");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsBoolean(ctx, value))throw std::invalid_argument("Expected boolean sound field: looping");definition.looping=JSValueToBoolean(ctx, value);
+                }
+            }
+            {
+                auto value=getSoundOption("startOnActivation");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsBoolean(ctx, value))throw std::invalid_argument("Expected boolean sound field: startOnActivation");definition.startOnActivation=JSValueToBoolean(ctx, value);
+                }
+            }
+            {
+                auto value=getSoundOption("distanceGain");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsBoolean(ctx, value))throw std::invalid_argument("Expected boolean sound field: distanceGain");definition.distanceGain=JSValueToBoolean(ctx, value);
+                }
+            }
+            {
+                auto value=getSoundOption("automaticPan");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsBoolean(ctx, value))throw std::invalid_argument("Expected boolean sound field: automaticPan");definition.automaticPan=JSValueToBoolean(ctx, value);
+                }
+            }
+            {
+                auto value=getSoundOption("doppler");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsBoolean(ctx, value))throw std::invalid_argument("Expected boolean sound field: doppler");definition.doppler=JSValueToBoolean(ctx, value);
+                }
+            }
+            {
+                auto value=getSoundOption("finishOneShot");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsBoolean(ctx, value))throw std::invalid_argument("Expected boolean sound field: finishOneShot");definition.finishOneShot=JSValueToBoolean(ctx, value);
+                }
+            }
+            {
+                auto value=getSoundOption("playbackRate");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsNumber(ctx, value))throw std::invalid_argument("Expected numeric sound field: playbackRate");definition.playbackRate=JSValueToNumber(ctx, value, exception);
+                }
+            }
+            {
+                auto value=getSoundOption("followAnimClock");if(!JSValueIsUndefined(ctx, value))
+                {
+                    if(!JSValueIsBoolean(ctx, value))throw std::invalid_argument("Expected boolean sound field: followAnimClock");definition.followAnimClock=JSValueToBoolean(ctx, value);
+                }
+            }
+            definition.validate();;auto* result=self->addSoundEmitter(definition);if (!result) return JSValueMakeNull(ctx);
+            if (!result->mElementRefScriptObj)
+            {
+                return ElementRef_newFromCpp(ctx, result);
+            }
+            else
+            {
+                return result->mElementRefScriptObj;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
     }
 
 }

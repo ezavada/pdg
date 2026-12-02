@@ -9,4 +9,6 @@ Starts the sound playing. Use start() instead of play() when you want to manipul
 \sa play
 \sa stop
 
+\return this Sound for chaining
+
 **/ }

@@ -92,7 +92,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "CpSpace";
-            definition.staticFunctions = cpSpace_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("CpSpace", cpSpace_staticFunctions);
             definition.staticValues = cpSpace_staticValues;
             definition.callAsConstructor = cpSpace_new;
             jsClass = JSClassCreate(&definition);

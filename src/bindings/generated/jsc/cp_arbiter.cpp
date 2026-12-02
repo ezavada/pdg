@@ -22,7 +22,6 @@
 
 #include "pdg_script_impl.h"
 #include "pdg_script_interface.h"
-#include "physics_bindings.h"
 
 #include "internals.h"
 #include "pdg-lib.h"
@@ -37,13 +36,15 @@ namespace pdg
     JSObjectRef cpArbiter_newFromCpp(JSContextRef ctx, cpArbiter* cppObj)
     {
         JSObjectRef obj = JSObjectMake(ctx, cpArbiter_class(), cppObj);
+        JSC_SetObjectClassConstructor(ctx, obj, cpArbiter_class());
         ;
         return obj;
     }
 
     JSObjectRef cpArbiter_new(JSContextRef ctx, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
     {
-        cpArbiter* cppObj = New_cpArbiter(argumentCount, arguments);
+        cpArbiter* cppObj = New_cpArbiter(argumentCount, arguments, exception);
+        if (exception && *exception) return nullptr;
         if (s_HaveSavedError)
         {
             s_HaveSavedError = false;
@@ -58,6 +59,7 @@ namespace pdg
             return 0;
         }
         JSObjectRef obj = JSObjectMake(ctx, cpArbiter_class(), cppObj);
+        JSC_SetObjectClassConstructor(ctx, obj, cpArbiter_class());
         ;
         return obj;
     }
@@ -83,7 +85,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "CpArbiter";
-            definition.staticFunctions = cpArbiter_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("CpArbiter", cpArbiter_staticFunctions);
             definition.staticValues = cpArbiter_staticValues;
             definition.callAsConstructor = cpArbiter_new;
             jsClass = JSClassCreate(&definition);
@@ -130,7 +132,20 @@ namespace pdg
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
         if (!JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""i"")");
-        int32 i = (int32)floor(JSValueToNumber(ctx, arguments[1 -1], exception));
+        double i_temp = JSValueToNumber(ctx, arguments[1 -1], exception);
+        if (i_temp < -2147483648.0 || i_temp > 2147483647.0 || i_temp != (long)i_temp)
+        {
+            return JSC_ThrowArgTypeException(ctx, exception, 1, "a number in range [-2147483648, 2147483647] (""i"")");
+        }
+        int32 i = (int32)i_temp;
+        if (i < 0 || i >= cpArbiterGetCount(self))
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "contact index out of range" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+            return JSValueMakeUndefined(ctx);
+        };
         cpVect pt = cpArbiterGetPointA(self, i);
         pdg::Point thePointA(pt.x, pt.y);
         return JSC_PointToValue(ctx, thePointA, exception);
@@ -144,7 +159,20 @@ namespace pdg
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
         if (!JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""i"")");
-        int32 i = (int32)floor(JSValueToNumber(ctx, arguments[1 -1], exception));
+        double i_temp = JSValueToNumber(ctx, arguments[1 -1], exception);
+        if (i_temp < -2147483648.0 || i_temp > 2147483647.0 || i_temp != (long)i_temp)
+        {
+            return JSC_ThrowArgTypeException(ctx, exception, 1, "a number in range [-2147483648, 2147483647] (""i"")");
+        }
+        int32 i = (int32)i_temp;
+        if (i < 0 || i >= cpArbiterGetCount(self))
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "contact index out of range" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+            return JSValueMakeUndefined(ctx);
+        };
         cpVect pt = cpArbiterGetPointB(self, i);
         pdg::Point thePointB(pt.x, pt.y);
         return JSC_PointToValue(ctx, thePointB, exception);
@@ -158,18 +186,30 @@ namespace pdg
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
         if (!JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""i"")");
-        int32 i = (int32)floor(JSValueToNumber(ctx, arguments[1 -1], exception));
+        double i_temp = JSValueToNumber(ctx, arguments[1 -1], exception);
+        if (i_temp < -2147483648.0 || i_temp > 2147483647.0 || i_temp != (long)i_temp)
+        {
+            return JSC_ThrowArgTypeException(ctx, exception, 1, "a number in range [-2147483648, 2147483647] (""i"")");
+        }
+        int32 i = (int32)i_temp;
+        if (i < 0 || i >= cpArbiterGetCount(self))
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "contact index out of range" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+            return JSValueMakeUndefined(ctx);
+        };
         cpFloat theDepth = cpArbiterGetDepth(self, i);
         return JSValueMakeNumber(ctx, theDepth);
     }
 
-    CPP_UNMANAGED_CONSTRUCTOR_IMPL(cpArbiter, cppPtr_ = nullptr;
-        )
+    cpArbiter* New_cpArbiter(size_t argumentCount, const JSValueRef arguments[], JSValueRef* constructorException)
+    {
         s_SavedError.str(""); s_SavedError.clear();
-    s_SavedError << "CpArbiter cannot be created directly, it is only returned from certain Sprite calls.";
-    s_HaveSavedError = true;
-    return 0;
-}
-
+        s_SavedError << "CpArbiter cannot be created directly, it is only returned from certain Sprite calls.";
+        s_HaveSavedError = true;
+        return 0;
+    }
 
 }

@@ -1,4 +1,4 @@
-.TH "SpriteLayer" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "SpriteLayer" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -29,6 +29,18 @@ Inherited by \fBTileLayer\fP\&.
 .br
 .RI "Applies a character map to all Spriter sprites in this layer\&. "
 .ti -1c
+.RI "\fBclearGrid\fP ()"
+.br
+.ti -1c
+.RI "\fBclearGridCell\fP (int q, int r)"
+.br
+.ti -1c
+.RI "\fBconfigureHexGrid\fP (boolean pointy, number radius, uint sheetSide=8)"
+.br
+.ti -1c
+.RI "\fBconfigureTileGrid\fP (number width, number height, uint sheetSide=8)"
+.br
+.ti -1c
 .RI "\fBParticle\fP \fBcreateParticle\fP ()"
 .br
 .RI "Create a layer-owned particle\&. "
@@ -48,6 +60,13 @@ Inherited by \fBTileLayer\fP\&.
 .RI "\fBSprite\fP \fBcreateSpriteFromSpriterFile\fP (string inFileName, string inEntityName=null)"
 .br
 .RI "create a single sprite from SCML data "
+.ti -1c
+.RI "\fBTroupe\fP \fBcreateTroupe\fP ()"
+.br
+.RI "Create a \fBTroupe\fP owned by this layer and timed by its \fBScene\fP\&. "
+.ti -1c
+.RI "\fBdefineGridSheet\fP (\fBImage\fP image, int sourceWidth, int sourceHeight, uint side=8)"
+.br
 .ti -1c
 .RI "\fBdeserialize\fP (\fBDeserializer\fP deserializer)"
 .br
@@ -91,6 +110,19 @@ Inherited by \fBTileLayer\fP\&.
 .RI "\fBCamera\fP \fBgetEffectiveCamera\fP ()"
 .br
 .ti -1c
+.RI "int \fBgetGridCell\fP (int q, int r)"
+.br
+.ti -1c
+.RI "uint \fBgetGridCoveredCount\fP ()"
+.br
+.ti -1c
+.RI "uint \fBgetGridDrawnCount\fP ()"
+.br
+.ti -1c
+.RI "boolean \fBgetHoverEnabled\fP ()"
+.br
+.RI "Read this layer's hover preference, initially false\&. "
+.ti -1c
 .RI "uint \fBgetMaxParticles\fP ()"
 .br
 .RI "Read the layer particle budget\&. "
@@ -122,10 +154,6 @@ Inherited by \fBTileLayer\fP\&.
 .br
 .RI "Measure selected Layer state and shared \fBSprite\fP resources\&. "
 .ti -1c
-.RI "\fBCpSpace\fP \fBgetSpace\fP ()"
-.br
-.RI "get the Chipmunk Physics \fBCpSpace\fP for the layer "
-.ti -1c
 .RI "\fBPort\fP \fBgetSpritePort\fP ()"
 .br
 .RI "get the \fBPort\fP the layer renders into "
@@ -140,6 +168,9 @@ Inherited by \fBTileLayer\fP\&.
 .RI "int \fBgetZOrder\fP ()"
 .br
 .RI "get the z-order of this layer compared to all others "
+.ti -1c
+.RI "\fBPoint\fP \fBgridToWorld\fP (int q, int r)"
+.br
 .ti -1c
 .RI "boolean \fBhasSprite\fP (\fBSprite\fP sprite)"
 .br
@@ -176,6 +207,12 @@ Inherited by \fBTileLayer\fP\&.
 .RI "\fBVector\fP \fBlayerToPortVector\fP (\fBVector\fP v)"
 .br
 .RI "translate the point to account for the effective camera "
+.ti -1c
+.RI "\fBloadGridChunk\fP (int chunkQ, int chunkR, Uint8Array data)"
+.br
+.ti -1c
+.RI "\fBloadGridRegion\fP (int q, int r, uint width, uint height, Uint8Array data)"
+.br
 .ti -1c
 .RI "\fBmoveBehind\fP (\fBSpriteLayer\fP layer)"
 .br
@@ -269,6 +306,10 @@ Inherited by \fBTileLayer\fP\&.
 .br
 .RI "set event handler for mouse pointer leaving a sprite it was over "
 .ti -1c
+.RI "\fBIEventHandler\fP \fBonMouseMove\fP (function func)"
+.br
+.RI "Subscribe to unconsumed \fBSprite\fP hover movement bubbling through this layer\&. "
+.ti -1c
 .RI "\fBIEventHandler\fP \fBonMouseUp\fP (function func)"
 .br
 .RI "set event handler for finger up or mouse up in a sprite "
@@ -360,13 +401,38 @@ Inherited by \fBTileLayer\fP\&.
 .br
 .RI "set the overall resistance to motion over time (\fIChipmunk Physics Only\fP) "
 .ti -1c
+.RI "\fBsetDrawTileCallback\fP (function callback=null)"
+.br
+.ti -1c
 .RI "\fBsetGravity\fP (number gravity)"
 .br
 .RI "set the force of gravity pulling everything downward (\fIChipmunk Physics Only\fP) "
 .ti -1c
+.RI "\fBsetGridAnimation\fP (uint slot, Uint8Array frames)"
+.br
+.ti -1c
+.RI "\fBsetGridCallbackPadding\fP (number worldUnits)"
+.br
+.ti -1c
+.RI "\fBsetGridCell\fP (int q, int r, uint word)"
+.br
+.ti -1c
+.RI "\fBsetGridIndexShift\fP (uint shift)"
+.br
+.ti -1c
+.RI "\fBsetGridOrigin\fP (\fBPoint\fP origin)"
+.br
+.ti -1c
+.RI "\fBsetHoverEnabled\fP (boolean enabled=true)"
+.br
+.RI "Enable or disable hover delivery for this layer\&. "
+.ti -1c
 .RI "\fBSpriteLayer\fP \fBsetMaxParticles\fP (uint value)"
 .br
 .RI "Set the shared particle budget\&. "
+.ti -1c
+.RI "\fBsetPostDrawTileCallback\fP (function callback=null)"
+.br
 .ti -1c
 .RI "\fBsetQueryBits\fP (uint bits)"
 .br
@@ -402,6 +468,9 @@ Inherited by \fBTileLayer\fP\&.
 .RI "\fBstopAnimations\fP ()"
 .br
 .RI "stop doing animation calculations for this layer "
+.ti -1c
+.RI "\fBPoint\fP \fBworldToGrid\fP (\fBPoint\fP world)"
+.br
 .in -1c
 
 Public Member Functions inherited from \fBEventEmitter\fP
@@ -522,6 +591,14 @@ Transfer must occur outside animation modifiers and locked physics callbacks\&. 
 
 .PP
 Applies a character map to all Spriter sprites in this layer\&. 
+.SS "clearGrid ()"
+
+.SS "clearGridCell (int q, int r)"
+
+.SS "configureHexGrid (boolean pointy, number radius, uint sheetSide = \fR8\fP)"
+
+.SS "configureTileGrid (number width, number height, uint sheetSide = \fR8\fP)"
+
 .SS "\fBParticle\fP createParticle ()"
 
 .PP
@@ -566,6 +643,19 @@ create a sprite from SCML data that was previously loaded \fBcreateSpriteLayerFr
 
 .PP
 create a single sprite from SCML data 
+.SS "\fBTroupe\fP createTroupe ()"
+
+.PP
+Create a \fBTroupe\fP owned by this layer and timed by its \fBScene\fP\&. 
+.PP
+\fBReturns\fP
+.RS 4
+A new, empty \fBTroupe\fP\&. The layer must belong to a live \fBScene\fP\&. Members may occupy different layers within that \fBScene\fP\&. Sprites, Parts, Bones and standalone \fBAnimated\fP objects can be members; Parts and Bones follow their owning \fBSprite\fP's layer\&. Adding an object to another \fBTroupe\fP removes its previous direct membership\&. A standalone member adopts the \fBScene\fP clock without receiving an extra update if it is also registered explicitly\&. 
+.RE
+.PP
+
+.SS "defineGridSheet (\fBImage\fP image, int sourceWidth, int sourceHeight, uint side = \fR8\fP)"
+
 .SS "deserialize (\fBDeserializer\fP deserializer)"
 
 .PP
@@ -693,6 +783,28 @@ find a sprite in this layer by user assigned id
 
 .SS "\fBCamera\fP getEffectiveCamera ()"
 
+.SS "int getGridCell (int q, int r)"
+
+.SS "uint getGridCoveredCount ()"
+
+.SS "uint getGridDrawnCount ()"
+
+.SS "boolean getHoverEnabled ()"
+
+.PP
+Read this layer's hover preference, initially false\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Stored preference, including while the scene hover gate is disabled\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetHoverEnabled()\fP, \fBScene\&.getHoverEnabled()\fP 
+.RE
+.PP
+
 .SS "uint getMaxParticles ()"
 
 .PP
@@ -788,18 +900,6 @@ Record size in bytes, excluding the stream header and enclosing object tag/lengt
 .RE
 .PP
 
-.SS "\fBCpSpace\fP getSpace ()"
-
-.PP
-get the Chipmunk Physics \fBCpSpace\fP for the layer Layers generally share the same Chipmunk space so the sprites within them can collide
-
-.PP
-\fBSee also\fP
-.RS 4
-\fBCpSpace\fP 
-.RE
-.PP
-
 .SS "\fBPort\fP getSpritePort ()"
 
 .PP
@@ -822,6 +922,8 @@ get the z-order of a sprite in this layer 0 means furthest back (drawn first)
 
 .PP
 get the z-order of this layer compared to all others 0 means furthest back (drawn first) 
+.SS "\fBPoint\fP gridToWorld (int q, int r)"
+
 .SS "boolean hasSprite (\fBSprite\fP sprite)"
 
 .PP
@@ -925,6 +1027,10 @@ translate the point to account for the effective camera Adjusts for the effectiv
 \fBVector\fP in port coordinates 
 .RE
 .PP
+
+.SS "loadGridChunk (int chunkQ, int chunkR, Uint8Array data)"
+
+.SS "loadGridRegion (int q, int r, uint width, uint height, Uint8Array data)"
 
 .SS "moveBehind (\fBSpriteLayer\fP layer)"
 
@@ -1384,6 +1490,32 @@ Only works for Sprites that have setWantsMouseOverEvents(true)\&.
 .RE
 .PP
 
+.SS "\fBIEventHandler\fP onMouseMove (function func)"
+
+.PP
+Subscribe to unconsumed \fBSprite\fP hover movement bubbling through this layer\&. 
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRfunc:\fP \fBSpriteTouchNotificationCallback\fP\&.
+.RE
+.PP
+\fBParameters\fP
+.RS 4
+\fIfunc\fP Synchronous \fBSpriteTouchNotification\fP callback returning a boolean\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Handler token for removal with eventType_SpriteTouch\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBSprite\&.onMouseMove()\fP, \fBSpriteLayer\&.setHoverEnabled()\fP 
+.RE
+.PP
+
 .SS "\fBIEventHandler\fP onMouseUp (function func)"
 
 .PP
@@ -1750,7 +1882,7 @@ Imported SCML animations retain their shared model, selected entity/clip, floati
 Complete saves embed the imported document and its images and can load without the source files\&. Embedded XML is compressed losslessly with zlib when that makes it smaller; decompression is automatic\&. Documents are limited to 64 MiB before compression, and corrupt payloads or mismatched lengths cause a load error\&. External-reference saves omit the XML, resolve the original document path and verify that its contents have not changed; images use the selected resource policy\&. Missing or changed dependencies cause a load error\&.
 
 .PP
-Initial records preserve \fBCollider\fP shapes and shape IDs, frame/animation-source options, material overrides, collision filters, sensor/enabled state and contact-event opt-in\&. Compound-body associations, all \fBPhysicsConstraint\fP types, linked IK limits and active physical \fBPart\fP IK controllers resolve after all owners exist\&. Captured IK offsets and sampled drives survive; offsets are not recaptured from a deformed pose\&. Geometry is stored in both resource modes; frame images follow the resource policy\&. Restored colliders receive new process-wide IDs\&.
+Initial records preserve \fBCollider\fP shapes and shape IDs, frame/animation-source options, material overrides, collision filters, sensor/enabled state and contact-event opt-in\&. Compound-body associations, all \fBJoint\fP types, linked IK limits and active physical \fBPart\fP IK controllers resolve after all owners exist\&. Captured IK offsets and sampled drives survive; offsets are not recaptured from a deformed pose\&. Geometry is stored in both resource modes; frame images follow the resource policy\&. Restored colliders receive new process-wide IDs\&.
 
 .PP
 Callback collision filters/handlers are rejected; reinstall application handlers after loading\&. Solver contact caches and pending contact events are not saved, so loading rebuilds contacts and can produce new Begin events\&. A resumed simulation is not guaranteed to be bit-for-bit identical to an uninterrupted one\&.
@@ -1802,10 +1934,47 @@ Adjust camera scrolling and zoom for this layer\&.
 
 .PP
 set the overall resistance to motion over time (\fIChipmunk Physics Only\fP) 
+.SS "setDrawTileCallback (function callback = \fRnull\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRcallback:\fP \fBTileDrawCallback\fP or \fRnull\fP\&. 
+.RE
+.PP
+
 .SS "setGravity (number gravity)"
 
 .PP
 set the force of gravity pulling everything downward (\fIChipmunk Physics Only\fP) If keepItDownward is true (the default), then direction of gravity will be automatically be adjusted to point downward relative to the port if the layer is rotated\&. 
+.SS "setGridAnimation (uint slot, Uint8Array frames)"
+
+.SS "setGridCallbackPadding (number worldUnits)"
+
+.SS "setGridCell (int q, int r, uint word)"
+
+.SS "setGridIndexShift (uint shift)"
+
+.SS "setGridOrigin (\fBPoint\fP origin)"
+
+.SS "setHoverEnabled (boolean enabled = \fRtrue\fP)"
+
+.PP
+Enable or disable hover delivery for this layer\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIenabled\fP Layer hover preference; defaults to true when omitted\&.
+.RE
+.PP
+New layers have hover disabled\&. A \fBSprite\fP must additionally opt in using setWantsMouseOverEvents(true)\&. Registering onMouseEnter/onMouseMove/onMouseLeave does not enable either gate\&. \fBScene\&.getHoverEnabled()\fP must also permit delivery\&. This setting affects hover only; click delivery and explicit queries remain available\&. It is a runtime preference, not a scheduled animation operation\&. 
+.PP
+\fBSee also\fP
+.RS 4
+\fBgetHoverEnabled()\fP, \fBScene\&.setHoverEnabled()\fP, \fBSprite\&.onMouseMove()\fP 
+.RE
+.PP
+
 .SS "\fBSpriteLayer\fP setMaxParticles (uint value)"
 
 .PP
@@ -1824,6 +1993,15 @@ This \fBSpriteLayer\fP\&.
 \fBSee also\fP
 .RS 4
 ParticleEffects 
+.RE
+.PP
+
+.SS "setPostDrawTileCallback (function callback = \fRnull\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRcallback:\fP \fBTileDrawCallback\fP or \fRnull\fP\&. 
 .RE
 .PP
 
@@ -1900,6 +2078,8 @@ this does not stop it from rendering, but all motion in the layer will cease
 Chipmunk Physics based movement will continue if this is a layer using Chipmunk Physics 
 .RE
 .PP
+
+.SS "\fBPoint\fP worldToGrid (\fBPoint\fP world)"
 
 .SH "Friends And Related Symbol Documentation"
 .PP 

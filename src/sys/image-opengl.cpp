@@ -104,7 +104,7 @@ namespace pdg {
         if (!image->data) image->data = std::malloc(image->dataSize);
         if (!image->data) throw std::bad_alloc();
         std::memcpy(image->data, mOffscreen->pixels.data(), image->dataSize);
-        mPixelRevision = mOffscreen->revision;
+        mPixelRevision = mOffscreen->revision;++image->mContentRevision;
         image->mSourceName = "offscreen:" + std::to_string(++offscreenImageSerial);
         // A fallback upload in a different GL context must be refreshed too.
         if (image->mCacheKey && image->mPort) {

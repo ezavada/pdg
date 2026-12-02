@@ -65,6 +65,13 @@ BINDING_INITIALIZER_IMPL(Deserializer)
 	//	HAS_METHOD(Deserializer, "deserialize_strGetLen", Deserialize_strGetLen)  // returns utf-8 length, useless in JavaScript
 		HAS_METHOD(Deserializer, "deserialize_mem", Deserialize_mem)
 		HAS_METHOD(Deserializer, "deserialize_memGetLen", Deserialize_memGetLen)
+CR
+%#ifndef PDG_NO_GUI
+CR
+        HAS_METHOD(Deserializer, "deserializeDrawing", DeserializeDrawing)
+CR
+%#endif
+CR
 		HAS_METHOD(Deserializer, "deserialize_obj", Deserialize_obj)
 		HAS_METHOD(Deserializer, "deserialize_ref", Deserialize_ref)
 		HAS_METHOD(Deserializer, "setDataPtr", SetDataPtr)
@@ -375,6 +382,14 @@ METHOD_IMPL(Deserializer, Deserialize_obj)
           %#endif
             camera->release(); RETURN_OBJECT(result);
         }
+        if(auto* rig=dynamic_cast<AnimationRig*>(obj)) {
+%#ifdef PDG_USING_V8
+            auto result=rig->mAnimationRigScriptObj.IsEmpty()?AnimationRigWrap::NewFromCpp(isolate,rig):v8::Local<v8::Object>::New(isolate,rig->mAnimationRigScriptObj);
+%#else
+            auto result=rig->mAnimationRigScriptObj?rig->mAnimationRigScriptObj:AnimationRig_newFromCpp(ctx,rig);
+%#endif
+            rig->release();RETURN_OBJECT(result);
+        }
         if (auto* sprite = dynamic_cast<Sprite*>(obj)) {
           %#ifdef PDG_USING_V8
             auto result = SpriteWrap::NewFromCpp(isolate, sprite);
@@ -391,6 +406,24 @@ METHOD_IMPL(Deserializer, Deserialize_obj)
             auto result = troupe->mAnimatedScriptObj ? troupe->mAnimatedScriptObj : Troupe_newFromCpp(ctx,troupe);
           %#endif
             troupe->release(); RETURN_OBJECT(result);
+        }
+%#ifndef PDG_NO_SOUND
+        if(auto* emitter=dynamic_cast<SoundEmitter*>(obj)) {
+%#ifdef PDG_USING_V8
+            auto result=emitter->mSoundEmitterScriptObj.IsEmpty()?SoundEmitterWrap::NewFromCpp(isolate,emitter):v8::Local<v8::Object>::New(isolate,emitter->mSoundEmitterScriptObj);
+%#else
+            auto result=emitter->mSoundEmitterScriptObj?emitter->mSoundEmitterScriptObj:SoundEmitter_newFromCpp(ctx,emitter);
+%#endif
+            emitter->release();RETURN_OBJECT(result);
+        }
+%#endif
+        if(auto* controller=dynamic_cast<ElementController*>(obj)) {
+%#ifdef PDG_USING_V8
+            auto result=controller->mElementControllerScriptObj.IsEmpty()?ElementControllerWrap::NewFromCpp(isolate,controller):v8::Local<v8::Object>::New(isolate,controller->mElementControllerScriptObj);
+%#else
+            auto result=controller->mElementControllerScriptObj?controller->mElementControllerScriptObj:ElementController_newFromCpp(ctx,controller);
+%#endif
+            controller->release();RETURN_OBJECT(result);
         }
         if (auto* animated = dynamic_cast<AnimatedBase*>(obj)) {
           %#ifdef PDG_USING_V8
@@ -503,3 +536,17 @@ CPP_MANAGED_CONSTRUCTOR_IMPL(Deserializer)
 
 // Script reference deserialization requires the serialization bridge.
 // @pdg-member {"name":"Deserializer.deserialize_ref","native_binding":{"browser":{"generate":false}}}
+
+%#ifndef PDG_NO_GUI
+namespace pdg {
+METHOD_IMPL(Deserializer, DeserializeDrawing)
+    METHOD_SIGNATURE("Restore a retained drawing including text and images.", [object Drawing*], 0, ());
+    REQUIRE_ARG_COUNT(0);
+    try { auto* drawing = self->deserializeDrawing();
+        if (!drawing) { RETURN_NULL; }
+        RETURN_NEW_CPP_OBJECT(drawing, Drawing);
+    } catch (const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
+END
+}
+%#endif
+// @pdg-member {"name":"Deserializer.deserializeDrawing","native_binding":{"allow_raw_pointers":true,"return_policy":"take_ownership","browser":{"exceptions":"javascript"}}}

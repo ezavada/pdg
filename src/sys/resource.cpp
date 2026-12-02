@@ -495,6 +495,9 @@ ResourceManager::getSound(const char* soundName) {
         ++p;
     }
   #endif // !PDG_NO_SOUND
+    #ifndef PDG_NO_SOUND
+    if(snd)snd->setResourceKey(soundName);
+#endif
     return snd;
 }
 

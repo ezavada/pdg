@@ -43,6 +43,7 @@ const ViewBinding = {
 // replace each control's state-dependent theme.
 class View extends engine.AnimatedAttributes {
     private declare _setDrawingLayout?: (enabled: boolean) => void;
+    private _animationScene?: PDG.Scene;
     private _isDraggable = false;
     private _wantsMouseOvers = false;
     parentView: View | null;
@@ -623,7 +624,22 @@ class View extends engine.AnimatedAttributes {
      * @returns {boolean} Whether animation values changed.
      */
     animate(deltaSeconds: number): boolean {
-        const changed = super.animate(deltaSeconds);
+        if (!Number.isFinite(deltaSeconds) || deltaSeconds < 0) throw new RangeError('Expected finite nonnegative elapsed seconds');
+        const before=sampleViewAnimation(this);
+        if (!this._animationScene) {
+            this._animationScene = new engine.Scene();
+            this._animationScene.setManual(true);
+            this._animationScene.addAnimated(this);
+        }
+        // Scene admission caps a single update at .25 seconds.
+        let remaining=deltaSeconds;
+        do {
+            const step=Math.min(.25,remaining);
+            this._animationScene.advance(step);
+            remaining-=step;
+        } while(remaining>1e-12);
+        const after=sampleViewAnimation(this);
+        const changed=before.some((value,index)=>value!==after[index]);
         this._syncViewArea();
         return changed;
     }
@@ -880,6 +896,23 @@ class View extends engine.AnimatedAttributes {
         this.maxWidth = maxWidth;
         this.maxHeight = maxHeight;
     }
+}
+
+function sampleViewAnimation(view: PDG.AnimatedAttributes): unknown[] {
+    const values: unknown[]=Array.from(view.getTransform());
+    for(const name of ['getLocation','getScale','getCenterOffset','getMovement','getStretching','getPolarOffset','getLightOffset'] as const) {
+        const value=view[name]();values.push(value.x,value.y);
+    }
+    for(const name of ['getLineColor','getFillColor','getAmbientLight','getGradientStartColor','getGradientEndColor','getRadialGradientCenterColor','getRadialGradientEndColor'] as const) {
+        const value=view[name]();values.push(value.red,value.green,value.blue,value.alpha);
+    }
+    for(const name of ['getGradientStart','getGradientEnd','getRadialGradientCenter'] as const) {
+        const value=view[name]();values.push(value.x,value.y);
+    }
+    const rect=view.getSubsection();values.push(rect.left,rect.top,rect.right,rect.bottom);
+    for(const name of ['getRotation','getWidth','getHeight','getSpin','getLineThickness','getLineOpacity','getFillOpacity','getGradientType','getRadialGradientRadius','getRoundedCornerRadius','getTextSize','getFrame','getSphereRotation'] as const)values.push(view[name]());
+    for(const name of ['getLineStyle','getTextStyle','getBlendMode','getFitType','getClipOverflow','getFont','getTexture'] as const)values.push(view[name]());
+    return values;
 }
 
 function multiply(a: number[],b: number[]) {

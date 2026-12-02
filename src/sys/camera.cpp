@@ -500,7 +500,7 @@ Camera& Camera::restartIt() {
     if (!mTransitionDestination && animationChannelSelected(&mTransitionProgress)) throw std::logic_error("Completed or cancelled camera handoffs must be requested again");
     AnimatedBase::restartIt(); return *this;
 }
-bool Camera::canPick() const { return !isHidden() && !(mTransitionSource && mTransitionSource->mTransitionActive && !(mTransitionSource->mMatch && mTransitionSource->mMatch->settling)); }
+bool Camera::canPick() const { return isInputEnabled() && !(mTransitionSource && mTransitionSource->mTransitionActive && !(mTransitionSource->mMatch && mTransitionSource->mMatch->settling)); }
 AnimatedBase* Camera::followedTarget() const { auto lifetime=mFollowTarget.lock(); return lifetime?*lifetime:nullptr; }
 void Camera::animationChannelAcquired(float* field) {
     if (field==&mLocation.x || field==&mLocation.y || field==&mDeltaXPerMs || field==&mDeltaYPerMs) stopFollowing();

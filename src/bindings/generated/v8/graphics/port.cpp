@@ -28,6 +28,7 @@
 
 
 #include "pdg_project.h"
+#include <cmath>
 
 #define PDG_COMPILING_SCRIPT_IMPL
 
@@ -79,7 +80,7 @@ namespace pdg
             return v8::Local<v8::Object>();
         }
         v8::Local<v8::Object> instance = maybeInstance.ToLocalChecked();
-        v8::Persistent<v8::Object> obj(isolate, instance);
+        v8::Global<v8::Object> obj(isolate, instance);
         PortWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PortWrap>(instance);
         {
             [[maybe_unused]] v8::Local<v8::Object> obj = instance;
@@ -112,6 +113,14 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> GetCamera_Tpl =
             v8::FunctionTemplate::New(isolate, GetCamera, v8::Local<v8::Value>(), GetCamera_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getCamera").ToLocalChecked(), GetCamera_Tpl);
+        v8::Local<v8::Signature> GetCameraAt_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetCameraAt_Tpl =
+            v8::FunctionTemplate::New(isolate, GetCameraAt, v8::Local<v8::Value>(), GetCameraAt_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getCameraAt").ToLocalChecked(), GetCameraAt_Tpl);
+        v8::Local<v8::Signature> GetSpriteAt_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetSpriteAt_Tpl =
+            v8::FunctionTemplate::New(isolate, GetSpriteAt, v8::Local<v8::Value>(), GetSpriteAt_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getSpriteAt").ToLocalChecked(), GetSpriteAt_Tpl);
         v8::Local<v8::Signature> GetCameraAnchor_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> GetCameraAnchor_Tpl =
             v8::FunctionTemplate::New(isolate, GetCameraAnchor, v8::Local<v8::Value>(), GetCameraAnchor_Sig);
@@ -393,6 +402,144 @@ namespace pdg
             auto result=self->worldToPort(point);
             {
                 args.GetReturnValue().Set( v8_MakeJavascriptPoint(isolate, result) ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void PortWrap::GetCameraAt(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        PortWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PortWrap>(args.This());
+        Port* self = dynamic_cast<Port*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            pdg::Point point;
+            auto point_isPoint = v8_ValueIsPoint(isolate, args[1 -1], point);
+            if (!point_isPoint.has_value())
+            {
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            if (!*point_isPoint)
+            {
+                v8_ThrowArgTypeException(isolate, 1, "Point", *args[1 -1]);
+                return;
+            };
+            if (args.Length() >= 2 && !args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""index"")");
+                return;
+            }
+            double index = (args.Length()<2) ? 0 : args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();; if (!std::isfinite(index) || index<0 || index>4294967295.0 || std::floor(index)!=index)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected unsigned integer camera index";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            auto* camera=self->getCameraAt(point,static_cast<uint32>(index)); if (!camera)
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+            if (camera->mCameraScriptObj.IsEmpty())
+            {
+                { args.GetReturnValue().Set( CameraWrap::NewFromCpp(isolate, camera) ); return; };
+            }
+            else
+            {
+                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, camera->mCameraScriptObj );
+                { args.GetReturnValue().Set( obj__ ); return; };
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void PortWrap::GetSpriteAt(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        PortWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PortWrap>(args.This());
+        Port* self = dynamic_cast<Port*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            pdg::Point point;
+            auto point_isPoint = v8_ValueIsPoint(isolate, args[1 -1], point);
+            if (!point_isPoint.has_value())
+            {
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            if (!*point_isPoint)
+            {
+                v8_ThrowArgTypeException(isolate, 1, "Point", *args[1 -1]);
+                return;
+            };
+            REQUIRE_CPP_OBJECT_ARG(2,camera,Camera); if (args.Length() >= 3 && !args[3 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 3, "a number (""index"")");
+                return;
+            }
+            double index = (args.Length()<3) ? 0 : args[3 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();;
+            if(!std::isfinite(index) || index<0 || index>4294967295.0 || std::floor(index)!=index)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected unsigned integer Sprite index";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            auto* sprite=self->getSpriteAt(point,camera,static_cast<uint32>(index));if (!sprite) { args.GetReturnValue().SetNull(); return; };
+            if (sprite->mSpriteScriptObj.IsEmpty())
+            {
+                { args.GetReturnValue().Set( SpriteWrap::NewFromCpp(isolate, sprite) ); return; };
+            }
+            else
+            {
+                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, sprite->mSpriteScriptObj );
+                { args.GetReturnValue().Set( obj__ ); return; };
             };
         }
         catch(const std::exception& error)

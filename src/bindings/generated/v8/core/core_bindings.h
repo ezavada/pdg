@@ -195,6 +195,7 @@ namespace pdg
             static v8::Persistent<v8::Object> instance_;
             static bool instanced_;
 
+            static void InputCommand (const v8::FunctionCallbackInfo<v8::Value>& args);
             static void AddHandler (const v8::FunctionCallbackInfo<v8::Value>& args);
             static void RemoveHandler (const v8::FunctionCallbackInfo<v8::Value>& args);
             static void Clear (const v8::FunctionCallbackInfo<v8::Value>& args);

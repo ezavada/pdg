@@ -77,11 +77,11 @@ namespace pdg
             return v8::Local<v8::Object>();
         }
         v8::Local<v8::Object> instance = maybeInstance.ToLocalChecked();
-        v8::Persistent<v8::Object> obj(isolate, instance);
+        v8::Global<v8::Object> obj(isolate, instance);
         DrawingWrap* objWrapper = jswrap::ObjectWrap::Unwrap<DrawingWrap>(instance);
         {
             [[maybe_unused]] v8::Local<v8::Object> obj = instance;
-            cppObj->mDrawingScriptObj.Reset(isolate, obj);
+            cppObj->mDrawingScriptObj.Reset(isolate, obj); cppObj->mDrawingScriptObj.SetWeak();
         }
         DEBUG_ASSERT(objWrapper->cppPtr_ == 0, "NewFromCpp() already have C++ object!");
         if (objWrapper->cppPtr_) delete objWrapper->cppPtr_;
@@ -106,6 +106,16 @@ namespace pdg
         v8::Local<v8::String> name_str = v8::String::NewFromUtf8(isolate, "Drawing").ToLocalChecked();
         t->SetClassName(name_str);
         constructorTpl_.Reset(isolate, t);
+        v8::Local<v8::Signature> AddSoundEmitter_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> AddSoundEmitter_Tpl =
+            v8::FunctionTemplate::New(isolate, AddSoundEmitter, v8::Local<v8::Value>(), AddSoundEmitter_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "addSoundEmitter").ToLocalChecked(), AddSoundEmitter_Tpl);
+#ifndef PDG_NO_SOUND
+        v8::Local<v8::Signature> CreateSoundInstance_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> CreateSoundInstance_Tpl =
+            v8::FunctionTemplate::New(isolate, CreateSoundInstance, v8::Local<v8::Value>(), CreateSoundInstance_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "createSoundInstance").ToLocalChecked(), CreateSoundInstance_Tpl);
+#endif
         v8::Local<v8::Signature> AddText_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> AddText_Tpl =
             v8::FunctionTemplate::New(isolate, AddText, v8::Local<v8::Value>(), AddText_Sig);
@@ -1045,6 +1055,221 @@ namespace pdg
         };
         bool empty = self->empty();
         { args.GetReturnValue().Set( v8::Boolean::New(isolate, empty) ); return; };
+    }
+
+#ifndef PDG_NO_SOUND
+
+    void DrawingWrap::CreateSoundInstance(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        DrawingWrap* objWrapper = jswrap::ObjectWrap::Unwrap<DrawingWrap>(args.This());
+        Drawing* self = dynamic_cast<Drawing*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            Scene* scene=nullptr;if(args.Length()>0 && !args[0]->IsNull())
+            {
+                REQUIRE_CPP_OBJECT_ARG(1,selected,Scene);scene=selected;
+            }auto* instance=self->createSoundInstance(scene);
+#ifdef PDG_USING_V8
+            { args.GetReturnValue().Set( AnimatedBaseWrap::NewFromCpp(isolate,instance) ); return; };
+#else
+            { args.GetReturnValue().Set( AnimatedBase_newFromCpp(ctx,instance) ); return; };
+#endif
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+#endif
+
+    void DrawingWrap::AddSoundEmitter(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        DrawingWrap* objWrapper = jswrap::ObjectWrap::Unwrap<DrawingWrap>(args.This());
+        Drawing* self = dynamic_cast<Drawing*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if (args.Length() != 1)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 1);
+                return;
+            };
+            REQUIRE_OBJECT_ARG(1, options);
+            SoundEmitterDefinition definition;
+            auto getSoundOption=[&](const char* name)
+            {
+#ifdef PDG_USING_JAVASCRIPT_CORE
+                auto key=JSStringCreateWithUTF8CString(name);auto result=JSObjectGetProperty(ctx,options,key,exception);JSStringRelease(key);if(exception && *exception)throw std::invalid_argument("Unable to read sound definition");return result;
+#else
+                v8::Local<v8::Value> result;if(!options->Get(isolate->GetCurrentContext(),v8::String::NewFromUtf8(isolate,name).ToLocalChecked()).ToLocal(&result))throw std::invalid_argument("Unable to read sound definition");return result;
+#endif
+            };
+            {
+                auto value=getSoundOption("name");if(!value->IsUndefined())
+                {
+                    if(!value->IsString())throw std::invalid_argument("Expected string sound field: name");v8::String::Utf8Value text_Str(isolate, value->ToString(isolate->GetCurrentContext()).ToLocalChecked());
+                    const char* text = *text_Str;;definition.name=text;
+                }
+            }
+            {
+                auto value=getSoundOption("resource");if(!value->IsUndefined())
+                {
+                    if(!value->IsString())throw std::invalid_argument("Expected string sound field: resource");v8::String::Utf8Value text_Str(isolate, value->ToString(isolate->GetCurrentContext()).ToLocalChecked());
+                    const char* text = *text_Str;;definition.resource=text;
+                }
+            }
+            {
+                auto value=getSoundOption("group");if(!value->IsUndefined())
+                {
+                    if(!value->IsString())throw std::invalid_argument("Expected string sound field: group");v8::String::Utf8Value text_Str(isolate, value->ToString(isolate->GetCurrentContext()).ToLocalChecked());
+                    const char* text = *text_Str;;definition.group=text;
+                }
+            }
+            {
+                auto value=getSoundOption("script");if(!value->IsUndefined())
+                {
+                    if(!value->IsString())throw std::invalid_argument("Expected string sound field: script");v8::String::Utf8Value text_Str(isolate, value->ToString(isolate->GetCurrentContext()).ToLocalChecked());
+                    const char* text = *text_Str;;definition.script=text;
+                }
+            }
+            {
+                auto value=getSoundOption("x");if(!value->IsUndefined())
+                {
+                    if(!value->IsNumber())throw std::invalid_argument("Expected numeric sound field: x");const double number=value->NumberValue(isolate->GetCurrentContext()).ToChecked();definition.x=number;
+                }
+            }
+            {
+                auto value=getSoundOption("y");if(!value->IsUndefined())
+                {
+                    if(!value->IsNumber())throw std::invalid_argument("Expected numeric sound field: y");const double number=value->NumberValue(isolate->GetCurrentContext()).ToChecked();definition.y=number;
+                }
+            }
+            {
+                auto value=getSoundOption("volume");if(!value->IsUndefined())
+                {
+                    if(!value->IsNumber())throw std::invalid_argument("Expected numeric sound field: volume");const double number=value->NumberValue(isolate->GetCurrentContext()).ToChecked();definition.volume=number;
+                }
+            }
+            {
+                auto value=getSoundOption("pitch");if(!value->IsUndefined())
+                {
+                    if(!value->IsNumber())throw std::invalid_argument("Expected numeric sound field: pitch");const double number=value->NumberValue(isolate->GetCurrentContext()).ToChecked();definition.pitch=number;
+                }
+            }
+            {
+                auto value=getSoundOption("pan");if(!value->IsUndefined())
+                {
+                    if(!value->IsNumber())throw std::invalid_argument("Expected numeric sound field: pan");const double number=value->NumberValue(isolate->GetCurrentContext()).ToChecked();definition.pan=number;
+                }
+            }
+            {
+                auto value=getSoundOption("from");if(!value->IsUndefined())
+                {
+                    if(!value->IsNumber())throw std::invalid_argument("Expected numeric sound field: from");const double number=value->NumberValue(isolate->GetCurrentContext()).ToChecked();definition.from=number;
+                }
+            }
+            {
+                auto value=getSoundOption("length");if(!value->IsUndefined())
+                {
+                    if(!value->IsNumber())throw std::invalid_argument("Expected numeric sound field: length");const double number=value->NumberValue(isolate->GetCurrentContext()).ToChecked();definition.length=number;
+                }
+            }
+            {
+                auto value=getSoundOption("pausePolicy");if(!value->IsUndefined())
+                {
+                    if(!value->IsNumber())throw std::invalid_argument("Expected numeric sound field: pausePolicy");const double number=value->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(number) || number!=std::floor(number) || number<0 || number>2)throw std::invalid_argument("Expected sound enum field: pausePolicy");definition.pausePolicy=number;
+                }
+            }
+            {
+                auto value=getSoundOption("spatialMode");if(!value->IsUndefined())
+                {
+                    if(!value->IsNumber())throw std::invalid_argument("Expected numeric sound field: spatialMode");const double number=value->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(number) || number!=std::floor(number) || number<0 || number>2)throw std::invalid_argument("Expected sound enum field: spatialMode");definition.spatialMode=number;
+                }
+            }
+            {
+                auto value=getSoundOption("looping");if(!value->IsUndefined())
+                {
+                    if(!value->IsBoolean())throw std::invalid_argument("Expected boolean sound field: looping");definition.looping=value->BooleanValue(isolate);
+                }
+            }
+            {
+                auto value=getSoundOption("startOnActivation");if(!value->IsUndefined())
+                {
+                    if(!value->IsBoolean())throw std::invalid_argument("Expected boolean sound field: startOnActivation");definition.startOnActivation=value->BooleanValue(isolate);
+                }
+            }
+            {
+                auto value=getSoundOption("distanceGain");if(!value->IsUndefined())
+                {
+                    if(!value->IsBoolean())throw std::invalid_argument("Expected boolean sound field: distanceGain");definition.distanceGain=value->BooleanValue(isolate);
+                }
+            }
+            {
+                auto value=getSoundOption("automaticPan");if(!value->IsUndefined())
+                {
+                    if(!value->IsBoolean())throw std::invalid_argument("Expected boolean sound field: automaticPan");definition.automaticPan=value->BooleanValue(isolate);
+                }
+            }
+            {
+                auto value=getSoundOption("doppler");if(!value->IsUndefined())
+                {
+                    if(!value->IsBoolean())throw std::invalid_argument("Expected boolean sound field: doppler");definition.doppler=value->BooleanValue(isolate);
+                }
+            }
+            {
+                auto value=getSoundOption("finishOneShot");if(!value->IsUndefined())
+                {
+                    if(!value->IsBoolean())throw std::invalid_argument("Expected boolean sound field: finishOneShot");definition.finishOneShot=value->BooleanValue(isolate);
+                }
+            }
+            {
+                auto value=getSoundOption("playbackRate");if(!value->IsUndefined())
+                {
+                    if(!value->IsNumber())throw std::invalid_argument("Expected numeric sound field: playbackRate");definition.playbackRate=value->NumberValue(isolate->GetCurrentContext()).ToChecked();
+                }
+            }
+            {
+                auto value=getSoundOption("followAnimClock");if(!value->IsUndefined())
+                {
+                    if(!value->IsBoolean())throw std::invalid_argument("Expected boolean sound field: followAnimClock");definition.followAnimClock=value->BooleanValue(isolate);
+                }
+            }
+            definition.validate();;auto* result=self->addSoundEmitter(definition);if (!result) { args.GetReturnValue().SetNull(); return; };
+            if (result->mElementRefScriptObj.IsEmpty())
+            {
+                { args.GetReturnValue().Set( ElementRefWrap::NewFromCpp(isolate, result) ); return; };
+            }
+            else
+            {
+                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, result->mElementRefScriptObj );
+                { args.GetReturnValue().Set( obj__ ); return; };
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
     }
 
 }

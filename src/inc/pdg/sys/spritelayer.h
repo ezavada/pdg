@@ -52,10 +52,12 @@
 #endif
 
 #include <vector>
+#include "pdg/sys/tilegrid.h"
 #include <set>
 
 namespace pdg {
 class ParticleTrail;
+class Troupe;
 class CollisionWorld;
 class Collider;
 class Particle;
@@ -68,6 +70,7 @@ class Sprite;
 class SpriteLayer;
 class SpriteManager;
 class Scene;
+class LayerGroup;
 class TimerManager;
 
 /// @cond INTERNAL
@@ -110,14 +113,19 @@ friend class Part;
 friend class Particle;
 friend class ParticleEmitter;
 friend class SpriteManager;
+friend class Port;
 friend class Scene;
+friend class LayerGroup;
+    LayerGroup* mLayerGroup=nullptr;
+    std::unique_ptr<TileGrid> mGrid;
     SpriteManager* mManager = nullptr;
     ms_time mDetachedClock = 0;
     bool mClockDetached = false;
     ms_time animationMilliseconds() const;
     void rebaseFadeClock(ms_time oldTime, ms_time newTime);
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-    cpSpace* mDetachedSpace = nullptr;
+    std::shared_ptr<cpSpace> mDetachedSpace;
+    static void movePhysicsLayers(const std::vector<SpriteLayer*>& layers,cpSpace* destination);
     void movePhysicsTo(cpSpace* space);
 #endif
 friend class Camera;
@@ -136,6 +144,29 @@ friend class Camera;
     void prepareColliders(void* space);
     void solveColliders(double seconds);
 public:
+    // Optional modern grid projection shared by TileLayer and HexLayer.
+    void configureTileGrid(double width,double height,unsigned sheetSide=8);
+    void configureHexGrid(bool pointy,double radius,unsigned sheetSide=8);
+    void setGridIndexShift(unsigned shift);
+    void setGridOrigin(const Point& origin);
+    void defineGridSheet(Image* image,int sourceWidth,int sourceHeight,unsigned side=8);
+    void setGridCell(int32_t q,int32_t r,uint32_t word);
+    int getGridCell(int32_t q,int32_t r) const; // -1 means absent; zero is a real cell
+    void clearGridCell(int32_t q,int32_t r);
+    void clearGrid();
+    void setGridAnimation(unsigned slot,const std::vector<TileGrid::Frame>& frames);
+    void loadGridChunk(int32_t chunkQ,int32_t chunkR,const uint8_t* bytes,size_t size);
+    void loadGridRegion(int32_t q,int32_t r,unsigned width,unsigned height,const std::vector<uint16_t>& words);
+    Point gridToWorld(int32_t q,int32_t r) const;
+    Point worldToGrid(const Point& world) const;
+    void setDrawTileCallback(TileDrawCallback callback);
+    void setPostDrawTileCallback(TileDrawCallback callback);
+    void setGridCallbackPadding(double worldUnits);
+    uint32_t getGridDrawnCount()const{return mGrid?mGrid->drawnCells:0;}
+    uint32_t getGridCoveredCount()const{return mGrid?mGrid->coveredCells:0;}
+    const TileGrid* getTileGrid() const {return mGrid.get();}
+    LayerGroup* getLayerGroup() const {return mLayerGroup;}
+    bool isGridCellCovered(HexCoord cell,const Rect& bounds) const;
     /// Runtime scene-query groups; independent of draw order/contact masks; not serialized.
     void setQueryBits(uint32_t bits) { mQueryBits = bits; }
     uint32_t getQueryBits() const { return mQueryBits; }
@@ -251,6 +282,11 @@ public:
     virtual void    disableCollisionsWithLayer(SpriteLayer* otherLayer);
 
 	// create sprites in the layer
+    Troupe* createTroupe();
+    /// @cond INTERNAL
+    friend class Troupe;
+    std::vector<Troupe*> mTroupes;
+    /// @endcond
 	virtual Sprite* createSprite();
 	virtual Sprite* cloneSprite(const Sprite* originalSprite);
 	
@@ -313,6 +349,7 @@ public:
 #ifndef PDG_INTERNAL_LIB
 protected:
 #endif
+    void removeSpriteImpl(Sprite* sprite,bool transferring);
 /// @cond CXX
 
     void validateInitialSnapshot() const;
@@ -363,6 +400,9 @@ protected:
 
   #ifndef PDG_NO_GUI
 	void wantMouseOverEvents();
+    /// Explicit layer hover gate, disabled by default. Sprites must also opt in.
+    void setHoverEnabled(bool enabled = true) { mHoverEnabled = enabled; }
+    bool getHoverEnabled() const { return mHoverEnabled; }
 	void checkIfMouseOverEventsStillWanted();
 	void wantClickEvents();
 	void checkIfClickEventsStillWanted();
@@ -377,6 +417,7 @@ protected:
 	bool mAnimating;
 	bool mDoCollisions;
 	bool mWantsMouseOver;
+    bool mHoverEnabled = false;
 	bool mWantsClicks;
 	ms_time mDoneFadingInAt = 0;
 	ms_time mDoneFadingOutAt = 0;

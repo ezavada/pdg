@@ -1,5 +1,5 @@
 /**
-\fn Sprite & pdg::Sprite::attachAnimationPhysicsPart(Part * part, Part * parent)
+\fn Sprite & pdg::Sprite::attachRigPhysicsPart(Part * part, Part * parent)
 \brief Register a physical Part in a physical rig's mass assembly.
 
 Adds the Part's existing mass to physics.getMass(). No other body's mass or
@@ -23,8 +23,8 @@ bodies. An accessory keeps its own body control, responding through its joints.
 \param parent Attached Part used for assembly hierarchy; optional, default null.
 \return This Sprite, for chaining.
 
-\note Requires an enabled rig from setupPhysicsFromAnimationRig() or
-setupAnimationPhysics(), and a Chipmunk layer. Use transferPart() to move a foreign Part into this Sprite before registering it. Call outside animation modifiers and locked physics callbacks. Finish
+\note Requires an enabled rig from setupRigPhysics() or
+setupRigPhysics(), and a Chipmunk layer. Use transferPart() to move a foreign Part into this Sprite before registering it. Call outside animation modifiers and locked physics callbacks. Finish
 or cancel active recovery first. Explicitly release manual/Part-IK drives before
 reattaching skeletal bodies. Invalid edits throw before changing membership.
 Membership edits cancel pending mode-completion notices. The example assumes a
@@ -37,17 +37,16 @@ auto& body = weight->setupPhysicsBody(10, 400); // kg and kg*cm^2
 const auto grip = hand->physics.getState();
 body.teleport(pdg::Point(grip.x, grip.y), grip.rotation);
 weight->setupCollider().setBox(pdg::Rect(-10, -5, 10, 5));
-sprite.attachAnimationPhysicsPart(weight, hand);
-hand->physics.createPivotJoint(body);
-hand->physics.createGear(body, 1, 0);
-sprite.detachAnimationPhysicsPart(weight); // bodies remain Sprite-owned
+sprite.attachRigPhysicsPart(weight, hand);
+hand->physics.createJoint(body, pdg::fixedJoint());
+sprite.detachRigPhysicsPart(weight); // bodies remain Sprite-owned
 \endcode
 
-\see detachAnimationPhysicsPart(), isAnimationPhysicsPartAttached(), setupPhysicsFromAnimationRig()
+\see detachRigPhysicsPart(), isRigPhysicsPartAttached(), setupRigPhysics()
 */
 
 /**
-\fn Sprite & pdg::Sprite::detachAnimationPhysicsPart(Part * part, bool includeDescendants)
+\fn Sprite & pdg::Sprite::detachRigPhysicsPart(Part * part, bool includeDescendants)
 \brief Release a Part or subtree from the physics assembly.
 
 Removes the selected members' masses from the Sprite total without redistributing
@@ -67,7 +66,7 @@ mass edits. Address them directly through their Part's physics object.
 If the selected root leaves, the remaining attached skeletal bone named root is
 preferred, otherwise the one with the most assembly descendants (ties use body
 definition order). Whole-Sprite impulses and root follow use this replacement.
-At least one skeletal body must remain; disableAnimationPhysics() tears down the
+At least one skeletal body must remain; removeRigPhysics() tears down the
 whole rig. Detaching a nonmember is a no-op.
 
 This releases assembly membership, not Sprite ownership. Parts and bodies remain
@@ -81,17 +80,17 @@ also removes its membership. Mapped Part removal still requires rig disable; tra
 \return This Sprite, for chaining.
 
 \note The same rig, callback and recovery restrictions as
-attachAnimationPhysicsPart() apply. Release manual/Part-IK drives on selected
+attachRigPhysicsPart() apply. Release manual/Part-IK drives on selected
 skeletal bodies first. Reattachment does not restore disconnected joints or snap
 the piece into place; restore the desired pose/constraints explicitly.
-\see attachAnimationPhysicsPart(), isAnimationPhysicsPartAttached(), disableAnimationPhysics()
+\see attachRigPhysicsPart(), isRigPhysicsPartAttached(), removeRigPhysics()
 */
 
 /**
-\fn bool pdg::Sprite::isAnimationPhysicsPartAttached(const Part * part) const
+\fn bool pdg::Sprite::isRigPhysicsPartAttached(const Part * part) const
 \brief Check whether a Part contributes to this Sprite's physical assembly.
 \param part Part to query.
 \return True for a registered skeletal or accessory Part; false for a detached
 Part, another Sprite's Part, or a disabled rig.
-\see attachAnimationPhysicsPart(), detachAnimationPhysicsPart()
+\see attachRigPhysicsPart(), detachRigPhysicsPart()
 */

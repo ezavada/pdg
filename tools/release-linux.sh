@@ -14,6 +14,7 @@ RELEASE_TAG=""
 OUTPUT_DIR="$PDG_ROOT/artifacts/release"
 FORCE_CONFIGURE=0
 SKIP_TESTS=0
+BUILD_JOBS="${PDG_BUILD_JOBS:-6}"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -90,25 +91,28 @@ BUILD_DIR="$PLATFORM_BUILD_DIR/pdg"
 DEBUG_BUILD_DIR="$PLATFORM_BUILD_DIR/pdg-debug"
 
 if [[ $FORCE_CONFIGURE -eq 1 || ! -f "$BUILD_DIR/CMakeCache.txt" || ! -f "$PDG_ROOT/Makefile" ]]; then
-    "$PDG_ROOT/configure"
+    "$PDG_ROOT/configure" --graphics=on --sound=on --webtransport=on
 fi
 
 # Build the architecture-scoped Node/V8 tree before the final CMake pass so
 # CMake can discover every static archive emitted by Node's build.
 make -C "$PDG_ROOT" node
+cmake -DPDG_SCRIPT_RUNTIME=node -P "$PDG_ROOT/cmake/BuildEmbeddedJavaScript.cmake"
 
 cmake -S "$PDG_ROOT" -B "$BUILD_DIR" \
     -DCMAKE_BUILD_TYPE=Release \
     -DBUILD_TESTING=ON \
+    -DPDG_BUILD_NATIVE_NETWORK=ON \
     -DCAN_BUILD_INTERFACES=OFF \
     -DCAN_BUILD_JSC_INTERFACES=OFF \
     -DPDG_NODE_OUT_DIR="$NODE_OUT_DIR" \
-    -DPDG_HEADLESS=OFF
+    -DPDG_HEADLESS=OFF \
+    -DPDG_SOUND=ON
 
-cmake --build "$PLATFORM_BUILD_DIR/glfw" --config Release --parallel
-cmake --build "$PLATFORM_BUILD_DIR/chipmunk" --config Release --parallel
+cmake --build "$PLATFORM_BUILD_DIR/glfw" --config Release --parallel "$BUILD_JOBS"
+cmake --build "$PLATFORM_BUILD_DIR/chipmunk" --config Release --parallel "$BUILD_JOBS"
 # Build every configured test executable before running the full CTest suite.
-cmake --build "$BUILD_DIR" --config Release --parallel
+cmake --build "$BUILD_DIR" --config Release --parallel "$BUILD_JOBS"
 
 PDG_EXE="$BUILD_DIR/src/pdg"
 if [[ ! -x "$PDG_EXE" ]]; then
@@ -120,7 +124,7 @@ ln -sfn "$PDG_EXE" "$PDG_ROOT/pdg"
 ln -sfn "$PDG_EXE" "$PDG_ROOT/test/pdg"
 
 if [[ $SKIP_TESTS -eq 0 ]]; then
-    ctest --test-dir "$BUILD_DIR" --build-config Release --output-on-failure
+    xvfb-run -a ctest --test-dir "$BUILD_DIR" --build-config Release --output-on-failure
 
     PDG_NODE="$NODE_OUT_DIR/Release/node"
     PDG_NPM_CLI="$PDG_ROOT/deps/node/deps/npm/bin/npm-cli.js"
@@ -128,12 +132,13 @@ if [[ $SKIP_TESTS -eq 0 ]]; then
         echo "The architecture-specific Node.js build and npm CLI are required for JavaScript tests." >&2
         exit 1
     fi
-    if [[ ! -f "$PDG_ROOT/node_modules/jasmine-node/package.json" ||
-          ! -f "$PDG_ROOT/node_modules/node-gyp/package.json" ]]; then
+    if [[ ! -f "$PDG_ROOT/node_modules/jasmine-node/package.json" ]] ||
+        ! "$PDG_NODE" -e 'process.exit(require(process.argv[1]).version === "13.1.0" ? 0 : 1)' \
+            "$PDG_ROOT/node_modules/node-gyp/package.json" >/dev/null 2>&1; then
         (
             cd "$PDG_ROOT"
             "$PDG_NODE" "$PDG_NPM_CLI" install --no-save --package-lock=false \
-                jasmine-node@1.16.0 node-gyp@11.3.0
+                jasmine-node@1.16.0 node-gyp@13.1.0
         )
     fi
     ln -sfn "$PDG_NPM_CLI" "$PDG_ROOT/tools/npm"
@@ -150,8 +155,9 @@ cmake -S "$PDG_ROOT" -B "$DEBUG_BUILD_DIR" \
     -DCAN_BUILD_INTERFACES=OFF \
     -DCAN_BUILD_JSC_INTERFACES=OFF \
     -DPDG_NODE_OUT_DIR="$NODE_OUT_DIR" \
-    -DPDG_HEADLESS=OFF
-cmake --build "$DEBUG_BUILD_DIR" --config Debug --target pdg --parallel
+    -DPDG_HEADLESS=OFF \
+    -DPDG_SOUND=ON
+cmake --build "$DEBUG_BUILD_DIR" --config Debug --target pdg --parallel "$BUILD_JOBS"
 
 PDG_DEBUG_EXE="$DEBUG_BUILD_DIR/src/pdg-debug"
 if [[ ! -x "$PDG_DEBUG_EXE" ]]; then
@@ -172,12 +178,20 @@ cmake -E make_directory "$STAGE_DIR" "$DEBUG_STAGE_DIR"
 cmake -E copy "$PDG_EXE" "$STAGE_DIR/pdg"
 cmake -E copy "$PDG_DEBUG_EXE" "$DEBUG_STAGE_DIR/pdg-debug"
 
+node "$PDG_ROOT/tools/typescript/build.js"
 for package_dir in "$STAGE_DIR" "$DEBUG_STAGE_DIR"; do
+    node "$PDG_ROOT/tools/typescript/stage.js" native "$package_dir"
     cmake -E copy "$PDG_ROOT/LICENSE" "$package_dir/LICENSE"
     cmake -E copy "$PDG_ROOT/README.md" "$package_dir/README.md"
     cmake -E copy "$PDG_ROOT/VERSION" "$package_dir/VERSION"
+    cmake -E copy "$PDG_ROOT/tools/release-linux-runtime.md" "$package_dir/LINUX_RUNTIME.md"
     notices_dir="$package_dir/THIRD_PARTY_LICENSES"
     cmake -E make_directory "$notices_dir"
+    cmake -E copy "$PDG_ROOT/deps/signalsmith-stretch/LICENSE.txt" "$notices_dir/signalsmith-stretch.txt"
+    cmake -E copy "$PDG_ROOT/deps/signalsmith-linear/LICENSE.txt" "$notices_dir/signalsmith-linear.txt"
+    cmake -E copy "$PDG_ROOT/deps/dr-libs/LICENSE" "$notices_dir/dr-libs.txt"
+    cmake -E copy "$PDG_ROOT/deps/nlohmann/LICENSE.MIT" "$notices_dir/nlohmann-json.txt"
+    cmake -E copy "$PDG_ROOT/src/sys/webtransport/THIRD_PARTY_NOTICES.txt" "$notices_dir/webtransport.txt"
     cmake -E copy "$PDG_ROOT/deps/chipmunk/LICENSE.txt" "$notices_dir/chipmunk.txt"
     cmake -E copy "$PDG_ROOT/deps/glfw/LICENSE.md" "$notices_dir/glfw.txt"
     cmake -E copy "$PDG_ROOT/deps/glm/copying.txt" "$notices_dir/glm.txt"
@@ -193,8 +207,8 @@ for package_dir in "$STAGE_DIR" "$DEBUG_STAGE_DIR"; do
 done
 
 if [[ $SKIP_TESTS -eq 0 ]]; then
-    xvfb-run -a "$STAGE_DIR/pdg" "$PDG_ROOT/test/lib/test_exit.js"
-    xvfb-run -a "$DEBUG_STAGE_DIR/pdg-debug" "$PDG_ROOT/test/lib/test_exit.js"
+    xvfb-run -a "$STAGE_DIR/pdg" "$PDG_ROOT/test/lib/release_runtime_smoke.js"
+    xvfb-run -a "$DEBUG_STAGE_DIR/pdg-debug" "$PDG_ROOT/test/lib/release_runtime_smoke.js"
 fi
 
 cmake -E make_directory "$OUTPUT_DIR"

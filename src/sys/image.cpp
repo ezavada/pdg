@@ -238,7 +238,7 @@ void ImageImpl::deserialize(IDeserializer* deserializer) {
     mBufferWidth=replacement.mBufferWidth; mBufferHeight=replacement.mBufferHeight;
     mTextureFormat=replacement.mTextureFormat; mFrameNum=replacement.mFrameNum;
     mIsQuadSection=replacement.mIsQuadSection; mSectionRect=replacement.mSectionRect; mSectionQuad=replacement.mSectionQuad;
-    mSourceName=std::move(replacement.mSourceName); mRetainData=true; mSnapshotPixelsChanged=false;
+    mSourceName=std::move(replacement.mSourceName); mRetainData=true; mSnapshotPixelsChanged=false;++mContentRevision;
 }
 
 Image*  ImageImpl::getFrame(int frame) {
@@ -291,6 +291,7 @@ ImageImpl::prepareToRasterize() {
 
 ImageImpl&
 ImageImpl::setTransparentColor(Color rgb) {
+    ++mContentRevision;
 	if (mSuperImage) return *this;  // don't do for subimage
 	if (!data) return *this;  // no data assigned, can't do this yet
 	mSnapshotPixelsChanged = true;

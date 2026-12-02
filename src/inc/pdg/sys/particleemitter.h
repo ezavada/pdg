@@ -47,7 +47,13 @@ public:
     uint32_t emit(uint32_t count = 1);
     SpriteLayer* getLayer() const;
     Particle* getParticle() const { return mParticle; }
+#ifndef PDG_INTERNAL_LIB
+protected:
+#endif
+    /// @cond INTERNAL
     bool animate(double seconds) override;
+    /// @endcond
+public:
     /// Emitters are transient; capture their configuration through a Particle template.
     uint32 getMyClassTag() const override { throw std::logic_error("Particle emitters are transient and cannot be serialized"); }
     uint32 getSerializedSize(ISerializer*) const override { return getMyClassTag(); }

@@ -159,7 +159,7 @@ void configuration(Result &result, const Options &options, bool chipmunk) {
 void advance(bool chipmunk, pdg::SpriteLayer &layer) {
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
     if (chipmunk)
-        pdg::SpriteManager::getSingletonInstance()->stepAnimationPhysics(10);
+        pdg::SpriteManager::getSingletonInstance()->stepRigPhysics(10);
 #else
     (void)chipmunk;
 #endif

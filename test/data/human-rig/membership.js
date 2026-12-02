@@ -24,7 +24,7 @@ function createMembership(pdg,sprite,rig,scale) {
         return {part,point:local(upperFrame,frame),angle:frame.rotation-upperFrame.rotation};
     });
     const rightNames=['right_upper_arm','right_forearm','right_hand'];
-    const settings=rightNames.map(name=>sprite.getAnimationPhysicsDriveSettings(name));
+    const settings=rightNames.map(name=>sprite.getRigPhysicsDriveSettings(name));
     const gravity=980*scale;
     const loadSettings=rightNames.map((name,i)=> {
         let reach=0,moment=0;
@@ -41,10 +41,10 @@ function createMembership(pdg,sprite,rig,scale) {
     });
     const configureArm=loaded=> {
         rightNames.forEach((name,i)=> {
-            if(sprite.isAnimationPhysicsPartAttached(sprite.findPart(name)))
-                sprite.setAnimationPhysicsDriveSettings((loaded?loadSettings:settings)[i],name);
+            if(sprite.isRigPhysicsPartAttached(sprite.findPart(name)))
+                sprite.setRigPhysicsDriveSettings((loaded?loadSettings:settings)[i],name);
         });
-        sprite.setAnimationPhysicsMode(loaded?pdg.animationPhysics_Driven:pdg.animationPhysics_Kinematic,
+        sprite.setRigPhysicsMode(loaded?pdg.rigPhysics_Driven:pdg.rigPhysics_Kinematic,
             'right_upper_arm',true,0,pdg.rotationDirection_Shortest);
     };
     const placeWeight=()=> {
@@ -54,7 +54,7 @@ function createMembership(pdg,sprite,rig,scale) {
     state.toggleArm=()=> {
         if(rig.mode!=='standing')return false;
         if(!state.armDetached) {
-            sprite.detachAnimationPhysicsPart(forearm);
+            sprite.detachRigPhysicsPart(forearm);
             state.armDetached=true;
             configureArm(false);
         } else {
@@ -63,12 +63,18 @@ function createMembership(pdg,sprite,rig,scale) {
             const frame=upper.physics.getState();
             for(const entry of rest)entry.part.physics.teleport(world(frame,entry.point),frame.rotation+entry.angle)
                 .setVelocity(0,0).setAngularVelocity(0);
-            sprite.attachAnimationPhysicsPart(forearm).attachAnimationPhysicsPart(hand);
-            upper.physics.createPivotJoint(forearm.physics,upperAnchor,lowerAnchor);
-            elbow.joint=upper.physics.createRotaryLimit(forearm.physics,
-                elbow.offset+elbow.min*Math.PI/180,elbow.offset+elbow.max*Math.PI/180);
+            sprite.attachRigPhysicsPart(forearm).attachRigPhysicsPart(hand);
+            // Membership preserves the incoming logical handle. Rebuild its
+            // body-local mounting frame when reconnecting the free limb.
+            const bone=bones.find(b=>b.name==='right_forearm');
+            elbow.joint=forearm.getJoint();
+            elbow.joint.resetAttributes(pdg.hingeJoint(upperAnchor,lowerAnchor,
+                new pdg.PivotMotionAttributes().setLimits(
+                    elbow.logicalOffset+elbow.min*Math.PI/180,
+                    elbow.logicalOffset+elbow.max*Math.PI/180),elbow.offset+bone.local.angle));
+            elbow.joint.attachBodies(upper.physics,forearm.physics);
             if(state.holdingWeight) {
-                placeWeight();sprite.attachAnimationPhysicsPart(state.weight,hand);
+                placeWeight();sprite.attachRigPhysicsPart(state.weight,hand);
             }
             state.armDetached=false;configureArm(state.holdingWeight);
         }
@@ -77,7 +83,7 @@ function createMembership(pdg,sprite,rig,scale) {
     state.toggleWeight=()=> {
         if(rig.mode!=='standing' || (state.armDetached && !state.holdingWeight))return false;
         if(state.holdingWeight) {
-            sprite.detachAnimationPhysicsPart(state.weight);
+            sprite.detachRigPhysicsPart(state.weight);
             // The limb may already be detached, in which case the grip is
             // internal to that free piece and must be released explicitly.
             for(const joint of grip)if(joint.isActive())joint.disconnect();
@@ -96,8 +102,9 @@ function createMembership(pdg,sprite,rig,scale) {
                     .setContactHandler(contact=>{if(contact.phase!==pdg.collision_End)state.contacts++;});
             }
             placeWeight();
-            sprite.attachAnimationPhysicsPart(state.weight,hand);
-            grip=[hand.physics.createPivotJoint(state.weight.physics),hand.physics.createGear(state.weight.physics,1,-Math.PI/2)];
+            sprite.attachRigPhysicsPart(state.weight,hand);
+            grip=[hand.physics.createJoint(state.weight.physics,
+                pdg.fixedJoint(P(0,0),-Math.PI/2))];
             state.holdingWeight=true;configureArm(true);
         }
         return true;
@@ -105,7 +112,7 @@ function createMembership(pdg,sprite,rig,scale) {
     state.update=()=> {
         // Whole-body recovery ends Kinematic. Resume load-bearing arm drives.
         if(rig.mode==='standing' && state.holdingWeight && !state.armDetached &&
-            sprite.getAnimationPhysicsMode('right_upper_arm')===pdg.animationPhysics_Kinematic)configureArm(true);
+            sprite.getRigPhysicsMode('right_upper_arm')===pdg.rigPhysics_Kinematic)configureArm(true);
     };
     state.draw=port=> {
         if(!state.weight)return;
@@ -121,7 +128,7 @@ function createMembership(pdg,sprite,rig,scale) {
         port.drawText(label,P(frame.x-width/2,frame.y+32),text);
     };
     state.getState=()=>({armDetached:state.armDetached,holdingWeight:state.holdingWeight,
-        mass:sprite.physics.getMass(),weightAttached:!!state.weight && sprite.isAnimationPhysicsPartAttached(state.weight),contacts:state.contacts});
+        mass:sprite.physics.getMass(),weightAttached:!!state.weight && sprite.isRigPhysicsPartAttached(state.weight),contacts:state.contacts});
     return state;
 }
 module.exports={createMembership,dumbbellMass};

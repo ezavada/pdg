@@ -78,10 +78,31 @@ template<> struct EmscriptenArgument<const ParticleTrailOptions&> {
     static constexpr bool converted = true;
     static ParticleTrailOptions from(const Wire& value) { return browserParticleTrailOptions(value); }
 };
+SoundEmitterDefinition browserSoundDefinition(const emscripten::val& value);
+template<> struct EmscriptenArgument<const SoundEmitterDefinition&> {
+    using Wire=emscripten::val;static constexpr bool converted=true;
+    static SoundEmitterDefinition from(const Wire& value){return browserSoundDefinition(value);}
+};
 template<class T, class = void> struct EmscriptenResult {
     using Wire = T;
     static constexpr bool converted = false;
 };
+template<> struct EmscriptenResult<SoundEmitterDefinition> {
+    using Wire=emscripten::val;static constexpr bool converted=true;
+    static Wire from(const SoundEmitterDefinition& definition){return Wire::global("JSON").call<Wire>("parse",definition.exportDefinition());}
+};
+#ifndef PDG_NO_SOUND
+// These public enums use the same numeric constants as native JavaScript.
+#define PDG_AUDIO_ENUM_WIRE(TYPE) \
+template<> struct EmscriptenArgument<TYPE> {using Wire=int;static constexpr bool converted=true;static TYPE from(int value){return static_cast<TYPE>(value);}}; \
+template<> struct EmscriptenResult<TYPE> {using Wire=int;static constexpr bool converted=true;static int from(TYPE value){return static_cast<int>(value);}};
+PDG_AUDIO_ENUM_WIRE(SoundClock)
+PDG_AUDIO_ENUM_WIRE(SoundPausePolicy)
+PDG_AUDIO_ENUM_WIRE(SoundSpatialMode)
+PDG_AUDIO_ENUM_WIRE(SoundPlaybackState)
+#undef PDG_AUDIO_ENUM_WIRE
+std::shared_ptr<SoundEmitter> browserCreateSoundEmitter(std::shared_ptr<Sound> source);
+#endif
 // A native move-only value is a fresh result. Transfer its storage to Embind;
 // do not ask Embind's default value policy to invoke a deleted copy constructor.
 template<class T> struct EmscriptenResult<T, std::enable_if_t<std::is_class_v<T> &&
@@ -306,15 +327,14 @@ float emscriptenFontGetLeading(Font& font, int size, int style);
 float emscriptenFontGetCapHeight(Font& font, int size, int style);
 float emscriptenFontGetAscent(Font& font, int size, int style);
 float emscriptenFontGetDescent(Font& font, int size, int style);
-#ifdef PDG_SPRITER_SUPPORT
 void emscriptenSpriteSeekAnimation(Sprite& sprite, const std::string& clip, double seconds);
 void emscriptenSpriteTransitionToAnimation(Sprite& sprite, const std::string& clip, double seconds, double duration);
-void emscriptenSpriteSetupAnimationPhysics(Sprite& sprite,emscripten::val values);
-void emscriptenSpriteSetAnimationPhysicsMode(Sprite&,int,double,bool,double,int);
-int emscriptenSpriteGetAnimationPhysicsMode(const Sprite&,double,bool);
-void emscriptenSpriteSetAnimationPhysicsDriveSettings(Sprite&,double,double,double,double,int,double,bool);
-emscripten::val emscriptenSpriteGetAnimationPhysicsDriveSettings(const Sprite&,uint32_t);
-emscripten::val emscriptenSpriteGetAnimationPhysicsSetupWarnings(const Sprite& sprite);
+void emscriptenSpriteSetupRigPhysics(Sprite& sprite,emscripten::val values);
+void emscriptenSpriteSetRigPhysicsMode(Sprite&,int,double,bool,double,int);
+int emscriptenSpriteGetRigPhysicsMode(const Sprite&,double,bool);
+void emscriptenSpriteSetRigPhysicsDriveSettings(Sprite&,double,double,double,double,int,double,bool);
+emscripten::val emscriptenSpriteGetRigPhysicsDriveSettings(const Sprite&,uint32_t);
+emscripten::val emscriptenSpriteGetRigPhysicsSetupWarnings(const Sprite& sprite);
 uint32_t emscriptenSpriteAddAnimationDrawable(Sprite& sprite,emscripten::val callback,emscripten::val values,const std::string& slot);
 emscripten::val emscriptenSpriteGetAnimationDrawBounds(const Sprite& sprite);
 uint32_t emscriptenSpriteAddAnimationIK(Sprite& sprite, emscripten::val config, int order);
@@ -324,9 +344,9 @@ bool emscriptenSpriteEnableAnimationPose(Sprite& sprite, const std::string& clip
 emscripten::val emscriptenSpriteGetAnimationPose(const Sprite& sprite);
 emscripten::val emscriptenSpriteSampleAnimationPose(const Sprite& sprite, const std::string& clip, double seconds);
 emscripten::val emscriptenSpriteGetAnimationBoneNames(const Sprite& sprite);
-emscripten::val emscriptenSpriteGetAnimationBindingNames(const Sprite& sprite);
+emscripten::val emscriptenSpriteGetRigObjectNames(const Sprite& sprite);
 emscripten::val emscriptenSpriteGetAnimationBoneTransform(const Sprite& sprite, const std::string& name, int space);
-emscripten::val emscriptenSpriteGetAnimationBindingTransform(const Sprite& sprite, const std::string& name, int space);
+emscripten::val emscriptenSpriteGetRigObjectTransform(const Sprite& sprite, const std::string& name, int space);
 void emscriptenSpriteSetAnimationBoneTransform(Sprite& sprite, const std::string& name, const emscripten::val& transform);
 bool emscriptenSpriteHasAnimation(Sprite& sprite, const emscripten::val& animation);
 void emscriptenSpriteStartAnimation(Sprite& sprite, const emscripten::val& animation);
@@ -347,14 +367,13 @@ Sprite* emscriptenLayerCreateSpriteFromEntity(SpriteLayer& layer, const std::str
 void emscriptenLayerApplyCharacterMap(SpriteLayer& layer, const std::string& name);
 void emscriptenLayerRemoveCharacterMap(SpriteLayer& layer, const std::string& name);
 #endif
-#endif
 #ifndef PDG_NO_SOUND
-void emscriptenSoundChangePitch(Sound& sound, float target, ms_delta duration);
-void emscriptenSoundChangeOffset(Sound& sound, int32 target, ms_delta duration);
-void emscriptenSoundFadeOut(Sound& sound, ms_delta duration);
-void emscriptenSoundFadeIn(Sound& sound, ms_delta duration);
-void emscriptenSoundChangeVolume(Sound& sound, float target, ms_delta duration);
-Sound* emscriptenResourceGetSound(ResourceManager& manager, const std::string& soundName);
+Sound& emscriptenSoundChangePitch(Sound& sound, float target, double duration);
+Sound& emscriptenSoundChangeOffset(Sound& sound, int32 target, double duration);
+Sound& emscriptenSoundFadeOut(Sound& sound, double duration);
+Sound& emscriptenSoundFadeIn(Sound& sound, double duration);
+Sound& emscriptenSoundChangeVolume(Sound& sound, float target, double duration);
+std::shared_ptr<Sound> emscriptenResourceGetSound(ResourceManager& manager, const std::string& soundName);
 #endif
 
 
@@ -363,7 +382,7 @@ ImageStrip* emscriptenCreateSnapshotImage();
 emscripten::val browserSnapshotObject(const ISerializable* value);
 ISerializable* browserSnapshotPointer(const emscripten::val& value);
 ImageStrip* emscriptenCreateImageStrip(const std::string& path);
-Sound* emscriptenCreateSound(const std::string& path);
+std::shared_ptr<Sound> emscriptenCreateSound(const std::string& path);
 /* @pdg-adapter
 {
   "name": "image.bounds-at",
@@ -590,7 +609,7 @@ enum {
 
 // @pdg-adapter {"name":"browser.emscriptenSpriteTransitionToAnimation","value":{"symbol":"pdg::emscriptenSpriteTransitionToAnimation","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
 
-// @pdg-adapter {"name":"browser.emscriptenSpriteSetupAnimationPhysics","value":{"symbol":"pdg::emscriptenSpriteSetupAnimationPhysics","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
+// @pdg-adapter {"name":"browser.emscriptenSpriteSetupRigPhysics","value":{"symbol":"pdg::emscriptenSpriteSetupRigPhysics","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
 
 
 
@@ -598,15 +617,15 @@ enum {
 
 
 
-// @pdg-adapter {"name":"browser.emscriptenSpriteGetAnimationPhysicsSetupWarnings","value":{"symbol":"pdg::emscriptenSpriteGetAnimationPhysicsSetupWarnings","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
+// @pdg-adapter {"name":"browser.emscriptenSpriteGetRigPhysicsSetupWarnings","value":{"symbol":"pdg::emscriptenSpriteGetRigPhysicsSetupWarnings","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
 
-// @pdg-adapter {"name":"browser.emscriptenSpriteSetAnimationPhysicsMode","value":{"symbol":"pdg::emscriptenSpriteSetAnimationPhysicsMode","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
+// @pdg-adapter {"name":"browser.emscriptenSpriteSetRigPhysicsMode","value":{"symbol":"pdg::emscriptenSpriteSetRigPhysicsMode","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
 
-// @pdg-adapter {"name":"browser.emscriptenSpriteGetAnimationPhysicsMode","value":{"symbol":"pdg::emscriptenSpriteGetAnimationPhysicsMode","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
+// @pdg-adapter {"name":"browser.emscriptenSpriteGetRigPhysicsMode","value":{"symbol":"pdg::emscriptenSpriteGetRigPhysicsMode","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
 
-// @pdg-adapter {"name":"browser.emscriptenSpriteSetAnimationPhysicsDriveSettings","value":{"symbol":"pdg::emscriptenSpriteSetAnimationPhysicsDriveSettings","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
+// @pdg-adapter {"name":"browser.emscriptenSpriteSetRigPhysicsDriveSettings","value":{"symbol":"pdg::emscriptenSpriteSetRigPhysicsDriveSettings","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
 
-// @pdg-adapter {"name":"browser.emscriptenSpriteGetAnimationPhysicsDriveSettings","value":{"symbol":"pdg::emscriptenSpriteGetAnimationPhysicsDriveSettings","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
+// @pdg-adapter {"name":"browser.emscriptenSpriteGetRigPhysicsDriveSettings","value":{"symbol":"pdg::emscriptenSpriteGetRigPhysicsDriveSettings","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
 
 
 // @pdg-adapter {"name":"browser.emscriptenSpriteAddAnimationDrawable","value":{"symbol":"pdg::emscriptenSpriteAddAnimationDrawable","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
@@ -633,11 +652,11 @@ enum {
 
 // @pdg-adapter {"name":"browser.emscriptenSpriteGetAnimationBoneNames","value":{"symbol":"pdg::emscriptenSpriteGetAnimationBoneNames","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
 
-// @pdg-adapter {"name":"browser.emscriptenSpriteGetAnimationBindingNames","value":{"symbol":"pdg::emscriptenSpriteGetAnimationBindingNames","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
+// @pdg-adapter {"name":"browser.emscriptenSpriteGetRigObjectNames","value":{"symbol":"pdg::emscriptenSpriteGetRigObjectNames","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
 
 // @pdg-adapter {"name":"browser.emscriptenSpriteGetAnimationBoneTransform","value":{"symbol":"pdg::emscriptenSpriteGetAnimationBoneTransform","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
 
-// @pdg-adapter {"name":"browser.emscriptenSpriteGetAnimationBindingTransform","value":{"symbol":"pdg::emscriptenSpriteGetAnimationBindingTransform","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
+// @pdg-adapter {"name":"browser.emscriptenSpriteGetRigObjectTransform","value":{"symbol":"pdg::emscriptenSpriteGetRigObjectTransform","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
 
 // @pdg-adapter {"name":"browser.emscriptenSpriteSetAnimationBoneTransform","value":{"symbol":"pdg::emscriptenSpriteSetAnimationBoneTransform","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
 
@@ -714,3 +733,24 @@ enum {
 // @pdg-adapter {"name":"browser.emscriptenSoundChangeVolume","value":{"symbol":"pdg::emscriptenSoundChangeVolume","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
 
 // @pdg-adapter {"name":"browser.emscriptenResourceGetSound","value":{"symbol":"pdg::emscriptenResourceGetSound","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
+
+namespace pdg {
+void emscriptenPartSetDrawingUpdater(Part& part,emscripten::val callback,emscripten::val bones,const Rect& bounds);
+}
+// @pdg-adapter {"name":"browser.emscriptenPartSetDrawingUpdater","value":{"symbol":"pdg::emscriptenPartSetDrawingUpdater","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
+
+namespace pdg {
+void emscriptenSpriteSetCameraFacing(Sprite& sprite, double yaw, double pitch);
+emscripten::val emscriptenSpriteGetCameraFacing(const Sprite& sprite);
+}
+// @pdg-adapter {"name":"browser.emscriptenSpriteSetCameraFacing","value":{"symbol":"pdg::emscriptenSpriteSetCameraFacing","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
+// @pdg-adapter {"name":"browser.emscriptenSpriteGetCameraFacing","value":{"symbol":"pdg::emscriptenSpriteGetCameraFacing","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}
+
+#include "pdg/sys/elementcontroller.h"
+namespace pdg {
+Polygon* emscriptenControllerGetPolygon(ElementController&);
+void emscriptenControllerMorph(ElementController&,const emscripten::val&,double,int);
+emscripten::val emscriptenPrepareMorph(const emscripten::val&,const emscripten::val&);
+}
+// @pdg-adapter {"name":"ElementController.getPolygon","value":{"symbol":"pdg::emscriptenControllerGetPolygon","header":"src/bindings/emscripten/pdg_em_adaptors.h","allow_raw_pointers":true}}
+// @pdg-adapter {"name":"ElementController.morph","value":{"symbol":"pdg::emscriptenControllerMorph","header":"src/bindings/emscripten/pdg_em_adaptors.h"}}

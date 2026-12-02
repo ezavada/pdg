@@ -9,10 +9,16 @@ var searchData=
   ['physicsbody_5fkinematic_6',['physicsBody_Kinematic',['../namespacepdg.html#ad6ac724fd27f14441f2b12c29b23fb0fabd70d564a3c4ac6a1b7fdbaa36365644',1,'pdg']]],
   ['physicsbody_5fnone_7',['physicsBody_None',['../namespacepdg.html#ad6ac724fd27f14441f2b12c29b23fb0fa2f867a3faab93b26c17bb2f688e017bd',1,'pdg']]],
   ['physicsbody_5fstatic_8',['physicsBody_Static',['../namespacepdg.html#ad6ac724fd27f14441f2b12c29b23fb0fa1d6ccf39e9c30d397626d16779dba264',1,'pdg']]],
-  ['physicsbreak_5fangularspeed_9',['physicsBreak_AngularSpeed',['../group___events.html#ggafff61fba29939a6c480bb945e1753ffbaf48cae91b778023284fe0f8749977a59',1,'pdg']]],
-  ['physicsbreak_5fforce_10',['physicsBreak_Force',['../group___events.html#ggafff61fba29939a6c480bb945e1753ffbac5a6e3b39ae90c0c873f1f451489fd05',1,'pdg']]],
+  ['physicsbreak_5fangularspeed_9',['physicsBreak_AngularSpeed',['../group___events.html#ggad4b404acd5c4aa66aa90b2877ddeb7fbaf48cae91b778023284fe0f8749977a59',1,'pdg']]],
+  ['physicsbreak_5fforce_10',['physicsBreak_Force',['../group___events.html#ggad4b404acd5c4aa66aa90b2877ddeb7fbac5a6e3b39ae90c0c873f1f451489fd05',1,'pdg']]],
   ['physicssolver_5fbasic_11',['physicsSolver_Basic',['../namespacepdg.html#a213466ad4852cdf7fbfe3e7234e8b16fac32c79fece5c06670e3f50c5c846e7bb',1,'pdg']]],
   ['physicssolver_5fchipmunk_12',['physicsSolver_Chipmunk',['../namespacepdg.html#a213466ad4852cdf7fbfe3e7234e8b16fa15c85ea7308629e0b206f72e052b4786',1,'pdg']]],
   ['physicssolver_5fnone_13',['physicsSolver_None',['../namespacepdg.html#a213466ad4852cdf7fbfe3e7234e8b16fa062bf1cf655ea72a15402b5b8547bfd5',1,'pdg']]],
-  ['polaroffset_14',['PolarOffset',['../classpdg_1_1_attributes.html#a985977d91599f30f74b99b53a6c009e9a8ad07cdad37aa2413c09a92a32213881',1,'pdg::Attributes']]]
+  ['pointer_14',['Pointer',['../structpdg_1_1_input_sample.html#aa10c9e8951b8ccf714a59ec321bdac5ba61cf8510205077b6f5491d38cd44c0f7',1,'pdg::InputSample']]],
+  ['pointerdelta_15',['PointerDelta',['../namespacepdg.html#a76911d51bc4a4f08a70c9b25a96d762ba7daadde28ff539041f00afb4568c7988',1,'pdg']]],
+  ['pointerdrag_16',['PointerDrag',['../namespacepdg.html#a76911d51bc4a4f08a70c9b25a96d762ba18b8a5fd9925247b35c7c6487b5afc5e',1,'pdg']]],
+  ['pointerposition_17',['PointerPosition',['../namespacepdg.html#a76911d51bc4a4f08a70c9b25a96d762ba32402a2784b38d9dd2c4bc15c08c4448',1,'pdg']]],
+  ['polaroffset_18',['PolarOffset',['../classpdg_1_1_attributes.html#a985977d91599f30f74b99b53a6c009e9a8ad07cdad37aa2413c09a92a32213881',1,'pdg::Attributes']]],
+  ['position_19',['Position',['../namespacepdg.html#a0bc934504cd34101e931c5348855cfb1a52f5e0bc3859bc5f5e25130b6c7e8881',1,'pdg']]],
+  ['programmatic_20',['Programmatic',['../structpdg_1_1_input_sample.html#aa10c9e8951b8ccf714a59ec321bdac5bada757f3f9cec4ed07ae44a210119b1cc',1,'pdg::InputSample::Programmatic'],['../namespacepdg.html#a76911d51bc4a4f08a70c9b25a96d762bada757f3f9cec4ed07ae44a210119b1cc',1,'pdg::Programmatic']]]
 ];

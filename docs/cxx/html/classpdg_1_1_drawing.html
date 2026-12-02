@@ -31,7 +31,7 @@
   <td id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">Pixel Dust Game Engine
-   &#160;<span id="projectnumber">v1.2.0</span>
+   &#160;<span id="projectnumber">v1.3.0</span>
    </div>
   </td>
  </tr>
@@ -135,6 +135,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ae42a4bf225c327d7fa3053716556bd4a" id="r_ae42a4bf225c327d7fa3053716556bd4a"><td class="memItemLeft">virtual <a class="el" href="classpdg_1_1_element_ref.html">ElementRef</a> *&#160;</td><td class="memItemRight"><a class="el" href="#ae42a4bf225c327d7fa3053716556bd4a">addImageStrip</a> (const <a class="el" href="group___graphics.html#ga7ee736664a9e39162d1b60170692b7b7">Rect</a> &amp;rect, const <a class="el" href="classpdg_1_1_image_strip.html">ImageStrip</a> &amp;imageStrip, const <a class="el" href="classpdg_1_1_attributes.html">Attributes</a> &amp;attrs)=0</td></tr>
 <tr class="memitem:ab583299763d5c82c56da89f5b903fe7e" id="r_ab583299763d5c82c56da89f5b903fe7e"><td class="memItemLeft">virtual <a class="el" href="classpdg_1_1_element_ref.html">ElementRef</a> *&#160;</td><td class="memItemRight"><a class="el" href="#ab583299763d5c82c56da89f5b903fe7e">addText</a> (const char *text, const <a class="el" href="group___graphics.html#ga7ee736664a9e39162d1b60170692b7b7">Rect</a> &amp;rect, const <a class="el" href="classpdg_1_1_attributes.html">Attributes</a> &amp;attrs)=0</td></tr>
 <tr class="memdesc:ab583299763d5c82c56da89f5b903fe7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add owned UTF-8 text laid out in a local rectangle using text attributes.  <br /></td></tr>
+<tr class="memitem:a5ae6340a324847b8a521c7c261af995a" id="r_a5ae6340a324847b8a521c7c261af995a"><td class="memItemLeft">virtual <a class="el" href="classpdg_1_1_element_ref.html">ElementRef</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a5ae6340a324847b8a521c7c261af995a">addSoundEmitter</a> (const <a class="el" href="structpdg_1_1_sound_emitter_definition.html">SoundEmitterDefinition</a> &amp;definition)=0</td></tr>
+<tr class="memitem:a84f761366a2bfdd9173d382a67295533" id="r_a84f761366a2bfdd9173d382a67295533"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated_base.html">AnimatedBase</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a84f761366a2bfdd9173d382a67295533">createSoundInstance</a> (<a class="el" href="classpdg_1_1_scene.html">Scene</a> *scene=nullptr) const</td></tr>
 <tr class="memitem:a7e4f78e4df36940e527090262f70c48a" id="r_a7e4f78e4df36940e527090262f70c48a"><td class="memItemLeft">virtual <a class="el" href="classpdg_1_1_element_ref.html">ElementRef</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a7e4f78e4df36940e527090262f70c48a">addDrawing</a> (const <a class="el" href="group___graphics.html#ga7ee736664a9e39162d1b60170692b7b7">Rect</a> &amp;rect, const <a class="el" href="#aaa09dac27a5fbfff245b47b18131bb5a">Drawing</a> &amp;drawing, const <a class="el" href="classpdg_1_1_attributes.html">Attributes</a> &amp;attrs)=0</td></tr>
 <tr class="memitem:a1ffd306be0083f2cd39f249aad261c4e" id="r_a1ffd306be0083f2cd39f249aad261c4e"><td class="memItemLeft">virtual size_t&#160;</td><td class="memItemRight"><a class="el" href="#a1ffd306be0083f2cd39f249aad261c4e">getElementCount</a> () const =0</td></tr>
 <tr class="memitem:a3ada67fa7e4684e644d1d9b83bc09dc0" id="r_a3ada67fa7e4684e644d1d9b83bc09dc0"><td class="memItemLeft">virtual <a class="el" href="classpdg_1_1_element_ref.html">ElementRef</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a3ada67fa7e4684e644d1d9b83bc09dc0">getElement</a> (size_t index) const =0</td></tr>
@@ -142,10 +144,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ad6fe81dfaaa7e69149b5af39a98ec251" id="r_ad6fe81dfaaa7e69149b5af39a98ec251"><td class="memItemLeft">virtual <a class="el" href="group___graphics.html#ga7ee736664a9e39162d1b60170692b7b7">Rect</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad6fe81dfaaa7e69149b5af39a98ec251">getBounds</a> () const =0</td></tr>
 <tr class="memitem:ae32b30f33fa7097e5df689fbdf38db15" id="r_ae32b30f33fa7097e5df689fbdf38db15"><td class="memItemLeft">virtual <a class="el" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">Point</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae32b30f33fa7097e5df689fbdf38db15">centerPoint</a> () const =0</td></tr>
 <tr class="memitem:ae22f66718bb2160cb671c4355ceeb1a2" id="r_ae22f66718bb2160cb671c4355ceeb1a2"><td class="memItemLeft">virtual bool&#160;</td><td class="memItemRight"><a class="el" href="#ae22f66718bb2160cb671c4355ceeb1a2">empty</a> () const =0</td></tr>
-<tr class="memitem:a03d9a81ef7d6e973cffccc1c94bea31a" id="r_a03d9a81ef7d6e973cffccc1c94bea31a"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a03d9a81ef7d6e973cffccc1c94bea31a">drawTransformed</a> (<a class="el" href="classpdg_1_1_port.html">Port</a> *port, const <a class="el" href="classpdg_1_1_attributes.html">Attributes</a> &amp;parent, bool localStrokes=false) const =0</td></tr>
-<tr class="memdesc:a03d9a81ef7d6e973cffccc1c94bea31a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replay drawing contents with parent attributes.  <br /></td></tr>
 <tr class="memitem:a686a69b2a3739ddce433ec8a8e4f2dde" id="r_a686a69b2a3739ddce433ec8a8e4f2dde"><td class="memItemLeft">glm::mat3&#160;</td><td class="memItemRight"><a class="el" href="#a686a69b2a3739ddce433ec8a8e4f2dde">destinationTransform</a> (const <a class="el" href="group___graphics.html#gad144e096b54d6bd74ec90603775913e1">Quad</a> &amp;destination) const</td></tr>
 <tr class="memdesc:a686a69b2a3739ddce433ec8a8e4f2dde"><td class="mdescLeft">&#160;</td><td class="mdescRight">Map drawing bounds into an affine destination.  <br /></td></tr>
+<tr class="memitem:a03d9a81ef7d6e973cffccc1c94bea31a" id="r_a03d9a81ef7d6e973cffccc1c94bea31a"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a03d9a81ef7d6e973cffccc1c94bea31a">drawTransformed</a> (<a class="el" href="classpdg_1_1_port.html">Port</a> *port, const <a class="el" href="classpdg_1_1_attributes.html">Attributes</a> &amp;parent, bool localStrokes=false) const =0</td></tr>
+<tr class="memdesc:a03d9a81ef7d6e973cffccc1c94bea31a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replay drawing contents with parent attributes.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -525,6 +527,31 @@ Protected Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a5ae6340a324847b8a521c7c261af995a" name="a5ae6340a324847b8a521c7c261af995a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5ae6340a324847b8a521c7c261af995a">&#9670;&#160;</a></span>addSoundEmitter()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual <a class="el" href="classpdg_1_1_element_ref.html">ElementRef</a> * addSoundEmitter </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structpdg_1_1_sound_emitter_definition.html">SoundEmitterDefinition</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>definition</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel pure-virtual">pure virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a7ba46a0db343cf74cbffc619325407d0" name="a7ba46a0db343cf74cbffc619325407d0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7ba46a0db343cf74cbffc619325407d0">&#9670;&#160;</a></span>addSpline()</h2>
 
@@ -667,6 +694,23 @@ Protected Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p class="reference">References <a class="el" href="#aaa09dac27a5fbfff245b47b18131bb5a">Drawing()</a>.</p>
+
+</div>
+</div>
+<a id="a84f761366a2bfdd9173d382a67295533" name="a84f761366a2bfdd9173d382a67295533"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a84f761366a2bfdd9173d382a67295533">&#9670;&#160;</a></span>createSoundInstance()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_animated_base.html">AnimatedBase</a> * createSoundInstance </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classpdg_1_1_scene.html">Scene</a> *</td>          <td class="paramname"><span class="paramname"><em>scene</em></span><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>

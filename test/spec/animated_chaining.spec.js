@@ -13,7 +13,7 @@ describe('Animated call chaining', function() {
             expect(a.fillOpacity(1).setLocation(0, 0).addAnimationHelper(helper)
                 .moveTo(10, 20, .5, pdg.linearTween).andThen()
                 .changeFillOpacity(0, .5, pdg.linearTween).mark()).toBe(a);
-            a.animate(.75);
+            advanceTestAnimation(a,.75);
             expect(callbackOwner).toBe(a);
             expect(a.marked).toBe(true);
             expect(a.getLocation().x).toBeCloseTo(10, 5);
@@ -80,17 +80,17 @@ describe('Animated sequencing', function() {
         const a=new pdg.Animated();
         expect(a.moveTo(10,0,.5,pdg.linearTween).andThen()).toBe(a);
         a.moveBy(5,0,.5,pdg.linearTween).andThen().changeScaleTo(2,2,.5,pdg.linearTween);
-        a.animate(.75);expect(a.getLocation().x).toBeCloseTo(12.5,5);expect(a.getScale().x).toBe(1);
-        a.animate(.5);expect(a.getLocation().x).toBe(15);expect(a.getScale().x).toBeCloseTo(1.5,5);
-        a.animate(.25);expect(a.getScale().x).toBe(2);expect(a.hasScheduledAnimations()).toBe(false);
+        advanceTestAnimation(a,.75);expect(a.getLocation().x).toBeCloseTo(12.5,5);expect(a.getScale().x).toBe(1);
+        advanceTestAnimation(a,.5);expect(a.getLocation().x).toBe(15);expect(a.getScale().x).toBeCloseTo(1.5,5);
+        advanceTestAnimation(a,.25);expect(a.getScale().x).toBe(2);expect(a.hasScheduledAnimations()).toBe(false);
         expect(typeof a.then).toBe('undefined');
     });
     it('consumes sequencing once, supports pause, and preserves ordinary replacement', function() {
         const a=new pdg.Animated();
         a.wait(.25).moveTo(10,0,.5,pdg.linearTween).andThen().moveTo(20,0,.5,pdg.linearTween).pauseSchedule();
-        a.animate(2);expect(a.getLocation().x).toBe(0);
-        a.resumeSchedule().animate(.5);expect(a.getLocation().x).toBe(5);
-        a.moveTo(30,0,.5,pdg.linearTween);a.animate(.5);expect(a.getLocation().x).toBe(30);
+        advanceTestAnimation(a,2);expect(a.getLocation().x).toBe(0);
+        advanceTestAnimation(a.resumeSchedule(),.5);expect(a.getLocation().x).toBe(5);
+        a.moveTo(30,0,.5,pdg.linearTween);advanceTestAnimation(a,.5);expect(a.getLocation().x).toBe(30);
         expect(a.hasScheduledAnimations()).toBe(false);
     });
     it('sequences inherited Sprite, Part, Camera and appearance mutations', function() {
@@ -103,12 +103,12 @@ describe('Animated sequencing', function() {
                 // Native Sprites are stepped by SpriteManager; their timing
                 // is also exercised deterministically by the C++ owner tests.
                 if (typeof a.animate === 'function') {
-                    a.animate(.75);expect(a.getLocation().x).toBeCloseTo(15,5);
+                    advanceTestAnimation(a,.75);expect(a.getLocation().x).toBeCloseTo(15,5);
                 }
                 a.cancelSchedule();
             });
             attrs.changeFillOpacity(0,.5,pdg.linearTween).andThen().changeFillOpacity(1,.5,pdg.linearTween);
-            attrs.animate(.75);expect(attrs.getFillOpacity()).toBeCloseTo(.5,5);
+            advanceTestAnimation(attrs,.75);expect(attrs.getFillOpacity()).toBeCloseTo(.5,5);
         } finally {if (typeof camera.delete === 'function') camera.delete();}
     });
 });
@@ -159,7 +159,7 @@ describe('Timed animation duration requirements', function() {
         a.moveTo(10,0,.5,pdg.linearTween).andThen();let caught;
         try {a.setLocation(new pdg.Point(99,0));}catch(error){caught=error;}
         expect(caught && caught.message).toBe(message);expect(a.getLocation().x).toBe(0);
-        a.moveTo(20,0,.5,pdg.linearTween);a.animate(.75);expect(a.getLocation().x).toBe(15);
+        a.moveTo(20,0,.5,pdg.linearTween);advanceTestAnimation(a,.75);expect(a.getLocation().x).toBe(15);
         if(typeof a.delete==='function')a.delete();
     });
 });
@@ -174,13 +174,13 @@ describe('Normalized Animated API', function() {
         a.setSpin(2).changeSpinTo(4,.5,pdg.linearTween).andThen().changeSpinBy(2,.5,pdg.linearTween);
         a.setGrowing(4).changeGrowingTo(8,.5,pdg.linearTween).andThen().changeGrowingBy(4,.5,pdg.linearTween);
         a.setScale(2,3).changeScaleTo(4,5,.5,pdg.linearTween).andThen().changeScaleBy(1,-2,.5,pdg.linearTween);
-        a.animate(1);
+        advanceTestAnimation(a,1);
         expect(a.getMovement().x).toBeCloseTo(10,5);expect(a.getLocation().x).toBeCloseTo(9,5);
         expect(a.getSpin()).toBeCloseTo(6,5);expect(a.getRotation()).toBeCloseTo(4,5);
         expect(a.getStretching().x).toBeCloseTo(12,5);expect(a.getWidth()).toBeCloseTo(20,5);
         expect(a.getScale().x).toBeCloseTo(5,5);expect(a.getScale().y).toBeCloseTo(3,5);
         a.stopMovement().stopSpinning().stopGrowing();
-        a.resizeTo(100,100,1).stopStretching();a.animate(1);expect(a.getWidth()).toBeCloseTo(20,5);
+        a.resizeTo(100,100,1).stopStretching();advanceTestAnimation(a,1);expect(a.getWidth()).toBeCloseTo(20,5);
         if(a.delete)a.delete();
     });
     it('requires timing for transitions and rejects timing on constant setters', function() {
@@ -194,7 +194,7 @@ describe('Normalized Animated API', function() {
         ].forEach(call=>expect(call).toThrow());
         a.wait(.25);
         expect(()=>a.setGrowing(8)).toThrow();expect(()=>a.setStretching(8,9)).toThrow();
-        a.changeStretchingBy(4,8,.5,pdg.linearTween);a.animate(.75);
+        a.changeStretchingBy(4,8,.5,pdg.linearTween);advanceTestAnimation(a,.75);
         expect(a.getStretching().x).toBeCloseTo(4,5);expect(a.getStretching().y).toBeCloseTo(8,5);
         ['startGrowing','startStretching','scaleTo','move','rotate','resize','pauseTweens','hasTweens'].forEach(name=>expect(typeof a[name]).toBe('undefined'));
         expect(typeof pdg.duration_Instantaneous).toBe('undefined');expect(typeof pdg.duration_Constant).toBe('undefined');

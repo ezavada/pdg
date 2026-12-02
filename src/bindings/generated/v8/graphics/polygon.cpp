@@ -77,11 +77,11 @@ namespace pdg
             return v8::Local<v8::Object>();
         }
         v8::Local<v8::Object> instance = maybeInstance.ToLocalChecked();
-        v8::Persistent<v8::Object> obj(isolate, instance);
+        v8::Global<v8::Object> obj(isolate, instance);
         PolygonWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PolygonWrap>(instance);
         {
             [[maybe_unused]] v8::Local<v8::Object> obj = instance;
-            cppObj->mPolygonScriptObj.Reset(isolate, obj);
+            cppObj->mPolygonScriptObj.Reset(isolate, obj); cppObj->mPolygonScriptObj.SetWeak();
         }
         DEBUG_ASSERT(objWrapper->cppPtr_ == 0, "NewFromCpp() already have C++ object!");
         if (objWrapper->cppPtr_) delete objWrapper->cppPtr_;

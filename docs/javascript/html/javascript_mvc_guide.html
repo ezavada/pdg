@@ -26,7 +26,7 @@
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
    <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -111,6 +111,23 @@ Creating and using a View</h1>
 <div class="line">view.changeFillOpacity(0.5, 0.25);</div>
 </div><!-- fragment --><p>This creates a base View; subclass drawSelf() or use a concrete control to provide visible content. The controller advances view animations during its draw cycle. Do not advance registered views a second time manually. Durations are seconds and rotation is clockwise radians. View layout size is independent of scale, and its location is the center of the unrotated layout rectangle.</p>
 <p>Use <code>view.setParentView(parent)</code> for a visual parent, and <code>null</code> to detach. The link supplies inherited transforms, clipping, and visibility; it does not replace controller ownership. Nested views must belong to the same controller. <code>view.getParentView()</code> returns a View or null. <code>view.getController(Type)</code> returns the controller only when it is an instance of Type, otherwise null.</p>
+<h1 class="doxsection"><a class="anchor" id="mvc_retained_text"></a>
+Retained message text</h1>
+<p>MessageView and the message view inside MessageDialog retain measured lines and positions for drawing, scrolling and text hit testing. Width-based word wrapping is enabled by default. Reflow happens on the next draw or layout query after changes to the message, layout width or height, margins, font, text size/style, alignment, line spacing or maximum lines. Position, rotation, reflection and color changes reuse measurements. In JavaScript and TypeScript, direct edits to message and layout option fields are also detected.</p>
+<p>Newlines and CRLF preserve empty lines, including a trailing empty line. Disabling word wrapping still honors these explicit breaks. A long word splits at code point boundaries; even a zero-width area makes progress. Spaces and tabs at soft breaks are omitted. This layout does not implement shaping, fallback fonts, grapheme-aware breaking or international line-break rules. Empty text has no lines.</p>
+<p><code>setTextAlignment</code> accepts the constants <code><a class="el" href="namespacepdg.html#af51a25df6b92a175e8b820109fa1d5c9">pdg.textStyle_LeftJustified</a></code>, <code><a class="el" href="namespacepdg.html#a3971ce4c6cb7da8845778ff44cd4913c">pdg.textStyle_Centered</a></code> and <code><a class="el" href="namespacepdg.html#aebb420ac5ff88c76e52b725e29b6dfa0">pdg.textStyle_RightJustified</a></code>, or their names as strings. Each line aligns within the view width after subtracting margins. <code>setMaxLines(0)</code> permits all lines; a positive count limits drawing, retained positions and scrollable height. <code>getWrappedLines()</code>, <code>getLineCount()</code> and <code>getLine(index)</code> expose the complete wrapped message before that display limit.</p>
+<p><code>getTextLayout()</code> returns an independent snapshot. Its <code>width</code> and <code>height</code> are the available text area after margins; <code>contentHeight</code> counts displayed lines at <code>lineHeight</code>. Each item in <code>lines</code> has <code>text</code>, source <code>start</code> and <code>end</code> offsets, measured <code>width</code>, local <code>x</code> and <code>y</code>, local <code>baseline</code> and <code>height</code>, plus parallel <code>offsets</code> and <code>advances</code> arrays for character boundaries. Positions include margins and precede scrolling; subtract <code>getScrollOffset()</code> from line y/baseline when placing an overlay.</p>
+<p><code>getTextHit(point)</code> accepts a Point in Port coordinates, including parent and View transforms, and returns <code>{lineIndex</code>,characterIndex} at the nearest retained character boundary, or null outside visible text. Indices are UTF-16 source string offsets, so they can be passed to <code>slice()</code>. Scrolling uses the same layout and clamps immediately on its next query after text shrinks or bounds grow.</p>
+<dl class="section note"><dt>Note</dt><dd>Requires a graphics-capable PDG runtime and an existing Controller. <div class="fragment"><div class="line">const { MessageView } = framework.MessageView;</div>
+<div class="line">const message = new MessageView(controller, new pdg.Rect(20, 20, 300, 160),</div>
+<div class="line">    &#39;A message that reflows when its view gets narrower.&#39;);</div>
+<div class="line">message.setTextAlignment(pdg.textStyle_Centered);</div>
+<div class="line">message.setViewArea(new pdg.Rect(20, 20, 180, 160));</div>
+<div class="line">const layout = message.getTextLayout(); // already reflowed, before drawing</div>
+<div class="line">const hit = message.getTextHit(new pdg.Point(70, 35));</div>
+<div class="line">if (hit) console.log(message.getMessage().slice(hit.characterIndex));</div>
+</div><!-- fragment --></dd></dl>
+<p>The C++ MessageView provides the same retained positions through <code>pdg::MessageTextLayout</code> and <code>getTextLayout()</code>. <code>getTextHit()</code> returns a <code>pdg::TextHit</code> with <code>lineIndex=-1</code> on a miss; source indices are UTF-8 byte offsets. Native text also preserves the historical <code></code>| paragraph separator. Defaults stay language-specific: native MessageView uses 18-point centered text and 10-unit margins; JavaScript/TypeScript use 12-point left-aligned text, 5-unit margins and 2-unit extra line spacing. Inherited <code>textSize()</code>, <code>textStyle()</code> and <code>font()</code> changes participate in reflow in each implementation.</p>
 <h1 class="doxsection"><a class="anchor" id="mvc_inventory_scope"></a>
 Inventory coverage</h1>
 <p>The generated inventory enumerates module exports, nested module exports, and own prototype/static members without constructing controls or invoking getters. Inherited operations are identified through the base class. It deliberately labels unresolved method signatures and does not infer instance fields from a dummy constructor call. Complete typed MVC signatures remain separate work; this inventory establishes coverage without inventing overloads or requiring a live application window.</p>

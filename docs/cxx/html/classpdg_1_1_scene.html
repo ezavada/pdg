@@ -31,7 +31,7 @@
   <td id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">Pixel Dust Game Engine
-   &#160;<span id="projectnumber">v1.2.0</span>
+   &#160;<span id="projectnumber">v1.3.0</span>
    </div>
   </td>
  </tr>
@@ -107,6 +107,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="header">
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#friends">Friends</a> &#124;
 <a href="classpdg_1_1_scene-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">Scene Class Reference<div class="ingroups"><a class="el" href="group___animation.html">Animation</a></div></div></div>
 </div><!--header-->
@@ -150,13 +151,21 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a7c4b708e530f6ab49e97ce6ed7b1d94e" id="r_a7c4b708e530f6ab49e97ce6ed7b1d94e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7c4b708e530f6ab49e97ce6ed7b1d94e">~Scene</a> () override</td></tr>
 <tr class="memitem:aab6ee01f1d7f236d6bd5f105156e2ca9" id="r_aab6ee01f1d7f236d6bd5f105156e2ca9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aab6ee01f1d7f236d6bd5f105156e2ca9">Scene</a> (const Scene &amp;)=delete</td></tr>
 <tr class="memitem:a022dd9625fc47205f10ec978727b90d0" id="r_a022dd9625fc47205f10ec978727b90d0"><td class="memItemLeft"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a022dd9625fc47205f10ec978727b90d0">operator=</a> (const <a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp;)=delete</td></tr>
-<tr class="memitem:ad6a065a9be4535aff9ec6c4689bd99fc" id="r_ad6a065a9be4535aff9ec6c4689bd99fc"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad6a065a9be4535aff9ec6c4689bd99fc">addLayer</a> (<a class="el" href="classpdg_1_1_sprite_layer.html">SpriteLayer</a> *layer)</td></tr>
-<tr class="memitem:a1919b0f756388a6024a9b8e5b3567811" id="r_a1919b0f756388a6024a9b8e5b3567811"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1919b0f756388a6024a9b8e5b3567811">removeLayer</a> (<a class="el" href="classpdg_1_1_sprite_layer.html">SpriteLayer</a> *layer)</td></tr>
-<tr class="memitem:ab13c254c34194068bc5d44e9f34cdb15" id="r_ab13c254c34194068bc5d44e9f34cdb15"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab13c254c34194068bc5d44e9f34cdb15">disposeLayer</a> (<a class="el" href="classpdg_1_1_sprite_layer.html">SpriteLayer</a> *layer)</td></tr>
-<tr class="memitem:ac7993144a8de2a5883f76771f8b3e6ba" id="r_ac7993144a8de2a5883f76771f8b3e6ba"><td class="memItemLeft"><a class="el" href="classpdg_1_1_sprite_layer.html">SpriteLayer</a> *&#160;</td><td class="memItemRight"><a class="el" href="#ac7993144a8de2a5883f76771f8b3e6ba">createSpriteLayer</a> ()</td></tr>
-<tr class="memitem:a5427837525e54933324e9e70a5f01f05" id="r_a5427837525e54933324e9e70a5f01f05"><td class="memItemLeft"><a class="el" href="classpdg_1_1_sprite_layer.html">SpriteLayer</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a5427837525e54933324e9e70a5f01f05">createSpriteLayer</a> (<a class="el" href="classpdg_1_1_port.html">Port</a> *port)</td></tr>
+<tr class="memitem:a4d7c0110e768391aaaa773be1921b59d" id="r_a4d7c0110e768391aaaa773be1921b59d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a4d7c0110e768391aaaa773be1921b59d">addLayerGroup</a> (<a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a> *group)</td></tr>
+<tr class="memitem:acb5501cc5392ab72f7c299d9813b7084" id="r_acb5501cc5392ab72f7c299d9813b7084"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#acb5501cc5392ab72f7c299d9813b7084">removeLayerGroup</a> (<a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a> *group)</td></tr>
+<tr class="memitem:ad66a1e2d5ecacf2387edf0b47c7438c4" id="r_ad66a1e2d5ecacf2387edf0b47c7438c4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad66a1e2d5ecacf2387edf0b47c7438c4">disposeLayerGroup</a> (<a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a> *group)</td></tr>
+<tr class="memitem:a52a709192741d1f80df4d8f4876e927b" id="r_a52a709192741d1f80df4d8f4876e927b"><td class="memItemLeft"><a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a52a709192741d1f80df4d8f4876e927b">createLayerGroup</a> ()</td></tr>
+<tr class="memitem:a5f60084bcd27e4372a5bfae10969b136" id="r_a5f60084bcd27e4372a5bfae10969b136"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a5f60084bcd27e4372a5bfae10969b136">moveLayerGroup</a> (<a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a> *group, unsigned entryIndex)</td></tr>
+<tr class="memitem:aade6f2740a520678e03fadf65a027e46" id="r_aade6f2740a520678e03fadf65a027e46"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#aade6f2740a520678e03fadf65a027e46">getLayerEntryCount</a> () const</td></tr>
+<tr class="memitem:a2e9686cda2969d8a248cb89e90e03c43" id="r_a2e9686cda2969d8a248cb89e90e03c43"><td class="memItemLeft"><a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a2e9686cda2969d8a248cb89e90e03c43">getLayerGroup</a> (int entryIndex) const</td></tr>
+<tr class="memitem:ac5637324ccd4a9503143e7886d575999" id="r_ac5637324ccd4a9503143e7886d575999"><td class="memItemLeft"><a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a> *&#160;</td><td class="memItemRight"><a class="el" href="#ac5637324ccd4a9503143e7886d575999">getLayerEntry</a> (int entryIndex) const</td></tr>
+<tr class="memitem:ad6a065a9be4535aff9ec6c4689bd99fc" id="r_ad6a065a9be4535aff9ec6c4689bd99fc"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ad6a065a9be4535aff9ec6c4689bd99fc">addLayer</a> (<a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a> *layer)</td></tr>
+<tr class="memitem:a1919b0f756388a6024a9b8e5b3567811" id="r_a1919b0f756388a6024a9b8e5b3567811"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a1919b0f756388a6024a9b8e5b3567811">removeLayer</a> (<a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a> *layer)</td></tr>
+<tr class="memitem:ab13c254c34194068bc5d44e9f34cdb15" id="r_ab13c254c34194068bc5d44e9f34cdb15"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab13c254c34194068bc5d44e9f34cdb15">disposeLayer</a> (<a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a> *layer)</td></tr>
+<tr class="memitem:ac7993144a8de2a5883f76771f8b3e6ba" id="r_ac7993144a8de2a5883f76771f8b3e6ba"><td class="memItemLeft"><a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a> *&#160;</td><td class="memItemRight"><a class="el" href="#ac7993144a8de2a5883f76771f8b3e6ba">createSpriteLayer</a> ()</td></tr>
+<tr class="memitem:a5427837525e54933324e9e70a5f01f05" id="r_a5427837525e54933324e9e70a5f01f05"><td class="memItemLeft"><a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a5427837525e54933324e9e70a5f01f05">createSpriteLayer</a> (<a class="el" href="classpdg_1_1_port.html">Port</a> *port)</td></tr>
 <tr class="memitem:adef30a49880c65dc52683ffdd7b89bd2" id="r_adef30a49880c65dc52683ffdd7b89bd2"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#adef30a49880c65dc52683ffdd7b89bd2">getLayerCount</a> () const</td></tr>
-<tr class="memitem:aaab536e5e07102531ad40f2c7b844dc5" id="r_aaab536e5e07102531ad40f2c7b844dc5"><td class="memItemLeft"><a class="el" href="classpdg_1_1_sprite_layer.html">SpriteLayer</a> *&#160;</td><td class="memItemRight"><a class="el" href="#aaab536e5e07102531ad40f2c7b844dc5">getLayer</a> (int index) const</td></tr>
+<tr class="memitem:aaab536e5e07102531ad40f2c7b844dc5" id="r_aaab536e5e07102531ad40f2c7b844dc5"><td class="memItemLeft"><a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a> *&#160;</td><td class="memItemRight"><a class="el" href="#aaab536e5e07102531ad40f2c7b844dc5">getLayer</a> (int index) const</td></tr>
 <tr class="memitem:a6da55a5005718ec9899406e26d34f15c" id="r_a6da55a5005718ec9899406e26d34f15c"><td class="memItemLeft">std::optional&lt; <a class="el" href="structpdg_1_1_collision_query_hit.html">CollisionQueryHit</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a6da55a5005718ec9899406e26d34f15c">raycast</a> (const <a class="el" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">Point</a> &amp;start, const <a class="el" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">Point</a> &amp;end, const <a class="el" href="structpdg_1_1_collision_query_options.html">CollisionQueryOptions</a> &amp;options={})</td></tr>
 <tr class="memdesc:a6da55a5005718ec9899406e26d34f15c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Closest accepted hit, retaining its collider; empty optional if no match.  <br /></td></tr>
 <tr class="memitem:ab295f60c71712ff09a1feb21a4a0baaf" id="r_ab295f60c71712ff09a1feb21a4a0baaf"><td class="memItemLeft">std::optional&lt; <a class="el" href="structpdg_1_1_collision_query_hit.html">CollisionQueryHit</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#ab295f60c71712ff09a1feb21a4a0baaf">sweepCircle</a> (const <a class="el" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">Point</a> &amp;center, double radius, const <a class="el" href="group___graphics.html#gacd7abb9e87eb29fe1b6d677b7e51a814">Vector</a> &amp;delta, const <a class="el" href="structpdg_1_1_collision_query_options.html">CollisionQueryOptions</a> &amp;options={})</td></tr>
@@ -175,14 +184,32 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a022184e7c09383063d533f86e646a3a2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Query matching scene geometry.  <br /></td></tr>
 <tr class="memitem:a150b526a1a844c1e25a298d61676dfb2" id="r_a150b526a1a844c1e25a298d61676dfb2"><td class="memItemLeft">std::optional&lt; <a class="el" href="structpdg_1_1_collision_query_hit.html">CollisionQueryHit</a> &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a150b526a1a844c1e25a298d61676dfb2">nearestPoint</a> (const <a class="el" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">Point</a> &amp;point, double maxDistance, const <a class="el" href="structpdg_1_1_collision_query_options.html">CollisionQueryOptions</a> &amp;options={})</td></tr>
 <tr class="memdesc:a150b526a1a844c1e25a298d61676dfb2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Filled geometry: points inside a shape return themselves at distance zero.  <br /></td></tr>
+<tr class="memitem:acb36419d0889e4d9647c95fe861af4d2" id="r_acb36419d0889e4d9647c95fe861af4d2"><td class="memItemLeft"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#acb36419d0889e4d9647c95fe861af4d2">addAnimated</a> (<a class="el" href="classpdg_1_1_animated_base.html">AnimatedBase</a> &amp;animated)</td></tr>
+<tr class="memdesc:acb36419d0889e4d9647c95fe861af4d2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Borrow a standalone animation and advance it with this <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, camera advancement and logical timers.">Scene</a>'s clock.  <br /></td></tr>
+<tr class="memitem:a8e58c85fa2ccf04ee6756e012de678c9" id="r_a8e58c85fa2ccf04ee6756e012de678c9"><td class="memItemLeft"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a8e58c85fa2ccf04ee6756e012de678c9">removeAnimated</a> (<a class="el" href="classpdg_1_1_animated_base.html">AnimatedBase</a> &amp;animated)</td></tr>
+<tr class="memdesc:a8e58c85fa2ccf04ee6756e012de678c9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release only explicit registration; Drawing/Troupe attachments remain active.  <br /></td></tr>
 <tr class="memitem:a7167f5c196fc5e167bfabde1a730e81d" id="r_a7167f5c196fc5e167bfabde1a730e81d"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a7167f5c196fc5e167bfabde1a730e81d">pause</a> ()</td></tr>
 <tr class="memitem:a41de8150eff044a237990c271d57ea27" id="r_a41de8150eff044a237990c271d57ea27"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a41de8150eff044a237990c271d57ea27">resume</a> ()</td></tr>
 <tr class="memitem:a48ffb22c4b73bf70c93e036abeab81f2" id="r_a48ffb22c4b73bf70c93e036abeab81f2"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a48ffb22c4b73bf70c93e036abeab81f2">isPaused</a> () const</td></tr>
 <tr class="memitem:ab8aa084174fa0b2689458d9b5f7ef9d6" id="r_ab8aa084174fa0b2689458d9b5f7ef9d6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab8aa084174fa0b2689458d9b5f7ef9d6">setTimeScale</a> (double scale)</td></tr>
+<tr class="memitem:ac719c2ff67592777ed29ee491c7e0469" id="r_ac719c2ff67592777ed29ee491c7e0469"><td class="memItemLeft"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ac719c2ff67592777ed29ee491c7e0469">setAudioListener</a> (const <a class="el" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">Point</a> &amp;point)</td></tr>
+<tr class="memitem:a755ab8216e30b0c1a7e0dbb8e539761a" id="r_a755ab8216e30b0c1a7e0dbb8e539761a"><td class="memItemLeft"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a755ab8216e30b0c1a7e0dbb8e539761a">resetAudioMotionHistory</a> ()</td></tr>
+<tr class="memitem:ac6cd3ed5a1e9c076e0fdaa47383633b6" id="r_ac6cd3ed5a1e9c076e0fdaa47383633b6"><td class="memItemLeft"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ac6cd3ed5a1e9c076e0fdaa47383633b6">setAudioStereoListeners</a> (const <a class="el" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">Point</a> &amp;left, const <a class="el" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">Point</a> &amp;right)</td></tr>
+<tr class="memitem:ac9338e3d3b7d10b3d390f8c77824b902" id="r_ac9338e3d3b7d10b3d390f8c77824b902"><td class="memItemLeft"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ac9338e3d3b7d10b3d390f8c77824b902">setAudioScale</a> (double unitsPerMeter)</td></tr>
+<tr class="memitem:ab1039be82a713f5f8cb8a6c85513812b" id="r_ab1039be82a713f5f8cb8a6c85513812b"><td class="memItemLeft"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ab1039be82a713f5f8cb8a6c85513812b">setAudioOrientation</a> (double radians)</td></tr>
+<tr class="memitem:aad7e4f7a09c61887c48e0014f50ca2cf" id="r_aad7e4f7a09c61887c48e0014f50ca2cf"><td class="memItemLeft"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#aad7e4f7a09c61887c48e0014f50ca2cf">setAudioDistances</a> (double referenceMeters, double maximumMeters, double panMeters=0)</td></tr>
+<tr class="memitem:a2e975ff003d90ebd44149ead585b22c4" id="r_a2e975ff003d90ebd44149ead585b22c4"><td class="memItemLeft"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a2e975ff003d90ebd44149ead585b22c4">setAudioDoppler</a> (double strength=1, double speedMetersPerSecond=343, double maximumRatio=2, double smoothingSeconds=0.02)</td></tr>
+<tr class="memitem:abbe825d61a56ceb716d917a96d9feb39" id="r_abbe825d61a56ceb716d917a96d9feb39"><td class="memItemLeft">std::string&#160;</td><td class="memItemRight"><a class="el" href="#abbe825d61a56ceb716d917a96d9feb39">exportAudioSettings</a> () const</td></tr>
+<tr class="memitem:a3b9c802a8e4cf2f2b9d9a9f352073b40" id="r_a3b9c802a8e4cf2f2b9d9a9f352073b40"><td class="memItemLeft"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a3b9c802a8e4cf2f2b9d9a9f352073b40">importAudioSettings</a> (const std::string &amp;json)</td></tr>
+<tr class="memitem:ace37accba8008218429467a793139a43" id="r_ace37accba8008218429467a793139a43"><td class="memItemLeft">const <a class="el" href="structpdg_1_1_sound_spatial_profile.html">SoundSpatialProfile</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ace37accba8008218429467a793139a43">getAudioProfile</a> () const</td></tr>
 <tr class="memitem:aaa819ff65c0f12b5818aba3749bf6219" id="r_aaa819ff65c0f12b5818aba3749bf6219"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#aaa819ff65c0f12b5818aba3749bf6219">getTimeScale</a> () const</td></tr>
 <tr class="memitem:a552ea96fd7769c08d62a4bbc9c420f22" id="r_a552ea96fd7769c08d62a4bbc9c420f22"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a552ea96fd7769c08d62a4bbc9c420f22">setFixedStep</a> (double seconds)</td></tr>
 <tr class="memdesc:a552ea96fd7769c08d62a4bbc9c420f22"><td class="mdescLeft">&#160;</td><td class="mdescRight">Zero selects variable-step timing; positive seconds select fixed steps.  <br /></td></tr>
 <tr class="memitem:a2d24acc620b9c3cdcee09d7f17e2a5ac" id="r_a2d24acc620b9c3cdcee09d7f17e2a5ac"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#a2d24acc620b9c3cdcee09d7f17e2a5ac">getFixedStep</a> () const</td></tr>
+<tr class="memitem:a6f8761e50147ba8a789ccf82b7baf196" id="r_a6f8761e50147ba8a789ccf82b7baf196"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a6f8761e50147ba8a789ccf82b7baf196">setPhysicsSolverBudget</a> (double milliseconds)</td></tr>
+<tr class="memdesc:a6f8761e50147ba8a789ccf82b7baf196"><td class="mdescLeft">&#160;</td><td class="mdescRight">Optional milliseconds per <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, camera advancement and logical timers.">Scene</a> update for extra joint refinement; zero disables timing.  <br /></td></tr>
+<tr class="memitem:af5c53658ec6e6400c346db32d6589c3b" id="r_af5c53658ec6e6400c346db32d6589c3b"><td class="memItemLeft">double&#160;</td><td class="memItemRight"><a class="el" href="#af5c53658ec6e6400c346db32d6589c3b">getPhysicsSolverBudget</a> () const</td></tr>
+<tr class="memdesc:af5c53658ec6e6400c346db32d6589c3b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the configured optional joint-refinement budget in milliseconds.  <br /></td></tr>
 <tr class="memitem:ab40e54f2b9ade4a7014538882efefe02" id="r_ab40e54f2b9ade4a7014538882efefe02"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab40e54f2b9ade4a7014538882efefe02">setInterpolation</a> (bool enabled)</td></tr>
 <tr class="memitem:a65e4e0c6c6c33d479ea8ee211cd683e1" id="r_a65e4e0c6c6c33d479ea8ee211cd683e1"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a65e4e0c6c6c33d479ea8ee211cd683e1">isInterpolationEnabled</a> () const</td></tr>
 <tr class="memitem:a9666c166d2592292bcb6a823547aa10e" id="r_a9666c166d2592292bcb6a823547aa10e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9666c166d2592292bcb6a823547aa10e">setManual</a> (bool manual)</td></tr>
@@ -195,6 +222,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:acbd4386af455e88bdbe0b695b2f47822" id="r_acbd4386af455e88bdbe0b695b2f47822"><td class="memItemLeft">std::uint64_t&#160;</td><td class="memItemRight"><a class="el" href="#acbd4386af455e88bdbe0b695b2f47822">getTick</a> () const</td></tr>
 <tr class="memitem:a80758bc808e8252f804a76bedc860151" id="r_a80758bc808e8252f804a76bedc860151"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a80758bc808e8252f804a76bedc860151">setInputEnabled</a> (bool enabled)</td></tr>
 <tr class="memitem:a18c29acafcb3250e6cbe4835e6da9839" id="r_a18c29acafcb3250e6cbe4835e6da9839"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a18c29acafcb3250e6cbe4835e6da9839">isInputEnabled</a> () const</td></tr>
+<tr class="memitem:a21837d2b1a55d2bf3b61f8e441dcb54a" id="r_a21837d2b1a55d2bf3b61f8e441dcb54a"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a21837d2b1a55d2bf3b61f8e441dcb54a">setHoverEnabled</a> (bool enabled=true)</td></tr>
+<tr class="memdesc:a21837d2b1a55d2bf3b61f8e441dcb54a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Scene-wide hover gate, enabled by default; preserves each layer's setting.  <br /></td></tr>
+<tr class="memitem:ac380f87723ca6ba5063aee4917736fee" id="r_ac380f87723ca6ba5063aee4917736fee"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ac380f87723ca6ba5063aee4917736fee">getHoverEnabled</a> () const</td></tr>
 <tr class="memitem:ae1816404bada39b32bd72f5369de1c49" id="r_ae1816404bada39b32bd72f5369de1c49"><td class="memItemLeft"><a class="el" href="classpdg_1_1_camera.html">Camera</a> *&#160;</td><td class="memItemRight"><a class="el" href="#ae1816404bada39b32bd72f5369de1c49">getCamera</a> () const</td></tr>
 <tr class="memdesc:ae1816404bada39b32bd72f5369de1c49"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default retained camera; layers may override it. <a class="el" href="classpdg_1_1_camera.html" title="Animated view owned by a Port or shared by layers.Each Port owns its camera. A layer uses its retaine...">Camera</a> advancement has one scene owner.  <br /></td></tr>
 <tr class="memitem:aa16a47a65dd8db69a057a6bcd3d92e6e" id="r_aa16a47a65dd8db69a057a6bcd3d92e6e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aa16a47a65dd8db69a057a6bcd3d92e6e">setCamera</a> (<a class="el" href="classpdg_1_1_camera.html">Camera</a> *camera)</td></tr>
@@ -214,9 +244,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ab953e90edb69534eb052f9064f6b40e9" id="r_ab953e90edb69534eb052f9064f6b40e9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ab953e90edb69534eb052f9064f6b40e9">dispose</a> ()</td></tr>
 <tr class="memitem:a21f40d598891fae4e9888c0a18ac80bb" id="r_a21f40d598891fae4e9888c0a18ac80bb"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a21f40d598891fae4e9888c0a18ac80bb">isDisposed</a> () const</td></tr>
 <tr class="inherit_header pub_methods_classpdg_1_1_event_emitter"><td colspan="2">Public Member Functions inherited from <a class="el" href="classpdg_1_1_event_emitter.html">EventEmitter</a></td></tr>
-<tr class="memitem:a603f553c11f5ac7d926cbaedf5bbf6bd pub_methods_classpdg_1_1_event_emitter" id="r_a603f553c11f5ac7d926cbaedf5bbf6bd"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_event_emitter.html#a603f553c11f5ac7d926cbaedf5bbf6bd">addHandler</a> (<a class="el" href="classpdg_1_1_i_event_handler.html">IEventHandler</a> *inHandler, long inType=<a class="el" href="namespacepdg.html#af0f2303de4058edb3176e422394ca675ae5a424ad315a11cfdcbfe961a6164cf3">all_events</a>)</td></tr>
+<tr class="memitem:a603f553c11f5ac7d926cbaedf5bbf6bd pub_methods_classpdg_1_1_event_emitter" id="r_a603f553c11f5ac7d926cbaedf5bbf6bd"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_event_emitter.html#a603f553c11f5ac7d926cbaedf5bbf6bd">addHandler</a> (<a class="el" href="classpdg_1_1_i_event_handler.html">IEventHandler</a> *inHandler, long inType=<a class="el" href="namespacepdg.html#af8ca9aef6d3d4e5415625413c9382809ae5a424ad315a11cfdcbfe961a6164cf3">all_events</a>)</td></tr>
 <tr class="memdesc:a603f553c11f5ac7d926cbaedf5bbf6bd pub_methods_classpdg_1_1_event_emitter"><td class="mdescLeft">&#160;</td><td class="mdescRight">add a new handler for some event type, or for all events if no type specified  <br /></td></tr>
-<tr class="memitem:a73c74daa2322e34f3939bc965a3344de pub_methods_classpdg_1_1_event_emitter" id="r_a73c74daa2322e34f3939bc965a3344de"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_event_emitter.html#a73c74daa2322e34f3939bc965a3344de">removeHandler</a> (<a class="el" href="classpdg_1_1_i_event_handler.html">IEventHandler</a> *inHandler, long inType=<a class="el" href="namespacepdg.html#af0f2303de4058edb3176e422394ca675ae5a424ad315a11cfdcbfe961a6164cf3">all_events</a>)</td></tr>
+<tr class="memitem:a071439b1392a34e4d5419263394ae8a0 pub_methods_classpdg_1_1_event_emitter" id="r_a071439b1392a34e4d5419263394ae8a0"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_event_emitter.html#a071439b1392a34e4d5419263394ae8a0">hasHandlers</a> (long type) const</td></tr>
+<tr class="memitem:a73c74daa2322e34f3939bc965a3344de pub_methods_classpdg_1_1_event_emitter" id="r_a73c74daa2322e34f3939bc965a3344de"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_event_emitter.html#a73c74daa2322e34f3939bc965a3344de">removeHandler</a> (<a class="el" href="classpdg_1_1_i_event_handler.html">IEventHandler</a> *inHandler, long inType=<a class="el" href="namespacepdg.html#af8ca9aef6d3d4e5415625413c9382809ae5a424ad315a11cfdcbfe961a6164cf3">all_events</a>)</td></tr>
 <tr class="memdesc:a73c74daa2322e34f3939bc965a3344de pub_methods_classpdg_1_1_event_emitter"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove a handler for some event type, or for all events if no type specified.  <br /></td></tr>
 <tr class="memitem:abae9cc00d0353760feba0fd327f11c77 pub_methods_classpdg_1_1_event_emitter" id="r_abae9cc00d0353760feba0fd327f11c77"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_event_emitter.html#abae9cc00d0353760feba0fd327f11c77">clear</a> (bool doRelease=true)</td></tr>
 <tr class="memdesc:abae9cc00d0353760feba0fd327f11c77 pub_methods_classpdg_1_1_event_emitter"><td class="mdescLeft">&#160;</td><td class="mdescRight">remove all handlers  <br /></td></tr>
@@ -230,6 +261,12 @@ Public Member Functions</h2></td></tr>
 <tr class="inherit_header pub_methods_classpdg_1_1_ref_counted_obj"><td colspan="2">Public Member Functions inherited from <a class="el" href="classpdg_1_1_ref_counted_obj.html">RefCountedObj</a></td></tr>
 <tr class="memitem:af9b8682dbc31357e45590c2bdd2049c1 pub_methods_classpdg_1_1_ref_counted_obj" id="r_af9b8682dbc31357e45590c2bdd2049c1"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_ref_counted_obj.html#af9b8682dbc31357e45590c2bdd2049c1">addRef</a> () const noexcept</td></tr>
 <tr class="memitem:aec02da492d389fe6251a6a45850d2c51 pub_methods_classpdg_1_1_ref_counted_obj" id="r_aec02da492d389fe6251a6a45850d2c51"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_ref_counted_obj.html#aec02da492d389fe6251a6a45850d2c51">release</a> () const noexcept</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-friends" class="groupheader"><a id="friends" name="friends"></a>
+Friends</h2></td></tr>
+<tr class="memitem:afa6947b687f7f39709227360db6b8561" id="r_afa6947b687f7f39709227360db6b8561"><td class="memItemLeft">class&#160;</td><td class="memItemRight"><a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a></td></tr>
+<tr class="memitem:a748eef48a9f30ad3c9c499e95ee3a1cd" id="r_a748eef48a9f30ad3c9c499e95ee3a1cd"><td class="memItemLeft">class&#160;</td><td class="memItemRight"><a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a></td></tr>
+<tr class="memitem:ac495e8b586409665102aa3021200d453" id="r_ac495e8b586409665102aa3021200d453"><td class="memItemLeft">class&#160;</td><td class="memItemRight"><a class="el" href="#ac495e8b586409665102aa3021200d453">SpriteManager</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
 Additional Inherited Members</h2></td></tr>
@@ -258,8 +295,8 @@ Additional Inherited Members</h2></td></tr>
 <div class="line">gameplay.<a class="code hl_function" href="#a1919b0f756388a6024a9b8e5b3567811">removeLayer</a>(actors);</div>
 <div class="line">hud.<a class="code hl_function" href="#ad6a065a9be4535aff9ec6c4689bd99fc">addLayer</a>(actors);  <span class="comment">// Explicitly transfer the surviving layer.</span></div>
 <div class="line">hud.<a class="code hl_function" href="#ab13c254c34194068bc5d44e9f34cdb15">disposeLayer</a>(actors);</div>
-<div class="ttc" id="aclasspdg_1_1_animated_html_aaa915cbbc12f6430c16caee584195853"><div class="ttname"><a href="classpdg_1_1_animated.html#aaa915cbbc12f6430c16caee584195853">pdg::Animated::setSpin</a></div><div class="ttdeci">Self &amp; setSpin(float radiansPerSecond)</div><div class="ttdoc">Set a constant programmed angular rate immediately.</div><div class="ttdef"><b>Definition</b> animated.h:1195</div></div>
-<div class="ttc" id="aclasspdg_1_1_scene_html"><div class="ttname"><a href="classpdg_1_1_scene.html">pdg::Scene</a></div><div class="ttdoc">Own layers, an isolated physics world, camera advancement and logical timers.</div><div class="ttdef"><b>Definition</b> scene.h:26</div></div>
+<div class="ttc" id="aclasspdg_1_1_animated_html_aaa915cbbc12f6430c16caee584195853"><div class="ttname"><a href="classpdg_1_1_animated.html#aaa915cbbc12f6430c16caee584195853">pdg::Animated::setSpin</a></div><div class="ttdeci">Self &amp; setSpin(float radiansPerSecond)</div><div class="ttdoc">Set a constant programmed angular rate immediately.</div><div class="ttdef"><b>Definition</b> animated.h:1278</div></div>
+<div class="ttc" id="aclasspdg_1_1_scene_html"><div class="ttname"><a href="classpdg_1_1_scene.html">pdg::Scene</a></div><div class="ttdoc">Own layers, an isolated physics world, camera advancement and logical timers.</div><div class="ttdef"><b>Definition</b> scene.h:29</div></div>
 <div class="ttc" id="aclasspdg_1_1_scene_html_a1919b0f756388a6024a9b8e5b3567811"><div class="ttname"><a href="#a1919b0f756388a6024a9b8e5b3567811">pdg::Scene::removeLayer</a></div><div class="ttdeci">void removeLayer(SpriteLayer *layer)</div></div>
 <div class="ttc" id="aclasspdg_1_1_scene_html_a41de8150eff044a237990c271d57ea27"><div class="ttname"><a href="#a41de8150eff044a237990c271d57ea27">pdg::Scene::resume</a></div><div class="ttdeci">void resume()</div></div>
 <div class="ttc" id="aclasspdg_1_1_scene_html_a552ea96fd7769c08d62a4bbc9c420f22"><div class="ttname"><a href="#a552ea96fd7769c08d62a4bbc9c420f22">pdg::Scene::setFixedStep</a></div><div class="ttdeci">void setFixedStep(double seconds)</div><div class="ttdoc">Zero selects variable-step timing; positive seconds select fixed steps.</div></div>
@@ -286,7 +323,7 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="reference">Referenced by <a class="el" href="#aab6ee01f1d7f236d6bd5f105156e2ca9">Scene()</a>, and <a class="el" href="#a022dd9625fc47205f10ec978727b90d0">operator=()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="#aab6ee01f1d7f236d6bd5f105156e2ca9">Scene()</a>, <a class="el" href="#acb36419d0889e4d9647c95fe861af4d2">addAnimated()</a>, <a class="el" href="#a3b9c802a8e4cf2f2b9d9a9f352073b40">importAudioSettings()</a>, <a class="el" href="#a022dd9625fc47205f10ec978727b90d0">operator=()</a>, <a class="el" href="#a8e58c85fa2ccf04ee6756e012de678c9">removeAnimated()</a>, <a class="el" href="#a755ab8216e30b0c1a7e0dbb8e539761a">resetAudioMotionHistory()</a>, <a class="el" href="#aad7e4f7a09c61887c48e0014f50ca2cf">setAudioDistances()</a>, <a class="el" href="#a2e975ff003d90ebd44149ead585b22c4">setAudioDoppler()</a>, <a class="el" href="#ac719c2ff67592777ed29ee491c7e0469">setAudioListener()</a>, <a class="el" href="#ab1039be82a713f5f8cb8a6c85513812b">setAudioOrientation()</a>, <a class="el" href="#ac9338e3d3b7d10b3d390f8c77824b902">setAudioScale()</a>, and <a class="el" href="#ac6cd3ed5a1e9c076e0fdaa47383633b6">setAudioStereoListeners()</a>.</p>
 
 </div>
 </div>
@@ -343,6 +380,41 @@ Additional Inherited Members</h2></td></tr>
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="acb36419d0889e4d9647c95fe861af4d2" name="acb36419d0889e4d9647c95fe861af4d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb36419d0889e4d9647c95fe861af4d2">&#9670;&#160;</a></span>addAnimated()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp; addAnimated </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classpdg_1_1_animated_base.html">AnimatedBase</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>animated</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Borrow a standalone animation and advance it with this <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, camera advancement and logical timers.">Scene</a>'s clock. </p>
+<p>Advance a standalone animation using this <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, camera advancement and logical timers.">Scene</a>'s clock.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">animated</td><td>A standalone <a class="el" href="classpdg_1_1_animated.html" title="Programmed transforms, constant rates and scheduled animation.">Animated</a> or <a class="el" href="classpdg_1_1_animated_attributes.html" title="Drawing attributes with programmed movement and appearance animation.">AnimatedAttributes</a> object. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, camera advancement and logical timers.">Scene</a> for chaining. Registration is idempotent and borrowed: keep a reference to the animated object. The <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, camera advancement and logical timers.">Scene</a> supplies pause, time scale and fixed-step timing. An object may use only one <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, camera advancement and logical timers.">Scene</a> clock. Registering it with a second <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, camera advancement and logical timers.">Scene</a> throws without changing the first registration. Objects already updated by a <a class="el" href="classpdg_1_1_sprite.html" title="Animated image frames, Spriter playback, and pose-based animation extensions.">Sprite</a>, layer, camera or audio owner use that owner's attachment API instead.</dd></dl>
+<p>Live animated attributes in a <a class="el" href="classpdg_1_1_part.html" title="Independently animated Sprite subsection, artwork holder, or mounting frame.">Part</a>'s <a class="el" href="classpdg_1_1_drawing.html" title="Editable artwork shared by animation attachments and other drawing users.">Drawing</a> are registered automatically, including nested Drawings. Reusing them within one <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, camera advancement and logical timers.">Scene</a> advances them once; sharing them between Scenes throws. Static <a class="el" href="classpdg_1_1_drawing.html" title="Editable artwork shared by animation attachments and other drawing users.">Drawing</a> content can be shared freely. <a class="el" href="classpdg_1_1_troupe.html" title="Animate a collection of targets with one script clock.">Troupe</a> membership also supplies a <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, camera advancement and logical timers.">Scene</a> clock to standalone members. </p><div class="fragment"><div class="line"><a class="code hl_class" href="classpdg_1_1_animated_attributes.html">AnimatedAttributes&lt;&gt;</a> glow;</div>
+<div class="line">scene.addAnimated(glow);</div>
+<div class="line">glow.<a class="code hl_function" href="classpdg_1_1_animated_attributes.html#a5e8567c0b824e0d14083007cb6a39526">changeFillOpacity</a>(0.2f, 0.5);</div>
+<div class="ttc" id="aclasspdg_1_1_animated_attributes_html"><div class="ttname"><a href="classpdg_1_1_animated_attributes.html">pdg::AnimatedAttributes</a></div><div class="ttdoc">Drawing attributes with programmed movement and appearance animation.</div><div class="ttdef"><b>Definition</b> animatedattributes.h:125</div></div>
+<div class="ttc" id="aclasspdg_1_1_animated_attributes_html_a5e8567c0b824e0d14083007cb6a39526"><div class="ttname"><a href="classpdg_1_1_animated_attributes.html#a5e8567c0b824e0d14083007cb6a39526">pdg::AnimatedAttributes::changeFillOpacity</a></div><div class="ttdeci">Self &amp; changeFillOpacity(float target, double seconds, EasingFunc easing=linearTween)</div><div class="ttdoc">Animate fill opacity.</div><div class="ttdef"><b>Definition</b> animatedattributes.h:165</div></div>
+</div><!-- fragment --> <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a8e58c85fa2ccf04ee6756e012de678c9" title="Release only explicit registration; Drawing/Troupe attachments remain active.">Scene::removeAnimated()</a> </dd></dl>
+
+<p class="reference">References <a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene()</a>.</p>
+
+</div>
+</div>
 <a id="ad6a065a9be4535aff9ec6c4689bd99fc" name="ad6a065a9be4535aff9ec6c4689bd99fc"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad6a065a9be4535aff9ec6c4689bd99fc">&#9670;&#160;</a></span>addLayer()</h2>
 
@@ -352,11 +424,32 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="memname">void addLayer </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="classpdg_1_1_sprite_layer.html">SpriteLayer</a> *</td>          <td class="paramname"><span class="paramname"><em>layer</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a> *</td>          <td class="paramname"><span class="paramname"><em>layer</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a>.</p>
+
+</div>
+</div>
+<a id="a4d7c0110e768391aaaa773be1921b59d" name="a4d7c0110e768391aaaa773be1921b59d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4d7c0110e768391aaaa773be1921b59d">&#9670;&#160;</a></span>addLayerGroup()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void addLayerGroup </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a> *</td>          <td class="paramname"><span class="paramname"><em>group</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a>.</p>
 
 </div>
 </div>
@@ -411,6 +504,25 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="a52a709192741d1f80df4d8f4876e927b" name="a52a709192741d1f80df4d8f4876e927b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a52a709192741d1f80df4d8f4876e927b">&#9670;&#160;</a></span>createLayerGroup()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a> * createLayerGroup </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a>.</p>
+
+</div>
+</div>
 <a id="ac7993144a8de2a5883f76771f8b3e6ba" name="ac7993144a8de2a5883f76771f8b3e6ba"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac7993144a8de2a5883f76771f8b3e6ba">&#9670;&#160;</a></span>createSpriteLayer() <span class="overload">[1/2]</span></h2>
 
@@ -418,13 +530,15 @@ Additional Inherited Members</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classpdg_1_1_sprite_layer.html">SpriteLayer</a> * createSpriteLayer </td>
+          <td class="memname"><a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a> * createSpriteLayer </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a>.</p>
 
 </div>
 </div>
@@ -435,13 +549,15 @@ Additional Inherited Members</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classpdg_1_1_sprite_layer.html">SpriteLayer</a> * createSpriteLayer </td>
+          <td class="memname"><a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a> * createSpriteLayer </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="classpdg_1_1_port.html">Port</a> *</td>          <td class="paramname"><span class="paramname"><em>port</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a>.</p>
 
 </div>
 </div>
@@ -492,10 +608,81 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="memname">void disposeLayer </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="classpdg_1_1_sprite_layer.html">SpriteLayer</a> *</td>          <td class="paramname"><span class="paramname"><em>layer</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a> *</td>          <td class="paramname"><span class="paramname"><em>layer</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a>.</p>
+
+</div>
+</div>
+<a id="ad66a1e2d5ecacf2387edf0b47c7438c4" name="ad66a1e2d5ecacf2387edf0b47c7438c4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad66a1e2d5ecacf2387edf0b47c7438c4">&#9670;&#160;</a></span>disposeLayerGroup()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void disposeLayerGroup </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a> *</td>          <td class="paramname"><span class="paramname"><em>group</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a>.</p>
+
+</div>
+</div>
+<a id="abbe825d61a56ceb716d917a96d9feb39" name="abbe825d61a56ceb716d917a96d9feb39"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abbe825d61a56ceb716d917a96d9feb39">&#9670;&#160;</a></span>exportAudioSettings()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string exportAudioSettings </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ace37accba8008218429467a793139a43" name="ace37accba8008218429467a793139a43"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ace37accba8008218429467a793139a43">&#9670;&#160;</a></span>getAudioProfile()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="structpdg_1_1_sound_spatial_profile.html">SoundSpatialProfile</a> &amp; getAudioProfile </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>
@@ -577,6 +764,31 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="ac380f87723ca6ba5063aee4917736fee" name="ac380f87723ca6ba5063aee4917736fee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac380f87723ca6ba5063aee4917736fee">&#9670;&#160;</a></span>getHoverEnabled()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool getHoverEnabled </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a6ce430f39fe9f918717b04a438a159f0" name="a6ce430f39fe9f918717b04a438a159f0"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6ce430f39fe9f918717b04a438a159f0">&#9670;&#160;</a></span>getInterpolationAlpha()</h2>
 
@@ -601,13 +813,15 @@ Additional Inherited Members</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classpdg_1_1_sprite_layer.html">SpriteLayer</a> * getLayer </td>
+          <td class="memname"><a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a> * getLayer </td>
           <td>(</td>
           <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>index</em></span></td><td>)</td>
           <td> const</td>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a>.</p>
 
 </div>
 </div>
@@ -625,6 +839,97 @@ Additional Inherited Members</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac5637324ccd4a9503143e7886d575999" name="ac5637324ccd4a9503143e7886d575999"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac5637324ccd4a9503143e7886d575999">&#9670;&#160;</a></span>getLayerEntry()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a> * getLayerEntry </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>entryIndex</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a>.</p>
+
+</div>
+</div>
+<a id="aade6f2740a520678e03fadf65a027e46" name="aade6f2740a520678e03fadf65a027e46"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aade6f2740a520678e03fadf65a027e46">&#9670;&#160;</a></span>getLayerEntryCount()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int getLayerEntryCount </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2e9686cda2969d8a248cb89e90e03c43" name="a2e9686cda2969d8a248cb89e90e03c43"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2e9686cda2969d8a248cb89e90e03c43">&#9670;&#160;</a></span>getLayerGroup()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a> * getLayerGroup </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>entryIndex</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a>.</p>
+
+</div>
+</div>
+<a id="af5c53658ec6e6400c346db32d6589c3b" name="af5c53658ec6e6400c346db32d6589c3b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af5c53658ec6e6400c346db32d6589c3b">&#9670;&#160;</a></span>getPhysicsSolverBudget()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">double getPhysicsSolverBudget </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Get the configured optional joint-refinement budget in milliseconds. </p>
+<dl class="section return"><dt>Returns</dt><dd>The configured budget, or zero when wall-clock budgeting is disabled. This reports the setting, not measured elapsed time or remaining frame budget. </dd></dl>
 
 </div>
 </div>
@@ -717,6 +1022,25 @@ Additional Inherited Members</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a3b9c802a8e4cf2f2b9d9a9f352073b40" name="a3b9c802a8e4cf2f2b9d9a9f352073b40"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3b9c802a8e4cf2f2b9d9a9f352073b40">&#9670;&#160;</a></span>importAudioSettings()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp; importAudioSettings </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>json</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene()</a>.</p>
 
 </div>
 </div>
@@ -859,6 +1183,29 @@ Additional Inherited Members</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a5f60084bcd27e4372a5bfae10969b136" name="a5f60084bcd27e4372a5bfae10969b136"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5f60084bcd27e4372a5bfae10969b136">&#9670;&#160;</a></span>moveLayerGroup()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void moveLayerGroup </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a> *</td>          <td class="paramname"><span class="paramname"><em>group</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>entryIndex</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a>.</p>
 
 </div>
 </div>
@@ -1238,6 +1585,35 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="a8e58c85fa2ccf04ee6756e012de678c9" name="a8e58c85fa2ccf04ee6756e012de678c9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8e58c85fa2ccf04ee6756e012de678c9">&#9670;&#160;</a></span>removeAnimated()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp; removeAnimated </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classpdg_1_1_animated_base.html">AnimatedBase</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>animated</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Release only explicit registration; Drawing/Troupe attachments remain active. </p>
+<p>Remove explicit standalone animation registration.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">animated</td><td>The object previously registered with <a class="el" href="#acb36419d0889e4d9647c95fe861af4d2" title="Borrow a standalone animation and advance it with this Scene&#39;s clock.">addAnimated()</a>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, camera advancement and logical timers.">Scene</a> for chaining. Unknown registrations are ignored. This does not cancel scheduled animation or remove registrations supplied by <a class="el" href="classpdg_1_1_drawing.html" title="Editable artwork shared by animation attachments and other drawing users.">Drawing</a> attachments or <a class="el" href="classpdg_1_1_troupe.html" title="Animate a collection of targets with one script clock.">Troupe</a> membership. When no attachment remains, the object's state stops advancing until registered again. Disposing a <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, camera advancement and logical timers.">Scene</a> releases its registrations. </dd></dl>
+
+<p class="reference">References <a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene()</a>.</p>
+
+</div>
+</div>
 <a id="a1919b0f756388a6024a9b8e5b3567811" name="a1919b0f756388a6024a9b8e5b3567811"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1919b0f756388a6024a9b8e5b3567811">&#9670;&#160;</a></span>removeLayer()</h2>
 
@@ -1247,11 +1623,51 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="memname">void removeLayer </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="classpdg_1_1_sprite_layer.html">SpriteLayer</a> *</td>          <td class="paramname"><span class="paramname"><em>layer</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a> *</td>          <td class="paramname"><span class="paramname"><em>layer</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a>.</p>
+
+</div>
+</div>
+<a id="acb5501cc5392ab72f7c299d9813b7084" name="acb5501cc5392ab72f7c299d9813b7084"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb5501cc5392ab72f7c299d9813b7084">&#9670;&#160;</a></span>removeLayerGroup()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void removeLayerGroup </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a> *</td>          <td class="paramname"><span class="paramname"><em>group</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a>.</p>
+
+</div>
+</div>
+<a id="a755ab8216e30b0c1a7e0dbb8e539761a" name="a755ab8216e30b0c1a7e0dbb8e539761a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a755ab8216e30b0c1a7e0dbb8e539761a">&#9670;&#160;</a></span>resetAudioMotionHistory()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp; resetAudioMotionHistory </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene()</a>.</p>
 
 </div>
 </div>
@@ -1269,6 +1685,147 @@ Additional Inherited Members</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="aad7e4f7a09c61887c48e0014f50ca2cf" name="aad7e4f7a09c61887c48e0014f50ca2cf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aad7e4f7a09c61887c48e0014f50ca2cf">&#9670;&#160;</a></span>setAudioDistances()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp; setAudioDistances </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>referenceMeters</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>maximumMeters</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>panMeters</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene()</a>.</p>
+
+</div>
+</div>
+<a id="a2e975ff003d90ebd44149ead585b22c4" name="a2e975ff003d90ebd44149ead585b22c4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2e975ff003d90ebd44149ead585b22c4">&#9670;&#160;</a></span>setAudioDoppler()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp; setAudioDoppler </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>strength</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>speedMetersPerSecond</em></span><span class="paramdefsep"> = </span><span class="paramdefval">343</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>maximumRatio</em></span><span class="paramdefsep"> = </span><span class="paramdefval">2</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>smoothingSeconds</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0.02</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene()</a>.</p>
+
+</div>
+</div>
+<a id="ac719c2ff67592777ed29ee491c7e0469" name="ac719c2ff67592777ed29ee491c7e0469"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac719c2ff67592777ed29ee491c7e0469">&#9670;&#160;</a></span>setAudioListener()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp; setAudioListener </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">Point</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>point</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene()</a>.</p>
+
+</div>
+</div>
+<a id="ab1039be82a713f5f8cb8a6c85513812b" name="ab1039be82a713f5f8cb8a6c85513812b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab1039be82a713f5f8cb8a6c85513812b">&#9670;&#160;</a></span>setAudioOrientation()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp; setAudioOrientation </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>radians</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene()</a>.</p>
+
+</div>
+</div>
+<a id="ac9338e3d3b7d10b3d390f8c77824b902" name="ac9338e3d3b7d10b3d390f8c77824b902"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac9338e3d3b7d10b3d390f8c77824b902">&#9670;&#160;</a></span>setAudioScale()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp; setAudioScale </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>unitsPerMeter</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene()</a>.</p>
+
+</div>
+</div>
+<a id="ac6cd3ed5a1e9c076e0fdaa47383633b6" name="ac6cd3ed5a1e9c076e0fdaa47383633b6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac6cd3ed5a1e9c076e0fdaa47383633b6">&#9670;&#160;</a></span>setAudioStereoListeners()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene</a> &amp; setAudioStereoListeners </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">Point</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>left</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">Point</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>right</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#aaffca5c1fbe2171ad39fd6585c314b63">Scene()</a>.</p>
 
 </div>
 </div>
@@ -1305,6 +1862,33 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Zero selects variable-step timing; positive seconds select fixed steps. </p>
+
+</div>
+</div>
+<a id="a21837d2b1a55d2bf3b61f8e441dcb54a" name="a21837d2b1a55d2bf3b61f8e441dcb54a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a21837d2b1a55d2bf3b61f8e441dcb54a">&#9670;&#160;</a></span>setHoverEnabled()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void setHoverEnabled </td>
+          <td>(</td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>enabled</em></span><span class="paramdefsep"> = </span><span class="paramdefval">true</span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Scene-wide hover gate, enabled by default; preserves each layer's setting. </p>
 
 </div>
 </div>
@@ -1366,6 +1950,33 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Manual scenes advance only through advance(seconds), useful for tests/replay. </p>
+
+</div>
+</div>
+<a id="a6f8761e50147ba8a789ccf82b7baf196" name="a6f8761e50147ba8a789ccf82b7baf196"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f8761e50147ba8a789ccf82b7baf196">&#9670;&#160;</a></span>setPhysicsSolverBudget()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void setPhysicsSolverBudget </td>
+          <td>(</td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>milliseconds</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Optional milliseconds per <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, camera advancement and logical timers.">Scene</a> update for extra joint refinement; zero disables timing. </p>
+<p>Set an optional shared time budget for additional mechanical-joint refinement.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">milliseconds</td><td>Finite nonnegative wall-clock milliseconds per <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, camera advancement and logical timers.">Scene</a> update. Zero is the default. The setting is retained for optional engine refinement; built-in joints now use stock Chipmunk constraints and do not perform additional PDG local sweeps. Consequently this setting does not reduce their native world passes or change built-in physical results. Explicit custom closures also retain their requested iteration behavior.</td></tr>
+  </table>
+  </dd>
+</dl>
+<p>This setting is not a physics/frame-time deadline and does not alter the simulation clock, contacts, animation sampling or callbacks. Change it outside <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, camera advancement and logical timers.">Scene</a> updates; invalid values throw and leave the previous setting unchanged. Disposed Scenes reject changes. </p><dl class="section see"><dt>See also</dt><dd><a class="el" href="#af5c53658ec6e6400c346db32d6589c3b" title="Get the configured optional joint-refinement budget in milliseconds.">Scene::getPhysicsSolverBudget()</a> </dd></dl>
 
 </div>
 </div>
@@ -1570,6 +2181,85 @@ Additional Inherited Members</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a name="doc-related-members" id="doc-related-members"></a><h2 id="header-doc-related-members" class="groupheader">Friends And Related Symbol Documentation</h2>
+<a id="afa6947b687f7f39709227360db6b8561" name="afa6947b687f7f39709227360db6b8561"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afa6947b687f7f39709227360db6b8561">&#9670;&#160;</a></span>LayerGroup</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">friend class LayerGroup</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel friend">friend</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="#a4d7c0110e768391aaaa773be1921b59d">addLayerGroup()</a>, <a class="el" href="#a52a709192741d1f80df4d8f4876e927b">createLayerGroup()</a>, <a class="el" href="#ad66a1e2d5ecacf2387edf0b47c7438c4">disposeLayerGroup()</a>, <a class="el" href="#a2e9686cda2969d8a248cb89e90e03c43">getLayerGroup()</a>, <a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a>, <a class="el" href="#a5f60084bcd27e4372a5bfae10969b136">moveLayerGroup()</a>, <a class="el" href="#acb5501cc5392ab72f7c299d9813b7084">removeLayerGroup()</a>, and <a class="el" href="#ac495e8b586409665102aa3021200d453">SpriteManager</a>.</p>
+
+</div>
+</div>
+<a id="a748eef48a9f30ad3c9c499e95ee3a1cd" name="a748eef48a9f30ad3c9c499e95ee3a1cd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a748eef48a9f30ad3c9c499e95ee3a1cd">&#9670;&#160;</a></span>SpriteLayer</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">friend class SpriteLayer</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel friend">friend</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="#ad6a065a9be4535aff9ec6c4689bd99fc">addLayer()</a>, <a class="el" href="#ac7993144a8de2a5883f76771f8b3e6ba">createSpriteLayer()</a>, <a class="el" href="#a5427837525e54933324e9e70a5f01f05">createSpriteLayer()</a>, <a class="el" href="#ab13c254c34194068bc5d44e9f34cdb15">disposeLayer()</a>, <a class="el" href="#aaab536e5e07102531ad40f2c7b844dc5">getLayer()</a>, <a class="el" href="#ac5637324ccd4a9503143e7886d575999">getLayerEntry()</a>, <a class="el" href="#a1919b0f756388a6024a9b8e5b3567811">removeLayer()</a>, <a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a>, and <a class="el" href="#ac495e8b586409665102aa3021200d453">SpriteManager</a>.</p>
+
+</div>
+</div>
+<a id="ac495e8b586409665102aa3021200d453" name="ac495e8b586409665102aa3021200d453"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac495e8b586409665102aa3021200d453">&#9670;&#160;</a></span>SpriteManager</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">friend class SpriteManager</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel friend">friend</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#afa6947b687f7f39709227360db6b8561">LayerGroup</a>, <a class="el" href="#a748eef48a9f30ad3c9c499e95ee3a1cd">SpriteLayer</a>, and <a class="el" href="#ac495e8b586409665102aa3021200d453">SpriteManager</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="#ac495e8b586409665102aa3021200d453">SpriteManager</a>.</p>
 
 </div>
 </div>

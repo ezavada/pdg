@@ -1,0 +1,11 @@
+<map id="JointIKChain" name="JointIKChain">
+<area shape="rect" id="Node000001" title=" " alt="" coords="114,199,210,224"/>
+<area shape="rect" id="Node000002" href="$group___structured_data_types.html#structpdg_1_1_joint_i_k_solver_set" title="JointIKSolverSet." alt="" coords="102,102,221,128"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="164,141,164,199,159,197,160,145"/>
+<area shape="rect" id="Node000003" href="$group___physics.html#structpdg_1_1_joint_i_k_list" title="JointIKList." alt="" coords="5,5,89,31"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="74,38,149,100,145,103,73,43"/>
+<area shape="rect" id="Node000004" href="$group___physics.html#structpdg_1_1_joint_i_k_reset" title="JointIKReset." alt="" coords="113,5,210,31"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="163,44,164,102,159,101,160,48"/>
+<area shape="rect" id="Node000005" href="$group___physics.html#structpdg_1_1_joint_i_k_select" title="JointIKSelect." alt="" coords="235,5,334,31"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="259,39,179,104,176,99,255,42"/>
+</map>

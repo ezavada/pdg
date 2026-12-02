@@ -1,0 +1,155 @@
+/**
+\class pdg::AnimationRig
+\brief Editable and serializable skeleton asset, separate from per-Sprite pose state.
+
+Sprite::rig is a read-only AnimationRigRef, returning AnimationRig::NoRig when
+no pose rig is enabled. setupRig() creates an empty association; setupRig(asset)
+captures independent definitions and Joint defaults. Parts/artwork, authored clips,
+Bone controls, IK and physical bodies remain per Sprite and are not in the asset.
+Attached Spriter definitions may be inspected or exported, but not edited.
+
+\par Example
+\code{.cpp}
+pdg::AnimationRig asset;
+asset.createBone("torso", "", {}, 40);
+pdg::AnimationTransform arm; arm.x = 40;
+asset.createBone("arm", "torso", arm, 25);
+sprite.setupRig(asset);
+sprite.getBone("arm")->rotateBy(.5, .25);
+\endcode
+*/
+/**
+\fn pdg::AnimationRig& pdg::Sprite::setupRig()
+\brief Associate a new empty native rig.
+\return This Sprite's independently editable rig.
+*/
+/**
+\fn pdg::AnimationRig& pdg::Sprite::setupRig(const AnimationRig& source)
+\brief Copy a skeleton definition and Joint defaults into this Sprite.
+\param source Asset to capture; NoRig removes the association.
+\return This Sprite's rig, borrowed through Sprite::rig.
+
+Remove rig physics before replacement. Imported entities reject native setup.
+Existing artwork Parts survive and rebind to surviving Bone names. Pose controls
+and IK controllers are invalidated. Source edits do not affect the captured rig. Retained previous rig handles become detached assets.
+*/
+/**
+\fn void pdg::Sprite::removeRig()
+\brief Remove the pose rig, rig physics and Bone/IK controls.
+
+Parts survive unbound. Retained rig handles become detached assets. An imported
+entity continues its original playback. Sprite::rig subsequently returns NoRig.
+*/
+/**
+\fn pdg::AnimationRig* pdg::AnimationRig::clone() const
+\brief Copy reference definitions and Joint defaults into a detached asset.
+\return An owned reference; native callers must release() it.
+*/
+/**
+\fn pdg::AnimationRig& pdg::AnimationRig::createBone(const std::string& name, const std::string& parent, const AnimationTransform& reference, double length)
+\brief Append a reference Bone definition.
+\param name Unique nonempty Bone name.
+\param parent Parent name; empty means a root.
+\param reference Parent-local reference transform, in pixels and radians; default identity.
+\param length Nonnegative reference length in pixels; default zero.
+\return This rig.
+
+All numeric values must be finite; alpha is in [0, 1]. Attached structural edits
+invalidate Bone handles and dispose IK controllers. Artwork binds to surviving
+names. NoRig, attached imported rigs and rigs with active physics reject edits.
+Edit outside animation callbacks. Use Sprite::getBone() for instance pose controls.
+*/
+/**
+\fn pdg::AnimationRig& pdg::AnimationRig::setBoneDefinition(const std::string& name, const std::string& parent, const AnimationTransform& reference, double length)
+\brief Replace an existing Bone's complete reference definition.
+\param name Existing Bone name.
+\param parent Parent name; empty means a root.
+\param reference Complete parent-local transform.
+\param length Nonnegative reference length in pixels.
+\return This rig.
+
+The restrictions and handle invalidation of createBone() apply.
+*/
+/**
+\fn pdg::AnimationRig& pdg::AnimationRig::removeBone(const std::string& name, bool includeDescendants)
+\brief Remove a Bone definition and optionally its descendants.
+\param name Existing Bone name.
+\param includeDescendants Default false; removing a parent without this flag throws.
+\return This rig.
+
+The restrictions of createBone() apply. Artwork Parts on removed Bones become
+unbound. Associated sockets/object bindings on removed Bones are removed.
+*/
+/**
+\fn pdg::AnimationBone pdg::AnimationRig::getBoneDefinition(const std::string& name) const
+\brief Copy a Bone reference definition by name.
+\param name Existing Bone name; unknown names throw.
+\return Independent name, parent ID, reference transform and length.
+*/
+
+/**
+\fn pdg::AnimationRig::AnimationRig()
+\brief Create an empty detached skeleton asset.
+*/
+/**
+\fn pdg::AnimationRig& pdg::Sprite::getRig() const
+\brief Borrow this Sprite's rig association or AnimationRig::NoRig.
+\return Borrowed reference; native callers retaining a handle must addRef()/release().
+*/
+/**
+\fn bool pdg::AnimationRig::isPresent() const
+\brief Report whether this value represents a rig rather than NoRig.
+\return True for a rig, including an empty or detached rig; false for NoRig.
+*/
+/**
+\fn bool pdg::AnimationRig::isAttached() const
+\brief Report whether this association belongs to a live Sprite.
+\return False for detached assets and NoRig.
+*/
+/**
+\fn bool pdg::AnimationRig::isEditable() const
+\brief Report whether structural edits are currently permitted.
+\return False for NoRig, attached Spriter definitions and rigs with active physics.
+
+Edits must also occur outside animation callbacks.
+*/
+/**
+\fn bool pdg::AnimationRig::isProcedural() const
+\brief Report whether this is a native definition rather than an attached Spriter rig.
+\return True for detached/native rigs; false for attached Spriter rigs and NoRig.
+*/
+/**
+\fn uint64_t pdg::AnimationRig::getRevision() const
+\brief Return the definition revision used by pose instances.
+\return Zero for NoRig; otherwise the positive revision, incremented by topology edits.
+*/
+/**
+\fn uint32 pdg::AnimationRig::getBoneCount() const
+\brief Return the number of reference Bones.
+\return Zero for NoRig or an empty rig.
+*/
+/**
+\fn std::vector<std::string> pdg::AnimationRig::getBoneNames() const
+\brief Copy Bone names in definition order.
+\return Independent names; empty for NoRig.
+*/
+/**
+\fn void pdg::AnimationRig::deserialize(IDeserializer* reader)
+\brief Restore a detached rig's reference definitions and Joint defaults.
+\param reader Stream written by AnimationRig::serialize().
+
+Read into a detached asset, then pass it to Sprite::setupRig(). Reading into an
+attached rig or the NoRig sentinel throws. Invalid data leaves the definition
+unchanged. The record contains no artwork, clips or instance controls.
+*/
+/**
+\fn void pdg::AnimationRig::serialize(ISerializer* writer) const
+\brief Save reference definitions and Joint defaults without instance state.
+\param writer Destination stream. Use serialize_obj() when an object envelope is wanted.
+*/
+/**
+\fn uint32 pdg::AnimationRig::getSerializedSize(ISerializer* writer) const
+\brief Measure the rig definition payload for this stream.
+\param writer Stream supplying current serialization state.
+\return Payload size in bytes, excluding an object envelope.
+*/

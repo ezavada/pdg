@@ -37,13 +37,12 @@ module.exports = function(pdg, sprite, layer, worldScale, options) {
         intervalSeconds: 4.0, blendSeconds: 0.65, transitionCount: 0,
         lastSeconds: null, aimWeight: 0, tracking: false, aim: initialTip,
         mouse: null, hitCount: 0, hitArmed: true, flashUntilSeconds: 0,
-        baseArm: [], bladeStart: bladeStart, bladeTip: bladeTip, grip: grip
+        bladeStart: bladeStart, bladeTip: bladeTip, grip: grip
     };
 
-    // Save each freshly sampled arm before IK; blend back to that exact sample
-    // when tracking fades out. Head and arm edits never accumulate across frames.
+    // Head tracking edits the fresh animation sample. The registered IK
+    // controller supplies the arm's independent influence.
     state.preModifier = sprite.addAnimationModifier(function(view) {
-        state.baseArm = arm.map(function(name) { return view.getLocalTransform(name); });
         if (!state.aimWeight) return;
         var head = view.getTransform(HEAD, pdg.animationSpace_World);
         var parent = view.getTransform(options.headParent, pdg.animationSpace_World);
@@ -53,9 +52,7 @@ module.exports = function(pdg, sprite, layer, worldScale, options) {
         view.rotateLocal(HEAD, turn * state.aimWeight * (parent.scaleX * parent.scaleY < 0 ? -1 : 1));
     }, pdg.animationStage_PreConstraint);
     function addIK(hand) {
-        return sprite.addAnimationIK({root: SHOULDER, middle: ELBOW, tip: HAND,
-            targetX: hand.x, targetY: hand.y, space: pdg.animationSpace_World,
-            bendDirection: -state.facing, stretch: pdg.animationIK_NoStretch});
+        return sprite.createIK(arm).setInfluence(0).setTarget(new pdg.Point(hand.x,hand.y),pdg.partSpace_World);
     }
     state.ik = addIK(initialHand);
     state.postModifier = sprite.addAnimationModifier(function(view) {
@@ -67,12 +64,8 @@ module.exports = function(pdg, sprite, layer, worldScale, options) {
         var heading = options.sword ? Math.atan2(dy, dx) +
             Math.acos(clamp(grip.x * hand.scaleX / Math.max(1e-9, Math.hypot(dx, dy)), -1, 1)) :
             (state.handAngle === undefined ? hand.rotation : state.handAngle);
-        view.rotateLocal(HAND, angle(heading - hand.rotation) * (parent.scaleX * parent.scaleY < 0 ? -1 : 1));
-        arm.forEach(function(name, i) {
-            var solved = view.getLocalTransform(name), base = state.baseArm[i];
-            solved.rotation = base.rotation + angle(solved.rotation - base.rotation) * state.aimWeight;
-            view.setLocalTransform(name, solved);
-        });
+        view.rotateLocal(HAND, state.aimWeight * angle(heading - hand.rotation) * (parent.scaleX * parent.scaleY < 0 ? -1 : 1));
+
     }, pdg.animationStage_PostConstraint);
 
     var bladeElement;
@@ -116,7 +109,7 @@ module.exports = function(pdg, sprite, layer, worldScale, options) {
         var facing = sprite.isFlippedX() ? -1 : 1;
         if (facing !== state.facing) {
             state.facing = facing; state.aimWeight = 0;
-            sprite.removeAnimationModifier(state.ik);
+            state.ik.dispose();
             var resetHand = sprite.getAnimationBoneTransform(HAND, pdg.animationSpace_World);
             var resetTip = point(resetHand, bladeTip);
             spring.setState({x:resetTip.x,y:resetTip.y,velocityX:0,velocityY:0});
@@ -129,6 +122,7 @@ module.exports = function(pdg, sprite, layer, worldScale, options) {
         state.mouse = mousePort;
         state.aimWeight += ((state.tracking ? 1 : 0) - state.aimWeight) * (1 - Math.exp(-dt / 0.15));
         if (state.aimWeight < 0.001 && !state.tracking) state.aimWeight = 0;
+        state.ik.setInfluence(state.aimWeight);
         var hand = sprite.getAnimationBoneTransform(HAND, pdg.animationSpace_World);
         var destination = state.tracking ? layer.portToLayerPoint(mousePort) : point(hand, bladeTip);
         state.aim = spring.update(destination.x, destination.y, dt);
@@ -138,7 +132,7 @@ module.exports = function(pdg, sprite, layer, worldScale, options) {
         state.handAngle = rotation;
         var offsetX = bladeTip.x * hand.scaleX * Math.cos(rotation) - bladeTip.y * hand.scaleY * Math.sin(rotation);
         var offsetY = bladeTip.x * hand.scaleX * Math.sin(rotation) + bladeTip.y * hand.scaleY * Math.cos(rotation);
-        sprite.setAnimationIKTarget(state.ik, state.aim.x - offsetX, state.aim.y - offsetY, pdg.animationSpace_World);
+        state.ik.setTarget(new pdg.Point(state.aim.x - offsetX,state.aim.y - offsetY),pdg.partSpace_World);
         hand = sprite.getAnimationBoneTransform(HAND, pdg.animationSpace_World);
         state.swordStart = layer.layerToPortPoint(point(hand, bladeStart));
         state.swordTip = layer.layerToPortPoint(point(hand, bladeTip));
@@ -156,7 +150,7 @@ module.exports = function(pdg, sprite, layer, worldScale, options) {
             state.hitPoint = new pdg.Point(mousePort.x, mousePort.y);
         }
         var hit = seconds < state.flashUntilSeconds;
-        if (hit !== flashing) { flashing = hit; if (bladeElement) bladeElement.setAttributes(bladeInk(hit)); }
+        if (hit !== flashing) { flashing = hit; if (bladeElement) bladeElement.resetAttributes(bladeInk(hit)); }
     };
     state.drawOverlay = function(port) {
         if (flashing && state.hitPoint) {

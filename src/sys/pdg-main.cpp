@@ -1,3 +1,5 @@
+#include "rig-profile.h"
+#include "pdg/sys/inputkeys.h"
 // -----------------------------------------------
 // pdg-main.cpp
 // 
@@ -69,6 +71,7 @@
 #endif
 
 #include "pdg-main.h"
+#include "spritemanager.h"
 #include "pdg-lib.h"
 #include "internals.h"
 
@@ -476,11 +479,11 @@ int main_init(int argc, const char* argv[], bool isInitialized) {
 // Main run loop
 // -----------------------------------------------
 void main_run() {
-    Scene::advanceAll();
-    TimerManager::instance().checkTimers();
+    {detail::RigProfile::Scope scope(detail::RigProfile::Scenes);Scene::advanceAll();}
+    {detail::RigProfile::Scope scope(detail::RigProfile::Timers);TimerManager::instance().checkTimers();}
     static ms_time lastCameraTick = OS::getMilliseconds();
     const ms_time cameraTick = OS::getMilliseconds();
-    Camera::advanceAttached(double(cameraTick - lastCameraTick) / 1000.0);
+    {detail::RigProfile::Scope scope(detail::RigProfile::Camera);Camera::advanceAttached(double(cameraTick - lastCameraTick) / 1000.0);}
     lastCameraTick = cameraTick;
 
 
@@ -530,18 +533,19 @@ void main_run() {
 			for (size_t i = 0; i < activePorts.size(); i++) {
 				Port* port = activePorts[i];
 				if (port) {
-					graphics_startDrawing(port);
+					{detail::RigProfile::Scope scope(detail::RigProfile::BeginDrawing);graphics_startDrawing(port);}
 
 					// post an event to the application so it can draw the contents of this port
 					PortDrawInfo pdi;
 					pdi.port = port;
 					pdi.frameNum = gFrameNum;
-					EventManager::instance().postEvent(eventType_PortDraw, &pdi);
+					{detail::RigProfile::Scope scope(detail::RigProfile::Draw);EventManager::instance().postEvent(eventType_PortDraw, &pdi);}
 
-					graphics_finishDrawing(port);
+					{detail::RigProfile::Scope scope(detail::RigProfile::Present);graphics_finishDrawing(port);}
 					RUN_LOOP_DEBUG_ONLY(OS::_DOUT("%s", std::format("{:12} -    Drawing Event complete for port {}", OS::getMilliseconds(), i).c_str()); )
 				}
 			}
+            detail::RigProfile::frame(gFrameNum);
 		}
 	} else {
 		gCurrentFPS = 0.0;
@@ -622,6 +626,23 @@ void main_run() {
 // Main cleanup
 // -----------------------------------------------
 	
+// Window/OS requests offer applications a synchronous opportunity to take over
+// shutdown. Explicit pdg_LibQuit/pdg.quit remain unconditional final acceptance.
+bool main_requestQuit() {
+    if (pdg_LibIsQuitting()) return true;
+    static bool requesting = false;
+    if (requesting) return false;
+    struct RequestScope {
+        bool& active;
+        explicit RequestScope(bool& flag) : active(flag) { active = true; }
+        ~RequestScope() { active = false; }
+    } scope(requesting);
+    if (!EventManager::instance().postEvent(eventType_QuitRequest, nullptr)) {
+        pdg_LibQuit();
+    }
+    return pdg_LibIsQuitting();
+}
+
 int main_cleanup(bool* dontExit) {
 	// Prevent double cleanup
 	if (gCleanupCalled) {
@@ -708,7 +729,7 @@ void main_handleKeyPress(utf16char keyChar, bool repeat, bool shift, bool contro
 	EventManager::instance().postEvent(eventType_KeyPress, &ki);
 }
 
-void main_handleKeyDown(int keyCode, utf16char keyChar) {
+void main_handleKeyDown(int keyCode, utf16char keyChar, const char* physicalCode, unsigned modifiers, const char* displayLabel) {
   #ifdef PDG_DEBUG_KEYBOARD
     std::cout << "main_handleKeyDown("<<keyCode<<", "<<std::hex<<keyChar<<" ("<<(char)keyChar<<")\n";
   #endif
@@ -720,10 +741,14 @@ void main_handleKeyDown(int keyCode, utf16char keyChar) {
 	}
 	KeyInfo ki;
 	ki.keyCode = keyCode;
+    std::string normalizedCode = physicalCode ? physicalCode : inputPhysicalKeyFromNative(keyCode);
+    ki.physicalCode = normalizedCode.c_str();
+    ki.modifiers = modifiers;
+    ki.displayLabel = displayLabel;
 	EventManager::instance().postEvent(eventType_KeyDown, &ki);
 }
 	
-void main_handleKeyUp(int keyCode, utf16char keyChar) {
+void main_handleKeyUp(int keyCode, utf16char keyChar, const char* physicalCode, unsigned modifiers, const char* displayLabel) {
   #ifdef PDG_DEBUG_KEYBOARD
     std::cout << "main_handleKeyUp("<<keyCode<<", "<<std::hex<<keyChar<<" ("<<(char)keyChar<<")\n";
   #endif
@@ -735,6 +760,10 @@ void main_handleKeyUp(int keyCode, utf16char keyChar) {
 	}
 	KeyInfo ki;
 	ki.keyCode = keyCode;
+    std::string normalizedCode = physicalCode ? physicalCode : inputPhysicalKeyFromNative(keyCode);
+    ki.physicalCode = normalizedCode.c_str();
+    ki.modifiers = modifiers;
+    ki.displayLabel = displayLabel;
 	EventManager::instance().postEvent(eventType_KeyUp, &ki);
 }
 
@@ -774,7 +803,7 @@ Point main_getMousePos(int mouseNumber) {
 	}
 }
 	
-void main_handleMouse(int action, float x, float y, int button, bool shift, bool control, bool alt, bool cmd) {
+void main_handleMouse(int action, float x, float y, int button, bool shift, bool control, bool alt, bool cmd, uint64 contactId, bool touch, bool cancelled) {
 	int screenPos = graphics_getEffectiveScreenPos();
 	// update the button states
 	if (button >= 0 && button < MAX_MOUSE_BUTTONS) {
@@ -812,6 +841,7 @@ void main_handleMouse(int action, float x, float y, int button, bool shift, bool
 		pdgfMousePoint.y = temp;
 	}
 	mi.mousePos = pdgfMousePoint;
+    mi.deviceKind = touch ? 1 : 0; mi.contactId = contactId; mi.cancelled = cancelled;
 	mi.lastClickPos = gLastClickPos;
 	mi.leftButton = gButtonStates[0];
 	mi.rightButton = gButtonStates[1];
@@ -834,6 +864,12 @@ void main_handleMouse(int action, float x, float y, int button, bool shift, bool
 		eventType = eventType_MouseMove;
 	}
 	EventManager::instance().postEvent(eventType, &mi);
+}
+
+void main_cancelPointerInput() { SpriteManager::cancelPointerInput(); }
+void main_handlePointerLeave() {
+    MouseTrackingInfo info{};info.mousePos=gMouseLoc[0];info.trackingRef=0;info.entering=false;
+    EventManager::instance().postEvent(eventType_MouseLeave,&info);
 }
 
 void main_handleScrollWheel(int horizDelta, int vertDelta, bool shift, bool control, bool alt, bool cmd) {

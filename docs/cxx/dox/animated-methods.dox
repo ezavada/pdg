@@ -4,7 +4,7 @@
 
 The default constructor starts with default Attributes and a logical size of 1 by 1. The Attributes overload seeds an immediate sample; no animation tracks are copied.
 
-\see animate(), changeFillColor()
+\see Scene::addAnimated(), changeFillColor()
 */
 
 /**
@@ -15,27 +15,14 @@ The default constructor starts with default Attributes and a logical size of 1 b
 
 \param attributes Attributes value to copy, including its affine transform.
 
-\see animate(), changeFillColor()
+\see Scene::addAnimated(), changeFillColor()
 */
 
 
 
 
 
-/**
-\fn bool pdg::AnimatedAttributesBase::animate(double seconds)
-\brief Advance appearance and transform animation.
 
-Advances programmed movement, scheduled transitions, frame sequences, and animation helpers. Tween pause affects transitions and delays; constant rates still run.
-
-\param seconds Finite nonnegative elapsed time in seconds.
-
-\return True if the update changed animation values; false otherwise.
-
-\note Advance a standalone object with animate(seconds). Drawing and ElementRef copy a sample of Attributes; apply later samples with ElementRef::setAttributes(). MVC controllers advance their Views automatically.
-
-\see AnimatedBase::pauseSchedule(), changeFillColor()
-*/
 
 
 
@@ -51,9 +38,9 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\note Advance a standalone object with animate(seconds). Drawing and ElementRef copy a sample of Attributes; apply later samples with ElementRef::setAttributes(). MVC controllers advance their Views automatically.
+\note Register a standalone object with Scene::addAnimated(). Drawing and ElementRef copy a sample of Attributes; apply later samples with ElementRef::resetAttributes(). MVC controllers advance their Views automatically.
 
-\see lineColor(), AnimatedBase::wait(), animate()
+\see lineColor(), AnimatedBase::wait(), Scene::addAnimated()
 */
 
 /**
@@ -68,7 +55,7 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\see lineThickness(), AnimatedBase::wait(), animate()
+\see lineThickness(), AnimatedBase::wait(), Scene::addAnimated()
 */
 
 /**
@@ -83,7 +70,7 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\see lineOpacity(), AnimatedBase::wait(), animate()
+\see lineOpacity(), AnimatedBase::wait(), Scene::addAnimated()
 */
 
 /**
@@ -98,18 +85,18 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\note Advance a standalone object with animate(seconds). Drawing and ElementRef copy a sample of Attributes; apply later samples with ElementRef::setAttributes(). MVC controllers advance their Views automatically.
+\note Register a standalone object with Scene::addAnimated(). Drawing and ElementRef copy a sample of Attributes; apply later samples with ElementRef::resetAttributes(). MVC controllers advance their Views automatically.
 
 \par Example
 \code{.cpp}
 pdg::AnimatedAttributes<> style;
 style.fillColor(pdg::Color(1, 0, 0));
 style.changeFillColor(pdg::Color(0, 0, 1), 0.5);
-style.animate(0.25);
+scene.addAnimated(style); scene.advance(0.25);
 // Passing style to a Drawing captures this sample, not its animation tracks.
 \endcode
 
-\see fillColor(), AnimatedBase::wait(), animate()
+\see fillColor(), AnimatedBase::wait(), Scene::addAnimated()
 */
 
 /**
@@ -124,7 +111,7 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\see fillOpacity(), AnimatedBase::wait(), animate()
+\see fillOpacity(), AnimatedBase::wait(), Scene::addAnimated()
 */
 
 /**
@@ -139,7 +126,7 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\see roundedCorners(), AnimatedBase::wait(), animate()
+\see roundedCorners(), AnimatedBase::wait(), Scene::addAnimated()
 */
 
 /**
@@ -154,7 +141,7 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\see textSize(), AnimatedBase::wait(), animate()
+\see textSize(), AnimatedBase::wait(), Scene::addAnimated()
 */
 
 /**
@@ -169,7 +156,7 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\see subsection(), AnimatedBase::wait(), animate()
+\see subsection(), AnimatedBase::wait(), Scene::addAnimated()
 */
 
 /**
@@ -184,7 +171,7 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\see polarOffset(), AnimatedBase::wait(), animate()
+\see polarOffset(), AnimatedBase::wait(), Scene::addAnimated()
 */
 
 /**
@@ -199,7 +186,7 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\see lightOffset(), AnimatedBase::wait(), animate()
+\see lightOffset(), AnimatedBase::wait(), Scene::addAnimated()
 */
 
 /**
@@ -214,7 +201,7 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\see ambientLight(), AnimatedBase::wait(), animate()
+\see ambientLight(), AnimatedBase::wait(), Scene::addAnimated()
 */
 
 /**

@@ -194,8 +194,8 @@
                 message = "Spriter examples or sound playback calls were incomplete";
             }
         }
-        if (status === "passed" && testId === "animation-physics") {
-            var rigDemo = window.pdgAnimationPhysicsDemo;
+        if (status === "passed" && testId === "rig") {
+            var rigDemo = window.pdgRigPhysicsDemo;
             if (rigDemo && rigDemo.stats.error) {
                 status = "failed";
                 message = rigDemo.stats.error;
@@ -218,8 +218,8 @@
             message: message || ""
         };
         if (shapeFillChecks) result.shapeFillChecks = shapeFillChecks;
-        if (testId === 'animation-physics' && window.pdgAnimationPhysicsDemo)
-            result.checks = window.pdgAnimationPhysicsDemo.stats;
+        if (testId === 'rig' && window.pdgRigPhysicsDemo)
+            result.checks = window.pdgRigPhysicsDemo.stats;
         window.pdgUiTestResult = result;
         document.documentElement.setAttribute("data-status", status);
         resultNode.textContent = JSON.stringify(result);
@@ -359,7 +359,7 @@
         var nativeSetTimeout = window.setTimeout;
         window.setTimeout = function(callback, delay) {
             var args = Array.prototype.slice.call(arguments, 2);
-            var effectiveDelay = automated && testId !== "camera" && testId !== "particles" && testId !== "spriter-sound" && delay >= 1000
+            var effectiveDelay = automated && testId !== "camera" && testId !== "particles" && testId !== "spriter-sound" && testId !== "input-actions" && delay >= 1000
                 ? Math.max(50, delay * 0.02)
                 : delay;
             return nativeSetTimeout.apply(window, [callback, effectiveDelay].concat(args));
@@ -396,9 +396,9 @@
         };
 
         window.process.argv = ["pdg", tests[testId]];
-        if (interactive || ((testId === "animation-physics" || testId === "wheel-chains") && !automated && params.get("suite") !== "1"))
+        if (interactive || ((testId === "rig" || testId === "wheel-chains") && !automated && params.get("suite") !== "1"))
             window.process.argv.push("--wait");
-        if (!interactive && (testId === "mvc" || testId === "layer-serialization" || testId === "astra" || testId === "spriter" || testId === "bone-controls" || testId === "jiggle" || testId === "fabrik") && (automated || params.get("suite") === "1"))
+        if (!interactive && (testId === "mvc" || testId === "layer-serialization" || testId === "astra" || testId === "spriter" || testId === "bone-controls" || testId === "jiggle" || testId === "fabrik" || testId === "input-actions") && (automated || params.get("suite") === "1"))
             window.process.argv.push("--ui-test");
         window.process.exit = function(code) {
             var details = testId === "mvc" && window.pdgControlGalleryTest
@@ -442,12 +442,12 @@
             window.pdgVisualSession = session;
             return;
         }
-        if ((testId === "mvc" || testId === "layer-serialization" || testId === "animation-physics" || testId === "wheel-chains" || testId === "astra") && !automated && params.get("suite") !== "1") {
+        if ((testId === "mvc" || testId === "layer-serialization" || testId === "rig" || testId === "wheel-chains" || testId === "astra") && !automated && params.get("suite") !== "1") {
             statusNode.textContent = testId === "astra"
                 ? "Astra — blinking and a gentle breeze, animated with live drawing attributes."
                 : testId === "wheel-chains"
                 ? "Wheel and chains — drag wheel, 1/2: spin speed, V: reverse, Space: stop, S: shake, D: release/hold, B: bones, F: frame policy, R: reset."
-                : testId === "animation-physics"
+                : testId === "rig"
                 ? "Human animation rig — P: pose me, 1/2/3: clips, G/F: tilt, L: limp hand, drag hand: pull, O: blocker, S/H: pushes, D/U: ragdoll/recover, E/W: elbow/weight, B/C: bones/capsules."
                 : testId === "layer-serialization"
                 ? "Live layer serialization — click packet fields; M/P/U: presets, A: target animation, C: target collisions, L: link."

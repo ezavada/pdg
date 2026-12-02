@@ -6,4 +6,6 @@ namespace pdg { /**
 
 Play continues from where it was before it was paused.
 
+\return this Sound for chaining
+
 **/ }

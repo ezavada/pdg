@@ -9,4 +9,6 @@ This will free buffers and deallocate other memory, so use pause() if you want t
 \sa start
 \sa pause
 
+\return this Sound for chaining
+
 **/ }

@@ -113,18 +113,9 @@ namespace pdg
         };
         static JSStaticFunction PhysicsBody_staticFunctions[] =
         {
-            { "getConstraintCount", PhysicsBody_GetConstraintCount, kJSPropertyAttributeDontDelete },
-            { "createPinJoint", PhysicsBody_CreatePinJoint, kJSPropertyAttributeDontDelete },
-            { "createPivotJoint", PhysicsBody_CreatePivotJoint, kJSPropertyAttributeDontDelete },
-            { "createSlideJoint", PhysicsBody_CreateSlideJoint, kJSPropertyAttributeDontDelete },
-            { "createGrooveJoint", PhysicsBody_CreateGrooveJoint, kJSPropertyAttributeDontDelete },
-            { "createSpring", PhysicsBody_CreateSpring, kJSPropertyAttributeDontDelete },
-            { "createRotarySpring", PhysicsBody_CreateRotarySpring, kJSPropertyAttributeDontDelete },
-            { "createRotaryLimit", PhysicsBody_CreateRotaryLimit, kJSPropertyAttributeDontDelete },
-            { "createRatchet", PhysicsBody_CreateRatchet, kJSPropertyAttributeDontDelete },
-            { "createGear", PhysicsBody_CreateGear, kJSPropertyAttributeDontDelete },
-            { "createMotor", PhysicsBody_CreateMotor, kJSPropertyAttributeDontDelete },
-            { "getConstraint", PhysicsBody_GetConstraint, kJSPropertyAttributeDontDelete },
+            { "_createJoint", PhysicsBody_CreateJoint, kJSPropertyAttributeDontDelete },
+            { "getJoint", PhysicsBody_GetJoint, kJSPropertyAttributeDontDelete },
+            { "getJointCount", PhysicsBody_GetJointCount, kJSPropertyAttributeDontDelete },
             { "disconnect", PhysicsBody_Disconnect, kJSPropertyAttributeDontDelete },
             { "setDriveTarget", PhysicsBody_SetDriveTarget, kJSPropertyAttributeDontDelete },
             { "clearDrive", PhysicsBody_ClearDrive, kJSPropertyAttributeDontDelete },
@@ -171,7 +162,6 @@ namespace pdg
             { "stopAllForces", PhysicsBody_StopAllForces, kJSPropertyAttributeDontDelete },
             { "stopMoving", PhysicsBody_StopMoving, kJSPropertyAttributeDontDelete },
             { "stopSpinning", PhysicsBody_StopSpinning, kJSPropertyAttributeDontDelete },
-            { "step", PhysicsBody_Step, kJSPropertyAttributeDontDelete },
             { 0, 0, 0 }
         };
         static JSClassRef jsClass = 0;
@@ -180,7 +170,7 @@ namespace pdg
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.finalize = PhysicsBody_finalize;
             definition.className = "PhysicsBody";
-            definition.staticFunctions = PhysicsBody_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("PhysicsBody", PhysicsBody_staticFunctions);
             definition.staticValues = PhysicsBody_staticValues;
             definition.callAsConstructor = PhysicsBody_new;
             jsClass = JSClassCreate(&definition);
@@ -1093,33 +1083,6 @@ namespace pdg
             return JSValueMakeNull(ctx);
         }
     }
-    JSValueRef PhysicsBody_Step(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
-    {
-        PhysicsBody* self = static_cast<PhysicsBody*>(JSObjectGetPrivate(thisObject));
-        ;
-        try
-        {
-            if (argumentCount != 1)
-                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1); if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
-                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""seconds"")");
-            double seconds = JSValueToNumber(ctx, arguments[1 -1], exception);
-            if(self->isAttached())
-            {
-                std::ostringstream excpt_;
-                excpt_ << "throw "<< "Error" << "('" << "Error: " << "Owned bodies advance with their Sprite or Part" << "')";
-                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-                return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-            }
-            self->step(seconds); return JSValueMakeUndefined(ctx);
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx);
-        }
-    }
     static JSStringRef symbol_x = 0;
     static JSStringRef symbol_y = 0;
     static JSStringRef symbol_rotation = 0;
@@ -1193,562 +1156,6 @@ namespace pdg
         }
     }
 
-    JSValueRef PhysicsBody_GetConstraintCount(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
-    {
-        PhysicsBody* self = static_cast<PhysicsBody*>(JSObjectGetPrivate(thisObject));
-        ;
-        try
-        {
-            if (argumentCount != 0)
-                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0); return JSValueMakeNumber(ctx, self->getConstraintCount());
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx);
-        }
-    }
-    JSValueRef PhysicsBody_CreatePinJoint(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
-    {
-        PhysicsBody* self = static_cast<PhysicsBody*>(JSObjectGetPrivate(thisObject));
-        ;
-        try
-        {
-            if (argumentCount < 1)
-                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1, true); if(!COLLISION_ARGUMENT_IS(arguments[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "Expected a PhysicsBody" << "')";
-                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-                return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-            } PhysicsBody* other = 0;
-            if (JSValueIsObject(ctx, arguments[1 -1]))
-            {
-                JSObjectRef other_ = JSValueToObject(ctx, arguments[1 -1], exception);
-                other = PhysicsBody_getCppObject(other_);
-            }
-            if (!other)
-                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""PhysicsBody"" (""other"")"); pdg::Point anchor;
-            if (argumentCount < 2)
-            {
-                anchor = Point();
-            }
-            else
-            {
-                auto anchor_isPoint = JSC_ValueIsPoint(ctx, arguments[2 -1], anchor, exception);
-                if (!anchor_isPoint.has_value()) { return JSValueMakeNull(ctx); }
-                if (!*anchor_isPoint)
-                {
-                    return JSC_ThrowArgTypeException(ctx, exception, 2, "Point", arguments[2 -1]);
-                }
-            }; pdg::Point otherAnchor;
-            if (argumentCount < 3)
-            {
-                otherAnchor = Point();
-            }
-            else
-            {
-                auto otherAnchor_isPoint = JSC_ValueIsPoint(ctx, arguments[3 -1], otherAnchor, exception);
-                if (!otherAnchor_isPoint.has_value()) { return JSValueMakeNull(ctx); }
-                if (!*otherAnchor_isPoint)
-                {
-                    return JSC_ThrowArgTypeException(ctx, exception, 3, "Point", arguments[3 -1]);
-                }
-            }; auto* result=&self->createPinJoint(*other,anchor,otherAnchor); if (!result) return JSValueMakeNull(ctx);
-            if (!result->mPhysicsConstraintScriptObj)
-            {
-                return PhysicsConstraint_newFromCpp(ctx, result);
-            }
-            else
-            {
-                return result->mPhysicsConstraintScriptObj;
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx);
-        }
-    }
-    JSValueRef PhysicsBody_CreatePivotJoint(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
-    {
-        PhysicsBody* self = static_cast<PhysicsBody*>(JSObjectGetPrivate(thisObject));
-        ;
-        try
-        {
-            if (argumentCount < 1)
-                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1, true); if(!COLLISION_ARGUMENT_IS(arguments[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "Expected a PhysicsBody" << "')";
-                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-                return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-            } PhysicsBody* other = 0;
-            if (JSValueIsObject(ctx, arguments[1 -1]))
-            {
-                JSObjectRef other_ = JSValueToObject(ctx, arguments[1 -1], exception);
-                other = PhysicsBody_getCppObject(other_);
-            }
-            if (!other)
-                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""PhysicsBody"" (""other"")"); pdg::Point anchor;
-            if (argumentCount < 2)
-            {
-                anchor = Point();
-            }
-            else
-            {
-                auto anchor_isPoint = JSC_ValueIsPoint(ctx, arguments[2 -1], anchor, exception);
-                if (!anchor_isPoint.has_value()) { return JSValueMakeNull(ctx); }
-                if (!*anchor_isPoint)
-                {
-                    return JSC_ThrowArgTypeException(ctx, exception, 2, "Point", arguments[2 -1]);
-                }
-            }; pdg::Point otherAnchor;
-            if (argumentCount < 3)
-            {
-                otherAnchor = Point();
-            }
-            else
-            {
-                auto otherAnchor_isPoint = JSC_ValueIsPoint(ctx, arguments[3 -1], otherAnchor, exception);
-                if (!otherAnchor_isPoint.has_value()) { return JSValueMakeNull(ctx); }
-                if (!*otherAnchor_isPoint)
-                {
-                    return JSC_ThrowArgTypeException(ctx, exception, 3, "Point", arguments[3 -1]);
-                }
-            }; auto* result=&self->createPivotJoint(*other,anchor,otherAnchor); if (!result) return JSValueMakeNull(ctx);
-            if (!result->mPhysicsConstraintScriptObj)
-            {
-                return PhysicsConstraint_newFromCpp(ctx, result);
-            }
-            else
-            {
-                return result->mPhysicsConstraintScriptObj;
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx);
-        }
-    }
-    JSValueRef PhysicsBody_CreateSlideJoint(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
-    {
-        PhysicsBody* self = static_cast<PhysicsBody*>(JSObjectGetPrivate(thisObject));
-        ;
-        try
-        {
-            if (argumentCount < 5)
-                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 5, true); if(!COLLISION_ARGUMENT_IS(arguments[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "Expected a PhysicsBody" << "')";
-                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-                return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-            } PhysicsBody* other = 0;
-            if (JSValueIsObject(ctx, arguments[1 -1]))
-            {
-                JSObjectRef other_ = JSValueToObject(ctx, arguments[1 -1], exception);
-                other = PhysicsBody_getCppObject(other_);
-            }
-            if (!other)
-                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""PhysicsBody"" (""other"")"); pdg::Point anchor;
-            auto anchor_isPoint = JSC_ValueIsPoint(ctx, arguments[2 -1], anchor, exception);
-            if (!anchor_isPoint.has_value()) { return JSValueMakeNull(ctx); }
-            if (!*anchor_isPoint)
-            {
-                return JSC_ThrowArgTypeException(ctx, exception, 2, "Point", arguments[2 -1]);
-            }; pdg::Point otherAnchor;
-            auto otherAnchor_isPoint = JSC_ValueIsPoint(ctx, arguments[3 -1], otherAnchor, exception);
-            if (!otherAnchor_isPoint.has_value()) { return JSValueMakeNull(ctx); }
-            if (!*otherAnchor_isPoint)
-            {
-                return JSC_ThrowArgTypeException(ctx, exception, 3, "Point", arguments[3 -1]);
-            }; if (argumentCount < 4 || !JSValueIsNumber(ctx, arguments[4 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 4, "a number (""minDistance"")");
-            double minDistance = JSValueToNumber(ctx, arguments[4 -1], exception); if (argumentCount < 5 || !JSValueIsNumber(ctx, arguments[5 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 5, "a number (""maxDistance"")");
-            double maxDistance = JSValueToNumber(ctx, arguments[5 -1], exception); auto* result=&self->createSlideJoint(*other,anchor,otherAnchor,minDistance,maxDistance); if (!result) return JSValueMakeNull(ctx);
-            if (!result->mPhysicsConstraintScriptObj)
-            {
-                return PhysicsConstraint_newFromCpp(ctx, result);
-            }
-            else
-            {
-                return result->mPhysicsConstraintScriptObj;
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx);
-        }
-    }
-    JSValueRef PhysicsBody_CreateGrooveJoint(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
-    {
-        PhysicsBody* self = static_cast<PhysicsBody*>(JSObjectGetPrivate(thisObject));
-        ;
-        try
-        {
-            if (argumentCount < 4)
-                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 4, true); if(!COLLISION_ARGUMENT_IS(arguments[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "Expected a PhysicsBody" << "')";
-                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-                return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-            } PhysicsBody* other = 0;
-            if (JSValueIsObject(ctx, arguments[1 -1]))
-            {
-                JSObjectRef other_ = JSValueToObject(ctx, arguments[1 -1], exception);
-                other = PhysicsBody_getCppObject(other_);
-            }
-            if (!other)
-                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""PhysicsBody"" (""other"")"); pdg::Point start;
-            auto start_isPoint = JSC_ValueIsPoint(ctx, arguments[2 -1], start, exception);
-            if (!start_isPoint.has_value()) { return JSValueMakeNull(ctx); }
-            if (!*start_isPoint)
-            {
-                return JSC_ThrowArgTypeException(ctx, exception, 2, "Point", arguments[2 -1]);
-            }; pdg::Point end;
-            auto end_isPoint = JSC_ValueIsPoint(ctx, arguments[3 -1], end, exception);
-            if (!end_isPoint.has_value()) { return JSValueMakeNull(ctx); }
-            if (!*end_isPoint)
-            {
-                return JSC_ThrowArgTypeException(ctx, exception, 3, "Point", arguments[3 -1]);
-            }; pdg::Point otherAnchor;
-            auto otherAnchor_isPoint = JSC_ValueIsPoint(ctx, arguments[4 -1], otherAnchor, exception);
-            if (!otherAnchor_isPoint.has_value()) { return JSValueMakeNull(ctx); }
-            if (!*otherAnchor_isPoint)
-            {
-                return JSC_ThrowArgTypeException(ctx, exception, 4, "Point", arguments[4 -1]);
-            }; auto* result=&self->createGrooveJoint(*other,start,end,otherAnchor); if (!result) return JSValueMakeNull(ctx);
-            if (!result->mPhysicsConstraintScriptObj)
-            {
-                return PhysicsConstraint_newFromCpp(ctx, result);
-            }
-            else
-            {
-                return result->mPhysicsConstraintScriptObj;
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx);
-        }
-    }
-    JSValueRef PhysicsBody_CreateSpring(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
-    {
-        PhysicsBody* self = static_cast<PhysicsBody*>(JSObjectGetPrivate(thisObject));
-        ;
-        try
-        {
-            if (argumentCount < 6)
-                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 6, true); if(!COLLISION_ARGUMENT_IS(arguments[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "Expected a PhysicsBody" << "')";
-                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-                return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-            } PhysicsBody* other = 0;
-            if (JSValueIsObject(ctx, arguments[1 -1]))
-            {
-                JSObjectRef other_ = JSValueToObject(ctx, arguments[1 -1], exception);
-                other = PhysicsBody_getCppObject(other_);
-            }
-            if (!other)
-                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""PhysicsBody"" (""other"")"); pdg::Point anchor;
-            auto anchor_isPoint = JSC_ValueIsPoint(ctx, arguments[2 -1], anchor, exception);
-            if (!anchor_isPoint.has_value()) { return JSValueMakeNull(ctx); }
-            if (!*anchor_isPoint)
-            {
-                return JSC_ThrowArgTypeException(ctx, exception, 2, "Point", arguments[2 -1]);
-            }; pdg::Point otherAnchor;
-            auto otherAnchor_isPoint = JSC_ValueIsPoint(ctx, arguments[3 -1], otherAnchor, exception);
-            if (!otherAnchor_isPoint.has_value()) { return JSValueMakeNull(ctx); }
-            if (!*otherAnchor_isPoint)
-            {
-                return JSC_ThrowArgTypeException(ctx, exception, 3, "Point", arguments[3 -1]);
-            }; if (argumentCount < 4 || !JSValueIsNumber(ctx, arguments[4 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 4, "a number (""restLength"")");
-            double restLength = JSValueToNumber(ctx, arguments[4 -1], exception); if (argumentCount < 5 || !JSValueIsNumber(ctx, arguments[5 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 5, "a number (""stiffness"")");
-            double stiffness = JSValueToNumber(ctx, arguments[5 -1], exception); if (argumentCount < 6 || !JSValueIsNumber(ctx, arguments[6 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 6, "a number (""damping"")");
-            double damping = JSValueToNumber(ctx, arguments[6 -1], exception); auto* result=&self->createSpring(*other,anchor,otherAnchor,restLength,stiffness,damping); if (!result) return JSValueMakeNull(ctx);
-            if (!result->mPhysicsConstraintScriptObj)
-            {
-                return PhysicsConstraint_newFromCpp(ctx, result);
-            }
-            else
-            {
-                return result->mPhysicsConstraintScriptObj;
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx);
-        }
-    }
-    JSValueRef PhysicsBody_CreateRotarySpring(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
-    {
-        PhysicsBody* self = static_cast<PhysicsBody*>(JSObjectGetPrivate(thisObject));
-        ;
-        try
-        {
-            if (argumentCount < 4)
-                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 4, true); if(!COLLISION_ARGUMENT_IS(arguments[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "Expected a PhysicsBody" << "')";
-                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-                return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-            } PhysicsBody* other = 0;
-            if (JSValueIsObject(ctx, arguments[1 -1]))
-            {
-                JSObjectRef other_ = JSValueToObject(ctx, arguments[1 -1], exception);
-                other = PhysicsBody_getCppObject(other_);
-            }
-            if (!other)
-                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""PhysicsBody"" (""other"")"); if (argumentCount < 2 || !JSValueIsNumber(ctx, arguments[2 -1]))
-                return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""restAngle"")");
-            double restAngle = JSValueToNumber(ctx, arguments[2 -1], exception); if (argumentCount < 3 || !JSValueIsNumber(ctx, arguments[3 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""stiffness"")");
-            double stiffness = JSValueToNumber(ctx, arguments[3 -1], exception); if (argumentCount < 4 || !JSValueIsNumber(ctx, arguments[4 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 4, "a number (""damping"")");
-            double damping = JSValueToNumber(ctx, arguments[4 -1], exception); auto* result=&self->createRotarySpring(*other,restAngle,stiffness,damping); if (!result) return JSValueMakeNull(ctx);
-            if (!result->mPhysicsConstraintScriptObj)
-            {
-                return PhysicsConstraint_newFromCpp(ctx, result);
-            }
-            else
-            {
-                return result->mPhysicsConstraintScriptObj;
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx);
-        }
-    }
-    JSValueRef PhysicsBody_CreateRotaryLimit(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
-    {
-        PhysicsBody* self = static_cast<PhysicsBody*>(JSObjectGetPrivate(thisObject));
-        ;
-        try
-        {
-            if (argumentCount < 3)
-                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 3, true); if(!COLLISION_ARGUMENT_IS(arguments[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "Expected a PhysicsBody" << "')";
-                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-                return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-            } PhysicsBody* other = 0;
-            if (JSValueIsObject(ctx, arguments[1 -1]))
-            {
-                JSObjectRef other_ = JSValueToObject(ctx, arguments[1 -1], exception);
-                other = PhysicsBody_getCppObject(other_);
-            }
-            if (!other)
-                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""PhysicsBody"" (""other"")"); if (argumentCount < 2 || !JSValueIsNumber(ctx, arguments[2 -1]))
-                return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""minAngle"")");
-            double minAngle = JSValueToNumber(ctx, arguments[2 -1], exception); if (argumentCount < 3 || !JSValueIsNumber(ctx, arguments[3 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""maxAngle"")");
-            double maxAngle = JSValueToNumber(ctx, arguments[3 -1], exception); auto* result=&self->createRotaryLimit(*other,minAngle,maxAngle); if (!result) return JSValueMakeNull(ctx);
-            if (!result->mPhysicsConstraintScriptObj)
-            {
-                return PhysicsConstraint_newFromCpp(ctx, result);
-            }
-            else
-            {
-                return result->mPhysicsConstraintScriptObj;
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx);
-        }
-    }
-    JSValueRef PhysicsBody_CreateRatchet(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
-    {
-        PhysicsBody* self = static_cast<PhysicsBody*>(JSObjectGetPrivate(thisObject));
-        ;
-        try
-        {
-            if (argumentCount < 2)
-                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 2, true); if(!COLLISION_ARGUMENT_IS(arguments[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "Expected a PhysicsBody" << "')";
-                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-                return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-            } PhysicsBody* other = 0;
-            if (JSValueIsObject(ctx, arguments[1 -1]))
-            {
-                JSObjectRef other_ = JSValueToObject(ctx, arguments[1 -1], exception);
-                other = PhysicsBody_getCppObject(other_);
-            }
-            if (!other)
-                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""PhysicsBody"" (""other"")"); if (argumentCount < 2 || !JSValueIsNumber(ctx, arguments[2 -1]))
-                return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""interval"")");
-            double interval = JSValueToNumber(ctx, arguments[2 -1], exception); if (argumentCount >= 3 && !JSValueIsNumber(ctx, arguments[3 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""phase"")");
-            double phase = (argumentCount<3) ? 0 : JSValueToNumber(ctx, arguments[3 -1], exception); auto* result=&self->createRatchet(*other,interval,phase); if (!result) return JSValueMakeNull(ctx);
-            if (!result->mPhysicsConstraintScriptObj)
-            {
-                return PhysicsConstraint_newFromCpp(ctx, result);
-            }
-            else
-            {
-                return result->mPhysicsConstraintScriptObj;
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx);
-        }
-    }
-    JSValueRef PhysicsBody_CreateGear(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
-    {
-        PhysicsBody* self = static_cast<PhysicsBody*>(JSObjectGetPrivate(thisObject));
-        ;
-        try
-        {
-            if (argumentCount < 2)
-                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 2, true); if(!COLLISION_ARGUMENT_IS(arguments[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "Expected a PhysicsBody" << "')";
-                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-                return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-            } PhysicsBody* other = 0;
-            if (JSValueIsObject(ctx, arguments[1 -1]))
-            {
-                JSObjectRef other_ = JSValueToObject(ctx, arguments[1 -1], exception);
-                other = PhysicsBody_getCppObject(other_);
-            }
-            if (!other)
-                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""PhysicsBody"" (""other"")"); if (argumentCount < 2 || !JSValueIsNumber(ctx, arguments[2 -1]))
-                return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""ratio"")");
-            double ratio = JSValueToNumber(ctx, arguments[2 -1], exception); if (argumentCount >= 3 && !JSValueIsNumber(ctx, arguments[3 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""phase"")");
-            double phase = (argumentCount<3) ? 0 : JSValueToNumber(ctx, arguments[3 -1], exception); auto* result=&self->createGear(*other,ratio,phase); if (!result) return JSValueMakeNull(ctx);
-            if (!result->mPhysicsConstraintScriptObj)
-            {
-                return PhysicsConstraint_newFromCpp(ctx, result);
-            }
-            else
-            {
-                return result->mPhysicsConstraintScriptObj;
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx);
-        }
-    }
-    JSValueRef PhysicsBody_CreateMotor(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
-    {
-        PhysicsBody* self = static_cast<PhysicsBody*>(JSObjectGetPrivate(thisObject));
-        ;
-        try
-        {
-            if (argumentCount < 3)
-                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 3, true); if(!COLLISION_ARGUMENT_IS(arguments[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "Expected a PhysicsBody" << "')";
-                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-                return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-            } PhysicsBody* other = 0;
-            if (JSValueIsObject(ctx, arguments[1 -1]))
-            {
-                JSObjectRef other_ = JSValueToObject(ctx, arguments[1 -1], exception);
-                other = PhysicsBody_getCppObject(other_);
-            }
-            if (!other)
-                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""PhysicsBody"" (""other"")"); if (argumentCount < 2 || !JSValueIsNumber(ctx, arguments[2 -1]))
-                return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""radiansPerSecond"")");
-            double radiansPerSecond = JSValueToNumber(ctx, arguments[2 -1], exception); if (argumentCount < 3 || !JSValueIsNumber(ctx, arguments[3 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""maxTorque"")");
-            double maxTorque = JSValueToNumber(ctx, arguments[3 -1], exception); auto* result=&self->createMotor(*other,radiansPerSecond,maxTorque); if (!result) return JSValueMakeNull(ctx);
-            if (!result->mPhysicsConstraintScriptObj)
-            {
-                return PhysicsConstraint_newFromCpp(ctx, result);
-            }
-            else
-            {
-                return result->mPhysicsConstraintScriptObj;
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx);
-        }
-    }
-    JSValueRef PhysicsBody_GetConstraint(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
-    {
-        PhysicsBody* self = static_cast<PhysicsBody*>(JSObjectGetPrivate(thisObject));
-        ;
-        try
-        {
-            if (argumentCount != 1)
-                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1); if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
-                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""index"")");
-            double index = JSValueToNumber(ctx, arguments[1 -1], exception); if(!std::isfinite(index)||index<0||index>4294967295.0||index!=std::floor(index))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected an unsigned 32-bit integer" << "')";
-                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-                return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-            } auto* result=&self->getConstraint(uint32_t(index)); if (!result) return JSValueMakeNull(ctx);
-            if (!result->mPhysicsConstraintScriptObj)
-            {
-                return PhysicsConstraint_newFromCpp(ctx, result);
-            }
-            else
-            {
-                return result->mPhysicsConstraintScriptObj;
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx);
-        }
-    }
     JSValueRef PhysicsBody_Disconnect(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
     {
         PhysicsBody* self = static_cast<PhysicsBody*>(JSObjectGetPrivate(thisObject));
@@ -1783,4 +1190,88 @@ namespace pdg
         }
     }
 
+}
+
+
+namespace pdg
+{
+    JSValueRef PhysicsBody_CreateJoint(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        PhysicsBody* self = static_cast<PhysicsBody*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            if (argumentCount != 2)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 2);if(!COLLISION_ARGUMENT_IS(arguments[0],true))
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "Expected a PhysicsBody" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }PhysicsBody* other = 0;
+            if (JSValueIsObject(ctx, arguments[1 -1]))
+            {
+                JSObjectRef other_ = JSValueToObject(ctx, arguments[1 -1], exception);
+                other = PhysicsBody_getCppObject(other_);
+            }
+            if (!other)
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""PhysicsBody"" (""other"")");
+            std::vector<double> values;
+#ifdef PDG_USING_JAVASCRIPT_CORE
+            if(!JSValueIsArray(ctx,arguments[1]))throw std::invalid_argument("Expected joint values");auto array=JSValueToObject(ctx,arguments[1],exception);auto key=JSStringCreateWithUTF8CString("length");double size=JSValueToNumber(ctx,JSObjectGetProperty(ctx,array,key,exception),exception);JSStringRelease(key);if(*exception||size>4096)throw std::invalid_argument("Invalid joint array");for(unsigned i=0;i<size;++i){auto v=JSObjectGetPropertyAtIndex(ctx,array,i,exception);if(*exception||!JSValueIsNumber(ctx,v))throw std::invalid_argument("Invalid joint number");values.push_back(JSValueToNumber(ctx,v,exception));}
+#else
+            if(!arguments[1]->IsArray())throw std::invalid_argument("Expected joint values");auto array=arguments[1].As<v8::Array>();if(array->Length()>4096)throw std::invalid_argument("Joint array too large");for(unsigned i=0;i<array->Length();++i){v8::Local<v8::Value> v;if(!array->Get(isolate->GetCurrentContext(),i).ToLocal(&v)||!v->IsNumber())throw std::invalid_argument("Invalid joint number");values.push_back(v.As<v8::Number>()->Value());}
+#endif
+            auto* result=&self->createJoint(*other,JointAttributes::decode(values));if (!result) return JSValueMakeNull(ctx);
+            if (!result->mJointScriptObj)
+            {
+                return Joint_newFromCpp(ctx, result);
+            }
+            else
+            {
+                return result->mJointScriptObj;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef PhysicsBody_GetJoint(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        PhysicsBody* self = static_cast<PhysicsBody*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            if (argumentCount != 1)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""index"")");
+            double index = JSValueToNumber(ctx, arguments[1 -1], exception);if(!std::isfinite(index)||index<0||index>=4294967296.0||index!=std::floor(index))throw std::invalid_argument("Expected integer joint index");auto* result=&self->getJoint(static_cast<uint32_t>(index));if (!result) return JSValueMakeNull(ctx);
+            if (!result->mJointScriptObj)
+            {
+                return Joint_newFromCpp(ctx, result);
+            }
+            else
+            {
+                return result->mJointScriptObj;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef PhysicsBody_GetJointCount(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        PhysicsBody* self = static_cast<PhysicsBody*>(JSObjectGetPrivate(thisObject));
+        ;
+        if (argumentCount != 0)
+            return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);return JSValueMakeNumber(ctx, self->getJointCount());
+    }
 }

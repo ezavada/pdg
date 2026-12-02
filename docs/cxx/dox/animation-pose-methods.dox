@@ -1,8 +1,8 @@
 /**
-\fn pdg::AnimationPose::AnimationPose(std::shared_ptr< const AnimationRig > rig)
+\fn pdg::AnimationPose::AnimationPose(std::shared_ptr< const AnimationRigDefinition > rig)
 \brief Create an owned reference pose.
 
-Copies reference bone and binding transforms and starts with empty sampled metadata. Requires a nonempty rig pointer.
+Copies reference bone and rig object transforms and starts with empty sampled metadata. Requires a nonempty rig pointer.
 
 \param rig Shared immutable rig retained by this pose.
 
@@ -10,12 +10,12 @@ Copies reference bone and binding transforms and starts with empty sampled metad
 */
 
 /**
-\fn const std::shared_ptr< const AnimationRig > & pdg::AnimationPose::getRig() const
+\fn const std::shared_ptr< const AnimationRigDefinition > & pdg::AnimationPose::getRig() const
 \brief Read the shared immutable schema.
 
 \return A const reference to this pose's shared rig pointer. Copy the shared_ptr to retain the rig independently.
 
-\see AnimationRig::findBone()
+\see AnimationRigDefinition::findBone()
 */
 
 /**
@@ -97,7 +97,7 @@ Invalid IDs throw. World evaluation composes the root through each ancestor, pre
 \fn AnimationTransform pdg::AnimationPose::getSocketTransform(AnimationSocketId id) const
 \brief Copy a socket transform in rig coordinates.
 
-Invalid IDs throw. Sockets linked to an animated binding follow its sampled transform.
+Invalid IDs throw. Sockets linked to an animated RigObject follow its sampled transform.
 
 \param id Socket ID in this pose's rig.
 
@@ -121,12 +121,12 @@ Invalid IDs throw. World evaluation composes the root through each ancestor, pre
 */
 
 /**
-\fn AnimationTransform pdg::AnimationPose::getBindingLocalTransform(AnimationBindingId id) const
-\brief Copy a binding transform in parent-local coordinates.
+\fn AnimationTransform pdg::AnimationPose::getRigObjectLocalTransform(RigObjectId id) const
+\brief Copy a rig object transform in parent-local coordinates.
 
 Invalid IDs throw.
 
-\param id Binding ID in this pose's rig.
+\param id RigObject ID in this pose's rig.
 
 \return An AnimationTransform value.
 
@@ -134,24 +134,24 @@ Invalid IDs throw.
 */
 
 /**
-\fn void pdg::AnimationPose::setBindingLocalTransform(AnimationBindingId id, const AnimationTransform & transform)
+\fn void pdg::AnimationPose::setRigObjectLocalTransform(RigObjectId id, const AnimationTransform & transform)
 \brief Replace a binding local transform.
 
 Validates before mutation. Editing this owned pose does not change the Sprite that supplied it.
 
-\param id Binding ID in this rig.
+\param id RigObject ID in this rig.
 \param transform Complete finite parent-local transform with alpha from 0 to 1.
 
 \see copy(), getLocalTransform()
 */
 
 /**
-\fn AnimationTransform pdg::AnimationPose::getBindingTransform(AnimationBindingId id) const
-\brief Copy a binding transform in rig coordinates.
+\fn AnimationTransform pdg::AnimationPose::getRigObjectTransform(RigObjectId id) const
+\brief Copy a rig object transform in rig coordinates.
 
 Invalid IDs throw.
 
-\param id Binding ID in this pose's rig.
+\param id RigObject ID in this pose's rig.
 
 \return An AnimationTransform value.
 
@@ -159,12 +159,12 @@ Invalid IDs throw.
 */
 
 /**
-\fn AnimationTransform pdg::AnimationPose::getWorldBindingTransform(AnimationBindingId id, const AnimationTransform & root) const
-\brief Copy a binding transform in owning-layer coordinates.
+\fn AnimationTransform pdg::AnimationPose::getWorldRigObjectTransform(RigObjectId id, const AnimationTransform & root) const
+\brief Copy a rig object transform in owning-layer coordinates.
 
 Invalid IDs throw. World evaluation composes the root through each ancestor, preserving Spriter's reflection/nonuniform-scale rules.
 
-\param id Binding ID in this pose's rig.
+\param id RigObject ID in this pose's rig.
 \param root Valid Sprite/owner root transform in the owning layer.
 
 \return An AnimationTransform value.
@@ -216,7 +216,7 @@ Resets bones and bindings and clears sampled metadata. The immutable rig is reta
 \fn AnimationPose pdg::AnimationPose::blend(const AnimationPose & from, const AnimationPose & to, double influence)
 \brief Blend two compatible owned poses.
 
-Both inputs must share the same rig instance. Bone and binding transforms interpolate without modifying the inputs; rotation follows the shortest path. Numeric metadata interpolates, integer values truncate, and strings/tags switch at halfway.
+Both inputs must share the same rig instance. Bone and rig object transforms interpolate without modifying the inputs; rotation follows the shortest path. Numeric metadata interpolates, integer values truncate, and strings/tags switch at halfway.
 
 \param from Starting pose.
 \param to Destination pose sharing from's rig.
@@ -286,7 +286,7 @@ Throws std::invalid_argument when the determinant is zero or nonfinite.
 */
 
 /**
-\fn std::shared_ptr< const AnimationRig > pdg::AnimationRig::create(std::vector< AnimationBone > bones, std::vector< AnimationSocket > sockets, uint64_t revision, std::vector< AnimationBinding > bindings)
+\fn std::shared_ptr< const AnimationRigDefinition > pdg::AnimationRigDefinition::create(std::vector< AnimationBone > bones, std::vector< AnimationSocket > sockets, uint64_t revision, std::vector< RigObject > rigObjects)
 \brief Validate and create an immutable animation rig.
 
 Names must be nonempty and unique within each collection. Parents and binding references must be valid; bone cycles, invalid transforms, negative/nonfinite lengths, and revision zero throw before publication. Input bone order need not be parent-first.
@@ -294,7 +294,7 @@ Names must be nonempty and unique within each collection. Parents and binding re
 \param bones Bone definitions; vector indices become IDs.
 \param sockets Socket definitions, optionally following point bindings.
 \param revision Nonzero source revision used to identify this schema.
-\param bindings Image, point, and box definitions; vector indices become IDs.
+\param rigObjects Image, point, and box definitions; vector indices become IDs.
 
 \return A shared immutable rig.
 
@@ -302,7 +302,7 @@ Names must be nonempty and unique within each collection. Parents and binding re
 \code{.cpp}
 pdg::AnimationBone bone;
 bone.name = "root";
-auto rig = pdg::AnimationRig::create({bone});
+auto rig = pdg::AnimationRigDefinition::create({bone});
 pdg::AnimationPose pose(rig);
 \endcode
 
@@ -310,7 +310,7 @@ pdg::AnimationPose pose(rig);
 */
 
 /**
-\fn uint64_t pdg::AnimationRig::getRevision() const
+\fn uint64_t pdg::AnimationRigDefinition::getRevision() const
 \brief Read the rig revision.
 
 \return The nonzero revision supplied at creation.
@@ -319,7 +319,7 @@ pdg::AnimationPose pose(rig);
 */
 
 /**
-\fn size_t pdg::AnimationRig::getBoneCount() const
+\fn size_t pdg::AnimationRigDefinition::getBoneCount() const
 \brief Count rig bones.
 
 \return The size of the bone collection. Valid IDs are smaller than this count.
@@ -328,7 +328,7 @@ pdg::AnimationPose pose(rig);
 */
 
 /**
-\fn size_t pdg::AnimationRig::getSocketCount() const
+\fn size_t pdg::AnimationRigDefinition::getSocketCount() const
 \brief Count rig sockets.
 
 \return The size of the socket collection. Valid IDs are smaller than this count.
@@ -336,41 +336,14 @@ pdg::AnimationPose pose(rig);
 \see getSocket()
 */
 
-/**
-\fn size_t pdg::AnimationRig::getBindingCount() const
-\brief Count rig bindings.
 
-\return The size of the binding collection. Valid IDs are smaller than this count.
 
-\see getBinding()
-*/
+
+
+
 
 /**
-\fn AnimationBindingId pdg::AnimationRig::findBinding(const std::string & name) const
-\brief Find a binding by name.
-
-\param name Exact case-sensitive name.
-
-\return Its collection index, or animation_NoBinding if absent.
-
-\see getBinding()
-*/
-
-/**
-\fn const AnimationBinding & pdg::AnimationRig::getBinding(AnimationBindingId id) const
-\brief Read a binding definition.
-
-Throws std::out_of_range for an invalid ID.
-
-\param id Binding ID scoped to this rig.
-
-\return A const reference valid while this rig remains alive.
-
-\see findBinding()
-*/
-
-/**
-\fn AnimationBoneId pdg::AnimationRig::findBone(const std::string & name) const
+\fn AnimationBoneId pdg::AnimationRigDefinition::findBone(const std::string & name) const
 \brief Find a bone by name.
 
 \param name Exact case-sensitive name.
@@ -381,7 +354,7 @@ Throws std::out_of_range for an invalid ID.
 */
 
 /**
-\fn AnimationSocketId pdg::AnimationRig::findSocket(const std::string & name) const
+\fn AnimationSocketId pdg::AnimationRigDefinition::findSocket(const std::string & name) const
 \brief Find a socket by name.
 
 \param name Exact case-sensitive name.
@@ -392,7 +365,7 @@ Throws std::out_of_range for an invalid ID.
 */
 
 /**
-\fn const AnimationBone & pdg::AnimationRig::getBone(AnimationBoneId id) const
+\fn const AnimationBone & pdg::AnimationRigDefinition::getBone(AnimationBoneId id) const
 \brief Read a bone definition.
 
 Throws std::out_of_range for an invalid ID.
@@ -405,7 +378,7 @@ Throws std::out_of_range for an invalid ID.
 */
 
 /**
-\fn const AnimationSocket & pdg::AnimationRig::getSocket(AnimationSocketId id) const
+\fn const AnimationSocket & pdg::AnimationRigDefinition::getSocket(AnimationSocketId id) const
 \brief Read a socket definition.
 
 Throws std::out_of_range for an invalid ID.
@@ -454,3 +427,24 @@ Interpolates position, scale, and alpha linearly and rotation along the shortest
 
 \see AnimationPose::blend()
 */
+
+/**
+\fn size_t pdg::AnimationRigDefinition::getRigObjectCount() const
+\brief Return the number of authored images, points and boxes in this rig.
+\return Number of rig objects, including objects not visible in the current clip.
+*/
+/**
+\fn RigObjectId pdg::AnimationRigDefinition::findRigObject(const std::string & name) const
+\brief Find an authored rig object by its exact name.
+\param name Exact authored object name.
+\return Rig-scoped object ID, or rigObject_None when absent.
+*/
+/**
+\fn const RigObject & pdg::AnimationRigDefinition::getRigObject(RigObjectId id) const
+\brief Read immutable authored object metadata.
+\param id Object ID scoped to this rig revision.
+\return Borrowed metadata valid while this rig remains alive. Invalid IDs throw.
+*/
+
+
+

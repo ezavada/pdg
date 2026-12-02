@@ -1,4 +1,4 @@
-.TH "AnimationScript" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "AnimationScript" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -24,16 +24,25 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBAnimationScript\fP \fBambientLight\fP (string colorName)"
 .br
 .ti -1c
-.RI "\fBAnimationScript\fP \fBattachAnimationPhysicsPart\fP (\fBPart\fP part, \fBPart\fP parent=undefined)"
+.RI "\fBAnimationScript\fP \fBapplyTwistTorque\fP (number torque)"
 .br
 .ti -1c
-.RI "\fBAnimationScript\fP \fBbindToAnimationBinding\fP (string name)"
+.RI "\fBAnimationScript\fP \fBattachRigPhysicsPart\fP (\fBPart\fP part, \fBPart\fP parent=undefined)"
 .br
 .ti -1c
-.RI "\fBAnimationScript\fP \fBbindToAnimationSocket\fP (string name)"
+.RI "\fBAnimationScript\fP \fBbindToBone\fP (\fBBone\fP bone)"
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBbindToBone\fP (number bone)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBbindToBone\fP (\fBPart\fP part)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBbindToRigObject\fP (string name)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBbindToSocket\fP (string name)"
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBblendMode\fP (number mode)"
@@ -138,6 +147,12 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBAnimationScript\fP \fBchangeLineThickness\fP (number target, number seconds, number easing=undefined)"
 .br
 .ti -1c
+.RI "\fBAnimationScript\fP \fBchangePan\fP (number pan, number durationSeconds, number easing=undefined)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBchangePitch\fP (number octaves, number durationSeconds, number easing=undefined)"
+.br
+.ti -1c
 .RI "\fBAnimationScript\fP \fBchangePolarOffset\fP (\fBOffset\fP target, number seconds, number easing=undefined)"
 .br
 .ti -1c
@@ -159,19 +174,22 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBAnimationScript\fP \fBchangeTransform\fP (\fBAffineTransform\fP target, number seconds, number easing=undefined)"
 .br
 .ti -1c
-.RI "\fBAnimationScript\fP \fBclearAnimationPhysicsRoot\fP ()"
-.br
-.ti -1c
 .RI "\fBAnimationScript\fP \fBclearContent\fP ()"
 .br
 .ti -1c
-.RI "\fBAnimationScript\fP \fBclearIKLimits\fP ()"
+.RI "\fBAnimationScript\fP \fBclearRigPhysicsRoot\fP ()"
 .br
 .ti -1c
-.RI "\fBAnimationScript\fP \fBclearIKTarget\fP ()"
+.RI "\fBAnimationScript\fP \fBclearTarget\fP (number recoverySeconds=undefined)"
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBclearTrail\fP ()"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBclearTwistChain\fP ()"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBclearTwistLimits\fP ()"
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBclearViewBounds\fP ()"
@@ -183,7 +201,10 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBAnimationScript\fP \fBcutTo\fP (\fBCamera\fP destination)"
 .br
 .ti -1c
-.RI "\fBAnimationScript\fP \fBdetachAnimationPhysicsPart\fP (\fBPart\fP part, boolean includeDescendants=undefined)"
+.RI "\fBAnimationScript\fP \fBdetach\fP (boolean finishOneShot=undefined)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBdetachRigPhysicsPart\fP (\fBPart\fP part, boolean includeDescendants=undefined)"
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBdetachSprite\fP ()"
@@ -192,6 +213,9 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBAnimationScript\fP \fBendScript\fP ()"
 .br
 .RI "Validate and seal this definition\&. "
+.ti -1c
+.RI "\fBAnimationScript\fP \fBfadeBy\fP (number delta, number durationSeconds, number easing=undefined)"
+.br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBfadeIn\fP (number durationSeconds, number easing=undefined)"
 .br
@@ -209,6 +233,9 @@ Inherits \fBAnimated\fP\&.
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBfadeTo\fP (number targetOpacity, number durationSeconds, number easing=undefined)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBfadeTo\fP (number volume, number durationSeconds, number easing=undefined)"
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBfillColor\fP (\fBColor\fP color)"
@@ -292,7 +319,14 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBAnimationScript\fP \fBframe\fP (number frame)"
 .br
 .ti -1c
+.RI "\fBAnimationScript\fP \fBgetPart\fP (string name)"
+.br
+.RI "Record actions on a named \fBPart\fP of whichever \fBSprite\fP plays this script\&. "
+.ti -1c
 .RI "\fBAnimationScript\fP \fBhide\fP ()"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBimportDefinition\fP (string json)"
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBlightOffset\fP (\fBOffset\fP offset)"
@@ -325,6 +359,9 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBAnimationScript\fP \fBmatchFadeTo\fP (\fBCamera\fP destination, \fBCameraMatchFadeOptions\fP options)"
 .br
 .ti -1c
+.RI "\fBAnimationScript\fP \fBmorph\fP (\fBPolygon\fP target, number seconds, number easing=undefined)"
+.br
+.ti -1c
 .RI "\fBAnimationScript\fP \fBmoveBehind\fP (\fBSprite\fP sprite)"
 .br
 .ti -1c
@@ -337,34 +374,34 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBAnimationScript\fP \fBmoveToFront\fP ()"
 .br
 .ti -1c
+.RI "\fBAnimationScript\fP \fBpause\fP ()"
+.br
+.ti -1c
 .RI "\fBAnimationScript\fP \fBpolarOffset\fP (\fBOffset\fP offset)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBresetMotionHistory\fP ()"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBresetTwistBreak\fP ()"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBresume\fP ()"
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBroundedCorners\fP (number radius)"
 .br
 .ti -1c
-.RI "\fBAnimationScript\fP \fBsetAnimationPhysicsDriveSettings\fP (\fBAnimationPhysicsDriveSettings\fP settings)"
+.RI "\fBAnimationScript\fP \fBsetAutomaticSpatialEffects\fP (boolean distanceGain=undefined, boolean pan=undefined, boolean doppler=undefined)"
 .br
 .ti -1c
-.RI "\fBAnimationScript\fP \fBsetAnimationPhysicsDriveSettings\fP (\fBAnimationPhysicsDriveSettings\fP settings, number bone, boolean includeDescendants=undefined)"
+.RI "\fBAnimationScript\fP \fBsetCameraFacing\fP (number yaw, number pitch)"
 .br
 .ti -1c
-.RI "\fBAnimationScript\fP \fBsetAnimationPhysicsDriveSettings\fP (\fBAnimationPhysicsDriveSettings\fP settings, string bone, boolean includeDescendants=undefined)"
+.RI "\fBAnimationScript\fP \fBsetClock\fP (number clock)"
 .br
 .ti -1c
-.RI "\fBAnimationScript\fP \fBsetAnimationPhysicsMode\fP (number mode, number bone, boolean includeDescendants=undefined, number recoveryTime=undefined, number direction=undefined)"
-.br
-.ti -1c
-.RI "\fBAnimationScript\fP \fBsetAnimationPhysicsMode\fP (number mode, number recoveryTime=undefined, number direction=undefined)"
-.br
-.ti -1c
-.RI "\fBAnimationScript\fP \fBsetAnimationPhysicsMode\fP (number mode, string bone, boolean includeDescendants=undefined, number recoveryTime=undefined, number direction=undefined)"
-.br
-.ti -1c
-.RI "\fBAnimationScript\fP \fBsetAnimationPhysicsRoot\fP (number bone)"
-.br
-.ti -1c
-.RI "\fBAnimationScript\fP \fBsetAnimationPhysicsRoot\fP (string bone)"
+.RI "\fBAnimationScript\fP \fBsetClock\fP (number clock, \fBScene\fP scene=undefined)"
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBsetDeadzone\fP (\fBRect\fP bounds)"
@@ -376,6 +413,9 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBAnimationScript\fP \fBsetEmissionRate\fP (number particlesPerSecond)"
 .br
 .ti -1c
+.RI "\fBAnimationScript\fP \fBsetFollowAnimClock\fP (boolean follow)"
+.br
+.ti -1c
 .RI "\fBAnimationScript\fP \fBsetFollowOffset\fP (\fBOffset\fP offset)"
 .br
 .ti -1c
@@ -385,19 +425,7 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBAnimationScript\fP \fBsetFrameCollisionMask\fP (\fBImage\fP frameImage, \fBImage\fP maskImage)"
 .br
 .ti -1c
-.RI "\fBAnimationScript\fP \fBsetIKDriveTarget\fP (\fBPart\fP middle, \fBPart\fP tip, \fBPoint\fP target, number maxForce, number maxTorque, number space=undefined, number bendDirection=undefined, number influence=undefined, number frequency=undefined, number dampingRatio=undefined)"
-.br
-.ti -1c
-.RI "\fBAnimationScript\fP \fBsetIKLimits\fP (number minAngle, number maxAngle)"
-.br
-.ti -1c
-.RI "\fBAnimationScript\fP \fBsetIKLimits\fP (number minimum, number maximum)"
-.br
-.ti -1c
-.RI "\fBAnimationScript\fP \fBsetIKLimits\fP (\fBPhysicsConstraint\fP constraint)"
-.br
-.ti -1c
-.RI "\fBAnimationScript\fP \fBsetIKTarget\fP (\fBPart\fP middle, \fBPart\fP tip, \fBPoint\fP target, number space=undefined, number bendDirection=undefined, number influence=undefined)"
+.RI "\fBAnimationScript\fP \fBsetGroup\fP (\fBSoundGroup\fP group)"
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBsetImage\fP (\fBImage\fP image)"
@@ -406,16 +434,31 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBAnimationScript\fP \fBsetImage\fP (\fBImage\fP image, \fBRect\fP localBounds)"
 .br
 .ti -1c
+.RI "\fBAnimationScript\fP \fBsetInputEnabled\fP (boolean enabled)"
+.br
+.ti -1c
 .RI "\fBAnimationScript\fP \fBsetLifetime\fP (number seconds)"
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBsetLookAhead\fP (number seconds)"
 .br
 .ti -1c
+.RI "\fBAnimationScript\fP \fBsetLooping\fP (boolean looping)"
+.br
+.ti -1c
 .RI "\fBAnimationScript\fP \fBsetMouseDetectMode\fP (number collisionType=undefined)"
 .br
 .ti -1c
+.RI "\fBAnimationScript\fP \fBsetMute\fP (boolean muted)"
+.br
+.ti -1c
 .RI "\fBAnimationScript\fP \fBsetOpacity\fP (number opacity)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetPan\fP (number pan)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetParent\fP (\fBSoundGroup\fP parent)"
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBsetParentPart\fP (\fBPart\fP parent)"
@@ -430,13 +473,88 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBAnimationScript\fP \fBsetParticleTemplate\fP (\fBParticle\fP particle)"
 .br
 .ti -1c
+.RI "\fBAnimationScript\fP \fBsetPausePolicy\fP (number policy)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetPhysicsMode\fP (number mode, number recoverySeconds=undefined)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetPitch\fP (number octaves)"
+.br
+.ti -1c
 .RI "\fBAnimationScript\fP \fBsetPixelSnapping\fP (boolean snap=undefined)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetPlaybackRange\fP (number fromSeconds=undefined, number lengthSeconds=undefined)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetPlaybackRate\fP (number rate)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetPolygon\fP (\fBPolygon\fP polygon)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetRigPhysicsDriveSettings\fP (\fBRigPhysicsDriveSettings\fP settings)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetRigPhysicsDriveSettings\fP (\fBRigPhysicsDriveSettings\fP settings, \fBBone\fP bone, boolean includeDescendants=undefined)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetRigPhysicsDriveSettings\fP (\fBRigPhysicsDriveSettings\fP settings, number bone, boolean includeDescendants=undefined)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetRigPhysicsDriveSettings\fP (\fBRigPhysicsDriveSettings\fP settings, \fBPart\fP bone, boolean includeDescendants=undefined)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetRigPhysicsDriveSettings\fP (\fBRigPhysicsDriveSettings\fP settings, string bone, boolean includeDescendants=undefined)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetRigPhysicsMode\fP (number mode, \fBBone\fP bone, boolean includeDescendants=undefined, number recoveryTime=undefined, number direction=undefined)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetRigPhysicsMode\fP (number mode, number bone, boolean includeDescendants=undefined, number recoveryTime=undefined, number direction=undefined)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetRigPhysicsMode\fP (number mode, number recoveryTime=undefined, number direction=undefined)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetRigPhysicsMode\fP (number mode, \fBPart\fP bone, boolean includeDescendants=undefined, number recoveryTime=undefined, number direction=undefined)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetRigPhysicsMode\fP (number mode, string bone, boolean includeDescendants=undefined, number recoveryTime=undefined, number direction=undefined)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetRigPhysicsRoot\fP (\fBBone\fP bone)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetRigPhysicsRoot\fP (number bone)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetRigPhysicsRoot\fP (\fBPart\fP bone)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetRigPhysicsRoot\fP (string bone)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetRigPhysicsRootMode\fP (number mode)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetScene\fP (\fBScene\fP scene)"
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBsetSeed\fP (number seed)"
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBsetSmoothing\fP (number seconds)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetSound\fP (\fBSound\fP sound)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetSpace\fP (number space)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetSpatialMode\fP (number mode)"
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBsetSpread\fP (number radians)"
@@ -448,7 +566,16 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBAnimationScript\fP \fBsetTransform\fP (\fBAffineTransform\fP matrix)"
 .br
 .ti -1c
-.RI "\fBAnimationScript\fP \fBsetupPhysicsFromAnimationRig\fP (number totalMass, number unitsPerMeter=undefined)"
+.RI "\fBAnimationScript\fP \fBsetTwistBreakTorque\fP (number torque)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetTwistChain\fP (number weight=undefined, number stiffness=undefined)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetTwistLimits\fP (number minimum, number maximum)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetupRigPhysics\fP (number totalMass, number unitsPerMeter=undefined)"
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBsetVelocityInheritance\fP (number fraction)"
@@ -458,6 +585,9 @@ Inherits \fBAnimated\fP\&.
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBsetViewport\fP (\fBRect\fP viewport)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBsetVolume\fP (number volume)"
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBsetWantsAnimEndEvents\fP (boolean wantsThem=undefined)"
@@ -484,10 +614,22 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBAnimationScript\fP \fBshow\fP ()"
 .br
 .ti -1c
+.RI "\fBAnimationScript\fP \fBskip\fP (number deltaSeconds)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBskipTo\fP (number positionSeconds)"
+.br
+.ti -1c
 .RI "\fBAnimationScript\fP \fBsphereRotation\fP (number rotation)"
 .br
 .ti -1c
+.RI "\fBAnimationScript\fP \fBstart\fP ()"
+.br
+.ti -1c
 .RI "\fBAnimationScript\fP \fBstartEmitting\fP ()"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBstop\fP ()"
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBstopEmitting\fP ()"
@@ -515,6 +657,12 @@ Inherits \fBAnimated\fP\&.
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBtranslation\fP (\fBOffset\fP offset)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBtwistBy\fP (number radians, number seconds=undefined, number easing=undefined)"
+.br
+.ti -1c
+.RI "\fBAnimationScript\fP \fBtwistTo\fP (number radians, number seconds=undefined, number easing=undefined)"
 .br
 .ti -1c
 .RI "\fBAnimationScript\fP \fBunbindFromBone\fP ()"
@@ -548,9 +696,13 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Start the next timed operation after the most recently scheduled operation finishes\&. "
 .ti -1c
-.RI "boolean \fBanimate\fP (number deltaSeconds)"
+.RI "\fBAnimated\fP \fBanimateValueBy\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
 .br
-.RI "Advance programmed animation by elapsed seconds\&. "
+.RI "Tween a registered property by a relative numeric amount\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBanimateValueTo\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Tween a registered property to an absolute numeric value\&. "
 .ti -1c
 .RI "\fBAnimated\fP \fBbatch\fP ()"
 .br
@@ -663,6 +815,9 @@ Public Member Functions inherited from \fBAnimated\fP
 .RI "\fBOffset\fP \fBgetCenterOffset\fP ()"
 .br
 .RI "Read the rotation-center offset\&. "
+.ti -1c
+.RI "\fBSoundEmitter\fP \fBgetDrawingSoundEmitter\fP (string name, uint occurrence=0)"
+.br
 .ti -1c
 .RI "number \fBgetHeight\fP ()"
 .br
@@ -800,6 +955,14 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Instantiate a named animation script on this target\&. "
 .ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, function getter, function setter)"
+.br
+.RI "Bind a named numeric property to synchronous accessors\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, object object, string property)"
+.br
+.RI "Bind a named numeric property on an application object\&. "
+.ti -1c
 .RI "\fBAnimated\fP \fBremoveAnimationHelper\fP (\fBIAnimationHelper\fP helper)"
 .br
 .RI "Retire a specific animation helper\&. "
@@ -915,7 +1078,7 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Increase the preceding block playback rate\&. "
 .ti -1c
-.RI "\fBAnimated\fP \fBstagger\fP (number intervalSeconds)"
+.RI "\fBAnimated\fP \fBstagger\fP (number intervalSeconds, \fBStaggerOptions\fP options=undefined)"
 .br
 .RI "\fBOffset\fP the selected block's start across successive \fBTroupe\fP members\&. "
 .ti -1c
@@ -947,6 +1110,10 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Emit a custom named animation event or record an event step\&. "
 .ti -1c
+.RI "\fBAnimated\fP \fBunregisterAnimatedValue\fP (string name)"
+.br
+.RI "Release a runtime property binding while the schedule is empty\&. "
+.ti -1c
 .RI "\fBAnimated\fP \fBuntil\fP (function evaluator)"
 .br
 .RI "Finish the preceding block when its evaluator returns true\&. "
@@ -962,6 +1129,18 @@ Public Member Functions inherited from \fBAnimated\fP
 .RI "\fBAnimated\fP \fByoyo\fP ()"
 .br
 .RI "Play the preceding trajectory forward and back\&. "
+.in -1c
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "\fBAnimationScript\fP \fBik\fP"
+.br
+.RI "Record actions on the selected \fBPart\fP's optional IK endpoint\&. Use normal \fBAnimated\fP movement, rotation and script composition methods on the returned recorder\&. No live \fBPart\fP or IK registration is created while defining it\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBphysics\fP"
+.br
+.RI "Read a body-command recorder for this script selector\&. "
 .in -1c
 .SS "Additional Inherited Members"
 
@@ -997,7 +1176,9 @@ Library-owned recorder for reusable native animation commands\&.
 
 .SS "\fBAnimationScript\fP ambientLight (string colorName)"
 
-.SS "\fBAnimationScript\fP attachAnimationPhysicsPart (\fBPart\fP part, \fBPart\fP parent = \fRundefined\fP)"
+.SS "\fBAnimationScript\fP applyTwistTorque (number torque)"
+
+.SS "\fBAnimationScript\fP attachRigPhysicsPart (\fBPart\fP part, \fBPart\fP parent = \fRundefined\fP)"
 
 .PP
 \fBNote\fP
@@ -1009,11 +1190,29 @@ Parameter \fRparent:\fP \fR\fBPart\fP\fP or \fRnull\fP\&.
 .RE
 .PP
 
-.SS "\fBAnimationScript\fP bindToAnimationBinding (string name)"
+.SS "\fBAnimationScript\fP bindToBone (\fBBone\fP bone)"
 
-.SS "\fBAnimationScript\fP bindToAnimationSocket (string name)"
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRbone:\fP \fR\fBBone\fP\fP or \fRnull\fP\&. 
+.RE
+.PP
 
 .SS "\fBAnimationScript\fP bindToBone (number bone)"
+
+.SS "\fBAnimationScript\fP bindToBone (\fBPart\fP part)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRpart:\fP \fR\fBPart\fP\fP or \fRnull\fP\&. 
+.RE
+.PP
+
+.SS "\fBAnimationScript\fP bindToRigObject (string name)"
+
+.SS "\fBAnimationScript\fP bindToSocket (string name)"
 
 .SS "\fBAnimationScript\fP blendMode (number mode)"
 
@@ -1082,6 +1281,8 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
+.PP
+References \fBstart()\fP\&.
 .SS "\fBAnimationScript\fP changeFillGradient (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, number endColorRGBA, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1091,6 +1292,8 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
+.PP
+References \fBstart()\fP\&.
 .SS "\fBAnimationScript\fP changeFillGradient (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, string endColorName, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1100,6 +1303,8 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
+.PP
+References \fBstart()\fP\&.
 .SS "\fBAnimationScript\fP changeFillGradient (\fBPoint\fP start, number startColorRGBA, \fBPoint\fP end, \fBColor\fP endColor, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1109,6 +1314,8 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
+.PP
+References \fBstart()\fP\&.
 .SS "\fBAnimationScript\fP changeFillGradient (\fBPoint\fP start, number startColorRGBA, \fBPoint\fP end, number endColorRGBA, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1118,6 +1325,8 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
+.PP
+References \fBstart()\fP\&.
 .SS "\fBAnimationScript\fP changeFillGradient (\fBPoint\fP start, number startColorRGBA, \fBPoint\fP end, string endColorName, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1127,6 +1336,8 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
+.PP
+References \fBstart()\fP\&.
 .SS "\fBAnimationScript\fP changeFillGradient (\fBPoint\fP start, string startColorName, \fBPoint\fP end, \fBColor\fP endColor, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1136,6 +1347,8 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
+.PP
+References \fBstart()\fP\&.
 .SS "\fBAnimationScript\fP changeFillGradient (\fBPoint\fP start, string startColorName, \fBPoint\fP end, number endColorRGBA, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1145,6 +1358,8 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
+.PP
+References \fBstart()\fP\&.
 .SS "\fBAnimationScript\fP changeFillGradient (\fBPoint\fP start, string startColorName, \fBPoint\fP end, string endColorName, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1154,6 +1369,8 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
+.PP
+References \fBstart()\fP\&.
 .SS "\fBAnimationScript\fP changeFillOpacity (number target, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1307,6 +1524,24 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
+.SS "\fBAnimationScript\fP changePan (number pan, number durationSeconds, number easing = \fRundefined\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.SS "\fBAnimationScript\fP changePitch (number octaves, number durationSeconds, number easing = \fRundefined\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
 .SS "\fBAnimationScript\fP changePolarOffset (\fBOffset\fP target, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1370,15 +1605,17 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.SS "\fBAnimationScript\fP clearAnimationPhysicsRoot ()"
-
 .SS "\fBAnimationScript\fP clearContent ()"
 
-.SS "\fBAnimationScript\fP clearIKLimits ()"
+.SS "\fBAnimationScript\fP clearRigPhysicsRoot ()"
 
-.SS "\fBAnimationScript\fP clearIKTarget ()"
+.SS "\fBAnimationScript\fP clearTarget (number recoverySeconds = \fRundefined\fP)"
 
 .SS "\fBAnimationScript\fP clearTrail ()"
+
+.SS "\fBAnimationScript\fP clearTwistChain ()"
+
+.SS "\fBAnimationScript\fP clearTwistLimits ()"
 
 .SS "\fBAnimationScript\fP clearViewBounds ()"
 
@@ -1386,7 +1623,9 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 
 .SS "\fBAnimationScript\fP cutTo (\fBCamera\fP destination)"
 
-.SS "\fBAnimationScript\fP detachAnimationPhysicsPart (\fBPart\fP part, boolean includeDescendants = \fRundefined\fP)"
+.SS "\fBAnimationScript\fP detach (boolean finishOneShot = \fRundefined\fP)"
+
+.SS "\fBAnimationScript\fP detachRigPhysicsPart (\fBPart\fP part, boolean includeDescendants = \fRundefined\fP)"
 
 .PP
 \fBNote\fP
@@ -1410,6 +1649,15 @@ This recorder for chaining\&. Further edits throw\&.
 \fBSee also\fP
 .RS 4
 \fBNative animation scripts\fP 
+.RE
+.PP
+
+.SS "\fBAnimationScript\fP fadeBy (number delta, number durationSeconds, number easing = \fRundefined\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
 .RE
 .PP
 
@@ -1467,6 +1715,15 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
+.SS "\fBAnimationScript\fP fadeTo (number volume, number durationSeconds, number easing = \fRundefined\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
 .SS "\fBAnimationScript\fP fillColor (\fBColor\fP color)"
 
 .SS "\fBAnimationScript\fP fillColor (number colorRGBA)"
@@ -1475,22 +1732,40 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 
 .SS "\fBAnimationScript\fP fillGradient (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, \fBColor\fP endColor)"
 
+.PP
+References \fBstart()\fP\&.
 .SS "\fBAnimationScript\fP fillGradient (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, number endColorRGBA)"
 
+.PP
+References \fBstart()\fP\&.
 .SS "\fBAnimationScript\fP fillGradient (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, string endColorName)"
 
+.PP
+References \fBstart()\fP\&.
 .SS "\fBAnimationScript\fP fillGradient (\fBPoint\fP start, number startColorRGBA, \fBPoint\fP end, \fBColor\fP endColor)"
 
+.PP
+References \fBstart()\fP\&.
 .SS "\fBAnimationScript\fP fillGradient (\fBPoint\fP start, number startColorRGBA, \fBPoint\fP end, number endColorRGBA)"
 
+.PP
+References \fBstart()\fP\&.
 .SS "\fBAnimationScript\fP fillGradient (\fBPoint\fP start, number startColorRGBA, \fBPoint\fP end, string endColorName)"
 
+.PP
+References \fBstart()\fP\&.
 .SS "\fBAnimationScript\fP fillGradient (\fBPoint\fP start, string startColorName, \fBPoint\fP end, \fBColor\fP endColor)"
 
+.PP
+References \fBstart()\fP\&.
 .SS "\fBAnimationScript\fP fillGradient (\fBPoint\fP start, string startColorName, \fBPoint\fP end, number endColorRGBA)"
 
+.PP
+References \fBstart()\fP\&.
 .SS "\fBAnimationScript\fP fillGradient (\fBPoint\fP start, string startColorName, \fBPoint\fP end, string endColorName)"
 
+.PP
+References \fBstart()\fP\&.
 .SS "\fBAnimationScript\fP fillOpacity (number opacity)"
 
 .SS "\fBAnimationScript\fP fillRadialGradient (\fBPoint\fP center, \fBColor\fP centerColor, number radius, \fBColor\fP endColor)"
@@ -1526,6 +1801,8 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 
 .PP
 References \fBAnimated::Animated()\fP\&.
+.PP
+Referenced by \fBsetFollowAnimClock()\fP\&.
 .SS "\fBAnimationScript\fP font (\fBFont\fP font)"
 
 .PP
@@ -1545,7 +1822,39 @@ Referenced by \fBfont()\fP\&.
 References \fBframe()\fP\&.
 .PP
 Referenced by \fBframe()\fP, and \fBsetFrame()\fP\&.
+.SS "\fBAnimationScript\fP getPart (string name)"
+
+.PP
+Record actions on a named \fBPart\fP of whichever \fBSprite\fP plays this script\&. Resolves the name at playback\&. Returns a recorder selector, not a live \fBPart\fP\&. Its \&.ik association records actions on that \fBPart\fP's optional IK endpoint\&. Missing Parts or absent IK registrations make the selected actions inert\&. Playback copies remain independent after the definition is deleted or played by another \fBSprite\fP\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP Nonempty \fBPart\fP name\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A library-owned selector recorder\&. 
+.RE
+.PP
+\fBExample\fP
+.RS 4
+
+.PP
+.nf
+pdg\&.Animated\&.defineScript("reach\-right\-hand")
+    \&.getPart("right_hand")\&.ik\&.moveTo(point, 0\&.5, pdg\&.easeInOutQuad);
+pdg\&.human\&.playScript("reach\-right\-hand");
+
+.fi
+.PP
+ 
+.RE
+.PP
+
 .SS "\fBAnimationScript\fP hide ()"
+
+.SS "\fBAnimationScript\fP importDefinition (string json)"
 
 .SS "\fBAnimationScript\fP lightOffset (\fBOffset\fP offset)"
 
@@ -1577,6 +1886,15 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 
 .SS "\fBAnimationScript\fP matchFadeTo (\fBCamera\fP destination, \fBCameraMatchFadeOptions\fP options)"
 
+.SS "\fBAnimationScript\fP morph (\fBPolygon\fP target, number seconds, number easing = \fRundefined\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
 .SS "\fBAnimationScript\fP moveBehind (\fBSprite\fP sprite)"
 
 .PP
@@ -1599,25 +1917,32 @@ Parameter \fRsprite:\fP \fR\fBSprite\fP\fP or \fRnull\fP\&.
 
 .SS "\fBAnimationScript\fP moveToFront ()"
 
+.SS "\fBAnimationScript\fP pause ()"
+
 .SS "\fBAnimationScript\fP polarOffset (\fBOffset\fP offset)"
+
+.SS "\fBAnimationScript\fP resetMotionHistory ()"
+
+.SS "\fBAnimationScript\fP resetTwistBreak ()"
+
+.SS "\fBAnimationScript\fP resume ()"
 
 .SS "\fBAnimationScript\fP roundedCorners (number radius)"
 
-.SS "\fBAnimationScript\fP setAnimationPhysicsDriveSettings (\fBAnimationPhysicsDriveSettings\fP settings)"
+.SS "\fBAnimationScript\fP setAutomaticSpatialEffects (boolean distanceGain = \fRundefined\fP, boolean pan = \fRundefined\fP, boolean doppler = \fRundefined\fP)"
 
-.SS "\fBAnimationScript\fP setAnimationPhysicsDriveSettings (\fBAnimationPhysicsDriveSettings\fP settings, number bone, boolean includeDescendants = \fRundefined\fP)"
+.SS "\fBAnimationScript\fP setCameraFacing (number yaw, number pitch)"
 
-.SS "\fBAnimationScript\fP setAnimationPhysicsDriveSettings (\fBAnimationPhysicsDriveSettings\fP settings, string bone, boolean includeDescendants = \fRundefined\fP)"
+.SS "\fBAnimationScript\fP setClock (number clock)"
 
-.SS "\fBAnimationScript\fP setAnimationPhysicsMode (number mode, number bone, boolean includeDescendants = \fRundefined\fP, number recoveryTime = \fRundefined\fP, number direction = \fRundefined\fP)"
+.SS "\fBAnimationScript\fP setClock (number clock, \fBScene\fP scene = \fRundefined\fP)"
 
-.SS "\fBAnimationScript\fP setAnimationPhysicsMode (number mode, number recoveryTime = \fRundefined\fP, number direction = \fRundefined\fP)"
-
-.SS "\fBAnimationScript\fP setAnimationPhysicsMode (number mode, string bone, boolean includeDescendants = \fRundefined\fP, number recoveryTime = \fRundefined\fP, number direction = \fRundefined\fP)"
-
-.SS "\fBAnimationScript\fP setAnimationPhysicsRoot (number bone)"
-
-.SS "\fBAnimationScript\fP setAnimationPhysicsRoot (string bone)"
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRscene:\fP \fR\fBScene\fP\fP or \fRnull\fP\&. 
+.RE
+.PP
 
 .SS "\fBAnimationScript\fP setDeadzone (\fBRect\fP bounds)"
 
@@ -1625,6 +1950,10 @@ Parameter \fRsprite:\fP \fR\fBSprite\fP\fP or \fRnull\fP\&.
 
 .SS "\fBAnimationScript\fP setEmissionRate (number particlesPerSecond)"
 
+.SS "\fBAnimationScript\fP setFollowAnimClock (boolean follow)"
+
+.PP
+References \fBfollow()\fP\&.
 .SS "\fBAnimationScript\fP setFollowOffset (\fBOffset\fP offset)"
 
 .SS "\fBAnimationScript\fP setFrame (number frame)"
@@ -1643,33 +1972,12 @@ Parameter \fRmaskImage:\fP \fR\fBImage\fP\fP or \fRnull\fP\&.
 .RE
 .PP
 
-.SS "\fBAnimationScript\fP setIKDriveTarget (\fBPart\fP middle, \fBPart\fP tip, \fBPoint\fP target, number maxForce, number maxTorque, number space = \fRundefined\fP, number bendDirection = \fRundefined\fP, number influence = \fRundefined\fP, number frequency = \fRundefined\fP, number dampingRatio = \fRundefined\fP)"
+.SS "\fBAnimationScript\fP setGroup (\fBSoundGroup\fP group)"
 
 .PP
 \fBNote\fP
 .RS 4
-Parameter \fRmiddle:\fP \fR\fBPart\fP\fP or \fRnull\fP\&. 
-
-.PP
-Parameter \fRtip:\fP \fR\fBPart\fP\fP or \fRnull\fP\&. 
-.RE
-.PP
-
-.SS "\fBAnimationScript\fP setIKLimits (number minAngle, number maxAngle)"
-
-.SS "\fBAnimationScript\fP setIKLimits (number minimum, number maximum)"
-
-.SS "\fBAnimationScript\fP setIKLimits (\fBPhysicsConstraint\fP constraint)"
-
-.SS "\fBAnimationScript\fP setIKTarget (\fBPart\fP middle, \fBPart\fP tip, \fBPoint\fP target, number space = \fRundefined\fP, number bendDirection = \fRundefined\fP, number influence = \fRundefined\fP)"
-
-.PP
-\fBNote\fP
-.RS 4
-Parameter \fRmiddle:\fP \fR\fBPart\fP\fP or \fRnull\fP\&. 
-
-.PP
-Parameter \fRtip:\fP \fR\fBPart\fP\fP or \fRnull\fP\&. 
+Parameter \fRgroup:\fP \fR\fBSoundGroup\fP\fP or \fRnull\fP\&. 
 .RE
 .PP
 
@@ -1677,13 +1985,30 @@ Parameter \fRtip:\fP \fR\fBPart\fP\fP or \fRnull\fP\&.
 
 .SS "\fBAnimationScript\fP setImage (\fBImage\fP image, \fBRect\fP localBounds)"
 
+.SS "\fBAnimationScript\fP setInputEnabled (boolean enabled)"
+
 .SS "\fBAnimationScript\fP setLifetime (number seconds)"
 
 .SS "\fBAnimationScript\fP setLookAhead (number seconds)"
 
+.SS "\fBAnimationScript\fP setLooping (boolean looping)"
+
 .SS "\fBAnimationScript\fP setMouseDetectMode (number collisionType = \fRundefined\fP)"
 
+.SS "\fBAnimationScript\fP setMute (boolean muted)"
+
 .SS "\fBAnimationScript\fP setOpacity (number opacity)"
+
+.SS "\fBAnimationScript\fP setPan (number pan)"
+
+.SS "\fBAnimationScript\fP setParent (\fBSoundGroup\fP parent)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRparent:\fP \fR\fBSoundGroup\fP\fP or \fRnull\fP\&. 
+.RE
+.PP
 
 .SS "\fBAnimationScript\fP setParentPart (\fBPart\fP parent)"
 
@@ -1700,11 +2025,117 @@ Parameter \fRparent:\fP \fR\fBPart\fP\fP or \fRnull\fP\&.
 
 .SS "\fBAnimationScript\fP setParticleTemplate (\fBParticle\fP particle)"
 
+.SS "\fBAnimationScript\fP setPausePolicy (number policy)"
+
+.SS "\fBAnimationScript\fP setPhysicsMode (number mode, number recoverySeconds = \fRundefined\fP)"
+
+.SS "\fBAnimationScript\fP setPitch (number octaves)"
+
 .SS "\fBAnimationScript\fP setPixelSnapping (boolean snap = \fRundefined\fP)"
+
+.SS "\fBAnimationScript\fP setPlaybackRange (number fromSeconds = \fRundefined\fP, number lengthSeconds = \fRundefined\fP)"
+
+.SS "\fBAnimationScript\fP setPlaybackRate (number rate)"
+
+.SS "\fBAnimationScript\fP setPolygon (\fBPolygon\fP polygon)"
+
+.SS "\fBAnimationScript\fP setRigPhysicsDriveSettings (\fBRigPhysicsDriveSettings\fP settings)"
+
+.SS "\fBAnimationScript\fP setRigPhysicsDriveSettings (\fBRigPhysicsDriveSettings\fP settings, \fBBone\fP bone, boolean includeDescendants = \fRundefined\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRbone:\fP \fR\fBBone\fP\fP or \fRnull\fP\&. 
+.RE
+.PP
+
+.SS "\fBAnimationScript\fP setRigPhysicsDriveSettings (\fBRigPhysicsDriveSettings\fP settings, number bone, boolean includeDescendants = \fRundefined\fP)"
+
+.SS "\fBAnimationScript\fP setRigPhysicsDriveSettings (\fBRigPhysicsDriveSettings\fP settings, \fBPart\fP bone, boolean includeDescendants = \fRundefined\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRbone:\fP \fR\fBPart\fP\fP or \fRnull\fP\&. 
+.RE
+.PP
+
+.SS "\fBAnimationScript\fP setRigPhysicsDriveSettings (\fBRigPhysicsDriveSettings\fP settings, string bone, boolean includeDescendants = \fRundefined\fP)"
+
+.SS "\fBAnimationScript\fP setRigPhysicsMode (number mode, \fBBone\fP bone, boolean includeDescendants = \fRundefined\fP, number recoveryTime = \fRundefined\fP, number direction = \fRundefined\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRbone:\fP \fR\fBBone\fP\fP or \fRnull\fP\&. 
+.RE
+.PP
+
+.SS "\fBAnimationScript\fP setRigPhysicsMode (number mode, number bone, boolean includeDescendants = \fRundefined\fP, number recoveryTime = \fRundefined\fP, number direction = \fRundefined\fP)"
+
+.SS "\fBAnimationScript\fP setRigPhysicsMode (number mode, number recoveryTime = \fRundefined\fP, number direction = \fRundefined\fP)"
+
+.SS "\fBAnimationScript\fP setRigPhysicsMode (number mode, \fBPart\fP bone, boolean includeDescendants = \fRundefined\fP, number recoveryTime = \fRundefined\fP, number direction = \fRundefined\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRbone:\fP \fR\fBPart\fP\fP or \fRnull\fP\&. 
+.RE
+.PP
+
+.SS "\fBAnimationScript\fP setRigPhysicsMode (number mode, string bone, boolean includeDescendants = \fRundefined\fP, number recoveryTime = \fRundefined\fP, number direction = \fRundefined\fP)"
+
+.SS "\fBAnimationScript\fP setRigPhysicsRoot (\fBBone\fP bone)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRbone:\fP \fR\fBBone\fP\fP or \fRnull\fP\&. 
+.RE
+.PP
+
+.SS "\fBAnimationScript\fP setRigPhysicsRoot (number bone)"
+
+.SS "\fBAnimationScript\fP setRigPhysicsRoot (\fBPart\fP bone)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRbone:\fP \fR\fBPart\fP\fP or \fRnull\fP\&. 
+.RE
+.PP
+
+.SS "\fBAnimationScript\fP setRigPhysicsRoot (string bone)"
+
+.SS "\fBAnimationScript\fP setRigPhysicsRootMode (number mode)"
+
+.SS "\fBAnimationScript\fP setScene (\fBScene\fP scene)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRscene:\fP \fR\fBScene\fP\fP or \fRnull\fP\&. 
+.RE
+.PP
 
 .SS "\fBAnimationScript\fP setSeed (number seed)"
 
 .SS "\fBAnimationScript\fP setSmoothing (number seconds)"
+
+.SS "\fBAnimationScript\fP setSound (\fBSound\fP sound)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRsound:\fP \fR\fBSound\fP\fP or \fRnull\fP\&. 
+.RE
+.PP
+
+.SS "\fBAnimationScript\fP setSpace (number space)"
+
+.SS "\fBAnimationScript\fP setSpatialMode (number mode)"
 
 .SS "\fBAnimationScript\fP setSpread (number radians)"
 
@@ -1712,13 +2143,21 @@ Parameter \fRparent:\fP \fR\fBPart\fP\fP or \fRnull\fP\&.
 
 .SS "\fBAnimationScript\fP setTransform (\fBAffineTransform\fP matrix)"
 
-.SS "\fBAnimationScript\fP setupPhysicsFromAnimationRig (number totalMass, number unitsPerMeter = \fRundefined\fP)"
+.SS "\fBAnimationScript\fP setTwistBreakTorque (number torque)"
+
+.SS "\fBAnimationScript\fP setTwistChain (number weight = \fRundefined\fP, number stiffness = \fRundefined\fP)"
+
+.SS "\fBAnimationScript\fP setTwistLimits (number minimum, number maximum)"
+
+.SS "\fBAnimationScript\fP setupRigPhysics (number totalMass, number unitsPerMeter = \fRundefined\fP)"
 
 .SS "\fBAnimationScript\fP setVelocityInheritance (number fraction)"
 
 .SS "\fBAnimationScript\fP setViewBounds (\fBRect\fP bounds)"
 
 .SS "\fBAnimationScript\fP setViewport (\fBRect\fP viewport)"
+
+.SS "\fBAnimationScript\fP setVolume (number volume)"
 
 .SS "\fBAnimationScript\fP setWantsAnimEndEvents (boolean wantsThem = \fRundefined\fP)"
 
@@ -1738,9 +2177,19 @@ Parameter \fRparent:\fP \fR\fBPart\fP\fP or \fRnull\fP\&.
 References \fBzoom()\fP\&.
 .SS "\fBAnimationScript\fP show ()"
 
+.SS "\fBAnimationScript\fP skip (number deltaSeconds)"
+
+.SS "\fBAnimationScript\fP skipTo (number positionSeconds)"
+
 .SS "\fBAnimationScript\fP sphereRotation (number rotation)"
 
+.SS "\fBAnimationScript\fP start ()"
+
+.PP
+Referenced by \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, and \fBfillGradient()\fP\&.
 .SS "\fBAnimationScript\fP startEmitting ()"
+
+.SS "\fBAnimationScript\fP stop ()"
 
 .SS "\fBAnimationScript\fP stopEmitting ()"
 
@@ -1778,6 +2227,24 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 
 .SS "\fBAnimationScript\fP translation (\fBOffset\fP offset)"
 
+.SS "\fBAnimationScript\fP twistBy (number radians, number seconds = \fRundefined\fP, number easing = \fRundefined\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.SS "\fBAnimationScript\fP twistTo (number radians, number seconds = \fRundefined\fP, number easing = \fRundefined\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
 .SS "\fBAnimationScript\fP unbindFromBone ()"
 
 .SS "\fBAnimationScript\fP whipPanTo (\fBCamera\fP destination, number seconds, number style = \fRundefined\fP, number blur = \fRundefined\fP, number easing = \fRundefined\fP)"
@@ -1811,6 +2278,19 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 
 .PP
 References \fBzoom()\fP\&.
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBAnimationScript\fP ik"
+
+.PP
+Record actions on the selected \fBPart\fP's optional IK endpoint\&. Use normal \fBAnimated\fP movement, rotation and script composition methods on the returned recorder\&. No live \fBPart\fP or IK registration is created while defining it\&. Read-only property\&. 
+.SS "\fBPhysicsScript\fP physics"
+
+.PP
+Read a body-command recorder for this script selector\&. Read-only property\&.
+
+.PP
+Use at the root for the playback \fBSprite\fP or after getPart(name) for that \fBPart\fP\&. See \fBphysics_script_contract\fP for timing, optional bodies and return semantics\&. 
 
 .SH "Author"
 .PP 

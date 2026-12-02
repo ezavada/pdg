@@ -11,7 +11,7 @@ If absent, creates a dynamic body at the owner's current transform and stops pro
 
 \return The owner's PhysicsBody reference. Use addRef()/release() if retaining it after removal or owner destruction.
 
-\note Parts created by Sprite::setupAnimationPhysics() use their solved bone and fixed capsule offset. Their immediate transform edits, rebinding, reparenting and removal require disabling the rig first; operate on their `.physics` bodies to control physical motion.
+\note Parts created by Sprite::setupRigPhysics() use their solved bone and fixed capsule offset. Their immediate transform edits, rebinding, reparenting and removal require disabling the rig first; operate on their `.physics` bodies to control physical motion.
 
 \note Dynamic bodies own movement and rotation. Programmed movement/spin requests on their owners throw; immediate setters teleport the body. Dynamic and static Parts retain their world position as ancestors move; kinematic Parts follow their animated parent frame. Physical transforms publish in parent-before-child order after authored animation. Local artwork may have zero scale, but a physical Part requires an invertible parent frame.
 
@@ -22,9 +22,9 @@ If absent, creates a dynamic body at the owner's current transform and stops pro
 \fn void pdg::Part::removePhysicsBody()
 \brief Detach the optional physics body.
 
-Restores the physics property to PhysicsBody.NoPhysics. A retained body keeps its state, loses its owner/solver, and can be advanced with PhysicsBody.step(). Calling when no body exists is harmless. A mapped rig body requires Sprite::disableAnimationPhysics() first; otherwise this operation throws without removing it.
+Restores the physics property to PhysicsBody.NoPhysics. A retained body keeps its state and loses its owner, solver and simulation clock. It no longer advances. Calling when no body exists is harmless. A mapped rig body requires Sprite::removeRigPhysics() first; otherwise this operation throws without removing it.
 
-\see setupPhysicsBody(), PhysicsBody::step()
+\see setupPhysicsBody(), Scene::advance()
 */
 
 /**
@@ -108,7 +108,7 @@ Clears direct bone, animation-binding, and socket associations. Keeps any explic
 */
 
 /**
-\fn Part & pdg::Part::bindToAnimationBinding(const std::string & name)
+\fn Part & pdg::Part::bindToRigObject(const std::string & name)
 \brief Follow an authored binding.
 
 Replaces the previous authored frame and explicit parent while retaining local offsets. Does not copy or hide the authored artwork. Replacing the rig invalidates this association. Unknown names or dynamic-body reparenting throw.
@@ -119,11 +119,11 @@ Replaces the previous authored frame and explicit parent while retaining local o
 
 \note Enable the owning Sprite's animation pose before binding.
 
-\see getAnimationBindingName(), unbindFromBone()
+\see getRigObjectName(), unbindFromBone()
 */
 
 /**
-\fn Part & pdg::Part::bindToAnimationSocket(const std::string & name)
+\fn Part & pdg::Part::bindToSocket(const std::string & name)
 \brief Follow an authored socket.
 
 Replaces the previous authored frame and explicit parent while retaining local offsets. Does not copy or hide the authored artwork. Replacing the rig invalidates this association. Unknown names or dynamic-body reparenting throw.
@@ -134,32 +134,32 @@ Replaces the previous authored frame and explicit parent while retaining local o
 
 \note Enable the owning Sprite's animation pose before binding.
 
-\see getAnimationSocketName(), unbindFromBone()
+\see getSocketName(), unbindFromBone()
 */
 
 /**
-\fn std::string pdg::Part::getAnimationBindingName() const
+\fn std::string pdg::Part::getRigObjectName() const
 \brief Read the followed authored binding name.
 
 \return The binding name, or an empty string if none is current.
 
-\see bindToAnimationBinding()
+\see bindToRigObject()
 */
 
 /**
-\fn std::string pdg::Part::getAnimationSocketName() const
+\fn std::string pdg::Part::getSocketName() const
 \brief Read the followed authored socket name.
 
 \return The socket name, or an empty string if none is current.
 
-\see bindToAnimationSocket()
+\see bindToSocket()
 */
 
 /**
 \fn Part & pdg::Part::setDrawing(const Drawing & drawing)
 \brief Assign editable Drawing artwork.
 
-Retains shared drawing contents, including later ElementRef edits. Replaces existing content without changing the Part's name, logical dimensions, animation, parent frame, or physics body. Parts draw after the owner's original artwork, in creation order.
+Retains shared drawing contents, including later ElementRef edits. Replaces existing content without changing the Part's name, logical dimensions, animation, parent frame, or physics body. Parts draw after the owner's original artwork, in creation order. Drawing opacity multiplies the Sprite's opacity by the inherited alpha of the attached Bone, socket or rig object. Child Parts inherit their outermost Part's attachment alpha; artwork fill and line opacity multiply this result. Unbound Parts use Sprite opacity alone. This also applies when rig physics controls the Part.
 
 \param drawing Drawing whose geometry is expressed in this Part's local coordinates.
 
@@ -215,35 +215,7 @@ Returns drawing geometry bounds. In Sprite or World space, returns an axis-align
 \see setDrawing(), setImage(), getTransform()
 */
 
-/**
-\fn bool pdg::Part::solveIK(Part * middle, Part * tip, const Point & target, int space, int bendDirection, double influence)
-\brief Aim a contiguous two-segment Part chain.
 
-Rotates this Part and its middle child to bring the tip toward the target. Segment lengths come from the child joint offsets, not artwork dimensions. Unreachable targets clamp to available reach. With positive influence, this replaces rotation tweens and spin on the two solved joints.
-
-\param middle Direct child of this Part.
-\param tip Direct child of middle, in the same Sprite.
-\param target Finite target position in the selected space.
-\param space Integer \c pdg::partSpace_Local, \c pdg::partSpace_Sprite, or \c pdg::partSpace_World constant. World coordinates belong to the owning layer. For this solver, Local means this root Part's parent frame.
-\param bendDirection Integer +1 or -1 selecting the elbow side.
-\param influence Finite blend amount from 0 (unchanged) to 1 (full solve).
-
-\return True when the resulting tip reaches the target within tolerance; false when it cannot, including partial influence.
-
-\note All three Parts must share a Sprite and form a direct chain. The root scale must be nonzero with equal absolute axes. Zero-length segments, singular parent frames, and dynamic bodies are rejected before changing either joint.
-
-\par Example
-\code{.cpp}
-auto* root = sprite->createPart("armRoot");
-auto* middle = sprite->createPart("elbow");
-auto* tip = sprite->createPart("handTip");
-middle->setParentPart(root).setLocation(pdg::Point(10, 0));
-tip->setParentPart(middle).setLocation(pdg::Point(8, 0));
-root->solveIK(middle, tip, pdg::Point(12, 8), pdg::partSpace_Sprite);
-\endcode
-
-\see setParentPart(), getTransform()
-*/
 
 /**
 \fn Part * pdg::Part::attachSprite(Sprite * child, int placement, Part * childMount)
@@ -300,11 +272,14 @@ Preserves the child's last published world pose and leaves this mounting Part av
 
 /**
 \fn Part * pdg::Part::getParentPart() const
-\brief Read the explicit Part parent.
+\brief Read the explicit or skeletal Part parent.
 
-\return The explicit parent Part, or nullptr. Authored bone/binding/socket parents are queried separately. The returned pointer is borrowed; retain it if keeping it beyond the owner/attachment lifetime.
+\return The explicit or skeletal parent Part, or nullptr. RigObject/socket attachment frames are queried separately. The returned pointer is borrowed; retain it if keeping it beyond the owner/attachment lifetime.
 
 \see setParentPart()
+
+Bone-bound Parts resolve the parent bone name to a Part in the owning Sprite.
+An absent parent Part returns null. Reading does not create a parent.
 */
 
 /**
@@ -350,101 +325,97 @@ A local point (x, y) maps to (a*x + c*y + tx, b*x + d*y + ty). Logical width, he
 \see setParentPart(), getContentBounds()
 */
 
-/**
-\fn bool pdg::Part::animate(double seconds)
-\brief Advance a detached Part.
 
-Advances inherited programmed animation and any basic physics body, or publishes its world-solver state. The owning Sprite advances attached Parts automatically.
 
-\param seconds Finite nonnegative elapsed time in seconds.
 
-\return True if animation values changed or a physics body is present.
 
-\note Call manually only for a retained detached Part; do not step an attached Part twice.
 
-\see Sprite::removePart(), AnimatedBase::pauseSchedule()
-*/
+
 
 /**
-\fn Part & pdg::Part::setIKTarget(Part * middle, Part * tip, const Point & target, int space, int bendDirection, double influence)
-\brief Maintain a target for a contiguous two-segment Part chain.
+\fn pdg::Part& pdg::Part::setDrawingUpdater(DrawingUpdater callback, const std::vector<BoneId>& bones, const Rect& bounds)
+\brief Prepare retained artwork when resolved twist inputs change.
 
-Registers or replaces this root's controller without changing the current pose.
-During a Sprite step, all Parts advance their local animation and callbacks first;
-controllers then run in parent-before-child order, followed by physical publication.
-Calling animate() directly on this Part also runs its controller after its own
-local animation. Do not manually step Parts that their Sprite already updates.
+Installs one synchronous callback taking const PartDrawingUpdate&. Its drawing
+is an owning shared handle to the current content, initial marks first successful
+preparation, and bones/previousBones contain PartTwistSample values in dependency
+order: bone ID, resolved local twist and chainTwist in radians, and broken flag.
+Initial previous samples equal current samples. Copy the update to retain it.
 
-The solver uses the same joint offsets, coordinate spaces, scale rules, elbow side,
-and influence as solveIK(). Positive influence replaces rotation tweens and spin on
-this root and the middle joint when solving. Controllers that would write the same
-joint are rejected before replacing an existing registration. Independent chains
-may coexist. The target remains active until clearIKTarget() or removal of this root.
+Automatic preparation runs immediately before visible rendering, after current
+pose/twist sampling. Unchanged samples reuse content. Hidden layers, zero Sprite
+opacity and an offscreen conservative envelope defer preparation. Explicit
+updateDrawing() also prepares offscreen/headless Parts without advancing time.
 
-\param middle Direct child of this Part.
-\param tip Direct child of middle, in the same Sprite.
-\param target Finite target position in the selected space.
-\param space partSpace_Local (root's parent frame), partSpace_Sprite, or partSpace_World (owning-layer coordinates). Defaults to World.
-\param bendDirection Integer +1 or -1 selecting elbow side; defaults to +1.
-\param influence Finite amount in [0,1], default 1. Partial influence approaches the goal on successive solves.
-\return This Part, for chaining.
+The context includes cameraFacing and previousCameraFacing; the latter is the
+last successful sample, or the current viewpoint on the initial update.
+Viewpoint changes refresh the cache even with no bone dependencies.
 
-\note Requires valid contiguous joints, nonzero segment lengths, nonsingular
-parent transforms and equal absolute root scale axes. Dynamic bodies reject direct
-IK; this controller supports nonphysical and kinematic Parts. It does not create
-physical joints or drives. If a later edit invalidates the chain, the controller
-holds its rotation edits and records getIKError(); valid geometry resumes solving.
-An unreachable target clamps to the available reach and is not a configuration error.
+\param callback Callable that edits retained Drawing/ElementRef handles, deriving
+coordinates from a rest shape. May replace content; Part transform, ownership,
+nested preparation and updater-registration changes are forbidden inside callbacks.
+Drawing edits preceding an exception remain; updates are not transactional.
+\param bones Unique valid IDs in the owner's enabled rig. Empty means viewpoint changes and explicit
+invalidation trigger updates and requires no rig. Names are resolved by the caller.
+\param bounds Finite Part-local Rect of positive size enclosing every deformation
+and its strokes. Culling uses it before geometry preparation.
+\return This Part for chaining.
 
-Initial Sprite/Layer snapshots preserve the controller configuration, Part IDs,
-last reached status and error text in both resource modes. Links are resolved after
-all Parts, parents and bodies exist. Invalid live configurations reject saving;
-malformed controller references reject restoration before replacing the Part graph.
+Failure records getDrawingUpdateError() and suspends preparation until explicit
+invalidation or reinstallation. Rig replacement requires reinstallation. Part
+removal releases the callback. Serialization rejects installed updaters. Bounds,
+hit tests and colliders read cached content without invoking callbacks. Frame
+colliders may follow changed cached geometry on their next normal refresh. Editable
+content is shared by setDrawing(); create distinct drawings per character.
+
+\note Requires an attached Part. GUI support is needed for Drawing edits; cache
+sampling and explicit preparation support headless use with no drawing.
 
 \par Example
 \code{.cpp}
-auto* shoulder = sprite->createPart("shoulder");
-auto* elbow = sprite->createPart("elbow");
-auto* wrist = sprite->createPart("wrist");
-elbow->setParentPart(shoulder).setLocation(pdg::Point(10, 0));
-wrist->setParentPart(elbow).setLocation(pdg::Point(8, 0));
-shoulder->setIKTarget(elbow, wrist, pdg::Point(12, 8), pdg::partSpace_Sprite);
-// The Sprite's regular animation step keeps solving toward this target.
-// Later: shoulder->clearIKTarget();
+auto drawing = std::shared_ptr<pdg::Drawing>(pdg::Drawing::create());
+auto line = std::shared_ptr<pdg::ElementRef>(drawing->addLine({0,0}, {20,0},
+    pdg::Attributes().lineColor(pdg::Color(128,64,32)).lineThickness(1)));
+auto* part = sprite.createPart("forearm_detail");
+auto bone = sprite.getBone("left_forearm")->getId();
+part->bindToBone(bone).setDrawing(*drawing).setDrawingUpdater(
+    [line](const pdg::PartDrawingUpdate& update) {
+        line->changeControlPoint(1, {20, float(3 * std::sin(update.bones[0].chainTwist))});
+    }, {bone}, {-1,-4,21,4});
 \endcode
-\see solveIK(), clearIKTarget(), hasIKTarget(), isIKTargetReached(), getIKError()
+\see invalidateDrawing(), updateDrawing(), clearDrawingUpdater()
+*/
+/**
+\fn pdg::Part& pdg::Part::clearDrawingUpdater()
+\brief Remove the updater while retaining current artwork.
+\return This Part for chaining. Call outside drawing/pose callbacks.
+*/
+/**
+\fn bool pdg::Part::hasDrawingUpdater() const
+\brief Return whether an updater is installed, including a failed updater.
+\return True when installed.
+*/
+/**
+\fn pdg::Part& pdg::Part::invalidateDrawing()
+\brief Request preparation and clear any updater error for retry.
+\return This Part for chaining. Does not immediately invoke the callback.
+*/
+/**
+\fn bool pdg::Part::updateDrawing()
+\brief Explicitly prepare artwork without rendering or advancing time.
+\return True on a successful invocation; false if unchanged, detached, unregistered
+or failed. getDrawingUpdateError() distinguishes failure. Nested preparation throws.
+*/
+/**
+\fn const std::string& pdg::Part::getDrawingUpdateError() const
+\brief Read the latest preparation error, empty after registration/invalidation.
+\return Borrowed error string owned by this Part.
 */
 
 /**
-\fn Part & pdg::Part::clearIKTarget()
-\brief Stop this root’s scheduled IK controller.
+\page ik_ccd_solver Cyclic coordinate descent IK
 
-Keeps the current pose, clears its error and reached status, and releases its rotation channels for later programming. Physical IK also clears and releases its body drives while retaining velocities and independent loads. Harmless when no controller is registered.
+solverCCDIK is an optional builtin solver accepted by Sprite::createIK() alongside solverFABRIK. FABRIK remains the default. CCD rotates joints from the tip toward the root, applying the input local angle limits on each coordinate update. It preserves translations, scales and endpoint rotation. tolerance and maxIterations bound solving; unreachable or constrained targets can finish with a residual error. bendDirection biases a straight chain's escape seed, rather than imposing a permanent joint constraint. Use angle limits to enforce a bend branch.
 
-\return This Part, for chaining.
-\see setIKTarget()
-*/
-
-/**
-\fn bool pdg::Part::hasIKTarget() const
-\brief Check whether this Part owns a scheduled IK controller.
-
-\return True even while an invalidated controller is holding an error; false after clearing or root removal.
-\see setIKTarget()
-*/
-
-/**
-\fn bool pdg::Part::isIKTargetReached() const
-\brief Check whether the scheduled IK controller has reached its target.
-
-\return For direct IK, the result of the last scheduled solve, false before the first solve; later transform edits do not update it. For physical IK, whether the current physical endpoint reaches the target within tolerance, recomputed on each query. False without a controller or while it has a configuration error.
-\see setIKTarget()
-*/
-
-/**
-\fn const std::string & pdg::Part::getIKError() const
-\brief Read a scheduled IK configuration error.
-
-\return The last scheduled solve error, or an empty string after registration, successful solving, or clearing. Unreachable targets and partial influence report no error; use isIKTargetReached() for their result.
-\see setIKTarget()
+Both builtin solvers use the same controller ownership, target spaces, live limits, influence, diagnostics and runtime bindings. Registered CCD controllers preserve solver identity in snapshots. Older FABRIK snapshots restore with their original solver. Arbitrary callback solvers keep their existing runtime-only snapshot restriction.
 */

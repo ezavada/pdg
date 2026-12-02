@@ -26,7 +26,7 @@
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
    <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -156,6 +156,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a4cc8439cc44d37f12416843e9a22e12a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Draw a vector (arrow) from origin to the specified endpoint.  <br /></td></tr>
 <tr class="memitem:a6cfc88cfa2c8d94d9199ae9af9e658a2" id="r_a6cfc88cfa2c8d94d9199ae9af9e658a2"><td class="memItemLeft"><a class="el" href="classpdg_1_1_camera.html">Camera</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6cfc88cfa2c8d94d9199ae9af9e658a2">getCamera</a> ()</td></tr>
 <tr class="memitem:abd692f2e1fa084b37e2236645ab6e3c8" id="r_abd692f2e1fa084b37e2236645ab6e3c8"><td class="memItemLeft"><a class="el" href="classpdg_1_1_point.html">Point</a>&#160;</td><td class="memItemRight"><a class="el" href="#abd692f2e1fa084b37e2236645ab6e3c8">getCameraAnchor</a> ()</td></tr>
+<tr class="memitem:aee2f08d2f0f671e07a6dff499eea108e" id="r_aee2f08d2f0f671e07a6dff499eea108e"><td class="memItemLeft"><a class="el" href="classpdg_1_1_camera.html">Camera</a>&#160;</td><td class="memItemRight"><a class="el" href="#aee2f08d2f0f671e07a6dff499eea108e">getCameraAt</a> (<a class="el" href="classpdg_1_1_point.html">Point</a> point, uint index=0)</td></tr>
+<tr class="memdesc:aee2f08d2f0f671e07a6dff499eea108e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find a camera under a port-coordinate point.  <br /></td></tr>
 <tr class="memitem:ad55fe216ec7dc327bb2181e7e5f6c5a9" id="r_ad55fe216ec7dc327bb2181e7e5f6c5a9"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#ad55fe216ec7dc327bb2181e7e5f6c5a9">getCameraDrawingEnabled</a> ()</td></tr>
 <tr class="memitem:a374c66dd05df6bdf665859ae4a67aebc" id="r_a374c66dd05df6bdf665859ae4a67aebc"><td class="memItemLeft"><a class="el" href="classpdg_1_1_rect.html">Rect</a>&#160;</td><td class="memItemRight"><a class="el" href="#a374c66dd05df6bdf665859ae4a67aebc">getClipRect</a> ()</td></tr>
 <tr class="memdesc:a374c66dd05df6bdf665859ae4a67aebc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the current clipping rectangle in <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> coordinates.  <br /></td></tr>
@@ -165,6 +167,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a5838547c66ec2c94eb8e36ddf651c7fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">get the <a class="el" href="classpdg_1_1_image.html" title="A bitmap image that can be blitted onto the screen.">Image</a> that is being used as the cursor <em>NOT IMPLEMENTED</em>  <br /></td></tr>
 <tr class="memitem:ac1475b21a8896e8cbaf2743a5e34e724" id="r_ac1475b21a8896e8cbaf2743a5e34e724"><td class="memItemLeft"><a class="el" href="classpdg_1_1_rect.html">Rect</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac1475b21a8896e8cbaf2743a5e34e724">getDrawingArea</a> ()</td></tr>
 <tr class="memdesc:ac1475b21a8896e8cbaf2743a5e34e724"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the total drawing area rectangle for this port.  <br /></td></tr>
+<tr class="memitem:a3dc00b1ee49d0c4e0bc658c39434ce87" id="r_a3dc00b1ee49d0c4e0bc658c39434ce87"><td class="memItemLeft"><a class="el" href="classpdg_1_1_sprite.html">Sprite</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3dc00b1ee49d0c4e0bc658c39434ce87">getSpriteAt</a> (<a class="el" href="classpdg_1_1_point.html">Point</a> point, <a class="el" href="classpdg_1_1_camera.html">Camera</a> camera, uint index=0)</td></tr>
+<tr class="memdesc:a3dc00b1ee49d0c4e0bc658c39434ce87"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enumerate <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> hits through one explicit camera.  <br /></td></tr>
 <tr class="memitem:a82d01bb2c874396b5c09ce1dd236f07b" id="r_a82d01bb2c874396b5c09ce1dd236f07b"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#a82d01bb2c874396b5c09ce1dd236f07b">getTextWidth</a> (string text, int size, uint style=<a class="el" href="namespacepdg.html#af77d050299c3f450c1f65342edf5202c">textStyle_Plain</a>, int len=-1)</td></tr>
 <tr class="memdesc:a82d01bb2c874396b5c09ce1dd236f07b"><td class="mdescLeft">&#160;</td><td class="mdescRight">returns the width of the specified text in pixels  <br /></td></tr>
 <tr class="memitem:a21536c12d85833536edf976c0509dda9" id="r_a21536c12d85833536edf976c0509dda9"><td class="memItemLeft"><a class="el" href="classpdg_1_1_point.html">Point</a>&#160;</td><td class="memItemRight"><a class="el" href="#a21536c12d85833536edf976c0509dda9">portToWorld</a> (<a class="el" href="classpdg_1_1_point.html">Point</a> point)</td></tr>
@@ -887,6 +891,48 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="aee2f08d2f0f671e07a6dff499eea108e" name="aee2f08d2f0f671e07a6dff499eea108e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aee2f08d2f0f671e07a6dff499eea108e">&#9670;&#160;</a></span>getCameraAt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_camera.html">Camera</a> getCameraAt </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classpdg_1_1_point.html">Point</a></td>          <td class="paramname"><span class="paramname"><em>point</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint</td>          <td class="paramname"><span class="paramname"><em>index</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Find a camera under a port-coordinate point. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">point</td><td>Finite pointer position in this <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a>'s coordinates. </td></tr>
+    <tr><td class="paramname">index</td><td>Zero-based index among unique matching cameras, from front to back. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The matching <a class="el" href="classpdg_1_1_camera.html" title="Animated view owned by a Port or shared by layers.">Camera</a>, or null outside the <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> or when the index is exhausted.</dd></dl>
+<p><a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a> layers are considered in reverse drawing order, then legacy layers, with the <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a>'s built-in camera as the final fallback. Shared cameras occur only once. Hidden layers, disabled scenes or layer groups, hidden or input-disabled cameras, and ineligible transition destinations are skipped. No <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> hit or click-event subscription is required. Viewport left/top edges are included; right/bottom edges are excluded. <a class="el" href="classpdg_1_1_camera.html" title="Animated view owned by a Port or shared by layers.">Camera</a> opacity and <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> camera-drawing enable do not alter eligibility. Nonfinite positions and noninteger, negative or out-of-range indices throw.</p>
+<dl class="section note"><dt>Note</dt><dd>Requires graphics. Use the <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> which supplied the pointer coordinates.</dd></dl>
+<div class="fragment"><div class="line">pdg.onMouseMove(function(event) {</div>
+<div class="line">    const port = pdg.gfx.getMainPort();</div>
+<div class="line">    for (let index = 0, camera; (camera = port.getCameraAt(event.mousePos, index)); ++index) {</div>
+<div class="line">        const worldPosition = camera.viewToWorld(event.mousePos);</div>
+<div class="line">        console.log(index, worldPosition.x, worldPosition.y);</div>
+<div class="line">    }</div>
+<div class="line">    return false;</div>
+<div class="line">});</div>
+</div><!-- fragment --> <dl class="section see"><dt>See also</dt><dd><a class="el" href="classpdg_1_1_camera.html#a3d13391e1ea88daf0755420a722877af" title="Convert a centered viewport point into world coordinates.">Camera.viewToWorld()</a>, SpriteLayer.portToLayer() </dd></dl>
+
+</div>
+</div>
 <a id="ad55fe216ec7dc327bb2181e7e5f6c5a9" name="ad55fe216ec7dc327bb2181e7e5f6c5a9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad55fe216ec7dc327bb2181e7e5f6c5a9">&#9670;&#160;</a></span>getCameraDrawingEnabled()</h2>
 
@@ -982,6 +1028,50 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Get the total drawing area rectangle for this port. </p>
+
+</div>
+</div>
+<a id="a3dc00b1ee49d0c4e0bc658c39434ce87" name="a3dc00b1ee49d0c4e0bc658c39434ce87"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3dc00b1ee49d0c4e0bc658c39434ce87">&#9670;&#160;</a></span>getSpriteAt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_sprite.html">Sprite</a> getSpriteAt </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classpdg_1_1_point.html">Point</a></td>          <td class="paramname"><span class="paramname"><em>point</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classpdg_1_1_camera.html">Camera</a></td>          <td class="paramname"><span class="paramname"><em>camera</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint</td>          <td class="paramname"><span class="paramname"><em>index</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Enumerate <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> hits through one explicit camera. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">point</td><td>Finite point in this <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a>'s coordinates. </td></tr>
+    <tr><td class="paramname">camera</td><td><a class="el" href="classpdg_1_1_camera.html" title="Animated view owned by a Port or shared by layers.">Camera</a> to query; only layers using this effective camera participate. </td></tr>
+    <tr><td class="paramname">index</td><td>Zero-based hit index, in front-to-back drawing order. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Matching <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a>, or null outside the Port/viewport or when exhausted.</dd></dl>
+<p>Scenes are considered in reverse drawing order, followed by legacy layers. Layers and Sprites are considered front to back. Covered hits remain queryable by index, independently of event subscriptions, hover settings and event consumption. <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a> input, layer-group input, layer visibility, camera input/visibility and transition eligibility all apply. Sprites use their existing mouse-detection geometry; opacity alone does not disable picking. The native result is borrowed. Invalid cameras, nonfinite points and negative/noninteger indices throw.</p>
+<dl class="section note"><dt>Note</dt><dd>Requires graphics and Sprites attached to layers on this <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a>. <div class="fragment"><div class="line">const port = pdg.gfx.getMainPort();</div>
+<div class="line">const camera = scene.getCamera();</div>
+<div class="line">const sprite = port.getSpriteAt(pointerPosition, camera);</div>
+<div class="line">if (sprite) console.log(sprite.spriteId);</div>
+</div><!-- fragment --> </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classpdg_1_1_sprite.html#a4bd8109ca5442c778012793f7a3a6df3" title="Test this Sprite&#39;s geometry through its effective camera.">Sprite.hitTestInCamera()</a>, <a class="el" href="#aee2f08d2f0f671e07a6dff499eea108e" title="Find a camera under a port-coordinate point.">Port.getCameraAt()</a> </dd></dl>
 
 </div>
 </div>

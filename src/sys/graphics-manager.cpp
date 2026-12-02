@@ -65,9 +65,27 @@ GraphicsManager::getMainPort() {
 	return gMainPort; 
 }
 
+bool
+GraphicsManager::isApplicationFocused() {
+    for (const auto* port : mActivePorts) {
+        if (port && !port->mOffscreen && platform_isWindowFocused(port->mPlatformWindowRef)) return true;
+    }
+    return false;
+}
+
 void 
 GraphicsManager::setMainPort(Port* port) {
 	if (!port || !static_cast<PortImpl*>(port)->mOffscreen) gMainPort = static_cast<PortImpl*>(port);
+}
+
+bool GraphicsManager::requestWindowFocus(Port* port) {
+    if (!port) port = gMainPort;
+    for (auto* active : mActivePorts) {
+        if (active == port && !active->mOffscreen) {
+            return platform_requestWindowFocus(active->mPlatformWindowRef);
+        }
+    }
+    return false;
 }
 
 Point 
@@ -209,6 +227,11 @@ GraphicsManager::createWindowPort(const Rect& rect, const char* windName, int bp
     // create the window
     port->mPlatformWindowRef = platform_createWindow(rect.width(), rect.height(), 
     	rect.left, rect.top, bpp, windName);
+    if (!port->mPlatformWindowRef) {
+        if (gMainPort == port) gMainPort = nullptr;
+        delete port;
+        return nullptr;
+    }
 	
 	long contentWidth = 0;
 	long contentHeight = 0;
@@ -285,7 +308,12 @@ GraphicsManager::createFullScreenPort(const Rect& rect, int screenNum, bool allo
 	Rect possibleRect = graphics_getScreenRectForPortSize(reqWidth, reqHeight, screenNum, allowResChange);
     long newWidth = possibleRect.width();
     long newHeight = possibleRect.height();
-    if ((newWidth == 0) || (newHeight == 0)) return 0;
+    if ((newWidth == 0) || (newHeight == 0)) {
+        platform_releaseScreen(screenNum);
+        if (gMainPort == port) gMainPort = nullptr;
+        delete port;
+        return nullptr;
+    }
 
 	bool needResChange = (reqWidth != newWidth) && (reqHeight != newHeight); // both dimensions changed
 	if (needResChange && allowResChange) {
@@ -301,6 +329,12 @@ GraphicsManager::createFullScreenPort(const Rect& rect, int screenNum, bool allo
 
     // create the window
     port->mPlatformWindowRef = platform_createFullscreenWindow(rect.width(), rect.height(), bpp, screenNum);
+    if (!port->mPlatformWindowRef) {
+        platform_releaseScreen(screenNum);
+        if (gMainPort == port) gMainPort = nullptr;
+        delete port;
+        return nullptr;
+    }
 
 	// reposition the window to fill the screen
 	platform_setWindowPosition(port->mPlatformWindowRef, possibleRect.left, possibleRect.top);
@@ -431,12 +465,12 @@ GraphicsManager::switchToFullScreenMode(bool allowResChange, Port* port) {
 	}
 
 	// now resize the window to the requested size
-	platform_resizeWindow(thePort->mPlatformWindowRef, width, height, true);
+	platform_resizeWindow(thePort->mPlatformWindowRef, newWidth, newHeight, true);
 
 	// reposition the window to fill the screen
 	platform_setWindowPosition(thePort->mPlatformWindowRef, targetPortRect.left, targetPortRect.top);
 
-	return true;
+	return platform_isFullScreen(thePort->mPlatformWindowRef);
 }
 
 //! make a port be in a window
@@ -445,7 +479,7 @@ GraphicsManager::switchToFullScreenMode(bool allowResChange, Port* port) {
 bool    
 GraphicsManager::switchToWindowMode(Port* port, const char* windName) {
     PortImpl* thePort = static_cast<PortImpl*>(port);
-	if (!thePort) port = gMainPort;
+	if (!thePort) thePort = gMainPort;
 	if (!thePort || thePort->mOffscreen) return false;
     if (windName == 0) {
         // no window name given, leave it blank

@@ -38,7 +38,7 @@ void proceduralLimits(size_t count,const std::vector<double>& lo,const std::vect
 }
 AnimationFABRIKResult solveAnimationFABRIK(AnimationPose& output,const AnimationFABRIK& c,const AnimationTransform& root) {
     proceduralChain(output,c.chain);
-    require(c.chain.size()>=3,"FABRIK requires two joints and an endpoint");
+    require(c.chain.size()>=2,"FABRIK requires a joint and an endpoint");
     require(std::isfinite(c.targetX)&&std::isfinite(c.targetY)&&std::isfinite(c.influence)&&c.influence>=0&&c.influence<=1&&
         std::isfinite(c.tolerance)&&c.tolerance>0&&c.maxIterations>=1&&c.maxIterations<=256&&
         (c.bendDirection==1||c.bendDirection==-1)&&c.space>=0&&c.space<=2,"Invalid FABRIK configuration");
@@ -64,7 +64,7 @@ AnimationFABRIKResult solveAnimationFABRIK(AnimationPose& output,const Animation
     double bestError=error(),distance=std::hypot(target.x-origin.x,target.y-origin.y);
     result.withinGeometricReach=distance<=total+c.tolerance&&distance>=std::max(0.0,2*longest-total)-c.tolerance;
     // Deterministic asymmetric seed releases straight chains from folded-target stalls.
-    if(bestError>c.tolerance&&distance<total)for(size_t i=0;i<n;++i)local[i].rotation+=c.bendDirection*.015*(i%2?-1:1);
+    if(bestError>c.tolerance&&distance<total)for(size_t i=0;i<n;++i)local[i].rotation+=c.bendDirection*.015*(i%2?1:-1);
     auto place=[](AnimationTransform& a,const AnimationTransform& b,double length){
         double dx=a.x-b.x,dy=a.y-b.y,d=std::hypot(dx,dy);
         if(d<1e-12){dx=std::cos(a.rotation);dy=std::sin(a.rotation);d=1;}
@@ -83,6 +83,32 @@ AnimationFABRIKResult solveAnimationFABRIK(AnimationPose& output,const Animation
             if(!c.minimum.empty()){double bounded=proceduralBound(desired,local[i].rotation,c.minimum[i],c.maximum[i]);result.limited|=std::abs(bounded-desired)>1e-9;desired=bounded;}
             local[i].rotation=desired;parent=AnimationTransform::compose(parent,local[i]);positions[i]=parent;
             positions[i+1]=AnimationTransform::compose(parent,local[i+1]);
+        }
+        // Near extension, alternating length projection converges slowly in
+        // the radial direction. Periodically refine the same constrained pose
+        // with a damped numerical Jacobian; retain only improving steps.
+        if(pass%8==7 && distance>total*.9) {
+            const auto baseline=local;const auto endpoint=positions[n];
+            std::vector<std::pair<double,double>> jacobian;double xx=0,xy=0,yy=0;
+            constexpr double epsilon=1e-5;
+            for(size_t i=0;i<n;++i){local[i].rotation+=epsilon;forward();
+                const double x=(positions[n].x-endpoint.x)/epsilon,y=(positions[n].y-endpoint.y)/epsilon;
+                jacobian.emplace_back(x,y);xx+=x*x;xy+=x*y;yy+=y*y;local=baseline;}
+            const double damping=std::max(1e-12,total*total*1e-10);xx+=damping;yy+=damping;
+            const double determinant=xx*yy-xy*xy;
+            if(determinant>0){
+                const double dx=target.x-endpoint.x,dy=target.y-endpoint.y;
+                const double x=(yy*dx-xy*dy)/determinant,y=(xx*dy-xy*dx)/determinant;
+                const double before=std::hypot(dx,dy);
+                bool improved=false;
+                for(double weight=1;weight>=1.0/64;weight*=.5){local=baseline;
+                    for(size_t i=0;i<n;++i){double desired=baseline[i].rotation+weight*std::clamp(jacobian[i].first*x+jacobian[i].second*y,-.25,.25);
+                        if(!c.minimum.empty())desired=proceduralBound(desired,baseline[i].rotation,c.minimum[i],c.maximum[i]);
+                        local[i].rotation=desired;}
+                    forward();if(error()<before){improved=true;break;}
+                }
+                if(!improved){local=baseline;forward();}
+            }else{local=baseline;forward();}
         }
         result.iterations=pass+1;double e=error();require(std::isfinite(e),"FABRIK overflow");
         if(e<bestError){bestError=e;best=local;}

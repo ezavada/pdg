@@ -1,8 +1,12 @@
+#include "test-clock.h"
 // PhysicsBody ownership and snapshots must work independently of Spriter.
 #include "pdg/sys/sprite.h"
+#include "pdg/sys/gear.h"
+#include "pdg/sys/bone.h"
 #include "pdg/sys/particle.h"
 #include "pdg/sys/particleemitter.h"
 #include "pdg/sys/animationphysics.h"
+#include "pdg/sys/animationcontroller.h"
 #include "pdg/sys/initializer.h"
 #include "pdg/sys/ieventhandler.h"
 #include "pdg/sys/spritelayer.h"
@@ -158,7 +162,7 @@ void colliderSourcesAndPolygons() {
         int contacts=0;sensor.setContactHandler([&](const ColliderContact& event){if(event.phase==collision_Begin)++contacts;});
         auto tick=[&]{
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-            if(native)SpriteManager::getSingletonInstance()->stepAnimationPhysics(10);
+            if(native)SpriteManager::getSingletonInstance()->stepRigPhysics(10);
 #endif
             layer->animateLayer(10);
         };
@@ -209,7 +213,7 @@ void spinningBoxContacts() {
             near(body.getSpeed(), 0, "ball starts at rest");
             for (int i = 0; i < 150; ++i) {
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-                if (chipmunk) manager->stepAnimationPhysics(10);
+                if (chipmunk) manager->stepRigPhysics(10);
 #endif
                 layer->animateLayer(10);
             }
@@ -265,7 +269,7 @@ void collidersAndConstraints() {
             if(c.phase==collision_Begin)++begin;else if(c.phase==collision_Stay)++stay;else if(c.phase==collision_End)++end;});
         auto tick=[&]{
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-            if(chipmunk)SpriteManager::getSingletonInstance()->stepAnimationPhysics(10);
+            if(chipmunk)SpriteManager::getSingletonInstance()->stepRigPhysics(10);
 #endif
             layer->animateLayer(10);
         };
@@ -382,7 +386,7 @@ void collidersAndConstraints() {
         mover->setupPhysicsBody().setVelocity(10,0).setRestitution(1);mover->setupCollider().setCircle(1);
         auto* surface=(nativeMover?basic:native)->createSprite();surface->setLocation(3,0);
         surface->setupCollider().setBox(pdg::Rect(-.5,-5,.5,5));
-        for(int i=0;i<60;++i){manager->stepAnimationPhysics(10);basic->animateLayer(10);native->animateLayer(10);}
+        for(int i=0;i<60;++i){manager->stepRigPhysics(10);basic->animateLayer(10);native->animateLayer(10);}
         expect(mover->physics.getVelocity().x < -5,"linked basic/Chipmunk layers resolve physical contacts");
         cleanupLayer(basic);cleanupLayer(native);
     }
@@ -424,7 +428,7 @@ void nativeContactReuse() {
     std::vector<ColliderContact> observed;
     a.setContactHandler([&](const ColliderContact& c) { observed.push_back(c); });
     auto tick = [&] {
-        manager->stepAnimationPhysics(10);
+        manager->stepRigPhysics(10);
         layer->animateLayer(10);
         observed.clear(); // Inspect the independent event history of the probe.
         probe.step({&a, &b}, .01);
@@ -527,13 +531,13 @@ void nativeContactReuse() {
     sensor.setContactHandler([&](const ColliderContact& c) {
         began += c.phase == collision_Begin; ended += c.phase == collision_End;
     });
-    manager->stepAnimationPhysics(10); layer->animateLayer(10);
+    manager->stepRigPhysics(10); layer->animateLayer(10);
     expect(began == 0, "static Part starts outside sensor");
     surface->setLocation(1, 0);
-    manager->stepAnimationPhysics(10); layer->animateLayer(10);
+    manager->stepRigPhysics(10); layer->animateLayer(10);
     expect(began == 1, "moving static Part reindexes native collision bounds");
     surface->physics.teleport(pdg::Point(10, 0), 0);
-    manager->stepAnimationPhysics(10); layer->animateLayer(10);
+    manager->stepRigPhysics(10); layer->animateLayer(10);
     expect(ended == 1, "teleporting static Part ends its native sensor contact");
     sensor.setContactHandler(nullptr);
     cleanupLayer(layer);
@@ -572,7 +576,7 @@ void nativeRestingStacks() {
             else add(*layer->createSprite(), i);
         }
         for (int i=0; i<1000; ++i) {
-            manager->stepAnimationPhysics(10);
+            manager->stepRigPhysics(10);
             layer->animateLayer(10);
         }
         for (auto* body : bodies) {
@@ -709,7 +713,7 @@ void physicalOwners() {
     a.setLocation(pdg::Point(40,50));near(body.getState().x,40,"immediate location edit teleports physical state");
     a.setSize(10,20);a.setStretching(8,-4);step(a,250);near(a.getWidth(),12,"growth remains available with a body");
     a.removePhysicsBody();expect(!body.isAttached() && (a.physics == PhysicsBody::NoPhysics),"removal detaches retained body");
-    const auto location=a.getLocation();body.step(1);near(a.getLocation().x,location.x,"detached body never updates old owner");
+    const auto location=a.getLocation();pdg_test::PhysicsClock::advance(body, 1);near(a.getLocation().x,location.x,"detached body never updates old owner");
     body.release();
     a.setMovement(2,0);step(a,500);near(a.getLocation().x,location.x+1,"programming resumes after body removal");
     auto* part=a.createPart("physical");part->setLocation(pdg::Point(4,0));
@@ -718,7 +722,7 @@ void physicalOwners() {
     a.stopMovement();step(a,250);
     near(part->getTransform(partSpace_World).tx,world.tx+2,"unbound Part body publishes in world coordinates");
     const auto id=part->getId();a.removePart(id);
-    expect(!partBody.isAttached(),"removing Part detaches retained body safely");partBody.step(.1);partBody.release();
+    expect(!partBody.isAttached(),"removing Part detaches retained body safely");pdg_test::PhysicsClock::advance(partBody, .1);partBody.release();
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
 #ifdef PDG_NO_GUI
     auto* layer=createSpriteLayer();
@@ -731,19 +735,19 @@ void physicalOwners() {
     expect(chip.getSolver()==physicsSolver_Chipmunk,"explicit body attaches Chipmunk solver");
     chip.applyForce(Vector(8,0),.25,.25);chip.applyTorque(8,.25,.25);
     auto* manager=SpriteManager::getSingletonInstance();
-    for(int i=0;i<20;++i){manager->stepAnimationPhysics(50);layer->animateLayer(50);}
+    for(int i=0;i<20;++i){manager->stepRigPhysics(50);layer->animateLayer(50);}
     near(chip.getVelocity().x,1,"Chipmunk timed force expires at the correct boundary");
     near(chip.getAngularVelocity(),.5,"Chipmunk timed torque uses inertia");
     const double before=chip.getState().x;
-    manager->stepAnimationPhysics(100);layer->animateLayer(100);
+    manager->stepRigPhysics(100);layer->animateLayer(100);
     near(chip.getState().x-before,.1,"Chipmunk position is integrated once per step");
     chip.stopMoving().stopSpinning();
     cpSpaceSetSleepTimeThreshold(layer->getSpace(),.01);cpBodySleep(sprite->mBody);
-    manager->stepAnimationPhysics(10);
+    manager->stepRigPhysics(10);
     expect(cpBodyIsSleeping(sprite->mBody),"idle body synchronization preserves Chipmunk sleeping");
     cpSpaceSetSleepTimeThreshold(layer->getSpace(),INFINITY);
     cleanupLayer(layer);expect(chip.getSolver()==physicsSolver_Basic && !chip.isAttached(),"teardown detaches retained Chipmunk body");
-    chip.step(.1);chip.release();
+    pdg_test::PhysicsClock::advance(chip, .1);chip.release();
 #endif
 }
 
@@ -767,7 +771,7 @@ void physicalDrives() {
         body.setDriveTarget(pdg::Point(4,3),.5,50,50,2,1);
         for(int i=0;i<300;++i) {
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-            if(chipmunk)SpriteManager::getSingletonInstance()->stepAnimationPhysics(10);
+            if(chipmunk)SpriteManager::getSingletonInstance()->stepRigPhysics(10);
 #endif
             layer->animateLayer(10);
         }
@@ -799,7 +803,7 @@ void physicalDrives() {
     auto* wall=layer->createSprite();wall->setLocation(pdg::Point(4,0));
     wall->setupPhysicsBody().setMode(physicsBody_Static).setRestitution(0);wall->setupCollider().setCircle(1);
     driven->physics.setDriveTarget(pdg::Point(10,0),0,20,0,3,1);
-    for(int i=0;i<300;++i) {SpriteManager::getSingletonInstance()->stepAnimationPhysics(10);layer->animateLayer(10);}
+    for(int i=0;i<300;++i) {SpriteManager::getSingletonInstance()->stepRigPhysics(10);layer->animateLayer(10);}
     expect(driven->getLocation().x<2.2 && driven->getLocation().x>1.8,"contact blocks active drive without teleportation");
     expect(driven->physics.getDriveState().positionError>7,"blocked drive reports unreached goal");
     // Pull hard against an immovable wrist-like pivot. Continuous loads must
@@ -811,13 +815,13 @@ void physicalDrives() {
     anchor->physics.createPivotJoint(handBody);
     handBody.setDriveTarget(pdg::Point(100,100),0,1000,0,4,1.5);
     for(int i=0;i<200;++i) {
-        SpriteManager::getSingletonInstance()->stepAnimationPhysics(10);layer->animateLayer(10);
+        SpriteManager::getSingletonInstance()->stepRigPhysics(10);layer->animateLayer(10);
         const auto state=handBody.getState();
         expect(std::hypot(state.x,state.y)<.01,"manual drive must not stretch a constrained pivot");
     }
     handBody.clearDrive();handBody.applyForce(Vector(1000,0),.2,.05);
     for(int i=0;i<40;++i) {
-        SpriteManager::getSingletonInstance()->stepAnimationPhysics(10);layer->animateLayer(10);
+        SpriteManager::getSingletonInstance()->stepRigPhysics(10);layer->animateLayer(10);
         const auto state=handBody.getState();
         expect(std::hypot(state.x,state.y)<.01,"timed force must not stretch a constrained pivot");
     }
@@ -876,7 +880,7 @@ void physicalSnapshots() {
         near(restored->physics.getState().rotation,1.25,"position update reaches solver rotation");
         near(restored->physics.getVelocity().x,8,"position update preserves physical velocity");
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-        SpriteManager::getSingletonInstance()->stepAnimationPhysics(100);
+        SpriteManager::getSingletonInstance()->stepRigPhysics(100);
 #endif
         layer->animateLayer(100);
         near(restored->getLocation().x,40.8,"next solver tick keeps updated position");
@@ -961,7 +965,7 @@ void semanticCommandSnapshots() {
         .moveBy(10,0,.5,linearTween).endSeries().endScript();
     for(double elapsed:{0.0,.25}) {
         Animated<> source,restored; source.playScript("snapshot-semantic-fade");
-        if(elapsed) source.animate(elapsed);
+        if(elapsed) pdg_test::AnimationClock::advance(source, elapsed);
         Serializer writer; writer.setSendTags(false);
         const auto size=source.getSerializedSize(&writer); source.serialize(&writer);
         expect(size==writer.getDataSize(),"semantic arguments have exact snapshot size");
@@ -970,10 +974,10 @@ void semanticCommandSnapshots() {
         restored.on("unsupportedOp",[&](const AnimationEvent& event){
             expect(event.operationName=="fadeOut","restored semantic command keeps its name");++unsupported;
         });
-        restored.animate(.75-elapsed); near(restored.getLocation().x,0,"restored unsupported operation retains duration");
+        pdg_test::AnimationClock::advance(restored, .75-elapsed); near(restored.getLocation().x,0,"restored unsupported operation retains duration");
         expect(unsupported==(elapsed?0:1),"active restored commands do not repeat their effects");
-        restored.animate(.5);near(restored.getLocation().x,5,"restored successor respects semantic duration");
-        restored.animate(.25);near(restored.getLocation().x,10,"restored successor finishes");
+        pdg_test::AnimationClock::advance(restored, .5);near(restored.getLocation().x,5,"restored successor respects semantic duration");
+        pdg_test::AnimationClock::advance(restored, .25);near(restored.getLocation().x,10,"restored successor finishes");
     }
     AnimatedBase::deleteScript("snapshot-semantic-fade");
 }
@@ -983,7 +987,7 @@ void baseSnapshots() {
     struct Object:Animated<Object> { Object()=default; ~Object()=default; } source, restored;
     source.setLocation(pdg::Point(4,8));source.setSize(10,20);source.setScale(2,3);
     source.changeMovementTo(8,0,.5,linearTween);source.changeScaleTo(4,5,.5,linearTween);
-    source.animate(.125);source.pauseSchedule();source.wait(.25);
+    pdg_test::AnimationClock::advance(source, .125);source.pauseSchedule();source.wait(.25);
     Serializer writer;writer.setSendTags(false);const auto size=source.getSerializedSize(&writer);source.serialize(&writer);
     expect(size==writer.getDataSize(),"Animated snapshot exact size");
     void* bytes=std::malloc(writer.getDataSize());std::memcpy(bytes,writer.getDataPtr(),writer.getDataSize());
@@ -991,10 +995,10 @@ void baseSnapshots() {
     near(restored.getLocation().x,source.getLocation().x,"Animated restores fractional movement sample");
     near(restored.getScale().y,3.5,"Animated restores independent scale");
     expect(restored.isSchedulePaused() && restored.hasScheduledAnimations(),"Animated restores clock and tracks");
-    restored.resumeSchedule();restored.animate(.375);near(restored.getScale().y,5,"Animated restored curve completes");
+    restored.resumeSchedule();pdg_test::AnimationClock::advance(restored, .375);near(restored.getScale().y,5,"Animated restored curve completes");
     near(restored.getMovement().x,8,"Animated restored rate completes");
-    restored.changeScaleTo(6,6,.125,linearTween);restored.animate(.125);near(restored.getScale().x,4,"Animated retains pending wait");
-    restored.animate(.25);near(restored.getScale().x,6,"Animated restored wait and tween complete");
+    restored.changeScaleTo(6,6,.125,linearTween);pdg_test::AnimationClock::advance(restored, .125);near(restored.getScale().x,4,"Animated retains pending wait");
+    pdg_test::AnimationClock::advance(restored, .25);near(restored.getScale().x,6,"Animated restored wait and tween complete");
 
 }
 
@@ -1032,14 +1036,14 @@ void compactTweenSnapshot(pdg::AnimatedBase& source, pdg::AnimatedBase& restored
                 expect(reader.deserialize_bool()==(bit%2!=0), "following booleans remain aligned");
             expect(reader.deserialize_4u()==0x87654321, "conditional wait read leaves following fields aligned");
             if (paused) {
-                restored.animate(.125);
+                pdg_test::AnimationClock::advance(restored, .125);
                 near(restored.getLocation().x,0,"restored tween remains paused");
             }
-            restored.resumeSchedule().animate(.25);
+            pdg_test::AnimationClock::advance(restored.resumeSchedule(), .25);
             near(restored.getLocation().x,4,"restored tween resumes at saved progress");
-            restored.changeScaleTo(3,3,.0625,linearTween); restored.animate(.0625);
+            restored.changeScaleTo(3,3,.0625,linearTween); pdg_test::AnimationClock::advance(restored, .0625);
             near(restored.getScale().x,hasWait ? 1 : 3,"restored pending wait delays only when present");
-            restored.animate(.125);
+            pdg_test::AnimationClock::advance(restored, .125);
             near(restored.getScale().x,3,"restored fractional wait and timed operation complete");
         }
     }
@@ -1058,11 +1062,11 @@ void sequencedSnapshot(pdg::AnimatedBase& source,pdg::AnimatedBase& copy) {
         Deserializer reader(bytes,writer.getDataSize());copy.deserialize(&reader);
         if (!pending) copy.andThen();
         copy.changeScaleTo(2,2,.5,linearTween);
-        copy.animate(.75);near(copy.getLocation().x,12.5,"snapshot keeps earlier move and relative successor");
+        pdg_test::AnimationClock::advance(copy, .75);near(copy.getLocation().x,12.5,"snapshot keeps earlier move and relative successor");
         near(copy.getScale().x,1,"snapshot preserves pending sequence or latest-operation anchor");
-        copy.animate(.5);near(copy.getLocation().x,15,"snapshot chain reaches final position");
+        pdg_test::AnimationClock::advance(copy, .5);near(copy.getLocation().x,15,"snapshot chain reaches final position");
         near(copy.getScale().x,1.5,"snapshot successor starts at saved completion time");
-        copy.animate(.25);near(copy.getScale().x,2,"snapshot successor completes");
+        pdg_test::AnimationClock::advance(copy, .25);near(copy.getScale().x,2,"snapshot successor completes");
     }
     source.cancelSchedule().wait(0);
     Serializer zeroWait;source.serialize(&zeroWait);
@@ -1072,7 +1076,7 @@ void sequencedSnapshot(pdg::AnimatedBase& source,pdg::AnimatedBase& copy) {
         rejected=std::string(error.what())=="Only operations with a duration can be part of a timed animation sequence.";
     }
     expect(rejected,"explicit wait zero remains a duration requirement after restore");
-    copy.changeScaleTo(3,3,.25,linearTween);copy.animate(.25);
+    copy.changeScaleTo(3,3,.25,linearTween);pdg_test::AnimationClock::advance(copy, .25);
     near(copy.getScale().x,3,"positive duration consumes restored wait zero");
 
 }
@@ -1082,13 +1086,13 @@ void sequencedSnapshots() {
         pdg::Sprite sprite;
         sprite.fadeOut(.5,pdg::linearTween);sprite.andThen();sprite.fadeIn(.5,pdg::linearTween);
         near(sprite.getOpacity(),1,"queued fade-in leaves predecessor opacity intact");
-        sprite.animate(.25);near(sprite.getOpacity(),.5,"fade-out midpoint");
-        sprite.animate(.5);near(sprite.getOpacity(),.5,"fade-in midpoint");
-        sprite.animate(.25);near(sprite.getOpacity(),1,"fade sequence endpoint");
+        pdg_test::AnimationClock::advance(sprite, .25);near(sprite.getOpacity(),.5,"fade-out midpoint");
+        pdg_test::AnimationClock::advance(sprite, .5);near(sprite.getOpacity(),.5,"fade-in midpoint");
+        pdg_test::AnimationClock::advance(sprite, .25);near(sprite.getOpacity(),1,"fade sequence endpoint");
 #ifndef PDG_NO_GUI
         pdg::Camera layer;
         layer.zoomTo(2,.5,pdg::linearTween);layer.andThen();layer.zoomTo(3,.5,pdg::linearTween);
-        layer.animate(.75);near(layer.getZoom(),2.5,"queued zoom midpoint");
+        pdg_test::AnimationClock::advance(layer, .75);near(layer.getZoom(),2.5,"queued zoom midpoint");
 #endif
     }
     using namespace pdg;
@@ -1102,7 +1106,7 @@ void sequencedSnapshots() {
     Serializer overlap; a.serialize(&overlap);
     void* overlapBytes=std::malloc(overlap.getDataSize());std::memcpy(overlapBytes,overlap.getDataPtr(),overlap.getDataSize());
     Deserializer overlapReader(overlapBytes,overlap.getDataSize());b.deserialize(&overlapReader);
-    b.animate(2.5);near(b.getLocation().x,20,"restored successor cancels an older overlapping move");
+    pdg_test::AnimationClock::advance(b, 2.5);near(b.getLocation().x,20,"restored successor cancels an older overlapping move");
     struct FadeSprite:Sprite {
         std::vector<int> completed;
         void easingCompleted(const Animation& a) override {
@@ -1114,8 +1118,8 @@ void sequencedSnapshots() {
     Serializer fadeWriter;fade.serialize(&fadeWriter);
     void* fadeBytes=std::malloc(fadeWriter.getDataSize());std::memcpy(fadeBytes,fadeWriter.getDataPtr(),fadeWriter.getDataSize());
     Deserializer fadeReader(fadeBytes,fadeWriter.getDataSize());restoredFade.deserialize(&fadeReader);
-    restoredFade.animate(.75);near(restoredFade.getOpacity(),.5,"restored fade-in follows fade-out");
-    restoredFade.animate(.25);
+    pdg_test::AnimationClock::advance(restoredFade, .75);near(restoredFade.getOpacity(),.5,"restored fade-in follows fade-out");
+    pdg_test::AnimationClock::advance(restoredFade, .25);
     expect(restoredFade.completed==std::vector<int>({3,2}),"each restored fade retains its completion kind");
     Sprite sprite,copy;sequencedSnapshot(sprite,copy);
 #ifdef PDG_NO_GUI
@@ -1170,9 +1174,9 @@ void compactTweenObjectStreams() {
     std::vector<char> restoredPadding(padding.size());
     reader.deserialize_mem(restoredPadding.data(),restoredPadding.size()); b.deserialize(&reader);
     expect(restoredPadding==padding && b.isSchedulePaused(), "packed tween flags survive serialization buffer growth");
-    b.changeScaleTo(3,3,.0625,linearTween).resumeSchedule().animate(.0625);
+    pdg_test::AnimationClock::advance(b.changeScaleTo(3,3,.0625,linearTween).resumeSchedule(), .0625);
     near(b.getScale().x,1,"wait flag survives serialization buffer growth");
-    b.animate(.125); near(b.getScale().x,3,"wait duration survives serialization buffer growth");
+    pdg_test::AnimationClock::advance(b, .125); near(b.getScale().x,3,"wait duration survives serialization buffer growth");
 }
 
 void compactTweenSnapshots() {
@@ -1367,11 +1371,12 @@ void drawingTextSnapshots() {
         expect(again.getDataSize()==writer.getDataSize() && std::memcmp(again.getDataPtr(),writer.getDataPtr(),writer.getDataSize())==0,"font descriptor survives exact snapshot replay");
         text->setText("Edited");expect(std::strcmp(text->getText(),"Edited")==0,"restored text remains editable");
 
-        // Default attributes have no font payload in either version: rewrite the
-        // version byte to exercise genuine version-4 geometry records.
+        // Version 6 adds sound elements without changing plain geometry records.
+        // Default attributes have no font payload: rewrite the version byte to
+        // exercise genuine version-4 geometry records.
         std::unique_ptr<Drawing> legacy(Drawing::create());delete legacy->addRect(pdg::Rect(1,2,30,40),Attributes());
         SnapshotTestWriter old;old.setSendTags(tags);bool versionChanged=false;
-        old.onByte=[&](uint8& byte){if(!versionChanged && byte==5){byte=4;versionChanged=true;}};
+        old.onByte=[&](uint8& byte){if(!versionChanged && byte==6){byte=4;versionChanged=true;}};
         serializeDrawing(legacy.get(),&old);expect(versionChanged,"legacy Drawing version fixture rewritten");
         auto oldReader=snapshotReader(old);auto oldCopy=deserializeDrawing(oldReader.get());
         expect(oldCopy->getElementCount()==1 && oldCopy->getBounds()==pdg::Rect(1,2,30,40),"version-4 Drawing snapshots remain readable");
@@ -1651,7 +1656,7 @@ void partSnapshots() {
         const auto removedId = sprite->createPart("removed")->getId(); sprite->removePart(removedId);
         parent->setLocation(pdg::Point(5, 6)); child->setParentPart(parent).setLocation(pdg::Point(3, 4));
         child->setupPhysicsBody(2, 5).setMode(physicsBody_Kinematic);
-        child->moveTo(8, 9, 1, linearTween); child->animate(.25); child->pauseSchedule(); child->wait(.375);
+        child->moveTo(8, 9, 1, linearTween); pdg_test::AnimationClock::advance(*(child), .25); child->pauseSchedule(); child->wait(.375);
         driven->setParentPart(parent).setLocation(pdg::Point(8, 3));
         driven->setupPhysicsBody(3, 7).setVelocity(2, 3).setAngularVelocity(.4)
             .setDriveTarget(pdg::Point(-10, 45), 1, 9, 4);
@@ -1694,7 +1699,7 @@ void partSnapshots() {
 #endif
         a->resumeSchedule(); child->resumeSchedule();
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-        SpriteManager::getSingletonInstance()->stepAnimationPhysics(250);
+        SpriteManager::getSingletonInstance()->stepRigPhysics(250);
 #endif
         source->animateLayer(250); copy->animateLayer(250);
         near(a->getLocation().x, child->getLocation().x, "Part tween resumes from its saved clock");
@@ -1791,7 +1796,7 @@ void mountSnapshots() {
         rejected = false; try { Serializer raw; c->serialize(&raw); } catch (const std::runtime_error&) { rejected = true; }
         expect(rejected, "standalone Sprite save rejects mounts outside a Layer graph record");
         hand->setLocation(pdg::Point(8, 9)); c->findPart("hand")->setLocation(pdg::Point(8, 9));
-        mount->animate(.25); m->animate(.25); nested->animate(.25); n->animate(.25);
+        pdg_test::AnimationClock::advance(*(mount), .25); pdg_test::AnimationClock::advance(*(m), .25); pdg_test::AnimationClock::advance(*(nested), .25); pdg_test::AnimationClock::advance(*(n), .25);
         near(a->getLocation().x, child->getLocation().x, "restored animated mount follows its host");
         near(a->getLocation().y, child->getLocation().y, "restored child grip frame stays aligned");
         near(b->getRotation(), tip->getRotation(), "restored nested mount programming continues");
@@ -1883,7 +1888,7 @@ void layerPartMotionUpdates() {
         for(int frame=0;frame<3;++frame) {
             root->solveIK(middle,tip,pdg::Point(10+frame,6-frame));
             tween->cancelSchedule().setLocation(2,3).moveTo(12,13,1,linearTween).andThen().rotateBy(1,.5);
-            tween->animate(.25);
+            pdg_test::AnimationClock::advance(*(tween), .25);
             Serializer update;update.setSendTags(tags);uint32 expected=0;
             for(int i=0;i<prefix;++i){expected+=update.sizeof_bool(i%2);update.serialize_bool(i%2);}
             expected+=source->getSerializedSize(&update);source->serialize(&update);
@@ -1899,9 +1904,9 @@ void layerPartMotionUpdates() {
             near(savedPose.tx,tipPose.tx,"incremental updates transfer solved IK x");
             near(savedPose.ty,tipPose.ty,"incremental updates transfer solved IK y");
             near(savedTween->getLocation().x,tween->getLocation().x,"sampled Part tween position transfers");
-            savedTween->animate(.25);near(savedTween->getLocation().x,7,"restored tween points to receiving Part storage");
+            pdg_test::AnimationClock::advance(*(savedTween), .25);near(savedTween->getLocation().x,7,"restored tween points to receiving Part storage");
             near(tween->getLocation().x,4.5,"advancing receiving Part does not modify source");
-            savedTween->animate(1.25);near(savedTween->getRotation(),1,"chained Part rotation resumes after update");
+            pdg_test::AnimationClock::advance(*(savedTween), 1.25);near(savedTween->getRotation(),1,"chained Part rotation resumes after update");
         }
         // Same count but different IDs must reject; no staged Part poses are adopted.
         const auto angle=savedRoot->getRotation();root->setRotation(angle+.25);
@@ -1946,7 +1951,7 @@ void layerInitialSnapshots() {
         source->layerId=12345;
         source->mDoneFadingInAt=OS::getMilliseconds()+1000;
         viewCamera(source)->setLocation(pdg::Point(12,34));viewCamera(source)->setRotation(.3);viewCamera(source)->setScale(2,3);
-        viewCamera(source)->changeScaleTo(4,5,1,linearTween);viewCamera(source)->animate(.25);viewCamera(source)->pauseSchedule();viewCamera(source)->wait(.125);
+        viewCamera(source)->changeScaleTo(4,5,1,linearTween);pdg_test::AnimationClock::advance(*(viewCamera(source)), .25);viewCamera(source)->pauseSchedule();viewCamera(source)->wait(.125);
         image->addRef();image->initEmpty(4,2,32);image->setNumFrames(2);std::memset(image->data,190,32);
         auto* first=source->createSprite();auto* second=source->createSprite();
         first->spriteId=101;second->spriteId=202;first->setFlipX(true);second->setFlipY(true);
@@ -1985,7 +1990,7 @@ void layerInitialSnapshots() {
 
         near(viewCamera(destination)->getZoom(),2.25,"full Layer records include current zoom");
 #endif
-        viewCamera(destination)->resumeSchedule();viewCamera(destination)->animate(.75);
+        viewCamera(destination)->resumeSchedule();pdg_test::AnimationClock::advance(*(viewCamera(destination)), .75);
         near(viewCamera(destination)->getScale().x,4,"restored tween pointers belong to the destination Layer");
 #ifndef PDG_NO_GUI
         near(viewCamera(destination)->getZoom(),3,"restored zoom tween completes on destination");
@@ -2008,7 +2013,7 @@ void layerTweenSnapshots() {
     layer->setSerializationFlags(ser_Update | ser_LayerDraw);
     viewCamera(layer)->setScale(1,2);viewCamera(layer)->changeScaleTo(3,4,1,linearTween);
     viewCamera(layer)->changeMovementTo(8,0,1,linearTween);viewCamera(layer)->rotateTo(1,1,linearTween,rotationDirection_Clockwise);
-    viewCamera(layer)->animate(.25);viewCamera(layer)->pauseSchedule();viewCamera(layer)->wait(.125);
+    pdg_test::AnimationClock::advance(*(viewCamera(layer)), .25);viewCamera(layer)->pauseSchedule();viewCamera(layer)->wait(.125);
     Serializer data;data.setSendTags(false);const auto size=layer->getSerializedSize(&data);layer->serialize(&data);
     expect(data.getDataSize()==size,"Layer tween snapshot byte count");
     void* bytes=std::malloc(data.getDataSize());std::memcpy(bytes,data.getDataPtr(),data.getDataSize());
@@ -2016,11 +2021,11 @@ void layerTweenSnapshots() {
     viewCamera(layer)->cancelSchedule();viewCamera(layer)->setScale(9);viewCamera(layer)->resumeSchedule();layer->deserialize(&reader);
     expect(viewCamera(layer)->hasScheduledAnimations() && viewCamera(layer)->isSchedulePaused(),"Layer snapshot restores paused tracks");
     near(viewCamera(layer)->getScale().x,1.5,"Layer restores sampled scale");
-    viewCamera(layer)->animate(.5);near(viewCamera(layer)->getScale().x,1.5,"Layer paused snapshot holds scale");
-    viewCamera(layer)->resumeSchedule();viewCamera(layer)->animate(.75);near(viewCamera(layer)->getScale().x,3,"Layer resumes saved scale curve");
+    pdg_test::AnimationClock::advance(*(viewCamera(layer)), .5);near(viewCamera(layer)->getScale().x,1.5,"Layer paused snapshot holds scale");
+    viewCamera(layer)->resumeSchedule();pdg_test::AnimationClock::advance(*(viewCamera(layer)), .75);near(viewCamera(layer)->getScale().x,3,"Layer resumes saved scale curve");
     near(viewCamera(layer)->getMovement().x,8,"Layer resumes eased movement rate");near(viewCamera(layer)->getRotation(),1,"Layer resumes rotation route");
-    viewCamera(layer)->changeScaleTo(5,5,.125,linearTween);viewCamera(layer)->animate(.1);near(viewCamera(layer)->getScale().x,3,"Layer restores pending wait");
-    viewCamera(layer)->animate(.15);near(viewCamera(layer)->getScale().x,5,"Layer applies delayed scale target");
+    viewCamera(layer)->changeScaleTo(5,5,.125,linearTween);pdg_test::AnimationClock::advance(*(viewCamera(layer)), .1);near(viewCamera(layer)->getScale().x,3,"Layer restores pending wait");
+    pdg_test::AnimationClock::advance(*(viewCamera(layer)), .15);near(viewCamera(layer)->getScale().x,5,"Layer applies delayed scale target");
     cleanupLayer(layer);
 }
 
@@ -2039,18 +2044,32 @@ void partWorld() {
     expect(body.getSolver()==physicsSolver_Chipmunk,"unbound Part joins Chipmunk without a root body");
     expect(sprite->physics==PhysicsBody::NoPhysics,"Part world participation creates no root body");
     body.applyImpulse(Vector(8,0));
-    SpriteManager::getSingletonInstance()->stepAnimationPhysics(250);step(*sprite,250);
+    SpriteManager::getSingletonInstance()->stepRigPhysics(250);step(*sprite,250);
     near(part->getTransform(partSpace_World).tx,11,"world alone integrates physical Part position");
     near(body.getVelocity().x,4,"Part impulse reaches world solver");
     layer->removeSprite(sprite);expect(body.getSolver()==physicsSolver_Basic,"layer removal detaches retained Part solver");
-    part->animate(.25);near(part->getTransform(partSpace_World).tx,12,"detached Part resumes basic free motion");
+    pdg_test::AnimationClock::advance(*(part), .25);near(part->getTransform(partSpace_World).tx,12,"detached Part resumes basic free motion");
     sprite->release();expect(!body.isAttached(),"owner destruction detaches retained Part body");
-    body.step(.25);near(body.getState().x,13,"retained body safely outlives its Part");body.release();
+    pdg_test::PhysicsClock::advance(body, .25);near(body.getState().x,13,"retained body safely outlives its Part");body.release();
     cleanupLayer(layer);
 #endif
 }
 #include "part-ik-tests.inc"
 
+void registeredIKControllers() {
+    using namespace pdg;
+    Sprite sprite;
+    auto* root=sprite.createPart("root");auto* middle=sprite.createPart("middle");auto* tip=sprite.createPart("tip");
+    middle->setLocation(pdg::Point(10,0));middle->setParentPart(root);tip->setLocation(pdg::Point(10,0));tip->setParentPart(middle);
+    auto* controller=sprite.createIK({root,middle,tip});controller->addRef();
+    tip->setIKTarget(pdg::Point(10,10));auto result=controller->solve();expect(result.reached && result.positionError<.02,"Registered controller solves receiver-tip target");
+    bool duplicate=false;try{sprite.createIK({root,middle,tip});}catch(...){duplicate=true;}expect(duplicate,"Duplicate ordered chains rejected");
+    middle->getJoint()->updateAttributes(JointAttributes().setAngleLimits(-.1,.1));controller->solve();expect(middle->getRotation()<=.10001,"Registered IK consumes shared Joint limits");
+    Serializer writer;sprite.serialize(&writer);void* bytes=std::malloc(writer.getDataSize());std::memcpy(bytes,writer.getDataPtr(),writer.getDataSize());Deserializer reader(bytes,writer.getDataSize());Sprite restored;restored.deserialize(&reader);auto chains=restored.getIKControllers();expect(chains.size()==1,"Builtin IK chain survives initial snapshot");expect(chains.front()->getChain().size()==3,"Restored controller retains ordered Parts");
+    controller->dispose();expect(!controller->isPresent() && controller->getChain().empty(),"Disposal releases registration and endpoints");controller->release();
+    auto* driven=sprite.createIK({root,middle,tip});driven->addRef();auto& body=root->setupPhysicsBody();const auto before=body.getState();body.setDriveTarget(pdg::Point(before.x,before.y),before.rotation,100,100);
+    driven->setTarget(pdg::Point(0,15));driven->solve();expect(driven->getError().empty(),"One target uses configured physical drive budgets");near(body.getState().rotation,before.rotation,"IK target does not teleport dynamic bodies");expect(body.isDriveEnabled(),"Dynamic IK preserves physical drive execution");driven->dispose();driven->release();
+}
 void partIK() {
     using namespace pdg;
     Sprite sprite;sprite.setLocation(pdg::Point(10,20));sprite.setScale(2,-3);
@@ -2105,7 +2124,7 @@ void scheduledPartIK() {
         sprite->setMovement(2,0);
         for (int i=0;i<3;++i) {
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-            if (chipmunk) SpriteManager::getSingletonInstance()->stepAnimationPhysics(100);
+            if (chipmunk) SpriteManager::getSingletonInstance()->stepRigPhysics(100);
 #endif
             step(*sprite,100);
             expect(root->isIKTargetReached() && root->getIKError().empty(), "scheduled controller reaches moving owner's fixed world target");
@@ -2128,7 +2147,7 @@ void scheduledPartIK() {
         tip->setParentPart(middle);step(*sprite,100);
         expect(root->isIKTargetReached() && root->getIKError().empty(),"valid topology resumes the controller");
         layer->setSerializationFlags(ser_Full);
-        root->setIKTarget(middle,tip,pdg::Point(10.00025f,8.000125f));root->animate(0);
+        root->setIKTarget(middle,tip,pdg::Point(10.00025f,8.000125f));pdg_test::AnimationClock::advance(*(root), 0);
         for (bool tags : {false,true}) for (int mode : {serialization_Complete,serialization_ExternalReferences}) {
             Serializer writer; writer.setSendTags(tags); writer.setResourceMode(mode);
             const auto expectedSize = sprite->getSerializedSize(&writer); sprite->serialize(&writer);
@@ -2192,7 +2211,7 @@ void kinematicMounts() {
             auto* probe=static_cast<Probe*>(key);probe->x=cpBodyGetPosition(probe->body).x;
             probe->velocity=cpBodyGetVelocity(probe->body).x;
         },&probe,nullptr);
-        if(chipmunk)SpriteManager::getSingletonInstance()->stepAnimationPhysics(250);
+        if(chipmunk)SpriteManager::getSingletonInstance()->stepRigPhysics(250);
 #endif
         layer->animateLayer(250);
         near(child->getLocation().x,6,"mounted child follows root and Part motion once");
@@ -2203,13 +2222,13 @@ void kinematicMounts() {
 #endif
         host->stopMovement();mount->stopMovement();
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-        if(chipmunk)SpriteManager::getSingletonInstance()->stepAnimationPhysics(250);
+        if(chipmunk)SpriteManager::getSingletonInstance()->stepRigPhysics(250);
 #endif
         layer->animateLayer(250);near(child->physics.getState().x,6,"stopped mounting target has no residual sweep velocity");
         expect(counter.count==2,"next step executes helpers once again");
         mount->detachSprite();child->physics.setMode(physicsBody_Dynamic).applyImpulse(Vector(2,0));
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-        if(chipmunk)SpriteManager::getSingletonInstance()->stepAnimationPhysics(250);
+        if(chipmunk)SpriteManager::getSingletonInstance()->stepRigPhysics(250);
 #endif
         layer->animateLayer(250);near(child->physics.getState().x,6.5,"detached mounted body resumes dynamic motion");
         host->removeAnimationHelper(&counter);
@@ -2220,7 +2239,7 @@ void kinematicMounts() {
             cpSpaceAddPostStepCallback(layer->getSpace(),[](cpSpace*,void* key,void*) {
                 auto* host=static_cast<Sprite*>(key);host->getLayer()->removeSprite(host);
             },host,nullptr);
-            SpriteManager::getSingletonInstance()->stepAnimationPhysics(250);
+            SpriteManager::getSingletonInstance()->stepRigPhysics(250);
             expect(!host->getLayer() && child->physics.getSolver()==physicsSolver_Basic,
                    "post-step removal detaches a mounted kinematic group");
             near(child->physics.getVelocity().x,0,"post-step removal does not retain temporary sweep velocity");
@@ -2258,7 +2277,7 @@ void physicalHierarchy() {
         parent->setMovement(8,0);
         auto tick = [&](unsigned ms) {
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-            if (chipmunk) SpriteManager::getSingletonInstance()->stepAnimationPhysics(ms);
+            if (chipmunk) SpriteManager::getSingletonInstance()->stepRigPhysics(ms);
 #endif
             step(*sprite,ms);
         };
@@ -2409,18 +2428,206 @@ bool Initializer::getGraphicsEnvironmentDimensions(Rect, Rect, long& width, long
     width = height = 1; depth = 32; return false;
 }
 }
-int main() {
+// View-dependent artwork works without a skeleton or graphics context.
+static void cameraFacingArtwork() {
+    using namespace pdg;
+    Sprite sprite, other;
+    expect(sprite.getCameraFacing() == CameraFacing{}, "reference viewpoint is zero");
+    sprite.setLocation(12, 34).setRotation(.3);
+    auto* part = sprite.createPart("view_art");
+    part->setLocation(5, 6);
+    const auto transform = part->getTransform(partSpace_World);
+    std::vector<PartDrawingUpdate> updates;
+    part->setDrawingUpdater([&](const PartDrawingUpdate& update) { updates.push_back(update); }, {}, {-20,-20,20,20});
+    expect(part->updateDrawing(), "view artwork prepares initially");
+    expect(!part->updateDrawing(), "unchanged view is cached");
+    expect(&sprite.setCameraFacing(7, -.4) == &sprite, "view setter is fluent and retains unwrapped angles");
+    expect(part->updateDrawing(), "view changes refresh artwork without bone dependencies");
+    expect(updates.back().cameraFacing == CameraFacing{7,-.4}, "updater receives yaw and pitch");
+    expect(updates.back().previousCameraFacing == CameraFacing{}, "updater receives prior successful viewpoint");
+    expect(updates.front().cameraFacing == CameraFacing{}, "retained view samples stay independent");
+    expect(!part->updateDrawing(), "updated view is cached");
+    sprite.setCameraFacing(7,-.4);
+    expect(!part->updateDrawing(), "same angles do not refresh artwork");
+    near(sprite.getLocation().x,12,"view does not move owner");
+    near(sprite.getRotation(),.3,"view does not rotate owner");
+    near(part->getTransform(partSpace_World).tx,transform.tx,"view does not change skeletal world frame");
+    expect(other.getCameraFacing() == CameraFacing{}, "views are per Sprite");
+    for (auto invalid : {std::numeric_limits<double>::quiet_NaN(), std::numeric_limits<double>::infinity()}) {
+        bool rejected=false;try { sprite.setCameraFacing(invalid,0); } catch(const std::exception&) { rejected=true; }
+        expect(rejected && sprite.getCameraFacing() == CameraFacing{7,-.4}, "invalid angles do not change viewpoint");
+    }
+    part->setDrawingUpdater([&](const auto&) { sprite.setCameraFacing(0,0); }, {}, {-20,-20,20,20});
+    expect(!part->updateDrawing() && !part->getDrawingUpdateError().empty(), "callbacks cannot mutate viewpoint");
+    part->clearDrawingUpdater();
+    sprite.clearParts();
+    Serializer writer;writer.setSendTags(false);
+    const auto before = writer.getDataSize();
+    auto size = sprite.getSerializedSize(&writer); sprite.serialize(&writer);
+    expect(size == writer.getDataSize() - before, "snapshot size includes viewpoint");
+    auto input = snapshotReader(writer); other.deserialize(input.get());
+    expect(other.getCameraFacing() == sprite.getCameraFacing(), "snapshot retains viewpoint");
+    struct LegacyViewWriter : Serializer {
+        bool initial = true;
+        unsigned omitted = 0;
+        void serialize_1u(uint8 value) override {
+            if (initial) { initial = false; expect(value == 11, "view snapshot has its own revision"); value = 10; }
+            Serializer::serialize_1u(value);
+        }
+        void serialize_8u(uint64 value) override {
+            if (omitted < 2) { ++omitted; return; } // Revision 10 had no yaw/pitch fields.
+            Serializer::serialize_8u(value);
+        }
+    } legacy;
+    legacy.setSendTags(false); sprite.serialize(&legacy);
+    auto oldInput = snapshotReader(legacy); other.deserialize(oldInput.get());
+    expect(other.getCameraFacing() == CameraFacing{}, "legacy snapshots restore the reference viewpoint");
+    sprite.clearParts(); other.clearParts();
+}
+
+void mechanicalNativeTeardown() {
+    using namespace pdg;
+#ifdef PDG_USE_CHIPMUNK_PHYSICS
+#ifdef PDG_NO_GUI
+    auto* layer=createSpriteLayer();
+#else
+    auto* layer=createSpriteLayer(nullptr);
+#endif
+    layer->setUseChipmunkPhysics(true);layer->enableCollisions();layer->setGravity(0);
+    auto* a=layer->createSprite();auto* b=layer->createSprite();
+    auto& bodyA=a->setupPhysicsBody(1,1);auto& bodyB=b->setupPhysicsBody(1,1);
+    JointAttributes attributes;attributes.addPivot("hinge");
+    auto& joint=bodyA.createJoint(bodyB,attributes);joint.addRef();
+    auto& primitive=bodyA.createPivotJoint(bodyB);primitive.addRef();
+    SpriteManager::getSingletonInstance()->stepRigPhysics(10);
+    layer->animateLayer(10);
+    expect(joint.getDiagnostics().error.empty(),"native mechanical joint solves in a managed layer");
+    a->disconnect(b);
+    expect(!joint.isActive() && !primitive.isActive(),"legacy teardown disconnects owned logical constraints");
+    joint.release();primitive.release();cleanupLayer(layer);
+#endif
+}
+
+void rotationGears() {
+    using namespace pdg;
+    {
+        AnimatedBase a,b;a.setRotation(.2f);b.setRotation(.7f);
+        GearAttributes attrs;attrs.ratio=-2;std::unique_ptr<Gear> coupling(gear(a,b,attrs));
+        near(*coupling->getAttributes().phase,1.1,"gear captures initial phase");
+        a.setRotation(.4f);pdg_test::AnimationClock::advance(a, 0);near(b.getRotation(),.3,"pose gear applies signed ratio");
+        pdg_test::AnimationClock::advance(b, 0);near(b.getRotation(),.3,"target's update preserves coupling");
+        bool rejected=false;try{std::unique_ptr<Gear> duplicate(gear(a,b));}catch(const std::invalid_argument&){rejected=true;}expect(rejected,"duplicate pose drivers rejected");
+        rejected=false;try{std::unique_ptr<Gear> cycle(gear(b,a));}catch(const std::invalid_argument&){rejected=true;}expect(rejected,"pose coupling cycles rejected");
+        GearAttributes patch;patch.ratio=0;rejected=false;try{coupling->updateAttributes(patch);}catch(...){rejected=true;}expect(rejected && *coupling->getAttributes().ratio==-2,"invalid gear patches preserve state");
+        patch.ratio=3;coupling->updateAttributes(patch);near(*coupling->getAttributes().phase,1.1,"update retains omitted phase");
+        coupling->resetAttributes({});near(*coupling->getAttributes().ratio,1,"reset restores default ratio");
+        coupling->dispose();expect(!coupling->isActive(),"gear disposal is immediate");coupling->dispose();
+        pdg_test::AnimationClock::advance(a, .1);pdg_test::AnimationClock::advance(b, .1);
+    }
+    {
+        AnimatedBase a,b;std::unique_ptr<Gear> coupling(gear(a,b));
+        a.clearAnimationHelpers();b.clearAnimationHelpers();expect(!coupling->isActive(),"cleared helper registrations deactivate gear");coupling->dispose();
+    }
+#ifdef PDG_NO_GUI
+    auto* layer=createSpriteLayer();
+#else
+    auto* layer=createSpriteLayer(nullptr);
+#endif
+
+#ifdef PDG_USE_CHIPMUNK_PHYSICS
+    layer->setUseChipmunkPhysics(false);layer->setGravity(0);
+#endif
+    auto* a=layer->createSprite();auto* b=layer->createSprite();
+    a->setupPhysicsBody();b->setupPhysicsBody();
+    GearAttributes attrs;attrs.ratio=-2;attrs.phase=0;attrs.maxTorque=100;
+    std::unique_ptr<Gear> physical(gear(*a,*b,attrs));
+    expect(*physical->getAttributes().mode==gear_Physical,"two bodies select physical coupling");
+    a->physics.setAngularVelocity(1);b->physics.setAngularVelocity(0);
+    for(int i=0;i<20;++i)layer->animateLayer(5);
+    expect(std::abs(b->physics.getAngularVelocity()+2*a->physics.getAngularVelocity())<.02,"physical gear enforces velocity ratio");
+    physical->dispose();expect(a->physics.getConstraintCount()==0 && b->physics.getConstraintCount()==0,"physical disposal disconnects both endpoints");
+    cleanupLayer(layer);
+}
+
+void sharedJointJiggle(){
+    using namespace pdg;
+    auto* layer=SpriteManager::createSpriteLayer();
+    auto* sprite=layer->createSprite();auto* root=sprite->createPart("root");auto* child=sprite->createPart("child");child->setParentPart(root);child->setLocation(10,0);
+    child->getJoint()->updateAttributes(JointAttributes().setJiggle(JiggleAttributes().setLag(.2)));
+    layer->animateLayer(10);child->setRotation(1);layer->animateLayer(10);
+    expect(child->getRotation()>0&&child->getRotation()<.2,"Independent joint lag follows authored desired motion");
+    Serializer writer;sprite->serialize(&writer);auto reader=snapshotReader(writer);auto* copy=layer->createSprite();copy->deserialize(reader.get());
+    for(int n=0;n<20;++n){layer->animateLayer(10);near(child->getRotation(),copy->findPart("child")->getRotation(),"Independent joint effect snapshots preserve desired pose and history");}
+    child->getJoint()->updateAttributes(JointAttributes().setJiggle(JiggleAttributes().setEnabled(false)));layer->animateLayer(10);near(child->getRotation(),1,"Disabling jiggle restores the authored desired rotation");
+    auto* dynamic=sprite->createPart("dynamic");dynamic->setParentPart(root);dynamic->getJoint()->updateAttributes(JointAttributes().setJiggle(JiggleAttributes().setLag(.2)));
+    auto& body=dynamic->setupPhysicsBody();const auto before=body.getState();body.setDriveTarget(pdg::Point(before.x,before.y),before.rotation,100,100);
+    layer->animateLayer(10);body.setDriveTarget(pdg::Point(before.x,before.y),before.rotation+1,100,100);layer->animateLayer(10);
+    expect(body.getDriveState().rotation>before.rotation && body.getDriveState().rotation<before.rotation+.2,"Dynamic joint lag filters the physical drive target");
+    expect(std::abs(body.getState().rotation-before.rotation)<.2,"Dynamic joint effects do not teleport the body to its target");
+#ifdef PDG_SPRITER_SUPPORT
+    const auto path=(std::filesystem::path(__FILE__).parent_path().parent_path()/"data/spriter-regression/arm.scml").string();
+    auto* rigged=layer->createSpriteFromSpriterFile(path.c_str());rigged->pauseAnimation();rigged->enableAnimationPose("reference");
+    auto* forearm=rigged->findPart("forearm");forearm->getJoint()->updateAttributes(JointAttributes().setJiggle(JiggleAttributes().setLag(.2)));
+    layer->animateLayer(10);auto desired=rigged->getAnimationBoneTransform("forearm",animationSpace_Local);desired.rotation=1;rigged->setAnimationBoneTransform("forearm",desired);
+    layer->animateLayer(10);const auto lagged=rigged->getAnimationBoneTransform("forearm",animationSpace_Local).rotation;
+    expect(lagged>0 && lagged<.2,"Rig desired rotations pass through shared joint lag");
+    near(rigged->getAnimationBoneTransform("forearm",animationSpace_Local).rotation,lagged,"Rig pose queries do not advance joint effects");
+    forearm->getJoint()->updateAttributes(JointAttributes().setAngleLimits(-.1,.1));layer->animateLayer(100);
+    expect(rigged->getAnimationBoneTransform("forearm",animationSpace_Local).rotation<=.10001,"Rig joint effects obey shared angular limits");
+#endif
+    cleanupLayer(layer);
+}
+
+void physicsScriptCommands(){
+    using namespace pdg;
+    const std::string name="native-physics-script";
+    AnimatedBase::deleteScript(name);
+    Sprite sprite;auto& body=sprite.setupPhysicsBody(2,4);
+    auto recorder=AnimatedBase::defineScript(name).getPhysics();
+    recorder.setMass(4).applyForce(Vector(8,0),.2).andThen().stopAllForces().endScript();
+    near(body.getMass(),2,"Native physics recording does not mutate a live body");
+    sprite.playScript(name);step(sprite,100);near(body.getMass(),4,"Native physics playback applies body settings");
+    near(body.getVelocity().x,.2,"Native timed force starts before integration");
+    step(sprite,100);near(body.getVelocity().x,.4,"Native timed force completes its full duration");
+    step(sprite,100);near(body.getVelocity().x,.4,"Native sequenced force cancellation runs at the next update boundary");
+    AnimatedBase::deleteScript(name);bool rejected=false;try{recorder.setMass(3);}catch(const std::logic_error&){rejected=true;}
+    expect(rejected,"Retained native physics recorder is invalid after library deletion");
+}
+
+#include "procedural-rig-tests.inc"
+
+int main(int argc, char** argv) {
+    if (argc == 2 && std::strcmp(argv[1], "--camera-facing") == 0) {
+        try {
+            expect(pdg::main_initManagers() == 0, "managers initialize");
+            cameraFacingArtwork();
+            std::cout << "Camera facing: " << assertions << " assertions passed\n";
+            return EXIT_SUCCESS;
+        } catch (const std::exception& error) {
+            std::cerr << "Camera facing regression failed: " << error.what() << '\n';
+            return EXIT_FAILURE;
+        }
+    }
     generatedRigGeometry();
     try {
         expect(pdg::main_initManagers() == 0, "managers initialize");
+        proceduralRigRoundTrip();proceduralRigPhysicsRoundTrip();animationRigAssetRoundTrip();
+        {
+            pdg::Sprite owner;auto* retired=owner.createPart("retired");retired->addRef();
+            auto lifetime=retired->animationLifetime();owner.removePart(retired->getId());
+            {pdg::AnimationCallbackScope callback;retired->release();}
+            expect(lifetime.expired() || !*lifetime.lock(),"Detached Part finalization is safe during unrelated pose callbacks");
+        }
+        physicsScriptCommands();rotationGears();registeredIKControllers();sharedJointJiggle();
+        mechanicalNativeTeardown();
         editableConstraintAnchors();
         spinningBoxContacts();
-        partTransfers();rigPartTransfers();
+        cameraFacingArtwork();partTransfers();rigPartTransfers();
         drawingTextSnapshots();
         #ifndef PDG_NO_GUI
         drawingSnapshots();visualSnapshotCoordinates();
 #endif
-        partArtworkColliders();capsuleColliders();particles();angularSpeedBreaks();compactSnapshotRecords();compressedAuthoredAssets();authoredSnapshots();rigSnapshots();physicsGraphSnapshots();colliderSourcesAndPolygons();collidersAndConstraints();nativeContactReuse();nativeRestingStacks();physicalProperty();physicsSetup();physicalOwners();physicalDrives();physicalSnapshots();animatedOwners();kinematicMounts();physicalHierarchy();attachmentLayers();partAttachments();limitedPartIK();linkedPartIK();drivenPartIK();partIK();scheduledPartIK();partWorld();layerTweenSnapshots();semanticCommandSnapshots(); baseSnapshots();compactTweenSnapshots();compactTweenObjectStreams();sequencedSnapshots();imageSnapshots();invalidPartSnapshots();invalidControllerSnapshots();partSnapshots();invalidMountSnapshots();mountSnapshots();spriteFrameSnapshots();layerInitialSnapshots();layerPartMotionUpdates();
+        partArtworkColliders();capsuleColliders();particles();angularSpeedBreaks();compactSnapshotRecords();compressedAuthoredAssets();authoredSnapshots();rigSnapshots();physicsGraphSnapshots();colliderSourcesAndPolygons();collidersAndConstraints();nativeContactReuse();nativeRestingStacks();physicalProperty();physicsSetup();physicalOwners();physicalDrives();physicalSnapshots();animatedOwners();kinematicMounts();physicalHierarchy();attachmentLayers();partAttachments();limitedPartIK();linkedPartIK();mechanicalPartIK();drivenPartIK();partIK();scheduledPartIK();partWorld();layerTweenSnapshots();semanticCommandSnapshots(); baseSnapshots();compactTweenSnapshots();compactTweenObjectStreams();sequencedSnapshots();imageSnapshots();invalidPartSnapshots();invalidControllerSnapshots();partSnapshots();invalidMountSnapshots();mountSnapshots();spriteFrameSnapshots();layerInitialSnapshots();layerPartMotionUpdates();
         std::cout << "Physics owners: " << assertions << " assertions passed\n";
     } catch (const std::exception& error) {
         std::cerr << "Physics owner regression failed: " << error.what() << '\n';

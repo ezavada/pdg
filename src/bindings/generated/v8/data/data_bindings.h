@@ -188,6 +188,9 @@ namespace pdg
             static void Serialize_quad (const v8::FunctionCallbackInfo<v8::Value>& args);
             static void Serialize_str (const v8::FunctionCallbackInfo<v8::Value>& args);
             static void Serialize_mem (const v8::FunctionCallbackInfo<v8::Value>& args);
+#ifndef PDG_NO_GUI
+            static void SerializeDrawing (const v8::FunctionCallbackInfo<v8::Value>& args);
+#endif
             static void Serialize_obj (const v8::FunctionCallbackInfo<v8::Value>& args);
             static void Serialize_ref (const v8::FunctionCallbackInfo<v8::Value>& args);
             static void SerializedSize (const v8::FunctionCallbackInfo<v8::Value>& args);
@@ -263,6 +266,9 @@ namespace pdg
             static void Deserialize_strGetLen (const v8::FunctionCallbackInfo<v8::Value>& args);
             static void Deserialize_mem (const v8::FunctionCallbackInfo<v8::Value>& args);
             static void Deserialize_memGetLen (const v8::FunctionCallbackInfo<v8::Value>& args);
+#ifndef PDG_NO_GUI
+            static void DeserializeDrawing (const v8::FunctionCallbackInfo<v8::Value>& args);
+#endif
             static void Deserialize_obj (const v8::FunctionCallbackInfo<v8::Value>& args);
             static void Deserialize_ref (const v8::FunctionCallbackInfo<v8::Value>& args);
             static void SetDataPtr (const v8::FunctionCallbackInfo<v8::Value>& args);

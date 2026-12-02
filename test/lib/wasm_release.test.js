@@ -5,6 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
+const vm = require('vm');
 const {spawnSync} = require('child_process');
 const repo = path.resolve(__dirname, '../..');
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'pdg-wasm-release-'));
@@ -18,6 +19,21 @@ function write(name, value, mode) {
     fs.writeFileSync(file, value, {mode:mode || 0o644});
 }
 try {
+    const compatibility = fs.readFileSync(path.join(repo, 'tools/emscripten/legacy-gl-init.js'), 'utf8');
+    const initialize = () => 'GLImmediate.matrixLib = {ready:true};';
+    const unrelated = () => 'unrelatedSetup();';
+    const library = {$GLImmediateSetup__deps:['$GLImmediate', initialize, unrelated],
+        $GLImmediate__postset:'GLImmediate.setupFuncs();'};
+    assert.throws(() => vm.runInNewContext('var GLImmediate; ' + initialize()), /Cannot set/);
+    vm.runInNewContext(compatibility, {LibraryManager:{library}, addToLibrary:values => Object.assign(library, values)});
+    assert.deepStrictEqual(library.$GLImmediateSetup__deps, ['$GLImmediate', unrelated]);
+    const runtime = vm.createContext({});
+    vm.runInContext('var GLImmediate = {setupFuncs() { if (!this.matrixLib.ready) throw Error("missing matrix library"); this.ready=true; }};' +
+        library.$GLImmediate__postset, runtime);
+    assert.strictEqual(runtime.GLImmediate.ready, true);
+    const fixed = {$GLImmediateSetup__deps:['$GLImmediate'], $GLImmediate__postset:'existingSetup();'};
+    vm.runInNewContext(compatibility, {LibraryManager:{library:fixed}, addToLibrary:() => { throw Error('Changed a fixed SDK'); }});
+    assert.strictEqual(fixed.$GLImmediate__postset, 'existingSetup();');
     write('inspect.mk', 'inspect:\n\t@printf "%s\\n" "FLAGS=$(BUILD_FLAGS)" "OUT=$(WASM_OUT_DIR)" "LIBS=$(LIBS)" "ASSETS=$(ADDITIONAL_JS_FILES)"\n');
     const configurations = {};
     for (const name of ['test', 'debug', 'release']) {
@@ -38,6 +54,9 @@ try {
 
     for (const name of ['tools/release-emscripten.sh', 'cmake/ValidateReleaseVersion.cmake',
         'CMakeLists.txt', 'VERSION', 'README.md', 'LICENSE']) write(name, fs.readFileSync(path.join(repo, name)));
+    write('tools/typescript/build.js', '// Compiler stub fixture: declaration generation is tested separately.\n');
+    write('tools/typescript/stage.js', '// Compiler stub fixture: declaration staging is tested separately.\n');
+    write('test/emscripten/release_smoke.js', 'require("fs").appendFileSync(process.env.PDG_WASM_TEST_LOG,"release-smoke\\n");\n');
     fs.symlinkSync(path.join(repo, 'deps'), path.join(fixture, 'deps'), 'dir');
     for (const name of ['unit', 'ui', 'demo']) write('test/'+name,
         '#!/bin/sh\necho "'+name+' $*" >> "$PDG_WASM_TEST_LOG"\n', 0o755);
@@ -85,6 +104,7 @@ if(mode!=='release' && process.env.PDG_WASM_NO_MAP!==mode)fs.writeFileSync(outpu
     }
     pass(release('normal', false));
     checkPackages('normal');
+    assert.match(fs.readFileSync(fixture+'/test.log', 'utf8'), /release-smoke\n/);
     assert.match(fs.readFileSync(fixture+'/test.log', 'utf8'), /unit --web --no-build --automated\nui --web --no-build --automated\ndemo --web --no-build --automated\n/);
     fs.writeFileSync(fixture+'/build.log', '');
     fs.writeFileSync(fixture+'/test.log', '');

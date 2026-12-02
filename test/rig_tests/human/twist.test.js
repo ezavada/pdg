@@ -33,7 +33,7 @@ for(const c of cases)c.layer.onPreAnimateLayer(()=> {
         assert(elapsed<16,'Twist stalled in '+c.phase+' on '+side);
         if(c.phase==='settle' && elapsed>.2) {
             const before=hand.getState();
-            sprite.setAnimationPhysicsMode(pdg.animationPhysics_Dynamic,side+'_upper_arm',true,0);
+            sprite.setRigPhysicsMode(pdg.rigPhysics_Dynamic,side+'_upper_arm',true,0);
             const target={x:422-sign*37,y:310};rig.armTwist.setTarget(side,target);
             hand.setDriveTarget(new pdg.Point(target.x,target.y),before.rotation,60*100*scale,0,3,2.5,pdg.rotationDirection_Shortest);
             assert.deepStrictEqual(hand.getState(),before,'Twist request teleported a body');
@@ -47,14 +47,14 @@ for(const c of cases)c.layer.onPreAnimateLayer(()=> {
                 assert(c.bridgeSeen && c.twistedSeen,'Missing twist transition');
                 assert.strictEqual(rig.armTwist.artwork(side,side+'_hand'),side+'_hand_twisted');
                 hand.clearDrive();rig.armTwist.setTarget(side,null);
-                sprite.setAnimationPhysicsMode(pdg.animationPhysics_Driven,side+'_upper_arm',true,0,pdg.rotationDirection_Shortest);
+                sprite.setRigPhysicsMode(pdg.rigPhysics_Driven,side+'_upper_arm',true,0,pdg.rotationDirection_Shortest);
                 c.phase='release';c.started=now();
             }
         } else if(c.phase==='release' && elapsed>2) {
             assert(!twist.reversed && !twist.visible && !twist.transitioning,'Normal elbow branch was not restored');
             assert.strictEqual(rig.armTwist.artwork(side,side+'_hand'),side+'_hand');
             // Interrupt another inward grab with a ragdoll and recover it.
-            sprite.setAnimationPhysicsMode(pdg.animationPhysics_Dynamic,side+'_upper_arm',true,0);
+            sprite.setRigPhysicsMode(pdg.rigPhysics_Dynamic,side+'_upper_arm',true,0);
             const target={x:422-sign*37,y:310};rig.armTwist.setTarget(side,target);
             hand.setDriveTarget(new pdg.Point(target.x,target.y),hand.getState().rotation,60*100*scale,0,3,2.5);
             c.phase='again';c.started=now();
@@ -66,7 +66,7 @@ for(const c of cases)c.layer.onPreAnimateLayer(()=> {
             rig.recover();c.phase='recover';c.started=now();
         } else if(c.phase==='recover' && rig.mode==='standing') {
             assert(!twist.reversed && !twist.visible,'Recovery kept the reversed hand');
-            assert.strictEqual(sprite.getAnimationPhysicsMode(),pdg.animationPhysics_Kinematic);
+            assert.strictEqual(sprite.getRigPhysicsMode(),pdg.rigPhysics_Kinematic);
             c.phase='done';if(cases.every(c=>c.phase==='done'))finish();
         }
     } catch(error){finish(error);}return false;

@@ -63,14 +63,20 @@ if (typeof process !== 'undefined' && process.versions && process.versions.node)
         });
 
         it('preserves main-thread sentinel handles after a worker exits, then shuts down cleanly', function() {
-            expect(run('var pdg = require(' + JSON.stringify(pdgModule) + ');\n' +
+            var source = 'var pdg = require(' + JSON.stringify(pdgModule) + ');\n' +
                 'var worker = new (require("node:worker_threads").Worker)("", {eval:true});\n' +
                 'worker.on("exit", function(code) {\n' +
                 '    var sprite = new pdg.Sprite();\n' +
                 '    mark("worker:" + code);\n' +
                 '    mark(sprite.collider === pdg.Collider.NoCollider);\n' +
                 '    mark(sprite.physics === pdg.PhysicsBody.NoPhysics);\n' +
-                '});\n')).toEqual(['worker:0', 'true', 'true']);
+                '});\n';
+            // Weak wrapper finalization can occur during ordinary GC or only
+            // during isolate disposal. Exercise fresh processes to catch the
+            // shutdown crash even when allocation/worker timing varies.
+            for (var attempt = 0; attempt < 10; ++attempt) {
+                expect(run(source)).toEqual(['worker:0', 'true', 'true']);
+            }
         });
 
         // These switches belong to the embedded bootstrap, not the Node addon.

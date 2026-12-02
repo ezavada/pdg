@@ -31,7 +31,7 @@
   <td id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">Pixel Dust Game Engine
-   &#160;<span id="projectnumber">v1.2.0</span>
+   &#160;<span id="projectnumber">v1.3.0</span>
    </div>
   </td>
  </tr>
@@ -277,7 +277,8 @@ Static Public Member Functions</h2></td></tr>
     <tr><td class="paramname">root</td><td>Valid owner root transform in owning-layer coordinates. </td></tr>
     <tr><td class="paramname">deltaSeconds</td><td>Finite nonnegative elapsed seconds. Zero requests reevaluation without advancing controller time. </td></tr>
     <tr><td class="paramname">overrides</td><td>Absolute parent-local transforms indexed by bone ID. </td></tr>
-    <tr><td class="paramname">controls</td><td>Optional owner controls, called before modifiers with false and afterwards with true to enforce final constraints.</td></tr>
+    <tr><td class="paramname">controls</td><td>Optional owner controls, called before modifiers with false and afterwards with true to enforce final constraints. </td></tr>
+    <tr><td class="paramname">simulationDeltaSeconds</td><td>Finite nonnegative simulation elapsed seconds for joint effects and other simulation controls. The default -1 uses deltaSeconds; supplying a separate value allows simulation controls to advance while clip playback is paused.</td></tr>
   </table>
   </dd>
 </dl>

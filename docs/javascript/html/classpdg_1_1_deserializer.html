@@ -26,7 +26,7 @@
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
    <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -164,6 +164,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a490effa284405dc1b18bf20b3cd44140"><td class="mdescLeft">&#160;</td><td class="mdescRight">deserialize an unsigned number  <br /></td></tr>
 <tr class="memitem:a1f9a3d34e9973a71caa0495204577668" id="r_a1f9a3d34e9973a71caa0495204577668"><td class="memItemLeft"><a class="el" href="classpdg_1_1_vector.html">Vector</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1f9a3d34e9973a71caa0495204577668">deserialize_vector</a> ()</td></tr>
 <tr class="memdesc:a1f9a3d34e9973a71caa0495204577668"><td class="mdescLeft">&#160;</td><td class="mdescRight">deserialize a <a class="el" href="classpdg_1_1_vector.html" title="vector (magnitude and direction) within a 2D coordinate system.">Vector</a>  <br /></td></tr>
+<tr class="memitem:ac789632e6367aac50838f0fdddeaab46" id="r_ac789632e6367aac50838f0fdddeaab46"><td class="memItemLeft"><a class="el" href="classpdg_1_1_drawing.html">Drawing</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac789632e6367aac50838f0fdddeaab46">deserializeDrawing</a> ()</td></tr>
+<tr class="memdesc:ac789632e6367aac50838f0fdddeaab46"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restore a retained drawing from the current stream position.  <br /></td></tr>
 <tr class="memitem:adf0b2fc3b2851a3b38247bebdabeb7c5" id="r_adf0b2fc3b2851a3b38247bebdabeb7c5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#adf0b2fc3b2851a3b38247bebdabeb7c5">setDataPtr</a> (<a class="el" href="classpdg_1_1_mem_block.html">MemBlock</a> data)</td></tr>
 <tr class="memdesc:adf0b2fc3b2851a3b38247bebdabeb7c5"><td class="mdescLeft">&#160;</td><td class="mdescRight">set the serialized data  <br /></td></tr>
 <tr class="memitem:a00191b16b625e6455e665a3066d79d8a" id="r_a00191b16b625e6455e665a3066d79d8a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a00191b16b625e6455e665a3066d79d8a">setDataPtr</a> (Uint8Array data)</td></tr>
@@ -779,6 +781,28 @@ Method Groups</h2>
 <p>Read a <a class="el" href="classpdg_1_1_vector.html" title="vector (magnitude and direction) within a 2D coordinate system.">Vector</a> value from the data stream.</p>
 <dl class="section return"><dt>Returns</dt><dd>a <a class="el" href="classpdg_1_1_vector.html" title="vector (magnitude and direction) within a 2D coordinate system.">Vector</a></dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classpdg_1_1_serializer.html#acbd9173e7cfe0ff3014f335e4e4a5553" title="serialize a Vector&#39;s (x,y) values">Serializer.serialize_vector</a> </dd></dl>
+
+</div>
+</div>
+<a id="ac789632e6367aac50838f0fdddeaab46" name="ac789632e6367aac50838f0fdddeaab46"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac789632e6367aac50838f0fdddeaab46">&#9670;&#160;</a></span>deserializeDrawing()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_drawing.html">Drawing</a> deserializeDrawing </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Restore a retained drawing from the current stream position. </p>
+<dl class="section return"><dt>Returns</dt><dd>A <a class="el" href="classpdg_1_1_drawing.html" title="Container for drawing elements (lines, shapes, images, text) that can be rendered to a Port.">Drawing</a> whose lifetime is managed by JavaScript, or null for a null record. Throws for corrupt or incompatible drawing data. The result retains its contents independently of the <a class="el" href="classpdg_1_1_deserializer.html" title="deserialize data from a serialized data stream">Deserializer</a>. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Requires a GUI build and fonts matching the saved descriptors. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classpdg_1_1_serializer.html#ae7d653bd8b98969ac539be1d34ea8555" title="Serialize a retained drawing, including text and images.">Serializer::serializeDrawing()</a> </dd></dl>
 
 </div>
 </div>

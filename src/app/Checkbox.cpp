@@ -55,6 +55,7 @@ Checkbox::Checkbox(Controller* controller, const Rect& viewArea) :
 		.stateForeground(ControlState::Selected, PDG_BLACK_COLOR)
 		.stateForeground(ControlState::Disabled, PDG_GRAY_30_COLOR)
 		.stateForeground(ControlState::SelectedDisabled, PDG_GRAY_30_COLOR);
+	mDefaultAttributes = mAttributes;
 	mAttributes.merge(mController->getTopController().getControlAttributes(ControlType::Checkbox));
 	calcClickableAreas();
 }
@@ -68,10 +69,15 @@ void Checkbox::setClickSound(Sound* clickSound)
     mAttributes.clickSound(clickSound);
 }
 
-void Checkbox::setAttributes(const ControlAttributes& attributes)
+void Checkbox::updateAttributes(const ControlAttributes& attributes)
 {
 	mAttributes.merge(attributes);
 	calcClickableAreas();
+}
+
+void Checkbox::resetAttributes(const ControlAttributes& attributes) {
+    mAttributes = mDefaultAttributes;
+    mAttributes.merge(attributes);
 }
 
 void Checkbox::calcClickableAreas()

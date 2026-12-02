@@ -37,11 +37,13 @@
 #include "pdg/sys/coordinates.h"
 
 #ifndef __cplusplus
+  #define PDG_INPUT_DEFAULT(value)
   #define class typedef void
   #define PDG_SUBCLASS_OF(className)
   #define PDG_INHERITED_FIELDS_FROM(className) className its ## className;
   #define PDG_CLASS_TYPEDEF(className) typedef struct className className;
 #else
+  #define PDG_INPUT_DEFAULT(value) = value
   #define PDG_SUBCLASS_OF(className) : public className
   #define PDG_INHERITED_FIELDS_FROM(className)
   #define PDG_CLASS_TYPEDEF(className)
@@ -105,6 +107,13 @@ enum {
     eventType_ParticleBreak = 27, //!< Particle body angular-speed threshold; payload: PhysicsBodyBreakInfo.
 
     eventType_ZoomComplete = 28, //!< Camera zoom finished; payload: CameraZoomInfo.
+
+    //! User requested application exit, before shutdown; no event-data payload.
+    //! Return true synchronously to cancel/defer exit (for example, while saving).
+    //! After accepting a deferred request, call pdg_LibQuit() in C++ or pdg.quit()
+    //! in JavaScript. Those explicit calls bypass this request event. With no
+    //! handler returning true, PDG performs the ordinary application shutdown.
+    eventType_QuitRequest = 29,
 
     eventType_last
 };
@@ -300,7 +309,10 @@ PDG_CLASS_TYPEDEF(TimerInfo)
 //! \ingroup Events
 struct KeyInfo {
 	//! virtual key codes to represent the physical key (leftshift, enter, etc..)
-    long        keyCode;      
+    long        keyCode;
+    const char* physicalCode PDG_INPUT_DEFAULT(nullptr); //!< Stable PDG physical control, e.g. KeyW (empty for unknown keys).
+    const char* displayLabel PDG_INPUT_DEFAULT(nullptr); //!< Layout-aware key label when supplied by the backend.
+    unsigned modifiers PDG_INPUT_DEFAULT(0); //!< shift=1, control=2, alt=4, meta=8.
 };
 PDG_CLASS_TYPEDEF(KeyInfo)
 
@@ -339,6 +351,9 @@ struct MouseInfo PDG_SUBCLASS_OF( ModifierKeyInfo ) {
 	PDG_INHERITED_FIELDS_FROM(ModifierKeyInfo)
 	//! location of the mouse at the time of the event
     Point       mousePos;
+    Port* port PDG_INPUT_DEFAULT(nullptr); //!< Source Port, or nullptr to use the main Port.
+    Camera* camera PDG_INPUT_DEFAULT(nullptr); //!< Frontmost camera under mousePos, or nullptr.
+    Point cameraPos; //!< Position through camera, without layer parallax; mousePos if no camera.
 	//! state of the left mouse button, true means pressed
     bool        leftButton;
 	//! state of the right mouse button, true means pressed
@@ -346,6 +361,9 @@ struct MouseInfo PDG_SUBCLASS_OF( ModifierKeyInfo ) {
 	//! button number of the mouse button for mouseUp, mouseDown: 0 = left, 1 = right, 2 = middle button, etc...
 	//! or for touch gestures this is the unique finger by order placed on the touch surface
     uint8       buttonNumber;
+    uint8 deviceKind PDG_INPUT_DEFAULT(0); //!< 0 mouse, 1 touch.
+    uint64 contactId PDG_INPUT_DEFAULT(0); //!< Stable contact ID for touch events.
+    bool cancelled PDG_INPUT_DEFAULT(false); //!< Touch cancellation, distinct from a confirming release.
 	//! mouse position where the last mouse *down* happened
     Point       lastClickPos;
 	//! how many milliseconds since the last mouse *down* event
@@ -449,19 +467,27 @@ struct SpriteAnimateInfo {
 };
 PDG_CLASS_TYPEDEF(SpriteAnimateInfo)
 
-//! Completion payload for action_AnimationPhysicsRecoveryComplete on eventType_SpriteAnimate.
+//! IK endpoint transition on eventType_SpriteAnimate. reason: 0 reached, 1 limits, 2 overlap, 3 contact.
+struct SpriteIKTargetInfo PDG_SUBCLASS_OF( SpriteAnimateInfo ) {
+    uint32 partId=0;
+    double targetX=0,targetY=0,positionError=0;
+    int reason=0;
+};
+PDG_CLASS_TYPEDEF(SpriteIKTargetInfo)
+
+//! Completion payload for action_RigPhysicsRecoveryComplete on eventType_SpriteAnimate.
 //! \ingroup Animation
 //! \ingroup Events
-struct SpriteAnimationPhysicsRecoveryInfo PDG_SUBCLASS_OF( SpriteAnimateInfo ) {
+struct SpriteRigPhysicsRecoveryInfo PDG_SUBCLASS_OF( SpriteAnimateInfo ) {
     PDG_INHERITED_FIELDS_FROM(SpriteAnimateInfo)
     uint32 bone; //!< Skeleton bone ID, or animation_NoBone when wholeRig is true.
     bool wholeRig;
     bool includeDescendants;
-    int mode; //!< Completed AnimationPhysicsMode.
+    int mode; //!< Completed RigPhysicsMode.
     uint32 bodyCount;
     bool disabled; //!< True after the recovered rig was removed.
 };
-PDG_CLASS_TYPEDEF(SpriteAnimationPhysicsRecoveryInfo)
+PDG_CLASS_TYPEDEF(SpriteRigPhysicsRecoveryInfo)
 
 //! Event Data for eventType_SpriteCollide.
 //! \ingroup Events
@@ -560,6 +586,7 @@ struct SpriteTouchInfo PDG_SUBCLASS_OF(  MouseInfo ) {
 	Sprite*			touchedSprite;
     //! what layer the Sprite was in when touched
 	SpriteLayer*	inLayer;
+    Point layerPos; //!< Position in the touched layer, including camera parallax.
 };
 PDG_CLASS_TYPEDEF(SpriteTouchInfo)
 

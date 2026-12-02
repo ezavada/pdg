@@ -206,6 +206,10 @@ function setup() {
             new pdg.Attributes().lineColor("slategray").lineThickness(1));
         return true;
     });
+    layer.onDrawPortComplete(function() {
+        if (pdg.visualTestSession) pdg.visualTestSession.draw(port);
+        return false;
+    });
 
     // Keep a global PortDraw observer as well as the layer callbacks so the
     // cross-platform UI harness can verify that real frames were dispatched.
@@ -239,10 +243,12 @@ function setup() {
     if (!waitForUser) {
         setTimeout(finish, 7000);
     } else {
-        console.log("Manual mode: press SPACE to finish after the sounds play, or ESC to quit.");
+        console.log(pdg.visualTestSession ? pdg.visualTestSession.instructions :
+            "Manual mode: press SPACE to finish after the sounds play, or ESC to quit.");
     }
 
     pdg.on(pdg.eventType_KeyPress, function(evt) {
+        if (pdg.visualTestSession) return false;
         if (evt.unicode === pdg.key_Escape) {
             finish();
             return true;

@@ -1,0 +1,369 @@
+.TH "AnimationRig" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+AnimationRig \- Editable, serializable skeleton definitions independent of \fBSprite\fP playback\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.PP
+Inherits \fBISerializable\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBAnimationRig\fP ()"
+.br
+.RI "Create an empty detached skeleton asset\&. "
+.ti -1c
+.RI "\fBAnimationRig\fP \fBclone\fP ()"
+.br
+.RI "Create an independent, detached definition asset\&. "
+.ti -1c
+.RI "\fBAnimationRig\fP \fBcreateBone\fP (string name, \fBRigBoneOptions\fP options=undefined)"
+.br
+.RI "Append a reference \fBBone\fP definition\&. "
+.ti -1c
+.RI "\fBdeserialize\fP (\fBDeserializer\fP deserializer)"
+.br
+.RI "Restore a detached rig's reference definitions and \fBJoint\fP defaults\&. "
+.ti -1c
+.RI "uint \fBgetBoneCount\fP ()"
+.br
+.RI "Return the number of reference Bones\&. "
+.ti -1c
+.RI "\fBRigBoneDefinition\fP \fBgetBoneDefinition\fP (string name)"
+.br
+.RI "Return an independent copy of a reference \fBBone\fP's definition options\&. "
+.ti -1c
+.RI "Array \fBgetBoneNames\fP ()"
+.br
+.RI "Return \fBBone\fP names in definition order\&. "
+.ti -1c
+.RI "number \fBgetMyClassTag\fP ()"
+.br
+.ti -1c
+.RI "uint \fBgetSerializedSize\fP (\fBSerializer\fP serializer)"
+.br
+.RI "Measure the rig definition payload for this stream\&. "
+.ti -1c
+.RI "boolean \fBisAttached\fP ()"
+.br
+.RI "Report whether this rig association belongs to a live \fBSprite\fP\&. "
+.ti -1c
+.RI "boolean \fBisEditable\fP ()"
+.br
+.RI "Report whether structural edits are currently permitted\&. "
+.ti -1c
+.RI "boolean \fBisPresent\fP ()"
+.br
+.RI "Report whether this value represents a rig rather than NoRig\&. "
+.ti -1c
+.RI "boolean \fBisProcedural\fP ()"
+.br
+.RI "Report whether this is a native definition rather than an attached Spriter rig\&. "
+.ti -1c
+.RI "\fBAnimationRig\fP \fBremoveBone\fP (string name, boolean includeDescendants=false)"
+.br
+.RI "Remove a reference \fBBone\fP and optionally its descendants\&. "
+.ti -1c
+.RI "\fBserialize\fP (\fBSerializer\fP serializer)"
+.br
+.RI "Save reference definitions and \fBJoint\fP defaults without instance state\&. "
+.ti -1c
+.RI "\fBAnimationRig\fP \fBsetBoneDefinition\fP (string name, \fBRigBoneOptions\fP options)"
+.br
+.RI "Replace the complete reference definition of an existing \fBBone\fP\&. "
+.in -1c
+
+Public Member Functions inherited from \fBISerializable\fP
+.in +1c
+.ti -1c
+.RI "\fBISerializable\fP (function getSerializedSize, function serialize, function deserialize, function getMyClassTag)"
+.br
+.in -1c
+.SS "Static Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "static const \fBAnimationRig\fP \fBNoRig\fP"
+.br
+.in -1c
+.SS "Additional Inherited Members"
+
+
+Related Symbols inherited from \fBISerializable\fP
+.in +1c
+.ti -1c
+.RI "\fBregisterSerializableClass\fP"
+.br
+.RI "register a particular class as implementing \fBISerializable\fP interface "
+.in -1c
+.SH "Detailed Description"
+.PP 
+Editable, serializable skeleton definitions independent of \fBSprite\fP playback\&. 
+
+Create a detached asset with new \fBAnimationRig()\fP, or create an attached empty rig with \fBSprite::setupRig()\fP\&. \fBSprite::rig\fP is a read-only association returning \fBpdg\&.NoRig\fP when no animation pose rig is enabled\&. Test \fBisPresent()\fP before using it\&.
+
+.PP
+setupRig(asset) captures the current definition into an independent rig association\&. Editing an asset or another \fBSprite\fP's rig does not modify existing instances\&. Replacing a \fBSprite\fP's association detaches its previous rig handle as a reusable asset\&. \fBBone\fP reference definitions live here; pose controls remain on \fBSprite::getBone()\fP\&. Parts, \fBDrawing\fP artwork, authored clips, playback, IK controllers and live physics are not part of this asset\&. Bind each \fBSprite\fP's artwork Parts by \fBBone\fP name\&.
+
+.PP
+A Spriter \fBSprite\fP exposes its rig after enableAnimationPose(referenceClip)\&. Its attached definition is read-only\&. \fBclone()\fP and serialization export an editable native definition, including reference sockets/object bindings and \fBJoint\fP defaults, without copying Spriter clips or artwork\&. setupRig() rejects a \fBSprite\fP which still has an imported entity; use another \fBSprite\fP for the native copy\&.
+
+.PP
+\fBExample\fP
+.RS 4
+
+.PP
+.nf
+const rig = new pdg\&.AnimationRig();
+rig\&.createBone('torso', {length: 40});
+rig\&.createBone('arm', {parent: 'torso', x: 40, length: 25});
+const character = layer\&.createSprite();
+character\&.setupRig(rig);
+character\&.createPart('sleeve')\&.setDrawing(armDrawing)
+    \&.bindToBone(character\&.getBone('arm'));
+character\&.getBone('arm')\&.rotateBy(Math\&.PI / 4, \&.25);
+
+const writer = new pdg\&.Serializer();
+writer\&.serialize_obj(character\&.rig);
+const reader = new pdg\&.Deserializer();
+reader\&.setDataPtr(writer\&.getDataPtr());
+const another = layer\&.createSprite();
+another\&.setupRig(reader\&.deserialize_obj());
+
+.fi
+.PP
+ 
+.RE
+.PP
+
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "AnimationRig ()"
+
+.PP
+Create an empty detached skeleton asset\&. 
+.PP
+Referenced by \fBclone()\fP, \fBcreateBone()\fP, \fBremoveBone()\fP, and \fBsetBoneDefinition()\fP\&.
+.SH "Member Function Documentation"
+.PP 
+.SS "\fBAnimationRig\fP clone ()"
+
+.PP
+Create an independent, detached definition asset\&. 
+.PP
+\fBReturns\fP
+.RS 4
+A new \fBAnimationRig\fP containing reference definitions and \fBJoint\fP defaults\&.
+.RE
+.PP
+Does not include runtime pose, artwork, clips, IK or physical bodies\&. 
+.PP
+References \fBAnimationRig()\fP\&.
+.SS "\fBAnimationRig\fP createBone (string name, \fBRigBoneOptions\fP options = \fRundefined\fP)"
+
+.PP
+Append a reference \fBBone\fP definition\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP Unique nonempty \fBBone\fP name\&. 
+.br
+\fIoptions\fP Optional definition from \fBrig_bone_options\fP\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This rig, for chaining\&.
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Editing an attached rig invalidates its existing \fBBone\fP handles and disposes IK controllers\&. Reacquire Bones by name\&. Artwork Parts retain bindings to surviving Bones by name\&. Remove rig physics before editing; do not edit in callbacks\&. NoRig and attached Spriter rigs reject definition edits\&.
+.RE
+.PP
+ 
+.PP
+\fBBone definition options\fP
+.RS 4
+Field  Default  Meaning  parent  null  Parent \fBBone\fP name, or null for a root\&.  x, y  0  Parent-local reference position in pixels\&.  rotation  0  Parent-local reference rotation in radians\&.  scaleX, scaleY  1  Reference scale factors\&.  alpha  1  Reference opacity in [0, 1], inherited by descendant Bones and \fBPart\fP artwork\&.  length  0  Nonnegative reference length in pixels, used for physical capsules\&.  
+.RE
+.PP
+All numeric fields must be finite\&. Invalid names, missing parents, cycles and unknown option fields throw\&. This defines geometry, not authored animation clips\&.  
+.PP
+References \fBAnimationRig()\fP\&.
+.SS "deserialize (\fBDeserializer\fP deserializer)"
+
+.PP
+Restore a detached rig's reference definitions and \fBJoint\fP defaults\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIdeserializer\fP Stream written by \fBserialize()\fP\&.
+.RE
+.PP
+Read into a detached asset, then pass it to \fBSprite::setupRig()\fP\&. Reading into an attached rig or \fBpdg\&.NoRig\fP throws\&. Invalid data leaves the definition unchanged\&. 
+.SS "uint getBoneCount ()"
+
+.PP
+Return the number of reference Bones\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Zero for NoRig or an empty rig\&. 
+.RE
+.PP
+
+.SS "\fBRigBoneDefinition\fP getBoneDefinition (string name)"
+
+.PP
+Return an independent copy of a reference \fBBone\fP's definition options\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP Existing \fBBone\fP name; unknown names throw\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Fields from \fBrig_bone_options\fP, including parent name or null\&. 
+.RE
+.PP
+
+.SS "Array getBoneNames ()"
+
+.PP
+Return \fBBone\fP names in definition order\&. 
+.PP
+\fBReturns\fP
+.RS 4
+An independent string array; empty for NoRig\&. 
+.RE
+.PP
+
+.SS "number getMyClassTag ()"
+
+.SS "uint getSerializedSize (\fBSerializer\fP serializer)"
+
+.PP
+Measure the rig definition payload for this stream\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIserializer\fP Stream supplying current serialization state\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Payload size in bytes, excluding an object envelope\&. 
+.RE
+.PP
+
+.SS "boolean isAttached ()"
+
+.PP
+Report whether this rig association belongs to a live \fBSprite\fP\&. 
+.PP
+\fBReturns\fP
+.RS 4
+False for detached assets and NoRig\&. 
+.RE
+.PP
+
+.SS "boolean isEditable ()"
+
+.PP
+Report whether structural edits are currently permitted\&. 
+.PP
+\fBReturns\fP
+.RS 4
+False for NoRig, attached Spriter definitions and rigs with active physics\&.
+.RE
+.PP
+Edits must also occur outside animation callbacks\&. 
+.SS "boolean isPresent ()"
+
+.PP
+Report whether this value represents a rig rather than NoRig\&. 
+.PP
+\fBReturns\fP
+.RS 4
+False for NoRig, true for a rig, including an empty or detached rig\&. 
+.RE
+.PP
+
+.SS "boolean isProcedural ()"
+
+.PP
+Report whether this is a native definition rather than an attached Spriter rig\&. 
+.PP
+\fBReturns\fP
+.RS 4
+True for detached/native rigs; false for attached Spriter rigs and NoRig\&. 
+.RE
+.PP
+
+.SS "\fBAnimationRig\fP removeBone (string name, boolean includeDescendants = \fRfalse\fP)"
+
+.PP
+Remove a reference \fBBone\fP and optionally its descendants\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP Existing \fBBone\fP name\&. 
+.br
+\fIincludeDescendants\fP Default false; removing a parent without this flag throws\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This rig, for chaining\&.
+.RE
+.PP
+The edit restrictions of \fBcreateBone()\fP apply\&. Artwork Parts bound to removed Bones survive and become unbound\&. Sockets/object bindings on removed Bones are removed\&. 
+.PP
+References \fBAnimationRig()\fP\&.
+.SS "serialize (\fBSerializer\fP serializer)"
+
+.PP
+Save reference definitions and \fBJoint\fP defaults without instance state\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIserializer\fP Destination stream\&. Use serialize_obj() to include an object envelope\&. 
+.RE
+.PP
+
+.SS "\fBAnimationRig\fP setBoneDefinition (string name, \fBRigBoneOptions\fP options)"
+
+.PP
+Replace the complete reference definition of an existing \fBBone\fP\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP Existing \fBBone\fP name\&. 
+.br
+\fIoptions\fP Complete definition using \fBrig_bone_options\fP; omitted fields reset to defaults\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This rig, for chaining\&.
+.RE
+.PP
+The edit restrictions and handle invalidation of \fBcreateBone()\fP apply\&. 
+.PP
+References \fBAnimationRig()\fP\&.
+.SH "Member Data Documentation"
+.PP 
+.SS "const \fBAnimationRig\fP NoRig\fR [static]\fP"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

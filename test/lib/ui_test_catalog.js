@@ -31,6 +31,8 @@ var UI_TESTS = [
     {
         id: 'shape-fill',
         name: 'Shape fill test',
+        // Native smoke visits thirteen pages for thirty seconds each.
+        smokeTimeoutMs: 450000,
         scriptPath: 'ui_tests/shape_fill_test.js',
         workingDir: 'test'
     },
@@ -73,11 +75,17 @@ var UI_TESTS = [
         workingDir: 'test'
     },
     {
-        id: 'animation-physics',
-        name: 'Human animation rig',
+        id: 'rig',
+        name: 'Rig',
         // Recovery advances on simulation time; software rendering can be slow.
         smokeTimeoutMs: 300000,
-        scriptPath: 'ui_tests/animation_physics_test.js',
+        scriptPath: 'ui_tests/rig_test.js',
+        workingDir: 'test'
+    },
+    {
+        id: 'twist-drawing',
+        name: 'Twist-driven arm drawing',
+        scriptPath: 'ui_tests/twist_drawing_test.js',
         workingDir: 'test'
     },
     {
@@ -103,6 +111,7 @@ var UI_TESTS = [
 
 var pageNames = {
     bones: ['controls'],
+    'twist-drawing': ['arm'],
     port: ['ports'],
     font: ['comparison', 'styles', 'sizes', 'metrics', 'alignment', 'scaling'],
     drawing: ['lines', 'arcs', 'splines', 'rectangles', 'circles', 'ellipses', 'polygons', 'spheres'],
@@ -118,12 +127,16 @@ var pageNames = {
 UI_TESTS.push({id: 'spriter', name: 'Grey Guy and Wonky Skeleton',
     scriptPath: 'js/main.js', workingDir: 'test', args: ['--ui-test']});
 UI_TESTS.push({id:'scene',name:'Scene pause/resume with animated HUD',scriptPath:'ui_tests/scene_test.js',workingDir:'test'});
+// Both entries replay two full clips and verify control release. Slow WASM
+// frames can exceed the engine's catch-up limit, so allow more wall-clock time.
 UI_TESTS.push({id:'bones',smokeTimeoutMs:45000,name:'Animated bone controls',scriptPath:'ui_tests/bone_test.js',workingDir:'test'});
 UI_TESTS.push({id:'bone-controls',smokeTimeoutMs:45000,name:'Interactive bone controls',scriptPath:'js/bone-controls-demo.js',workingDir:'test',args:['--ui-test']});
 UI_TESTS.push({id: 'layer-serialization', name: 'Live layer serialization',
     scriptPath: 'test/js/layer-serialization-demo.js', workingDir: 'repo', args: ['--ui-test']});
-UI_TESTS.push({id:'jiggle',name:'Spring tide: chain and IK target jiggle',scriptPath:'js/jiggle-demo.js',workingDir:'test',args:['--ui-test']});
+UI_TESTS.push({id:'jiggle',name:'Spring tide: joint reaction lag, tremor and imprecision',scriptPath:'js/jiggle-demo.js',workingDir:'test',args:['--ui-test']});
 UI_TESTS.push({id:'fabrik',smokeTimeoutMs:180000,name:'Abyssal reach: long-chain FABRIK',scriptPath:'js/fabrik-demo.js',workingDir:'test',args:['--ui-test']});
+UI_TESTS.push({id:'fireworks',browserAudio:true,name:'Overhead: spatial fireworks',scriptPath:'test/js/fireworks-demo.js',workingDir:'repo',smokeTimeoutMs:45000,args:['--ui-test']});
+UI_TESTS.push({id:'input-actions',name:'Input actions and rebinding',scriptPath:'js/input-actions-demo.js',workingDir:'test',args:['--ui-test']});
 UI_TESTS.forEach(function(entry) {
     entry.kind = pageNames[entry.id] ? 'ui' : 'demo';
     entry.pages = pageNames[entry.id] || [entry.id];

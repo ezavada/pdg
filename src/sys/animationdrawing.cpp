@@ -67,7 +67,7 @@ void AnimationDrawings::change(std::function<void()> action) {
         action();
 }
 AnimationDrawableId AnimationDrawings::add(const AnimationDrawableOptions &options,
-                                           Callback callback, const AnimationRig &rig) {
+                                           Callback callback, const AnimationRigDefinition &rig) {
     require(bool(callback), "Drawing callback is required");
     rig.getBone(options.bone);
     require(options.strokeSpace == animationStroke_PortPixels || options.strokeSpace == animationStroke_Local,
@@ -76,8 +76,8 @@ AnimationDrawableId AnimationDrawings::add(const AnimationDrawableOptions &optio
                 options.placement <= animationDraw_ReplaceSlot,
             "Invalid drawing placement");
     if (options.placement >= animationDraw_BeforeSlot) {
-        const auto id = rig.findBinding(options.slot);
-        require(id != animation_NoBinding && rig.getBinding(id).kind == animationBinding_Image,
+        const auto id = rig.findRigObject(options.slot);
+        require(id != rigObject_None && rig.getRigObject(id).kind == rigObject_Image,
                 "Drawing slot must name an image binding");
     } else
         require(options.slot.empty(), "Whole-sprite drawing placement cannot name a slot");

@@ -46,7 +46,7 @@ WRAPPER_INITIALIZER_IMPL_REFCOUNTED_CUSTOM(Camera, CAMERA_SAVE(cppObj,obj); cppO
         HAS_PROPERTY(Camera, PixelSnapping)
         HAS_METHOD(Camera, "zoom", Zoom)
         HAS_METHOD(Camera, "zoomTo", ZoomTo)
-        HAS_METHOD(Camera, "animate", Animate)
+
         HAS_METHOD(Camera, "follow", Follow)
         HAS_METHOD(Camera, "stopFollowing", StopFollowing)
         HAS_METHOD(Camera, "isFollowing", IsFollowing)
@@ -72,6 +72,9 @@ WRAPPER_INITIALIZER_IMPL_REFCOUNTED_CUSTOM(Camera, CAMERA_SAVE(cppObj,obj); cppO
         HAS_METHOD(Camera, "show", Show)
         HAS_METHOD(Camera, "hide", Hide)
         HAS_METHOD(Camera, "isHidden", IsHidden)
+        HAS_METHOD(Camera, "setInputEnabled", SetInputEnabled)
+        HAS_METHOD(Camera, "getInputEnabled", GetInputEnabled)
+        HAS_METHOD(Camera, "isInputEnabled", IsInputEnabled)
         HAS_METHOD(Camera, "setOpacity", SetOpacity)
         HAS_METHOD(Camera, "getOpacity", GetOpacity)
         HAS_METHOD(Camera, "fadeTo", FadeTo)
@@ -88,6 +91,18 @@ WRAPPER_INITIALIZER_IMPL_REFCOUNTED_CUSTOM(Camera, CAMERA_SAVE(cppObj,obj); cppO
 ANIMATED_BASE_CLASS_IMPL(Camera)
 EMITTER_BASE_CLASS_IMPL(Camera)
 GETTER_IMPL(Camera, Zoom, NUMBER)
+METHOD_IMPL(Camera, SetInputEnabled)
+    METHOD_SIGNATURE("Set the runtime input preference; visibility always gates input.", [this], 1, (boolean enabled));
+    REQUIRE_BOOL_ARG(1, enabled); self->setInputEnabled(enabled); RETURN_THIS;
+    END
+METHOD_IMPL(Camera, GetInputEnabled)
+    METHOD_SIGNATURE("Read the stored input preference, including while hidden.", boolean, 0, ());
+    RETURN_BOOL(self->getInputEnabled());
+    END
+METHOD_IMPL(Camera, IsInputEnabled)
+    METHOD_SIGNATURE("True only when input is enabled and the camera is visible.", boolean, 0, ());
+    RETURN_BOOL(self->isInputEnabled());
+    END
 METHOD_IMPL(Camera, SetZoom)
     METHOD_SIGNATURE("Set view magnification immediately.", [this], 1, (number zoom));
     try { REQUIRE_NUMBER_ARG(1, zoom); self->setZoom(zoom); RETURN_THIS; } catch(const std::exception& error) { THROW_ERR(error.what()); }
@@ -115,10 +130,7 @@ METHOD_IMPL(Camera, Zoom)
         self->zoom(factor,seconds,gEasingFunctions[easing]); RETURN_THIS;
     } catch(const std::exception& error) { THROW_ERR(error.what()); }
     END
-METHOD_IMPL(Camera, Animate)
-    METHOD_SIGNATURE("", boolean, 1, (number seconds));
-    try { REQUIRE_NUMBER_ARG(1, seconds); RETURN_BOOL(self->animate(seconds)); } catch(const std::exception& error) { THROW_ERR(error.what()); }
-    END
+
 %#ifdef PDG_USING_JAVASCRIPT_CORE
 Camera* New_Camera(SCRIPT_ARGS) { return new Camera(); }
 %#else

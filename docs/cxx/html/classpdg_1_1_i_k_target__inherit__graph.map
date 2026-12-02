@@ -1,0 +1,11 @@
+<map id="IKTarget" name="IKTarget">
+<area shape="rect" id="Node000001" title="Animate a registered IK endpoint&#39;s desired position and orientation. Obtain through Part::ik...." alt="" coords="45,300,115,326"/>
+<area shape="rect" id="Node000002" href="$classpdg_1_1_animated.html" title=" " alt="" coords="5,226,155,252"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="82,266,83,300,77,299,78,269"/>
+<area shape="rect" id="Node000003" href="$classpdg_1_1_animated_base.html" title=" " alt="" coords="27,153,133,178"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="81,191,83,226,77,225,79,196"/>
+<area shape="rect" id="Node000004" href="$classpdg_1_1_i_serializable.html" title="Represents an object which can be serialized." alt="" coords="34,79,126,105"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="81,118,83,153,77,152,79,123"/>
+<area shape="rect" id="Node000005" href="$classpdg_1_1_ref_counted_obj.html" title=" " alt="" coords="24,5,136,31"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="80,44,83,79,77,78,80,49"/>
+</map>

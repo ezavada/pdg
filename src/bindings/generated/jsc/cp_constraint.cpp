@@ -22,7 +22,6 @@
 
 #include "pdg_script_impl.h"
 #include "pdg_script_interface.h"
-#include "physics_bindings.h"
 
 #include "internals.h"
 #include "pdg-lib.h"
@@ -37,13 +36,15 @@ namespace pdg
     JSObjectRef cpConstraint_newFromCpp(JSContextRef ctx, cpConstraint* cppObj)
     {
         JSObjectRef obj = JSObjectMake(ctx, cpConstraint_class(), cppObj);
+        JSC_SetObjectClassConstructor(ctx, obj, cpConstraint_class());
         ;
         return obj;
     }
 
     JSObjectRef cpConstraint_new(JSContextRef ctx, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
     {
-        cpConstraint* cppObj = New_cpConstraint(argumentCount, arguments);
+        cpConstraint* cppObj = New_cpConstraint(argumentCount, arguments, exception);
+        if (exception && *exception) return nullptr;
         if (s_HaveSavedError)
         {
             s_HaveSavedError = false;
@@ -58,6 +59,7 @@ namespace pdg
             return 0;
         }
         JSObjectRef obj = JSObjectMake(ctx, cpConstraint_class(), cppObj);
+        JSC_SetObjectClassConstructor(ctx, obj, cpConstraint_class());
         ;
         return obj;
     }
@@ -126,7 +128,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "CpConstraint";
-            definition.staticFunctions = cpConstraint_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("CpConstraint", cpConstraint_staticFunctions);
             definition.staticValues = cpConstraint_staticValues;
             definition.callAsConstructor = cpConstraint_new;
             jsClass = JSClassCreate(&definition);
@@ -141,7 +143,18 @@ namespace pdg
 
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
-        const char* theType = (const char*)cpConstraintGetUserData(self);
+        const char* theType = "MechanicalJoint";
+        if (cpConstraintIsPinJoint(self)) theType = "PinJoint";
+        else if (cpConstraintIsSlideJoint(self)) theType = "SlideJoint";
+        else if (cpConstraintIsPivotJoint(self)) theType = "PivotJoint";
+        else if (cpConstraintIsGrooveJoint(self)) theType = "GrooveJoint";
+        else if (cpConstraintIsDampedSpring(self)) theType = "SpringJoint";
+        else if (cpConstraintIsDampedRotarySpring(self)) theType = "RotarySpring";
+        else if (cpConstraintIsRotaryLimitJoint(self)) theType = "RotaryLimit";
+        else if (cpConstraintIsRatchetJoint(self)) theType = "Ratchet";
+        else if (cpConstraintIsGearJoint(self)) theType = "Gear";
+        else if (cpConstraintIsSimpleMotor(self)) theType = "Motor";
+        ;
         return JSC_MakeValueFromCString(ctx, theType);
     };
 
@@ -169,7 +182,7 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theMaxForce"")");
         double theMaxForce = JSValueToNumber(ctx, arguments[1 -1], exception);
         cpConstraintSetMaxForce(self, theMaxForce);
@@ -190,7 +203,7 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theErrorBias"")");
         double theErrorBias = JSValueToNumber(ctx, arguments[1 -1], exception);
         cpConstraintSetErrorBias(self, theErrorBias);
@@ -211,7 +224,7 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theMaxBias"")");
         double theMaxBias = JSValueToNumber(ctx, arguments[1 -1], exception);
         cpConstraintSetMaxBias(self, theMaxBias);
@@ -269,19 +282,19 @@ namespace pdg
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
         cpVect anchor;
-        if (strcmp((const char*)cpConstraintGetUserData(self), "PinJoint") == 0)
+        if (cpConstraintIsPinJoint(self))
         {
             anchor = cpPinJointGetAnchorA(self);
         }
-        else if (strcmp((const char*)cpConstraintGetUserData(self), "SlideJoint") == 0)
+        else if (cpConstraintIsSlideJoint(self))
         {
             anchor = cpSlideJointGetAnchorA(self);
         }
-        else if (strcmp((const char*)cpConstraintGetUserData(self), "PivotJoint") == 0)
+        else if (cpConstraintIsPivotJoint(self))
         {
             anchor = cpPivotJointGetAnchorA(self);
         }
-        else if (strcmp((const char*)cpConstraintGetUserData(self), "SpringJoint") == 0)
+        else if (cpConstraintIsDampedSpring(self))
         {
             anchor = cpDampedSpringGetAnchorA(self);
         }
@@ -299,23 +312,27 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSC_ValueIsOffset(ctx, arguments[1 -1]))
+        pdg::Offset theAnchor;
+        auto theAnchor_isOffset = JSC_ValueIsOffset(ctx, arguments[1 -1], theAnchor, exception);
+        if (!theAnchor_isOffset.has_value()) { return JSValueMakeNull(ctx); }
+        if (!*theAnchor_isOffset)
+        {
             return JSC_ThrowArgTypeException(ctx, exception, 1, "Offset", arguments[1 -1]);
-        pdg::Offset theAnchor = JSC_ValueToOffset(ctx, arguments[1 -1], exception);
+        };
         cpVect anchor = cpv(theAnchor.x, theAnchor.y);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "PinJoint") == 0)
+        if (cpConstraintIsPinJoint(self))
         {
             cpPinJointSetAnchorA(self, anchor);
         }
-        else if (strcmp((const char*)cpConstraintGetUserData(self), "SlideJoint") == 0)
+        else if (cpConstraintIsSlideJoint(self))
         {
             cpSlideJointSetAnchorA(self, anchor);
         }
-        else if (strcmp((const char*)cpConstraintGetUserData(self), "PivotJoint") == 0)
+        else if (cpConstraintIsPivotJoint(self))
         {
             cpPivotJointSetAnchorA(self, anchor);
         }
-        else if (strcmp((const char*)cpConstraintGetUserData(self), "SpringJoint") == 0)
+        else if (cpConstraintIsDampedSpring(self))
         {
             cpDampedSpringSetAnchorA(self, anchor);
         }
@@ -323,8 +340,10 @@ namespace pdg
         {
             std::ostringstream msg;
             msg << "cpConstraint.setAnchor() not valid for constraint type "
-                << (const char*)cpConstraintGetUserData(self);
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString("throw " "TypeError" "('" "Type Error: " << msg.str().c_str() "')"), NULL, 0, 1, exception);
+                << "unsupported joint";
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << msg.str().c_str() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
             return JSValueMakeNull(ctx) ;
         };
         return thisObject;
@@ -337,23 +356,23 @@ namespace pdg
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
         cpVect anchor;
-        if (strcmp((const char*)cpConstraintGetUserData(self), "PinJoint") == 0)
+        if (cpConstraintIsPinJoint(self))
         {
             anchor = cpPinJointGetAnchorB(self);
         }
-        else if (strcmp((const char*)cpConstraintGetUserData(self), "SlideJoint") == 0)
+        else if (cpConstraintIsSlideJoint(self))
         {
             anchor = cpSlideJointGetAnchorB(self);
         }
-        else if (strcmp((const char*)cpConstraintGetUserData(self), "PivotJoint") == 0)
+        else if (cpConstraintIsPivotJoint(self))
         {
             anchor = cpPivotJointGetAnchorB(self);
         }
-        else if (strcmp((const char*)cpConstraintGetUserData(self), "GrooveJoint") == 0)
+        else if (cpConstraintIsGrooveJoint(self))
         {
             anchor = cpGrooveJointGetAnchorB(self);
         }
-        else if (strcmp((const char*)cpConstraintGetUserData(self), "SpringJoint") == 0)
+        else if (cpConstraintIsDampedSpring(self))
         {
             anchor = cpDampedSpringGetAnchorB(self);
         }
@@ -371,27 +390,31 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSC_ValueIsOffset(ctx, arguments[1 -1]))
+        pdg::Offset theOtherAnchor;
+        auto theOtherAnchor_isOffset = JSC_ValueIsOffset(ctx, arguments[1 -1], theOtherAnchor, exception);
+        if (!theOtherAnchor_isOffset.has_value()) { return JSValueMakeNull(ctx); }
+        if (!*theOtherAnchor_isOffset)
+        {
             return JSC_ThrowArgTypeException(ctx, exception, 1, "Offset", arguments[1 -1]);
-        pdg::Offset theOtherAnchor = JSC_ValueToOffset(ctx, arguments[1 -1], exception);
+        };
         cpVect anchor = cpv(theOtherAnchor.x, theOtherAnchor.y);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "PinJoint") == 0)
+        if (cpConstraintIsPinJoint(self))
         {
             cpPinJointSetAnchorB(self, anchor);
         }
-        else if (strcmp((const char*)cpConstraintGetUserData(self), "SlideJoint") == 0)
+        else if (cpConstraintIsSlideJoint(self))
         {
             cpSlideJointSetAnchorB(self, anchor);
         }
-        else if (strcmp((const char*)cpConstraintGetUserData(self), "PivotJoint") == 0)
+        else if (cpConstraintIsPivotJoint(self))
         {
             cpPivotJointSetAnchorB(self, anchor);
         }
-        else if (strcmp((const char*)cpConstraintGetUserData(self), "GrooveJoint") == 0)
+        else if (cpConstraintIsGrooveJoint(self))
         {
             cpGrooveJointSetAnchorB(self, anchor);
         }
-        else if (strcmp((const char*)cpConstraintGetUserData(self), "SpringJoint") == 0)
+        else if (cpConstraintIsDampedSpring(self))
         {
             cpDampedSpringSetAnchorB(self, anchor);
         }
@@ -399,8 +422,10 @@ namespace pdg
         {
             std::ostringstream msg;
             msg << "cpConstraint.setOtherAnchor() not valid for constraint type "
-                << (const char*)cpConstraintGetUserData(self);
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString("throw " "TypeError" "('" "Type Error: " << msg.str().c_str() "')"), NULL, 0, 1, exception);
+                << "unsupported joint";
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << msg.str().c_str() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
             return JSValueMakeNull(ctx) ;
         };
         return thisObject;
@@ -412,7 +437,7 @@ namespace pdg
 
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "PinJoint") != 0)
+        if (!cpConstraintIsPinJoint(self))
         {
             return JSValueMakeUndefined(ctx);
         };
@@ -425,16 +450,16 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""thePinDist"")");
         double thePinDist = JSValueToNumber(ctx, arguments[1 -1], exception);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "PinJoint") != 0)
+        if (!cpConstraintIsPinJoint(self))
         {
-            std::ostringstream msg;
-            msg << "cpConstraint.set" "PinDist" "() not valid for constraint type "
-                << (const char*)cpConstraintGetUserData(self);
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString("throw " "TypeError" "('" "Type Error: " << msg.str().c_str() "')"), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx) ;
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "cpConstraint.set" "PinDist" "() not valid for this constraint type" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+            return JSValueMakeUndefined(ctx);
         };
         cpPinJointSetDist(self, thePinDist);
         return thisObject;
@@ -445,7 +470,7 @@ namespace pdg
 
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "SlideJoint") != 0)
+        if (!cpConstraintIsSlideJoint(self))
         {
             return JSValueMakeUndefined(ctx);
         };
@@ -458,16 +483,16 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theSlideMinDist"")");
         double theSlideMinDist = JSValueToNumber(ctx, arguments[1 -1], exception);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "SlideJoint") != 0)
+        if (!cpConstraintIsSlideJoint(self))
         {
-            std::ostringstream msg;
-            msg << "cpConstraint.set" "SlideMinDist" "() not valid for constraint type "
-                << (const char*)cpConstraintGetUserData(self);
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString("throw " "TypeError" "('" "Type Error: " << msg.str().c_str() "')"), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx) ;
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "cpConstraint.set" "SlideMinDist" "() not valid for this constraint type" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+            return JSValueMakeUndefined(ctx);
         };
         cpSlideJointSetMin(self, theSlideMinDist);
         return thisObject;
@@ -478,7 +503,7 @@ namespace pdg
 
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "SlideJoint") != 0)
+        if (!cpConstraintIsSlideJoint(self))
         {
             return JSValueMakeUndefined(ctx);
         };
@@ -491,16 +516,16 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theSlideMaxDist"")");
         double theSlideMaxDist = JSValueToNumber(ctx, arguments[1 -1], exception);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "SlideJoint") != 0)
+        if (!cpConstraintIsSlideJoint(self))
         {
-            std::ostringstream msg;
-            msg << "cpConstraint.set" "SlideMaxDist" "() not valid for constraint type "
-                << (const char*)cpConstraintGetUserData(self);
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString("throw " "TypeError" "('" "Type Error: " << msg.str().c_str() "')"), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx) ;
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "cpConstraint.set" "SlideMaxDist" "() not valid for this constraint type" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+            return JSValueMakeUndefined(ctx);
         };
         cpSlideJointSetMax(self, theSlideMaxDist);
         return thisObject;
@@ -511,7 +536,7 @@ namespace pdg
 
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "GrooveJoint") != 0)
+        if (!cpConstraintIsGrooveJoint(self))
         {
             return JSValueMakeUndefined(ctx);
         };
@@ -525,16 +550,20 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSC_ValueIsOffset(ctx, arguments[1 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 1, "Offset", arguments[1 -1]);
-        pdg::Offset theGrooveStart = JSC_ValueToOffset(ctx, arguments[1 -1], exception);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "GrooveJoint") != 0)
+        pdg::Offset theGrooveStart;
+        auto theGrooveStart_isOffset = JSC_ValueIsOffset(ctx, arguments[1 -1], theGrooveStart, exception);
+        if (!theGrooveStart_isOffset.has_value()) { return JSValueMakeNull(ctx); }
+        if (!*theGrooveStart_isOffset)
         {
-            std::ostringstream msg;
-            msg << "cpConstraint.set" "GrooveStart" "() not valid for constraint type "
-                << (const char*)cpConstraintGetUserData(self);
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString("throw " "TypeError" "('" "Type Error: " << msg.str().c_str() "')"), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx) ;
+            return JSC_ThrowArgTypeException(ctx, exception, 1, "Offset", arguments[1 -1]);
+        };
+        if (!cpConstraintIsGrooveJoint(self))
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "cpConstraint.set" "GrooveStart" "() not valid for this constraint type" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+            return JSValueMakeUndefined(ctx);
         };
         cpGrooveJointSetGrooveA(self, cpv(theGrooveStart.x, theGrooveStart.y));
         return thisObject;
@@ -546,7 +575,7 @@ namespace pdg
 
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "GrooveJoint") != 0)
+        if (!cpConstraintIsGrooveJoint(self))
         {
             return JSValueMakeUndefined(ctx);
         };
@@ -560,16 +589,20 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSC_ValueIsOffset(ctx, arguments[1 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 1, "Offset", arguments[1 -1]);
-        pdg::Offset theGrooveEnd = JSC_ValueToOffset(ctx, arguments[1 -1], exception);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "GrooveJoint") != 0)
+        pdg::Offset theGrooveEnd;
+        auto theGrooveEnd_isOffset = JSC_ValueIsOffset(ctx, arguments[1 -1], theGrooveEnd, exception);
+        if (!theGrooveEnd_isOffset.has_value()) { return JSValueMakeNull(ctx); }
+        if (!*theGrooveEnd_isOffset)
         {
-            std::ostringstream msg;
-            msg << "cpConstraint.set" "GrooveEnd" "() not valid for constraint type "
-                << (const char*)cpConstraintGetUserData(self);
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString("throw " "TypeError" "('" "Type Error: " << msg.str().c_str() "')"), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx) ;
+            return JSC_ThrowArgTypeException(ctx, exception, 1, "Offset", arguments[1 -1]);
+        };
+        if (!cpConstraintIsGrooveJoint(self))
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "cpConstraint.set" "GrooveEnd" "() not valid for this constraint type" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+            return JSValueMakeUndefined(ctx);
         };
         cpGrooveJointSetGrooveB(self, cpv(theGrooveEnd.x, theGrooveEnd.y));
         return thisObject;
@@ -581,7 +614,7 @@ namespace pdg
 
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "SpringJoint") != 0)
+        if (!cpConstraintIsDampedSpring(self))
         {
             return JSValueMakeUndefined(ctx);
         };
@@ -594,16 +627,16 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theSpringRestLength"")");
         double theSpringRestLength = JSValueToNumber(ctx, arguments[1 -1], exception);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "SpringJoint") != 0)
+        if (!cpConstraintIsDampedSpring(self))
         {
-            std::ostringstream msg;
-            msg << "cpConstraint.set" "SpringRestLength" "() not valid for constraint type "
-                << (const char*)cpConstraintGetUserData(self);
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString("throw " "TypeError" "('" "Type Error: " << msg.str().c_str() "')"), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx) ;
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "cpConstraint.set" "SpringRestLength" "() not valid for this constraint type" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+            return JSValueMakeUndefined(ctx);
         };
         cpDampedSpringSetRestLength(self, theSpringRestLength);
         return thisObject;
@@ -614,7 +647,7 @@ namespace pdg
 
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "RotarySpring") != 0)
+        if (!cpConstraintIsDampedRotarySpring(self))
         {
             return JSValueMakeUndefined(ctx);
         };
@@ -627,16 +660,16 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theRotarySpringRestAngle"")");
         double theRotarySpringRestAngle = JSValueToNumber(ctx, arguments[1 -1], exception);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "RotarySpring") != 0)
+        if (!cpConstraintIsDampedRotarySpring(self))
         {
-            std::ostringstream msg;
-            msg << "cpConstraint.set" "RotarySpringRestAngle" "() not valid for constraint type "
-                << (const char*)cpConstraintGetUserData(self);
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString("throw " "TypeError" "('" "Type Error: " << msg.str().c_str() "')"), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx) ;
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "cpConstraint.set" "RotarySpringRestAngle" "() not valid for this constraint type" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+            return JSValueMakeUndefined(ctx);
         };
         cpDampedRotarySpringSetRestAngle(self, theRotarySpringRestAngle);
         return thisObject;
@@ -647,7 +680,7 @@ namespace pdg
 
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "RotaryLimit") != 0)
+        if (!cpConstraintIsRotaryLimitJoint(self))
         {
             return JSValueMakeUndefined(ctx);
         };
@@ -660,16 +693,16 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theMinAngle"")");
         double theMinAngle = JSValueToNumber(ctx, arguments[1 -1], exception);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "RotaryLimit") != 0)
+        if (!cpConstraintIsRotaryLimitJoint(self))
         {
-            std::ostringstream msg;
-            msg << "cpConstraint.set" "MinAngle" "() not valid for constraint type "
-                << (const char*)cpConstraintGetUserData(self);
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString("throw " "TypeError" "('" "Type Error: " << msg.str().c_str() "')"), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx) ;
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "cpConstraint.set" "MinAngle" "() not valid for this constraint type" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+            return JSValueMakeUndefined(ctx);
         };
         cpRotaryLimitJointSetMin(self, theMinAngle);
         return thisObject;
@@ -680,7 +713,7 @@ namespace pdg
 
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "RotaryLimit") != 0)
+        if (!cpConstraintIsRotaryLimitJoint(self))
         {
             return JSValueMakeUndefined(ctx);
         };
@@ -693,16 +726,16 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theMaxAngle"")");
         double theMaxAngle = JSValueToNumber(ctx, arguments[1 -1], exception);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "RotaryLimit") != 0)
+        if (!cpConstraintIsRotaryLimitJoint(self))
         {
-            std::ostringstream msg;
-            msg << "cpConstraint.set" "MaxAngle" "() not valid for constraint type "
-                << (const char*)cpConstraintGetUserData(self);
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString("throw " "TypeError" "('" "Type Error: " << msg.str().c_str() "')"), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx) ;
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "cpConstraint.set" "MaxAngle" "() not valid for this constraint type" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+            return JSValueMakeUndefined(ctx);
         };
         cpRotaryLimitJointSetMax(self, theMaxAngle);
         return thisObject;
@@ -713,7 +746,7 @@ namespace pdg
 
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "Ratchet") != 0)
+        if (!cpConstraintIsRatchetJoint(self))
         {
             return JSValueMakeUndefined(ctx);
         };
@@ -726,16 +759,16 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theRatchetAngle"")");
         double theRatchetAngle = JSValueToNumber(ctx, arguments[1 -1], exception);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "Ratchet") != 0)
+        if (!cpConstraintIsRatchetJoint(self))
         {
-            std::ostringstream msg;
-            msg << "cpConstraint.set" "RatchetAngle" "() not valid for constraint type "
-                << (const char*)cpConstraintGetUserData(self);
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString("throw " "TypeError" "('" "Type Error: " << msg.str().c_str() "')"), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx) ;
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "cpConstraint.set" "RatchetAngle" "() not valid for this constraint type" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+            return JSValueMakeUndefined(ctx);
         };
         cpRatchetJointSetAngle(self, theRatchetAngle);
         return thisObject;
@@ -746,7 +779,7 @@ namespace pdg
 
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "Ratchet") != 0)
+        if (!cpConstraintIsRatchetJoint(self))
         {
             return JSValueMakeUndefined(ctx);
         };
@@ -759,16 +792,16 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theRatchetPhase"")");
         double theRatchetPhase = JSValueToNumber(ctx, arguments[1 -1], exception);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "Ratchet") != 0)
+        if (!cpConstraintIsRatchetJoint(self))
         {
-            std::ostringstream msg;
-            msg << "cpConstraint.set" "RatchetPhase" "() not valid for constraint type "
-                << (const char*)cpConstraintGetUserData(self);
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString("throw " "TypeError" "('" "Type Error: " << msg.str().c_str() "')"), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx) ;
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "cpConstraint.set" "RatchetPhase" "() not valid for this constraint type" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+            return JSValueMakeUndefined(ctx);
         };
         cpRatchetJointSetPhase(self, theRatchetPhase);
         return thisObject;
@@ -779,7 +812,7 @@ namespace pdg
 
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "Ratchet") != 0)
+        if (!cpConstraintIsRatchetJoint(self))
         {
             return JSValueMakeUndefined(ctx);
         };
@@ -792,16 +825,16 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theRatchetInterval"")");
         double theRatchetInterval = JSValueToNumber(ctx, arguments[1 -1], exception);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "Ratchet") != 0)
+        if (!cpConstraintIsRatchetJoint(self))
         {
-            std::ostringstream msg;
-            msg << "cpConstraint.set" "RatchetInterval" "() not valid for constraint type "
-                << (const char*)cpConstraintGetUserData(self);
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString("throw " "TypeError" "('" "Type Error: " << msg.str().c_str() "')"), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx) ;
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "cpConstraint.set" "RatchetInterval" "() not valid for this constraint type" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+            return JSValueMakeUndefined(ctx);
         };
         cpRatchetJointSetRatchet(self, theRatchetInterval);
         return thisObject;
@@ -812,7 +845,7 @@ namespace pdg
 
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "Gear") != 0)
+        if (!cpConstraintIsGearJoint(self))
         {
             return JSValueMakeUndefined(ctx);
         };
@@ -825,16 +858,16 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theGearRatio"")");
         double theGearRatio = JSValueToNumber(ctx, arguments[1 -1], exception);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "Gear") != 0)
+        if (!cpConstraintIsGearJoint(self))
         {
-            std::ostringstream msg;
-            msg << "cpConstraint.set" "GearRatio" "() not valid for constraint type "
-                << (const char*)cpConstraintGetUserData(self);
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString("throw " "TypeError" "('" "Type Error: " << msg.str().c_str() "')"), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx) ;
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "cpConstraint.set" "GearRatio" "() not valid for this constraint type" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+            return JSValueMakeUndefined(ctx);
         };
         cpGearJointSetRatio(self, theGearRatio);
         return thisObject;
@@ -845,7 +878,7 @@ namespace pdg
 
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "Gear") != 0)
+        if (!cpConstraintIsGearJoint(self))
         {
             return JSValueMakeUndefined(ctx);
         };
@@ -858,16 +891,16 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theGearInitialAngle"")");
         double theGearInitialAngle = JSValueToNumber(ctx, arguments[1 -1], exception);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "Gear") != 0)
+        if (!cpConstraintIsGearJoint(self))
         {
-            std::ostringstream msg;
-            msg << "cpConstraint.set" "GearInitialAngle" "() not valid for constraint type "
-                << (const char*)cpConstraintGetUserData(self);
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString("throw " "TypeError" "('" "Type Error: " << msg.str().c_str() "')"), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx) ;
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "cpConstraint.set" "GearInitialAngle" "() not valid for this constraint type" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+            return JSValueMakeUndefined(ctx);
         };
         cpGearJointSetPhase(self, theGearInitialAngle);
         return thisObject;
@@ -878,7 +911,7 @@ namespace pdg
 
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "Motor") != 0)
+        if (!cpConstraintIsSimpleMotor(self))
         {
             return JSValueMakeUndefined(ctx);
         };
@@ -891,16 +924,16 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theMotorSpinRate"")");
         double theMotorSpinRate = JSValueToNumber(ctx, arguments[1 -1], exception);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "Motor") != 0)
+        if (!cpConstraintIsSimpleMotor(self))
         {
-            std::ostringstream msg;
-            msg << "cpConstraint.set" "MotorSpinRate" "() not valid for constraint type "
-                << (const char*)cpConstraintGetUserData(self);
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString("throw " "TypeError" "('" "Type Error: " << msg.str().c_str() "')"), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx) ;
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "cpConstraint.set" "MotorSpinRate" "() not valid for this constraint type" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+            return JSValueMakeUndefined(ctx);
         };
         cpSimpleMotorSetRate(self, theMotorSpinRate);
         return thisObject;
@@ -912,11 +945,11 @@ namespace pdg
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
         cpFloat theSpringStiffness;
-        if (strcmp((const char*)cpConstraintGetUserData(self), "SpringJoint") == 0)
+        if (cpConstraintIsDampedSpring(self))
         {
             theSpringStiffness = cpDampedSpringGetStiffness(self);
         }
-        else if (strcmp((const char*)cpConstraintGetUserData(self), "RotarySpring") == 0)
+        else if (cpConstraintIsDampedRotarySpring(self))
         {
             theSpringStiffness = cpDampedRotarySpringGetStiffness(self);
         }
@@ -933,14 +966,14 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theSpringStiffness"")");
         double theSpringStiffness = JSValueToNumber(ctx, arguments[1 -1], exception);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "SpringJoint") == 0)
+        if (cpConstraintIsDampedSpring(self))
         {
             cpDampedSpringSetStiffness(self, theSpringStiffness);
         }
-        else if (strcmp((const char*)cpConstraintGetUserData(self), "RotarySpring") == 0)
+        else if (cpConstraintIsDampedRotarySpring(self))
         {
             cpDampedRotarySpringSetStiffness(self, theSpringStiffness);
         }
@@ -948,8 +981,10 @@ namespace pdg
         {
             std::ostringstream msg;
             msg << "cpConstraint.setSpringStiffness() not valid for constraint type "
-                << (const char*)cpConstraintGetUserData(self);
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString("throw " "TypeError" "('" "Type Error: " << msg.str().c_str() "')"), NULL, 0, 1, exception);
+                << "unsupported joint";
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << msg.str().c_str() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
             return JSValueMakeNull(ctx) ;
         };
         return thisObject;
@@ -962,11 +997,11 @@ namespace pdg
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
         cpFloat theSpringDamping;
-        if (strcmp((const char*)cpConstraintGetUserData(self), "SpringJoint") == 0)
+        if (cpConstraintIsDampedSpring(self))
         {
             theSpringDamping = cpDampedSpringGetDamping(self);
         }
-        else if (strcmp((const char*)cpConstraintGetUserData(self), "RotarySpring") == 0)
+        else if (cpConstraintIsDampedRotarySpring(self))
         {
             theSpringDamping = cpDampedRotarySpringGetDamping(self);
         }
@@ -983,14 +1018,14 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theSpringDamping"")");
         double theSpringDamping = JSValueToNumber(ctx, arguments[1 -1], exception);
-        if (strcmp((const char*)cpConstraintGetUserData(self), "SpringJoint") == 0)
+        if (cpConstraintIsDampedSpring(self))
         {
             cpDampedSpringSetDamping(self, theSpringDamping);
         }
-        else if (strcmp((const char*)cpConstraintGetUserData(self), "RotarySpring") == 0)
+        else if (cpConstraintIsDampedRotarySpring(self))
         {
             cpDampedRotarySpringSetDamping(self, theSpringDamping);
         }
@@ -998,20 +1033,21 @@ namespace pdg
         {
             std::ostringstream msg;
             msg << "cpConstraint.setSpringDamping() not valid for constraint type "
-                << (const char*)cpConstraintGetUserData(self);
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString("throw " "TypeError" "('" "Type Error: " << msg.str().c_str() "')"), NULL, 0, 1, exception);
+                << "unsupported joint";
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << msg.str().c_str() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
             return JSValueMakeNull(ctx) ;
         };
         return thisObject;
     }
 
-    CPP_UNMANAGED_CONSTRUCTOR_IMPL(cpConstraint, cppPtr_ = nullptr;
-        )
+    cpConstraint* New_cpConstraint(size_t argumentCount, const JSValueRef arguments[], JSValueRef* constructorException)
+    {
         s_SavedError.str(""); s_SavedError.clear();
-    s_SavedError << "CpConstraint cannot be created directly, it is only returned from certain Sprite calls.";
-    s_HaveSavedError = true;
-    return 0;
-}
-
+        s_SavedError << "CpConstraint cannot be created directly, it is only returned from certain Sprite calls.";
+        s_HaveSavedError = true;
+        return 0;
+    }
 
 }

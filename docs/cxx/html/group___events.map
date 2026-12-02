@@ -1,10 +1,10 @@
 <map id="Events" name="Events">
-<area shape="rect" id="Node000005" href="$group___animation.html" title="Sprite playback, poses, procedural animation, constraints, and custom artwork." alt="" coords="307,111,386,136"/>
-<area shape="rect" id="Node000001" title="Things used to notify your code of user input or other significant events." alt="" coords="5,324,68,350"/>
-<area shape="rect" id="Node000003" href="$group___graphics.html" title="Things related to drawing graphics on screen." alt="" coords="310,172,384,198"/>
-<area shape="rect" id="Node000008" href="$group___managers.html" title="The main points of interface to the Pixel Dust Game Framework." alt="" coords="308,233,386,259"/>
-<area shape="rect" id="Node000007" href="$group___network.html" title="Network connections, data transfer, and HTTP requests." alt="" coords="303,324,390,350"/>
-<area shape="rect" id="Node000002" href="$group___physics.html" title="Things used for handling physics simulation." alt="" coords="313,399,381,424"/>
-<area shape="rect" id="Node000004" href="$group___sound.html" title="Things used for audio (sound and music)." alt="" coords="318,448,376,474"/>
-<area shape="rect" id="Node000006" href="$group___sprites.html" title="Sprite and tile layers, drawing helpers, collision helpers, and events." alt="" coords="284,552,410,578"/>
+<area shape="rect" id="Node000005" href="$group___animation.html" title="Sprite playback, poses, procedural animation, constraints, and custom artwork." alt="" coords="347,100,426,126"/>
+<area shape="rect" id="Node000001" title="Things used to notify your code of user input or other significant events." alt="" coords="5,313,68,339"/>
+<area shape="rect" id="Node000003" href="$group___graphics.html" title="Things related to drawing graphics on screen." alt="" coords="350,161,424,187"/>
+<area shape="rect" id="Node000008" href="$group___managers.html" title="The main points of interface to the Pixel Dust Game Framework." alt="" coords="348,223,426,248"/>
+<area shape="rect" id="Node000007" href="$group___network.html" title="Network connections, data transfer, and HTTP requests." alt="" coords="343,313,430,339"/>
+<area shape="rect" id="Node000002" href="$group___physics.html" title="Things used for handling physics simulation." alt="" coords="353,388,421,414"/>
+<area shape="rect" id="Node000004" href="$group___sound.html" title="Things used for audio (sound and music)." alt="" coords="358,437,416,463"/>
+<area shape="rect" id="Node000006" href="$group___sprites.html" title="Sprite and tile layers, drawing helpers, collision helpers, and events." alt="" coords="324,541,450,567"/>
 </map>

@@ -31,7 +31,7 @@
   <td id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">Pixel Dust Game Engine
-   &#160;<span id="projectnumber">v1.2.0</span>
+   &#160;<span id="projectnumber">v1.3.0</span>
    </div>
   </td>
  </tr>
@@ -122,7 +122,6 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a6e497ec382c6f9ce171c78488eed36ba" id="r_a6e497ec382c6f9ce171c78488eed36ba"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6e497ec382c6f9ce171c78488eed36ba">NetClient</a> (const NetClient &amp;)=delete</td></tr>
 <tr class="memitem:a40ebe7486c7b631b5de557cfe803aaa1" id="r_a40ebe7486c7b631b5de557cfe803aaa1"><td class="memItemLeft"><a class="el" href="#a3c51ef83050002a7e74d4017e1dcc6fa">NetClient</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a40ebe7486c7b631b5de557cfe803aaa1">operator=</a> (const <a class="el" href="#a3c51ef83050002a7e74d4017e1dcc6fa">NetClient</a> &amp;)=delete</td></tr>
 <tr class="memitem:adab36e905b7b3f23948614fa78f6029b" id="r_adab36e905b7b3f23948614fa78f6029b"><td class="memItemLeft"><a class="el" href="#a3c51ef83050002a7e74d4017e1dcc6fa">NetClient</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#adab36e905b7b3f23948614fa78f6029b">connect</a> (<a class="el" href="structpdg_1_1_net_connect_options.html">NetConnectOptions</a> options, std::function&lt; void(<a class="el" href="namespacepdg.html#a5b6c1db80de6ad18dff68bf2bedb4891">NetConnectionPtr</a>)&gt; callback, std::string clientKey={})</td></tr>
-<tr class="memdesc:adab36e905b7b3f23948614fa78f6029b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start an asynchronous connection attempt. Callback follows the PDG handshake.  <br /></td></tr>
 <tr class="memitem:a21d26745cafc60976420ff82df9a8efa" id="r_a21d26745cafc60976420ff82df9a8efa"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a21d26745cafc60976420ff82df9a8efa">cancelConnect</a> ()</td></tr>
 <tr class="memitem:a9421294709be007d49250560bb969ca7" id="r_a9421294709be007d49250560bb969ca7"><td class="memItemLeft"><a class="el" href="#a3c51ef83050002a7e74d4017e1dcc6fa">NetClient</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a9421294709be007d49250560bb969ca7">onError</a> (std::function&lt; void(const <a class="el" href="structpdg_1_1_net_error.html">NetError</a> &amp;)&gt; callback)</td></tr>
 </table><table class="memberdecls">
@@ -247,8 +246,7 @@ Friends</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-
-<p>Start an asynchronous connection attempt. Callback follows the PDG handshake. </p>
+<p>Start an asynchronous connection attempt. Callback follows transport readiness when noHandshake is set, or the PDG handshake otherwise. </p>
 
 <p class="reference">References <a class="el" href="#a3c51ef83050002a7e74d4017e1dcc6fa">NetClient()</a>.</p>
 

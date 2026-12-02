@@ -244,7 +244,7 @@ void testStatefulControlsAndThemedClickBehavior()
 
     int checkboxClicks = 0;
     pdg::Checkbox checkbox(&controller, pdg::Rect(0, 0, 150, 25));
-    checkbox.setAttributes(pdg::ControlAttributes()
+    checkbox.updateAttributes(pdg::ControlAttributes()
         .clickRoutine([&checkboxClicks]() { ++checkboxClicks; }));
     expect(!checkbox.isChecked(), "checkbox begins unchecked");
     checkbox.doClick(pdg::Checkbox::CLICK_ID_CHECKBOX);
@@ -256,7 +256,7 @@ void testStatefulControlsAndThemedClickBehavior()
     radio.setString(0, "One");
     radio.setString(1, "Two");
     radio.setString(2, "Three");
-    radio.setAttributes(pdg::ControlAttributes()
+    radio.updateAttributes(pdg::ControlAttributes()
         .clickRoutine([&radioClicks]() { ++radioClicks; }));
     expect(radio.getSelectedIndex() == 0, "radio group begins at its first option");
     radio.doClick(2);

@@ -1,0 +1,96 @@
+{
+  "id": "london-1862",
+  "title": "London: Guide to the International Exhibition, 1862",
+  "image": "london-1862.jpg",
+  "width": 3244,
+  "height": 2348,
+  "origin": {
+    "lon": -0.12,
+    "lat": 51.51
+  },
+  "transform": {
+    "east": [
+      -8631.359021695314,
+      5.688730594465167,
+      -0.13018520147792106
+    ],
+    "north": [
+      7319.018885700007,
+      -0.1358520467731157,
+      -5.388724667621925
+    ]
+  },
+  "crop": {
+    "left": 85,
+    "top": 145,
+    "right": 3135,
+    "bottom": 2240
+  },
+  "controls": [
+    {
+      "name": "Regents Park Inner Circle center",
+      "pixel": [
+        1127,
+        973
+      ],
+      "lon": -0.1536,
+      "lat": 51.5268,
+      "residualMeters": 58.52462579833383
+    },
+    {
+      "name": "Buckingham Palace courtyard",
+      "pixel": [
+        1280,
+        1497
+      ],
+      "lon": -0.1419,
+      "lat": 51.5014,
+      "residualMeters": 44.74758454749459
+    },
+    {
+      "name": "Westminster Abbey",
+      "pixel": [
+        1473,
+        1550
+      ],
+      "lon": -0.1273,
+      "lat": 51.4994,
+      "residualMeters": 75.44383386577508
+    },
+    {
+      "name": "St Pauls Cathedral",
+      "pixel": [
+        1832.5,
+        1247.5
+      ],
+      "lon": -0.09835,
+      "lat": 51.51385,
+      "residualMeters": 155.2741800725367
+    },
+    {
+      "name": "London Bridge center",
+      "pixel": [
+        1918,
+        1350
+      ],
+      "lon": -0.0877,
+      "lat": 51.5079,
+      "residualMeters": 132.6151549396396
+    },
+    {
+      "name": "Royal Observatory Greenwich",
+      "pixel": [
+        3004,
+        1940
+      ],
+      "lon": -0.0015,
+      "lat": 51.4778,
+      "residualMeters": 30.6752721039544
+    }
+  ],
+  "fitRMSMeters": 94.65469952371767,
+  "source": "https://wellcomecollection.org/works/gdsv79g7",
+  "imageSource": "https://iiif.wellcomecollection.org/image/V0018423/full/full/0/default.jpg",
+  "rights": "Public Domain Mark",
+  "georeference": "Approximate affine fit from manually picked landmarks; residuals measure fit, not independent survey accuracy."
+}

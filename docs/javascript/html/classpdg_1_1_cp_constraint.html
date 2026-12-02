@@ -26,7 +26,7 @@
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
    <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -590,7 +590,7 @@ Sprite.springJoint() </dd></dl>
 </div><div class="memdoc">
 
 <p>get the secondary <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> for the joint </p>
-<p>When you create a joint in the PDG Engine, you do this by calling one of the Joint or Limit functions of a <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a>, and passing in another <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> as a parameter. The sprite that you passed in as a parameter is the secondary <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a>.</p>
+<p>When you create a joint in the PDG Engine, you do this by calling one of the <a class="el" href="classpdg_1_1_joint.html">Joint</a> or Limit functions of a <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a>, and passing in another <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> as a parameter. The sprite that you passed in as a parameter is the secondary <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a>.</p>
 <dl class="section note"><dt>Note</dt><dd>The secondary sprite is the one represented by the cpBody in Chipmunk retrieved calling cpConstraintGetB()</dd></dl>
 <dl class="section return"><dt>Returns</dt><dd>the secondary <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> for the joint</dd></dl>
 <dl class="section see"><dt>See also</dt><dd>Sprite.gear() </dd>
@@ -875,7 +875,7 @@ Sprite.springJoint() </dd></dl>
 </div><div class="memdoc">
 
 <p>get the primary <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> for the joint </p>
-<p>When you create a joint in the PDG Engine, you do this by calling one of the Joint or Limit functions of a <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a>. The sprite that you called the Joint function for is the primary <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a>.</p>
+<p>When you create a joint in the PDG Engine, you do this by calling one of the <a class="el" href="classpdg_1_1_joint.html">Joint</a> or Limit functions of a <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a>. The sprite that you called the <a class="el" href="classpdg_1_1_joint.html">Joint</a> function for is the primary <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a>.</p>
 <dl class="section note"><dt>Note</dt><dd>The primary sprint is the one represented by the cpBody in Chipmunk retrieved calling cpConstraintGetA()</dd></dl>
 <dl class="section return"><dt>Returns</dt><dd>the primary <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> in the joint</dd></dl>
 <dl class="section see"><dt>See also</dt><dd>Sprite.gear() </dd>
@@ -916,7 +916,7 @@ Sprite.springJoint() </dd></dl>
 </div><div class="memdoc">
 
 <p>returns a string for the type of joint </p>
-<dl class="section return"><dt>Returns</dt><dd>one of: "PinJoint", "SlideJoint", "PivotJoint", "GrooveJoint", "SpringJoint", "RotarySpring", "RotaryLimit", "Ratchet", "Gear", "Motor" </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>one of: "PinJoint", "SlideJoint", "PivotJoint", "GrooveJoint", "SpringJoint", "RotarySpring", "RotaryLimit", "Ratchet", "Gear", "Motor", "MechanicalJoint" </dd></dl>
 
 </div>
 </div>

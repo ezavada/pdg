@@ -98,6 +98,10 @@ namespace pdg
             { "serialize_quad", Serializer_Serialize_quad, kJSPropertyAttributeDontDelete },
             { "serialize_str", Serializer_Serialize_str, kJSPropertyAttributeDontDelete },
             { "serialize_mem", Serializer_Serialize_mem, kJSPropertyAttributeDontDelete },
+
+#ifndef PDG_NO_GUI
+            { "serializeDrawing", Serializer_SerializeDrawing, kJSPropertyAttributeDontDelete },
+#endif
             { "serialize_obj", Serializer_Serialize_obj, kJSPropertyAttributeDontDelete },
             { "serialize_ref", Serializer_Serialize_ref, kJSPropertyAttributeDontDelete },
             { "sizeof_d", Serializer_Sizeof_d, kJSPropertyAttributeDontDelete },
@@ -131,7 +135,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "Serializer";
-            definition.staticFunctions = Serializer_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("Serializer", Serializer_staticFunctions);
             definition.staticValues = Serializer_staticValues;
             definition.callAsConstructor = Serializer_new;
             jsClass = JSClassCreate(&definition);
@@ -1028,3 +1032,33 @@ namespace pdg
     }
 
 }
+
+
+#ifndef PDG_NO_GUI
+namespace pdg
+{
+    JSValueRef Serializer_SerializeDrawing(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Serializer* self = static_cast<Serializer*>(JSObjectGetPrivate(thisObject));
+        ;
+        if (argumentCount != 1)
+            return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1); Drawing* drawing = 0;
+        if (JSValueIsObject(ctx, arguments[1 -1]))
+        {
+            JSObjectRef drawing_ = JSValueToObject(ctx, arguments[1 -1], exception);
+            drawing = Drawing_getCppObject(drawing_);
+        }
+        if (!drawing)
+            return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""Drawing"" (""drawing"")");
+        try { self->serializeDrawing(drawing); }
+        catch (const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+        return JSValueMakeUndefined(ctx);
+    }
+}
+#endif

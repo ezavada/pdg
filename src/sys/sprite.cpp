@@ -1,3 +1,4 @@
+#include "rig-profile.h"
 // -----------------------------------------------
 // sprite.cpp
 // 
@@ -34,10 +35,15 @@
 #include "physics-scaling.h"
 
 #include "pdg/sys/sprite.h"
+#include "pdg/sys/joint.h"
+#include "pdg/sys/physicsconstraint.h"
 #include "pdg/sys/proceduralcodec.h"
 #include "pdg/sys/bone.h"
 #include "pdg/sys/drawing.h"
 #include "pdg/sys/spritelayer.h"
+#include "pdg/sys/scene.h"
+#include "pdg/sys/layergroup.h"
+#include "pdg/sys/camera.h"
 #include "pdg/sys/os.h"
 #include "pdg/sys/events.h"
 #include "pdg/sys/image.h"
@@ -54,6 +60,7 @@
 #endif
 #endif
 
+#include "spriter/pdg_spriter_pose.h"
 #include "collisiondetection.h"
 #include "spritemanager.h"
 #include "layer-snapshot-scope.h"
@@ -274,6 +281,15 @@ void Sprite::validateInitialSnapshot(bool layerGraph) const {
 #include "physics-graph-snapshot.inc"
 #include "sprite-part-snapshot.inc"
 
+Sprite& Sprite::setCameraFacing(double yaw, double pitch) {
+    if (AnimationPipeline::isInsideCallback())
+        throw std::logic_error("Change camera facing outside animation/drawing callbacks");
+    if (!std::isfinite(yaw) || !std::isfinite(pitch))
+        throw std::invalid_argument("Camera facing requires finite yaw and pitch radians");
+    mCameraFacing = {yaw, pitch};
+    return *this;
+}
+
 std::vector<const float*> Sprite::tweenFields() const {
     auto fields=AnimatedBase::tweenFields(); fields.push_back(&mOpacity); return fields;
 }
@@ -286,7 +302,7 @@ uint32 Sprite::getSerializedSize(ISerializer* serializer) const {
     if (serFlags & ser_InitialData) {
         validateInitialSnapshot(LayerSnapshotScope::contains(serializer, mLayer));
         if (!LayerSnapshotScope::contains(serializer, mLayer)) scene.validate();
-        totalSize += 2 + serializer->sizeof_uint(serFlags);
+        totalSize += 2 + serializer->sizeof_uint(serFlags) + 16;
     }
 
 	if ( (serFlags == ser_Micro) || (serFlags == ser_Positions) ) {
@@ -455,7 +471,10 @@ uint32 Sprite::getSerializedSize(ISerializer* serializer) const {
 	}
 	if (serFlags & ser_InitialData) {
         totalSize += SpriteAnimationSnapshot::size(*this,serializer);
+        if(hasProceduralRig() || !mBones.empty())totalSize += SpriteAnimationSnapshot::nativeRigRecord(*this,serializer,false);
         totalSize += partSnapshotSize(serializer);
+        if(!mIKControllers.empty() || hasProceduralRig() || !mBones.empty())totalSize+=ikSnapshotSize(serializer);
+        if(hasProceduralRig() || !mBones.empty())totalSize+=SpriteAnimationSnapshot::boneRecord(*this,serializer,false);
         totalSize += SpriteAnimationSnapshot::physicsRecord(*this,serializer,false);
         if (!LayerSnapshotScope::contains(serializer, mLayer)) totalSize += scene.size(serializer);
     } else if(serFlags & ser_Animations) totalSize+=partMotionSize(serializer);
@@ -469,8 +488,9 @@ void Sprite::serialize(ISerializer* serializer) const {
     if (serFlags & ser_InitialData) {
         validateInitialSnapshot(LayerSnapshotScope::contains(serializer, mLayer));
         if (!LayerSnapshotScope::contains(serializer, mLayer)) scene.validate();
-        serializer->serialize_1u(10); serializer->serialize_uint(serFlags);
+        serializer->serialize_1u((hasProceduralRig() || !mBones.empty())?16:(mIKControllers.empty()?11:14)); serializer->serialize_uint(serFlags);
         serializer->serialize_1u((mFlipX ? 1 : 0) | (mFlipY ? 2 : 0) | (LayerSnapshotScope::contains(serializer, mLayer) ? 4 : 0));
+        serializer->serialize_d(mCameraFacing.yaw); serializer->serialize_d(mCameraFacing.pitch);
     }
 
 	if ( (serFlags == ser_Micro) || (serFlags == ser_Positions) ) {
@@ -732,7 +752,10 @@ void Sprite::serialize(ISerializer* serializer) const {
 
     if (serFlags & ser_InitialData) {
         SpriteAnimationSnapshot::write(*this,serializer);
+        if(hasProceduralRig() || !mBones.empty())SpriteAnimationSnapshot::nativeRigRecord(*this,serializer,true);
         serializeParts(serializer);
+        if(!mIKControllers.empty() || hasProceduralRig() || !mBones.empty())serializeIK(serializer);
+        if(hasProceduralRig() || !mBones.empty())SpriteAnimationSnapshot::boneRecord(*this,serializer,true);
         SpriteAnimationSnapshot::physicsRecord(*this,serializer,true);
         if (!LayerSnapshotScope::contains(serializer, mLayer)) scene.write(serializer);
     } else if(serFlags & ser_Animations) serializePartMotion(serializer);
@@ -776,17 +799,23 @@ void Sprite::deserialize(IDeserializer* deserializer) {
     uint8 initialRevision=0;
     if (serFlags & ser_InitialData) {
         initialRevision=deserializer->deserialize_1u();
-        if (initialRevision != 9 && initialRevision != 10) throw std::runtime_error("Unsupported initial Sprite record");
+        if (initialRevision != 9 && initialRevision != 10 && initialRevision != 11 && initialRevision != 12 && initialRevision != 13 && initialRevision != 14 && initialRevision != 15 && initialRevision != 16) throw std::runtime_error("Unsupported initial Sprite record");
         serFlags = deserializer->deserialize_uint();
         if (!(serFlags & ser_InitialData) || (serFlags & ~uint32(0x7fff)))
             throw std::runtime_error("Invalid initial Sprite serialization flags");
         const auto flip = deserializer->deserialize_1u();
         if (flip > 7 || bool(flip & 4) != PhysicsGraphReadScope::contains(deserializer))
             throw std::runtime_error("Invalid Sprite graph/reflection flags");
-#if defined(PDG_SPRITER_SUPPORT) && defined(PDG_USE_CHIPMUNK_PHYSICS)
+#if defined(PDG_USE_CHIPMUNK_PHYSICS)
         if(getSpace() && cpSpaceIsLocked(getSpace()))throw std::logic_error("Restore rigs outside physics callbacks");
-        releaseAnimationPhysics();
+        releaseRigPhysics();
 #endif
+        {const auto controllers=mIKControllers;for(auto c:controllers)removeIKController(*c);}
+        CameraFacing facing;
+        if (initialRevision >= 11) {
+            facing.yaw = deserializer->deserialize_d(); facing.pitch = deserializer->deserialize_d();
+        }
+        setCameraFacing(facing.yaw, facing.pitch);
         mFlipX = (flip & 1) != 0; mFlipY = (flip & 2) != 0;
     }
 
@@ -1262,9 +1291,16 @@ void Sprite::deserialize(IDeserializer* deserializer) {
 	}
     if (serFlags & ser_InitialData) {
         SpriteAnimationSnapshot::read(*this,deserializer);
+        if(initialRevision>=15)SpriteAnimationSnapshot::readNativeRig(*this,deserializer,initialRevision>=16);
         deserializeParts(deserializer);
+        if(initialRevision>=12)deserializeIK(deserializer,initialRevision>=13,initialRevision>=14);
+        if(initialRevision>=15)SpriteAnimationSnapshot::readBones(*this,deserializer);
         if(initialRevision>=10)SpriteAnimationSnapshot::readPhysics(*this,deserializer);
         if (!PhysicsGraphReadScope::contains(deserializer)) PhysicsGraphSnapshot(*this).read(deserializer);
+        // IK claims precede the physical rig in the snapshot stream. Validate
+        // membership only after restoring the rig and its attached body graph.
+        for(const auto& claim:mIKPhysicsClaims)if(!isRigPhysicsPartAttached(getPart(claim.first)))
+            throw std::runtime_error("Invalid IK physical ownership");
     } else if(receivedAnimationRevision>=7) deserializePartMotion(deserializer);
     // A position update teleports the existing solver. Otherwise its next step
     // would restore the previous pose. A full body record already owns the pose.
@@ -1412,7 +1448,7 @@ void Sprite::seekAnimation(const char* clip, double timeSeconds) {
     const double time=SpriterPoseAdapter::normalizedTime(*mEntityInstance,*mAnimationRigSchema,clip,timeSeconds);
     const auto candidate=sampleAnimationPose(clip,timeSeconds);
     for(AnimationBoneId id=0;id<candidate.getRig()->getBoneCount();++id)candidate.getWorldTransform(id,spriterRootTransform());
-    for(AnimationBindingId id=0;id<candidate.getRig()->getBindingCount();++id)candidate.getWorldBindingTransform(id,spriterRootTransform());
+    for(RigObjectId id=0;id<candidate.getRig()->getRigObjectCount();++id)candidate.getWorldRigObjectTransform(id,spriterRootTransform());
     for(auto& [id,j]:mAnimationJiggle)if(j->config.resetOnSeek)j->state={};
     mAnimationPoseAdapter->cancelTransition();selectAnimationTime(clip,time);refreshSpriterPose();
 }
@@ -1423,7 +1459,7 @@ void Sprite::transitionToAnimation(const char* clip,double timeSeconds,double du
     const double time=SpriterPoseAdapter::normalizedTime(*mEntityInstance,*mAnimationRigSchema,clip,timeSeconds);
     const auto candidate=sampleAnimationPose(clip,timeSeconds); // Validate without mutating live selection.
     for(AnimationBoneId id=0;id<candidate.getRig()->getBoneCount();++id)candidate.getWorldTransform(id,spriterRootTransform());
-    for(AnimationBindingId id=0;id<candidate.getRig()->getBindingCount();++id)candidate.getWorldBindingTransform(id,spriterRootTransform());
+    for(RigObjectId id=0;id<candidate.getRig()->getRigObjectCount();++id)candidate.getWorldRigObjectTransform(id,spriterRootTransform());
     if(durationSeconds==0) {
         seekAnimation(clip,timeSeconds);mAnimationPoseAdapter->completeInstantTransition();
 		if(mLayer)mLayer->notifyAnimationAction(action_AnimationBlendComplete,this);
@@ -1433,8 +1469,8 @@ void Sprite::transitionToAnimation(const char* clip,double timeSeconds,double du
     mAnimationPoseAdapter->beginTransition(*mSpriterModel,mEntityInstance->currentAnimationName(),mEntityInstance->getCurrentTime()/1000.0,durationSeconds,mIsBlending);
     selectAnimationTime(clip,time);mIsAnimationFinished=false;refreshSpriterPose();
 }
-bool Sprite::isAnimationTransitioning() const {return mAnimationPoseAdapter && mAnimationPoseAdapter->isTransitioning();}
-double Sprite::getAnimationTransitionProgress() const {return mAnimationPoseAdapter?mAnimationPoseAdapter->transitionProgress():0;}
+
+
 
 #include "sprite-procedural.inc"
 
@@ -1483,484 +1519,51 @@ AnimationIKResult Sprite::getAnimationIKResult(AnimationModifierId id) const {
     return found->second->result;
 }
 
-AnimationModifierId Sprite::addAnimationModifier(AnimationPipeline::Modifier callback, int stage, int order) {
-    if (!mAnimationPoseAdapter || !mAnimationPipeline) throw std::logic_error("Enable animation pose before registering modifiers");
-    const auto id = mAnimationPipeline->addModifier(std::move(callback), stage, order);
-    invalidateSpriterPose(); return id;
-}
-void Sprite::removeAnimationModifier(AnimationModifierId id) {
-    if (mAnimationPipeline) {
-        if(auto ik=mAnimationIK.find(id);ik!=mAnimationIK.end()&&ik->second->jiggle) {
-            for(auto j=mAnimationJiggle.begin();j!=mAnimationJiggle.end();)if(j->second==ik->second->jiggle){mAnimationPipeline->removeModifier(j->first);j=mAnimationJiggle.erase(j);}else ++j;
-        }
-        if(auto j=mAnimationJiggle.find(id);j!=mAnimationJiggle.end()&&j->second->config.mode==jiggleMode_IKTarget) {auto ik=mAnimationIK.find(j->second->config.ik);if(ik!=mAnimationIK.end())ik->second->jiggle.reset();}
-        mAnimationIK.erase(id);mAnimationFABRIK.erase(id);mAnimationJiggle.erase(id);mAnimationPipeline->removeModifier(id); invalidateSpriterPose(); }
-}
-void Sprite::clearAnimationModifiers() {
-    mAnimationIK.clear();mAnimationFABRIK.clear();mAnimationJiggle.clear();
-    if (mAnimationPipeline) { mAnimationPipeline->clearModifiers();mAnimationIK.clear();mAnimationFABRIK.clear();mAnimationJiggle.clear(); invalidateSpriterPose(); }
-}
-std::string Sprite::getAnimationModifierError(AnimationModifierId id) const {
-    if (!mAnimationPipeline) throw std::logic_error("Animation pose is disabled");
-    return mAnimationPipeline->getModifierError(id);
-}
-void Sprite::setAnimationSource(int source) {
-    if (!mAnimationPipeline) throw std::logic_error("Enable animation pose before selecting a source");
-    mAnimationPipeline->setSource(source); invalidateSpriterPose();
-}
-int Sprite::getAnimationSource() const { return mAnimationPipeline ? mAnimationPipeline->getSource() : animationSource_Clip; }
-bool Sprite::isAnimationDrawingSupported() const {
-#ifdef PDG_NO_GUI
-    return false;
-#else
-    return true;
-#endif
-}
-void Sprite::setAnimationDebugDraw(int flags) {
-    if (flags < animationDebug_None || flags > animationDebug_All)
-        throw std::invalid_argument("Unknown animationDebug flag bits");
-    if (flags && (!isAnimationDrawingSupported() || !mAnimationPoseAdapter))
-        throw std::logic_error("Animation debug drawing requires GUI support and an enabled pose");
-    mAnimationDebugDraw = flags;
-}
-int Sprite::getAnimationDebugDraw() const { return mAnimationDebugDraw; }
-void Sprite::drawAnimationDebug() const {
-#ifndef PDG_NO_GUI
-    if (!mAnimationDebugDraw || !mAnimationPoseAdapter || !mLayer) return;
-    Port* port = mLayer->getSpritePort();
-    if (!port) return;
-    Port::ScreenDrawingScope screenDrawing(*port);
-    const auto& pose = mAnimationPoseAdapter->pose();
-    const auto& rig = pose.getRig();
-    const auto root = spriterRootTransform();
-    const auto point = [&](const AnimationTransform& transform) {
-        return mLayer->layerToPort(Point(transform.x, transform.y));
-    };
-    const auto attributes = [](const Color& color, double alpha) {
-        return Attributes().lineColor(color).lineThickness(1).lineOpacity(alpha)
-            .lineStyle(lineStyle_Solid).fillOpacity(0);
-    };
-    const auto cross = [&](const Point& center, const Attributes& style) {
-        // Markers and line width are explicitly in port pixels.
-        port->drawLine(Point(center.x - 3, center.y), Point(center.x + 3, center.y), style);
-        port->drawLine(Point(center.x, center.y - 3), Point(center.x, center.y + 3), style);
-    };
-    if (mAnimationDebugDraw & animationDebug_Bones) {
-#ifdef PDG_USE_CHIPMUNK_PHYSICS
-        std::vector<PhysicsBody*> boneBodies(rig->getBoneCount(), nullptr);
-        for (auto* part : mAnimationPhysicsParts)
-            boneBodies[part->getBoneId()] = part->physics.operator->();
-        const auto connectedToParent = [&](AnimationBoneId id) {
-            auto* body = boneBodies[id];
-            if (!body) return true;
-            auto parent = rig->getBone(id).parent;
-            // Generated rigs skip helper bones that have no physical length.
-            while (parent != animation_NoBone && !boneBodies[parent])
-                parent = rig->getBone(parent).parent;
-            if (parent == animation_NoBone) return true;
-            for (uint32_t i = 0; i < body->getConstraintCount(); ++i) {
-                const auto& joint = body->getConstraint(i);
-                // Angular-only constraints do not hold the bones together.
-                if (!joint.isActive() || joint.getType() < constraint_Pin ||
-                    joint.getType() > constraint_Spring) continue;
-                if (&joint.getBodyA() == boneBodies[parent] ||
-                    &joint.getBodyB() == boneBodies[parent]) return true;
-            }
-            return false;
-        };
-#endif
-        for (AnimationBoneId id = 0; id < rig->getBoneCount(); ++id) {
-            const auto& bone = rig->getBone(id);
-            const auto world = pose.getWorldTransform(id, root);
-            const auto style = attributes(Color(0.1f, 1.0f, 0.2f), world.alpha);
-            const auto origin = point(world);
-            if (bone.parent != animation_NoBone
-#ifdef PDG_USE_CHIPMUNK_PHYSICS
-                && connectedToParent(id)
-#endif
-            )
-                port->drawLine(point(pose.getWorldTransform(bone.parent, root)), origin, style);
-            cross(origin, style);
-            if (bone.length > 0) {
-                AnimationTransform tip; tip.x = bone.length;
-                port->drawLine(origin, point(AnimationTransform::compose(world, tip)), style);
-            }
-        }
-    }
-    if (mAnimationDebugDraw & animationDebug_Sockets) {
-        for (AnimationSocketId id = 0; id < rig->getSocketCount(); ++id) {
-            const auto world = pose.getWorldSocketTransform(id, root);
-            const auto style = attributes(Color(0.2f, 0.6f, 1.0f), world.alpha);
-            const auto origin = point(world);
-            cross(origin, style);
-            AnimationTransform tip; tip.x = 8;
-            port->drawLine(origin, point(AnimationTransform::compose(world, tip)), style);
-        }
-    }
-    if (mAnimationDebugDraw & animationDebug_Boxes) {
-        for (AnimationBindingId id = 0; id < rig->getBindingCount(); ++id) {
-            const auto& binding = rig->getBinding(id);
-            if (binding.kind != animationBinding_Box || !isSpriterCollisionActive(binding.name.c_str())) continue;
-            const auto world = pose.getWorldBindingTransform(id, root);
-            port->drawQuad(mLayer->layerToPort(getSpriterCollisionBox(binding.name.c_str()).getQuad()),
-                attributes(Color(1.0f, 0.5f, 0.1f), world.alpha));
-        }
-    }
-#endif
-}
-AnimationTransform Sprite::spriterRootTransform() const {
-    return {mLocation.x, mLocation.y, mFacing, mEntityScaleX * mScaleX, mEntityScaleY * mScaleY, mOpacity};
-}
-AnimationDrawableId Sprite::addAnimationDrawable(const AnimationDrawableOptions& options, const Drawing& drawing) {
-    auto retained = drawing.share();
-    const auto id=addAnimationDrawable(options, [retained](AnimationDrawingContext) { return retained; });
-    mAnimationDrawings.find(id)->constantDrawing=retained;
-    return id;
-}
-AnimationDrawableId Sprite::addAnimationDrawable(const AnimationDrawableOptions& options,AnimationDrawings::Callback callback){
-    auto rig=getAnimationRig();if(!rig)throw std::logic_error("Enable animation pose before registering drawing callbacks");
-    return mAnimationDrawings.add(options,std::move(callback),*rig);
-}
-void Sprite::removeAnimationDrawable(AnimationDrawableId id){mAnimationDrawings.remove(id);}
-void Sprite::clearAnimationDrawables(){mAnimationDrawings.clear();}
-void Sprite::setAnimationDrawableEnabled(AnimationDrawableId id,bool enabled){mAnimationDrawings.setEnabled(id,enabled);}
-std::string Sprite::getAnimationDrawableError(AnimationDrawableId id)const{return mAnimationDrawings.error(id);}
-AnimationDrawBounds Sprite::getAnimationDrawBounds()const{
-    const auto pose = getAnimationPose();
-    AnimationDrawBounds bounds;
-#ifndef PDG_NO_GUI
-    const auto root = spriterRootTransform();
-    bool havePoint=false;bounds.uncullable=mAnimationDebugDraw!=animationDebug_None;
-    auto include=[&](const Point& p){if(!havePoint){bounds.left=bounds.right=p.x;bounds.top=bounds.bottom=p.y;havePoint=true;}else{bounds.left=std::min(bounds.left,double(p.x));bounds.right=std::max(bounds.right,double(p.x));bounds.top=std::min(bounds.top,double(p.y));bounds.bottom=std::max(bounds.bottom,double(p.y));}};
-    auto quadFor=[&](const AnimationTransform& t,const AnimationDrawBounds& b){Quad q(Rect(b.left,b.top,b.right,b.bottom));for(auto& p:q.points){const double x=p.x*t.scaleX,y=p.y*t.scaleY,c=std::cos(t.rotation),s=std::sin(t.rotation);p=Point(t.x+c*x-s*y,t.y+s*x+c*y);}return q;};
-    for(AnimationBindingId id=0;id<pose.getRig()->getBindingCount();++id){const auto& binding=pose.getRig()->getBinding(id);if(binding.kind!=animationBinding_Image)continue;
-        auto* object=mEntityInstance->objectIfExistsOnCurrentFrame(binding.name);auto* image=object?dynamic_cast<PDGImageFile*>(object->getImage()):nullptr;
-        if(!image||!image->getPDGImage()){bounds.uncullable=true;continue;}
-        const auto imageBounds=image->getPDGImage()->getImageBounds();const auto pivot=object->getPivot();
-        const auto q=quadFor(pose.getWorldBindingTransform(id,root),{-pivot.x*imageBounds.width(),-pivot.y*imageBounds.height(),(1-pivot.x)*imageBounds.width(),(1-pivot.y)*imageBounds.height(),false});
-        for(const auto& point:q.points)include(point);
-    }
-    for(const auto& option:mAnimationDrawings.options()){
-        bounds.uncullable=bounds.uncullable||option.bounds.uncullable;
-        const auto q=quadFor(pose.getWorldTransform(option.bone,root),option.bounds);for(const auto& point:q.points)include(point);
-    }
-    if(!havePoint)bounds.uncullable=true;
-#endif
-    return bounds;
-}
-void Sprite::drawAnimationArt(){
-#ifndef PDG_NO_GUI
-    if(!mLayer || !mLayer->getSpritePort() || !mAnimationPoseAdapter)return;
-    if(mAnimationDrawings.empty()){mEntityInstance->render();return;}
-    auto* port=mLayer->getSpritePort(); Port::ScreenDrawingScope screenDrawing(*port); const auto pose=mAnimationPoseAdapter->pose().copy();const auto root=spriterRootTransform();
-    mAnimationDrawings.beginFrame();
-    struct EndFrame{AnimationDrawings& drawings;~EndFrame(){drawings.endFrame();}} frame{mAnimationDrawings};
-    auto render=[&](int placement,const std::string& slot){
-        const auto commands=mAnimationDrawings.collect(placement,slot,pose,root);
-        for(const auto& command:commands){if(!mAnimationDrawings.isEnabled(command.drawable))continue;
-            try{
-                auto point=[&](double x,double y){const auto& t=command.world;const double c=std::cos(t.rotation),s=std::sin(t.rotation);return mLayer->layerToPort(Point(t.x+x*t.scaleX*c-y*t.scaleY*s,t.y+x*t.scaleX*s+y*t.scaleY*c));};
-                const auto origin=point(0,0), x=point(1,0), y=point(0,1);
-                glm::mat3 matrix(1);
-                matrix[0]=glm::vec3(x.x-origin.x,x.y-origin.y,0);
-                matrix[1]=glm::vec3(y.x-origin.x,y.y-origin.y,0);
-                matrix[2]=glm::vec3(origin.x,origin.y,1);
-                Attributes attributes;
-                attributes.setTransform(matrix).lineOpacity(command.world.alpha).fillOpacity(command.world.alpha);
-                command.drawing->drawTransformed(port,attributes,command.strokeSpace==animationStroke_Local);
-            }catch(const std::exception& error){mAnimationDrawings.fail(command.drawable,error.what());}
-            catch(...){mAnimationDrawings.fail(command.drawable,"Animation drawing failed");}
-        }
-    };
-    render(animationDraw_BeforeAll,"");
-    auto* order=mEntityInstance->getZOrder();if(order)for(auto* object:*order){
-        std::string slot;
-        for(AnimationBindingId id=0;id<pose.getRig()->getBindingCount();++id){const auto& b=pose.getRig()->getBinding(id);if(b.kind==animationBinding_Image&&mEntityInstance->getObjectInstance(b.name)==object){slot=b.name;break;}}
-        if(!slot.empty())render(animationDraw_BeforeSlot,slot);
-        if(!slot.empty())render(animationDraw_ReplaceSlot,slot);
-        bool replaced=false;for(const auto& option:mAnimationDrawings.options())if(option.placement==animationDraw_ReplaceSlot&&option.slot==slot)replaced=true;
-        if(!replaced)object->render();
-        if(!slot.empty())render(animationDraw_AfterSlot,slot);
-    }
-    render(animationDraw_AfterAll,"");
-#endif
-}
 
-bool Sprite::supportsAnimationPhysics() {
-#ifdef PDG_USE_CHIPMUNK_PHYSICS
-    return true;
-#else
-    return false;
-#endif
-}
-Sprite& Sprite::setupPhysicsFromAnimationRig(double totalMass, double unitsPerMeter) {
-    if(recordOperation("setupPhysicsFromAnimationRig", captureAnimationArguments(totalMass, unitsPerMeter))) return *this;
-    if (AnimationPipeline::isInsideCallback()) throw std::logic_error("Physical rig changes must occur outside modifiers");
-    if (!std::isfinite(totalMass) || totalMass <= 0 || !std::isfinite(unitsPerMeter) || unitsPerMeter <= 0)
-        throw std::invalid_argument("Total mass and unitsPerMeter must be finite positive numbers");
-#ifdef PDG_USE_CHIPMUNK_PHYSICS
-    if (mLayer && mLayer->mUseChipmunkPhysics && cpSpaceIsLocked(mLayer->getSpace())) throw std::logic_error("Set up physical rigs outside collision callbacks");
-    if (mAnimationPhysics) {
-        if (!mAnimationPhysics->definition().generated || unitsPerMeter != mAnimationPhysicsUnitsPerMeter)
-            throw std::logic_error("Disable the physical rig before changing its generation configuration");
-        const auto& definitions = mAnimationPhysics->definition().bodies;
-        if(mAnimationPhysicsMembers.size()!=definitions.size() ||
-            std::any_of(mAnimationPhysicsParts.begin(),mAnimationPhysicsParts.end(),[this](auto* part){return !isAnimationPhysicsPartAttached(part);}))
-            throw std::logic_error("Membership changed; use physics.setMass() or restore the original rig before repeating setup");
-        long double originalTotal = 0; for (const auto& body : definitions) originalTotal += body.mass;
-        std::vector<double> masses;
-        for (const auto& body : definitions) masses.push_back(scaledPhysicalValue(totalMass,body.mass,double(originalTotal)));
-        physics->configureAssemblyMasses(masses);
-        return *this;
-    }
-    std::vector<std::string> diagnostics;
-    auto definition = generateAnimationPhysicsDefinition(getAnimationPose(), spriterRootTransform(),
-        totalMass, mAnimationPhysicsRootOverride, unitsPerMeter, diagnostics);
-    setupAnimationPhysics(definition);
-    mAnimationPhysicsUnitsPerMeter = unitsPerMeter;
-    mAnimationPhysicsSetupWarnings = std::move(diagnostics);
-    return *this;
-#else
-    throw std::logic_error("Physical animation is unavailable in this build");
-#endif
-}
-AnimationBoneId Sprite::getAnimationPhysicsRoot() const {
-#ifdef PDG_USE_CHIPMUNK_PHYSICS
-    if (mAnimationPhysics) { const auto& def=mAnimationPhysics->definition();return def.bodies[def.rootBody].bone; }
-#endif
-    auto rig=getAnimationRig();if (!rig) throw std::logic_error("Enable an animation pose before selecting its physical root");
-    return selectAnimationPhysicsRoot(*rig,mAnimationPhysicsRootOverride);
-}
-Sprite& Sprite::setAnimationPhysicsRoot(const char* name) {
-    if(recordOperation("setAnimationPhysicsRoot", captureAnimationArguments(name))) return *this;
-    auto rig=getAnimationRig();
-    if (!rig || !name) throw std::invalid_argument("Physical root requires a bone in the enabled rig");
-    const auto id=rig->findBone(name);
-    if (id==animation_NoBone) throw std::invalid_argument("Unknown physical root bone");
-    return setAnimationPhysicsRoot(id);
-}
-Sprite& Sprite::setAnimationPhysicsRoot(AnimationBoneId bone) {
-    if(recordOperation("setAnimationPhysicsRoot", captureAnimationArguments(bone))) return *this;
-    if (AnimationPipeline::isInsideCallback()) throw std::logic_error("Physical root changes must occur outside modifiers");
-    auto rig=getAnimationRig();
-    if (!rig || bone>=rig->getBoneCount()) throw std::invalid_argument("Unknown physical root bone");
-#ifdef PDG_USE_CHIPMUNK_PHYSICS
-    if (mAnimationPhysics) {
-        if ((getSpace() && cpSpaceIsLocked(getSpace()))) throw std::logic_error("Change physical roots outside collision callbacks");
-        const auto& def=mAnimationPhysics->definition();
 
-        auto found=std::find_if(def.bodies.begin(),def.bodies.end(),[bone](const auto& body){return body.bone==bone;});
-        if (found==def.bodies.end()) throw std::logic_error("Disable the rig before selecting a previously skipped bone as root");
-        const auto index=uint32_t(found-def.bodies.begin());
-        if(!mAnimationPhysics->isBodyAttached(index))throw std::logic_error("A detached component cannot be the physical root");
-        mAnimationPhysics->setRootBody(index);physics->mAssemblyRoot=mAnimationPhysicsParts[index]->physics.operator->();
-    }
-#endif
-    mAnimationPhysicsRootOverride=bone;return *this;
-}
-Sprite& Sprite::clearAnimationPhysicsRoot() {
-    if(recordOperation("clearAnimationPhysicsRoot", captureAnimationArguments())) return *this;
-    auto rig=getAnimationRig();if (!rig) throw std::logic_error("Enable an animation pose before selecting its physical root");
-#ifdef PDG_USE_CHIPMUNK_PHYSICS
-    if(mAnimationPhysics)
-        setAnimationPhysicsRoot(mAnimationPhysics->definition().bodies[selectAnimationPhysicsMemberRoot(mAnimationPhysicsMembers)].bone);
-    else
-#endif
-        setAnimationPhysicsRoot(selectAnimationPhysicsRoot(*rig));
-    mAnimationPhysicsRootOverride=animation_NoBone;return *this;
-}
-bool Sprite::isAnimationPhysicsEnabled() const {
-#ifdef PDG_USE_CHIPMUNK_PHYSICS
-    return mAnimationPhysics!=nullptr;
-#else
-    return false;
-#endif
-}
-void Sprite::setupAnimationPhysics(const AnimationPhysicsDefinition& definition) {
-    if(AnimationPipeline::isInsideCallback())throw std::logic_error("Physical rig changes must occur outside modifiers");
-#ifdef PDG_USE_CHIPMUNK_PHYSICS
-    if(!mLayer || !mLayer->mUseChipmunkPhysics || !mAnimationPoseAdapter)throw std::logic_error("Physical animation requires an enabled pose and physics layer");
-    if(mAnimationPhysics)throw std::logic_error("Disable the current physical rig before replacing it");
-    if (mAttachmentPart) throw std::logic_error("Detach the mounted Sprite before creating a physical rig");
-    {
-        long double total = 0;
-        for (const auto& body : definition.bodies) {
-            total += body.mass;
-            const Point start(-body.length/2,0), end(body.length/2,0);
-            if (!std::isfinite(start.x) || !std::isfinite(end.x) || (definition.generated && start == end))
-                throw std::invalid_argument("Physical capsule endpoints are not representable");
-        }
-        if (!std::isfinite(double(total)) || total <= 0)
-            throw std::invalid_argument("Assembly total mass is not representable");
-    }
-    int joints=0;if(mBody)cpBodyEachConstraint(mBody,[](cpBody*,cpConstraint*,void* data){++*static_cast<int*>(data);},&joints);
-    if(joints || physics.getConstraintCount())throw std::logic_error("Detach Sprite root joints before assigning physical root ownership");
-    const auto pose=getAnimationPose();const auto velocity=physics.getVelocity();
-    auto rig=std::make_unique<AnimationPhysicsRig>(mLayer->getSpace(),definition,pose,spriterRootTransform(),velocity.x,velocity.y,physics.getAngularVelocity(),true);
-    auto desired=std::make_unique<AnimationPose>(pose);
-    std::vector<Part*> parts;
-    std::vector<std::unique_ptr<PhysicsBody>> bodies;
-    parts.reserve(definition.bodies.size());bodies.reserve(definition.bodies.size());
-    for (size_t i=0; i<definition.bodies.size(); ++i) {
-        const auto& def=definition.bodies[i];
-        auto* part=findPart(pose.getRig()->getBone(def.bone).name);
-        if (part && (part->physics != PhysicsBody::NoPhysics || part->collider != Collider::NoCollider || part->getBoneId()!=def.bone ||
-            part->mParent || part->mBinding!=animation_NoBinding || part->mSocket!=animation_NoSocket ||
-            part->mLocation!=Point(def.offsetX,def.offsetY) || part->mFacing!=float(def.offsetRotation) ||
-            part->mScaleX!=1 || part->mScaleY!=1 || part->mFlipX || part->mFlipY))
-            throw std::logic_error("Physical rig Part name conflicts with an existing Part: " + pose.getRig()->getBone(def.bone).name);
-        parts.push_back(part);
-        const double moment=definition.generated ? cpBodyGetMoment(rig->body(i)) : cpMomentForSegment(def.mass,cpv(-def.length/2,0),cpv(def.length/2,0),def.radius);
-        auto body=std::make_unique<PhysicsBody>(def.mass,moment);
-        const auto state=rig->getBodyState(i);
-        body->setMode(def.mode==animationBody_Kinematic?physicsBody_Kinematic:physicsBody_Dynamic);
-        body->teleport(Point(state.x,state.y),state.rotation);
-        body->setVelocity(state.velocityX,state.velocityY).setAngularVelocity(state.angularVelocity);
-        body->setFriction(def.friction).setRestitution(def.elasticity);
-        body->attachSolver(rig->createBodySolver(i,[this] { invalidateSpriterPose(); }));
-        bodies.push_back(std::move(body));
-    }
-    {
-        for (const auto& joint : definition.joints) {
-            const double aSign=definition.generated?1:rig->bodyReflection(joint.parent);
-            const double bSign=definition.generated?1:rig->bodyReflection(joint.child);
-            auto& link=bodies[joint.parent]->createPivotJoint(*bodies[joint.child],
-                Point(joint.parentX,aSign*joint.parentY),Point(joint.childX,bSign*joint.childY));
-            link.setMaxForce(joint.maxForce).setCollideBodies(joint.collide);
-            if (!definition.generated) bodies[joint.parent]->createRotaryLimit(*bodies[joint.child],
-                aSign<0?-joint.maxAngle:joint.minAngle,aSign<0?-joint.minAngle:joint.maxAngle)
-                .setMaxForce(joint.maxForce).setCollideBodies(joint.collide);
-        }
-    }
-    std::vector<PhysicsBody*> assembly;
-    { assembly.reserve(bodies.size());for (auto& body : bodies) assembly.push_back(body.get()); }
-    // Validate and allocate before modifying caller-owned associations.
-    std::vector<PartId> created;created.reserve(parts.size());
-    std::map<Part*,Part*> members;
-    try {
-        for (size_t i=0; i<parts.size(); ++i) if (!parts[i]) {
-            const auto& def=definition.bodies[i];
-            auto* part=createPart(pose.getRig()->getBone(def.bone).name);
-            created.push_back(part->getId());parts[i]=part;
-            part->bindToBone(def.bone);
-            part->setLocation(Point(def.offsetX,def.offsetY));part->setRotation(def.offsetRotation);
-        }
-        {
-            for(auto* part:parts)members.emplace(part,nullptr);
-            for(auto* part:parts)for(auto ancestor=pose.getRig()->getBone(part->getBoneId()).parent;ancestor!=animation_NoBone;ancestor=pose.getRig()->getBone(ancestor).parent) {
-                auto found=std::find_if(parts.begin(),parts.end(),[ancestor](Part* p){return p->getBoneId()==ancestor;});
-                if(found!=parts.end()){members.at(part)=*found;break;}
-            }
-        }
-        if (physics == PhysicsBody::NoPhysics) setupPhysicsBody();
-        else if (!mBody) initCpBody();
-        for (size_t i=0;i<parts.size();++i) {
-            const auto& def=definition.bodies[i];
-            auto& shape=parts[i]->setupCollider();
-            if(def.length>0)shape.setCapsule(Point(-def.length/2,0),Point(def.length/2,0),def.radius);
-            else shape.setCircle(def.radius);
-            shape.setGroup(definition.selfCollisions ? 0 : iid).setCategory(def.categories).setCollisionMask(def.mask);
-        }
-    } catch (...) { for (auto id:created) removePart(id); throw; }
-    for (size_t i=0; i<parts.size(); ++i) {
-        parts[i]->initializeAnimationPhysicsBody(*bodies[i]);bodies[i].release();
-    }
-    mAnimationPhysicsParts=std::move(parts);
-    mAnimationPhysicsMembers=std::move(members);
-    rig->owner=this;
-    mAnimationSavedBodyType=cpBodyGetType(mBody);mAnimationSavedMass=cpBodyGetMass(mBody);mAnimationSavedMoment=cpBodyGetMoment(mBody);
-    if(mCollideShape){mAnimationSavedFilter=cpShapeGetFilter(mCollideShape);cpShapeSetFilter(mCollideShape,CP_SHAPE_FILTER_NONE);}
-    physics.setMode(physicsBody_Kinematic);cpBodySetVelocity(mBody,cpvzero);cpBodySetAngularVelocity(mBody,0);
-    {
-        physics->mAssemblyBodies=std::move(assembly);
-        physics->mAssemblyRoot=physics->mAssemblyBodies[definition.rootBody];
-        for (auto* body : physics->mAssemblyBodies) body->mAssemblyOwner=physics.operator->();
-        collider->syncNative(nullptr);
-    }
-    mAnimationDesired=std::move(desired);mAnimationPhysics=std::move(rig);
-    std::vector<PhysicsBody*> controlBodies;
-    for(auto* part:mAnimationPhysicsParts)controlBodies.push_back(part->physics.operator->());
-    mAnimationPhysics->attachBodies(controlBodies);
-    mAnimationPhysics->frameChanged(spriterRootTransform());
-    for(size_t i=0;i<mAnimationPhysicsParts.size();++i) {
-        const auto bone=definition.bodies[i].bone;
-        mAnimationPhysicsParts[i]->physics->mCoordinateMode=[this,bone](int mode) {
-            if(mode==physicsBody_Static)throw std::invalid_argument("Mapped animation bodies cannot be Static");
-            setAnimationPhysicsMode(mode==physicsBody_Dynamic?animationPhysics_Dynamic:animationPhysics_Kinematic,bone);
-        };
-    }
-#else
-    throw std::logic_error("Physical animation is unavailable in this build");
-#endif
-}
-void Sprite::releaseAnimationPhysics() {
-#ifdef PDG_USE_CHIPMUNK_PHYSICS
-    if(!mAnimationPhysics)return;
-    // GC can destroy an unrelated, rigless Sprite during a script modifier.
-    // Only an actual physical rig teardown mutates the animation/physics state.
-    if(AnimationPipeline::isInsideCallback())throw std::logic_error("Physical rig changes must occur outside modifiers");
-    if((getSpace() && cpSpaceIsLocked(getSpace()))){
-        // Retain this Sprite until its pending teardown can safely change root type.
-        struct Request{Sprite* sprite;};auto* request=new Request{this};addRef();
-        cpSpaceAddPostStepCallback(getSpace(),[](cpSpace*,void* key,void*){auto* r=static_cast<Request*>(key);r->sprite->releaseAnimationPhysics();r->sprite->release();delete r;},request,nullptr);return;
-    }
-    try{publishAnimationPhysics();}catch(const std::exception& error){mAnimationRigError=error.what();}
-    const auto state=mAnimationPhysics->getBodyState(mAnimationPhysics->definition().rootBody);
-    const double total=physics.getMass();
-    // Returning to different geometry keeps the explicitly configured single
-    // body's inertia. Do not pretend its value is a pose-independent rig inertia.
-    const double inertia=physics->mInertia;
-    physics->mAssemblyRoot=nullptr;physics->mAssemblyBodies.clear();
-    for(const auto& member:mAnimationPhysicsMembers)member.first->physics->mAssemblyOwner=nullptr;
-    mAnimationPhysicsMembers.clear();
-    mAnimationPhysics->releaseControls();
-    // Borrowed solver references must detach before rig storage is destroyed.
-    for (auto* part : mAnimationPhysicsParts) {
-        part->mAnimationPhysicsBody = false;
-        part->physics->mAssemblyOwner=nullptr;
-        part->removeCollider();
-        part->removePhysicsBody();
-    }
-    mAnimationPhysicsParts.clear();
-    for(auto& [id,bone]:mBones)bone->mGeometryRig=nullptr;
-    mAnimationPhysics.reset();mAnimationDesired.reset();
-    physics->configureMass(total,inertia);
-    physics.setMode(mAnimationSavedBodyType==CP_BODY_TYPE_DYNAMIC?physicsBody_Dynamic:mAnimationSavedBodyType==CP_BODY_TYPE_STATIC?physicsBody_Static:physicsBody_Kinematic);
-    physics.setVelocity(state.velocityX,state.velocityY).setAngularVelocity(state.angularVelocity);
-    if(mBody){
-        cpBodySetVelocity(mBody,cpv(state.velocityX,state.velocityY));cpBodySetAngularVelocity(mBody,state.angularVelocity);
-        if(mCollideShape)cpShapeSetFilter(mCollideShape,mAnimationSavedFilter);
-    }
-    if(mAnimationPoseAdapter)mAnimationPoseAdapter->recover(0);
-    invalidateSpriterPose();
-#endif
-}
-#ifdef PDG_USE_CHIPMUNK_PHYSICS
-void Sprite::prepareAnimationPhysics(double elapsed){
-    if(!mAnimationPhysics || !mAnimationPoseAdapter || !mAnimationDesired)return;
-    mAnimationPhysics->prepare(*mAnimationDesired,spriterRootTransform(),double(elapsed)/1000.0);
-}
-void Sprite::publishAnimationPhysics(){
-    if(!mAnimationPhysics || !mAnimationDesired || !mAnimationPoseAdapter)return;
-    const auto root=mAnimationPhysics->followingRoot(*mAnimationDesired,spriterRootTransform());
-    // Passive root transfer moves the Sprite frame to the simulated root. It
-    // never moves a dynamic segment to an animation target.
-    mLocation.x=root.x;mLocation.y=root.y;
-    if(mBody){cpBodySetPosition(mBody,cpv(mLocation.x+mCenterOffset.x,mLocation.y+mCenterOffset.y));cpBodySetVelocity(mBody,cpvzero);cpBodySetAngularVelocity(mBody,0);}
-    syncSpriterRoot();
-    mAnimationPhysics->publishedRoot(root);
-    mAnimationPoseAdapter->publish(mAnimationPhysics->publish(*mAnimationDesired,root),root);
-    mSpriterPoseDirty=false;mColliderBoundsValid=false;mSpriterCollisionBoxCacheValid=false;updateAttachedSprites();
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#if defined(PDG_USE_CHIPMUNK_PHYSICS)
+
+
 #endif
 
-#include "sprite-animation-control.inc"
-#include "sprite-animation-membership.inc"
+
+#ifdef PDG_USE_CHIPMUNK_PHYSICS
+
+
+#endif
+
+
+
 
 bool Sprite::enableAnimationPose(const char* referenceAnimation) {
     if (AnimationPipeline::isInsideCallback()) { mAnimationRigError = "Rig replacement is not allowed inside a modifier"; return false; }
     try {
-        if (isAnimationPhysicsEnabled()) throw std::logic_error("Disable physical animation before replacing its rig");
+        if (hasRigPhysics()) throw std::logic_error("Disable physical animation before replacing its rig");
         if (!mSpriterModel || !mEntityInstance) throw std::invalid_argument("Sprite has no Spriter entity");
         if (!referenceAnimation) throw std::invalid_argument("Choose a reference animation explicitly");
         auto* factory = dynamic_cast<PDGFileFactory*>(mSpriterModel->getFileFactory());
@@ -1972,17 +1575,30 @@ bool Sprite::enableAnimationPose(const char* referenceAnimation) {
         auto rig = schema->referenceRig(*mSpriterModel, referenceAnimation);
         auto adapter = std::make_unique<SpriterPoseAdapter>(*mEntityInstance, schema, rig);
         adapter->evaluate(mIsBlending ? mBlendTargetName : "", mBlendProgress, spriterRootTransform());
+        for(AnimationBoneId id=0;!mRestoringAnimationRig && id<rig->getBoneCount();++id)if(auto* part=findPart(rig->getBone(id).name)) {
+            if(part->physics!=PhysicsBody::NoPhysics || part->mParent)throw std::logic_error("Rig Part conflicts with an independent physical or parented Part");
+        }
+        for(auto* part:mParts)if(part->hasCurrentRig() && part->mConnection)part->mConnection->disconnect();
         clearBoneControls();
         mAnimationDrawings.clear();
         mAnimationRigSchema = std::move(schema);
         mAnimationPoseAdapter = std::move(adapter);
-        mAnimationPhysicsRootOverride=animation_NoBone;mAnimationPhysicsSetupWarnings.clear();
+        mRigPhysicsRootOverride=animation_NoBone;mRigPhysicsSetupWarnings.clear();
         mAnimationPipeline = std::make_shared<AnimationPipeline>();
         mAnimationIK.clear();mAnimationJiggle.clear();mAnimationFABRIK.clear();
         mAnimationRigError.clear();
         mAnimationDebugDraw = animationDebug_None;
         invalidateSpriterPose();
         refreshSpriterPose();
+        for(AnimationBoneId id=0;!mRestoringAnimationRig && id<rig->getBoneCount();++id) {
+            const auto& definition=rig->getBone(id);
+            auto* part=findPart(definition.name);
+            if(!part)part=createPart(definition.name);
+            if(part->physics!=PhysicsBody::NoPhysics || part->mParent)throw std::logic_error("Rig Part conflicts with an independent physical or parented Part");
+            part->bindToBone(id);
+            part->mRigGenerated=true;
+            getBone(id);
+        }
         return true;
     } catch (const std::exception& error) {
         mAnimationRigError = error.what();
@@ -1992,124 +1608,26 @@ bool Sprite::enableAnimationPose(const char* referenceAnimation) {
         return false;
     }
 }
-void Sprite::disableAnimationPose() {
-#ifdef PDG_USE_CHIPMUNK_PHYSICS
-    if(mAnimationPhysics && (getSpace() && cpSpaceIsLocked(getSpace())))
-        throw std::logic_error("Disable animation poses outside locked physics callbacks");
-#endif
-    if (AnimationPipeline::isInsideCallback()) throw std::logic_error("Rig replacement is not allowed inside a modifier");
-    releaseAnimationPhysics();
-    clearBoneControls();
-    mAnimationPipeline.reset();
-    mAnimationIK.clear();mAnimationFABRIK.clear();mAnimationJiggle.clear();
-    mAnimationDrawings.clear();
-    mAnimationPoseAdapter.reset();
-	for (auto* part : mParts) part->unbindFromBone();
-	mAnimationRigSchema.reset(); mAnimationRigError.clear();
-    mAnimationDebugDraw = animationDebug_None;
-    invalidateSpriterPose(); refreshSpriterPose();
-}
-bool Sprite::isAnimationPoseEnabled() const { return mAnimationPoseAdapter != nullptr; }
-std::string Sprite::getAnimationRigError() const { return mAnimationRigError; }
-std::shared_ptr<const AnimationRig> Sprite::getAnimationRig() const {
-    return mAnimationPoseAdapter ? mAnimationPoseAdapter->pose().getRig() : nullptr;
-}
-AnimationPose Sprite::getAnimationPose() const {
-    if (mAnimationPipeline && mAnimationPipeline->isEvaluating()) throw std::logic_error("Use the borrowed pose view inside a modifier");
-    refreshSpriterPose();
-    if (!mAnimationPoseAdapter) throw std::logic_error("Animation pose is not enabled: " + mAnimationRigError);
-    return mAnimationPoseAdapter->pose().copy();
-}
+
+
+
+
+
 AnimationPose Sprite::sampleAnimationPose(const char* clip, double timeSeconds) const {
     if (!mAnimationPoseAdapter || !mAnimationRigSchema) throw std::logic_error("Animation pose is not enabled");
     if (!clip) throw std::invalid_argument("Missing sample clip");
     return SpriterPoseAdapter::sample(*mSpriterModel, *mAnimationRigSchema, getAnimationRig(), clip, timeSeconds);
 }
-std::vector<std::string> Sprite::getAnimationBoneNames() const {
-    std::vector<std::string> names;
-    const auto rig = getAnimationRig();
-    if (rig) for (AnimationBoneId id = 0; id < rig->getBoneCount(); ++id) names.push_back(rig->getBone(id).name);
-    return names;
-}
-void Sprite::clearBoneControls(){for(auto& [id,bone]:mBones)bone->invalidate();mBones.clear();}
-Bone* Sprite::getBone(const char* name){auto rig=getAnimationRig();if(!rig)throw std::logic_error("Enable an animation pose first");return getBone(rig->findBone(name?name:""));}
-Bone* Sprite::getBone(AnimationBoneId id){
-    auto rig=getAnimationRig();if(!rig)throw std::logic_error("Enable an animation pose first");rig->getBone(id);
-    auto& bone=mBones[id];if(bone && bone->mRig!=rig){bone->invalidate();bone.reset();}if(!bone){auto* value=new Bone(this,rig,id);value->addRef();bone=std::shared_ptr<Bone>(value,[](Bone* b){b->release();});value->sample(getAnimationPose());}
-    return bone.get();
-}
-std::vector<std::string> Sprite::getAnimationBindingNames() const {
-    std::vector<std::string> names;
-    const auto rig = getAnimationRig();
-    if (rig) for (AnimationBindingId id = 0; id < rig->getBindingCount(); ++id) names.push_back(rig->getBinding(id).name);
-    return names;
-}
-AnimationTransform Sprite::getAnimationBoneTransform(const char* name, int space) const {
-    const auto pose = getAnimationPose();
-    const auto id = pose.getRig()->findBone(name ? name : "");
-    if (space == animationSpace_Local) return pose.getLocalTransform(id);
-    if (space == animationSpace_Rig) return pose.getGlobalTransform(id);
-    if (space == animationSpace_World) return pose.getWorldTransform(id, spriterRootTransform());
-    throw std::invalid_argument("Invalid animation coordinate space");
-}
-AnimationTransform Sprite::getAnimationBindingTransform(const char* name, int space) const {
-    const auto pose = getAnimationPose();
-    const auto id = pose.getRig()->findBinding(name ? name : "");
-    if (space == animationSpace_Local) return pose.getBindingLocalTransform(id);
-    if (space == animationSpace_Rig) return pose.getBindingTransform(id);
-    if (space == animationSpace_World) return pose.getWorldBindingTransform(id, spriterRootTransform());
-    throw std::invalid_argument("Invalid animation coordinate space");
-}
-void Sprite::setAnimationBoneTransform(const char* name, const AnimationTransform& transform) {
-    const auto pose = getAnimationPose();
-    const auto id = pose.getRig()->findBone(name ? name : "");
-    mAnimationPoseAdapter->setBoneOverride(id, transform, spriterRootTransform());
-    invalidateSpriterPose(); refreshSpriterPose();
-}
-void Sprite::clearAnimationBoneTransforms() {
-    if (AnimationPipeline::isInsideCallback()) throw std::logic_error("Use the borrowed pose view inside a modifier");
-    if (!mAnimationPoseAdapter) return;
-    mAnimationPoseAdapter->clearBoneOverrides();
-    invalidateSpriterPose(); refreshSpriterPose();
-}
-void Sprite::publishSpriterPose(double deltaSeconds,double boneSeconds) const {
-    if (!mAnimationPoseAdapter) return;
-    try {
-        const auto controls=[this,seconds=boneSeconds<0?deltaSeconds:boneSeconds](AnimationPose& pose,bool final){
-            std::vector<std::shared_ptr<Bone>> bones;
-            for(const auto& [id,bone]:mBones) {
-                if(bone->mRig!=pose.getRig()){bone->invalidate();continue;}
-                bones.push_back(bone);
-            }
-            const auto depth=[&](AnimationBoneId id){unsigned n=0;for(auto p=pose.getRig()->getBone(id).parent;p!=animation_NoBone;p=pose.getRig()->getBone(p).parent)++n;return n;};
-            std::stable_sort(bones.begin(),bones.end(),[&](const auto& a,const auto& b){return depth(a->mId)<depth(b->mId);});
-            for(const auto& bone:bones)if(bone->isAttached()) {
-                if(!final){bone->sample(pose);if(seconds>0)bone->animate(seconds);}
-                if(bone->isAttached())bone->apply(pose,final);
-            }
-        };
-        mAnimationPoseAdapter->evaluate(mIsBlending ? mBlendTargetName : "", mBlendProgress, spriterRootTransform(), mAnimationPipeline.get(), deltaSeconds,controls,boneSeconds<0?deltaSeconds:boneSeconds);
-#ifdef PDG_USE_CHIPMUNK_PHYSICS
-        if(mAnimationPhysics && mAnimationDesired)*mAnimationDesired=mAnimationPoseAdapter->pose().copy();
-#endif
-    }
-    catch (const std::exception& error) {
-        mAnimationRigError = error.what();
-#ifdef PDG_USE_CHIPMUNK_PHYSICS
-        if(mAnimationPhysics)const_cast<Sprite*>(this)->releaseAnimationPhysics();
-#endif
-        const_cast<Sprite*>(this)->mAnimationDrawings.clear();
-        const_cast<Sprite*>(this)->clearBoneControls();
-        mAnimationPoseAdapter.reset();
-    for (auto* part : mParts) part->unbindFromBone();
-        mAnimationPipeline.reset();
-    mAnimationIK.clear();mAnimationFABRIK.clear();mAnimationJiggle.clear();
-        mAnimationDebugDraw = animationDebug_None;
-        // Restore the normal evaluator path after a failed publication.
-        if (mIsBlending) mEntityInstance->blend(mBlendProgress, mEntityInstance->getTimeRatio());
-        else mEntityInstance->reprocessCurrentTime();
-    }
-}
+
+
+
+
+
+
+
+
+
+
 
 void Sprite::cacheSpriterAnimationNames() {
 	mSpriterAnimationNames.clear();
@@ -2378,6 +1896,7 @@ void Sprite::invalidateSpriterPose() const {
 }
 
 void Sprite::syncSpriterRoot() const {
+    if(!mEntityInstance)return;
 	mEntityInstance->setPosition(SpriterEngine::point(mLocation.x, mLocation.y));
 	mEntityInstance->setAngle(mFacing);
 	mEntityInstance->setScale(SpriterEngine::point(mEntityScaleX * mScaleX, mEntityScaleY * mScaleY));
@@ -2385,7 +1904,11 @@ void Sprite::syncSpriterRoot() const {
 }
 
 void Sprite::refreshSpriterPose() const {
+    if(mAnimationPoseAdapter && mAnimationPoseAdapter->isProcedural()){
+        if(mSpriterPoseDirty && !(mAnimationPipeline && mAnimationPipeline->isEvaluating())){publishSpriterPose();mSpriterPoseDirty=false;}return;
+    }
     if (mAnimationPipeline && mAnimationPipeline->isEvaluating()) return; // callbacks use their borrowed view
+    for(auto* part:mParts)if(part->mConnection && part->mObservedJointRevision!=part->mConnection->attributeRevision()){part->mObservedJointRevision=part->mConnection->attributeRevision();invalidateSpriterPose();}
 	if (mEntityInstance && mEntityInstance->getAlpha() != mOpacity) invalidateSpriterPose();
 	if (!mEntityInstance || !mSpriterPoseDirty) return;
 	syncSpriterRoot();
@@ -2396,7 +1919,7 @@ void Sprite::refreshSpriterPose() const {
 	}
 	publishSpriterPose();
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-    if(mAnimationPhysics)const_cast<Sprite*>(this)->publishAnimationPhysics();
+    if(mRigPhysics)const_cast<Sprite*>(this)->publishRigPhysics();
 #endif
 	mSpriterPoseDirty = false;
 	updateAttachedSprites();
@@ -2421,7 +1944,7 @@ void Sprite::updateAttachedSprites() const {
 }
 
 void Sprite::activateSubEntity(const char* entityName, const char* animationName) {
-    if(isAnimationPhysicsEnabled())throw std::logic_error("Disable physical animation before changing entity");
+    if(hasRigPhysics())throw std::logic_error("Disable physical animation before changing entity");
     if (AnimationPipeline::isInsideCallback()) throw std::logic_error("Playback/rig changes must occur outside a modifier");
 	if (mEntityInstance && mSpriterModel && entityName) {
 		const std::string oldEntity = mEntityInstance->currentEntityName();
@@ -2473,6 +1996,8 @@ Sprite* Sprite::getAttachedSprite(const char* attachPointName) const {
 }
 
 #endif // PDG_SPRITER_SUPPORT
+
+#include "sprite-rig-runtime.inc"
 
 
 #ifndef PDG_NO_GUI
@@ -2719,9 +2244,9 @@ Sprite& Sprite::setFrameCollisionMask(Image* frameImage, Image* maskImage) {
 Sprite& Sprite::setWantsMouseOverEvents(bool wantsThem) {
     if(recordOperation("setWantsMouseOverEvents", captureAnimationArguments(wantsThem))) return *this;
 	wantsMouseOver = wantsThem; 
-	if (wantsThem) {
+	if (mLayer && wantsThem) {
 		mLayer->wantMouseOverEvents();
-	} else {
+	} else if (mLayer) {
 		mLayer->checkIfMouseOverEventsStillWanted();
 	}
 	return *this; 
@@ -2730,9 +2255,9 @@ Sprite& Sprite::setWantsMouseOverEvents(bool wantsThem) {
 Sprite& Sprite::setWantsClickEvents(bool wantsThem) {
     if(recordOperation("setWantsClickEvents", captureAnimationArguments(wantsThem))) return *this;
 	wantsClicks = wantsThem;
-	if (wantsThem) {
+	if (mLayer && wantsThem) {
 		mLayer->wantClickEvents();
-	} else {
+	} else if (mLayer) {
 		mLayer->checkIfClickEventsStillWanted();
 	}
 	return *this; 
@@ -2747,6 +2272,21 @@ Sprite& Sprite::setMouseDetectMode(int collisionType) {
 
 
 
+
+#ifndef PDG_NO_GUI
+bool Sprite::hitTestInCamera(const Point& point, Camera* camera) {
+    if (!std::isfinite(point.x) || !std::isfinite(point.y))
+        throw std::invalid_argument("Pointer coordinates must be finite");
+    if (!camera) throw std::invalid_argument("Expected a Camera");
+    auto* layer=mLayer;
+    if (!layer || layer->isHidden() || !layer->mPort || layer->getEffectiveCamera()!=camera || !camera->canPick()) return false;
+    if (auto* scene=(layer->mManager ? layer->mManager->mScene : nullptr);scene && !scene->isInputEnabled()) return false;
+    if (layer->mLayerGroup && !layer->mLayerGroup->isInputEnabled()) return false;
+    camera->ensureViewport(*layer->mPort);
+    auto contains=[&](const Rect& r){return point.x>=r.left && point.x<r.right && point.y>=r.top && point.y<r.bottom;};
+    return contains(layer->mPort->getDrawingArea()) && contains(camera->getViewport()) && hitTest(layer->portToLayer(point));
+}
+#endif
 
 bool Sprite::hitTest(const Point& p) {
 	if (!mMouseDetectMode) return false;
@@ -2817,7 +2357,9 @@ void	Sprite::draw() {
 		if (mEntityInstance->getAlpha() != mOpacity) invalidateSpriterPose();
 		refreshSpriterPose();
         PDGImageFile::LayerScope imageLayer(mLayer);
-        if(shouldDraw && mAnimationPoseAdapter && !mAnimationDrawings.empty() && !mDrawHelper && !mPostDrawHelper && mParts.empty() && mLayer && mLayer->getSpritePort()){
+        // Pose-only bone Parts do not add artwork outside the rig bounds.
+        const bool partArtwork=std::any_of(mParts.begin(),mParts.end(),[](const Part* part){return part->hasContent()||part->hasDrawingUpdater()||part->mAttachedSprite;});
+        if(shouldDraw && mAnimationPoseAdapter && !mAnimationDrawings.empty() && !mDrawHelper && !mPostDrawHelper && !mAnimationDebugDraw && !partArtwork && mLayer && mLayer->getSpritePort()){
             const auto bounds=getAnimationDrawBounds();
             if(!bounds.uncullable)shouldDraw=mLayer->getSpritePort()->getDrawingArea().overlaps(mLayer->layerToPort(Rect(bounds.left,bounds.top,bounds.right,bounds.bottom)).getBounds());
         }
@@ -2874,6 +2416,7 @@ void	Sprite::draw() {
         mPort->frameRect(pr.getBounds(), Color(1.0f, 0.0f, 1.0f, 0.5f));
       #endif
     }
+    if(shouldDraw && hasProceduralRig()){refreshSpriterPose();drawAnimationArt();drawAnimationDebug();}
     if (shouldDraw) for (auto* part : mParts) part->drawContent();
     if (mPostDrawHelper) {
     	mPostDrawHelper->draw(this, mPort);
@@ -2917,6 +2460,11 @@ Sprite::doAnimate(double msElapsed, bool layerDoCollisions) {
 }
 
 void Sprite::advanceAnimation(double msElapsed) {
+    detail::RigProfile::Scope profile(detail::RigProfile::Animation);
+    const auto targets=mParts;for(auto* p:targets)p->addRef();
+    try {for(auto* p:targets)if(p->mSprite==this && p->mIKControl)p->mIKControl->animate(msElapsed/1000.0);}
+    catch(...){for(auto* p:targets)p->release();throw;}
+    for(auto* p:targets)p->release();
     
   #ifdef PDG_USE_CHIPMUNK_PHYSICS
     if (USE_CHIPMUNK && !cpBodyIsSleeping(mBody)) {
@@ -3072,6 +2620,7 @@ void Sprite::advanceAnimation(double msElapsed) {
 	}
 
     // Parts consume this tick's final authored pose, then publish parent before child.
+    advanceProceduralRig(static_cast<double>(msElapsed) / 1000.0);
     animateParts(static_cast<double>(msElapsed) / 1000.0);
 
 }
@@ -3094,7 +2643,11 @@ void Sprite::publishBodyBreak(Part* part, const PhysicsBodyBreakInfo& info) {
     postEvent(eventType_SpriteBreak, &event);
 }
 
-void Sprite::finishAnimation(ms_delta /*msElapsed*/, bool /*layerDoCollisions*/) {
+void Sprite::finishAnimation(ms_delta msElapsed, bool /*layerDoCollisions*/) {
+    const auto targets=mParts;for(auto* p:targets)p->addRef();
+    try {for(auto* p:targets)if(p->mSprite==this && p->mIKControl)p->mIKControl->checkEvents(double(msElapsed)/1000);}
+    catch(...){for(auto* p:targets)p->release();throw;}
+    for(auto* p:targets)p->release();
 	bool dead = false;
 
   #ifdef PDG_USE_CHIPMUNK_PHYSICS
@@ -3247,8 +2800,8 @@ Sprite::postEvent(long inEventType, void* inEventData, EventEmitter* fromEmitter
 }
 
 void Sprite::locationChanged(const Offset& delta) {
-#if defined(PDG_USE_CHIPMUNK_PHYSICS) && defined(PDG_SPRITER_SUPPORT)
-    if(mAnimationPhysics && !mPublishingPhysics)mAnimationPhysics->frameChanged(spriterRootTransform());
+#if defined(PDG_USE_CHIPMUNK_PHYSICS)
+    if(mRigPhysics && !mPublishingPhysics)mRigPhysics->frameChanged(spriterRootTransform());
 #endif
     if (physics != PhysicsBody::NoPhysics && !mPublishingPhysics)
         physics->setOwnerTransform(mLocation + mCenterOffset, mFacing);
@@ -3289,8 +2842,8 @@ void Sprite::scaleChanged(const Offset&) {
 }
 
 void Sprite::rotationChanged(float deltaRadians) {
-#if defined(PDG_USE_CHIPMUNK_PHYSICS) && defined(PDG_SPRITER_SUPPORT)
-    if(mAnimationPhysics && !mPublishingPhysics)mAnimationPhysics->frameChanged(spriterRootTransform());
+#if defined(PDG_USE_CHIPMUNK_PHYSICS)
+    if(mRigPhysics && !mPublishingPhysics)mRigPhysics->frameChanged(spriterRootTransform());
 #endif
     if (physics != PhysicsBody::NoPhysics && !mPublishingPhysics)
         physics->setOwnerTransform(mLocation + mCenterOffset, mFacing);
@@ -3311,9 +2864,9 @@ void Sprite::rotationChanged(float deltaRadians) {
 void Sprite::flipChanged(bool xFlipped, bool yFlipped) {
 #ifdef PDG_SPRITER_SUPPORT
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-    if(mAnimationPhysics) {
+    if(mRigPhysics) {
         if(AnimationPipeline::isInsideCallback())throw std::logic_error("Flip physical rigs outside pose callbacks");
-        mAnimationPhysics->reflect(spriterRootTransform(),xFlipped,yFlipped,physics->mAssemblyBodies);
+        mRigPhysics->reflect(spriterRootTransform(),xFlipped,yFlipped,physics->mAssemblyBodies);
     }
 #endif
     if (xFlipped) mEntityScaleX = -mEntityScaleX;
@@ -3584,9 +3137,11 @@ public:
     static void RemoveConstraint(cpBody* body, cpConstraint* constraint, void* data) {
         cpBody* a = cpConstraintGetBodyA(constraint);
         cpBody* b = cpConstraintGetBodyB(constraint);
-        if (data && (b != ((Sprite*)data)->mBody)) {
+        if (data && (a != ((Sprite*)data)->mBody) && (b != ((Sprite*)data)->mBody)) {
             return;
         }
+        if (Joint::disconnectOwnedNativeConstraint(constraint) ||
+            PhysicsConstraint::disconnectOwnedNativeConstraint(constraint)) return;
         Sprite* sprite = (Sprite*)cpBodyGetUserData(a);
         sprite->removeJoint(constraint);
     }
@@ -3594,6 +3149,8 @@ public:
     void 
     Sprite::removeJoint(cpConstraint* joint) {
     	if (!USE_CHIPMUNK) return;
+        if (Joint::disconnectOwnedNativeConstraint(joint) ||
+            PhysicsConstraint::disconnectOwnedNativeConstraint(joint)) return;
         makeJointUnbreakable(joint);
         cpSpaceRemoveConstraint(cpConstraintGetSpace(joint), joint);
         cpConstraintFree(joint);
@@ -3804,7 +3361,7 @@ void Sprite::initializePhysicsBody(PhysicsBody& body) {
     body.teleport(mLocation+mCenterOffset,mFacing);
     body.setOwnerPolicy([this](int mode) {
 #ifdef PDG_SPRITER_SUPPORT
-        if (isAnimationPhysicsEnabled() && mode != physicsBody_Kinematic)
+        if (hasRigPhysics() && mode != physicsBody_Kinematic)
             throw std::logic_error("The coordinating Sprite body must remain kinematic while a physical rig is active");
 #endif
         if (mAttachmentPart && mode != physicsBody_Kinematic)
@@ -3822,6 +3379,7 @@ void Sprite::initializePhysicsBody(PhysicsBody& body) {
 }
 void Sprite::removePhysicsBody() {
     if(physics == PhysicsBody::NoPhysics) return;
+    physics->validateJointRemoval();
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
     if(mBody && (getSpace() && cpSpaceIsLocked(getSpace()))) throw std::logic_error("Remove physics bodies outside collision callbacks");
 #endif
@@ -3829,7 +3387,7 @@ void Sprite::removePhysicsBody() {
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
     if(mBody) {
 #ifdef PDG_SPRITER_SUPPORT
-        releaseAnimationPhysics();
+        releaseRigPhysics();
 #endif
         disconnect();freeCpBody();
     }
@@ -3907,7 +3465,7 @@ public:
 }
 #endif
 void Part::syncPhysicsSolver() {
-    if(physics==PhysicsBody::NoPhysics || mAnimationPhysicsBody)return;
+    if(physics==PhysicsBody::NoPhysics || mRigPhysicsBody)return;
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
     auto* layer=mSprite?mSprite->mLayer:nullptr;
     if(layer && layer->mUseChipmunkPhysics) {
@@ -4025,19 +3583,28 @@ void Part::removeCollider() {
     old->detach(); old->release();
 }
 
-Part::~Part() { clearIKLimits(); removeCollider(); detachSprite(); removePhysicsBody(); }
+Part::~Part() {
+    if(mIKControl){mIKControl->invalidate();mIKControl->release();mIKControl=nullptr;}
+#ifndef PDG_NO_SOUND
+    detachOwnedSounds();
+#endif
+    // Finalizers can run while another Sprite is evaluating its pose. Release
+    // this dead Part's references directly, without recording animation edits.
+    if(mIKConstraint){mIKConstraint->release();mIKConstraint=nullptr;}
+    if(mIKJoint){mIKJoint->release();mIKJoint=nullptr;}
+    removeCollider();
+    if(auto* child=mAttachedSprite){mAttachedSprite=nullptr;child->mAttachmentPart=nullptr;child->release();}
+    removePhysicsBody(); }
 SpatialTransform Part::sourceFrame() const {
     SpatialTransform result;
-#ifdef PDG_SPRITER_SUPPORT
     if (hasCurrentRig()) {
         const auto pose = mSprite->getAnimationPose();
         AnimationTransform frame;
-        if (mBinding != animation_NoBinding) frame = pose.getBindingTransform(mBinding);
+        if (mBinding != rigObject_None) frame = pose.getRigObjectTransform(mBinding);
         else if (mSocket != animation_NoSocket) frame = pose.getSocketTransform(mSocket);
         else if (mBone != boneId_None) frame = pose.getGlobalTransform(mBone);
         result = SpatialTransform::fromTRS(frame.x, frame.y, frame.rotation, frame.scaleX, frame.scaleY);
     }
-#endif
     return result;
 }
 SpatialTransform Part::physicsFrame() const {
@@ -4089,25 +3656,27 @@ void Part::installPhysicsPublisher(PhysicsBody& body) {
 // Installed only by Sprite after validating every named rig Part. As with
 // initializePhysicsBody(), the owner holds one reference; script references may
 // retain the body independently. Disable detaches its solver before rig teardown.
-void Part::initializeAnimationPhysicsBody(PhysicsBody& body) {
+void Part::initializeRigPhysicsBody(PhysicsBody& body) {
     cancelProgrammedMotion();
     body.setOwnerPolicy({}, {});
     // The solved bone plus capsule offset supplies the Part transform already.
     body.setPublisher([](const PhysicsBodyState&) {});
     body.setWorldProvider([this] { return mSprite ? mSprite->mLayer : nullptr; });
     body.mBreakPublisher = [this](const PhysicsBodyBreakInfo& info) { if (mSprite) mSprite->publishBodyBreak(this, info); };
-    body.addRef();physics.mBody = &body;mAnimationPhysicsBody = true;
+    body.addRef();physics.mBody = &body;mRigPhysicsBody = true;
 }
 void Part::validateTransformEdit() const {
-    if (mAnimationPhysicsBody)
+    if(mSprite&&mSprite->mIKChainSolving&&!mApplyingProcedural)throw std::logic_error("Edit Part transforms outside IK solver callbacks");
+    if (AnimationPipeline::isInsideCallback()) throw std::logic_error("Part transforms cannot change inside drawing/pose callbacks");
+    if (mRigPhysicsBody)
         throw std::logic_error("Mapped Part transforms belong to the physical rig; use Part.physics or disable the rig first");
 }
 void Part::removePhysicsBody() {
-    validateTransformEdit();
     if(physics == PhysicsBody::NoPhysics) return;
-#ifdef PDG_SPRITER_SUPPORT
-    if(mSprite && mSprite->isAnimationPhysicsPartAttached(this))mSprite->detachAnimationPhysicsPart(this,false);
-#endif
+    validateTransformEdit();
+    physics->validateJointRemoval();
+    if(mConnection)mConnection->detachBodies();
+    if(mSprite && mSprite->isRigPhysicsPartAttached(this))mSprite->detachRigPhysicsPart(this,false);
     if (auto* controller=physics->mRigDrive ? nullptr : static_cast<Part*>(physics->mDriveController)) {
         controller->mIKTarget->stopDrives();
         controller->mIKError="Physical IK body was removed; install a new target after replacing it";
@@ -4123,7 +3692,7 @@ void Part::validateProgrammedTransform() const {
         throw std::logic_error("Dynamic Part motion belongs to PhysicsBody; use physics velocity/forces or change its mode");
 }
 void Part::syncPhysicsTransform() {
-    if(physics == PhysicsBody::NoPhysics || mPublishingPhysics || mAnimationPhysicsBody) return;
+    if(physics == PhysicsBody::NoPhysics || mPublishingPhysics || mRigPhysicsBody) return;
     const auto frame = physicsFrame();
     const double sign = (mFlipX ? -mScaleX : mScaleX) < 0 ? -1 : 1;
     const double x = std::cos(mFacing) * sign, y = std::sin(mFacing) * sign;
@@ -4143,7 +3712,7 @@ void Part::refreshDependents() {
     else updateAttachment();
 }
 void Part::locationChanged(const Offset&) { syncPhysicsTransform(); refreshDependents(); }
-void Part::rotationChanged(float) { if(mProceduralOwner&&!mApplyingProcedural)mProceduralBase=mFacing;syncPhysicsTransform(); refreshDependents(); }
+void Part::rotationChanged(float) { if(!mApplyingProcedural)if(auto* joint=getJoint())joint->retargetDesiredAngle(mFacing);if(mProceduralOwner&&!mApplyingProcedural)mProceduralBase=mFacing;syncPhysicsTransform(); refreshDependents(); }
 void Part::scaleChanged(const Offset&) { syncPhysicsTransform(); refreshDependents(); }
 void Part::flipChanged(bool, bool) { scaleChanged(Offset()); }
 void Part::stepPhysics(double seconds) {
@@ -4155,6 +3724,7 @@ void Part::stepPhysics(double seconds) {
 bool Part::animate(double seconds) {
     addRef();
     struct Release { Part* part; ~Release() { part->release(); } } release{this};
+    if(mIKControl)mIKControl->animate(seconds);
     if(mSprite)for(auto* part:mSprite->mParts)if(part->mProceduralOwner==this)part->restoreProceduralBase();
     restoreProceduralBase();
     const bool animated = AnimatedBase::animate(seconds);
@@ -4172,48 +3742,68 @@ ISerializable* Part::snapshotAnimationOwner() const {
 AnimatedBase* Sprite::snapshotAnimationMember(uint32 id) { return getPart(id); }
 
 Part::Part(Sprite* sprite, PartId id, const std::string& name)
-    : mSprite(sprite), mId(id), mName(name) {
+    : ik(*this), mSprite(sprite), mId(id), mName(name) {
 #ifdef PDG_COMPILING_FOR_SCRIPT_BINDINGS
     INIT_SCRIPT_OBJECT(mPartScriptObj);
 #endif
 }
 void Part::detach() {
+    if(mIKControl){mIKControl->invalidate();mIKControl->release();mIKControl=nullptr;}
+    if(mConnection)mConnection->disconnect();
+    clearDrawingUpdater();
     if(mProceduralOwner)mFacing=mProceduralBase;
     clearJiggle();clearIKTarget();mProceduralOwner=nullptr;
     detachSprite();
     removePhysicsBody();
     setParentLink(nullptr);
+#ifndef PDG_NO_SOUND
+    detachOwnedSounds();
+#endif
     mSprite = nullptr;
     unbindFromBone();
 }
 bool Part::hasCurrentRig() const {
-#ifdef PDG_SPRITER_SUPPORT
     return mSprite && mRig && mRig == mSprite->getAnimationRig();
-#else
-    return false;
-#endif
+
 }
 BoneId Part::getBoneId() const { return hasCurrentRig() ? mBone : boneId_None; }
 
+Part& Part::bindToBone(int bone){if(bone<0)throw std::invalid_argument("Invalid bone ID");return bindToBone(BoneId(bone));}
+Part& Part::bindToBone(Bone* bone){
+    if(!mSprite)throw std::logic_error("Bone binding requires an attached Part");
+    return bindToBone(mSprite->animationBoneReference(bone));
+
+}
+Part& Part::bindToBone(Part* part){
+    if(!mSprite)throw std::logic_error("Bone binding requires an attached Part");
+    return bindToBone(mSprite->animationBoneReference(part));
+
+}
 Part& Part::bindToBone(BoneId bone) {
     if(recordOperation("bindToBone", captureAnimationArguments(bone))) return *this;
     if (bone == boneId_None) return unbindFromBone();
-#ifdef PDG_SPRITER_SUPPORT
     const auto rig = mSprite ? mSprite->getAnimationRig() : nullptr;
     if (!rig || bone >= rig->getBoneCount())
         throw std::invalid_argument("Part bone binding requires a valid bone in its Sprite's enabled rig");
     validateProgrammedTransform();
     unbindFromBone();
     mRig = rig; mBone = bone; setParentLink(nullptr);
+    if(mConnection)mConnection->disconnect();
+    mConnection.reset();
+    const auto& definition=rig->getBone(bone);
+    if(definition.parent!=animation_NoBone) {
+        const auto& local=definition.reference;
+        auto* joint=new Joint(BoneJointAttributes(hingeJoint(Point(local.x,local.y),Point(),{},local.rotation)));joint->addRef();
+        mConnection={joint,[](Joint* j){j->disconnect();j->release();}};
+    }
     syncPhysicsTransform();
     return *this;
-#else
-    throw std::logic_error("No skeletal rig is available for this Part");
-#endif
+
 }
 Part& Part::unbindFromBone() {
     if(recordOperation("unbindFromBone", captureAnimationArguments())) return *this;
     validateTransformEdit();
+    if(mRig && mConnection){mConnection->disconnect();mConnection.reset();}
     mBone = boneId_None; mBinding = mSocket = std::numeric_limits<uint32_t>::max();
     mRig.reset();
     if (physics != PhysicsBody::NoPhysics) {
@@ -4223,47 +3813,109 @@ Part& Part::unbindFromBone() {
     if (mSprite) { mSprite->refreshPartPhysics(); mSprite->updatePartAttachments(); }
     return *this;
 }
-Part& Part::bindToAnimationBinding(const std::string& name) {
-    if(recordOperation("bindToAnimationBinding", captureAnimationArguments(name))) return *this;
-#ifdef PDG_SPRITER_SUPPORT
+Part& Part::bindToRigObject(const std::string& name) {
+    if(recordOperation("bindToRigObject", captureAnimationArguments(name))) return *this;
     const auto rig = mSprite ? mSprite->getAnimationRig() : nullptr;
-    const auto id = rig ? rig->findBinding(name) : animation_NoBinding;
-    if (id == animation_NoBinding) throw std::invalid_argument("Unknown binding in the Part owner's enabled rig");
+    const auto id = rig ? rig->findRigObject(name) : rigObject_None;
+    if (id == rigObject_None) throw std::invalid_argument("Unknown binding in the Part owner's enabled rig");
     validateProgrammedTransform();
-    unbindFromBone();mRig=rig;mBinding=id;mBone=rig->getBinding(id).bone;setParentLink(nullptr);
+    unbindFromBone();if(mConnection){mConnection->disconnect();mConnection.reset();}mRig=rig;mBinding=id;mBone=rig->getRigObject(id).bone;setParentLink(nullptr);
     syncPhysicsTransform();return *this;
-#else
-    throw std::logic_error("No authored animation bindings are available for this Part");
-#endif
+
 }
-Part& Part::bindToAnimationSocket(const std::string& name) {
-    if(recordOperation("bindToAnimationSocket", captureAnimationArguments(name))) return *this;
-#ifdef PDG_SPRITER_SUPPORT
+Part& Part::bindToSocket(const std::string& name) {
+    if(recordOperation("bindToSocket", captureAnimationArguments(name))) return *this;
     const auto rig = mSprite ? mSprite->getAnimationRig() : nullptr;
     const auto id = rig ? rig->findSocket(name) : animation_NoSocket;
     if (id == animation_NoSocket) throw std::invalid_argument("Unknown socket in the Part owner's enabled rig");
     validateProgrammedTransform();
-    unbindFromBone();mRig=rig;mSocket=id;mBone=rig->getSocket(id).bone;setParentLink(nullptr);
+    unbindFromBone();if(mConnection){mConnection->disconnect();mConnection.reset();}mRig=rig;mSocket=id;mBone=rig->getSocket(id).bone;setParentLink(nullptr);
     syncPhysicsTransform();return *this;
-#else
-    throw std::logic_error("No authored animation sockets are available for this Part");
-#endif
+
 }
-std::string Part::getAnimationBindingName() const {
-#ifdef PDG_SPRITER_SUPPORT
-    if (hasCurrentRig() && mBinding != animation_NoBinding) return mRig->getBinding(mBinding).name;
-#endif
+std::string Part::getRigObjectName() const {
+    if (hasCurrentRig() && mBinding != rigObject_None) return mRig->getRigObject(mBinding).name;
     return {};
 }
-std::string Part::getAnimationSocketName() const {
-#ifdef PDG_SPRITER_SUPPORT
+std::string Part::getSocketName() const {
     if (hasCurrentRig() && mSocket != animation_NoSocket) return mRig->getSocket(mSocket).name;
-#endif
     return {};
+}
+namespace {
+
+Sprite* troupeSprite(AnimatedBase& member) {
+    if(auto* sprite=dynamic_cast<Sprite*>(&member))return sprite;
+    if(auto* part=dynamic_cast<Part*>(&member))return part->getSprite();
+    if(auto* bone=dynamic_cast<Bone*>(&member))return bone->getSprite();
+    return nullptr;
+}
+}
+namespace {
+struct TroupeOwnershipRegistration {
+    TroupeOwnershipRegistration(){Troupe::membershipChanged=[](Troupe& troupe,AnimatedBase& member){
+        if(!troupe.getLayer())return; // standalone native timeline tests
+        auto* scene=Scene::findSceneForLayer(troupe.getLayer());
+        if(!scene)throw std::logic_error("Troupe layer has no Scene");
+        if(auto* sprite=troupeSprite(member)) {
+            if(Scene::findSceneForLayer(sprite->getLayer())!=scene)troupe.getLayer()->addSprite(sprite);
+        } else if(Scene::hasAnimationOwner(member)) {
+            if(Scene::intrinsicAnimationScene(member)!=scene)throw std::logic_error("Attach the object's existing owner to the Troupe Scene first");
+        } else if(auto* nested=dynamic_cast<Troupe*>(&member)) {
+            if(Scene::findSceneForLayer(nested->getLayer())!=scene)nested->setLayer(troupe.getLayer());
+        } else if(auto* owner=Scene::animationScene(member);owner && owner!=scene) {
+            owner->removeAnimated(member);
+            if(Scene::animationScene(member))throw std::logic_error("Animated object is still attached to another Scene");
+        }
+    };}
+} troupeOwnershipRegistration;
+}
+void Troupe::spriteTransferring(Sprite* sprite, SpriteLayer* destination) {
+    auto* next=Scene::findSceneForLayer(destination);
+    auto* previous=Scene::findSceneForLayer(sprite->getLayer());
+    if(next==previous && destination)return;
+    for(auto* troupe:liveTroupes())if(!troupe->mTransferring) {
+        auto members=troupe->animationTargets();
+        for(auto* member:members)if(troupeSprite(*member)==sprite)troupe->remove(*member);
+    }
+}
+Troupe& Troupe::setLayer(SpriteLayer* layer) {
+    if(!layer || !Scene::findSceneForLayer(layer))throw std::invalid_argument("A Troupe requires a Scene-owned layer");
+    std::vector<Troupe*> groups{this};
+    for(size_t i=0;i<groups.size();++i)for(const auto& weak:groups[i]->mMembers)
+        if(auto life=weak.lock();life && *life)if(auto* nested=dynamic_cast<Troupe*>(*life))
+            if(std::find(groups.begin(),groups.end(),nested)==groups.end())groups.push_back(nested);
+    std::vector<Sprite*> sprites;
+    for(auto* member:animationTargets())if(auto* sprite=troupeSprite(*member)) {
+        while(auto* mount=sprite->getAttachmentPart())sprite=mount->getSprite();
+        if(std::find(sprites.begin(),sprites.end(),sprite)==sprites.end())sprites.push_back(sprite);
+    }
+#ifdef PDG_USE_CHIPMUNK_PHYSICS
+    if(layer->getSpace() && cpSpaceIsLocked(layer->getSpace()))throw std::logic_error("Transfer Troupes outside locked physics callbacks");
+    for(auto* sprite:sprites)if(auto* source=sprite->getLayer())if(source->getSpace() && cpSpaceIsLocked(source->getSpace()))
+        throw std::logic_error("Transfer Troupes outside locked physics callbacks");
+#endif
+    for(auto* group:groups)group->mTransferring=true;
+    try {
+        Scene::refreshAnimationOwners(sprites,Scene::findSceneForLayer(layer),this,true);
+        for(auto* sprite:sprites)layer->addSprite(sprite);
+        for(auto* group:groups)if(group->mLayer!=layer) {
+            group->addRef();if(group->mLayer){std::erase(group->mLayer->mTroupes,group);group->release();}
+            group->mLayer=layer;layer->mTroupes.push_back(group);
+        }
+    } catch(...) {for(auto* group:groups)group->mTransferring=false;throw;}
+    for(auto* group:groups)group->mTransferring=false;
+    Scene::refreshAnimationOwners();return *this;
 }
 Part& Part::setDrawing(const Drawing& drawing) {
     if(recordOperation("setDrawing", captureAnimationArguments(drawing))) return *this;
+    auto previous=mDrawing;
     mDrawing=drawing.share();
+    try { Scene::refreshAnimationOwners(); }
+    catch(...) { mDrawing=previous; throw; }
+#ifndef PDG_NO_SOUND
+    setDrawingAudio(&drawing);
+#endif
+    invalidateDrawing();
     return *this;
 }
 Part& Part::setImage(const Image& image, const Rect& bounds) {
@@ -4274,14 +3926,21 @@ Part& Part::setImage(const Image& image, const Rect& bounds) {
         throw std::invalid_argument("Part image bounds must be finite");
     auto content=std::shared_ptr<Drawing>(Drawing::create());
     std::unique_ptr<ElementRef> element(content->addImage(bounds,image,Attributes()));
-    mDrawing=std::move(content);return *this;
+#ifndef PDG_NO_SOUND
+    setDrawingAudio(nullptr);
+#endif
+    mDrawing=std::move(content);invalidateDrawing();return *this;
 #else
     throw std::logic_error("Part image content requires a GUI build");
 #endif
 }
 Part& Part::clearContent() {
     if(recordOperation("clearContent", captureAnimationArguments())) return *this;
+#ifndef PDG_NO_SOUND
+    setDrawingAudio(nullptr);
+#endif
     mDrawing.reset();
+    invalidateDrawing();
     return *this;
 }
 Rect Part::getContentBounds(int space) const {
@@ -4292,22 +3951,52 @@ Rect Part::getContentBounds(int space) const {
     Quad quad(bounds);for(auto& point:quad.points)point=transform.transformPoint(point);
     return quad.getBounds();
 }
+#include "part-drawing-update.inc"
+
 void Part::drawContent() {
 #ifndef PDG_NO_GUI
-    if (!mDrawing || !mSprite || !mSprite->mLayer || !mSprite->mPort) return;
+    if (!mSprite || !mSprite->mLayer || !mSprite->mPort || mSprite->mOpacity <= 0 || (!mDrawing && !mDrawingUpdater)) return;
+    // Match sourceFrame(): explicit Part parents inherit the outermost Part's
+    // rig attachment. Pose alpha is rig-local; apply Sprite opacity only once.
+    const Part* source=this;
+    while(source->mParent)source=source->mParent;
+    double opacity=mSprite->mOpacity;
+    if(source->hasCurrentRig()) {
+        const auto pose=mSprite->getAnimationPose();
+        if(source->mBinding!=rigObject_None)opacity*=pose.getRigObjectTransform(source->mBinding).alpha;
+        else if(source->mSocket!=animation_NoSocket)opacity*=pose.getSocketTransform(source->mSocket).alpha;
+        else if(source->mBone!=boneId_None)opacity*=pose.getGlobalTransform(source->mBone).alpha;
+    }
+    if(opacity<=0)return;
     Port::ScreenDrawingScope screenDrawing(*mSprite->mPort);
     const auto transform=getTransform(partSpace_World);
     auto point=[&](float x,float y) {return mSprite->mLayer->layerToPort(transform.transformPoint(Point(x,y)));};
     const auto origin=point(0,0), x=point(1,0), y=point(0,1);
     glm::mat3 matrix(1);matrix[0]=glm::vec3(x.x-origin.x,x.y-origin.y,0);
     matrix[1]=glm::vec3(y.x-origin.x,y.y-origin.y,0);matrix[2]=glm::vec3(origin.x,origin.y,1);
-    Attributes attributes;attributes.setTransform(matrix).lineOpacity(mSprite->mOpacity).fillOpacity(mSprite->mOpacity);
+    if (mDrawingUpdater) {
+        Quad envelope(mDrawingEnvelope);
+        for (auto& p : envelope.points) p=point(p.x,p.y);
+        if (!mSprite->mPort->getDrawingArea().overlaps(envelope.getBounds())) return;
+        updateDrawing();
+    }
+    if (!mDrawing) return;
+    Attributes attributes;attributes.setTransform(matrix).lineOpacity(opacity).fillOpacity(opacity);
     mDrawing->drawTransformed(mSprite->mPort,attributes,true);
 #endif
+}
+Part* Part::getParentPart() const {
+    if(mParent)return mParent;
+    if(hasCurrentRig() && mBone!=boneId_None && mBinding==rigObject_None && mSocket==animation_NoSocket) {
+        auto id=mRig->getBone(mBone).parent;
+        return id==animation_NoBone?nullptr:mSprite->findPart(mRig->getBone(id).name);
+    }
+    return nullptr;
 }
 Part& Part::setParentPart(Part* parent) {
     if(recordOperation("setParentPart", captureAnimationArguments(parent))) return *this;
     validateProgrammedTransform();
+    if(parent==mParent && !hasCurrentRig())return *this;
     if (parent && (!mSprite || parent->mSprite != mSprite))
         throw std::invalid_argument("Part parent must belong to the same Sprite");
     for (Part* ancestor = parent; ancestor; ancestor = ancestor->mParent)
@@ -4316,8 +4005,12 @@ Part& Part::setParentPart(Part* parent) {
         const auto frame = parent ? parent->getTransform(partSpace_World) : (mSprite ? mSprite->partRootTransform() : SpatialTransform());
         frame.inverse(); // validate before replacing the existing parent
     }
+    std::shared_ptr<Joint> connection;
+    if(parent) {auto* joint=new Joint(hingeJoint(mLocation,Point(),{},mFacing));joint->addRef();connection={joint,[](Joint* j){j->disconnect();j->release();}};}
+    if(mConnection)mConnection->disconnect();
     setParentLink(parent);
     unbindFromBone();
+    mConnection=std::move(connection);
     syncPhysicsTransform();
     if (mSprite) { mSprite->refreshPartPhysics(); mSprite->updatePartAttachments(); }
     return *this;
@@ -4325,14 +4018,14 @@ Part& Part::setParentPart(Part* parent) {
 SpatialTransform Part::getTransform(int space) const {
     if (space < partSpace_Local || space > partSpace_World)
         throw std::invalid_argument("Invalid integer Part coordinate space");
-#if defined(PDG_SPRITER_SUPPORT) && defined(PDG_USE_CHIPMUNK_PHYSICS)
-    if (mAnimationPhysicsBody && mSprite && mSprite->mAnimationPhysics) {
+#if defined(PDG_USE_CHIPMUNK_PHYSICS)
+    if (mRigPhysicsBody && mSprite && mSprite->mRigPhysics) {
         // Generated geometry is expressed in physical body units, independently
         // of imported bone display/stretch scales. Resolve all three spaces from
         // that same rigid frame, including mounts below this Part.
         const auto state=physics.getState();
-        const auto index=mSprite->mAnimationPhysics->bodyIndex(static_cast<cpBody*>(physics->nativeBody()));
-        auto world=SpatialTransform::fromTRS(state.x,state.y,state.rotation,1,mSprite->mAnimationPhysics->bodyReflection(index));
+        const auto index=mSprite->mRigPhysics->bodyIndex(static_cast<cpBody*>(physics->nativeBody()));
+        auto world=SpatialTransform::fromTRS(state.x,state.y,state.rotation,1,mSprite->mRigPhysics->bodyReflection(index));
         if (space==partSpace_World) return world;
         const auto parent=space==partSpace_Sprite ? mSprite->partRootTransform() : physicsFrame();
         return SpatialTransform::compose(parent.inverse(),world);
@@ -4353,12 +4046,10 @@ SpatialTransform Part::getTransform(int space) const {
     return result;
 }
 SpatialTransform Sprite::partRootTransform() const {
-#ifdef PDG_SPRITER_SUPPORT
     if (mEntityInstance) {
         const auto root = spriterRootTransform();
         return SpatialTransform::fromTRS(root.x, root.y, root.rotation, root.scaleX, root.scaleY);
     }
-#endif
     return SpatialTransform::fromTRS(mLocation.x, mLocation.y, mFacing,
                                     mScaleX * (mFlipX ? -1 : 1), mScaleY * (mFlipY ? -1 : 1));
 }
@@ -4370,17 +4061,16 @@ bool Sprite::attachmentReaches(const Sprite* target) const {
 		pending.pop_back();
 		if (next == target) return true;
 		if (!visited.insert(next).second) continue;
-#ifdef PDG_SPRITER_SUPPORT
 		for (const auto& item : next->mAttachedSprites) {
 			if (item.second) pending.push_back(item.second);
 		}
-#endif
         for (auto* part : next->mParts) if (part->mAttachedSprite) pending.push_back(part->mAttachedSprite);
 	}
 	return false;
 }
 
 Part* Sprite::createPart(const std::string& name) {
+    if (AnimationPipeline::isInsideCallback()) throw std::logic_error("Part ownership cannot change inside drawing/pose callbacks");
     if (name.empty() || findPart(name)) throw std::invalid_argument("Part names must be nonempty and unique within a Sprite");
     if (mNextPartId == partId_None) throw std::overflow_error("Part ID space exhausted");
     std::unique_ptr<Part, void(*)(Part*)> part(new Part(this, mNextPartId, name),
@@ -4405,25 +4095,31 @@ std::vector<std::string> Sprite::getPartNames() const {
     return names;
 }
 bool Sprite::removePart(PartId id) {
+    if(mIKChainSolving)throw std::logic_error("Edit Part graphs outside IK solver callbacks");
+    if (AnimationPipeline::isInsideCallback()) throw std::logic_error("Part ownership cannot change inside drawing/pose callbacks");
     const auto found = std::find_if(mParts.begin(), mParts.end(),
                                   [id](Part* p) { return p->getId() == id; });
     if (found == mParts.end()) return false;
     Part* part = *found;
     part->validateTransformEdit();
-#if defined(PDG_SPRITER_SUPPORT) && defined(PDG_USE_CHIPMUNK_PHYSICS)
-    if(isAnimationPhysicsPartAttached(part))detachAnimationPhysicsPart(part,false);
+#if defined(PDG_USE_CHIPMUNK_PHYSICS)
+    if(isRigPhysicsPartAttached(part))detachRigPhysicsPart(part,false);
 #endif
     for (auto* candidate : mParts) {
         for (auto* ancestor=candidate;ancestor;ancestor=ancestor->mParent)
             if(ancestor==part) {candidate->detachSprite();break;}
     }
     for (auto* child : mParts) if (child->mParent == part) child->setParentLink(nullptr);
+    for(auto* child:mParts)if(child!=part && child->getParentPart()==part && child->mConnection){child->mConnection->disconnect();child->mConnection.reset();}
     mParts.erase(found);
     part->detach();
     part->release();
     return true;
 }
 void Sprite::clearParts() {
+    if(mIKChainSolving)throw std::logic_error("Edit Part graphs outside IK solver callbacks");
+    if (mParts.empty()) return;
+    if (AnimationPipeline::isInsideCallback()) throw std::logic_error("Part ownership cannot change inside drawing/pose callbacks");
     for (auto* part : mParts) part->validateTransformEdit();
     std::vector<Part*> parts;
     parts.swap(mParts);
@@ -4456,10 +4152,8 @@ Part* Part::attachSprite(Sprite* child, int placement, Part* childMount) {
     if (childMount && childMount->mSprite != child)
         throw std::invalid_argument("Child mounting frame must belong to the child Sprite");
     // Reject mixing the compatibility Spriter attachment graph with a second root writer.
-#ifdef PDG_SPRITER_SUPPORT
     if (child->mSpriterAttachmentOwner)
         throw std::logic_error("Detach the existing Spriter attachment before mounting through a Part");
-#endif
     const auto childFrame=childMount?childMount->getTransform(partSpace_Sprite):SpatialTransform();
     const auto inverseMount=childFrame.inverse();
     const auto host=getTransform(partSpace_World);
@@ -4496,9 +4190,7 @@ void Part::updateAttachment() {
         const auto target=SpatialTransform::compose(getTransform(partSpace_World),mChildMountInverse);
         Point location;float angle;Offset scale;decomposeMount(target,location,angle,scale);
         float normX=child->mFlipX?-1:1,normY=child->mFlipY?-1:1;
-#ifdef PDG_SPRITER_SUPPORT
         if(child->mEntityInstance){normX=child->mEntityScaleX;normY=child->mEntityScaleY;}
-#endif
         if(normX==0 || normY==0)throw std::invalid_argument("Attached Sprite has singular asset normalization");
         const auto delta=location-child->mLocation;const float rotation=angle-child->mFacing;
         const Offset scaleDelta(scale.x/normX-child->mScaleX,scale.y/normY-child->mScaleY);
@@ -4559,6 +4251,8 @@ void Sprite::animateParts(double seconds) {
         // Controllers use stable Part IDs and tolerate removal/reparenting by helpers.
         const auto controllers = orderedParts();
         for (auto* part : controllers) {part->stepProcedural(seconds);part->applyIKTarget(seconds);}
+        solveIKControllers(seconds);
+        applyJointJiggle(seconds);
         for (auto* part : parts) if (part->mSprite == this) part->stepPhysics(seconds);
         refreshPartPhysics();
     } catch (...) { for (auto* part : parts) part->release(); throw; }
@@ -4566,28 +4260,29 @@ void Sprite::animateParts(double seconds) {
 }
 
 Sprite::~Sprite() {
-#ifdef PDG_SPRITER_SUPPORT
-    clearBoneControls();
+    detachRigView();
+    {const auto controllers=mIKControllers;for(auto controller:controllers)removeIKController(*controller);}mIKChainTargets.clear();
+#ifndef PDG_NO_SOUND
+    detachOwnedSounds();
 #endif
+    clearBoneControls();
     removeCollider();
     for (int i=0; i<mNumFrames; ++i) {
         if (mFrames[i].image) mFrames[i].image->release();
         if (mFrames[i].collisionMask) mFrames[i].collisionMask->release();
     }
     mNumFrames=0;
-#if defined(PDG_SPRITER_SUPPORT) && defined(PDG_USE_CHIPMUNK_PHYSICS)
-    releaseAnimationPhysics();
+#if defined(PDG_USE_CHIPMUNK_PHYSICS)
+    releaseRigPhysics();
 #endif
-    for(auto* part:mParts)part->mAnimationPhysicsBody=false; // Also permits cleanup of an incomplete staged record.
+    for(auto* part:mParts)part->mRigPhysicsBody=false; // Also permits cleanup of an incomplete staged record.
     clearParts();
     removePhysicsBody();
-#ifdef PDG_SPRITER_SUPPORT
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-    mAnimationPhysics.reset();mAnimationDesired.reset();
+    mRigPhysics.reset();mAnimationDesired.reset();
 #endif
     mAnimationDrawings.clear();
     mAnimationPipeline.reset(); mAnimationIK.clear();mAnimationFABRIK.clear();mAnimationJiggle.clear();
-#endif
     //                DEBUG_ONLY( OS::_DOUT("dt Sprite %p", this) = 0; )
     if(collider!=Collider::NoCollider) collider.setEnabled(false);
   #ifndef PDG_NO_EVENT_QUEUE

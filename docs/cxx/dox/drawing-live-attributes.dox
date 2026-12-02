@@ -5,13 +5,14 @@
 Rendering, bounds queries and hit tests read the source's current values. Multiple
 elements may share one source. Geometry and control points remain unchanged.
 The association follows the element when it is reordered; removed references never
-retarget a different element. Calling setAttributes() replaces the association
+retarget a different element. Calling resetAttributes() replaces the association
 with a copy. clearLiveAttributes() freezes its current sample.
 
 The association retains its final values and image/font resources if the source
 is destroyed or garbage collected. It does not retain or run the source's animation
-schedule. Advance a standalone AnimatedAttributes with animate(deltaSeconds), once
-per update regardless of how many elements share it or how often they are drawn.
+schedule. Attaching the Drawing to a Scene-owned Part automatically supplies a
+Scene clock to its live animated sources. Otherwise use Scene::addAnimated().
+Shared sources advance once per Scene step and cannot belong to two Scene clocks.
 Keep a reference to the source while you intend to edit or advance it.
 
 Drawing snapshots serialize current values, not the association or its schedule.
@@ -27,9 +28,9 @@ style.fillColor(pdg::Color(1.f, 0.f, 0.f));
 std::unique_ptr<pdg::ElementRef> element(drawing->addRect(pdg::Rect(40, 40), style));
 element->setLiveAttributes(style);
 style.moveTo(100, 0, 1, pdg::linearTween);
-style.animate(0.25); // All associated elements observe this sample.
+scene.addAnimated(style); scene.advance(0.25); // All associated elements observe this sample.
 \endcode
-\see clearLiveAttributes(), hasLiveAttributes(), setAttributes(), getAttributes()
+\see clearLiveAttributes(), hasLiveAttributes(), resetAttributes(), getAttributes()
 */
 /**
 \fn void pdg::ElementRef::clearLiveAttributes()
@@ -39,6 +40,6 @@ A removed or unassociated element is unchanged.
 /**
 \fn bool pdg::ElementRef::hasLiveAttributes() const
 \brief Test whether the element holds a live sample association.
-\return True until clearing, replacement with setAttributes(), or removal,
+\return True until clearing, replacement with resetAttributes(), or removal,
 including a frozen sample after source destruction.
 */

@@ -1,4 +1,4 @@
-.TH "GraphicsManager" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "GraphicsManager" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -75,6 +75,14 @@ GraphicsManager \- Used to create and track ports (\fIGUI Only\fP)\&.
 .RI "boolean \fBinFullScreenMode\fP ()"
 .br
 .RI "return whether primary graphics port is fullscreen or not "
+.ti -1c
+.RI "boolean \fBisApplicationFocused\fP ()"
+.br
+.RI "Check whether an application graphics window has input focus\&. "
+.ti -1c
+.RI "boolean \fBrequestWindowFocus\fP (\fBPort\fP port=MAIN_PORT)"
+.br
+.RI "Request input focus for an application window\&. "
 .ti -1c
 .RI "\fBsetScreenMode\fP (int width, int height, int screenNum=PRIMARY_SCREEN, int bpp=0)"
 .br
@@ -208,7 +216,7 @@ If no is screen specified, the primary screen will be used\&. If no depth is spe
 .PP
 \fBReturns\fP
 .RS 4
-the newly created \fBPort\fP
+The newly created \fBPort\fP, or null if the display/window cannot be created\&. Failed creation does not register a port or change the main port\&.
 .RE
 .PP
 \fBSee also\fP
@@ -294,7 +302,7 @@ create windowed drawing port with given dimensions, title and depth Matches the 
 .PP
 \fBReturns\fP
 .RS 4
-the newly created \fBPort\fP
+The newly created \fBPort\fP, or null if the display/window cannot be created\&. Failed creation does not register a port or change the main port\&.
 .RE
 .PP
 \fBSee also\fP
@@ -513,6 +521,55 @@ true if the main port exists and is in fullscreen mode, false otherwise
 
 .PP
 \fBsetScreenMode\fP 
+.RE
+.PP
+
+.SS "boolean isApplicationFocused ()"
+
+.PP
+Check whether an application graphics window has input focus\&. Returns true when any open window or fullscreen port has focus\&. Offscreen ports are excluded\&. Without an open window, the result is false\&. Browser builds require a visible, focused document; iOS requires an active application\&.
+
+.PP
+\fBReturns\fP
+.RS 4
+Whether an application graphics window currently has input focus\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Call on the application event thread after event polling\&. Available in GUI builds\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBgetMainPort\fP 
+.RE
+.PP
+
+.SS "boolean requestWindowFocus (\fBPort\fP port = \fRMAIN_PORT\fP)"
+
+.PP
+Request input focus for an application window\&. The desktop or browser may deny or delay activation\&. Poll events before checking actual application focus with \fBisApplicationFocused()\fP\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fIport\fP Open window/fullscreen port\&. Omit to use the main port\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+True when a request was issued, not a guarantee of focus\&. False for a missing/offscreen port or an unsupported platform (including iOS)\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Requires graphics support and the application event thread\&. Browser activation may require a user gesture\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBisApplicationFocused()\fP 
 .RE
 .PP
 

@@ -36,7 +36,7 @@ if [ -z "$PDG_ROOT" ]; then
 	exit 1
 fi
 
-NODE_GYP_VERS=11.3.0
+NODE_GYP_VERS=13.1.0
 JASMINE_NODE_VER=1.16.0
 NET_REPL_VERS=0.1.2
 TOOL_WORKSPACE="$PDG_ROOT/build/$PDG_BUILD_SUBDIR/node-tools"
@@ -65,7 +65,7 @@ if ! command -v "$PDG_NPM" >/dev/null 2>&1; then
 	echo "FATAL: npm executable '$PDG_NPM' was not found" >&2
 	exit 1
 fi
-if [ ! -x "$PDG_NODE" ]; then
+if ! command -v "$PDG_NODE" >/dev/null 2>&1; then
 	echo "FATAL: Node.js executable '$PDG_NODE' was not found" >&2
 	exit 1
 fi
@@ -103,4 +103,5 @@ done
 ln -sfn "$PDG_ROOT/node_modules/node-gyp/bin/node-gyp.js" "$PDG_ROOT/tools/node-gyp"
 ln -sfn "$PDG_ROOT/node_modules/jasmine-node/bin/jasmine-node" "$PDG_ROOT/tools/jasmine-node"
 ln -sfn "$PDG_ROOT/node_modules/net-repl/bin/repl.js" "$PDG_ROOT/tools/repl"
+"$PDG_NODE" "$PDG_ROOT/tools/typescript/dependencies.js" || exit 1
 echo "Done."

@@ -1,4 +1,4 @@
-.TH "CpConstraint" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "CpConstraint" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -505,7 +505,7 @@ Sprite\&.springJoint()
 .SS "\fBSprite\fP getOtherSprite ()"
 
 .PP
-get the secondary \fBSprite\fP for the joint When you create a joint in the PDG Engine, you do this by calling one of the Joint or Limit functions of a \fBSprite\fP, and passing in another \fBSprite\fP as a parameter\&. The sprite that you passed in as a parameter is the secondary \fBSprite\fP\&.
+get the secondary \fBSprite\fP for the joint When you create a joint in the PDG Engine, you do this by calling one of the \fBJoint\fP or Limit functions of a \fBSprite\fP, and passing in another \fBSprite\fP as a parameter\&. The sprite that you passed in as a parameter is the secondary \fBSprite\fP\&.
 
 .PP
 \fBNote\fP
@@ -730,7 +730,7 @@ Sprite\&.springJoint()
 .SS "\fBSprite\fP getSprite ()"
 
 .PP
-get the primary \fBSprite\fP for the joint When you create a joint in the PDG Engine, you do this by calling one of the Joint or Limit functions of a \fBSprite\fP\&. The sprite that you called the Joint function for is the primary \fBSprite\fP\&.
+get the primary \fBSprite\fP for the joint When you create a joint in the PDG Engine, you do this by calling one of the \fBJoint\fP or Limit functions of a \fBSprite\fP\&. The sprite that you called the \fBJoint\fP function for is the primary \fBSprite\fP\&.
 
 .PP
 \fBNote\fP
@@ -783,7 +783,7 @@ returns a string for the type of joint
 .PP
 \fBReturns\fP
 .RS 4
-one of: "PinJoint", "SlideJoint", "PivotJoint", "GrooveJoint", "SpringJoint", "RotarySpring", "RotaryLimit", "Ratchet", "Gear", "Motor" 
+one of: "PinJoint", "SlideJoint", "PivotJoint", "GrooveJoint", "SpringJoint", "RotarySpring", "RotaryLimit", "Ratchet", "Gear", "Motor", "MechanicalJoint" 
 .RE
 .PP
 

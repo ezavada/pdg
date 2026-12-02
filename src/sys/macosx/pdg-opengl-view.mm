@@ -1,3 +1,7 @@
+#include "pdg/sys/inputkeys.h"
+#include "input-modifiers.h"
+#include <ApplicationServices/ApplicationServices.h>
+#include "pdg/sys/inputmanager.h"
 // -----------------------------------------------
 // pdg-opengl-view.mm
 // 
@@ -63,6 +67,12 @@ extern bool gPDG_Quitting;
 - (BOOL)canBecomeKeyWindow
 {
 	return YES;
+}
+- (void)performClose:(id)sender
+{
+    // Application acceptance performs cleanup/close; deferred requests keep
+    // this window and its drawing view alive for the save/cancel UI.
+    pdg::main_requestQuit();
 }
 - (void)close
 {
@@ -208,6 +218,25 @@ unichar remapKeyboardChar(unichar character, int modifierFlags, BOOL& shift, BOO
 	[timer invalidate];
 }
 
+static void syncEventModifiers(unsigned modifiers, int changedKey = -1) {
+    pdg::reconcileMacModifiers(modifiers, changedKey, pdg::main_getRawKeyState,
+        [modifiers](int code, bool down) {
+            if (down) pdg::main_handleKeyDown(code, 0, nullptr, modifiers);
+            else pdg::main_handleKeyUp(code, 0, nullptr, modifiers);
+        });
+}
+
+- (void)flagsChanged:(NSEvent *)theEvent {
+    auto flags=[theEvent modifierFlags];
+    unsigned modifiers=((flags&NSShiftKeyMask)?1:0)|((flags&NSControlKeyMask)?2:0)|((flags&NSAlternateKeyMask)?4:0)|((flags&NSCommandKeyMask)?8:0);
+    int code=[theEvent keyCode];
+    if (code == 57) { // Preserve Caps Lock raw events; it is not a shortcut modifier.
+        if (flags & NSAlphaShiftKeyMask) pdg::main_handleKeyDown(code, 0, nullptr, modifiers);
+        else pdg::main_handleKeyUp(code, 0, nullptr, modifiers);
+    }
+    syncEventModifiers(modifiers, code);
+}
+
 - (void)keyDown:(NSEvent *)theEvent
 {
     NSString *characters = [theEvent characters];
@@ -224,7 +253,10 @@ unichar remapKeyboardChar(unichar character, int modifierFlags, BOOL& shift, BOO
 	}
 	if (!repeat) {
 		int keyCode = [theEvent keyCode];
-        pdg::main_handleKeyDown(keyCode, character);
+        auto flags=[theEvent modifierFlags];
+        unsigned modifiers=((flags&NSShiftKeyMask)?1:0)|((flags&NSControlKeyMask)?2:0)|((flags&NSAlternateKeyMask)?4:0)|((flags&NSCommandKeyMask)?8:0);
+        syncEventModifiers(modifiers);
+        pdg::main_handleKeyDown(keyCode, character, nullptr, modifiers, keyCode==49?nullptr:[[[theEvent charactersIgnoringModifiers] uppercaseString] UTF8String]);
 	}
 	if (character) {
         pdg::main_handleKeyPress(character, repeat, shift, control, alt, cmd);
@@ -245,7 +277,10 @@ unichar remapKeyboardChar(unichar character, int modifierFlags, BOOL& shift, BOO
 		character = remapKeyboardChar([charsToUse characterAtIndex:0], [theEvent modifierFlags], shift, control, alt, cmd);
 	}
 	int keyCode = [theEvent keyCode];
-    pdg::main_handleKeyUp(keyCode, character);
+    auto flags=[theEvent modifierFlags];
+    unsigned modifiers=((flags&NSShiftKeyMask)?1:0)|((flags&NSControlKeyMask)?2:0)|((flags&NSAlternateKeyMask)?4:0)|((flags&NSCommandKeyMask)?8:0);
+    syncEventModifiers(modifiers);
+    pdg::main_handleKeyUp(keyCode, character, nullptr, modifiers);
 }
 
 // ---------------------------------
@@ -468,6 +503,26 @@ unichar remapKeyboardChar(unichar character, int modifierFlags, BOOL& shift, BOO
 
 // ---------------------------------
 
+- (void)inputWindowDidResignKey:(NSNotification*)notification {
+    pdg::InputManager::getSingletonInstance()->cancel("focusLost");
+    pdg::main_cancelPointerInput();
+}
+- (void)inputWindowDidBecomeKey:(NSNotification*)notification {
+    for(int key=0;key<128;++key) {
+        auto code=pdg::inputPhysicalKeyFromNative(key);
+        if(code.empty() || CGEventSourceKeyState(kCGEventSourceStateCombinedSessionState,key))continue;
+        pdg::InputSample sample;sample.code=code;pdg::InputManager::getSingletonInstance()->feed(sample);
+    }
+}
+- (void)viewDidMoveToWindow {
+    [super viewDidMoveToWindow];
+    [[NSNotificationCenter defaultCenter] removeObserver:self name:NSWindowDidResignKeyNotification object:nil];
+    [[NSNotificationCenter defaultCenter] removeObserver:self name:NSWindowDidBecomeKeyNotification object:nil];
+    if([self window]) {
+        [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(inputWindowDidResignKey:) name:NSWindowDidResignKeyNotification object:[self window]];
+        [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(inputWindowDidBecomeKey:) name:NSWindowDidBecomeKeyNotification object:[self window]];
+    }
+}
 - (BOOL)becomeFirstResponder
 {
 	return  YES;
@@ -477,6 +532,8 @@ unichar remapKeyboardChar(unichar character, int modifierFlags, BOOL& shift, BOO
 
 - (BOOL)resignFirstResponder
 {
+    pdg::InputManager::getSingletonInstance()->cancel("focusLost");
+    pdg::main_cancelPointerInput();
 	return YES;
 }
 

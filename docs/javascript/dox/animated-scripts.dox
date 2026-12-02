@@ -17,10 +17,40 @@ pdg.Animated.defineScript('highlight')
     .lineThickness(3).endSeries().endScript();
 const appearance = new pdg.AnimatedAttributes();
 appearance.playScript('highlight');
-appearance.animate(0.15); // halfway through the opacity change
+scene.addAnimated(appearance); scene.advance(0.15); // halfway through the opacity change
 \endcode
 
-Each target has one update owner. animate() takes seconds; playing a script does not create another clock. Attached cameras and engine-managed sprites already receive updates. Native snapshots preserve definitions, selected operands, cursors, baselines, delays, repeats and controls. Evaluators and custom easing callbacks are runtime resources and explicitly reject portable snapshots, even in unvisited branches. Full snapshots preserve saved marks, custom event steps and Troupe membership/collective playback through shared object references. Event handlers remain runtime resources and reject portable snapshots.
+Each target has one update owner. Scene::advance() takes seconds; playing a script does not create another clock. Register standalone targets with Scene::addAnimated(), or add them to a layer-owned Troupe. Attached cameras and engine-managed sprites already receive updates. Native snapshots preserve definitions, selected operands, cursors, baselines, delays, repeats and controls. Evaluators and custom easing callbacks are runtime resources and explicitly reject portable snapshots, even in unvisited branches. Full snapshots preserve saved marks, custom event steps and Troupe membership/collective playback through shared object references. Event handlers remain runtime resources and reject portable snapshots.
+
+\section animated_values Named numeric properties
+
+registerAnimatedValue(name, object, property) binds a numeric application property to an Animated owner. The alternative registerAnimatedValue(name, getter, setter) retains synchronous accessors: getter() returns a finite number representable as a native float, and setter(value) returns undefined or null. Accessor exceptions fail playback. Bindings hold their objects and callbacks until removal or owner destruction. Names must be nonempty and unique on that owner.
+
+animateValueTo(name, value, seconds, easing) and animateValueBy(name, delta, seconds, easing) use the existing schedule. Values participate in sequences, batches, conditions, yoyo, repeat, marks, lifecycle handlers and playback controls. Names in reusable definitions resolve on the playback owner. Troupe members each resolve the name against their own bindings and sample their own starting value. Missing properties throw when the command starts. The default value easing is easeInOutQuad.
+
+Change registrations only with an empty schedule; call cancelSchedule() first when removing a binding used by pending work. Property accessors must not reenter animation or mutate their owner's schedule. Bindings and owners containing them are runtime resources and reject copying and portable snapshots until the bindings are unregistered. Definitions containing names and builtin easing remain portable under the existing definition rules.
+
+\code{.js}
+const state = {heat: 0};
+const control = new pdg.Animated();
+control.registerAnimatedValue('heat', state, 'heat');
+pdg.Animated.defineScript('warm')
+    .animateValueTo('heat', 1, 0.5).andThen()
+    .animateValueBy('heat', -0.25, 0.2).endScript();
+control.playScript('warm');
+scene.addAnimated(control);
+\endcode
+
+\section animated_grid_stagger Grid and eased stagger
+
+stagger(intervalSeconds, options) offsets the selected whole operation, batch or script for each Troupe member. The scalar stagger(intervalSeconds) keeps member-index timing. Options rows and columns are nonnegative integers; zero or omission infers that dimension. With neither dimension supplied, members form one row. An explicit grid must hold every member. Members occupy cells in Troupe order, from left to right then top to bottom; positions in the scene do not affect the layout.
+
+origin is 'first' (default), 'last', 'center', or a zero-based member index. Delay is Euclidean distance from that cell or geometric grid center, with the minimum occupied distance subtracted so the nearest members start immediately. easing is a builtin easing constant, default linearTween. It remaps normalized distance, clamped to [0,1], before multiplication by the total delay span. intervalSeconds remains seconds per grid-distance unit. A singleton starts immediately. A successor placed with andThen() waits for the final member; until() also cancels pending starts. Single live owners ignore stagger delays. Configurations with builtin easing and pending or active collective schedules support snapshots.
+
+\code{.js}
+troupe.moveBy(0, 30, 0.4)
+    .stagger(0.08, {rows: 3, columns: 4, origin: 'center', easing: pdg.easeInQuad});
+\endcode
 
 \par Example
 \code{.js}
@@ -28,7 +58,7 @@ pdg.Animated.defineScript('vibrate')
     .moveBy(6, 0, 0.05).yoyo().repeat(5).diminish(0, 0.6).endScript();
 var target = new pdg.Animated();
 target.setLocation(100, 200).playScript('vibrate');
-target.animate(0.6); // back at (100, 200)
+scene.addAnimated(target); scene.advance(0.2); scene.advance(0.2); scene.advance(0.2); // back at (100, 200)
 \endcode
 */
 
@@ -286,14 +316,14 @@ If the mark has never been reached or was declared with saveState=false, keep cu
 \class pdg::Troupe
 \brief Animate a collection of targets with one script clock.
 
-Troupe inherits Animated's controls and exposes the same semantic subclass commands as AnimationScript. add(), remove() and clear() edit direct membership. Sprites, Parts, AnimatedAttributes, ordinary Animated targets and other Troupes are accepted. Members are borrowed; keep their native objects or JavaScript wrappers alive while using them. Expired targets are skipped. Self-membership and cycles throw. A repeated direct add is idempotent. Nested membership is flattened in insertion order and a leaf target receives each operation once, even when multiple membership paths reach it.
+Troupe inherits Animated's controls and exposes curated group actions for appearance, playback, sound and emission. Rig binding, physics assembly, collider configuration, ownership and clock selection remain on individual members. add(), remove() and clear() edit direct membership. Sprites, Parts, AnimatedAttributes, ordinary Animated targets and other Troupes are accepted. Members are borrowed; keep their native objects or JavaScript wrappers alive while using them. Expired targets are skipped. Self-membership and cycles throw. A repeated direct add is idempotent. Nested membership is flattened in insertion order and a leaf target receives each operation once, even when multiple membership paths reach it.
 
 Commands use each member's own coordinate system and activation-time baseline. A batch or series has collective completion dependencies, and a conditional or until evaluator for the shared graph sees the Troupe. Staggering an entire block creates separate member executions; evaluators inside that staggered block see the member target. Targets and order are captured when the block is published. Removing a member stops its outstanding contribution on the next Troupe update; additions participate in subsequently published blocks.
 
-Advance the Troupe with animate(deltaSeconds) once per frame, before its members' ordinary animation updates when using programmed-rate profiles. The Troupe drives only its shared script; it does not call Sprite physics, drawing, managers or nested Troupes' independently scheduled work. Members retain their normal update owners. Member setters interrupt matching Troupe channels. Programmed-rate contributions are integrated by the Troupe and consumed once by the member's next ordinary update. Troupe snapshots serialize direct members, including nested Troupes, through object references and preserve collective playback and saved marks. A restored Troupe retains its loaded members. Part members reference the owning Sprite and stable Part ID, so a separately saved Sprite or layer shares the same restored Part. Detached Parts have no standalone snapshot format and raise an error. Write layers, Troupes and independently saved members through the same Serializer to share identities without duplication. Full layer records use object references for Sprites. Layers do not automatically include Troupes; the application must explicitly save each Troupe whose collective animation should resume. Saving a member alone preserves its own animations, while collective playback is stored in the Troupe.
+The owning Scene advances the Troupe before its members' ordinary updates. Standalone members adopt the Scene clock; Sprite-owned members retain their normal update owners. Each object advances once per Scene step. Member setters interrupt matching Troupe channels. Programmed-rate contributions are integrated by the Troupe and consumed once by the member's next ordinary update. Troupe snapshots serialize direct members, including nested Troupes, through object references and preserve collective playback and saved marks. A restored Troupe retains its loaded members. Part members reference the owning Sprite and stable Part ID, so a separately saved Sprite or layer shares the same restored Part. Detached Parts have no standalone snapshot format and raise an error. Write layers, Troupes and independently saved members through the same Serializer to share identities without duplication. Full layer records use object references for Sprites. Layers do not automatically include Troupes; the application must explicitly save each Troupe whose collective animation should resume. Saving a member alone preserves its own animations, while collective playback is stored in the Troupe.
 \par Example
 \code
-const dancers = new pdg.Troupe().add(alice).add(bob);
+const dancers = layer.createTroupe().add(alice).add(bob);
 dancers.moveBy(50, 0, 1).stagger(0.1).andThen().rotateBy(1, 0.5);
 \endcode
 \see Animated, animation_scripts
@@ -362,8 +392,8 @@ const actor = new pdg.Animated();
 actor.moveBy(100, 0, 2).andAlso().rotateBy(1, 2)
     .until(context => context.target.getLocation().x >= 50)
     .on("untilFired", event => event.target.moveBy(0, -20, 0.5));
-actor.animate(1);
-actor.animate(0.5); // interruption handler starts the upward move
+scene.addAnimated(actor); for (let step = 0; step < 4; ++step) scene.advance(0.25);
+scene.addAnimated(actor); scene.advance(0.25); scene.advance(0.25); // interruption handler starts the upward move
 \endcode
 
 \anchor animation_script_events
@@ -476,4 +506,50 @@ pdg.Animated.defineScript('leave').moveBy(100, 0, 0.5).endScript();
 sprite.playScript('leave');
 pdg.Animated.deleteScript('leave'); // the running instance still finishes
 \endcode
+*/
+
+/**
+\fn pdg::Animated::registerAnimatedValue(string name, function getter, function setter)
+\brief Bind a named numeric property to synchronous accessors.
+\param name Nonempty name, unique on this live owner.
+\param getter Retained callback returning a finite number representable as a native float.
+\param setter Retained callback accepting the sampled value and returning undefined or null.
+\return This owner for chaining.
+\note Change registrations only with an empty schedule. See \ref animated_values for lifetime and persistence rules.
+*/
+/**
+\fn pdg::Animated::registerAnimatedValue(string name, object object, string property)
+\brief Bind a named numeric property on an application object.
+\param name Nonempty name, unique on this live owner.
+\param object Retained object containing the numeric value.
+\param property Property name to read and assign synchronously.
+\return This owner for chaining.
+\note Assignment must succeed; readonly properties fail when written. See \ref animated_values.
+*/
+/**
+\fn pdg::Animated::unregisterAnimatedValue(string name)
+\brief Release a runtime property binding while the schedule is empty.
+\param name Binding to remove; unknown names have no effect.
+\return This owner for chaining.
+\see registerAnimatedValue()
+*/
+/**
+\fn pdg::Animated::animateValueTo(string name, number value, number seconds, number easing)
+\brief Tween a registered property to an absolute numeric value.
+\param name Property name resolved on the playback owner when the command starts.
+\param value Finite target value representable as a native float.
+\param seconds Finite nonnegative duration in seconds.
+\param easing Builtin easing constant; defaults to easeInOutQuad.
+\return This owner or recorder for chaining.
+\see animateValueBy(), \ref animated_values
+*/
+/**
+\fn pdg::Animated::animateValueBy(string name, number value, number seconds, number easing)
+\brief Tween a registered property by a relative numeric amount.
+\param name Property name resolved on the playback owner when the command starts.
+\param value Finite offset added to the value sampled at the command's start.
+\param seconds Finite nonnegative duration in seconds.
+\param easing Builtin easing constant; defaults to easeInOutQuad.
+\return This owner or recorder for chaining.
+\see animateValueTo(), \ref animated_values
 */

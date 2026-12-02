@@ -60,7 +60,7 @@ WRAPPER_INITIALIZER_IMPL_REFCOUNTED_CUSTOM(ParticleEmitter, PARTICLEEMITTER_SAVE
         HAS_METHOD(ParticleEmitter, "emit", Emit)
         HAS_METHOD(ParticleEmitter, "getLayer", GetLayer)
         HAS_METHOD(ParticleEmitter, "getParticle", GetParticle)
-        HAS_METHOD(ParticleEmitter, "animate", Animate)
+
     );
     END
 ANIMATED_BASE_CLASS_IMPL(ParticleEmitter)
@@ -109,10 +109,7 @@ METHOD_IMPL(ParticleEmitter, IsEmitting)
     METHOD_SIGNATURE("", boolean, 0, ());
     try { REQUIRE_ARG_COUNT(0); RETURN_BOOL(self->isEmitting()); } catch (const std::exception& error) { THROW_ERR(error.what()); }
     END
-METHOD_IMPL(ParticleEmitter, Animate)
-    METHOD_SIGNATURE("advance a detached object in simulation seconds", boolean, 1, (number seconds));
-    try { REQUIRE_ARG_COUNT(1); REQUIRE_NUMBER_ARG(1,seconds); RETURN_BOOL(self->animate(seconds)); } catch (const std::exception& error) { THROW_ERR(error.what()); }
-    END
+
 METHOD_IMPL(ParticleEmitter, GetLayer)
     METHOD_SIGNATURE("", [object SpriteLayer*], 0, ());
     try { REQUIRE_ARG_COUNT(0); auto* result=self->getLayer(); RETURN_CPP_OBJECT(result,SpriteLayer); } catch (const std::exception& error) { THROW_ERR(error.what()); }

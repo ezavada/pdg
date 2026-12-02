@@ -40,7 +40,8 @@ namespace pdg {
 
 // implemented in platform-graphics-glfw.cpp
 
-void glfwInitIfNeeded();
+bool glfwInitIfNeeded();
+void glfwCleanup();
 int bppFromGLFWvidmode(const GLFWvidmode* mode);
 GLFWmonitor* screenNumToGLFWmonitor(int screenNum);
 void extraWindowSetup(GLFWwindow* window);

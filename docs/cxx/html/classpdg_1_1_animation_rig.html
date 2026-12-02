@@ -31,7 +31,7 @@
   <td id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">Pixel Dust Game Engine
-   &#160;<span id="projectnumber">v1.2.0</span>
+   &#160;<span id="projectnumber">v1.3.0</span>
    </div>
   </td>
  </tr>
@@ -107,52 +107,139 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="header">
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
-<a href="#pub-static-methods">Static Public Member Functions</a> &#124;
+<a href="#pub-static-attribs">Static Public Attributes</a> &#124;
 <a href="#friends">Friends</a> &#124;
 <a href="classpdg_1_1_animation_rig-members.html">List of all members</a>  </div>
-  <div class="headertitle"><div class="title">AnimationRig Class Reference<div class="ingroups"><a class="el" href="group___animation.html">Animation</a> &raquo; <a class="el" href="group___animation_poses.html">Rigs, poses, and transforms</a></div></div></div>
+  <div class="headertitle"><div class="title">AnimationRig Class Reference</div></div>
 </div><!--header-->
 <div class="contents">
 
-<p><code>#include &lt;animationpose.h&gt;</code></p>
+<p>Editable and serializable skeleton asset, separate from per-Sprite pose state.  
+ <a href="#details">More...</a></p>
+
+<p><code>#include &lt;animationrig.h&gt;</code></p>
+<div class="dynheader">
+Inheritance diagram for AnimationRig:</div>
+<div class="dyncontent">
+<div class="center"><img src="classpdg_1_1_animation_rig__inherit__graph.png" border="0" usemap="#a_animation_rig_inherit__map" loading="lazy" alt="Inheritance graph"/></div>
+<map name="a_animation_rig_inherit__map" id="a_animation_rig_inherit__map">
+<area shape="rect" title="Editable and serializable skeleton asset, separate from per&#45;Sprite pose state." alt="" coords="11,153,111,178"/>
+<area shape="rect" href="classpdg_1_1_i_serializable.html" title="Represents an object which can be serialized." alt="" coords="15,79,107,105"/>
+<area shape="poly" title=" " alt="" coords="63,118,64,153,58,151,59,122"/>
+<area shape="rect" href="classpdg_1_1_ref_counted_obj.html" title=" " alt="" coords="5,5,117,31"/>
+<area shape="poly" title=" " alt="" coords="62,44,64,79,58,78,60,49"/>
+</map>
+<center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
+<div class="dynheader">
+Collaboration diagram for AnimationRig:</div>
+<div class="dyncontent">
+<div class="center"><img src="classpdg_1_1_animation_rig__coll__graph.png" border="0" usemap="#a_animation_rig_coll__map" loading="lazy" alt="Collaboration graph"/></div>
+<map name="a_animation_rig_coll__map" id="a_animation_rig_coll__map">
+<area shape="rect" title="Editable and serializable skeleton asset, separate from per&#45;Sprite pose state." alt="" coords="17,252,116,278"/>
+<area shape="rect" href="classpdg_1_1_i_serializable.html" title="Represents an object which can be serialized." alt="" coords="15,80,107,106"/>
+<area shape="poly" title=" " alt="" coords="64,121,69,252,63,251,59,122"/>
+<area shape="rect" href="classpdg_1_1_animation_rig.html" title="Editable and serializable skeleton asset, separate from per&#45;Sprite pose state." alt="" coords="82,155,181,181"/>
+<area shape="poly" title=" " alt="" coords="83,114,123,154,118,156,83,120"/>
+<area shape="rect" href="classpdg_1_1_ref_counted_obj.html" title=" " alt="" coords="5,5,117,31"/>
+<area shape="poly" title=" " alt="" coords="61,44,64,80,58,80,61,49"/>
+<area shape="poly" title=" " alt="" coords="118,193,77,253,73,250,112,194"/>
+<area shape="poly" title=" " alt="" coords="197,160,208,168,200,176,183,178,181,173,198,171,203,168,197,165"/>
+</map>
+<center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:a80d3f21d40d69729c242cfd83756b59c" id="r_a80d3f21d40d69729c242cfd83756b59c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig</a> ()</td></tr>
+<tr class="memdesc:a80d3f21d40d69729c242cfd83756b59c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create an empty detached skeleton asset.  <br /></td></tr>
+<tr class="memitem:aa846e61802732d43e2407e397813958e" id="r_aa846e61802732d43e2407e397813958e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa846e61802732d43e2407e397813958e">~AnimationRig</a> () override</td></tr>
+<tr class="memitem:a272d08c0379922ae4e48dca17650a9ff" id="r_a272d08c0379922ae4e48dca17650a9ff"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a272d08c0379922ae4e48dca17650a9ff">AnimationRig</a> (const AnimationRig &amp;)=delete</td></tr>
+<tr class="memitem:aebe103dbaf36f086fd565a1de748f3d8" id="r_aebe103dbaf36f086fd565a1de748f3d8"><td class="memItemLeft"><a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#aebe103dbaf36f086fd565a1de748f3d8">operator=</a> (const <a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig</a> &amp;)=delete</td></tr>
+<tr class="memitem:a9423d4c8ee64545764e9553c882944b3" id="r_a9423d4c8ee64545764e9553c882944b3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a9423d4c8ee64545764e9553c882944b3">addRef</a> () const noexcept override</td></tr>
+<tr class="memitem:a17b827d0cafd703e8e4e127b54f63ab9" id="r_a17b827d0cafd703e8e4e127b54f63ab9"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a17b827d0cafd703e8e4e127b54f63ab9">release</a> () const noexcept override</td></tr>
+<tr class="memitem:afebc9c7e346e3482a7b0eb237e92a6c0" id="r_afebc9c7e346e3482a7b0eb237e92a6c0"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#afebc9c7e346e3482a7b0eb237e92a6c0">isPresent</a> () const</td></tr>
+<tr class="memdesc:afebc9c7e346e3482a7b0eb237e92a6c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Report whether this value represents a rig rather than NoRig.  <br /></td></tr>
+<tr class="memitem:a49af19f53757889da92c059758b9bc6f" id="r_a49af19f53757889da92c059758b9bc6f"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a49af19f53757889da92c059758b9bc6f">isAttached</a> () const</td></tr>
+<tr class="memdesc:a49af19f53757889da92c059758b9bc6f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Report whether this association belongs to a live <a class="el" href="classpdg_1_1_sprite.html" title="Animated image frames, Spriter playback, and pose-based animation extensions.">Sprite</a>.  <br /></td></tr>
+<tr class="memitem:a012b5afb54e037e6c5498cf0932a521b" id="r_a012b5afb54e037e6c5498cf0932a521b"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a012b5afb54e037e6c5498cf0932a521b">isEditable</a> () const</td></tr>
+<tr class="memdesc:a012b5afb54e037e6c5498cf0932a521b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Report whether structural edits are currently permitted.  <br /></td></tr>
+<tr class="memitem:a4ee75b0854c09775d49f9385eb63fc7f" id="r_a4ee75b0854c09775d49f9385eb63fc7f"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#a4ee75b0854c09775d49f9385eb63fc7f">isProcedural</a> () const</td></tr>
+<tr class="memdesc:a4ee75b0854c09775d49f9385eb63fc7f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Report whether this is a native definition rather than an attached Spriter rig.  <br /></td></tr>
 <tr class="memitem:adb4036d451c1cb6abbf07f4bd0a04454" id="r_adb4036d451c1cb6abbf07f4bd0a04454"><td class="memItemLeft">uint64_t&#160;</td><td class="memItemRight"><a class="el" href="#adb4036d451c1cb6abbf07f4bd0a04454">getRevision</a> () const</td></tr>
-<tr class="memdesc:adb4036d451c1cb6abbf07f4bd0a04454"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the rig revision.  <br /></td></tr>
-<tr class="memitem:a6ecbfc135a30ddd6b2818347434fd7f5" id="r_a6ecbfc135a30ddd6b2818347434fd7f5"><td class="memItemLeft">size_t&#160;</td><td class="memItemRight"><a class="el" href="#a6ecbfc135a30ddd6b2818347434fd7f5">getBoneCount</a> () const</td></tr>
-<tr class="memdesc:a6ecbfc135a30ddd6b2818347434fd7f5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Count rig bones.  <br /></td></tr>
-<tr class="memitem:abf1cb02fca43a274d45ed76652d87e70" id="r_abf1cb02fca43a274d45ed76652d87e70"><td class="memItemLeft">size_t&#160;</td><td class="memItemRight"><a class="el" href="#abf1cb02fca43a274d45ed76652d87e70">getSocketCount</a> () const</td></tr>
-<tr class="memdesc:abf1cb02fca43a274d45ed76652d87e70"><td class="mdescLeft">&#160;</td><td class="mdescRight">Count rig sockets.  <br /></td></tr>
-<tr class="memitem:a3b8557dd9263f74453021f1807237ef6" id="r_a3b8557dd9263f74453021f1807237ef6"><td class="memItemLeft">size_t&#160;</td><td class="memItemRight"><a class="el" href="#a3b8557dd9263f74453021f1807237ef6">getBindingCount</a> () const</td></tr>
-<tr class="memdesc:a3b8557dd9263f74453021f1807237ef6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Count rig bindings.  <br /></td></tr>
-<tr class="memitem:af52c35e994c2bc7be5a133650ab3c19f" id="r_af52c35e994c2bc7be5a133650ab3c19f"><td class="memItemLeft"><a class="el" href="group___animation_poses.html#gafae99d99d16995ad38012154e152f4ff">AnimationBindingId</a>&#160;</td><td class="memItemRight"><a class="el" href="#af52c35e994c2bc7be5a133650ab3c19f">findBinding</a> (const std::string &amp;name) const</td></tr>
-<tr class="memdesc:af52c35e994c2bc7be5a133650ab3c19f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find a binding by name.  <br /></td></tr>
-<tr class="memitem:a7c5a9b4dd32543a8b4b5e82e8264cb38" id="r_a7c5a9b4dd32543a8b4b5e82e8264cb38"><td class="memItemLeft">const <a class="el" href="structpdg_1_1_animation_binding.html">AnimationBinding</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a7c5a9b4dd32543a8b4b5e82e8264cb38">getBinding</a> (<a class="el" href="group___animation_poses.html#gafae99d99d16995ad38012154e152f4ff">AnimationBindingId</a> id) const</td></tr>
-<tr class="memdesc:a7c5a9b4dd32543a8b4b5e82e8264cb38"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read a binding definition.  <br /></td></tr>
-<tr class="memitem:a2e226139e7d64a835c97264545749d12" id="r_a2e226139e7d64a835c97264545749d12"><td class="memItemLeft"><a class="el" href="group___animation_poses.html#gac38765b035611b24e9d12d438006b29d">AnimationBoneId</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2e226139e7d64a835c97264545749d12">findBone</a> (const std::string &amp;name) const</td></tr>
-<tr class="memdesc:a2e226139e7d64a835c97264545749d12"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find a bone by name.  <br /></td></tr>
-<tr class="memitem:a3a8e0a21b8869f0ca6cceb5144345723" id="r_a3a8e0a21b8869f0ca6cceb5144345723"><td class="memItemLeft"><a class="el" href="group___animation_poses.html#ga1b857cb3fc89d40ccb3a07f9766b5818">AnimationSocketId</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3a8e0a21b8869f0ca6cceb5144345723">findSocket</a> (const std::string &amp;name) const</td></tr>
-<tr class="memdesc:a3a8e0a21b8869f0ca6cceb5144345723"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find a socket by name.  <br /></td></tr>
-<tr class="memitem:ae31d08660d6cdcbc73afd17a82d4f3bd" id="r_ae31d08660d6cdcbc73afd17a82d4f3bd"><td class="memItemLeft">const <a class="el" href="structpdg_1_1_animation_bone.html">AnimationBone</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ae31d08660d6cdcbc73afd17a82d4f3bd">getBone</a> (<a class="el" href="group___animation_poses.html#gac38765b035611b24e9d12d438006b29d">AnimationBoneId</a> id) const</td></tr>
-<tr class="memdesc:ae31d08660d6cdcbc73afd17a82d4f3bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read a bone definition.  <br /></td></tr>
-<tr class="memitem:a00328cd5a9fd27645a8e1c4b7c4e1714" id="r_a00328cd5a9fd27645a8e1c4b7c4e1714"><td class="memItemLeft">const <a class="el" href="structpdg_1_1_animation_socket.html">AnimationSocket</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a00328cd5a9fd27645a8e1c4b7c4e1714">getSocket</a> (<a class="el" href="group___animation_poses.html#ga1b857cb3fc89d40ccb3a07f9766b5818">AnimationSocketId</a> id) const</td></tr>
-<tr class="memdesc:a00328cd5a9fd27645a8e1c4b7c4e1714"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read a socket definition.  <br /></td></tr>
+<tr class="memdesc:adb4036d451c1cb6abbf07f4bd0a04454"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the definition revision used by pose instances.  <br /></td></tr>
+<tr class="memitem:ac6a22eb1621372eef518ff29ce997ce2" id="r_ac6a22eb1621372eef518ff29ce997ce2"><td class="memItemLeft">uint32&#160;</td><td class="memItemRight"><a class="el" href="#ac6a22eb1621372eef518ff29ce997ce2">getBoneCount</a> () const</td></tr>
+<tr class="memdesc:ac6a22eb1621372eef518ff29ce997ce2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return the number of reference Bones.  <br /></td></tr>
+<tr class="memitem:a76b3976767f7fe4ac17554403bad0400" id="r_a76b3976767f7fe4ac17554403bad0400"><td class="memItemLeft">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a76b3976767f7fe4ac17554403bad0400">getBoneNames</a> () const</td></tr>
+<tr class="memdesc:a76b3976767f7fe4ac17554403bad0400"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy <a class="el" href="classpdg_1_1_bone.html">Bone</a> names in definition order.  <br /></td></tr>
+<tr class="memitem:a2fc8bbdf84da00aa31fbe97bf0c77990" id="r_a2fc8bbdf84da00aa31fbe97bf0c77990"><td class="memItemLeft"><a class="el" href="structpdg_1_1_animation_bone.html">AnimationBone</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2fc8bbdf84da00aa31fbe97bf0c77990">getBoneDefinition</a> (const std::string &amp;name) const</td></tr>
+<tr class="memdesc:a2fc8bbdf84da00aa31fbe97bf0c77990"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy a <a class="el" href="classpdg_1_1_bone.html">Bone</a> reference definition by name.  <br /></td></tr>
+<tr class="memitem:ac6d5c35ac5ba0130dab41a480456345b" id="r_ac6d5c35ac5ba0130dab41a480456345b"><td class="memItemLeft"><a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ac6d5c35ac5ba0130dab41a480456345b">createBone</a> (const std::string &amp;name, const std::string &amp;parent={}, const <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> &amp;reference={}, double length=0)</td></tr>
+<tr class="memdesc:ac6d5c35ac5ba0130dab41a480456345b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Append a reference <a class="el" href="classpdg_1_1_bone.html">Bone</a> definition.  <br /></td></tr>
+<tr class="memitem:a77fe400677a79a3c223465fb79a1aeaf" id="r_a77fe400677a79a3c223465fb79a1aeaf"><td class="memItemLeft"><a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a77fe400677a79a3c223465fb79a1aeaf">setBoneDefinition</a> (const std::string &amp;name, const std::string &amp;parent, const <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> &amp;reference, double length)</td></tr>
+<tr class="memdesc:a77fe400677a79a3c223465fb79a1aeaf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace an existing <a class="el" href="classpdg_1_1_bone.html">Bone</a>'s complete reference definition.  <br /></td></tr>
+<tr class="memitem:a45fc3c623b9c7903f4aaaf55fbd7b554" id="r_a45fc3c623b9c7903f4aaaf55fbd7b554"><td class="memItemLeft"><a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a45fc3c623b9c7903f4aaaf55fbd7b554">removeBone</a> (const std::string &amp;name, bool includeDescendants=false)</td></tr>
+<tr class="memdesc:a45fc3c623b9c7903f4aaaf55fbd7b554"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove a <a class="el" href="classpdg_1_1_bone.html">Bone</a> definition and optionally its descendants.  <br /></td></tr>
+<tr class="memitem:a22ce4a64d7a19db87e7c67a9462c9471" id="r_a22ce4a64d7a19db87e7c67a9462c9471"><td class="memItemLeft"><a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a22ce4a64d7a19db87e7c67a9462c9471">clone</a> () const</td></tr>
+<tr class="memdesc:a22ce4a64d7a19db87e7c67a9462c9471"><td class="mdescLeft">&#160;</td><td class="mdescRight">Return an owned detached definition copy; native callers release it.  <br /></td></tr>
+<tr class="memitem:a8442d5db3f3ab3f4bacdd5b51a6f8c48" id="r_a8442d5db3f3ab3f4bacdd5b51a6f8c48"><td class="memItemLeft">uint32&#160;</td><td class="memItemRight"><a class="el" href="#a8442d5db3f3ab3f4bacdd5b51a6f8c48">getMyClassTag</a> () const override</td></tr>
+<tr class="memdesc:a8442d5db3f3ab3f4bacdd5b51a6f8c48"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a tag value that uniquely represents this class.  <br /></td></tr>
+<tr class="memitem:aee7c9f329dc51b9150dcf6cc433af2eb" id="r_aee7c9f329dc51b9150dcf6cc433af2eb"><td class="memItemLeft">uint32&#160;</td><td class="memItemRight"><a class="el" href="#aee7c9f329dc51b9150dcf6cc433af2eb">getSerializedSize</a> (<a class="el" href="classpdg_1_1_i_serializer.html">ISerializer</a> *) const override</td></tr>
+<tr class="memdesc:aee7c9f329dc51b9150dcf6cc433af2eb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Measure the rig definition payload for this stream.  <br /></td></tr>
+<tr class="memitem:ae17158a5effc15cdcb7cddd205d257c6" id="r_ae17158a5effc15cdcb7cddd205d257c6"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#ae17158a5effc15cdcb7cddd205d257c6">serialize</a> (<a class="el" href="classpdg_1_1_i_serializer.html">ISerializer</a> *) const override</td></tr>
+<tr class="memdesc:ae17158a5effc15cdcb7cddd205d257c6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Save reference definitions and <a class="el" href="classpdg_1_1_joint.html">Joint</a> defaults without instance state.  <br /></td></tr>
+<tr class="memitem:a3313780b44f2227bc7f39b2292739a25" id="r_a3313780b44f2227bc7f39b2292739a25"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3313780b44f2227bc7f39b2292739a25">deserialize</a> (<a class="el" href="classpdg_1_1_i_deserializer.html">IDeserializer</a> *) override</td></tr>
+<tr class="memdesc:a3313780b44f2227bc7f39b2292739a25"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restore a detached rig's reference definitions and <a class="el" href="classpdg_1_1_joint.html">Joint</a> defaults.  <br /></td></tr>
+<tr class="inherit_header pub_methods_classpdg_1_1_i_serializable"><td colspan="2">Public Member Functions inherited from <a class="el" href="classpdg_1_1_i_serializable.html">ISerializable</a></td></tr>
+<tr class="memitem:af2f6a2b870d659d267aba985f0849660 pub_methods_classpdg_1_1_i_serializable" id="r_af2f6a2b870d659d267aba985f0849660"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_i_serializable.html#af2f6a2b870d659d267aba985f0849660">ISerializable</a> ()</td></tr>
+<tr class="memitem:a9bbd51e57ff198a5b55437995f97ce9c pub_methods_classpdg_1_1_i_serializable" id="r_a9bbd51e57ff198a5b55437995f97ce9c"><td class="memItemLeft">virtual&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_i_serializable.html#a9bbd51e57ff198a5b55437995f97ce9c">~ISerializable</a> ()</td></tr>
 </table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
-Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a7773bdce9e3ecddbdd8dabd0d0ac89a3" id="r_a7773bdce9e3ecddbdd8dabd0d0ac89a3"><td class="memItemLeft">static std::shared_ptr&lt; const AnimationRig &gt;&#160;</td><td class="memItemRight"><a class="el" href="#a7773bdce9e3ecddbdd8dabd0d0ac89a3">create</a> (std::vector&lt; <a class="el" href="structpdg_1_1_animation_bone.html">AnimationBone</a> &gt; bones, std::vector&lt; <a class="el" href="structpdg_1_1_animation_socket.html">AnimationSocket</a> &gt; sockets={}, uint64_t revision=1, std::vector&lt; <a class="el" href="structpdg_1_1_animation_binding.html">AnimationBinding</a> &gt; bindings={})</td></tr>
-<tr class="memdesc:a7773bdce9e3ecddbdd8dabd0d0ac89a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Validate and create an immutable animation rig.  <br /></td></tr>
+<tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
+Static Public Attributes</h2></td></tr>
+<tr class="memitem:a9a72a75c94d6e06df263e5ec82f50e39" id="r_a9a72a75c94d6e06df263e5ec82f50e39"><td class="memItemLeft">static <a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9a72a75c94d6e06df263e5ec82f50e39">NoRig</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-friends" class="groupheader"><a id="friends" name="friends"></a>
 Friends</h2></td></tr>
-<tr class="memitem:a1187193f03326cf5356eb716947ee593" id="r_a1187193f03326cf5356eb716947ee593"><td class="memItemLeft">class&#160;</td><td class="memItemRight"><a class="el" href="#a1187193f03326cf5356eb716947ee593">AnimationPose</a></td></tr>
+<tr class="memitem:a3292175d54d93d126ba2829249316344" id="r_a3292175d54d93d126ba2829249316344"><td class="memItemLeft">class&#160;</td><td class="memItemRight"><a class="el" href="#a3292175d54d93d126ba2829249316344">Sprite</a></td></tr>
+<tr class="memitem:a55b7dc8421318d7d46edb213b26d9db1" id="r_a55b7dc8421318d7d46edb213b26d9db1"><td class="memItemLeft">class&#160;</td><td class="memItemRight"><a class="el" href="#a55b7dc8421318d7d46edb213b26d9db1">SpriteAnimationSnapshot</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><dl class="section note"><dt>Note</dt><dd><b>API Stability: 2 — Evolving</b>. This API is implemented and supported, but its contract is still settling. Compatibility is preserved where practical; breaking changes are documented in release notes. See <a class="el" href="index.html#api_stability" title="API stability">API stability</a>. </dd></dl>
-</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a7773bdce9e3ecddbdd8dabd0d0ac89a3" name="a7773bdce9e3ecddbdd8dabd0d0ac89a3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7773bdce9e3ecddbdd8dabd0d0ac89a3">&#9670;&#160;</a></span>create()</h2>
+<div class="textblock"><p>Editable and serializable skeleton asset, separate from per-Sprite pose state. </p>
+<p>Editable, serializable skeleton definition. Poses and artwork belong to Sprites.</p>
+<p><a class="el" href="classpdg_1_1_sprite.html#a59d1df93a8571001d65d066383a5b905">Sprite::rig</a> is a read-only <a class="el" href="classpdg_1_1_animation_rig_ref.html">AnimationRigRef</a>, returning <a class="el" href="#a9a72a75c94d6e06df263e5ec82f50e39">AnimationRig::NoRig</a> when no pose rig is enabled. setupRig() creates an empty association; setupRig(asset) captures independent definitions and <a class="el" href="classpdg_1_1_joint.html">Joint</a> defaults. Parts/artwork, authored clips, <a class="el" href="classpdg_1_1_bone.html">Bone</a> controls, IK and physical bodies remain per <a class="el" href="classpdg_1_1_sprite.html" title="Animated image frames, Spriter playback, and pose-based animation extensions.">Sprite</a> and are not in the asset. Attached Spriter definitions may be inspected or exported, but not edited.</p>
+<dl class="section user"><dt>Example</dt><dd><div class="fragment"><div class="line"><a class="code hl_class" href="classpdg_1_1_animation_rig.html">pdg::AnimationRig</a> asset;</div>
+<div class="line">asset.<a class="code hl_function" href="#ac6d5c35ac5ba0130dab41a480456345b">createBone</a>(<span class="stringliteral">&quot;torso&quot;</span>, <span class="stringliteral">&quot;&quot;</span>, {}, 40);</div>
+<div class="line"><a class="code hl_struct" href="structpdg_1_1_animation_transform.html">pdg::AnimationTransform</a> arm; arm.<a class="code hl_variable" href="structpdg_1_1_animation_transform.html#af88b946fb90d5f08b5fb740c70e98c10">x</a> = 40;</div>
+<div class="line">asset.<a class="code hl_function" href="#ac6d5c35ac5ba0130dab41a480456345b">createBone</a>(<span class="stringliteral">&quot;arm&quot;</span>, <span class="stringliteral">&quot;torso&quot;</span>, arm, 25);</div>
+<div class="line">sprite.setupRig(asset);</div>
+<div class="line">sprite.getBone(<span class="stringliteral">&quot;arm&quot;</span>)-&gt;rotateBy(.5, .25);</div>
+<div class="ttc" id="aclasspdg_1_1_animation_rig_html"><div class="ttname"><a href="classpdg_1_1_animation_rig.html">pdg::AnimationRig</a></div><div class="ttdoc">Editable and serializable skeleton asset, separate from per-Sprite pose state.</div><div class="ttdef"><b>Definition</b> animationrig.h:10</div></div>
+<div class="ttc" id="aclasspdg_1_1_animation_rig_html_ac6d5c35ac5ba0130dab41a480456345b"><div class="ttname"><a href="#ac6d5c35ac5ba0130dab41a480456345b">pdg::AnimationRig::createBone</a></div><div class="ttdeci">AnimationRig &amp; createBone(const std::string &amp;name, const std::string &amp;parent={}, const AnimationTransform &amp;reference={}, double length=0)</div><div class="ttdoc">Append a reference Bone definition.</div></div>
+<div class="ttc" id="astructpdg_1_1_animation_transform_html"><div class="ttname"><a href="structpdg_1_1_animation_transform.html">pdg::AnimationTransform</a></div><div class="ttdef"><b>Definition</b> animationpose.h:28</div></div>
+<div class="ttc" id="astructpdg_1_1_animation_transform_html_af88b946fb90d5f08b5fb740c70e98c10"><div class="ttname"><a href="structpdg_1_1_animation_transform.html#af88b946fb90d5f08b5fb740c70e98c10">pdg::AnimationTransform::x</a></div><div class="ttdeci">double x</div><div class="ttdef"><b>Definition</b> animationpose.h:29</div></div>
+</div><!-- fragment --> </dd></dl>
+</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a80d3f21d40d69729c242cfd83756b59c" name="a80d3f21d40d69729c242cfd83756b59c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a80d3f21d40d69729c242cfd83756b59c">&#9670;&#160;</a></span>AnimationRig() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">AnimationRig </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Create an empty detached skeleton asset. </p>
+
+<p class="reference">Referenced by <a class="el" href="#a272d08c0379922ae4e48dca17650a9ff">AnimationRig()</a>, <a class="el" href="#a22ce4a64d7a19db87e7c67a9462c9471">clone()</a>, <a class="el" href="#ac6d5c35ac5ba0130dab41a480456345b">createBone()</a>, <a class="el" href="#aebe103dbaf36f086fd565a1de748f3d8">operator=()</a>, <a class="el" href="#a45fc3c623b9c7903f4aaaf55fbd7b554">removeBone()</a>, and <a class="el" href="#a77fe400677a79a3c223465fb79a1aeaf">setBoneDefinition()</a>.</p>
+
+</div>
+</div>
+<a id="aa846e61802732d43e2407e397813958e" name="aa846e61802732d43e2407e397813958e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa846e61802732d43e2407e397813958e">&#9670;&#160;</a></span>~AnimationRig()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -161,169 +248,23 @@ Friends</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::shared_ptr&lt; const AnimationRig &gt; create </td>
+          <td class="memname">~<a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig</a> </td>
           <td>(</td>
-          <td class="paramtype">std::vector&lt; <a class="el" href="structpdg_1_1_animation_bone.html">AnimationBone</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>bones</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
-          <td class="paramtype">std::vector&lt; <a class="el" href="structpdg_1_1_animation_socket.html">AnimationSocket</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>sockets</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">uint64_t</td>          <td class="paramname"><span class="paramname"><em>revision</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1</span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">std::vector&lt; <a class="el" href="structpdg_1_1_animation_binding.html">AnimationBinding</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>bindings</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>&#160;)</td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+<span class="mlabels"><span class="mlabel override">override</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Validate and create an immutable animation rig. </p>
-<p>Names must be nonempty and unique within each collection. Parents and binding references must be valid; bone cycles, invalid transforms, negative/nonfinite lengths, and revision zero throw before publication. Input bone order need not be parent-first.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">bones</td><td><a class="el" href="classpdg_1_1_bone.html">Bone</a> definitions; vector indices become IDs. </td></tr>
-    <tr><td class="paramname">sockets</td><td>Socket definitions, optionally following point bindings. </td></tr>
-    <tr><td class="paramname">revision</td><td>Nonzero source revision used to identify this schema. </td></tr>
-    <tr><td class="paramname">bindings</td><td><a class="el" href="classpdg_1_1_image.html" title="Appearance setters return this image by reference for chaining.">Image</a>, point, and box definitions; vector indices become IDs.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>A shared immutable rig.</dd></dl>
-<dl class="section user"><dt>Example</dt><dd><div class="fragment"><div class="line"><a class="code hl_struct" href="structpdg_1_1_animation_bone.html">pdg::AnimationBone</a> bone;</div>
-<div class="line">bone.<a class="code hl_variable" href="structpdg_1_1_animation_bone.html#a9b45b3e13bd9167aab02e17e08916231">name</a> = <span class="stringliteral">&quot;root&quot;</span>;</div>
-<div class="line"><span class="keyword">auto</span> rig = <a class="code hl_function" href="#a7773bdce9e3ecddbdd8dabd0d0ac89a3">pdg::AnimationRig::create</a>({bone});</div>
-<div class="line"><a class="code hl_class" href="classpdg_1_1_animation_pose.html">pdg::AnimationPose</a> pose(rig);</div>
-<div class="ttc" id="aclasspdg_1_1_animation_pose_html"><div class="ttname"><a href="classpdg_1_1_animation_pose.html">pdg::AnimationPose</a></div><div class="ttdef"><b>Definition</b> animationpose.h:122</div></div>
-<div class="ttc" id="aclasspdg_1_1_animation_rig_html_a7773bdce9e3ecddbdd8dabd0d0ac89a3"><div class="ttname"><a href="#a7773bdce9e3ecddbdd8dabd0d0ac89a3">pdg::AnimationRig::create</a></div><div class="ttdeci">static std::shared_ptr&lt; const AnimationRig &gt; create(std::vector&lt; AnimationBone &gt; bones, std::vector&lt; AnimationSocket &gt; sockets={}, uint64_t revision=1, std::vector&lt; AnimationBinding &gt; bindings={})</div><div class="ttdoc">Validate and create an immutable animation rig.</div></div>
-<div class="ttc" id="astructpdg_1_1_animation_bone_html"><div class="ttname"><a href="structpdg_1_1_animation_bone.html">pdg::AnimationBone</a></div><div class="ttdef"><b>Definition</b> animationpose.h:55</div></div>
-<div class="ttc" id="astructpdg_1_1_animation_bone_html_a9b45b3e13bd9167aab02e17e08916231"><div class="ttname"><a href="structpdg_1_1_animation_bone.html#a9b45b3e13bd9167aab02e17e08916231">pdg::AnimationBone::name</a></div><div class="ttdeci">std::string name</div><div class="ttdef"><b>Definition</b> animationpose.h:56</div></div>
-</div><!-- fragment --></dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="classpdg_1_1_animation_pose.html#a191ec6abf2a888d0344cd0a7382d8659" title="Create an owned reference pose.">AnimationPose::AnimationPose()</a> </dd></dl>
-
 </div>
 </div>
-<a id="af52c35e994c2bc7be5a133650ab3c19f" name="af52c35e994c2bc7be5a133650ab3c19f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af52c35e994c2bc7be5a133650ab3c19f">&#9670;&#160;</a></span>findBinding()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="group___animation_poses.html#gafae99d99d16995ad38012154e152f4ff">AnimationBindingId</a> findBinding </td>
-          <td>(</td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>name</em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Find a binding by name. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">name</td><td>Exact case-sensitive name.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Its collection index, or animation_NoBinding if absent.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a7c5a9b4dd32543a8b4b5e82e8264cb38" title="Read a binding definition.">getBinding()</a> </dd></dl>
-
-</div>
-</div>
-<a id="a2e226139e7d64a835c97264545749d12" name="a2e226139e7d64a835c97264545749d12"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2e226139e7d64a835c97264545749d12">&#9670;&#160;</a></span>findBone()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="group___animation_poses.html#gac38765b035611b24e9d12d438006b29d">AnimationBoneId</a> findBone </td>
-          <td>(</td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>name</em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Find a bone by name. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">name</td><td>Exact case-sensitive name.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Its collection index, or animation_NoBone if absent.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ae31d08660d6cdcbc73afd17a82d4f3bd" title="Read a bone definition.">getBone()</a> </dd></dl>
-
-</div>
-</div>
-<a id="a3a8e0a21b8869f0ca6cceb5144345723" name="a3a8e0a21b8869f0ca6cceb5144345723"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3a8e0a21b8869f0ca6cceb5144345723">&#9670;&#160;</a></span>findSocket()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="group___animation_poses.html#ga1b857cb3fc89d40ccb3a07f9766b5818">AnimationSocketId</a> findSocket </td>
-          <td>(</td>
-          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>name</em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Find a socket by name. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">name</td><td>Exact case-sensitive name.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Its collection index, or animation_NoSocket if absent.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a00328cd5a9fd27645a8e1c4b7c4e1714" title="Read a socket definition.">getSocket()</a> </dd></dl>
-
-</div>
-</div>
-<a id="a7c5a9b4dd32543a8b4b5e82e8264cb38" name="a7c5a9b4dd32543a8b4b5e82e8264cb38"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7c5a9b4dd32543a8b4b5e82e8264cb38">&#9670;&#160;</a></span>getBinding()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">const <a class="el" href="structpdg_1_1_animation_binding.html">AnimationBinding</a> &amp; getBinding </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="group___animation_poses.html#gafae99d99d16995ad38012154e152f4ff">AnimationBindingId</a></td>          <td class="paramname"><span class="paramname"><em>id</em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Read a binding definition. </p>
-<p>Throws std::out_of_range for an invalid ID.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">id</td><td>Binding ID scoped to this rig.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>A const reference valid while this rig remains alive.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#af52c35e994c2bc7be5a133650ab3c19f" title="Find a binding by name.">findBinding()</a> </dd></dl>
-
-</div>
-</div>
-<a id="a3b8557dd9263f74453021f1807237ef6" name="a3b8557dd9263f74453021f1807237ef6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3b8557dd9263f74453021f1807237ef6">&#9670;&#160;</a></span>getBindingCount()</h2>
+<a id="a272d08c0379922ae4e48dca17650a9ff" name="a272d08c0379922ae4e48dca17650a9ff"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a272d08c0379922ae4e48dca17650a9ff">&#9670;&#160;</a></span>AnimationRig() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -332,7 +273,35 @@ Friends</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">size_t getBindingCount </td>
+          <td class="memname">AnimationRig </td>
+          <td>(</td>
+          <td class="paramtype">const AnimationRig &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel delete">delete</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig()</a>.</p>
+
+</div>
+</div>
+<a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a9423d4c8ee64545764e9553c882944b3" name="a9423d4c8ee64545764e9553c882944b3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9423d4c8ee64545764e9553c882944b3">&#9670;&#160;</a></span>addRef()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void addRef </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -340,47 +309,88 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span><span class="mlabel noexcept">noexcept</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Count rig bindings. </p>
-<dl class="section return"><dt>Returns</dt><dd>The size of the binding collection. Valid IDs are smaller than this count.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a7c5a9b4dd32543a8b4b5e82e8264cb38" title="Read a binding definition.">getBinding()</a> </dd></dl>
+<p>Reimplemented from <a class="el" href="classpdg_1_1_ref_counted_obj.html#af9b8682dbc31357e45590c2bdd2049c1">RefCountedObj</a>.</p>
+
+<p class="reference">References <a class="el" href="classpdg_1_1_ref_counted_obj.html#af9b8682dbc31357e45590c2bdd2049c1">RefCountedObj::addRef()</a>.</p>
 
 </div>
 </div>
-<a id="ae31d08660d6cdcbc73afd17a82d4f3bd" name="ae31d08660d6cdcbc73afd17a82d4f3bd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae31d08660d6cdcbc73afd17a82d4f3bd">&#9670;&#160;</a></span>getBone()</h2>
+<a id="a22ce4a64d7a19db87e7c67a9462c9471" name="a22ce4a64d7a19db87e7c67a9462c9471"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a22ce4a64d7a19db87e7c67a9462c9471">&#9670;&#160;</a></span>clone()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">const <a class="el" href="structpdg_1_1_animation_bone.html">AnimationBone</a> &amp; getBone </td>
+          <td class="memname"><a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig</a> * clone </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="group___animation_poses.html#gac38765b035611b24e9d12d438006b29d">AnimationBoneId</a></td>          <td class="paramname"><span class="paramname"><em>id</em></span></td><td>)</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Read a bone definition. </p>
-<p>Throws std::out_of_range for an invalid ID.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">id</td><td><a class="el" href="classpdg_1_1_bone.html">Bone</a> ID scoped to this rig.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>A const reference valid while this rig remains alive.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a2e226139e7d64a835c97264545749d12" title="Find a bone by name.">findBone()</a> </dd></dl>
+<p>Return an owned detached definition copy; native callers release it. </p>
+<p>Copy reference definitions and <a class="el" href="classpdg_1_1_joint.html">Joint</a> defaults into a detached asset.</p>
+<dl class="section return"><dt>Returns</dt><dd>An owned reference; native callers must <a class="el" href="#a17b827d0cafd703e8e4e127b54f63ab9">release()</a> it. </dd></dl>
+
+<p class="reference">References <a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig()</a>.</p>
 
 </div>
 </div>
-<a id="a6ecbfc135a30ddd6b2818347434fd7f5" name="a6ecbfc135a30ddd6b2818347434fd7f5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6ecbfc135a30ddd6b2818347434fd7f5">&#9670;&#160;</a></span>getBoneCount()</h2>
+<a id="ac6d5c35ac5ba0130dab41a480456345b" name="ac6d5c35ac5ba0130dab41a480456345b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac6d5c35ac5ba0130dab41a480456345b">&#9670;&#160;</a></span>createBone()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig</a> &amp; createBone </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>name</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>parent</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>reference</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>length</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Append a reference <a class="el" href="classpdg_1_1_bone.html">Bone</a> definition. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">name</td><td>Unique nonempty <a class="el" href="classpdg_1_1_bone.html">Bone</a> name. </td></tr>
+    <tr><td class="paramname">parent</td><td>Parent name; empty means a root. </td></tr>
+    <tr><td class="paramname">reference</td><td>Parent-local reference transform, in pixels and radians; default identity. </td></tr>
+    <tr><td class="paramname">length</td><td>Nonnegative reference length in pixels; default zero. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>This rig.</dd></dl>
+<p>All numeric values must be finite; alpha is in [0, 1]. Attached structural edits invalidate <a class="el" href="classpdg_1_1_bone.html">Bone</a> handles and dispose IK controllers. Artwork binds to surviving names. NoRig, attached imported rigs and rigs with active physics reject edits. Edit outside animation callbacks. Use <a class="el" href="classpdg_1_1_sprite.html#aad18b0b5b1e166223621ac7c23d5135b" title="Get animated controls for a bone in the current rig.">Sprite::getBone()</a> for instance pose controls. </p>
+
+<p class="reference">References <a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig()</a>.</p>
+
+</div>
+</div>
+<a id="a3313780b44f2227bc7f39b2292739a25" name="a3313780b44f2227bc7f39b2292739a25"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3313780b44f2227bc7f39b2292739a25">&#9670;&#160;</a></span>deserialize()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -389,7 +399,111 @@ Friends</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">size_t getBoneCount </td>
+          <td class="memname">void deserialize </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classpdg_1_1_i_deserializer.html">IDeserializer</a> *</td>          <td class="paramname"><span class="paramname"><em>reader</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Restore a detached rig's reference definitions and <a class="el" href="classpdg_1_1_joint.html">Joint</a> defaults. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">reader</td><td>Stream written by <a class="el" href="#ae17158a5effc15cdcb7cddd205d257c6" title="Save reference definitions and Joint defaults without instance state.">AnimationRig::serialize()</a>.</td></tr>
+  </table>
+  </dd>
+</dl>
+<p>Read into a detached asset, then pass it to <a class="el" href="classpdg_1_1_sprite.html#a97db8dc240b9756fc5f0f2b1ff68b096" title="Associate a new empty native rig.">Sprite::setupRig()</a>. Reading into an attached rig or the NoRig sentinel throws. Invalid data leaves the definition unchanged. The record contains no artwork, clips or instance controls. </p>
+
+<p>Implements <a class="el" href="classpdg_1_1_i_serializable.html#a5c3b3c0f339b160e0c7fe91fbc7e26a2">ISerializable</a>.</p>
+
+<p class="reference">References <a class="el" href="#a3292175d54d93d126ba2829249316344">Sprite</a>.</p>
+
+</div>
+</div>
+<a id="ac6a22eb1621372eef518ff29ce997ce2" name="ac6a22eb1621372eef518ff29ce997ce2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac6a22eb1621372eef518ff29ce997ce2">&#9670;&#160;</a></span>getBoneCount()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32 getBoneCount </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Return the number of reference Bones. </p>
+<dl class="section return"><dt>Returns</dt><dd>Zero for NoRig or an empty rig. </dd></dl>
+
+</div>
+</div>
+<a id="a2fc8bbdf84da00aa31fbe97bf0c77990" name="a2fc8bbdf84da00aa31fbe97bf0c77990"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2fc8bbdf84da00aa31fbe97bf0c77990">&#9670;&#160;</a></span>getBoneDefinition()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structpdg_1_1_animation_bone.html">AnimationBone</a> getBoneDefinition </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>name</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Copy a <a class="el" href="classpdg_1_1_bone.html">Bone</a> reference definition by name. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">name</td><td>Existing <a class="el" href="classpdg_1_1_bone.html">Bone</a> name; unknown names throw. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Independent name, parent ID, reference transform and length. </dd></dl>
+
+</div>
+</div>
+<a id="a76b3976767f7fe4ac17554403bad0400" name="a76b3976767f7fe4ac17554403bad0400"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a76b3976767f7fe4ac17554403bad0400">&#9670;&#160;</a></span>getBoneNames()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt; std::string &gt; getBoneNames </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Copy <a class="el" href="classpdg_1_1_bone.html">Bone</a> names in definition order. </p>
+<dl class="section return"><dt>Returns</dt><dd>Independent names; empty for NoRig. </dd></dl>
+
+</div>
+</div>
+<a id="a8442d5db3f3ab3f4bacdd5b51a6f8c48" name="a8442d5db3f3ab3f4bacdd5b51a6f8c48"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8442d5db3f3ab3f4bacdd5b51a6f8c48">&#9670;&#160;</a></span>getMyClassTag()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32 getMyClassTag </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -397,14 +511,15 @@ Friends</h2></td></tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p>Count rig bones. </p>
-<dl class="section return"><dt>Returns</dt><dd>The size of the bone collection. Valid IDs are smaller than this count.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ae31d08660d6cdcbc73afd17a82d4f3bd" title="Read a bone definition.">getBone()</a> </dd></dl>
+<p>Get a tag value that uniquely represents this class. </p>
+<p>This value is used to determine which class factory to call to instantiate an object during deserialization, so this value cannot change during the lifetime of the serialized stream Use SERIALIZABLE_TAG() to declare this in your classes </p>
+
+<p>Implements <a class="el" href="classpdg_1_1_i_serializable.html#ad6dc587aa4d354b71f1bf928608fc904">ISerializable</a>.</p>
 
 </div>
 </div>
@@ -413,9 +528,6 @@ Friends</h2></td></tr>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">uint64_t getRevision </td>
@@ -424,49 +536,15 @@ Friends</h2></td></tr>
           <td> const</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
 
-<p>Read the rig revision. </p>
-<dl class="section return"><dt>Returns</dt><dd>The nonzero revision supplied at creation.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a7773bdce9e3ecddbdd8dabd0d0ac89a3" title="Validate and create an immutable animation rig.">create()</a> </dd></dl>
+<p>Return the definition revision used by pose instances. </p>
+<dl class="section return"><dt>Returns</dt><dd>Zero for NoRig; otherwise the positive revision, incremented by topology edits. </dd></dl>
 
 </div>
 </div>
-<a id="a00328cd5a9fd27645a8e1c4b7c4e1714" name="a00328cd5a9fd27645a8e1c4b7c4e1714"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a00328cd5a9fd27645a8e1c4b7c4e1714">&#9670;&#160;</a></span>getSocket()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">const <a class="el" href="structpdg_1_1_animation_socket.html">AnimationSocket</a> &amp; getSocket </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="group___animation_poses.html#ga1b857cb3fc89d40ccb3a07f9766b5818">AnimationSocketId</a></td>          <td class="paramname"><span class="paramname"><em>id</em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Read a socket definition. </p>
-<p>Throws std::out_of_range for an invalid ID.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">id</td><td>Socket ID scoped to this rig.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>A const reference valid while this rig remains alive.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a3a8e0a21b8869f0ca6cceb5144345723" title="Find a socket by name.">findSocket()</a> </dd></dl>
-
-</div>
-</div>
-<a id="abf1cb02fca43a274d45ed76652d87e70" name="abf1cb02fca43a274d45ed76652d87e70"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abf1cb02fca43a274d45ed76652d87e70">&#9670;&#160;</a></span>getSocketCount()</h2>
+<a id="aee7c9f329dc51b9150dcf6cc433af2eb" name="aee7c9f329dc51b9150dcf6cc433af2eb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aee7c9f329dc51b9150dcf6cc433af2eb">&#9670;&#160;</a></span>getSerializedSize()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -475,7 +553,43 @@ Friends</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">size_t getSocketCount </td>
+          <td class="memname">uint32 getSerializedSize </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classpdg_1_1_i_serializer.html">ISerializer</a> *</td>          <td class="paramname"><span class="paramname"><em>writer</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Measure the rig definition payload for this stream. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">writer</td><td>Stream supplying current serialization state. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Payload size in bytes, excluding an object envelope. </dd></dl>
+
+<p>Implements <a class="el" href="classpdg_1_1_i_serializable.html#a2f9136cf076f62e3563a44e7c1115954">ISerializable</a>.</p>
+
+</div>
+</div>
+<a id="a49af19f53757889da92c059758b9bc6f" name="a49af19f53757889da92c059758b9bc6f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a49af19f53757889da92c059758b9bc6f">&#9670;&#160;</a></span>isAttached()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool isAttached </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -488,15 +602,34 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Count rig sockets. </p>
-<dl class="section return"><dt>Returns</dt><dd>The size of the socket collection. Valid IDs are smaller than this count.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a00328cd5a9fd27645a8e1c4b7c4e1714" title="Read a socket definition.">getSocket()</a> </dd></dl>
+<p>Report whether this association belongs to a live <a class="el" href="classpdg_1_1_sprite.html" title="Animated image frames, Spriter playback, and pose-based animation extensions.">Sprite</a>. </p>
+<dl class="section return"><dt>Returns</dt><dd>False for detached assets and NoRig. </dd></dl>
 
 </div>
 </div>
-<a name="doc-related-members" id="doc-related-members"></a><h2 id="header-doc-related-members" class="groupheader">Friends And Related Symbol Documentation</h2>
-<a id="a1187193f03326cf5356eb716947ee593" name="a1187193f03326cf5356eb716947ee593"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1187193f03326cf5356eb716947ee593">&#9670;&#160;</a></span>AnimationPose</h2>
+<a id="a012b5afb54e037e6c5498cf0932a521b" name="a012b5afb54e037e6c5498cf0932a521b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a012b5afb54e037e6c5498cf0932a521b">&#9670;&#160;</a></span>isEditable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool isEditable </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Report whether structural edits are currently permitted. </p>
+<dl class="section return"><dt>Returns</dt><dd>False for NoRig, attached Spriter definitions and rigs with active physics.</dd></dl>
+<p>Edits must also occur outside animation callbacks. </p>
+
+</div>
+</div>
+<a id="afebc9c7e346e3482a7b0eb237e92a6c0" name="afebc9c7e346e3482a7b0eb237e92a6c0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afebc9c7e346e3482a7b0eb237e92a6c0">&#9670;&#160;</a></span>isPresent()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -505,7 +638,227 @@ Friends</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">friend class AnimationPose</td>
+          <td class="memname">bool isPresent </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Report whether this value represents a rig rather than NoRig. </p>
+<dl class="section return"><dt>Returns</dt><dd>True for a rig, including an empty or detached rig; false for NoRig. </dd></dl>
+
+</div>
+</div>
+<a id="a4ee75b0854c09775d49f9385eb63fc7f" name="a4ee75b0854c09775d49f9385eb63fc7f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4ee75b0854c09775d49f9385eb63fc7f">&#9670;&#160;</a></span>isProcedural()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool isProcedural </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Report whether this is a native definition rather than an attached Spriter rig. </p>
+<dl class="section return"><dt>Returns</dt><dd>True for detached/native rigs; false for attached Spriter rigs and NoRig. </dd></dl>
+
+</div>
+</div>
+<a id="aebe103dbaf36f086fd565a1de748f3d8" name="aebe103dbaf36f086fd565a1de748f3d8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aebe103dbaf36f086fd565a1de748f3d8">&#9670;&#160;</a></span>operator=()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig</a> &amp; operator= </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig</a> &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel delete">delete</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig()</a>.</p>
+
+</div>
+</div>
+<a id="a17b827d0cafd703e8e4e127b54f63ab9" name="a17b827d0cafd703e8e4e127b54f63ab9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a17b827d0cafd703e8e4e127b54f63ab9">&#9670;&#160;</a></span>release()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void release </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classpdg_1_1_ref_counted_obj.html#aec02da492d389fe6251a6a45850d2c51">RefCountedObj</a>.</p>
+
+<p class="reference">References <a class="el" href="classpdg_1_1_ref_counted_obj.html#aec02da492d389fe6251a6a45850d2c51">RefCountedObj::release()</a>.</p>
+
+</div>
+</div>
+<a id="a45fc3c623b9c7903f4aaaf55fbd7b554" name="a45fc3c623b9c7903f4aaaf55fbd7b554"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a45fc3c623b9c7903f4aaaf55fbd7b554">&#9670;&#160;</a></span>removeBone()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig</a> &amp; removeBone </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>name</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>includeDescendants</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Remove a <a class="el" href="classpdg_1_1_bone.html">Bone</a> definition and optionally its descendants. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">name</td><td>Existing <a class="el" href="classpdg_1_1_bone.html">Bone</a> name. </td></tr>
+    <tr><td class="paramname">includeDescendants</td><td>Default false; removing a parent without this flag throws. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>This rig.</dd></dl>
+<p>The restrictions of <a class="el" href="#ac6d5c35ac5ba0130dab41a480456345b" title="Append a reference Bone definition.">createBone()</a> apply. Artwork Parts on removed Bones become unbound. Associated sockets/object bindings on removed Bones are removed. </p>
+
+<p class="reference">References <a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig()</a>.</p>
+
+</div>
+</div>
+<a id="ae17158a5effc15cdcb7cddd205d257c6" name="ae17158a5effc15cdcb7cddd205d257c6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae17158a5effc15cdcb7cddd205d257c6">&#9670;&#160;</a></span>serialize()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void serialize </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classpdg_1_1_i_serializer.html">ISerializer</a> *</td>          <td class="paramname"><span class="paramname"><em>writer</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel override">override</span><span class="mlabel virtual">virtual</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Save reference definitions and <a class="el" href="classpdg_1_1_joint.html">Joint</a> defaults without instance state. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">writer</td><td>Destination stream. Use serialize_obj() when an object envelope is wanted. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p>Implements <a class="el" href="classpdg_1_1_i_serializable.html#a05ad663b16d6098d219b3513d9716791">ISerializable</a>.</p>
+
+</div>
+</div>
+<a id="a77fe400677a79a3c223465fb79a1aeaf" name="a77fe400677a79a3c223465fb79a1aeaf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a77fe400677a79a3c223465fb79a1aeaf">&#9670;&#160;</a></span>setBoneDefinition()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig</a> &amp; setBoneDefinition </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>name</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;</td>          <td class="paramname"><span class="paramname"><em>parent</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>reference</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">double</td>          <td class="paramname"><span class="paramname"><em>length</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Replace an existing <a class="el" href="classpdg_1_1_bone.html">Bone</a>'s complete reference definition. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">name</td><td>Existing <a class="el" href="classpdg_1_1_bone.html">Bone</a> name. </td></tr>
+    <tr><td class="paramname">parent</td><td>Parent name; empty means a root. </td></tr>
+    <tr><td class="paramname">reference</td><td>Complete parent-local transform. </td></tr>
+    <tr><td class="paramname">length</td><td>Nonnegative reference length in pixels. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>This rig.</dd></dl>
+<p>The restrictions and handle invalidation of <a class="el" href="#ac6d5c35ac5ba0130dab41a480456345b" title="Append a reference Bone definition.">createBone()</a> apply. </p>
+
+<p class="reference">References <a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig()</a>.</p>
+
+</div>
+</div>
+<a name="doc-related-members" id="doc-related-members"></a><h2 id="header-doc-related-members" class="groupheader">Friends And Related Symbol Documentation</h2>
+<a id="a3292175d54d93d126ba2829249316344" name="a3292175d54d93d126ba2829249316344"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3292175d54d93d126ba2829249316344">&#9670;&#160;</a></span>Sprite</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">friend class Sprite</td>
         </tr>
       </table>
   </td>
@@ -515,9 +868,58 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="reference">References <a class="el" href="#a1187193f03326cf5356eb716947ee593">AnimationPose</a>.</p>
+<p class="reference">References <a class="el" href="#a3292175d54d93d126ba2829249316344">Sprite</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="#a1187193f03326cf5356eb716947ee593">AnimationPose</a>.</p>
+<p class="reference">Referenced by <a class="el" href="#a3313780b44f2227bc7f39b2292739a25">deserialize()</a>, and <a class="el" href="#a3292175d54d93d126ba2829249316344">Sprite</a>.</p>
+
+</div>
+</div>
+<a id="a55b7dc8421318d7d46edb213b26d9db1" name="a55b7dc8421318d7d46edb213b26d9db1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a55b7dc8421318d7d46edb213b26d9db1">&#9670;&#160;</a></span>SpriteAnimationSnapshot</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">friend class SpriteAnimationSnapshot</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel friend">friend</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="reference">References <a class="el" href="#a55b7dc8421318d7d46edb213b26d9db1">SpriteAnimationSnapshot</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="#a55b7dc8421318d7d46edb213b26d9db1">SpriteAnimationSnapshot</a>.</p>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a9a72a75c94d6e06df263e5ec82f50e39" name="a9a72a75c94d6e06df263e5ec82f50e39"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9a72a75c94d6e06df263e5ec82f50e39">&#9670;&#160;</a></span>NoRig</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a80d3f21d40d69729c242cfd83756b59c">AnimationRig</a> NoRig</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
 
 </div>
 </div>

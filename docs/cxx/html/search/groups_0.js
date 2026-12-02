@@ -7,6 +7,6 @@ var searchData=
   ['and_20transforms_4',['Rigs, poses, and transforms',['../group___animation_poses.html',1,'']]],
   ['animation_5',['Animation',['../group___animation.html',1,'']]],
   ['animation_20artwork_20and_20diagnostics_6',['Animation artwork and diagnostics',['../group___animation_drawing.html',1,'']]],
-  ['animation_20physics_7',['Animation physics',['../group___animation_physics.html',1,'']]],
+  ['animation_20physics_7',['Animation physics',['../group___rig_physics.html',1,'']]],
   ['artwork_20and_20diagnostics_8',['Animation artwork and diagnostics',['../group___animation_drawing.html',1,'']]]
 ];

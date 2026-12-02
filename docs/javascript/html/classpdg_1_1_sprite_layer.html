@@ -26,7 +26,7 @@
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
    <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -146,6 +146,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a06a185905ee0ed98774a9001ba87c450"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add a <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> and its mounted descendants to this layer.  <br /></td></tr>
 <tr class="memitem:accc92d14573837c14c6254419a776c71" id="r_accc92d14573837c14c6254419a776c71"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#accc92d14573837c14c6254419a776c71">applyCharacterMapToAll</a> (string mapName)</td></tr>
 <tr class="memdesc:accc92d14573837c14c6254419a776c71"><td class="mdescLeft">&#160;</td><td class="mdescRight">Applies a character map to all Spriter sprites in this layer.  <br /></td></tr>
+<tr class="memitem:a627bba83729c84c551b180f3f1c5456d" id="r_a627bba83729c84c551b180f3f1c5456d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a627bba83729c84c551b180f3f1c5456d">clearGrid</a> ()</td></tr>
+<tr class="memitem:a40564ee388c2af3111fb06b0b9c976bd" id="r_a40564ee388c2af3111fb06b0b9c976bd"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a40564ee388c2af3111fb06b0b9c976bd">clearGridCell</a> (int q, int r)</td></tr>
+<tr class="memitem:a56ae4ba2674724f752fbddb41dc030da" id="r_a56ae4ba2674724f752fbddb41dc030da"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a56ae4ba2674724f752fbddb41dc030da">configureHexGrid</a> (boolean pointy, number radius, uint sheetSide=8)</td></tr>
+<tr class="memitem:a4fc68c5c8c9e6db43ab4c624412adb7a" id="r_a4fc68c5c8c9e6db43ab4c624412adb7a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a4fc68c5c8c9e6db43ab4c624412adb7a">configureTileGrid</a> (number width, number height, uint sheetSide=8)</td></tr>
 <tr class="memitem:a87dc88fe86febaae0c2548fd593e8b97" id="r_a87dc88fe86febaae0c2548fd593e8b97"><td class="memItemLeft"><a class="el" href="classpdg_1_1_particle.html">Particle</a>&#160;</td><td class="memItemRight"><a class="el" href="#a87dc88fe86febaae0c2548fd593e8b97">createParticle</a> ()</td></tr>
 <tr class="memdesc:a87dc88fe86febaae0c2548fd593e8b97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a layer-owned particle.  <br /></td></tr>
 <tr class="memitem:a38a0a8a816e2e7e8306ad81040107aa7" id="r_a38a0a8a816e2e7e8306ad81040107aa7"><td class="memItemLeft"><a class="el" href="classpdg_1_1_particle_emitter.html">ParticleEmitter</a>&#160;</td><td class="memItemRight"><a class="el" href="#a38a0a8a816e2e7e8306ad81040107aa7">createParticleEmitter</a> ()</td></tr>
@@ -156,6 +160,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:af81506c2284500814e930575ae980cdd"><td class="mdescLeft">&#160;</td><td class="mdescRight">create a sprite from SCML data that was previously loaded  <br /></td></tr>
 <tr class="memitem:a591f79195ebb38073cfa3be51f3cd555" id="r_a591f79195ebb38073cfa3be51f3cd555"><td class="memItemLeft"><a class="el" href="classpdg_1_1_sprite.html">Sprite</a>&#160;</td><td class="memItemRight"><a class="el" href="#a591f79195ebb38073cfa3be51f3cd555">createSpriteFromSpriterFile</a> (string inFileName, string inEntityName=null)</td></tr>
 <tr class="memdesc:a591f79195ebb38073cfa3be51f3cd555"><td class="mdescLeft">&#160;</td><td class="mdescRight">create a single sprite from SCML data  <br /></td></tr>
+<tr class="memitem:ac3d2512cef226e6257d9bd17d5e99924" id="r_ac3d2512cef226e6257d9bd17d5e99924"><td class="memItemLeft"><a class="el" href="classpdg_1_1_troupe.html">Troupe</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac3d2512cef226e6257d9bd17d5e99924">createTroupe</a> ()</td></tr>
+<tr class="memdesc:ac3d2512cef226e6257d9bd17d5e99924"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a <a class="el" href="classpdg_1_1_troupe.html" title="Animate a collection of targets with one script clock.">Troupe</a> owned by this layer and timed by its <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a>.  <br /></td></tr>
+<tr class="memitem:add182aca1e45dc127ab96f3d3e0d0db4" id="r_add182aca1e45dc127ab96f3d3e0d0db4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#add182aca1e45dc127ab96f3d3e0d0db4">defineGridSheet</a> (<a class="el" href="classpdg_1_1_image.html">Image</a> image, int sourceWidth, int sourceHeight, uint side=8)</td></tr>
 <tr class="memitem:ae6789c4d6292608a56ff21c97b1c4a9e" id="r_ae6789c4d6292608a56ff21c97b1c4a9e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae6789c4d6292608a56ff21c97b1c4a9e">deserialize</a> (<a class="el" href="classpdg_1_1_deserializer.html">Deserializer</a> deserializer)</td></tr>
 <tr class="memdesc:ae6789c4d6292608a56ff21c97b1c4a9e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restore Layer state or apply an incremental update.  <br /></td></tr>
 <tr class="memitem:acf1782a73333d00907f1262e03cd038f" id="r_acf1782a73333d00907f1262e03cd038f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#acf1782a73333d00907f1262e03cd038f">disableCollisions</a> ()</td></tr>
@@ -176,6 +183,11 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a8cfb88c282797104270ce0adf5ea9ff4"><td class="mdescLeft">&#160;</td><td class="mdescRight">find a sprite in this layer by user assigned id  <br /></td></tr>
 <tr class="memitem:a6cfc88cfa2c8d94d9199ae9af9e658a2" id="r_a6cfc88cfa2c8d94d9199ae9af9e658a2"><td class="memItemLeft"><a class="el" href="classpdg_1_1_camera.html">Camera</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6cfc88cfa2c8d94d9199ae9af9e658a2">getCamera</a> ()</td></tr>
 <tr class="memitem:aa83db6ae07af1f979e67141c6e5fcac3" id="r_aa83db6ae07af1f979e67141c6e5fcac3"><td class="memItemLeft"><a class="el" href="classpdg_1_1_camera.html">Camera</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa83db6ae07af1f979e67141c6e5fcac3">getEffectiveCamera</a> ()</td></tr>
+<tr class="memitem:a6f4870ce2e81f39125ecc6d5f20913df" id="r_a6f4870ce2e81f39125ecc6d5f20913df"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a6f4870ce2e81f39125ecc6d5f20913df">getGridCell</a> (int q, int r)</td></tr>
+<tr class="memitem:a1f87598d5613281968b981315d4a8f3e" id="r_a1f87598d5613281968b981315d4a8f3e"><td class="memItemLeft">uint&#160;</td><td class="memItemRight"><a class="el" href="#a1f87598d5613281968b981315d4a8f3e">getGridCoveredCount</a> ()</td></tr>
+<tr class="memitem:a54c858d78e76a74dbb370ee270f2716f" id="r_a54c858d78e76a74dbb370ee270f2716f"><td class="memItemLeft">uint&#160;</td><td class="memItemRight"><a class="el" href="#a54c858d78e76a74dbb370ee270f2716f">getGridDrawnCount</a> ()</td></tr>
+<tr class="memitem:a735431dd0c37e9a34eecf16c0cf48970" id="r_a735431dd0c37e9a34eecf16c0cf48970"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#a735431dd0c37e9a34eecf16c0cf48970">getHoverEnabled</a> ()</td></tr>
+<tr class="memdesc:a735431dd0c37e9a34eecf16c0cf48970"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read this layer's hover preference, initially false.  <br /></td></tr>
 <tr class="memitem:a470471a8a7af3c6e8d813ec1e83991a3" id="r_a470471a8a7af3c6e8d813ec1e83991a3"><td class="memItemLeft">uint&#160;</td><td class="memItemRight"><a class="el" href="#a470471a8a7af3c6e8d813ec1e83991a3">getMaxParticles</a> ()</td></tr>
 <tr class="memdesc:a470471a8a7af3c6e8d813ec1e83991a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the layer particle budget.  <br /></td></tr>
 <tr class="memitem:a2adc168f1324c6016dfe5f8e8f0167b1" id="r_a2adc168f1324c6016dfe5f8e8f0167b1"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#a2adc168f1324c6016dfe5f8e8f0167b1">getMyClassTag</a> ()</td></tr>
@@ -191,8 +203,6 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ae2c1b2362855a11516f362e4baac930d" id="r_ae2c1b2362855a11516f362e4baac930d"><td class="memItemLeft">uint&#160;</td><td class="memItemRight"><a class="el" href="#ae2c1b2362855a11516f362e4baac930d">getQueryBits</a> ()</td></tr>
 <tr class="memitem:ad075d4624ac44348a95e208b488d4817" id="r_ad075d4624ac44348a95e208b488d4817"><td class="memItemLeft">uint&#160;</td><td class="memItemRight"><a class="el" href="#ad075d4624ac44348a95e208b488d4817">getSerializedSize</a> (<a class="el" href="classpdg_1_1_serializer.html">Serializer</a> serializer)</td></tr>
 <tr class="memdesc:ad075d4624ac44348a95e208b488d4817"><td class="mdescLeft">&#160;</td><td class="mdescRight">Measure selected Layer state and shared <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> resources.  <br /></td></tr>
-<tr class="memitem:ac737deb59ecc120ce7db726b7a1105ca" id="r_ac737deb59ecc120ce7db726b7a1105ca"><td class="memItemLeft"><a class="el" href="classpdg_1_1_cp_space.html">CpSpace</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac737deb59ecc120ce7db726b7a1105ca">getSpace</a> ()</td></tr>
-<tr class="memdesc:ac737deb59ecc120ce7db726b7a1105ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">get the Chipmunk Physics <a class="el" href="classpdg_1_1_cp_space.html" title="container for simulating objects (Chipmunk Physics Only)">CpSpace</a> for the layer  <br /></td></tr>
 <tr class="memitem:a1862891dc1e0d7db330dd9ac753ca99d" id="r_a1862891dc1e0d7db330dd9ac753ca99d"><td class="memItemLeft"><a class="el" href="classpdg_1_1_port.html">Port</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1862891dc1e0d7db330dd9ac753ca99d">getSpritePort</a> ()</td></tr>
 <tr class="memdesc:a1862891dc1e0d7db330dd9ac753ca99d"><td class="mdescLeft">&#160;</td><td class="mdescRight">get the <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> the layer renders into  <br /></td></tr>
 <tr class="memitem:a2d2e88437d7b6e8f10ffd723c2af74e1" id="r_a2d2e88437d7b6e8f10ffd723c2af74e1"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#a2d2e88437d7b6e8f10ffd723c2af74e1">getSpriteZOrder</a> (<a class="el" href="classpdg_1_1_sprite.html">Sprite</a> sprite)</td></tr>
@@ -200,6 +210,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a27c3b70995a16aa8127dbf15293a6831" id="r_a27c3b70995a16aa8127dbf15293a6831"><td class="memItemLeft"><a class="el" href="classpdg_1_1_rect.html">Rect</a>&#160;</td><td class="memItemRight"><a class="el" href="#a27c3b70995a16aa8127dbf15293a6831">getWorldBounds</a> ()</td></tr>
 <tr class="memitem:ae8034a9f532f55a0afb906bb406170b0" id="r_ae8034a9f532f55a0afb906bb406170b0"><td class="memItemLeft">int&#160;</td><td class="memItemRight"><a class="el" href="#ae8034a9f532f55a0afb906bb406170b0">getZOrder</a> ()</td></tr>
 <tr class="memdesc:ae8034a9f532f55a0afb906bb406170b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">get the z-order of this layer compared to all others  <br /></td></tr>
+<tr class="memitem:a56c17fd771f7c5fabdfc7004937451e9" id="r_a56c17fd771f7c5fabdfc7004937451e9"><td class="memItemLeft"><a class="el" href="classpdg_1_1_point.html">Point</a>&#160;</td><td class="memItemRight"><a class="el" href="#a56c17fd771f7c5fabdfc7004937451e9">gridToWorld</a> (int q, int r)</td></tr>
 <tr class="memitem:ae0d7c6158c4436c49e5c3359ec9e0012" id="r_ae0d7c6158c4436c49e5c3359ec9e0012"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#ae0d7c6158c4436c49e5c3359ec9e0012">hasSprite</a> (<a class="el" href="classpdg_1_1_sprite.html">Sprite</a> sprite)</td></tr>
 <tr class="memdesc:ae0d7c6158c4436c49e5c3359ec9e0012"><td class="mdescLeft">&#160;</td><td class="mdescRight">see if a particular sprite belongs to this layer  <br /></td></tr>
 <tr class="memitem:ade10ea36a28e70b016c2ce1797d7d8b5" id="r_ade10ea36a28e70b016c2ce1797d7d8b5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ade10ea36a28e70b016c2ce1797d7d8b5">hide</a> ()</td></tr>
@@ -218,6 +229,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a7f30628bbb63eb08e99834a9cb85d5f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">translate the rectangle (or <a class="el" href="classpdg_1_1_rotated_rect.html" title="rectangle with rotation for 2D coordinate system.">RotatedRect</a>) to account for the effective camera  <br /></td></tr>
 <tr class="memitem:a070ad2a22de86b5dd20a8ef2b757b1aa" id="r_a070ad2a22de86b5dd20a8ef2b757b1aa"><td class="memItemLeft"><a class="el" href="classpdg_1_1_vector.html">Vector</a>&#160;</td><td class="memItemRight"><a class="el" href="#a070ad2a22de86b5dd20a8ef2b757b1aa">layerToPortVector</a> (<a class="el" href="classpdg_1_1_vector.html">Vector</a> v)</td></tr>
 <tr class="memdesc:a070ad2a22de86b5dd20a8ef2b757b1aa"><td class="mdescLeft">&#160;</td><td class="mdescRight">translate the point to account for the effective camera  <br /></td></tr>
+<tr class="memitem:a3a77542d4bdc3ad0391c498b82fbaeab" id="r_a3a77542d4bdc3ad0391c498b82fbaeab"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3a77542d4bdc3ad0391c498b82fbaeab">loadGridChunk</a> (int chunkQ, int chunkR, Uint8Array data)</td></tr>
+<tr class="memitem:ac924a87efe67c758b512f06599ac74a4" id="r_ac924a87efe67c758b512f06599ac74a4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ac924a87efe67c758b512f06599ac74a4">loadGridRegion</a> (int q, int r, uint width, uint height, Uint8Array data)</td></tr>
 <tr class="memitem:a12991860ab291d7c1f85516362fca34d" id="r_a12991860ab291d7c1f85516362fca34d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a12991860ab291d7c1f85516362fca34d">moveBehind</a> (<a class="el" href="classpdg_1_1_sprite_layer.html">SpriteLayer</a> layer)</td></tr>
 <tr class="memdesc:a12991860ab291d7c1f85516362fca34d"><td class="mdescLeft">&#160;</td><td class="mdescRight">change the z-order of this layer to draw it before the given layer  <br /></td></tr>
 <tr class="memitem:a609015c106a6854244a753aeca62559a" id="r_a609015c106a6854244a753aeca62559a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a609015c106a6854244a753aeca62559a">moveInFrontOf</a> (<a class="el" href="classpdg_1_1_sprite_layer.html">SpriteLayer</a> layer)</td></tr>
@@ -264,6 +277,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a6b7ca49bf1e91f1f0274bda1a056ad38"><td class="mdescLeft">&#160;</td><td class="mdescRight">set event handler for mouse pointer over a sprite  <br /></td></tr>
 <tr class="memitem:a8e0a81fbd01b34e7b7f935d395c38eec" id="r_a8e0a81fbd01b34e7b7f935d395c38eec"><td class="memItemLeft"><a class="el" href="classpdg_1_1_i_event_handler.html">IEventHandler</a>&#160;</td><td class="memItemRight"><a class="el" href="#a8e0a81fbd01b34e7b7f935d395c38eec">onMouseLeave</a> (function func)</td></tr>
 <tr class="memdesc:a8e0a81fbd01b34e7b7f935d395c38eec"><td class="mdescLeft">&#160;</td><td class="mdescRight">set event handler for mouse pointer leaving a sprite it was over  <br /></td></tr>
+<tr class="memitem:a43a77be9b84063ce6e0a7c4c050ea1f4" id="r_a43a77be9b84063ce6e0a7c4c050ea1f4"><td class="memItemLeft"><a class="el" href="classpdg_1_1_i_event_handler.html">IEventHandler</a>&#160;</td><td class="memItemRight"><a class="el" href="#a43a77be9b84063ce6e0a7c4c050ea1f4">onMouseMove</a> (function func)</td></tr>
+<tr class="memdesc:a43a77be9b84063ce6e0a7c4c050ea1f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Subscribe to unconsumed <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> hover movement bubbling through this layer.  <br /></td></tr>
 <tr class="memitem:afbabd82c4e9c7661cabf6725c451e41d" id="r_afbabd82c4e9c7661cabf6725c451e41d"><td class="memItemLeft"><a class="el" href="classpdg_1_1_i_event_handler.html">IEventHandler</a>&#160;</td><td class="memItemRight"><a class="el" href="#afbabd82c4e9c7661cabf6725c451e41d">onMouseUp</a> (function func)</td></tr>
 <tr class="memdesc:afbabd82c4e9c7661cabf6725c451e41d"><td class="mdescLeft">&#160;</td><td class="mdescRight">set event handler for finger up or mouse up in a sprite  <br /></td></tr>
 <tr class="memitem:a6f4bc78fbcf40eb9df0f551436a3011b" id="r_a6f4bc78fbcf40eb9df0f551436a3011b"><td class="memItemLeft"><a class="el" href="classpdg_1_1_i_event_handler.html">IEventHandler</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6f4bc78fbcf40eb9df0f551436a3011b">onOffscreen</a> (function func)</td></tr>
@@ -309,10 +324,19 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a7f214b069218090d4f85ab6a5fc0f2c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adjust camera scrolling and zoom for this layer.  <br /></td></tr>
 <tr class="memitem:a48732bc48f97e19d182e2277ed9229f1" id="r_a48732bc48f97e19d182e2277ed9229f1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a48732bc48f97e19d182e2277ed9229f1">setDamping</a> (number damping)</td></tr>
 <tr class="memdesc:a48732bc48f97e19d182e2277ed9229f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">set the overall resistance to motion over time (<em>Chipmunk Physics Only</em>)  <br /></td></tr>
+<tr class="memitem:a50ca879c2cb16bb4756b54ad33f5df3c" id="r_a50ca879c2cb16bb4756b54ad33f5df3c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a50ca879c2cb16bb4756b54ad33f5df3c">setDrawTileCallback</a> (function callback=null)</td></tr>
 <tr class="memitem:a2ff9814bb3d4952b15634f0de0c4d89f" id="r_a2ff9814bb3d4952b15634f0de0c4d89f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a2ff9814bb3d4952b15634f0de0c4d89f">setGravity</a> (number gravity)</td></tr>
 <tr class="memdesc:a2ff9814bb3d4952b15634f0de0c4d89f"><td class="mdescLeft">&#160;</td><td class="mdescRight">set the force of gravity pulling everything downward (<em>Chipmunk Physics Only</em>)  <br /></td></tr>
+<tr class="memitem:a2c56bbd189ee868013427d9fdd23d8b9" id="r_a2c56bbd189ee868013427d9fdd23d8b9"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a2c56bbd189ee868013427d9fdd23d8b9">setGridAnimation</a> (uint slot, Uint8Array frames)</td></tr>
+<tr class="memitem:a514330068028ad1b8206d67fdb84ab05" id="r_a514330068028ad1b8206d67fdb84ab05"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a514330068028ad1b8206d67fdb84ab05">setGridCallbackPadding</a> (number worldUnits)</td></tr>
+<tr class="memitem:ae587a6bee710dbf0106d070e28d637d2" id="r_ae587a6bee710dbf0106d070e28d637d2"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae587a6bee710dbf0106d070e28d637d2">setGridCell</a> (int q, int r, uint word)</td></tr>
+<tr class="memitem:a8244921c1dd1fcbde1f03968aa1c6415" id="r_a8244921c1dd1fcbde1f03968aa1c6415"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a8244921c1dd1fcbde1f03968aa1c6415">setGridIndexShift</a> (uint shift)</td></tr>
+<tr class="memitem:a20f1bedbf0f14a08b2ec61e299673a8c" id="r_a20f1bedbf0f14a08b2ec61e299673a8c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a20f1bedbf0f14a08b2ec61e299673a8c">setGridOrigin</a> (<a class="el" href="classpdg_1_1_point.html">Point</a> origin)</td></tr>
+<tr class="memitem:a78127e06ed527c1955022fa9b6f0ab22" id="r_a78127e06ed527c1955022fa9b6f0ab22"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a78127e06ed527c1955022fa9b6f0ab22">setHoverEnabled</a> (boolean enabled=true)</td></tr>
+<tr class="memdesc:a78127e06ed527c1955022fa9b6f0ab22"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enable or disable hover delivery for this layer.  <br /></td></tr>
 <tr class="memitem:a040fea9e65986c80a1be85442385df63" id="r_a040fea9e65986c80a1be85442385df63"><td class="memItemLeft"><a class="el" href="classpdg_1_1_sprite_layer.html">SpriteLayer</a>&#160;</td><td class="memItemRight"><a class="el" href="#a040fea9e65986c80a1be85442385df63">setMaxParticles</a> (uint value)</td></tr>
 <tr class="memdesc:a040fea9e65986c80a1be85442385df63"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the shared particle budget.  <br /></td></tr>
+<tr class="memitem:a276a7a73e9481556af078807e5310915" id="r_a276a7a73e9481556af078807e5310915"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a276a7a73e9481556af078807e5310915">setPostDrawTileCallback</a> (function callback=null)</td></tr>
 <tr class="memitem:aa5272316bc265420954d0088e6b70175" id="r_aa5272316bc265420954d0088e6b70175"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa5272316bc265420954d0088e6b70175">setQueryBits</a> (uint bits)</td></tr>
 <tr class="memitem:ada3c45061a56ac81fe38e9a8815296b6" id="r_ada3c45061a56ac81fe38e9a8815296b6"><td class="memItemLeft"><a class="el" href="classpdg_1_1_sprite_layer.html">SpriteLayer</a>&#160;</td><td class="memItemRight"><a class="el" href="#ada3c45061a56ac81fe38e9a8815296b6">setSerializationFlags</a> (uint flags)</td></tr>
 <tr class="memdesc:ada3c45061a56ac81fe38e9a8815296b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">set the mode for sprite layer serialization  <br /></td></tr>
@@ -330,6 +354,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:aa8b9023623117dd4d5b88a430a7e81f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">restart doing animation calculations for this layer if they were stopped  <br /></td></tr>
 <tr class="memitem:a02076fd14e08599176574a2ebeefa06f" id="r_a02076fd14e08599176574a2ebeefa06f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a02076fd14e08599176574a2ebeefa06f">stopAnimations</a> ()</td></tr>
 <tr class="memdesc:a02076fd14e08599176574a2ebeefa06f"><td class="mdescLeft">&#160;</td><td class="mdescRight">stop doing animation calculations for this layer  <br /></td></tr>
+<tr class="memitem:a6917888a7885ce85369320d1d3216dcb" id="r_a6917888a7885ce85369320d1d3216dcb"><td class="memItemLeft"><a class="el" href="classpdg_1_1_point.html">Point</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6917888a7885ce85369320d1d3216dcb">worldToGrid</a> (<a class="el" href="classpdg_1_1_point.html">Point</a> world)</td></tr>
 <tr class="inherit_header pub_methods_classpdg_1_1_event_emitter"><td colspan="2">Public Member Functions inherited from <a class="el" href="classpdg_1_1_event_emitter.html">EventEmitter</a></td></tr>
 <tr class="memitem:a1b064cb939c42c4886307e43ed070a18 pub_methods_classpdg_1_1_event_emitter" id="r_a1b064cb939c42c4886307e43ed070a18"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_event_emitter.html#a1b064cb939c42c4886307e43ed070a18">EventEmitter</a> ()</td></tr>
 <tr class="memitem:a1a8637e4144d64c8093ad39412de4a0c pub_methods_classpdg_1_1_event_emitter" id="r_a1a8637e4144d64c8093ad39412de4a0c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_event_emitter.html#a1a8637e4144d64c8093ad39412de4a0c">addHandler</a> (<a class="el" href="classpdg_1_1_i_event_handler.html">IEventHandler</a> inHandler, int inEventType=<a class="el" href="group___events.html#gaaf50a52ec4d1157cbfcfae7d3f98b4cc">all_events</a>)</td></tr>
@@ -441,6 +466,96 @@ Events</h2>
 
 </div>
 </div>
+<a id="a627bba83729c84c551b180f3f1c5456d" name="a627bba83729c84c551b180f3f1c5456d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a627bba83729c84c551b180f3f1c5456d">&#9670;&#160;</a></span>clearGrid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">clearGrid </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a40564ee388c2af3111fb06b0b9c976bd" name="a40564ee388c2af3111fb06b0b9c976bd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a40564ee388c2af3111fb06b0b9c976bd">&#9670;&#160;</a></span>clearGridCell()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">clearGridCell </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>q</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>r</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a56ae4ba2674724f752fbddb41dc030da" name="a56ae4ba2674724f752fbddb41dc030da"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a56ae4ba2674724f752fbddb41dc030da">&#9670;&#160;</a></span>configureHexGrid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">configureHexGrid </td>
+          <td>(</td>
+          <td class="paramtype">boolean</td>          <td class="paramname"><span class="paramname"><em>pointy</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>radius</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint</td>          <td class="paramname"><span class="paramname"><em>sheetSide</em></span><span class="paramdefsep"> = </span><span class="paramdefval">8</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4fc68c5c8c9e6db43ab4c624412adb7a" name="a4fc68c5c8c9e6db43ab4c624412adb7a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4fc68c5c8c9e6db43ab4c624412adb7a">&#9670;&#160;</a></span>configureTileGrid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">configureTileGrid </td>
+          <td>(</td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>width</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>height</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint</td>          <td class="paramname"><span class="paramname"><em>sheetSide</em></span><span class="paramdefsep"> = </span><span class="paramdefval">8</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a87dc88fe86febaae0c2548fd593e8b97" name="a87dc88fe86febaae0c2548fd593e8b97"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a87dc88fe86febaae0c2548fd593e8b97">&#9670;&#160;</a></span>createParticle()</h2>
 
@@ -542,6 +657,57 @@ Events</h2>
 </div><div class="memdoc">
 
 <p>create a single sprite from SCML data </p>
+
+</div>
+</div>
+<a id="ac3d2512cef226e6257d9bd17d5e99924" name="ac3d2512cef226e6257d9bd17d5e99924"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac3d2512cef226e6257d9bd17d5e99924">&#9670;&#160;</a></span>createTroupe()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_troupe.html">Troupe</a> createTroupe </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Create a <a class="el" href="classpdg_1_1_troupe.html" title="Animate a collection of targets with one script clock.">Troupe</a> owned by this layer and timed by its <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a>. </p>
+<dl class="section return"><dt>Returns</dt><dd>A new, empty <a class="el" href="classpdg_1_1_troupe.html" title="Animate a collection of targets with one script clock.">Troupe</a>. The layer must belong to a live <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a>. Members may occupy different layers within that <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a>. Sprites, Parts, Bones and standalone <a class="el" href="classpdg_1_1_animated.html" title="something that can be automatically moved, spun or resized over time.">Animated</a> objects can be members; Parts and Bones follow their owning <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a>'s layer. Adding an object to another <a class="el" href="classpdg_1_1_troupe.html" title="Animate a collection of targets with one script clock.">Troupe</a> removes its previous direct membership. A standalone member adopts the <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a> clock without receiving an extra update if it is also registered explicitly. </dd></dl>
+
+</div>
+</div>
+<a id="add182aca1e45dc127ab96f3d3e0d0db4" name="add182aca1e45dc127ab96f3d3e0d0db4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#add182aca1e45dc127ab96f3d3e0d0db4">&#9670;&#160;</a></span>defineGridSheet()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">defineGridSheet </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classpdg_1_1_image.html">Image</a></td>          <td class="paramname"><span class="paramname"><em>image</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>sourceWidth</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>sourceHeight</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint</td>          <td class="paramname"><span class="paramname"><em>side</em></span><span class="paramdefsep"> = </span><span class="paramdefval">8</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -787,6 +953,82 @@ Sprite.setCollisionHelper() </dd></dl>
 
 </div>
 </div>
+<a id="a6f4870ce2e81f39125ecc6d5f20913df" name="a6f4870ce2e81f39125ecc6d5f20913df"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6f4870ce2e81f39125ecc6d5f20913df">&#9670;&#160;</a></span>getGridCell()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">int getGridCell </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>q</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>r</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a1f87598d5613281968b981315d4a8f3e" name="a1f87598d5613281968b981315d4a8f3e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1f87598d5613281968b981315d4a8f3e">&#9670;&#160;</a></span>getGridCoveredCount()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint getGridCoveredCount </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a54c858d78e76a74dbb370ee270f2716f" name="a54c858d78e76a74dbb370ee270f2716f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a54c858d78e76a74dbb370ee270f2716f">&#9670;&#160;</a></span>getGridDrawnCount()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint getGridDrawnCount </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a735431dd0c37e9a34eecf16c0cf48970" name="a735431dd0c37e9a34eecf16c0cf48970"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a735431dd0c37e9a34eecf16c0cf48970">&#9670;&#160;</a></span>getHoverEnabled()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">boolean getHoverEnabled </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Read this layer's hover preference, initially false. </p>
+<dl class="section return"><dt>Returns</dt><dd>Stored preference, including while the scene hover gate is disabled. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a78127e06ed527c1955022fa9b6f0ab22" title="Enable or disable hover delivery for this layer.">setHoverEnabled()</a>, <a class="el" href="classpdg_1_1_scene.html#a735431dd0c37e9a34eecf16c0cf48970" title="Read the scene-wide hover gate, initially true.">Scene.getHoverEnabled()</a> </dd></dl>
+
+</div>
+</div>
 <a id="a470471a8a7af3c6e8d813ec1e83991a3" name="a470471a8a7af3c6e8d813ec1e83991a3"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a470471a8a7af3c6e8d813ec1e83991a3">&#9670;&#160;</a></span>getMaxParticles()</h2>
 
@@ -959,27 +1201,6 @@ Sprite.setCollisionHelper() </dd></dl>
 
 </div>
 </div>
-<a id="ac737deb59ecc120ce7db726b7a1105ca" name="ac737deb59ecc120ce7db726b7a1105ca"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac737deb59ecc120ce7db726b7a1105ca">&#9670;&#160;</a></span>getSpace()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="classpdg_1_1_cp_space.html">CpSpace</a> getSpace </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>get the Chipmunk Physics <a class="el" href="classpdg_1_1_cp_space.html" title="container for simulating objects (Chipmunk Physics Only)">CpSpace</a> for the layer </p>
-<p>Layers generally share the same Chipmunk space so the sprites within them can collide</p>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="classpdg_1_1_cp_space.html" title="container for simulating objects (Chipmunk Physics Only)">CpSpace</a> </dd></dl>
-
-</div>
-</div>
 <a id="a1862891dc1e0d7db330dd9ac753ca99d" name="a1862891dc1e0d7db330dd9ac753ca99d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1862891dc1e0d7db330dd9ac753ca99d">&#9670;&#160;</a></span>getSpritePort()</h2>
 
@@ -1054,6 +1275,27 @@ Sprite.setCollisionHelper() </dd></dl>
 
 <p>get the z-order of this layer compared to all others </p>
 <p>0 means furthest back (drawn first) </p>
+
+</div>
+</div>
+<a id="a56c17fd771f7c5fabdfc7004937451e9" name="a56c17fd771f7c5fabdfc7004937451e9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a56c17fd771f7c5fabdfc7004937451e9">&#9670;&#160;</a></span>gridToWorld()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_point.html">Point</a> gridToWorld </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>q</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>r</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -1271,6 +1513,68 @@ Sprite.setCollisionHelper() </dd></dl>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="classpdg_1_1_vector.html" title="vector (magnitude and direction) within a 2D coordinate system.">Vector</a> in port coordinates </dd></dl>
+
+</div>
+</div>
+<a id="a3a77542d4bdc3ad0391c498b82fbaeab" name="a3a77542d4bdc3ad0391c498b82fbaeab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3a77542d4bdc3ad0391c498b82fbaeab">&#9670;&#160;</a></span>loadGridChunk()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">loadGridChunk </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>chunkQ</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>chunkR</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Uint8Array</td>          <td class="paramname"><span class="paramname"><em>data</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac924a87efe67c758b512f06599ac74a4" name="ac924a87efe67c758b512f06599ac74a4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac924a87efe67c758b512f06599ac74a4">&#9670;&#160;</a></span>loadGridRegion()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">loadGridRegion </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>q</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>r</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint</td>          <td class="paramname"><span class="paramname"><em>width</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint</td>          <td class="paramname"><span class="paramname"><em>height</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Uint8Array</td>          <td class="paramname"><span class="paramname"><em>data</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -1827,6 +2131,34 @@ Sprite.setCollisionHelper() </dd></dl>
 
 </div>
 </div>
+<a id="a43a77be9b84063ce6e0a7c4c050ea1f4" name="a43a77be9b84063ce6e0a7c4c050ea1f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a43a77be9b84063ce6e0a7c4c050ea1f4">&#9670;&#160;</a></span>onMouseMove()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_i_event_handler.html">IEventHandler</a> onMouseMove </td>
+          <td>(</td>
+          <td class="paramtype">function</td>          <td class="paramname"><span class="paramname"><em>func</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Subscribe to unconsumed <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> hover movement bubbling through this layer. </p>
+<dl class="section note"><dt>Note</dt><dd>Parameter <code>func:</code> <a class="el" href="namespacepdg.html#structpdg_1_1_sprite_touch_notification_callback" title="SpriteTouchNotificationCallback">SpriteTouchNotificationCallback</a>.</dd></dl>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">func</td><td>Synchronous <a class="el" href="group___structured_data_types.html#structpdg_1_1_sprite_touch_notification" title="Convenience handlers expose full pointer data in graphical runtimes and the Sprite/layer identity sum...">SpriteTouchNotification</a> callback returning a boolean. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Handler token for removal with eventType_SpriteTouch. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classpdg_1_1_sprite.html#a43a77be9b84063ce6e0a7c4c050ea1f4" title="Subscribe to hover movement over this Sprite.">Sprite.onMouseMove()</a>, <a class="el" href="#a78127e06ed527c1955022fa9b6f0ab22" title="Enable or disable hover delivery for this layer.">SpriteLayer.setHoverEnabled()</a> </dd></dl>
+
+</div>
+</div>
 <a id="afbabd82c4e9c7661cabf6725c451e41d" name="afbabd82c4e9c7661cabf6725c451e41d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#afbabd82c4e9c7661cabf6725c451e41d">&#9670;&#160;</a></span>onMouseUp()</h2>
 
@@ -2325,7 +2657,7 @@ Sprite.setCollisionHelper() </dd></dl>
 <p>Packed boolean flags omit default values and absent payloads. Repeated images, <a class="el" href="classpdg_1_1_drawing.html" title="Container for drawing elements (lines, shapes, images, text) that can be rendered to a Port.">Drawing</a> storage and imported animation assets use shared object references within the same serializer stream. This preserves shared identity and avoids writing the same resource again; independently created objects remain distinct.</p>
 <p>Imported SCML animations retain their shared model, selected entity/clip, floating-point playback time, pause/events, character maps, reference pose, bone overrides, blends and interrupted transitions. Bone-, artwork- and socket-bound Parts resolve against the restored rig. Built-in rig IK modifiers and retained <a class="el" href="classpdg_1_1_drawing.html" title="Container for drawing elements (lines, shapes, images, text) that can be rendered to a Port.">Drawing</a> registrations preserve their IDs, options and enabled state. Animation colliders continue following the restored pose.</p>
 <p>Complete saves embed the imported document and its images and can load without the source files. Embedded XML is compressed losslessly with zlib when that makes it smaller; decompression is automatic. Documents are limited to 64 MiB before compression, and corrupt payloads or mismatched lengths cause a load error. External-reference saves omit the XML, resolve the original document path and verify that its contents have not changed; images use the selected resource policy. Missing or changed dependencies cause a load error.</p>
-<p>Initial records preserve <a class="el" href="classpdg_1_1_collider.html" title="Optional shapes, filtering, sensors and contacts for a Sprite, Part or Particle.">Collider</a> shapes and shape IDs, frame/animation-source options, material overrides, collision filters, sensor/enabled state and contact-event opt-in. Compound-body associations, all <a class="el" href="classpdg_1_1_physics_constraint.html" title="A retained physical relationship between any two PhysicsBody owners.">PhysicsConstraint</a> types, linked IK limits and active physical <a class="el" href="classpdg_1_1_part.html" title="An independently animated part owned by a Sprite.">Part</a> IK controllers resolve after all owners exist. Captured IK offsets and sampled drives survive; offsets are not recaptured from a deformed pose. Geometry is stored in both resource modes; frame images follow the resource policy. Restored colliders receive new process-wide IDs.</p>
+<p>Initial records preserve <a class="el" href="classpdg_1_1_collider.html" title="Optional shapes, filtering, sensors and contacts for a Sprite, Part or Particle.">Collider</a> shapes and shape IDs, frame/animation-source options, material overrides, collision filters, sensor/enabled state and contact-event opt-in. Compound-body associations, all <a class="el" href="classpdg_1_1_joint.html">Joint</a> types, linked IK limits and active physical <a class="el" href="classpdg_1_1_part.html" title="An independently animated part owned by a Sprite.">Part</a> IK controllers resolve after all owners exist. Captured IK offsets and sampled drives survive; offsets are not recaptured from a deformed pose. Geometry is stored in both resource modes; frame images follow the resource policy. Restored colliders receive new process-wide IDs.</p>
 <p>Callback collision filters/handlers are rejected; reinstall application handlers after loading. Solver contact caches and pending contact events are not saved, so loading rebuilds contacts and can produce new Begin events. A resumed simulation is not guaranteed to be bit-for-bit identical to an uninterrupted one.</p>
 <dl class="section note"><dt>Note</dt><dd>Initial saves support frame-based and imported <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> collections with Parts, colliders, constraints, physical <a class="el" href="classpdg_1_1_part.html" title="An independently animated part owned by a Sprite.">Part</a> IK and rigid mounts. Active imported physical rigs, older attachSprite() associations, modifier/drawing callbacks, custom easing/helpers, <a class="el" href="classpdg_1_1_font.html" title="font for text drawing and measuring (GUI Only)">Font</a> attributes, custom <a class="el" href="classpdg_1_1_drawing.html" title="Container for drawing elements (lines, shapes, images, text) that can be rendered to a Port.">Drawing</a> implementations and links to other layers are rejected. <a class="el" href="classpdg_1_1_drawing.html" title="Container for drawing elements (lines, shapes, images, text) that can be rendered to a Port.">Drawing</a> content requires a GUI-capable build. <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> assignment, event handlers and the shared physics world's gravity/damping configuration belong to the receiving application. Discard the writer after a save error.</dd></dl>
 <div class="fragment"><div class="line">// layer contains sprites with no unsupported graph associations.</div>
@@ -2408,6 +2740,24 @@ Sprite.setCollisionHelper() </dd></dl>
 
 </div>
 </div>
+<a id="a50ca879c2cb16bb4756b54ad33f5df3c" name="a50ca879c2cb16bb4756b54ad33f5df3c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a50ca879c2cb16bb4756b54ad33f5df3c">&#9670;&#160;</a></span>setDrawTileCallback()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">setDrawTileCallback </td>
+          <td>(</td>
+          <td class="paramtype">function</td>          <td class="paramname"><span class="paramname"><em>callback</em></span><span class="paramdefsep"> = </span><span class="paramdefval">null</span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<dl class="section note"><dt>Note</dt><dd>Parameter <code>callback:</code> <a class="el" href="namespacepdg.html#structpdg_1_1_tile_draw_callback" title="TileDrawCallback">TileDrawCallback</a> or <code>null</code>. </dd></dl>
+
+</div>
+</div>
 <a id="a2ff9814bb3d4952b15634f0de0c4d89f" name="a2ff9814bb3d4952b15634f0de0c4d89f"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2ff9814bb3d4952b15634f0de0c4d89f">&#9670;&#160;</a></span>setGravity()</h2>
 
@@ -2425,6 +2775,130 @@ Sprite.setCollisionHelper() </dd></dl>
 
 <p>set the force of gravity pulling everything downward (<em>Chipmunk Physics Only</em>) </p>
 <p>If keepItDownward is true (the default), then direction of gravity will be automatically be adjusted to point downward relative to the port if the layer is rotated. </p>
+
+</div>
+</div>
+<a id="a2c56bbd189ee868013427d9fdd23d8b9" name="a2c56bbd189ee868013427d9fdd23d8b9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2c56bbd189ee868013427d9fdd23d8b9">&#9670;&#160;</a></span>setGridAnimation()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">setGridAnimation </td>
+          <td>(</td>
+          <td class="paramtype">uint</td>          <td class="paramname"><span class="paramname"><em>slot</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Uint8Array</td>          <td class="paramname"><span class="paramname"><em>frames</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a514330068028ad1b8206d67fdb84ab05" name="a514330068028ad1b8206d67fdb84ab05"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a514330068028ad1b8206d67fdb84ab05">&#9670;&#160;</a></span>setGridCallbackPadding()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">setGridCallbackPadding </td>
+          <td>(</td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>worldUnits</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ae587a6bee710dbf0106d070e28d637d2" name="ae587a6bee710dbf0106d070e28d637d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae587a6bee710dbf0106d070e28d637d2">&#9670;&#160;</a></span>setGridCell()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">setGridCell </td>
+          <td>(</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>q</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>r</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint</td>          <td class="paramname"><span class="paramname"><em>word</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8244921c1dd1fcbde1f03968aa1c6415" name="a8244921c1dd1fcbde1f03968aa1c6415"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8244921c1dd1fcbde1f03968aa1c6415">&#9670;&#160;</a></span>setGridIndexShift()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">setGridIndexShift </td>
+          <td>(</td>
+          <td class="paramtype">uint</td>          <td class="paramname"><span class="paramname"><em>shift</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a20f1bedbf0f14a08b2ec61e299673a8c" name="a20f1bedbf0f14a08b2ec61e299673a8c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a20f1bedbf0f14a08b2ec61e299673a8c">&#9670;&#160;</a></span>setGridOrigin()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">setGridOrigin </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classpdg_1_1_point.html">Point</a></td>          <td class="paramname"><span class="paramname"><em>origin</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a78127e06ed527c1955022fa9b6f0ab22" name="a78127e06ed527c1955022fa9b6f0ab22"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a78127e06ed527c1955022fa9b6f0ab22">&#9670;&#160;</a></span>setHoverEnabled()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">setHoverEnabled </td>
+          <td>(</td>
+          <td class="paramtype">boolean</td>          <td class="paramname"><span class="paramname"><em>enabled</em></span><span class="paramdefsep"> = </span><span class="paramdefval">true</span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Enable or disable hover delivery for this layer. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">enabled</td><td>Layer hover preference; defaults to true when omitted.</td></tr>
+  </table>
+  </dd>
+</dl>
+<p>New layers have hover disabled. A <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> must additionally opt in using setWantsMouseOverEvents(true). Registering onMouseEnter/onMouseMove/onMouseLeave does not enable either gate. <a class="el" href="classpdg_1_1_scene.html#a735431dd0c37e9a34eecf16c0cf48970" title="Read the scene-wide hover gate, initially true.">Scene.getHoverEnabled()</a> must also permit delivery. This setting affects hover only; click delivery and explicit queries remain available. It is a runtime preference, not a scheduled animation operation. </p><dl class="section see"><dt>See also</dt><dd><a class="el" href="#a735431dd0c37e9a34eecf16c0cf48970" title="Read this layer&#39;s hover preference, initially false.">getHoverEnabled()</a>, <a class="el" href="classpdg_1_1_scene.html#a78127e06ed527c1955022fa9b6f0ab22" title="Gate hover delivery across all layers without changing their preferences.">Scene.setHoverEnabled()</a>, <a class="el" href="classpdg_1_1_sprite.html#a43a77be9b84063ce6e0a7c4c050ea1f4" title="Subscribe to hover movement over this Sprite.">Sprite.onMouseMove()</a> </dd></dl>
 
 </div>
 </div>
@@ -2452,6 +2926,24 @@ Sprite.setCollisionHelper() </dd></dl>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_sprite_layer.html" title="creates and tracks collections of sprites">SpriteLayer</a>. </dd></dl>
 <dl class="section see"><dt>See also</dt><dd>ParticleEffects </dd></dl>
+
+</div>
+</div>
+<a id="a276a7a73e9481556af078807e5310915" name="a276a7a73e9481556af078807e5310915"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a276a7a73e9481556af078807e5310915">&#9670;&#160;</a></span>setPostDrawTileCallback()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">setPostDrawTileCallback </td>
+          <td>(</td>
+          <td class="paramtype">function</td>          <td class="paramname"><span class="paramname"><em>callback</em></span><span class="paramdefsep"> = </span><span class="paramdefval">null</span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<dl class="section note"><dt>Note</dt><dd>Parameter <code>callback:</code> <a class="el" href="namespacepdg.html#structpdg_1_1_tile_draw_callback" title="TileDrawCallback">TileDrawCallback</a> or <code>null</code>. </dd></dl>
 
 </div>
 </div>
@@ -2637,6 +3129,23 @@ Sprite.setCollisionHelper() </dd></dl>
 <p>stop doing animation calculations for this layer </p>
 <dl class="section note"><dt>Note</dt><dd>this does not stop it from rendering, but all motion in the layer will cease</dd></dl>
 <dl class="section warning"><dt>Warning</dt><dd>Chipmunk Physics based movement will continue if this is a layer using Chipmunk Physics </dd></dl>
+
+</div>
+</div>
+<a id="a6917888a7885ce85369320d1d3216dcb" name="a6917888a7885ce85369320d1d3216dcb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6917888a7885ce85369320d1d3216dcb">&#9670;&#160;</a></span>worldToGrid()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_point.html">Point</a> worldToGrid </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classpdg_1_1_point.html">Point</a></td>          <td class="paramname"><span class="paramname"><em>world</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>

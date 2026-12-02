@@ -26,7 +26,7 @@
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
    <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -172,6 +172,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ad014ec1a2cddaca0e48e88ddb649b3c0"><td class="mdescLeft">&#160;</td><td class="mdescRight">serialize up to 4 unsigned bytes  <br /></td></tr>
 <tr class="memitem:acbd9173e7cfe0ff3014f335e4e4a5553" id="r_acbd9173e7cfe0ff3014f335e4e4a5553"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#acbd9173e7cfe0ff3014f335e4e4a5553">serialize_vector</a> (<a class="el" href="classpdg_1_1_vector.html">Vector</a> val)</td></tr>
 <tr class="memdesc:acbd9173e7cfe0ff3014f335e4e4a5553"><td class="mdescLeft">&#160;</td><td class="mdescRight">serialize a <a class="el" href="classpdg_1_1_vector.html" title="vector (magnitude and direction) within a 2D coordinate system.">Vector</a>'s (x,y) values  <br /></td></tr>
+<tr class="memitem:ae7d653bd8b98969ac539be1d34ea8555" id="r_ae7d653bd8b98969ac539be1d34ea8555"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ae7d653bd8b98969ac539be1d34ea8555">serializeDrawing</a> (<a class="el" href="classpdg_1_1_drawing.html">Drawing</a> drawing)</td></tr>
+<tr class="memdesc:ae7d653bd8b98969ac539be1d34ea8555"><td class="mdescLeft">&#160;</td><td class="mdescRight">Serialize a retained drawing, including text and images.  <br /></td></tr>
 <tr class="memitem:a325aa50fd8cd9b644dbb4c29b1735491" id="r_a325aa50fd8cd9b644dbb4c29b1735491"><td class="memItemLeft"><a class="el" href="#acfe31ff4a22ef53fea1094a082321dc7">Serializer</a>&#160;</td><td class="memItemRight"><a class="el" href="#a325aa50fd8cd9b644dbb4c29b1735491">setResourceMode</a> (int mode)</td></tr>
 <tr class="memdesc:a325aa50fd8cd9b644dbb4c29b1735491"><td class="mdescLeft">&#160;</td><td class="mdescRight">Choose embedded image resources or permit external resource references.  <br /></td></tr>
 <tr class="memitem:aeebf3e9a30d36d5aaeb95664d2474dc0" id="r_aeebf3e9a30d36d5aaeb95664d2474dc0"><td class="memItemLeft">uint&#160;</td><td class="memItemRight"><a class="el" href="#aeebf3e9a30d36d5aaeb95664d2474dc0">sizeof_1</a> (int val)</td></tr>
@@ -964,6 +966,34 @@ Method Groups</h2>
 <dl class="section see"><dt>See also</dt><dd>serializedSize(Vector) </dd>
 <dd>
 <a class="el" href="classpdg_1_1_deserializer.html#a1f9a3d34e9973a71caa0495204577668" title="deserialize a Vector">Deserializer.deserialize_vector()</a> </dd></dl>
+
+</div>
+</div>
+<a id="ae7d653bd8b98969ac539be1d34ea8555" name="ae7d653bd8b98969ac539be1d34ea8555"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae7d653bd8b98969ac539be1d34ea8555">&#9670;&#160;</a></span>serializeDrawing()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">serializeDrawing </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classpdg_1_1_drawing.html">Drawing</a></td>          <td class="paramname"><span class="paramname"><em>drawing</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Serialize a retained drawing, including text and images. </p>
+<p>Preserves geometry, attributes, layer order, text layout and nested drawings. <a class="el" href="classpdg_1_1_image.html" title="A bitmap image that can be blitted onto the screen.">Image</a> resources follow <a class="el" href="#a325aa50fd8cd9b644dbb4c29b1735491" title="Choose embedded image resources or permit external resource references.">setResourceMode()</a>. Fonts are recorded by descriptor; font files must be available on the destination system.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">drawing</td><td>The retained drawing to serialize. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>Requires a GUI build. Use serialization_Complete to make image data portable. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classpdg_1_1_deserializer.html#ac789632e6367aac50838f0fdddeaab46" title="Restore a retained drawing from the current stream position.">Deserializer::deserializeDrawing()</a> </dd></dl>
 
 </div>
 </div>

@@ -194,7 +194,7 @@ public:
 				pdg::Attributes().fillColor(pdg::Color(164, 48, 92)).roundedCorners(6));
 		auto* themedScrollbar = new pdg::Scrollbar(this, pdg::Rect(535, 402, 850, 424),
 			pdg::Scrollbar::HORIZONTAL, 65, 10, 110);
-		themedScrollbar->setAttributes(themedScrollbarAttributes);
+		themedScrollbar->updateAttributes(themedScrollbarAttributes);
 		addView(themedScrollbar, kThemedScrollbar);
 
 		addButton(pdg::Rect(55, 447, 255, 487), kDefaultDialogButton,
@@ -269,7 +269,7 @@ private:
                            const pdg::ControlAttributes& attributes) {
         auto* button = new pdg::Button(this, rect, id);
         button->setText(text);
-        button->setAttributes(attributes);
+        button->updateAttributes(attributes);
         button->setWantsMouseOvers(true);
         addView(button, id);
         return button;
@@ -279,7 +279,7 @@ private:
                                const pdg::ControlAttributes& attributes) {
         auto* checkbox = new pdg::Checkbox(this, rect);
         checkbox->setString(text);
-        checkbox->setAttributes(attributes);
+        checkbox->updateAttributes(attributes);
         addView(checkbox, id);
         return checkbox;
     }
@@ -290,7 +290,7 @@ private:
         radio->setString(0, "One");
         radio->setString(1, "Two");
         radio->setString(2, "Three");
-        radio->setAttributes(attributes);
+        radio->updateAttributes(attributes);
         addView(radio, id);
         return radio;
     }

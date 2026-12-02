@@ -17,6 +17,8 @@
 
 namespace pdg {
 class PhysicsConstraint;
+class Joint;
+class JointAttributes;
 class PhysicsBody;
 /** Body angular-speed notification, in radians/second. @ingroup Physics */
 struct PhysicsBodyBreakInfo {
@@ -135,7 +137,15 @@ public:
     PhysicsBody& clearDrive();
     bool isDriveEnabled() const { return mDrive.enabled; }
     PhysicsDriveState getDriveState() const;
-    /** Create a body-to-body constraint. Returned native references are borrowed. */
+    /// Create a copied mechanical slide/pivot path. Native references are borrowed.
+    Joint& createJoint(PhysicsBody& other, const JointAttributes& attributes);
+    uint32_t getJointCount() const;
+    Joint& getJoint(uint32_t index) const;
+#ifndef PDG_INTERNAL_LIB
+private:
+#endif
+    /// @cond INTERNAL
+    // Legacy primitive storage for backend integration and snapshot compatibility.
     PhysicsConstraint& createPinJoint(PhysicsBody& other, const Point& anchor = Point(), const Point& otherAnchor = Point());
     PhysicsConstraint& createSlideJoint(PhysicsBody& other, const Point& anchor, const Point& otherAnchor, double minDistance, double maxDistance);
     PhysicsConstraint& createPivotJoint(PhysicsBody& other, const Point& anchor = Point(), const Point& otherAnchor = Point());
@@ -148,10 +158,18 @@ public:
     PhysicsConstraint& createMotor(PhysicsBody& other, double radiansPerSecond, double maxTorque);
     uint32_t getConstraintCount() const { return uint32_t(mConstraints.size()); }
     PhysicsConstraint& getConstraint(uint32_t index) const;
+    /// @endcond
+public:
     /// Disconnect all constraints, or only those to the specified body.
     PhysicsBody& disconnect(PhysicsBody* other = nullptr);
     /** Advance a detached/basic body. Owners/worlds call this once per step. */
+#ifndef PDG_INTERNAL_LIB
+protected:
+#endif
+    /// @cond INTERNAL
     void step(double deltaSeconds);
+    /// @endcond
+public:
 
 #ifdef PDG_COMPILING_FOR_SCRIPT_BINDINGS
     SCRIPT_OBJECT_REF mPhysicsBodyScriptObj;
@@ -174,6 +192,9 @@ public:
     static void checkBreakAngularSpeeds(const std::vector<PhysicsBody*>& bodies);
     static void prepareConstraints(const std::vector<PhysicsBody*>& bodies);
     static void solveConstraints(const std::vector<PhysicsBody*>& bodies, double seconds);
+    static void finishNativeJoints(const std::vector<PhysicsBody*>& bodies,double seconds);
+    static void prepareJoints(const std::vector<PhysicsBody*>& bodies);
+    static void solveJoints(const std::vector<PhysicsBody*>& bodies, double seconds);
     bool permitsCollisionWith(const PhysicsBody& other) const;
     void applyConstraintAngularImpulse(double impulse);
 
@@ -212,14 +233,17 @@ public:
 private:
     uint32 snapshotRecord(ISerializer*, bool emit) const;
     friend class PhysicsConstraint;
+    friend class Joint;
+    template<class Owner> friend class PhysicsBodyRef;
     /// @cond INTERNAL
     friend class PhysicsGraphSnapshot;
     /// @endcond
     friend class Sprite;
     friend class Part;
-    friend class AnimationPhysicsRig;
+    friend class RigPhysicsRig;
     friend class SpriteAnimationSnapshot;
     friend class Particle;
+    void validateJointRemoval() const;
     void configureMass(double mass, double momentOfInertia);
     // Explicit assembly membership, never inferred by walking constraints. The
     // Sprite owns these components and clears membership before detaching them.
@@ -243,6 +267,8 @@ private:
         double maxTorque, double frequency, double dampingRatio, int direction);
     std::function<const void*()> mWorldProvider;
     std::vector<PhysicsConstraint*> mConstraints;
+    std::vector<Joint*> mJoints;
+    static std::vector<PhysicsConstraint*> collectConstraints(const std::vector<PhysicsBody*>& bodies);
     PhysicsConstraint& createConstraint(PhysicsBody& other, int type, const Point& anchor, const Point& otherAnchor,
         const Point& groove, double a, double b, double c);
     void syncState();
@@ -401,6 +427,14 @@ public:
     bool removeForce(PhysicsForceId id) { return mBody->removeForce(id); }
     /// \copydoc PhysicsBody::stopAllForces()
     PhysicsBody& stopAllForces() { return mBody->stopAllForces(); }
+    /// \copydoc PhysicsBody::createJoint
+    Joint& createJoint(PhysicsBody& other,const JointAttributes& attributes) { return mBody->createJoint(other,attributes); }
+    /// \copydoc PhysicsBody::getJointCount
+    uint32_t getJointCount() const { return mBody->getJointCount(); }
+    /// \copydoc PhysicsBody::getJoint
+    Joint& getJoint(uint32_t index) const { return mBody->getJoint(index); }
+#ifdef PDG_INTERNAL_LIB
+    /// @cond INTERNAL
     /// \copydoc PhysicsBody::createPinJoint
     PhysicsConstraint& createPinJoint(PhysicsBody& other, const Point& anchor = Point(), const Point& otherAnchor = Point()) { return mBody->createPinJoint(other, anchor, otherAnchor); }
     /// \copydoc PhysicsBody::createSlideJoint
@@ -423,6 +457,8 @@ public:
     PhysicsConstraint& createMotor(PhysicsBody& other, double radiansPerSecond, double maxTorque) { return mBody->createMotor(other, radiansPerSecond, maxTorque); }
     uint32_t getConstraintCount() const { return mBody->getConstraintCount(); }
     PhysicsConstraint& getConstraint(uint32_t index) const { return mBody->getConstraint(index); }
+    /// @endcond
+#endif
     PhysicsBody& disconnect(PhysicsBody* other = nullptr) { return mBody->disconnect(other); }
     /// \copydoc PhysicsBody::setDriveTarget(const Point&, double, double, double, double, double, int)
     PhysicsBody& setDriveTarget(const Point& position, double radians, double maxForce,
@@ -437,7 +473,13 @@ public:
     /// \copydoc PhysicsBody::getDriveState()
     PhysicsDriveState getDriveState() const { return mBody->getDriveState(); }
     /// \copydoc PhysicsBody::step(double)
+#ifndef PDG_INTERNAL_LIB
+protected:
+#endif
+    /// @cond INTERNAL
     void step(double deltaSeconds) { return mBody->step(deltaSeconds); }
+    /// @endcond
+public:
 };
 }
 #endif

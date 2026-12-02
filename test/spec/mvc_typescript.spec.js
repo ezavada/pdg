@@ -56,6 +56,22 @@ if (process.env.PDG_MVC_MODULE) {
                 expect(escapes).toBe(1);
             } finally { modal.destroy(); }
         });
+        it('runs the packaged screen with native input, animation, drawing, resizing and cleanup',function() {
+            const createScreen = require(process.env.PDG_MVC_MODULE+'/../examples/runtime-screen').createScreen;
+            const screen = createScreen(port);
+            try {
+                screen.editor.setFocus(true);
+                screen.editor.doKeyPress({unicode:65,meta:true});
+                screen.editor.doKeyPress({unicode:0x1f600});
+                expect(screen.editor.getText()).toBe(String.fromCodePoint(0x1f600));
+                screen.controller.animateViews(0.2);
+                screen.controller.drawViews(port,1);
+                screen.controller.onPortResized({port:port});
+                expect(screen.controller.cachedPortDrawingArea.equals(port.getDrawingArea())).toBe(true);
+            } finally { screen.dispose(); screen.dispose(); }
+            expect(screen.controller.views.length).toBe(0);
+            expect(screen.application.shutdownHandler).toBe(null);
+        });
     });
 }
 

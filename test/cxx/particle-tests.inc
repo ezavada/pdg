@@ -5,7 +5,7 @@ void particles() {
     Particle empty;
     expect(!empty.physics.isPresent() && !empty.collider.isPresent() && !empty.getParticleEmitter(), "particles allocate no optional components on read");
     near(empty.getLifetime(),1,"default lifetime is one second");
-    empty.setLifetime(0).setMovement(10,0).animate(2);
+    pdg_test::AnimationClock::advance(empty.setLifetime(0).setMovement(10,0), 2);
     near(empty.getLocation().x,20,"bodyless constant movement");
     expect(empty.isAlive(),"zero lifetime is unlimited");
     bool rejected=false;
@@ -14,7 +14,7 @@ void particles() {
     empty.setupPhysicsBody(2,3);
     rejected=false;try { empty.moveBy(1,2,.5); } catch(const std::logic_error&) { rejected=true; }
     expect(rejected,"dynamic ownership rejects scheduled movement");
-    empty.physics.setVelocity(4,0);empty.fadeTo(0,.5);empty.animate(.5);
+    empty.physics.setVelocity(4,0);empty.fadeTo(0,.5);pdg_test::AnimationClock::advance(empty, .5);
     near(empty.getLocation().x,22,"basic dynamic body advances once");near(empty.getOpacity(),0,"dynamic bodies still fade");
     empty.setupPhysicsBody(5,6);near(empty.physics.getMass(),5,"body setup reconfigures existing association");
     near(empty.physics.getVelocity().x,4,"body setup preserves velocity");
@@ -35,16 +35,16 @@ void particles() {
       clipped.advance(1,pdg::Point(100,0),1);auto samples=clipped.samples();
       near(samples.front().position.x,60,"oldest ribbon segment clips at lifetime boundary");
       clipped.advance(.41,pdg::Point(100,0),1);expect(clipped.empty(),"stationary heads stop refreshing history"); }
-    { Particle transient;transient.setLifetime(.1).setTrail(options).setMovement(100,0).animate(1);
+    { Particle transient;pdg_test::AnimationClock::advance(transient.setLifetime(.1).setTrail(options).setMovement(100,0), 1);
       expect(!transient.hasTrail(),"detached expiry releases history"); }
     history.reset(pdg::Point(0,0),1);history.advance(1e200,pdg::Point(1,0),1);
     expect(history.count<=16,"extreme finite steps cannot spin the sampling loop");
     history.reset(pdg::Point(0,0),1);history.advance(.1,pdg::Point(1000,0),1);
     expect(history.count==1,"large discontinuities reset trail history");
-    Particle traced;traced.setLifetime(0).setMovement(100,0).setTrail(options).animate(.1);
+    Particle traced;pdg_test::AnimationClock::advance(traced.setLifetime(0).setMovement(100,0).setTrail(options), .1);
     expect(traced.getTrailPointCount()>1,"bodyless animation produces trail samples");
     traced.setLocation(100,100);expect(traced.getTrailPointCount()==1,"explicit teleports break trails");
-    traced.animate(.1);traced.breakTrail();expect(traced.getTrailPointCount()==1,"explicit break preserves configuration");
+    pdg_test::AnimationClock::advance(traced, .1);traced.breakTrail();expect(traced.getTrailPointCount()==1,"explicit break preserves configuration");
     traced.clearTrail();expect(!traced.hasTrail(),"clear releases trail configuration");
     { Serializer writer;writer.setSendTags(false);auto arg=captureAnimationArgument(options);
       const auto size=serializeAnimationArgument(arg,&writer,false);serializeAnimationArgument(arg,&writer,true);
@@ -65,7 +65,7 @@ void particles() {
 #endif
         auto tick=[&](unsigned milliseconds) {
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-            if(native)manager->stepAnimationPhysics(milliseconds);
+            if(native)manager->stepRigPhysics(milliseconds);
 #endif
             layer->animateLayer(milliseconds);
         };
@@ -78,7 +78,7 @@ void particles() {
         expect(layer->getParticleTrailCount()==1,"expired source leaves a fading visual tail");
         layer->stopAnimations();tick(1000);expect(layer->getParticleTrailCount()==1,"paused layer freezes retired tails");
         layer->startAnimations();tick(500);expect(layer->getParticleTrailCount()==0,"retired tails age out");tracer->release();
-        Particle trailTemplate;trailTemplate.setLifetime(0).setMovement(100,0).setTrail(options).animate(.1);
+        Particle trailTemplate;pdg_test::AnimationClock::advance(trailTemplate.setLifetime(0).setMovement(100,0).setTrail(options), .1);
         auto* trailEmitter=layer->createParticleEmitter();trailEmitter->setParticleTemplate(trailTemplate).setParticleSpeed(100).emit(2);
         auto* fresh=layer->getNthParticle(0);expect(fresh->hasTrail() && fresh->getTrailPointCount()==0,"emission copies configuration without template history");
         tick(100);expect(fresh->getTrailPointCount()>1,"fresh trails begin at spawn");
@@ -93,7 +93,7 @@ void particles() {
         if(native) {
             auto* substepped=layer->createParticle();substepped->setLifetime(0).setTrail(options);
             substepped->setupPhysicsBody().setVelocity(100,0);
-            for(int n=0;n<20;++n)manager->stepAnimationPhysics(10);
+            for(int n=0;n<20;++n)manager->stepRigPhysics(10);
             layer->animateLayer(200);
             expect(substepped->getTrailPointCount()==16,"every physics substep contributes history exactly once");
             layer->removeAllParticles();

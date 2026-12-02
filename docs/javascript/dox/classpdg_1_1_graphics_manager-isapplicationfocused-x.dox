@@ -1,0 +1,12 @@
+namespace pdg { /**
+\fn pdg::GraphicsManager::isApplicationFocused()
+\brief Check whether an application graphics window has input focus.
+
+Returns true when any open window or fullscreen port has focus. Offscreen ports
+are excluded. Without an open window, the result is false. Browser builds require
+a visible, focused document; iOS requires an active application.
+
+\return Whether an application graphics window currently has input focus.
+\note Call on the application event thread after event polling. Available in GUI builds.
+\sa getMainPort
+**/ }

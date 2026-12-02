@@ -59,6 +59,9 @@ namespace pdg
     }
     extern JSObjectRef AnimatedBase_newFromCpp(JSContextRef, AnimatedBase*);
 
+#ifndef PDG_NO_SOUND
+    extern JSValueRef AnimatedBase_GetDrawingSoundEmitter(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+#endif
     extern JSValueRef AnimatedBase_PlayScript(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimatedBase_Batch(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimatedBase_EndBatch(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -66,6 +69,11 @@ namespace pdg
     extern JSValueRef AnimatedBase_EndSeries(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimatedBase_AndAlso(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimatedBase_Stagger(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimatedBase_RegisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimatedBase_UnregisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimatedBase_AnimateValueTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimatedBase_AnimateValueBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimatedBase_StaggerOptions(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimatedBase_Mark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimatedBase_JumpToMark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimatedBase_ScriptOn(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -155,7 +163,6 @@ namespace pdg
     extern JSValueRef AnimatedBase_AddAnimationHelper(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimatedBase_RemoveAnimationHelper(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimatedBase_ClearAnimationHelpers(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef AnimatedBase_Animate(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
 
     extern Troupe* New_Troupe(size_t, const JSValueRef[], JSValueRef*);
 
@@ -168,6 +175,8 @@ namespace pdg
     }
     extern JSObjectRef Troupe_newFromCpp(JSContextRef, Troupe*);
 
+    extern JSValueRef Troupe_SetLayer(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Troupe_GetLayer(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Troupe_RecordCommand(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Troupe_PlayScript(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Troupe_Batch(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -176,6 +185,11 @@ namespace pdg
     extern JSValueRef Troupe_EndSeries(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Troupe_AndAlso(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Troupe_Stagger(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Troupe_RegisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Troupe_UnregisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Troupe_AnimateValueTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Troupe_AnimateValueBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Troupe_StaggerOptions(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Troupe_Mark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Troupe_JumpToMark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Troupe_ScriptOn(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -265,12 +279,13 @@ namespace pdg
     extern JSValueRef Troupe_AddAnimationHelper(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Troupe_RemoveAnimationHelper(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Troupe_ClearAnimationHelpers(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Troupe_Animate(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+
     extern JSValueRef Troupe_Add(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Troupe_Remove(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Troupe_Clear(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Troupe_Contains(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Troupe_GetMemberCount(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Troupe_GetNthMember(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
 
     extern AnimationScript* New_AnimationScript(size_t, const JSValueRef[], JSValueRef*);
 
@@ -283,6 +298,7 @@ namespace pdg
     }
     extern JSObjectRef AnimationScript_newFromCpp(JSContextRef, AnimationScript*);
 
+    extern JSValueRef AnimationScript_RecordPhysics(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimationScript_RecordCommand(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimationScript_PlayScript(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimationScript_Batch(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -291,6 +307,11 @@ namespace pdg
     extern JSValueRef AnimationScript_EndSeries(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimationScript_AndAlso(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimationScript_Stagger(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationScript_RegisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationScript_UnregisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationScript_AnimateValueTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationScript_AnimateValueBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationScript_StaggerOptions(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimationScript_Mark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimationScript_JumpToMark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimationScript_ScriptOn(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -380,9 +401,36 @@ namespace pdg
     extern JSValueRef AnimationScript_AddAnimationHelper(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimationScript_RemoveAnimationHelper(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimationScript_ClearAnimationHelpers(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationScript_GetPart(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationScript_GetIK(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef AnimationScript_EndScript(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
 
-#ifdef PDG_SPRITER_SUPPORT
+    extern AnimationRig* New_AnimationRig(size_t, const JSValueRef[], JSValueRef*);
+
+    extern JSObjectRef AnimationRig_new(JSContextRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSClassRef AnimationRig_class();
+    extern JSObjectRef AnimationRig_construct(JSContextRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    inline AnimationRig* AnimationRig_getCppObject(JSObjectRef obj)
+    {
+        return static_cast<AnimationRig*>(JSObjectGetPrivate(obj));
+    }
+    extern JSObjectRef AnimationRig_newFromCpp(JSContextRef, AnimationRig*);
+
+    extern JSValueRef AnimationRig_GetSerializedSize(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationRig_Serialize(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationRig_Deserialize(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationRig_GetMyClassTag(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationRig_IsPresent(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationRig_IsAttached(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationRig_IsEditable(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationRig_IsProcedural(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationRig_GetBoneCount(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationRig_GetBoneNames(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationRig_GetBoneDefinition(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationRig_EditBone(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationRig_RemoveBone(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef AnimationRig_Clone(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+
     extern Bone* New_Bone(size_t, const JSValueRef[], JSValueRef*);
 
     extern JSObjectRef Bone_new(JSContextRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -395,7 +443,7 @@ namespace pdg
     extern JSObjectRef Bone_newFromCpp(JSContextRef, Bone*);
 
     extern JSValueRef Bone_DiminishInfluence(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Bone_Animate(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+
     extern JSValueRef Bone_PlayScript(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Bone_Batch(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Bone_EndBatch(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -403,6 +451,11 @@ namespace pdg
     extern JSValueRef Bone_EndSeries(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Bone_AndAlso(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Bone_Stagger(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_RegisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_UnregisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_AnimateValueTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_AnimateValueBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_StaggerOptions(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Bone_Mark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Bone_JumpToMark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Bone_ScriptOn(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -494,15 +547,30 @@ namespace pdg
     extern JSValueRef Bone_ClearAnimationHelpers(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Bone_GetId(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Bone_GetName(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_GetJoint(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Bone_GetSprite(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Bone_IsAttached(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Bone_GetInfluence(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Bone_SetIKLimits(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Bone_ClearIKLimits(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Bone_HasIKLimits(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Bone_GetIKMinAngle(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Bone_GetIKMaxAngle(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-#endif
+    extern JSValueRef Bone_GetTwist(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_SetTwistChain(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_ClearTwistChain(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_HasTwistChain(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_GetTwistWeight(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_GetTwistStiffness(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_GetChainTwist(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_TwistTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_TwistBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_SetTwistLimits(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_ClearTwistLimits(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_HasTwistLimits(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_GetTwistMinAngle(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_GetTwistMaxAngle(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_SetTwistBreakTorque(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_GetTwistBreakTorque(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_ApplyTwistTorque(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_GetTwistTorque(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_IsTwistBroken(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Bone_ResetTwistBreak(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
 
     extern CollisionQueryBuffer* New_CollisionQueryBuffer(size_t, const JSValueRef[], JSValueRef*);
 
@@ -548,6 +616,17 @@ namespace pdg
     }
     extern JSObjectRef Scene_newFromCpp(JSContextRef, Scene*);
 
+    extern JSValueRef Scene_AddAnimated(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_RemoveAnimated(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_MoveLayerGroup(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_GetLayerEntryCount(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_GetLayerGroup(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_GetLayerEntry(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+
+    extern JSValueRef Scene_AddLayerGroup(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_RemoveLayerGroup(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_DisposeLayerGroup(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_CreateLayerGroup(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Scene_AddHandler(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Scene_RemoveHandler(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Scene_Clear(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -579,10 +658,23 @@ namespace pdg
     extern JSValueRef Scene_GetInterpolationAlpha(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Scene_GetTick(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Scene_IsInputEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_GetHoverEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_SetHoverEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Scene_IsManual(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Scene_IsInterpolationEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_ExportAudioSettings(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_ImportAudioSettings(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_ResetAudioMotionHistory(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_SetAudioListener(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_SetAudioStereoListeners(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_SetAudioScale(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_SetAudioOrientation(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_SetAudioDistances(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_SetAudioDoppler(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Scene_SetTimeScale(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Scene_SetFixedStep(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_SetPhysicsSolverBudget(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Scene_GetPhysicsSolverBudget(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Scene_Advance(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Scene_SetManual(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Scene_SetInputEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -615,6 +707,11 @@ namespace pdg
     extern JSValueRef Camera_EndSeries(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Camera_AndAlso(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Camera_Stagger(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Camera_RegisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Camera_UnregisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Camera_AnimateValueTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Camera_AnimateValueBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Camera_StaggerOptions(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Camera_Mark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Camera_JumpToMark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Camera_ScriptOn(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -715,7 +812,7 @@ namespace pdg
     extern JSValueRef Camera_SetPixelSnapping(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Camera_Zoom(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Camera_ZoomTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Camera_Animate(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+
     extern JSValueRef Camera_Follow(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Camera_StopFollowing(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Camera_IsFollowing(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -741,6 +838,9 @@ namespace pdg
     extern JSValueRef Camera_Show(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Camera_Hide(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Camera_IsHidden(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Camera_SetInputEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Camera_GetInputEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Camera_IsInputEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Camera_SetOpacity(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Camera_GetOpacity(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Camera_FadeTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -773,6 +873,11 @@ namespace pdg
     extern JSValueRef Particle_EndSeries(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Particle_AndAlso(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Particle_Stagger(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Particle_RegisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Particle_UnregisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Particle_AnimateValueTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Particle_AnimateValueBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Particle_StaggerOptions(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Particle_Mark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Particle_JumpToMark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Particle_ScriptOn(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -882,6 +987,9 @@ namespace pdg
     extern JSValueRef Particle_HasTrail(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Particle_GetTrailPointCount(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Particle_ClearContent(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+#ifndef PDG_NO_SOUND
+    extern JSValueRef Particle_GetDrawingSoundEmitter(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+#endif
     extern JSValueRef Particle_HasContent(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Particle_SetOpacity(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Particle_GetOpacity(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -892,7 +1000,7 @@ namespace pdg
     extern JSValueRef Particle_IsAlive(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Particle_Expire(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Particle_GetLayer(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Particle_Animate(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+
 #ifndef PDG_NO_GUI
     extern JSValueRef Particle_SetImage(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Particle_SetDrawing(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -916,6 +1024,11 @@ namespace pdg
     extern JSValueRef ParticleEmitter_EndSeries(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef ParticleEmitter_AndAlso(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef ParticleEmitter_Stagger(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef ParticleEmitter_RegisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef ParticleEmitter_UnregisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef ParticleEmitter_AnimateValueTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef ParticleEmitter_AnimateValueBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef ParticleEmitter_StaggerOptions(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef ParticleEmitter_Mark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef ParticleEmitter_JumpToMark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef ParticleEmitter_ScriptOn(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -1024,7 +1137,6 @@ namespace pdg
     extern JSValueRef ParticleEmitter_Emit(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef ParticleEmitter_GetLayer(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef ParticleEmitter_GetParticle(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef ParticleEmitter_Animate(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
 
     extern Collider* New_Collider(size_t, const JSValueRef[], JSValueRef*);
 
@@ -1090,42 +1202,180 @@ namespace pdg
     extern JSValueRef Collider_SetContactHandler(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Collider_SetCollisionFilter(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
 
-    extern PhysicsConstraint* New_PhysicsConstraint(size_t, const JSValueRef[], JSValueRef*);
+    extern Gear* New_Gear(size_t, const JSValueRef[], JSValueRef*);
 
-    extern JSObjectRef PhysicsConstraint_new(JSContextRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSClassRef PhysicsConstraint_class();
-    extern JSObjectRef PhysicsConstraint_construct(JSContextRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    inline PhysicsConstraint* PhysicsConstraint_getCppObject(JSObjectRef obj)
+    extern JSObjectRef Gear_new(JSContextRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSClassRef Gear_class();
+    extern JSObjectRef Gear_construct(JSContextRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    inline Gear* Gear_getCppObject(JSObjectRef obj)
     {
-        return static_cast<PhysicsConstraint*>(JSObjectGetPrivate(obj));
+        return static_cast<Gear*>(JSObjectGetPrivate(obj));
     }
-    extern JSObjectRef PhysicsConstraint_newFromCpp(JSContextRef, PhysicsConstraint*);
+    extern JSObjectRef Gear_newFromCpp(JSContextRef, Gear*);
 
-    extern JSValueRef PhysicsConstraint_IsActive(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_IsBroken(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_GetCollideBodies(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_GetType(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_GetMaxForce(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_GetBreakForce(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_GetImpulse(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_GetForce(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_SetCollideBodies(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_SetMaxForce(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_SetBreakForce(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_GetBodyA(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_GetBodyB(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_GetAnchorA(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_GetAnchorB(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_SetAnchorA(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_SetAnchorB(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_SetAnchors(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_GetGrooveStart(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_GetGrooveEnd(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_SetGroove(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_GetMinAngle(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_GetMaxAngle(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_SetAngleLimits(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsConstraint_Disconnect(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Gear_Control(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Gear_IsActive(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Gear_GetError(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Gear_Dispose(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+
+    extern IKTarget* New_IKTarget(size_t, const JSValueRef[], JSValueRef*);
+
+    extern JSObjectRef IKTarget_new(JSContextRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSClassRef IKTarget_class();
+    extern JSObjectRef IKTarget_construct(JSContextRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    inline IKTarget* IKTarget_getCppObject(JSObjectRef obj)
+    {
+        return static_cast<IKTarget*>(JSObjectGetPrivate(obj));
+    }
+    extern JSObjectRef IKTarget_newFromCpp(JSContextRef, IKTarget*);
+
+    extern JSValueRef IKTarget_Activate(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_PlayScript(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_Batch(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_EndBatch(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_Series(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_EndSeries(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_AndAlso(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_Stagger(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_RegisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_UnregisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_AnimateValueTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_AnimateValueBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_StaggerOptions(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_Mark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_JumpToMark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_ScriptOn(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_TriggerEvent(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_OnStarted(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_OnFinished(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_OnScriptFinished(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_OnMark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_OnYoyo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_OnRepeat(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_OnUntilFired(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_When(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_Otherwise(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_EndWhen(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_EndOtherwise(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_Until(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_Yoyo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_Repeat(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_Diminish(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_Increase(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_SlowDown(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_SpeedUp(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_StopIt(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_RestartIt(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_PauseIt(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_ResumeIt(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_GetBoundingBox(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_GetRotatedBounds(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_GetLocation(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_GetMovement(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_GetSize(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_GetWidth(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_GetHeight(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_GetScale(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_GetStretching(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_GetRotation(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_GetCenterOffset(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_GetSpin(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_SetLocation(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_MoveTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_MoveBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_SetMovement(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_ChangeMovementTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_ChangeMovementBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_SetSize(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_ChangeCenterOffsetTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_ChangeCenterOffsetBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_SetWidth(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_SetHeight(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_SetRotation(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_SetSpin(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_SetGrowing(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_SetStretching(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_SetScale(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_ChangeSpinTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_ChangeSpinBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_ChangeGrowingTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_ChangeGrowingBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_ChangeStretchingTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_ChangeStretchingBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_ChangeScaleTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_ChangeScaleBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_Grow(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_Stretch(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_ResizeBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_ResizeTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_RotateBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_RotateTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_SetCenterOffset(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_SetFlipX(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_SetFlipY(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_StopMovement(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_StopSpinning(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_StopGrowing(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_StopStretching(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_PauseSchedule(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_ResumeSchedule(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_CancelSchedule(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_FlipX(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_FlipY(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_AndThen(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_IsFlippedX(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_IsFlippedY(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_IsSchedulePaused(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_HasScheduledAnimations(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_Wait(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_AddAnimationHelper(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_RemoveAnimationHelper(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_ClearAnimationHelpers(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+
+    extern JSValueRef IKTarget_IsPresent(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_HasTarget(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_GetError(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_IsTargetReached(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_GetSpace(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_SetSpace(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_SetPhysicsMode(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKTarget_ClearTarget(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+
+    extern IKController* New_IKController(size_t, const JSValueRef[], JSValueRef*);
+
+    extern JSObjectRef IKController_new(JSContextRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSClassRef IKController_class();
+    extern JSObjectRef IKController_construct(JSContextRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    inline IKController* IKController_getCppObject(JSObjectRef obj)
+    {
+        return static_cast<IKController*>(JSObjectGetPrivate(obj));
+    }
+    extern JSObjectRef IKController_newFromCpp(JSContextRef, IKController*);
+
+    extern JSValueRef IKController_Control(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKController_IsPresent(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKController_GetError(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef IKController_Dispose(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+
+    extern Joint* New_Joint(size_t, const JSValueRef[], JSValueRef*);
+
+    extern JSObjectRef Joint_new(JSContextRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSClassRef Joint_class();
+    extern JSObjectRef Joint_construct(JSContextRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    inline Joint* Joint_getCppObject(JSObjectRef obj)
+    {
+        return static_cast<Joint*>(JSObjectGetPrivate(obj));
+    }
+    extern JSObjectRef Joint_newFromCpp(JSContextRef, Joint*);
+
+    extern JSValueRef Joint_GetChipmunkConstraint(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Joint_Command(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Joint_Response(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Joint_BreakHandler(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Joint_AttachBodies(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Joint_DetachBodies(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Joint_GetBodyA(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Joint_GetBodyB(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
 
     extern PhysicsBody* New_PhysicsBody(size_t, const JSValueRef[], JSValueRef*);
 
@@ -1138,18 +1388,9 @@ namespace pdg
     }
     extern JSObjectRef PhysicsBody_newFromCpp(JSContextRef, PhysicsBody*);
 
-    extern JSValueRef PhysicsBody_GetConstraintCount(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsBody_CreatePinJoint(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsBody_CreatePivotJoint(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsBody_CreateSlideJoint(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsBody_CreateGrooveJoint(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsBody_CreateSpring(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsBody_CreateRotarySpring(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsBody_CreateRotaryLimit(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsBody_CreateRatchet(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsBody_CreateGear(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsBody_CreateMotor(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsBody_GetConstraint(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef PhysicsBody_CreateJoint(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef PhysicsBody_GetJoint(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef PhysicsBody_GetJointCount(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef PhysicsBody_Disconnect(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef PhysicsBody_SetDriveTarget(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef PhysicsBody_ClearDrive(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -1196,7 +1437,6 @@ namespace pdg
     extern JSValueRef PhysicsBody_StopAllForces(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef PhysicsBody_StopMoving(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef PhysicsBody_StopSpinning(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef PhysicsBody_Step(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
 
     extern Part* New_Part(size_t, const JSValueRef[], JSValueRef*);
 
@@ -1214,6 +1454,7 @@ namespace pdg
     extern JSValueRef Part_SetupFrameCollider(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_SetupAnimationCollider(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_RemoveCollider(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Part_ReadIK(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_ReadPhysics(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_SetupPhysicsBody(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_RemovePhysicsBody(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -1225,6 +1466,11 @@ namespace pdg
     extern JSValueRef Part_EndSeries(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_AndAlso(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_Stagger(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Part_RegisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Part_UnregisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Part_AnimateValueTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Part_AnimateValueBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Part_StaggerOptions(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_Mark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_JumpToMark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_ScriptOn(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -1314,9 +1560,10 @@ namespace pdg
     extern JSValueRef Part_AddAnimationHelper(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_RemoveAnimationHelper(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_ClearAnimationHelpers(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_Animate(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+
     extern JSValueRef Part_GetId(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_GetName(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Part_GetJoint(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_GetSprite(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_IsAttached(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_GetBoneId(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -1326,30 +1573,25 @@ namespace pdg
     extern JSValueRef Part_GetParentPart(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_SetParentPart(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_GetTransform(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_ProceduralControl(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_SolveIK(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_SetIKTarget(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_ClearIKTarget(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_HasIKTarget(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_IsIKTargetReached(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_GetIKError(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_GetJiggleError(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_SetIKLimits(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_ClearIKLimits(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_HasIKLimits(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_GetIKMinAngle(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_GetIKMaxAngle(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_SetIKDriveTarget(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_IsIKDriven(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+
     extern JSValueRef Part_AttachSprite(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_GetAttachedSprite(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_DetachSprite(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_GetAttachmentError(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_BindToAnimationBinding(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_BindToAnimationSocket(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_GetAnimationBindingName(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Part_GetAnimationSocketName(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Part_BindToRigObject(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Part_BindToSocket(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Part_GetRigObjectName(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Part_GetSocketName(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Part_SetDrawingUpdater(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Part_ClearDrawingUpdater(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Part_HasDrawingUpdater(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Part_InvalidateDrawing(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Part_UpdateDrawing(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Part_GetDrawingUpdateError(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_ClearContent(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+#ifndef PDG_NO_SOUND
+    extern JSValueRef Part_GetDrawingSoundEmitter(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+#endif
     extern JSValueRef Part_HasContent(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Part_GetContentBounds(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
 #ifndef PDG_NO_GUI
@@ -1392,11 +1634,15 @@ namespace pdg
     extern JSValueRef Sprite_SetupFrameCollider(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_SetupAnimationCollider(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_SetFrameCollisionMask(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_SetCameraFacing(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_GetCameraFacing(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_CreatePart(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_TransferPart(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_GetPart(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_FindPart(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_GetPartCount(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_IKControllerCount(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_IKControllerAt(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_GetPartNames(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_RemovePart(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_ClearParts(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -1412,6 +1658,11 @@ namespace pdg
     extern JSValueRef Sprite_EndSeries(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_AndAlso(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_Stagger(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_RegisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_UnregisterAnimatedValue(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_AnimateValueTo(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_AnimateValueBy(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_StaggerOptions(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_Mark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_JumpToMark(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_ScriptOn(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -1520,58 +1771,66 @@ namespace pdg
     extern JSValueRef Sprite_StartFrameAnimation(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_StopFrameAnimation(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_AddFramesImage(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+
+    extern JSValueRef Sprite_AddAnimationDrawable(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_AddAnimationModifier(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_AttachRigPhysicsPart(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_ClearAnimationBoneTransforms(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_ClearAnimationDrawables(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_ClearAnimationModifiers(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_ClearRigPhysicsRoot(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_CreateIK(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_DetachRigPhysicsPart(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_DisableAnimationPose(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_GetAnimationBoneNames(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_GetAnimationBoneTransform(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_GetAnimationDebugDraw(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_GetAnimationDrawBounds(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_GetAnimationDrawableError(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_GetAnimationModifierError(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_GetAnimationPose(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_GetAnimationRigError(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_GetAnimationSource(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_GetAnimationTransitionProgress(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_GetBone(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_GetRigObjectNames(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_GetRigObjectTransform(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_GetRigPhysicsDriveSettings(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_GetRigPhysicsMode(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_GetRigPhysicsRoot(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_GetRigPhysicsRootMode(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_GetRigPhysicsSetupWarnings(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_HasRigPhysics(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_IsAnimationDrawingSupported(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_IsAnimationPoseEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_IsAnimationTransitioning(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_IsRigPhysicsPartAttached(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_RemoveAnimationDrawable(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_RemoveAnimationModifier(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_RemoveRigPhysics(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_SetAnimationBoneTransform(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_SetAnimationDebugDraw(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_SetAnimationDrawableEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_SetAnimationSource(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_SetRigPhysicsDriveSettings(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_SetRigPhysicsMode(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_SetRigPhysicsRoot(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_SetRigPhysicsRootMode(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_SetupRigPhysics(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_ReadRig(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_SetupRig(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_RemoveRig(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_CreateRig(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_HasProceduralRig(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_EditProceduralBone(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_RemoveBone(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_CreateRigAsset(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
 #ifdef PDG_SPRITER_SUPPORT
     extern JSValueRef Sprite_SeekAnimation(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_TransitionToAnimation(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_IsAnimationTransitioning(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_GetAnimationTransitionProgress(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_ProceduralControl(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_AddAnimationIK(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_SetAnimationIKTarget(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_GetAnimationIKResult(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_AddAnimationModifier(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_RemoveAnimationModifier(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_ClearAnimationModifiers(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_GetAnimationModifierError(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_SetAnimationSource(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_GetAnimationSource(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_IsAnimationDrawingSupported(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_SetAnimationDebugDraw(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_GetAnimationDebugDraw(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_SupportsAnimationPhysics(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_SetupAnimationPhysics(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_SetupPhysicsFromAnimationRig(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_AttachAnimationPhysicsPart(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_DetachAnimationPhysicsPart(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_IsAnimationPhysicsPartAttached(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_SetAnimationPhysicsRoot(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_GetAnimationPhysicsRoot(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_ClearAnimationPhysicsRoot(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_GetAnimationPhysicsSetupWarnings(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_SetAnimationPhysicsMode(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_GetAnimationPhysicsMode(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_SetAnimationPhysicsDriveSettings(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_GetAnimationPhysicsDriveSettings(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_DisableAnimationPhysics(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_IsAnimationPhysicsEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_AddAnimationDrawable(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_RemoveAnimationDrawable(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_ClearAnimationDrawables(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_SetAnimationDrawableEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_GetAnimationDrawableError(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_GetAnimationDrawBounds(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+
     extern JSValueRef Sprite_EnableAnimationPose(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_DisableAnimationPose(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_IsAnimationPoseEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_GetAnimationRigError(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_GetBone(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_GetAnimationBoneNames(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_GetAnimationBindingNames(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_GetAnimationBoneTransform(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_GetAnimationBindingTransform(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_SetAnimationBoneTransform(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_ClearAnimationBoneTransforms(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_GetAnimationPose(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+
     extern JSValueRef Sprite_SampleAnimationPose(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_HasAnimation(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_StartAnimation(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -1638,12 +1897,20 @@ namespace pdg
     extern JSValueRef Sprite_OnExitLayer(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_OnAnimationLoop(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_OnAnimationEnd(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
-    extern JSValueRef Sprite_OnAnimationPhysicsRecoveryComplete(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_OnRigPhysicsRecoveryComplete(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_OnIKTargetReached(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_OnIKTargetObstructed(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_OnAnimationBlendComplete(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_OnFadeComplete(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_OnFadeInComplete(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_OnFadeOutComplete(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_OnMouseEnter(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+    extern JSValueRef Sprite_OnMouseMove(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+#ifndef PDG_NO_GUI
+
+    extern JSValueRef Sprite_HitTestInCamera(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+#endif
+
     extern JSValueRef Sprite_OnMouseLeave(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_OnMouseDown(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Sprite_OnMouseUp(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -1660,6 +1927,7 @@ namespace pdg
     }
     extern JSObjectRef SpriteLayer_newFromCpp(JSContextRef, SpriteLayer*);
 
+    extern JSValueRef SpriteLayer_CreateTroupe(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
 #ifndef PDG_USING_JAVASCRIPT_CORE
     public:
         void forgetCppObject() { cppPtr_=nullptr; }
@@ -1673,6 +1941,25 @@ namespace pdg
         extern JSValueRef SpriteLayer_Serialize(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef SpriteLayer_Deserialize(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef SpriteLayer_GetMyClassTag(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_SetDrawTileCallback(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_SetPostDrawTileCallback(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_LoadGridChunk(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_LoadGridRegion(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_SetGridAnimation(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_SetGridIndexShift(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_SetGridCallbackPadding(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_GetGridDrawnCount(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_GetGridCoveredCount(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_ConfigureTileGrid(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_ConfigureHexGrid(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_SetGridOrigin(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_DefineGridSheet(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_SetGridCell(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_GetGridCell(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_ClearGridCell(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_ClearGrid(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_GridToWorld(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_WorldToGrid(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef SpriteLayer_SetQueryBits(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef SpriteLayer_GetQueryBits(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef SpriteLayer_SetCamera(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -1732,6 +2019,8 @@ namespace pdg
         extern JSValueRef SpriteLayer_PortToLayerVector(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef SpriteLayer_PortToLayerRect(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef SpriteLayer_PortToLayerQuad(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_GetHoverEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_SetHoverEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
 #endif
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
         extern JSValueRef SpriteLayer_SetUseChipmunkPhysics(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -1760,6 +2049,7 @@ namespace pdg
         extern JSValueRef SpriteLayer_OnFadeInComplete(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef SpriteLayer_OnFadeOutComplete(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef SpriteLayer_OnMouseEnter(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef SpriteLayer_OnMouseMove(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef SpriteLayer_OnMouseLeave(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef SpriteLayer_OnMouseDown(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef SpriteLayer_OnMouseUp(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -1774,6 +2064,34 @@ namespace pdg
         extern JSValueRef SpriteLayer_OnAnimationComplete(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef SpriteLayer_OnLayerFadeInComplete(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef SpriteLayer_OnLayerFadeOutComplete(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+
+        extern LayerGroup* New_LayerGroup(size_t, const JSValueRef[], JSValueRef*);
+
+        extern JSObjectRef LayerGroup_new(JSContextRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSClassRef LayerGroup_class();
+        extern JSObjectRef LayerGroup_construct(JSContextRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        inline LayerGroup* LayerGroup_getCppObject(JSObjectRef obj)
+        {
+            return static_cast<LayerGroup*>(JSObjectGetPrivate(obj));
+        }
+        extern JSObjectRef LayerGroup_newFromCpp(JSContextRef, LayerGroup*);
+
+        extern JSValueRef LayerGroup_MoveLayer(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef LayerGroup_SetCamera(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef LayerGroup_GetCamera(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef LayerGroup_SetInputEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef LayerGroup_IsInputEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef LayerGroup_SetCoverageEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+
+        extern JSValueRef LayerGroup_AddLayer(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef LayerGroup_RemoveLayer(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef LayerGroup_DisposeLayer(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef LayerGroup_Dispose(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef LayerGroup_GetLayerCount(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef LayerGroup_GetLayer(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef LayerGroup_Hide(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef LayerGroup_Show(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef LayerGroup_IsHidden(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
 
         extern TileLayer* New_TileLayer(size_t, const JSValueRef[], JSValueRef*);
 
@@ -1799,6 +2117,25 @@ namespace pdg
         extern JSValueRef TileLayer_Serialize(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef TileLayer_Deserialize(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef TileLayer_GetMyClassTag(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_SetDrawTileCallback(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_SetPostDrawTileCallback(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_LoadGridChunk(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_LoadGridRegion(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_SetGridAnimation(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_SetGridIndexShift(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_SetGridCallbackPadding(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_GetGridDrawnCount(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_GetGridCoveredCount(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_ConfigureTileGrid(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_ConfigureHexGrid(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_SetGridOrigin(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_DefineGridSheet(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_SetGridCell(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_GetGridCell(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_ClearGridCell(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_ClearGrid(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_GridToWorld(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_WorldToGrid(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef TileLayer_SetQueryBits(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef TileLayer_GetQueryBits(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef TileLayer_SetCamera(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -1858,6 +2195,8 @@ namespace pdg
         extern JSValueRef TileLayer_PortToLayerVector(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef TileLayer_PortToLayerRect(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef TileLayer_PortToLayerQuad(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_GetHoverEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_SetHoverEnabled(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
 #endif
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
         extern JSValueRef TileLayer_SetUseChipmunkPhysics(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -1889,6 +2228,7 @@ namespace pdg
         extern JSValueRef TileLayer_OnFadeInComplete(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef TileLayer_OnFadeOutComplete(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef TileLayer_OnMouseEnter(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+        extern JSValueRef TileLayer_OnMouseMove(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef TileLayer_OnMouseLeave(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef TileLayer_OnMouseDown(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
         extern JSValueRef TileLayer_OnMouseUp(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);

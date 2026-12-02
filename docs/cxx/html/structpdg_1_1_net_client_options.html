@@ -31,7 +31,7 @@
   <td id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">Pixel Dust Game Engine
-   &#160;<span id="projectnumber">v1.2.0</span>
+   &#160;<span id="projectnumber">v1.3.0</span>
    </div>
   </td>
  </tr>
@@ -137,6 +137,9 @@ Collaboration diagram for NetClientOptions:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:afde9cc714750a57a9b737ff5c41a2ff8" id="r_afde9cc714750a57a9b737ff5c41a2ff8"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#afde9cc714750a57a9b737ff5c41a2ff8">noDatagram</a> = false</td></tr>
+<tr class="memitem:ae659cebc2ee0dfe5901bad7874607c7a" id="r_ae659cebc2ee0dfe5901bad7874607c7a"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ae659cebc2ee0dfe5901bad7874607c7a">noHandshake</a> = false</td></tr>
+<tr class="memdesc:ae659cebc2ee0dfe5901bad7874607c7a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Skip PDG version/key negotiation; also disables datagrams.  <br /></td></tr>
+<tr class="memitem:ac57c17d3bde7f8c024caf8b29b0228d6" id="r_ac57c17d3bde7f8c024caf8b29b0228d6"><td class="memItemLeft">bool&#160;</td><td class="memItemRight"><a class="el" href="#ac57c17d3bde7f8c024caf8b29b0228d6">noFraming</a> = false</td></tr>
 <tr class="inherit_header pub_attribs_structpdg_1_1_net_limits"><td colspan="2">Public Attributes inherited from <a class="el" href="structpdg_1_1_net_limits.html">NetLimits</a></td></tr>
 <tr class="memitem:a26ba8253d5a534ff439a5a982ec9e2ad pub_attribs_structpdg_1_1_net_limits" id="r_a26ba8253d5a534ff439a5a982ec9e2ad"><td class="memItemLeft">size_t&#160;</td><td class="memItemRight"><a class="el" href="structpdg_1_1_net_limits.html#a26ba8253d5a534ff439a5a982ec9e2ad">maxFrameSize</a> = 1024 * 1024</td></tr>
 <tr class="memitem:a2cf76c68599751d0b4192e2a02be27d8 pub_attribs_structpdg_1_1_net_limits" id="r_a2cf76c68599751d0b4192e2a02be27d8"><td class="memItemLeft">size_t&#160;</td><td class="memItemRight"><a class="el" href="structpdg_1_1_net_limits.html#a2cf76c68599751d0b4192e2a02be27d8">maxPendingBytes</a> = 4 * 1024 * 1024</td></tr>
@@ -154,6 +157,37 @@ Public Attributes</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac57c17d3bde7f8c024caf8b29b0228d6" name="ac57c17d3bde7f8c024caf8b29b0228d6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac57c17d3bde7f8c024caf8b29b0228d6">&#9670;&#160;</a></span>noFraming</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool noFraming = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Raw binary delivery without PDG serialization/framing. Implies noHandshake. TCP callbacks carry arbitrary chunks; WebSocket callbacks preserve messages. </p>
+
+</div>
+</div>
+<a id="ae659cebc2ee0dfe5901bad7874607c7a" name="ae659cebc2ee0dfe5901bad7874607c7a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae659cebc2ee0dfe5901bad7874607c7a">&#9670;&#160;</a></span>noHandshake</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool noHandshake = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Skip PDG version/key negotiation; also disables datagrams. </p>
 
 </div>
 </div>

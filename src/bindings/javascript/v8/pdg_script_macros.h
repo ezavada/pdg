@@ -229,7 +229,7 @@
 #define OBJECT_CREATE_EMPTY(privateDataPtr)		v8_ObjectCreateEmpty(isolate, privateDataPtr)
 
 // retrieve the C++ private data pointer from a JavaScript object
-#define OBJECT_PRIVATE_DATA(obj)				obj->GetAlignedPointerFromInternalField(0)
+#define OBJECT_PRIVATE_DATA(obj)				obj->GetAlignedPointerFromInternalField(0, v8::kEmbedderDataTypeTagDefault)
 
 // call a JavaScript function with "this" set to obj and with the arguments specified
 // argv is an array of Values. Returns whatever Value is passed back from the function
@@ -597,7 +597,7 @@ v8::Local<v8::Object> wrapper::NewFromCpp(v8::Isolate* isolate, klass* cppObj) {
         return v8::Local<v8::Object>();                              CR \
     }                                                                CR \
     v8::Local<v8::Object> instance = maybeInstance.ToLocalChecked(); CR \
-    v8::Persistent<v8::Object> obj(isolate, instance);               CR \
+    v8::Global<v8::Object> obj(isolate, instance);                   CR \
     wrapper* objWrapper = jswrap::ObjectWrap::Unwrap<wrapper>(instance);  CR \
     { [[maybe_unused]] v8::Local<v8::Object> obj = instance; extra; } CR \
     DEBUG_ASSERT(objWrapper->cppPtr_ == 0, 						     \
@@ -1438,6 +1438,7 @@ klass* New_##klass(SCRIPT_ARGS) {						   CR \
     RETURN( klass##Wrap::NewFromCpp(isolate, what) );
 
 #define RETURN_UNDEFINED       args.GetReturnValue().SetUndefined()
+#define RETURN_UNDEFINED_NOW   { args.GetReturnValue().SetUndefined(); return; }
 #define NO_RETURN              RETURN_UNDEFINED
 
 

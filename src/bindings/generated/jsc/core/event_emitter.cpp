@@ -79,7 +79,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "IEventHandler";
-            definition.staticFunctions = IEventHandler_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("IEventHandler", IEventHandler_staticFunctions);
             definition.staticValues = IEventHandler_staticValues;
             definition.callAsConstructor = IEventHandler_new;
             jsClass = JSClassCreate(&definition);
@@ -142,7 +142,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "EventEmitter";
-            definition.staticFunctions = EventEmitter_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("EventEmitter", EventEmitter_staticFunctions);
             definition.staticValues = EventEmitter_staticValues;
             definition.callAsConstructor = EventEmitter_new;
             jsClass = JSClassCreate(&definition);

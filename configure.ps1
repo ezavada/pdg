@@ -8,7 +8,22 @@ param(
     [switch]$ConfigureOnly,
     [switch]$SkipInterfaceTools,
     [switch]$EnableInterfaceTools,
-    [switch]$Headless
+    [switch]$Headless,
+    [ValidateSet("AUTO", "ON", "OFF")][string]$Sound = "AUTO",
+    [ValidateSet("AUTO", "ON", "OFF")][string]$Graphics = "AUTO",
+    [ValidateSet("AUTO", "ON", "OFF")][string]$Node = "AUTO",
+    [ValidateSet("AUTO", "ON", "OFF")][string]$Ios = "AUTO",
+    [ValidateSet("AUTO", "ON", "OFF")][string]$Chipmunk = "AUTO",
+    [ValidateSet("AUTO", "ON", "OFF")][string]$Spriter = "AUTO",
+    [ValidateSet("AUTO", "ON", "OFF")][string]$BindingsGen = "AUTO",
+    [ValidateSet("AUTO", "ON", "OFF")][string]$DocsGen = "AUTO",
+    [ValidateSet("AUTO", "ON", "OFF")][string]$Bcpp = "AUTO",
+    [ValidateSet("AUTO", "ON", "OFF")][string]$Glfw = "AUTO",
+    [ValidateSet("AUTO", "ON", "OFF")][string]$Jsc = "AUTO",
+    [ValidateSet("AUTO", "ON", "OFF")][string]$PureJs = "AUTO",
+    [ValidateSet("AUTO", "ON", "OFF")][string]$WebTransport = "AUTO",
+    [ValidateSet("AUTO", "ON", "OFF")][string]$Xcode = "AUTO",
+    [ValidateSet("AUTO", "ON", "OFF")][string]$Simd = "AUTO"
 )
 
 $pdgArch = switch ($env:PROCESSOR_ARCHITECTURE) {
@@ -31,8 +46,10 @@ function Show-Help {
     Write-Host "  -Force          Force reinstallation even if dependencies are already installed" -ForegroundColor White
     Write-Host "  -SkipInstall    Skip installation and only configure existing dependencies" -ForegroundColor White
     Write-Host "  -ConfigureOnly  Only run configuration steps, skip dependency detection/installation" -ForegroundColor White
-    Write-Host "  -EnableInterfaceTools  Build bcpp and enable CAN_BUILD_INTERFACES (default: OFF)" -ForegroundColor White
+    Write-Host "  -EnableInterfaceTools  Enable on-demand bcpp and binding regeneration" -ForegroundColor White
     Write-Host "  -Headless       No windowed graphics or sound." -ForegroundColor White
+    Write-Host "  -Sound, -Graphics, -Node, -Ios, -Chipmunk, -Spriter, -BindingsGen,"
+    Write-Host "  -DocsGen, -Bcpp, -Glfw, -Jsc, -PureJs, -WebTransport: AUTO, ON, OFF (default AUTO)."
     Write-Host "  -SkipInterfaceTools    Legacy flag; keeps interface tools disabled" -ForegroundColor White
     Write-Host "  -Help           Show this help message" -ForegroundColor White
     Write-Host ""
@@ -44,7 +61,7 @@ function Show-Help {
     Write-Host "  - NASM (assembly compiler for SIMD optimizations)" -ForegroundColor Gray
     Write-Host ""
     Write-Host "This configuration uses Visual Studio Build Tools with ClangCL for maximum" -ForegroundColor White
-    Write-Host "compatibility with Node.js v24+ and Windows development." -ForegroundColor White
+    Write-Host "compatibility with Node.js v26+ and Windows development." -ForegroundColor White
 }
 
 # Show help if requested
@@ -364,13 +381,13 @@ function Check-And-Install-NASM {
 }
 
 # Function to check and install Python
-# Node.js build requires Python 3.9 or newer and does not support Python 3.15+
+# Node.js build requires Python 3.10 or newer and does not support Python 3.16+
 function Check-And-Install-Python {
     param([string]$LocalVarName = "PYTHON_PATH")
     
-    Write-Status "Checking for Python (3.9 to 3.14 required; 3.15+ not supported by Node.js)..." "Cyan"
+    Write-Status "Checking for Python (3.10 to 3.15 required; 3.16+ not supported by Node.js)..." "Cyan"
     
-    # Returns $true if version is Python 3.9 through 3.14 (rejects < 3.9 and >= 3.15)
+    # Returns $true if version is Python 3.10 through 3.15 (rejects < 3.10 and >= 3.16)
     function Test-PythonVersionSupported {
         param([string]$VersionOutput)
         if (-not $VersionOutput -or $VersionOutput -like "*Microsoft Store*") { return $false }
@@ -379,15 +396,15 @@ function Check-And-Install-Python {
             $minor = [int]$Matches[2]
             if ($major -ne 3) { return $false }
             if ($major -eq 3) {
-                if ($minor -lt 9) { return $false }   # 3.9 minimum
-                if ($minor -ge 15) { return $false }  # 3.15+ not supported
+                if ($minor -lt 10) { return $false }   # 3.10 minimum
+                if ($minor -ge 16) { return $false }  # 3.16+ not supported
             }
             return $true
         }
         return $false
     }
     
-    # Function to validate Python executable (works and version is 3.9-3.14)
+    # Function to validate Python executable (works and version is 3.10-3.15)
     function Test-PythonExecutable {
         param([string]$Command)
         try {
@@ -405,10 +422,10 @@ function Check-And-Install-Python {
             if (-not (Test-PythonVersionSupported -VersionOutput $version)) {
                 if ($version -match "Python\s+3\.(\d+)") {
                     $minor = [int]$Matches[1]
-                    if ($minor -lt 9) {
-                        Write-Status "Python $version is too old. Node.js requires Python 3.9 or newer." "Yellow"
+                    if ($minor -lt 10) {
+                        Write-Status "Python $version is too old. Node.js requires Python 3.10 or newer." "Yellow"
                     } else {
-                        Write-Status "Python $version is not supported by Node.js. Please install Python 3.9-3.14." "Yellow"
+                        Write-Status "Python $version is not supported by Node.js. Please install Python 3.10-3.15." "Yellow"
                     }
                 }
                 return $false
@@ -433,26 +450,26 @@ function Check-And-Install-Python {
         }
     }
     
-    # Check common installation paths (3.9-3.14 supported)
+    # Check common installation paths (3.10-3.15 supported)
     $pythonPaths = @(
+        "C:\Users\$env:USERNAME\AppData\Local\Programs\Python\Python315\python.exe",
         "C:\Users\$env:USERNAME\AppData\Local\Programs\Python\Python314\python.exe",
         "C:\Users\$env:USERNAME\AppData\Local\Programs\Python\Python313\python.exe",
         "C:\Users\$env:USERNAME\AppData\Local\Programs\Python\Python312\python.exe",
         "C:\Users\$env:USERNAME\AppData\Local\Programs\Python\Python311\python.exe",
         "C:\Users\$env:USERNAME\AppData\Local\Programs\Python\Python310\python.exe",
-        "C:\Users\$env:USERNAME\AppData\Local\Programs\Python\Python39\python.exe",
+        "C:\Python315\python.exe",
         "C:\Python314\python.exe",
         "C:\Python313\python.exe",
         "C:\Python312\python.exe",
         "C:\Python311\python.exe",
         "C:\Python310\python.exe",
-        "C:\Python39\python.exe",
+        "C:\Program Files\Python315\python.exe",
         "C:\Program Files\Python314\python.exe",
         "C:\Program Files\Python313\python.exe",
         "C:\Program Files\Python312\python.exe",
         "C:\Program Files\Python311\python.exe",
-        "C:\Program Files\Python310\python.exe",
-        "C:\Program Files\Python39\python.exe"
+        "C:\Program Files\Python310\python.exe"
     )
     
     foreach ($pythonPath in $pythonPaths) {
@@ -472,21 +489,21 @@ function Check-And-Install-Python {
     }
     
     if ($SkipInstall -or $ConfigureOnly) {
-        Show-ManualInstallInstructions -PackageName "Python 3.9-3.14 (Node.js requires 3.9+, does not support 3.15+)" -WingetCommand @("Python.Python.3.14", "Python.Python.3.13", "Python.Python.3.12", "Python.Python.3.11") -ChocoCommand @("python") -DownloadUrl "https://www.python.org/downloads/" -AdditionalInstructions "Node.js requires Python 3.9 or newer and does not support Python 3.15+. If you have Python 3.15+ or an older Python (< 3.9), install Python 3.9-3.14 and ensure it appears first in PATH."
+        Show-ManualInstallInstructions -PackageName "Python 3.10-3.15 (Node.js requires 3.10+, does not support 3.16+)" -WingetCommand @("Python.Python.3.15", "Python.Python.3.14", "Python.Python.3.13", "Python.Python.3.12", "Python.Python.3.11") -ChocoCommand @("python") -DownloadUrl "https://www.python.org/downloads/" -AdditionalInstructions "Node.js requires Python 3.10 or newer and does not support Python 3.16+. If you have Python 3.16+ or an older Python (< 3.10), install Python 3.10-3.15 and ensure it appears first in PATH."
         return $false
     }
     
     # Ask user if they want to install
-    Write-Status "Node.js build requires Python 3.9-3.14 (3.15+ not supported)." "Gray"
-    $install = Read-Host "Would you like to install Python 3.14 automatically using winget? (y/n)"
+    Write-Status "Node.js build requires Python 3.10-3.15 (3.16+ not supported)." "Gray"
+    $install = Read-Host "Would you like to install Python 3.15 automatically using winget? (y/n)"
     if ($install -eq "y" -or $install -eq "Y") {
-        if (Install-Dependency -PackageId "Python.Python.3.14" -PackageName "Python 3.14" -Command "python" -CommonPaths $pythonPaths) {
+        if (Install-Dependency -PackageId "Python.Python.3.15" -PackageName "Python 3.15" -Command "python" -CommonPaths $pythonPaths) {
             Set-Variable -Name $LocalVarName -Value "python" -Scope Script
             return $true
         }
     }
     
-    Show-ManualInstallInstructions -PackageName "Python 3.9-3.14 (Node.js requires 3.9+, does not support 3.15+)" -WingetCommand @("Python.Python.3.14", "Python.Python.3.13", "Python.Python.3.12", "Python.Python.3.11") -ChocoCommand @("python") -DownloadUrl "https://www.python.org/downloads/" -AdditionalInstructions "Node.js requires Python 3.9 or newer and does not support Python 3.15+. If you have Python 3.15+ or an older Python (< 3.9), install Python 3.9-3.14 and ensure it appears first in PATH."
+    Show-ManualInstallInstructions -PackageName "Python 3.10-3.15 (Node.js requires 3.10+, does not support 3.16+)" -WingetCommand @("Python.Python.3.15", "Python.Python.3.14", "Python.Python.3.13", "Python.Python.3.12", "Python.Python.3.11") -ChocoCommand @("python") -DownloadUrl "https://www.python.org/downloads/" -AdditionalInstructions "Node.js requires Python 3.10 or newer and does not support Python 3.16+. If you have Python 3.16+ or an older Python (< 3.10), install Python 3.10-3.15 and ensure it appears first in PATH."
     return $false
 }
 
@@ -732,6 +749,14 @@ function Install-VisualStudioBuildTools {
     }
 }
 
+# Node 26 requires a Windows 11 SDK. Discover newer installed SDKs as well.
+function Get-InstalledWindowsSDKs {
+    Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Lib' -Directory -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '^\d+\.\d+\.\d+\.\d+$' -and
+            [version]$_.Name -ge [version]'10.0.22000.0' } |
+        Sort-Object { [version]$_.Name } -Descending
+}
+
 # Function to check Windows SDK
 function Check-WindowsSDK {
     param([string]$LocalVarName = "WINDOWS_SDK_AVAILABLE")
@@ -739,12 +764,8 @@ function Check-WindowsSDK {
     Write-Status "Checking for Windows SDK..." "Cyan"
     
     # Check for Windows SDK in common locations, prioritizing newer versions
-    # only check for the versions we need to build Node.js v24
-    $sdkPaths = @(
-        "C:\Program Files (x86)\Windows Kits\10\Lib\10.0.22621.0",
-        "C:\Program Files (x86)\Windows Kits\10\Lib\10.0.22000.0", 
-        "C:\Program Files (x86)\Windows Kits\10\Lib\10.0.19041.0"
-    )
+    # only check for the versions we need to build Node.js v26
+    $sdkPaths = @(Get-InstalledWindowsSDKs | ForEach-Object { $_.FullName })
     
     foreach ($path in $sdkPaths) {
         if (Test-Path $path) {
@@ -766,7 +787,7 @@ function Check-WindowsSDK {
 # Function to install Windows SDK
 function Install-WindowsSDK {
     if ($SkipInstall) {
-        Show-ManualInstallInstructions -PackageName "Windows SDK" -WingetCommand @("Microsoft.WindowsSDK.10.0.22621", "Microsoft.WindowsSDK.10.0.22000") -DownloadUrl "https://developer.microsoft.com/en-us/windows/downloads/windows-sdk/" -AdditionalInstructions "3. Visual Studio Installer: Install 'Windows 10/11 SDK' component"
+        Show-ManualInstallInstructions -PackageName "Windows SDK" -WingetCommand @("Microsoft.WindowsSDK.10.0.22621", "Microsoft.WindowsSDK.10.0.22000") -DownloadUrl "https://developer.microsoft.com/en-us/windows/downloads/windows-sdk/" -AdditionalInstructions "3. Visual Studio Installer: Install 'Windows 11 SDK' component"
         return $false
     }
     
@@ -775,7 +796,7 @@ function Install-WindowsSDK {
         Write-Status "Installing Windows SDK via winget..." "Cyan"
         try {
             # Try the latest Windows SDK versions first (22621 for Windows 11 22H2, 22000 for Windows 11)
-            $sdkVersions = @("Microsoft.WindowsSDK.10.0.22621", "Microsoft.WindowsSDK.10.0.22000", "Microsoft.WindowsSDK.10.0.19041")
+            $sdkVersions = @("Microsoft.WindowsSDK.10.0.22621", "Microsoft.WindowsSDK.10.0.22000", "Microsoft.WindowsSDK.10.0.26100")
             $installed = $false
             
             foreach ($sdkVersion in $sdkVersions) {
@@ -804,7 +825,7 @@ function Install-WindowsSDK {
         }
     }
     
-    Show-ManualInstallInstructions -PackageName "Windows SDK" -WingetCommand @("Microsoft.WindowsSDK.10.0.22621", "Microsoft.WindowsSDK.10.0.22000") -DownloadUrl "https://developer.microsoft.com/en-us/windows/downloads/windows-sdk/" -AdditionalInstructions "3. Visual Studio Installer: Install 'Windows 10/11 SDK' component"
+    Show-ManualInstallInstructions -PackageName "Windows SDK" -WingetCommand @("Microsoft.WindowsSDK.10.0.22621", "Microsoft.WindowsSDK.10.0.22000") -DownloadUrl "https://developer.microsoft.com/en-us/windows/downloads/windows-sdk/" -AdditionalInstructions "3. Visual Studio Installer: Install 'Windows 11 SDK' component"
     return $false
 }
 
@@ -836,37 +857,35 @@ function Invoke-CMakeConfigure {
         # Build CMake command
         $cmakeArgs = @()
         if ($Generator) {
-            $cmakeArgs += "-G", "`"$Generator`""
+            $cmakeArgs += "-G", $Generator
         }
         $cmakeArgs += $Arguments
         $cmakeArgs += $SourcePath
         
         Write-Status "Running: $CMAKE_PATH $($cmakeArgs -join ' ')" "Gray"
         
-        # Wait for CMake itself, not long-lived helper processes spawned by the
-        # Visual Studio toolchain.
-        $process = Start-Process -FilePath $CMAKE_PATH -ArgumentList $cmakeArgs -PassThru -NoNewWindow
-        $null = $process.Handle
-        $process.WaitForExit()
+        # Native invocation preserves argument boundaries (notably NASM paths
+        # under Program Files) and waits only for CMake itself.
+        & $CMAKE_PATH @cmakeArgs
+        $cmakeExitCode = $LASTEXITCODE
         
-        if ($process.ExitCode -ne 0) {
+        if ($cmakeExitCode -ne 0) {
             # If it failed due to generator mismatch, try cleaning and retrying
-            if ($process.ExitCode -eq 1 -and (Test-Path "CMakeCache.txt")) {
+            if ($cmakeExitCode -eq 1 -and (Test-Path "CMakeCache.txt")) {
                 Write-Warning-Status "Generator mismatch detected, cleaning and retrying..."
                 Remove-Item "CMakeCache.txt" -Force -ErrorAction SilentlyContinue
                 Remove-Item "CMakeFiles" -Recurse -Force -ErrorAction SilentlyContinue
                 
                 # Retry the configuration
-                $process = Start-Process -FilePath $CMAKE_PATH -ArgumentList $cmakeArgs -PassThru -NoNewWindow
-                $null = $process.Handle
-                $process.WaitForExit()
+                & $CMAKE_PATH @cmakeArgs
+                $cmakeExitCode = $LASTEXITCODE
                 
-                if ($process.ExitCode -ne 0) {
-                    throw "CMake configuration failed with exit code $($process.ExitCode) after retry"
+                if ($cmakeExitCode -ne 0) {
+                    throw "CMake configuration failed with exit code $cmakeExitCode after retry"
                 }
             }
             else {
-                throw "CMake configuration failed with exit code $($process.ExitCode)"
+                throw "CMake configuration failed with exit code $cmakeExitCode"
             }
         }
         
@@ -895,85 +914,8 @@ function Copy-File-If-Exists {
     }
 }
 
-function Build-BcppIfNeeded {
-    param(
-        [string]$RepoRoot,
-        [string]$VsGenerator
-    )
-    if ([string]::IsNullOrEmpty($CMAKE_PATH)) {
-        Write-Warning-Status "CMake path not set; skipping bcpp build."
-        return $false
-    }
-    $zip = Join-Path $RepoRoot "tools\bcpp.tar.zip"
-    if (-not (Test-Path $zip)) {
-        Write-Warning-Status "tools/bcpp.tar.zip not found; skipping bcpp build."
-        return $false
-    }
-    $extractRoot = Join-Path $RepoRoot "$pdgBuildRoot\bcpp-src"
-    $innerTar = Join-Path $extractRoot "bcpp.tar"
-    $srcDir = Join-Path $extractRoot "bcpp-20120318\code"
-    if (-not (Test-Path $srcDir)) {
-        Write-Status "Extracting bcpp source from tools/bcpp.tar.zip..." "Cyan"
-        if (-not (Test-Path $extractRoot)) {
-            New-Item -ItemType Directory -Force -Path $extractRoot | Out-Null
-        }
-        Expand-Archive -LiteralPath $zip -DestinationPath $extractRoot -Force
-        if (-not (Test-Path $innerTar)) {
-            Write-Warning-Status "bcpp.tar missing inside tools/bcpp.tar.zip"
-            return $false
-        }
-        $tar = Start-Process -FilePath "tar" -ArgumentList @("-xf", $innerTar, "-C", $extractRoot) -Wait -PassThru -NoNewWindow
-        if ($tar.ExitCode -ne 0) {
-            Write-Warning-Status "tar extract of bcpp.tar failed with exit $($tar.ExitCode)"
-            return $false
-        }
-    }
-    $cmakeLists = Join-Path $RepoRoot "tools\bcpp\CMakeLists.txt"
-    if (-not (Test-Path $cmakeLists)) {
-        Write-Warning-Status "tools/bcpp/CMakeLists.txt not found; skipping bcpp build."
-        return $false
-    }
-    $bcppBuildDir = Join-Path $RepoRoot "$pdgBuildRoot\bcpp"
-    $bcppExe = Join-Path $bcppBuildDir "Release\bcpp.exe"
-    if (Test-Path $bcppExe) {
-        Write-Status "bcpp already present: $bcppExe" "Gray"
-        return $true
-    }
-    Write-Status "Building bcpp (used to regenerate JavaScript binding sources)..." "Cyan"
-    if (-not (Test-Path $bcppBuildDir)) {
-        New-Item -ItemType Directory -Force -Path $bcppBuildDir | Out-Null
-    }
-    Push-Location $bcppBuildDir
-    try {
-        $srcNorm = $srcDir.Replace('\', '/')
-        $toolchainSrc = Join-Path $RepoRoot "tools\bcpp"
-        $cfg = Start-Process -FilePath $CMAKE_PATH -ArgumentList @(
-            "-G", $VsGenerator,
-            "-A", "x64",
-            "-DBCPP_SOURCE_DIR=$srcNorm",
-            $toolchainSrc
-        ) -Wait -PassThru -NoNewWindow
-        if ($cfg.ExitCode -ne 0) {
-            Write-Warning-Status "CMake configure for bcpp failed with exit $($cfg.ExitCode)"
-            return $false
-        }
-        $bd = Start-Process -FilePath $CMAKE_PATH -ArgumentList @("--build", ".", "--config", "Release") -Wait -PassThru -NoNewWindow
-        if ($bd.ExitCode -ne 0) {
-            Write-Warning-Status "CMake build for bcpp failed with exit $($bd.ExitCode)"
-            return $false
-        }
-    }
-    finally {
-        Pop-Location
-    }
-    if (-not (Test-Path $bcppExe)) {
-        Write-Warning-Status "bcpp.exe not found after build (expected $bcppExe)"
-        return $false
-    }
-    Write-Success-Status "bcpp built successfully"
-    return $true
-}
-
+# Mark incomplete runs so make cannot reuse an older successful configuration.
+Set-Content (Join-Path $PSScriptRoot '.pdg-config-failed') 'Configuration did not complete. Rerun configure.ps1.'
 # Main script execution
 Write-Host ""
 Write-Host "PDG Dependency Installation Script (Visual Studio + ClangCL)" -ForegroundColor Cyan
@@ -994,9 +936,9 @@ Refresh-Path
 # CI and pre-provisioned machines use -SkipInstall (or -ConfigureOnly) and
 # should validate the tools already present without requiring a package manager.
 if (-not $SkipInstall -and -not $ConfigureOnly -and -not (Test-Command "winget")) {
-    Write-Error-Status "winget is not available. Please install Windows Package Manager first."
+    Write-Warning-Status "winget unavailable; automatic package installation disabled."
     Write-Host "Download from: https://github.com/microsoft/winget-cli/releases" -ForegroundColor Gray
-    exit 1
+    $SkipInstall = $true
 }
 
 if (-not $ConfigureOnly) {
@@ -1008,39 +950,38 @@ if (-not $ConfigureOnly) {
     
     # Check CMake
     if (-not (Check-And-Install-CMake)) {
-        Write-Error-Status "Cannot proceed without CMake. Exiting."
-        exit 1
+        $script:CMakeMissing = $true
+        Write-Warning-Status "CMake unavailable; resolving dependent features below."
     }
     
     # Check NASM
-    if (-not (Check-And-Install-NASM)) {
-        Write-Error-Status "Cannot proceed without NASM. Exiting."
-        exit 1
+    if ($Simd -ne "OFF" -and -not (Check-And-Install-NASM)) {
+        $script:NASMMissing = $true
+        Write-Warning-Status "NASM unavailable; resolving JPEG SIMD below."
     }
     
     # Check Python
-    if (-not (Check-And-Install-Python)) {
-        Write-Error-Status "Cannot proceed without Python. Exiting."
-        exit 1
+    if ($Node -ne "OFF" -and -not (Check-And-Install-Python)) {
+        $script:NodePythonMissing = $true
+        Write-Warning-Status "Python unavailable; resolving Node feature below."
     }
     
     # Check Visual Studio Build Tools with ClangCL
         if (-not (Check-And-Install-VisualStudio)) {
-        Write-Error-Status "Cannot proceed without Visual Studio Build Tools with ClangCL. Exiting."
-            exit 1
+        $script:CompilerMissing = $true
+        Write-Warning-Status "Visual Studio unavailable; resolving dependent features below."
     }
     
     # Check Windows SDK
     if (-not (Check-WindowsSDK)) {
             if (-not (Install-WindowsSDK)) {
-            Write-Error-Status "Cannot proceed without Windows SDK. Exiting."
-                exit 1
+            $script:SdkMissing = $true
+            Write-Warning-Status "Windows SDK unavailable; resolving dependent features below."
         }
     }
 }
-elseif (-not (Check-And-Install-Python)) {
-    Write-Error-Status "Cannot configure Node.js without Python. Exiting."
-    exit 1
+elseif ($Node -ne "OFF" -and -not (Check-And-Install-Python)) {
+    $script:NodePythonMissing = $true
 }
 
 Write-Host ""
@@ -1051,12 +992,11 @@ Write-Host ""
 if ([string]::IsNullOrEmpty($CMAKE_PATH) -and (Test-Command "cmake")) {
     $CMAKE_PATH = "cmake"
 }
+if (-not $CMAKE_PATH) { $script:CMakeMissing = $true }
 
-if (-not (Ensure-RepoSubmodule -RepoRoot $PSScriptRoot -SubmodulePath "deps/node" -SentinelRelativePath "deps\node\src\node_version.h" -DisplayName "Node.js source checkout")) {
-    Write-Error-Status "Node.js source checkout is required. Exiting."
-    exit 1
-}
-
+. (Join-Path $PSScriptRoot "tools\configure-features.ps1")
+Initialize-PDGFeatures
+if ($pdgFeatures.Node.Enabled) {
 $nodeOutLink = Join-Path $PSScriptRoot "deps\node\out"
 New-Item -ItemType Directory -Path $pdgNodeOutDir -Force | Out-Null
 if (Test-Path $nodeOutLink) {
@@ -1074,28 +1014,34 @@ if (Test-Path $nodeOutLink) {
 New-Item -ItemType Junction -Path $nodeOutLink -Target $pdgNodeOutDir | Out-Null
 Write-Status "Node/V8 output: $pdgNodeOutDir" "Cyan"
 
-$shouldBuildInterfaceTools = $EnableInterfaceTools -and (-not $SkipInterfaceTools)
-if ($EnableInterfaceTools -and $SkipInterfaceTools) {
-    Write-Warning-Status "Both -EnableInterfaceTools and -SkipInterfaceTools were provided; interface tools will remain disabled."
 }
-
+$shouldBuildInterfaceTools = $pdgFeatures.BindingsGen.Enabled
 $pdgCmakeInterfaceArgs = @("-DCAN_BUILD_INTERFACES=OFF")
 if ($shouldBuildInterfaceTools) {
-    if (Build-BcppIfNeeded -RepoRoot $PSScriptRoot -VsGenerator "Visual Studio 17 2022") {
-        $bcppExePath = Join-Path $PSScriptRoot "$pdgBuildRoot\bcpp\Release\bcpp.exe"
-        $pdgCmakeInterfaceArgs = @("-DCAN_BUILD_INTERFACES=ON", "-DBCPP_EXECUTABLE=$bcppExePath")
+    $bcppExePath = Join-Path $PSScriptRoot "$pdgBuildRoot\bcpp\Release\bcpp.exe"
+    if (-not (Test-Path $bcppExePath)) {
+        $systemBcpp = Get-Command bcpp -ErrorAction SilentlyContinue
+        if ($systemBcpp) { $bcppExePath = $systemBcpp.Source }
     }
-    else {
-        Write-Warning-Status "Could not build bcpp; JavaScript interface regeneration disabled (CAN_BUILD_INTERFACES=OFF)."
+    $pdgCmakeInterfaceArgs = @("-DCAN_BUILD_INTERFACES=ON", "-DBCPP_EXECUTABLE=$bcppExePath")
+}
+$pdgCmakeArgs = $pdgCmakeInterfaceArgs + @("-DCMAKE_CXX_STANDARD=20", "-DPDG_NODE_OUT_DIR=$pdgNodeOutDir")
+$pdgCmakeArgs += "-DPDG_SOUND=$Sound"
+$pdgCmakeArgs += "-DUSE_CHIPMUNK=$(ConvertTo-CMakeBool $pdgFeatures.Chipmunk.Enabled)"
+$pdgCmakeArgs += "-DUSE_SPRITER=$(ConvertTo-CMakeBool $pdgFeatures.Spriter.Enabled)"
+$pdgCmakeArgs += "-DPDG_USE_WEBTRANSPORT=$(ConvertTo-CMakeBool $pdgFeatures.WebTransport.Enabled)"
+if ($pdgFeatures.WebTransport.Enabled) {
+    foreach ($name in @('picoquic','picotls','mbedtls')) {
+        $path = Join-Path $pdgFeatures.WebTransport.Cache ($name + $pdgFeatures.WebTransport.Suffix)
+        $pdgCmakeArgs += "-DFETCHCONTENT_SOURCE_DIR_$($name.ToUpperInvariant())=$path"
     }
 }
-
-$pdgCmakeArgs = $pdgCmakeInterfaceArgs + @("-DCMAKE_CXX_STANDARD=20", "-DPDG_NODE_OUT_DIR=$pdgNodeOutDir")
 if ($Headless) {
     Write-Status "Headless mode enabled; configuring PDG with PDG_HEADLESS=ON." "Cyan"
     $pdgCmakeArgs += "-DPDG_HEADLESS=ON"
 }
 
+if ($pdgFeatures.Node.Enabled) {
 # Configure main project using Visual Studio generator with ClangCL
 try {
     Write-Status "Using Visual Studio generator (MSVC)" "Cyan"
@@ -1119,11 +1065,14 @@ try {
     }
 }
 catch {
+    Show-PDGFeatures
     Write-Error-Status "Main project configuration failed: $($_)"
     exit 1
 }
 
 Write-Host ""
+}
+
 Write-Status "Configuring Dependencies" "Cyan"
 Write-Host "=======================" -ForegroundColor Cyan
 
@@ -1138,22 +1087,25 @@ else {
         Invoke-CMakeConfigure -SourcePath (Join-Path $PSScriptRoot "deps\glfw") -BuildPath "$pdgBuildRoot\glfw" -Generator $vsGen -Arguments @("-DGLFW_BUILD_EXAMPLES=OFF", "-DGLFW_BUILD_TESTS=OFF", "-DUSE_MSVC_RUNTIME_LIBRARY_DLL=OFF")
     }
     catch {
-        Write-Error-Status "GLFW configuration failed: $($_)"
-        exit 1
+        Disable-PDGFeature Glfw "GLFW configuration failed: $($_)"
+        Disable-PDGFeature Graphics "GLFW configuration failed: $($_)"
     }
 }
 
+if ($pdgFeatures.Chipmunk.Enabled) {
 # Configure Chipmunk
 Write-Status "Configuring Chipmunk Library..." "Yellow"
 try {
         $vsGen = "Visual Studio 17 2022"
-    Invoke-CMakeConfigure -SourcePath (Join-Path $PSScriptRoot "deps\chipmunk") -BuildPath "$pdgBuildRoot\chipmunk" -Generator $vsGen -Arguments @("-DBUILD_DEMOS=OFF", "-DBUILD_SHARED=OFF")
+    Invoke-CMakeConfigure -SourcePath (Join-Path $PSScriptRoot "deps\chipmunk") -BuildPath "$pdgBuildRoot\chipmunk" -Generator $vsGen -Arguments @("-DBUILD_DEMOS=OFF", "-DBUILD_SHARED=OFF", '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded$<$<CONFIG:Debug>:Debug>')
 }
 catch {
-    Write-Error-Status "Chipmunk configuration failed: $($_)"
-    exit 1
+    Disable-PDGFeature Chipmunk "Chipmunk configuration failed: $($_)"
 }
 
+}
+
+if ($pdgFeatures.Node.Enabled) {
 # Configure PNG
 Write-Status "Configuring PNG Library..." "Yellow"
 $pngConfigCopied = Copy-File-If-Exists "deps\png\scripts\pnglibconf.h.prebuilt" "deps\png\pnglibconf.h"
@@ -1170,7 +1122,7 @@ if (-not $jpegConfigCopied) {
 
 try {
         $vsGen = "Visual Studio 17 2022"
-    $jpegArguments = @("-DWITH_SIMD=ON")
+    $jpegArguments = @("-DWITH_SIMD=$(ConvertTo-CMakeBool $pdgFeatures.Simd.Enabled)")
     if ($NASM_PATH) {
         $jpegArguments += "-DCMAKE_ASM_NASM_COMPILER=$NASM_PATH"
     }
@@ -1181,8 +1133,23 @@ catch {
     exit 1
 }
 
+}
+
+if ($pdgFeatures.Node.Enabled) {
 # Configure Node.js
 Write-Status "Configuring Node.js Library..." "Yellow"
+foreach ($rustTool in @("rustc", "cargo")) {
+    $rustCommand = Get-Command $rustTool -ErrorAction SilentlyContinue
+    if (-not $rustCommand) {
+        Write-Error-Status "Node.js Temporal requires Rust and Cargo 1.86+. Install https://rustup.rs/ and restart this shell."
+        exit 1
+    }
+    $rustVersion = [regex]::Match((& $rustCommand.Source --version | Out-String), '\d+\.\d+\.\d+')
+    if (-not $rustVersion.Success -or [version]$rustVersion.Value -lt [version]'1.86.0') {
+        Write-Error-Status "$rustTool 1.86 or newer is required for Node.js Temporal."
+        exit 1
+    }
+}
 if (Test-Path "deps\node\vcbuild.bat") {
     try {
         Push-Location "deps\node"
@@ -1216,9 +1183,9 @@ if (Test-Path "deps\node\vcbuild.bat") {
         if (-not (Test-Path "out\Release")) { New-Item -ItemType Directory -Path "out\Release" -Force | Out-Null }
         
         # Set Windows SDK version for Node.js build
-        # Try to find the latest available Windows SDK version that includes what we need to build Node.js v24
+        # Try to find the latest available Windows SDK version that includes what we need to build Node.js v26
         $latestSdkVersion = $null
-        $sdkVersions = @("10.0.22621.0", "10.0.22000.0", "10.0.19041.0")
+        $sdkVersions = @(Get-InstalledWindowsSDKs | ForEach-Object { $_.Name })
         foreach ($version in $sdkVersions) {
             $sdkPath = "C:\Program Files (x86)\Windows Kits\10\Lib\$version"
             if (Test-Path $sdkPath) {
@@ -1237,7 +1204,7 @@ if (Test-Path "deps\node\vcbuild.bat") {
         
         # Run vcbuild with proper environment (using openssl-no-asm to avoid NASM requirement)
         Write-Status "Running Node.js vcbuild.bat..." "Cyan"
-        $process = Start-Process -FilePath "cmd" -ArgumentList @("/c", "vcbuild.bat", "nobuild") -Wait -PassThru -NoNewWindow
+        $process = Start-Process -FilePath "cmd" -ArgumentList @("/c", "vcbuild.bat", "nobuild", "v8temporal") -Wait -PassThru -NoNewWindow
         
         if ($process.ExitCode -ne 0) {
             throw "Node.js configuration failed with exit code $($process.ExitCode)"
@@ -1247,8 +1214,7 @@ if (Test-Path "deps\node\vcbuild.bat") {
     }
     catch {
         Write-Error-Status "Node.js configuration failed: $($_)"
-        Write-Error-Status "Node.js configuration is required. Exiting."
-        exit 1
+        Disable-PDGFeature Node "Node.js configuration failed: $($_)"
     }
     finally {
         Pop-Location
@@ -1259,6 +1225,17 @@ else {
     Write-Error-Status "Node.js configuration is required. Exiting."
     exit 1
 }
+
+}
+
+# Dependency configuration may have disabled AUTO features after the first pass.
+$resolvedArgs = $pdgCmakeArgs + @("-DUSE_CHIPMUNK=$(ConvertTo-CMakeBool $pdgFeatures.Chipmunk.Enabled)", "-DPDG_HEADLESS=$(ConvertTo-CMakeBool (-not $pdgFeatures.Graphics.Enabled))")
+try { if ($pdgFeatures.Node.Enabled) { Invoke-CMakeConfigure -SourcePath $PSScriptRoot -BuildPath $pdgMainBuildDir -Generator $vsGen -Arguments $resolvedArgs } }
+catch { $script:PDGConfigFailed = $true; Write-Error-Status "Final configuration failed: $_" }
+Save-PDGFeatures
+Show-PDGFeatures
+if ($script:PDGConfigFailed) { exit 1 }
+Remove-Item (Join-Path $PSScriptRoot '.pdg-config-failed') -Force -ErrorAction SilentlyContinue
 
 # Install the generated Windows build entry points.
 if (Test-Path "tools\make_ps1") {

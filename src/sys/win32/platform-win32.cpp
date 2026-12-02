@@ -1,3 +1,5 @@
+#include "pdg/sys/inputmanager.h"
+#include "pdg/sys/inputkeys.h"
 // -----------------------------------------------
 // platform-win32.cpp
 // 
@@ -704,6 +706,19 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
             OS::_DOUT("got WM_ActivateApp");
           #endif
 			gAppIsActive = wparam;
+            if (!wparam) { InputManager::getSingletonInstance()->cancel("focusLost"); pdg::main_cancelPointerInput(); }
+            else {
+                for(int vk=1;vk<256;++vk)if(!(GetAsyncKeyState(vk)&0x8000)) {
+                    unsigned scan=MapVirtualKeyW(vk,4); // MAPVK_VK_TO_VSC_EX, with E0/E1 prefix
+                    int physicalScan=(scan&0xff)|((scan&0xff00)?0x100:0);
+                    auto code=inputPhysicalKeyFromWindowsScan(physicalScan);if(code.empty())continue;
+                    InputSample sample;sample.code=code;InputManager::getSingletonInstance()->feed(sample);
+                }
+                for(int button=0;button<3;++button) {
+                    int vk=button==0?VK_LBUTTON:button==1?VK_RBUTTON:VK_MBUTTON;
+                    if(!(GetAsyncKeyState(vk)&0x8000)){InputSample sample;sample.kind=InputSample::Kind::MouseButton;sample.button=button;InputManager::getSingletonInstance()->feed(sample);}
+                }
+            }
 			if (!gAppIsMinimized && thePortWin) {
 				thePortWin->mNeedRedraw = true;
 		    }
@@ -805,7 +820,12 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
                 // 31    - The transition state. The value is always 0 for a WM_KEYDOWN message.
                 // ((lparam >> 16) & 0x1ff) would be physical key scan code + extended code
                 // but we are just going to use the virtual key code
-				int keyCode = wparam; 
+				int keyCode = wparam;
+                auto physical = wparam == VK_HELP ? std::string("Help") : inputPhysicalKeyFromWindowsScan((lparam >> 16) & 0x1ff);
+                unsigned inputModifiers = (gShiftKeyDown?1:0)|(gControlKeyDown?2:0)|(gAltKeyDown?4:0)|(gMetaKeyDown?8:0);
+                WCHAR keyLabel[64];char keyLabelUtf8[256]={0};
+                int keyLabelLength=GetKeyNameTextW(static_cast<LONG>(lparam),keyLabel,64);
+                if(keyLabelLength>0)WideCharToMultiByte(CP_UTF8,0,keyLabel,keyLabelLength,keyLabelUtf8,255,nullptr,nullptr);
 
 		        if (wparam != gLastKeyDown) { // as long as this is not a repeat, send the event
 		            if (keyState) {
@@ -818,7 +838,10 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
     		        ki.keyCode = wparam;
     		        
     		        // TODO: more comprehensive key remapping using something like remapKeyboardChar above
-					if (ki.keyCode == VK_DELETE) {
+					if (ki.keyCode == VK_HELP) {
+                        wparam = key_Help;
+                        sendKeyPress = true;
+                    } else if (ki.keyCode == VK_DELETE) {
 						wparam = key_Delete;
 						sendKeyPress = true;
 					} else if (ki.keyCode == VK_UP) {
@@ -847,9 +870,9 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 						sendKeyPress = true;
 					}
     		        if (keyState) {
-        				main_handleKeyDown(keyCode, wparam);
+                    main_handleKeyDown(keyCode, wparam, physical.c_str(), inputModifiers, keyLabelUtf8);
         			} else {
-        				main_handleKeyDown(keyCode, wparam);
+                    main_handleKeyUp(keyCode, wparam, physical.c_str(), inputModifiers, keyLabelUtf8);
         			}
 			// CATAN SPECIFIC STUFF
 // 					else if((eventType == eventType_KeyDown) &&
@@ -1182,6 +1205,10 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 		  #ifdef DEBUG_EVENTS
             OS::_DOUT("got WM_close");
           #endif
+			if (thePortWin == winGfxMgr->getMainPort()) {
+				main_requestQuit();
+				return 0;
+			}
 			thePortWin->resetCursor();
 			WinAPI::DestroyWindow(thePortWin->mWindow);
 			return 0;

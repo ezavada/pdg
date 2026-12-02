@@ -14,6 +14,17 @@ exports.install = function(pdg, options) {
     var session = {paused: false, onPause: [], page: options.page || 0, title: options.title,
         instructions: 'Left/Right: page | Space or background click: pause | Esc: close'};
     pdg.visualTestSession = session;
+    // Pages that specify only a window size should open in the screen center.
+    // Keep explicit positions used by the multi-monitor tests intact.
+    if (pdg.gfx && typeof pdg.gfx.getScreenBounds === 'function') {
+        var createWindowPort = pdg.gfx.createWindowPort;
+        pdg.gfx.createWindowPort = function(rect) {
+            var args = Array.prototype.slice.call(arguments);
+            if (rect.left === 0 && rect.top === 0)
+                args[0] = new pdg.Rect(rect).center(this.getScreenBounds());
+            return createWindowPort.apply(this, args);
+        };
+    }
     session.now = function() { return (session.paused ? pausedAt : clock()) - skipped; };
     // Only the JavaScript-facing scheduler clock changes. Native timers and
     // physics retain their real clock and are suspended by TimerManager.pause.

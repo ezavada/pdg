@@ -4,6 +4,7 @@ const path = require('path');
 const cp = require('child_process');
 const root = path.resolve(__dirname, '../..');
 const catalog = [
+    {id:'typescript-dependencies', file:'typescript_dependencies.test.js'},
     {id:'ios-network-transport', file:'ios_network_transport.test.js'},
     {id:'network-transport', file:'network_transport.test.js'},
     {id:'webtransport', file:'webtransport.test.js'},
@@ -13,10 +14,11 @@ const catalog = [
     {id:'test-options', file:'test_options.test.js'},
     {id:'unit-output', file:'unit_output.test.js'},
     {id:'node-build', file:'node_build.test.js', posix:true},
+    {id:'node-cache', file:'node_cache.test.js'},
     {id:'wasm-release', file:'wasm_release.test.js', posix:true},
     {id:'perf-runner', file:'perf_runner.test.js'},
     {id:'perf-comparison', file:'perf_comparison.test.js'},
-    {id:'perf-measurement', file:'perf_measurement.test.cpp', cpp:true}
+    {id:'perf-measurement', file:'perf_measurement.test.cpp', cpp:true, sources:['../perf_tests/quick.cpp']}
 ];
 
 function main(args) {
@@ -69,10 +71,11 @@ function main(args) {
                 temporary = fs.mkdtempSync(path.join(env.tempDir, 'perf-measurement-'));
                 const compiler = process.env.CXX || (process.platform === 'win32' ? 'cl.exe' : 'c++');
                 const binary = path.join(temporary, process.platform === 'win32' ? 'measurement.exe' : 'measurement');
-                const source = path.join(__dirname, entry.file);
+                const sources = [path.join(__dirname, entry.file), ...(entry.sources || []).map(file => path.join(__dirname, file))];
+                const includes = path.join(root, 'deps');
                 const msvc = /^(cl|clang-cl)(\.exe)?$/i.test(path.basename(compiler));
-                run(compiler, msvc ? ['/nologo', '/std:c++20', '/EHsc', '/UNDEBUG', source, '/Fe:' + binary] :
-                    ['-std=c++20', '-UNDEBUG', source, '-o', binary], temporary);
+                run(compiler, msvc ? ['/nologo', '/std:c++20', '/EHsc', '/UNDEBUG', '/I' + includes, ...sources, '/Fe:' + binary] :
+                    ['-std=c++20', '-UNDEBUG', '-I' + includes, ...sources, '-o', binary], temporary);
                 run(binary, [], temporary);
             } else {
                 run(process.execPath, [path.join(__dirname, entry.file)]);

@@ -3,11 +3,11 @@
 #include "pdg/sys/animated.h"
 #include "pdg/sys/animationpose.h"
 #include "pdg/sys/physicsconstraint.h"
+#include "pdg/sys/joint.h"
 #include <array>
 #include <optional>
 namespace pdg {
 class Sprite;
-#ifdef PDG_SPRITER_SUPPORT
 /** Animated controls over one bone in a Sprite's current rig.
  * Absolute operations override individual channels; relative operations modify
  * fresh authored samples. Handles become invalid when their rig is replaced.
@@ -37,6 +37,7 @@ class Sprite;
  */
 class Bone : public Animated<Bone> {
     friend class Sprite;
+    friend class SpriteAnimationSnapshot;
 public:
 #ifdef PDG_COMPILING_FOR_SCRIPT_BINDINGS
     SCRIPT_OBJECT_REF mBoneScriptObj;
@@ -60,21 +61,61 @@ public:
     Offset getSize() const override;
     float getWidth() const override { return getSize().x; }
     float getHeight() const override { return getSize().y; }
+    Joint* getJoint() const;
+    std::vector<Bone*> getChildren() const;
+#ifndef PDG_INTERNAL_LIB
+private:
+#endif
+    /// @cond INTERNAL
     /// Set finite ordered local angle limits in radians, spanning at most one turn.
     Bone& setIKLimits(double minimum,double maximum);
     /// Reuse an active rotary limit joining this bone's physical Part and its parent.
     Bone& setIKLimits(PhysicsConstraint& constraint);
+    Bone& setIKJoint(Joint& joint);
+    BoneJointAttributes getJointAttributes() const;
+    Bone& setJointAttributes(const BoneJointAttributes& attributes);
+    std::vector<double> scriptJointAttributes(int operation,const std::vector<double>& values);
     Bone& clearIKLimits();
     bool hasIKLimits() const;
     double getIKMinAngle() const;
     double getIKMaxAngle() const;
+    /// @endcond
+#ifndef PDG_INTERNAL_LIB
+public:
+#endif
+    /// Rotation around this bone's longitudinal axis, in radians; data only except debug drawing.
+    float getTwist() const;
+    /// Assign this joint to parent-chain IK. Weight biases angle allocation; stiffness is torque/radian.
+    Bone& setTwistChain(double weight=1,double stiffness=1);
+    Bone& clearTwistChain();
+    bool hasTwistChain() const;
+    double getTwistWeight() const;
+    double getTwistStiffness() const;
+    /// Sum resolved local twists through assigned parents, stopping before an unassigned joint.
+    double getChainTwist() const;
+    Bone& twistTo(float radians, double seconds=0, EasingFunc easing=easeInOutQuad);
+    Bone& twistBy(float radians, double seconds=0, EasingFunc easing=easeInOutQuad);
+    Bone& setTwistLimits(double minimum,double maximum);
+    Bone& clearTwistLimits();
+    bool hasTwistLimits() const;
+    double getTwistMinAngle() const;
+    double getTwistMaxAngle() const;
+    /// Torque magnitude beyond which the twist limit breaks; assigned chains exhaust all travel first. Zero disables breaking.
+    Bone& setTwistBreakTorque(double torque);
+    double getTwistBreakTorque() const;
+    /// Supply signed torque. Assigned chains deform by torque/stiffness and transmit the load through parents.
+    Bone& applyTwistTorque(double torque);
+    double getTwistTorque() const;
+    bool isTwistBroken() const;
+    /// Repair the twist limit; retains the current twist, clamped to the restored limits.
+    Bone& resetTwistBreak();
     // Internal pose evaluation: clocks are advanced by Sprite, never by getters.
     void apply(AnimationPose& pose,bool constraintsOnly=false);
     void sample(const AnimationPose& pose);
     void invalidate();
     std::optional<std::pair<double,double>> rotationLimits(const AnimationPose&) const;
 protected:
-    Bone(Sprite*,std::shared_ptr<const AnimationRig>,AnimationBoneId);
+    Bone(Sprite*,std::shared_ptr<const AnimationRigDefinition>,AnimationBoneId);
     ~Bone() override;
     void validateScriptRead() const override;
     void validateTransformEdit() const override;
@@ -92,18 +133,28 @@ protected:
     void centerChanged(const Offset&) override { animationValuesChanged(); }
     void flipChanged(bool,bool) override;
 private:
+    void synchronizeJointAttributes() const;
     Sprite* mOwner;
-    std::shared_ptr<const AnimationRig> mRig;
+    std::shared_ptr<const AnimationRigDefinition> mRig;
     AnimationBoneId mId;
     AnimationTransform mSample;
     std::array<int,15> mModes;
     double mReferenceWidth=1,mReferenceHeight=1;
     float mInfluence=1;
     PhysicsConstraint* mLimit=nullptr;
+    Joint* mJointLimit=nullptr;
     bool mHasLimits=false;
     double mMinimum=0,mMaximum=0;
+    bool mTwistAssigned=false;
+    double mTwistWeight=1,mTwistStiffness=1;
+    struct TwistState { std::vector<double> angles,torques,requests; };
+    std::vector<Bone*> twistChain() const;
+    TwistState resolveTwist(const Bone* overrideBone=nullptr,float overrideValue=0) const;
+    float mTwist=0;
+    bool mHasTwistLimits=false,mTwistBroken=false;
+    double mTwistMinimum=0,mTwistMaximum=0,mTwistBreakTorque=0,mTwistTorque=0;
+    Bone& animateTwist(float radians,double seconds,EasingFunc easing,bool relative);
     const void* mGeometryRig=nullptr;
 };
-#endif // PDG_SPRITER_SUPPORT
 }
 #endif

@@ -27,6 +27,7 @@
 
 TESTS = test/*.js
 PLATFORM = $(shell uname)
+PDG_NODE ?= $(PDG_ROOT)/tools/node
 
 all: build
 
@@ -42,12 +43,13 @@ compile-verbose:
 	node-gyp -verbose build
 
 check-dylib:
-    # Node supplies zlib for Spriter snapshot compression as well as Node/V8 APIs.
+    # Node supplies OpenSSL, zlib and Node/V8 APIs. Compare actual host exports
+    # so expected imports stay quiet and unexpected dynamic lookups remain visible.
     ifeq ($(PLATFORM),Darwin)
-	    -@nm -mu $(PDG_ROOT)/node_modules/pdg/build/Release/pdg.node | grep "dynamically looked" | grep -v "__ZNK2v8" \
-		    | grep -v "__ZN4node" | grep -v "__ZN2v8" | grep -v "_ev_" | grep -v "_MOZ_Z_" | grep -v "_objc_msgSend" \
-		    | grep -v "_node_module_register" \
-		    | awk '!/ external _(compress2|inflate|inflateEnd|inflateInit_) \(dynamically looked up\)$$/'
+	    -@{ nm -gUj "$(PDG_NODE)" | awk '{ print "NODE_EXPORT", $$0 }'; \
+		    nm -mu "$(PDG_ROOT)/node_modules/pdg/build/Release/pdg.node"; \
+		    } | awk '$$1 == "NODE_EXPORT" { exports[$$2] = 1; next } \
+		        /\(dynamically looked up\)/ && !($$3 in exports)'
     else
 	    -@nm -u $(PDG_ROOT)/node_modules/pdg/build/Release/pdg.node | grep -v "@@" | grep -v "_ZNK2v8" \
 		    | grep -v "_ZN4node" | grep -v "_ZN2v8" | grep -v " ev_" | grep -v " EVP_" | grep -v " deflate" | grep -v " inflate" \

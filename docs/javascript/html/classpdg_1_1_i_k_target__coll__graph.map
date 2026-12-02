@@ -1,0 +1,9 @@
+<map id="IKTarget" name="IKTarget">
+<area shape="rect" id="Node000001" title="Animate a registered IK endpoint&#39;s desired position and orientation. Obtain through Part::ik...." alt="" coords="14,177,84,203"/>
+<area shape="rect" id="Node000002" href="$classpdg_1_1_animated.html" title="something that can be automatically moved, spun or resized over time." alt="" coords="5,5,82,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="47,46,51,177,46,176,42,47"/>
+<area shape="rect" id="Node000003" href="$classpdg_1_1_i_k_target.html" title="Animate a registered IK endpoint&#39;s desired position and orientation. Obtain through Part::ik...." alt="" coords="64,80,135,106"/>
+<area shape="poly" id="edge3_Node000003_Node000002" title=" " alt="" coords="62,41,93,79,88,81,62,46"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="89,120,58,178,53,175,83,120"/>
+<area shape="poly" id="edge4_Node000003_Node000003" title=" " alt="" coords="151,85,161,93,153,101,136,103,134,98,151,96,156,93,151,90"/>
+</map>

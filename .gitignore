@@ -12,6 +12,8 @@ lib-cov
 .DS_Store
 .pdgrc
 .pdgrc.mak
+/.pdg-features.json
+/.pdg-config-failed
 /build/
 deps/node/deps/cares/build/
 ios/build/
@@ -28,6 +30,7 @@ tools/repl
 /node_modules
 /pdg
 /pdg.exe
+/pdg-debug.exe
 test/pdg
 test/pdg.exe
 test/debug.html

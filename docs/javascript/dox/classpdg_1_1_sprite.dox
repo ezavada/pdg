@@ -15,10 +15,10 @@ Things that happen to a sprite that might require intervention, such as collisio
 
 Inverse kinematics
 ------------------
-Use addAnimationIK() to register a two-bone constraint on a supported animation
-rig. Update its target with setAnimationIKTarget() and inspect the latest solve
-with getAnimationIKResult(). The returned constraint ID is a pose modifier ID;
-use removeAnimationModifier() to remove the constraint.
+Use createIK() to register an ordered Part chain with a built-in or custom solver.
+Set its target through the receiving Part's setIKTarget() or the IKController.
+The chain reads shared Joint limits and uses configured physical drives for
+dynamic Parts. Dispose the controller to release its registration.
 
 Helpers
 ------

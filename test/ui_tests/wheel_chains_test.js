@@ -23,9 +23,8 @@ function reset() {
     if(axle)layer.removeSprite(axle);
     torqueHandle=0;
     Object.assign(state,{time:0,target:P(400,330),position:P(400,330),velocity:P(0,0),shake:false,shakeWeight:0,shakeOffset:0,free:false,drag:false,torque:0,braking:false});
-    rig=createWheelRig(pdg,layer,state.position,state.follow?pdg.animationRoot_Follow:pdg.animationRoot_Fixed);
+    rig=createWheelRig(pdg,layer,state.position,state.follow?pdg.rigRoot_Follow:pdg.rigRoot_Fixed);
     rig.addArtwork();setDebug(state.debug);
-    rig.sprite.setAnimationPhysicsMode(pdg.animationPhysics_Dynamic,'wheel',false,0);
     axle=layer.createSprite();axle.setLocation(state.position);
     axle.setupPhysicsBody().setMode(pdg.physicsBody_Kinematic);
     holdAxle();
@@ -47,20 +46,20 @@ function reset() {
 }
 function setDebug(enabled) {
     state.debug=enabled;
-    rig.sprite.setAnimationDebugDraw(enabled?pdg.animationDebug_Bones:pdg.animationDebug_None);
+    rig.setDebug(enabled);
 }
 function setTorque(value) {
     if(state.free && value!==0)return;
     value=Math.max(-torqueLimit,Math.min(torqueLimit,value));
-    if(torqueHandle)rig.sprite.physics.removeForce(torqueHandle);
-    state.torque=value;state.braking=false;brake.setMaxForce(0);
-    torqueHandle=value?rig.sprite.physics.addContinuousTorque(value*10000):0;
+    if(torqueHandle)rig.wheel.removeForce(torqueHandle);
+    state.torque=value;state.braking=false;brake.updateAttributes(new pdg.JointAttributes().setMaxTorque(0));
+    torqueHandle=value?rig.wheel.addContinuousTorque(value*10000):0;
 }
 function coast(){setTorque(0);}
-function stop() {if(state.free)return;coast();state.braking=true;brake.setMaxForce(120*10000);}
+function stop() {if(state.free)return;coast();state.braking=true;brake.updateAttributes(new pdg.JointAttributes().setMaxTorque(120*10000));}
 function holdAxle() {
-    axle.physics.createPivotJoint(rig.wheel);
-    brake=axle.physics.createMotor(rig.wheel,0,0);
+    axle.physics.createJoint(rig.wheel,pdg.hingeJoint());
+    brake=axle.physics.createJoint(rig.wheel,pdg.chipmunk.motor(0,0));
 }
 function release() {
     if(state.free)return;
@@ -79,13 +78,12 @@ function flip(axis) {
     // reflection, then restore its setting against the stationary support.
     const wasBraking=state.braking;
     axle.physics.disconnect();
-    if(axis==='x')rig.sprite.setFlipX(!rig.sprite.isFlippedX());
-    else rig.sprite.setFlipY(!rig.sprite.isFlippedY());
+    rig.flip(axis);
     const actual=rig.wheel.getState();
     state.position=P(actual.x,actual.y);state.target=P(actual.x,actual.y);
     state.velocity=P(0,0);state.shakeWeight=state.shakeOffset=0;
     axle.setLocation(state.position);holdAxle();
-    brake.setMaxForce(wasBraking?120*10000:0);
+    brake.updateAttributes(new pdg.JointAttributes().setMaxTorque(wasBraking?120*10000:0));
     if(state.free)axle.physics.disconnect();
 }
 function button(label,y,action,active=()=>false) {buttons.push({label,bounds:R(825,y,1070,y+38),action,active});}
@@ -118,9 +116,9 @@ function advanceChecks() {
     }
     const error=rig.jointError();state.maxJointError=Math.max(error,state.maxJointError);
     check(error<4,'Chain pivot separated by '+error+' cm');
-    check(Math.abs(rig.sprite.physics.getMass()-24)<1e-6,'Assembly mass changed');
+    check(Math.abs(rig.getMass()-24)<1e-6,'Assembly mass changed');
     if(!state.free)check(Math.hypot(wheel.x-state.position.x-state.shakeOffset,wheel.y-state.position.y)<1,
-        'Wheel left its physical axle');
+        'Wheel exceeded the axle trajectory tolerance');
     if(phase===0 && elapsed>2) {
         restExtension=rig.extension();state.target=P(460,290);state.shake=true;phase++;phaseStarted=state.time;
     } else if(phase===1 && elapsed>2) {
@@ -141,6 +139,9 @@ function advanceChecks() {
             stop();phase++;phaseStarted=state.time;
         }
     } else if(phase===3 && elapsed>4) {
+        // Chain loads keep oscillating under a bounded brake. Allow settling
+        // within a deadline instead of sampling one display-dependent instant.
+        if(Math.abs(wheel.angularVelocity)>=.3 && elapsed<8)return;
         check(Math.abs(wheel.angularVelocity)<.3,'Bounded brake did not slow the wheel');
         release();phase++;phaseStarted=state.time;
     } else if(phase===4 && elapsed>2) {
@@ -149,7 +150,7 @@ function advanceChecks() {
         check(Math.hypot(frame.x-wheel.x,frame.y-wheel.y)<.01,'Following Sprite lost its physical root');
         regrip();phase++;phaseStarted=state.time;
     } else if(phase===5 && elapsed>.5) {
-        check(rig.sprite.getAnimationPhysicsMode('wheel')===pdg.animationPhysics_Dynamic,'Wheel lost dynamic control');
+        check(rig.wheel.getMode()===pdg.physicsBody_Dynamic,'Wheel lost dynamic control');
         console.log('PASS: torque, axle movement, outward extension, live reflection, braking, release and regrip.');
         console.log(JSON.stringify({frames:state.frames,maxJointError:state.maxJointError,restExtension,spinExtension:spinExtension/spinSamples,spinPeak}));
         finish();
@@ -158,7 +159,7 @@ function advanceChecks() {
 layer.onPostDrawLayer(()=>{
     if(finished)return false;
     try {
-        state.frames++;
+        state.frames++;rig.updateFrame();rig.drawDebug(port);
         text('WHEEL + CHAINS',30,42,26,'#f2f6f9');
         text('Apply torque. Coast and brake. Flip a moving assembly.',32,74,16,'#8fa8ba');
         text('AXLE CONTROL',825,140,14,'#91afc3');
@@ -171,8 +172,8 @@ layer.onPostDrawLayer(()=>{
         port.drawLine(P(frame.x,frame.y-9),P(frame.x,frame.y+9),stroke('#fff',2));
         text((state.free?'Free':'Held')+' / '+(actual.angularVelocity*60/(2*Math.PI)).toFixed(1)+' RPM',825,653,14);
         text('Motor: '+state.torque.toFixed(0)+' N m'+(state.braking?'  BRAKING':''),825,677,14);
-        text('Inertia: '+(rig.sprite.physics.getMomentOfInertia()/10000).toFixed(2)+' kg m²',825,701,13);
-        text('Momentum: '+(rig.sprite.physics.getAngularMomentum()/10000).toFixed(2)+' kg m²/s',825,725,13);
+        text('Inertia: '+(rig.getMomentOfInertia()/10000).toFixed(2)+' kg m²',825,701,13);
+        text('Momentum: '+(rig.getAngularMomentum()/10000).toFixed(2)+' kg m²/s',825,725,13);
         text('24 kg / '+(state.follow?'Follow frame':'Fixed frame'),825,749,12,'#91afc3');
         text('Drag the wheel to move it. F changes frame policy and resets. Esc closes.',32,787,13,'#91afc3');
         if(!interactive)advanceChecks();

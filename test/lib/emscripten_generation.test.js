@@ -11,7 +11,7 @@ const copy = value => JSON.parse(JSON.stringify(value));
 
 // Check the actual source-driven output, without loading any PDG runtime.
 const generated = outputs();
-for (const [name, content] of generated) assert.strictEqual(fs.readFileSync(path.join(root, name), 'utf8'), content, name);
+for (const [name, content] of generated) assert.strictEqual(fs.readFileSync(path.join(root, name), 'utf8').replace(/\r\n/g, '\n'), content, name);
 assert.deepStrictEqual([...outputs()], [...generated], 'Generation is deterministic');
 const report = JSON.parse(generated.get('src/bindings/emscripten/coverage.json'));
 assert(report.members.some(entry => entry.name === 'MemBlock.getData' && entry.status === 'generated'));
@@ -32,7 +32,7 @@ for (const [filename, status] of [
     assert.strictEqual(new Set(names).size, names.length, filename);
     assert.deepStrictEqual(names.sort(), report.members.filter(m => m.status === status).map(m => m.name).sort(), filename);
     if (review.inventory_sha256) assert.strictEqual(review.inventory_sha256,
-        require('crypto').createHash('sha256').update(fs.readFileSync(path.join(root, review.inventory))).digest('hex'));
+        require('crypto').createHash('sha256').update(fs.readFileSync(path.join(root, review.inventory), 'utf8').replace(/\r\n/g, '\n')).digest('hex'));
 }
 const customSource = fs.readFileSync(path.join(root, 'src/bindings/emscripten/pdg_em_custom.inc'), 'utf8');
 assert(!/\b\w+_Extra\b/.test(customSource), 'Routine registrations must not hide behind Extra macros');
@@ -79,7 +79,9 @@ assert.strictEqual(compileSignature('Value&','Value&&','Value&&').status,0);
 assert.match(compileSignature('Value&','Value&','Value&&').stderr,/native parameter qualifiers disagree/);
 assert(production.includes('pdg::EmscriptenSignatureCheck<&pdg::Port::setFontForStyle, pdg::EmscriptenAnyNativeType, pdg::Font*, pdg::EmscriptenAnyNativeType>'));
 assert(production.includes('EmscriptenSignatureCheck<&pdg::Camera::getEffects, pdg::Camera&>'));
-assert(production.includes('pdg::PhysicsBody&, pdg::Point const&, pdg::Point const&'));
+assert(production.includes('EmscriptenSignatureCheck<&pdg::Joint::attachBodies, pdg::EmscriptenAnyNativeType, pdg::PhysicsBody&, pdg::PhysicsBody&>'));
+assert(!production.includes('&pdg::PhysicsBody::createPinJoint'));
+assert(!production.includes('&pdg::PhysicsBody::getConstraintCount'));
 assert(!customSource.includes('browserRetain(&p.getBodyA())'));
 const constOwner={name:'Handle',type:'class',native_binding:{type:'pdg::Handle',ownership:'retained',browser:{generate:true}}};
 const constResult={name:'get',type:'function',native:true,params:[],returns:'object Handle',
@@ -209,6 +211,9 @@ const retainedApi = {name:'pdg', schemas:{}, binding_adapters:{}, interface:[
         interface:[{name:'lookup',type:'function',native:true,params:[],returns:'object Token'},
             {name:'store',type:'function',native:true,params:[{name:'token',type:'object Token'}]}]}
 ]};
+const factoryApi = {name:'pdg',schemas:{},binding_adapters:{},interface:[{name:'Voice',type:'class',interface:[],native_binding:{type:'pdg::Voice',ownership:'retained',browser:{generate:true,constructors:[{factory:'pdg::makeVoice'}]}}}]};
+const factoryOutput=generate(factoryApi,'',{members:{},sources:[]});
+assert(factoryOutput.cpp.includes('.smart_ptr_constructor("VoiceHandle", &pdg::makeVoice)'), 'Factory constructors register their shared ownership handle');
 const retainedOutput = generate(retainedApi, '', {members:{},sources:[]});
 assert(retainedOutput.cpp.includes('EmscriptenRetained<pdg::Token> : std::true_type'));
 assert(retainedOutput.cpp.includes('EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Shelf, &pdg::Shelf::lookup>::pointer>::binding'));
@@ -568,6 +573,10 @@ defaultMethod.native_binding = {symbol:'pdg::adapterFunction'};
 assert(!renderBinding(defaultOwner, defaultMethod, defaultApi).includes('EmscriptenCheckedMethod'), 'Free helpers do not inherit native member exception policy');
 defaultOwner.native_binding.browser.support_bindings = [{name:'_nativeHelper',symbol:'pdg::Thing::helper'}];
 assert(generate(defaultApi, '', manual).cpp.includes('.function("_nativeHelper", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Thing, &pdg::Thing::helper>::pointer>::binding)'));
+defaultOwner.native_binding.browser.support_bindings.push({name:'_timedHelper',symbol:'pdg::Thing::move',
+    signature:'pdg::Thing&(double)',returns:'this',browser:{exceptions:'javascript'}});
+assert(generate(defaultApi, '', manual).cpp.includes('.function("_timedHelper", &pdg::EmscriptenReceiverMethod<'),
+    'Fluent support calls discard native references instead of exposing temporary retained handles');
 defaultOwner.native_binding.browser.defaults.exceptions = 'ignore';
 assert.throws(() => generate(defaultApi, '', manual), /Unknown browser exception policy/);
 const guardedMethod = copy(method);
@@ -669,7 +678,7 @@ for (const name of ['useConfig','getConfigString','getConfigLong','getConfigFloa
     'setConfigString','setConfigLong','setConfigFloat','setConfigBool']) {
     ConfigManager.prototype[name] = function() { seen = Array.from(arguments); return 'native-result'; };
 }
-const bindings = {MemBlock, Serializer, Deserializer, TileLayer, ConfigManager};
+const bindings = {MemBlock, Serializer, Deserializer, TileLayer, ConfigManager, _createHexLayer() {}};
 const moduleForTest = {exports:{}};
 vm.runInNewContext(generated.get('src/bindings/emscripten/pdg_em_generated.js'), {
     exports:moduleForTest.exports, require(name) { assert.strictEqual(name, 'pdg_em_runtime'); return {install, installValidation(target, specs) {
@@ -707,6 +716,16 @@ assert.throws(() => config.setConfigString('key', null), TypeError);
 assert.throws(() => config.setConfigBool('key', 'true'), TypeError);
 config.setConfigBool('key', false);
 assert.deepStrictEqual(seen, ['key', false]);
+
+// Explicit handwritten wrappers may preserve legacy argument coercion while
+// their native entry points remain generated and signature checked.
+const manualWrapperOwner = copy(defaultOwner);
+manualWrapperOwner.native_binding.browser.defaults = {arguments:'idl'};
+const manualWrapperMethod = {name:'legacy',type:'function',returns:'void',params:[
+    {name:'offset',type:'number int',optional:true,default_value:'0'}
+],native_binding:{symbol:'Thing::legacy',browser:{wrapper:false}}};
+assert.strictEqual(wrapperSpec(manualWrapperOwner,manualWrapperMethod,defaultApi),null);
+assert(renderBinding(manualWrapperOwner,manualWrapperMethod,defaultApi).includes('Thing::legacy'));
 
 // Overloads, receiver identity, static calls, named defaults and optional class
 // capabilities are generic machinery rather than per-method exceptions.

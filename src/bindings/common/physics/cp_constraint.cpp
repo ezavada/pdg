@@ -51,11 +51,11 @@ namespace pdg {
 #define REQUIRE_CONSTRAINT_TYPE(prop, type) \
     if (!PDG_NATIVE_C_CASE(CONSTRAINT_PREDICATE_##type)) { CR \
         THROW_TYPE_ERR("cpConstraint.set" #prop "() not valid for this constraint type"); CR \
-        RETURN_UNDEFINED; CR \
+        RETURN_UNDEFINED_NOW; CR \
     }
 #define UNDEFINED_UNLESS_CONSTRAINT_TYPE(type) \
     if (!PDG_NATIVE_C_CASE(CONSTRAINT_PREDICATE_##type)) { CR \
-        RETURN_UNDEFINED; CR \
+        RETURN_UNDEFINED_NOW; CR \
     }
 
 #define CONSTRAINT_CUSTOM_PROPERTY_IMPL(prop, type, contype, cpgetcode, cpsetcode) \
@@ -103,7 +103,18 @@ WRAPPER_INITIALIZER_IMPL_CUSTOM(cpConstraint, )
 	END
 
 CUSTOM_GETTER_IMPL(cpConstraint, Type, STRING, 0, , ,
-	const char* theType = (const char*)cpConstraintGetUserData(self), () );
+	const char* theType = "MechanicalJoint"; CR
+	if (PDG_NATIVE_C_CASE(cpConstraintIsPinJoint)) theType = "PinJoint"; CR
+	else if (PDG_NATIVE_C_CASE(cpConstraintIsSlideJoint)) theType = "SlideJoint"; CR
+	else if (PDG_NATIVE_C_CASE(cpConstraintIsPivotJoint)) theType = "PivotJoint"; CR
+	else if (PDG_NATIVE_C_CASE(cpConstraintIsGrooveJoint)) theType = "GrooveJoint"; CR
+	else if (PDG_NATIVE_C_CASE(cpConstraintIsDampedSpring)) theType = "SpringJoint"; CR
+	else if (PDG_NATIVE_C_CASE(cpConstraintIsDampedRotarySpring)) theType = "RotarySpring"; CR
+	else if (PDG_NATIVE_C_CASE(cpConstraintIsRotaryLimitJoint)) theType = "RotaryLimit"; CR
+	else if (PDG_NATIVE_C_CASE(cpConstraintIsRatchetJoint)) theType = "Ratchet"; CR
+	else if (PDG_NATIVE_C_CASE(cpConstraintIsGearJoint)) theType = "Gear"; CR
+	else if (PDG_NATIVE_C_CASE(cpConstraintIsSimpleMotor)) theType = "Motor"; CR
+	, () );
 CP_GETTER_IMPL(cpConstraint, Impulse, NUMBER)
 CP_PROPERTY_IMPL(cpConstraint, MaxForce, NUMBER)
 CP_PROPERTY_IMPL(cpConstraint, ErrorBias, NUMBER)
@@ -139,7 +150,7 @@ CUSTOM_GETTER_IMPL(cpConstraint, Anchor, OFFSET, 0, , ,
 	} else IF_CONSTRAINT_TYPE(SpringJoint) { CR
 		anchor = PDG_NATIVE_C_CALL(cpDampedSpringGetAnchorA, self);
 	} else { CR
-		RETURN_UNDEFINED; CR
+		RETURN_UNDEFINED_NOW; CR
 	} CR
 	pdg::Offset theAnchor(anchor.x, anchor.y), () )
 CUSTOM_SETTER_IMPL(cpConstraint, Anchor, OFFSET, 1, , ,
@@ -171,7 +182,7 @@ CUSTOM_GETTER_IMPL(cpConstraint, OtherAnchor, OFFSET, 0, , ,
 	} else IF_CONSTRAINT_TYPE(SpringJoint) { CR
 		anchor = PDG_NATIVE_C_CALL(cpDampedSpringGetAnchorB, self);
 	} else { CR
-		RETURN_UNDEFINED; CR
+		RETURN_UNDEFINED_NOW; CR
 	} CR
 	pdg::Offset theOtherAnchor(anchor.x, anchor.y), () )
 CUSTOM_SETTER_IMPL(cpConstraint, OtherAnchor, OFFSET, 1, , ,
@@ -220,10 +231,7 @@ CUSTOM_GETTER_IMPL(cpConstraint, SpringStiffness, NUMBER, 0, , ,
 	} else IF_CONSTRAINT_TYPE(RotarySpring) { CR
 		theSpringStiffness = PDG_NATIVE_C_CALL(cpDampedRotarySpringGetStiffness, self);
 	} else { CR
-		RETURN_UNDEFINED; CR
-		%#ifndef PDG_USING_JAVASCRIPT_CORE CR
-		return; CR
-		%#endif CR
+		RETURN_UNDEFINED_NOW; CR
 	}, () )
 CUSTOM_SETTER_IMPL(cpConstraint, SpringStiffness, NUMBER, 1, , ,
 	IF_CONSTRAINT_TYPE(SpringJoint) { CR
@@ -243,10 +251,7 @@ CUSTOM_GETTER_IMPL(cpConstraint, SpringDamping, NUMBER, 0, , ,
 	} else IF_CONSTRAINT_TYPE(RotarySpring) { CR
 		theSpringDamping = PDG_NATIVE_C_CALL(cpDampedRotarySpringGetDamping, self);
 	} else { CR
-		RETURN_UNDEFINED; CR
-		%#ifndef PDG_USING_JAVASCRIPT_CORE CR
-		return; CR
-		%#endif CR
+		RETURN_UNDEFINED_NOW; CR
 	}, () )
 CUSTOM_SETTER_IMPL(cpConstraint, SpringDamping, NUMBER, 1, , ,
 	IF_CONSTRAINT_TYPE(SpringJoint) { CR

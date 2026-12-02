@@ -82,7 +82,7 @@ namespace pdg
             return v8::Local<v8::Object>();
         }
         v8::Local<v8::Object> instance = maybeInstance.ToLocalChecked();
-        v8::Persistent<v8::Object> obj(isolate, instance);
+        v8::Global<v8::Object> obj(isolate, instance);
         IEventHandlerWrap* objWrapper = jswrap::ObjectWrap::Unwrap<IEventHandlerWrap>(instance);
         {
             [[maybe_unused]] v8::Local<v8::Object> obj = instance;
@@ -158,7 +158,7 @@ namespace pdg
             return v8::Local<v8::Object>();
         }
         v8::Local<v8::Object> instance = maybeInstance.ToLocalChecked();
-        v8::Persistent<v8::Object> obj(isolate, instance);
+        v8::Global<v8::Object> obj(isolate, instance);
         EventEmitterWrap* objWrapper = jswrap::ObjectWrap::Unwrap<EventEmitterWrap>(instance);
         {
             [[maybe_unused]] v8::Local<v8::Object> obj = instance;

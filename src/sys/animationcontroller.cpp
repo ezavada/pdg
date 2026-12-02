@@ -1,3 +1,4 @@
+#include "rig-profile.h"
 #include "pdg/sys/animationcontroller.h"
 #include "pdg/sys/animationtargets.h"
 #include <numbers>
@@ -17,8 +18,8 @@ void validatePose(const AnimationPose &pose, const AnimationTransform &root) {
     require(root.isValid(), "Invalid animation root transform");
     for (AnimationBoneId id = 0; id < pose.getRig()->getBoneCount(); ++id)
         pose.getWorldTransform(id, root);
-    for (AnimationBindingId id = 0; id < pose.getRig()->getBindingCount(); ++id)
-        pose.getWorldBindingTransform(id, root);
+    for (RigObjectId id = 0; id < pose.getRig()->getRigObjectCount(); ++id)
+        pose.getWorldRigObjectTransform(id, root);
 }
 double reflection(const AnimationTransform &transform) {
     return transform.scaleX * transform.scaleY < 0 ? -1 : 1;
@@ -122,6 +123,7 @@ AnimationPipeline::evaluate(const AnimationPose &base, const AnimationTransform 
                             double deltaSeconds,
                             const std::map<AnimationBoneId, AnimationTransform> &overrides,
                             const std::function<void(AnimationPose&,bool)>& controls, double simulationDeltaSeconds) {
+    detail::RigProfile::Scope profile(detail::RigProfile::Pipeline);
     require(std::isfinite(deltaSeconds) && deltaSeconds >= 0,
             "Animation delta must be finite nonnegative seconds");
     if (simulationDeltaSeconds == -1) simulationDeltaSeconds = deltaSeconds;
@@ -152,7 +154,10 @@ AnimationPipeline::evaluate(const AnimationPose &base, const AnimationTransform 
         }
     } finish{*this};
     const AnimationModifierContext context{deltaSeconds, root, mRevision, simulationDeltaSeconds};
+    bool nativeApplied=false;
+    const auto nativeConstraints=[&](){if(nativeApplied)return;nativeApplied=true;if(mNativeConstraints){auto candidate=result.copy();AnimationCallbackScope scope;mNativeConstraints(candidate,context);validatePose(candidate,root);result=std::move(candidate);}};
     for (const auto &entry : entries) {
+        if(entry->stage==animationStage_PostConstraint)nativeConstraints();
         if (!entry->enabled)
             continue;
         auto candidate = result.copy();
@@ -166,7 +171,7 @@ AnimationPipeline::evaluate(const AnimationPose &base, const AnimationTransform 
         } expire{lease};
         try {
             AnimationCallbackScope scope;
-            entry->callback(AnimationPoseView(lease), context);
+            {detail::RigProfile::Scope modifierProfile(detail::RigProfile::Modifiers);entry->callback(AnimationPoseView(lease), context);}
             validatePose(candidate, root);
             result = std::move(candidate);
         } catch (const std::exception &error) {
@@ -181,6 +186,7 @@ AnimationPipeline::evaluate(const AnimationPose &base, const AnimationTransform 
             ++mRevision;
         }
     }
+    nativeConstraints();
     if(controls)controls(result,true);
     validatePose(result,root);
     return result;

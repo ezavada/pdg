@@ -35,11 +35,11 @@ value objects, constructors and routine method registrations come from metadata.
 
 The [manual member review](manual-bindings-review.json) covers all **72 entries**
 remaining in `manual-bindings.json`. The [adapter review](adapter-bindings-review.json)
-separately covers all **117 explicit adapter mappings**. Each mapping has one
+separately covers all **132 explicit adapter mappings**. Each mapping has one
 primary reason; these are source audits, not runtime conformance claims.
 Tooling tests require both reviews to match the current coverage inventory.
 
-Current coverage is **917 generated**, **72 manual-unverified**, and **117 adapter**
+Current coverage is **1199 generated**, **72 manual-unverified**, and **132 adapter**
 entries. Following the signature audit, 29 manual registrations and 53 explicit
 adapters moved to generation (82 additional generated entries). Domain-specific
 JavaScript validation wrappers remain where needed; native generation coverage
@@ -72,17 +72,21 @@ The manual status split is **50 implemented**, **4 guarded by Spriter support**,
 
 | Remaining adapter reason | Mappings |
 | --- | ---: |
-| C string conversion and lookup | 34 |
-| Structured records, arrays and matrices | 20 |
-| Output parameters and result assembly | 10 |
-| Overload, shape and omitted argument dispatch | 11 |
-| Binary spans and backing storage | 7 |
-| Enums and 64-bit numeric representation | 17 |
-| Serialization interface upcasts | 3 |
-| Animation callback contexts and lifetime | 2 |
-| File search handle lifecycle | 3 |
-| Factories and platform integration | 5 |
-| Legacy sound argument shape | 5 |
+| c strings | 37 |
+| records | 22 |
+| out parameters | 10 |
+| dispatch | 13 |
+| bytes | 7 |
+| numeric | 17 |
+| interfaces | 3 |
+| callbacks | 3 |
+| file handles | 3 |
+| factories platform | 5 |
+| collision query results | 2 |
+| scene lifecycle | 3 |
+| grid binary uploads | 3 |
+| grid drawing callbacks | 2 |
+| grid factories ownership | 2 |
 
 The reviews record concrete conversion requirements and next steps. For example,
 Font style adapters preserve signed inputs before casting to uint32; replacing
@@ -152,6 +156,11 @@ implies `return_policy: "reference"`; it need not be repeated in native mappings
 `EmscriptenReceiverMethod` discards the native result and JavaScript supplies the
 original receiver. An unregistered native interface such as `ISerializer&` does
 not need an Embind registration solely to support call chaining.
+Declare `returns: "this"` on a fluent `support_bindings` entry as well. Otherwise
+a converted retained reference can expose a temporary `shared_ptr` to Embind's
+reference policy, leaving garbage collection with invalid native storage.
+Retained object results use the normal value policy for their `shared_ptr` wire
+value; do not apply a raw-reference return policy to those results.
 `EmscriptenOwnMethod` binds inherited member pointers to the exposed concrete
 class, so methods inherited from an unregistered interface remain callable too.
 Explicit return policies take precedence, including per-overload policies.
@@ -370,6 +379,9 @@ C++ `EasingFunc` trait performs the conversion itself. Defaults come from IDL.
 Flat scalar/callback signatures using these schema rules get argument wrappers
 automatically. Explicit native signatures, overload mappings and structural
 adapters retain their existing dispatch unless `browser.wrapper` opts in.
+An explicit `browser.wrapper: false` preserves a handwritten argument wrapper,
+including legacy coercion, while native registration and signature checks remain
+generated. Sound.play uses this policy for numeric stereo offsets.
 For example, matrix animation still needs a matrix adapter, while `diminish`,
 `increase`, `slowDown` and `speedUp` need no method-specific easing adapter.
 
@@ -556,3 +568,20 @@ Native qualifiers never change value copies
 into borrowed objects. In particular, const-reference Color/Point/Offset/Rect
 results are still independent script values, and native by-value Polygon and
 Attributes results remain values even when a wrapper allocates their storage.
+
+## Grid and pointer acceptance
+
+Grid uploads copy bounded Uint8Array views, respecting byte offsets and lengths.
+Region words and animation index/duration pairs are little-endian. Drawing
+callbacks retain their closures and receive copied coordinates; they must finish
+synchronously. LayerGroup uses retained handles, and removing a group releases
+only the reference transferred from its scene. Native layer destruction invalidates
+borrowed browser handles, including disposal through a group or scene.
+
+Camera hit queries fill optional indices from METHOD_SIGNATURE metadata. Layer
+hover defaults off; the scene hover gate defaults on and preserves layer settings.
+The shared browser unit catalog includes tilegrid and camera_pointer acceptance.
+
+The WASM makefile links inputmanager, layergroup and tilegrid, and includes
+compiler-generated dependency files. Existing objects without dependency files
+are rebuilt once so later header edits cannot leave stale engine layouts.

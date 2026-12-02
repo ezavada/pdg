@@ -1,4 +1,4 @@
-.TH "Serializer" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "Serializer" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -133,6 +133,10 @@ Serializer \- serialize data into memory
 .RI "\fBserialize_vector\fP (\fBVector\fP val)"
 .br
 .RI "serialize a \fBVector\fP's (x,y) values "
+.ti -1c
+.RI "\fBserializeDrawing\fP (\fBDrawing\fP drawing)"
+.br
+.RI "Serialize a retained drawing, including text and images\&. "
 .ti -1c
 .RI "\fBSerializer\fP \fBsetResourceMode\fP (int mode)"
 .br
@@ -904,6 +908,28 @@ serializedSize(Vector)
 
 .PP
 \fBDeserializer\&.deserialize_vector()\fP 
+.RE
+.PP
+
+.SS "serializeDrawing (\fBDrawing\fP drawing)"
+
+.PP
+Serialize a retained drawing, including text and images\&. Preserves geometry, attributes, layer order, text layout and nested drawings\&. \fBImage\fP resources follow \fBsetResourceMode()\fP\&. Fonts are recorded by descriptor; font files must be available on the destination system\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fIdrawing\fP The retained drawing to serialize\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Requires a GUI build\&. Use serialization_Complete to make image data portable\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBDeserializer::deserializeDrawing()\fP 
 .RE
 .PP
 

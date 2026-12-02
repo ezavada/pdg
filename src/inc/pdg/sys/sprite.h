@@ -46,6 +46,7 @@
 #include "pdg/sys/physicsbody.h"
 #include "pdg/sys/collider.h"
 #include "pdg/sys/part.h"
+#include "pdg/sys/ik.h"
 #include "pdg/sys/serializable.h"
 
 #ifndef PDG_NO_GUI
@@ -68,11 +69,12 @@
 #define CP_COLLIDE_TYPE_SPRITER_BOX 1313
 #endif
 
-#ifdef PDG_SPRITER_SUPPORT
 #include "pdg/sys/animationpose.h"
+#include "pdg/sys/animationrig.h"
 #include "pdg/sys/animationcontroller.h"
 #include "pdg/sys/animationphysics.h"
 #include "pdg/sys/animationdrawing.h"
+#ifdef PDG_SPRITER_SUPPORT
 // Suppress SpriterPlusPlus virtual function warnings (Clang only; MSVC does not use these pragmas)
 #if defined(__clang__)
 #pragma clang diagnostic push
@@ -88,6 +90,7 @@
 #define MAX_FRAMES_PER_SPRITE 256
 #define MAX_BREAKABLE_JOINTS_PER_SPRITE 16
 
+namespace SpriterEngine { class EntityInstance; class SpriterModel; }
 namespace pdg {
 class Bone;
 class SpriterPoseAdapter;
@@ -115,8 +118,27 @@ class Sprite : public EventEmitter, public Animated<Sprite> {
     /// @cond INTERNAL
     friend class PhysicsGraphSnapshot;
     friend class SpriteAnimationSnapshot;
+    friend class AnimationRig;
     /// @endcond
     std::vector<Part*> mParts;
+    friend class IKController;
+    friend class IKTarget;
+    struct IKChainTarget {IKController* controller;size_t count;Point target;int space;IKResult result;std::optional<Point> worldTarget;std::optional<double> orientation;};
+    std::vector<std::shared_ptr<IKController>> mIKControllers;
+    std::map<PartId,IKChainTarget> mIKChainTargets;
+    AnimatedBase* resolveScriptTarget(const std::string& selector) override;
+    bool mIKChainSolving=false;
+    std::map<PartId,IKTarget*> mIKPhysicsClaims;
+    IKTarget* mIKPhysicsEditing=nullptr;
+    uint32_t ikSnapshotSize(ISerializer*) const;
+    void serializeIK(ISerializer*) const;
+    void deserializeIK(IDeserializer*,bool endpointControls=false,bool solverIdentity=false);
+    void removeIKController(IKController&);
+    void setIKChainTarget(IKController&,Part&,const Point&,int);
+    void setIKPartTarget(Part&,const Point&,int);
+    void applyJointJiggle(double seconds,AnimationPose* pose=nullptr);
+    void solveIKControllers(double seconds,AnimationPose* pose=nullptr,const AnimationTransform* root=nullptr);
+
     PartId mNextPartId = 0;
     void animateParts(double deltaSeconds);
     std::vector<Part*> orderedParts() const;
@@ -135,6 +157,7 @@ class Sprite : public EventEmitter, public Animated<Sprite> {
     void validateProgrammedTransform() const override;
     void centerChanged(const Offset& delta) override;
     SpatialTransform partRootTransform() const;
+    friend class SoundEmitter;
     void validateInitialSnapshot(bool layerGraph = false) const;
     uint32 partSnapshotSize(ISerializer*) const;
     void serializeParts(ISerializer*) const;
@@ -150,6 +173,18 @@ public:
      * setters teleport it; dynamic bodies reject programmed movement/spin.
      */
     PhysicsBodyRef<Sprite> physics;
+    AnimationRigRef<Sprite> rig{this};
+    AnimationRig& getRig() const;
+private:
+    mutable AnimationRig* mRigView=nullptr;
+    void detachRigView();
+public:
+    AnimationRig& setupRig();
+    AnimationRig& setupRig(const AnimationRig& source);
+    void removeRig();
+private:
+    PhysicsBody* scriptPhysicsBody() const override {return &static_cast<PhysicsBody&>(physics);}
+public:
     /** Optional collision geometry; reading never creates a collider. */
     ColliderRef<Sprite> collider;
     Collider& setupCollider();
@@ -161,6 +196,19 @@ public:
      */
     PhysicsBody& setupPhysicsBody(double mass = 1, double momentOfInertia = 1);
     void removePhysicsBody();
+
+    /** Set the apparent artwork viewpoint; finite yaw and pitch in radians.
+     * Zero is the authored reference view. Positive yaw moves the viewer toward
+     * the rig's right, positive pitch above it. Angles are retained unwrapped.
+     * Drawing updaters receive this state automatically. Artwork must implement
+     * view changes; skeletal transforms, physics and camera rotation are independent.
+     * \param yaw Apparent horizontal viewing angle in radians.
+     * \param pitch Apparent vertical viewing angle in radians.
+     * \return This Sprite.
+     */
+    Sprite& setCameraFacing(double yaw, double pitch);
+    /// Return an independent apparent-viewpoint value, initially {0, 0}.
+    CameraFacing getCameraFacing() const { return mCameraFacing; }
 
     /** Create an empty independent Part with a unique nonempty name.
      * Returned pointer is borrowed; addRef() to retain it across removal. */
@@ -179,6 +227,10 @@ public:
     /// @endcond
     Part* findPart(const std::string& name) const;
     Part* getAttachmentPart() const { return mAttachmentPart; }
+    std::vector<IKController*> getIKControllers() const;
+    IKController* createIK(const std::vector<Part*>& chain, IKSolver solver = solverFABRIK, const IKOptions& options = {});
+    IKController* createIK(const std::vector<Bone*>& chain, IKSolver solver = solverFABRIK, const IKOptions& options = {});
+    IKController* createIK(std::initializer_list<Part*> chain, IKSolver solver = solverFABRIK, const IKOptions& options = {}) { return createIK(std::vector<Part*>(chain),std::move(solver),options); }
     size_t getPartCount() const { return mParts.size(); }
     std::vector<std::string> getPartNames() const;
     bool removePart(PartId id);
@@ -222,16 +274,19 @@ public:
 		action_FadeInComplete = 11,
 		action_FadeOutComplete = 12,
 		action_JointBreak = 13, // only available with chipmunk physics
-        action_AnimationPhysicsRecoveryComplete = 17, //!< physical recovery reached the requested animation control mode.
+        action_RigPhysicsRecoveryComplete = 17, //!< physical recovery reached the requested animation control mode.
+        action_IKTargetReached = 18, //!< An IK endpoint reached its desired pose.
+        action_IKTargetObstructed = 19, //!< Limits, overlapping targets or physical contact prevent reaching.
         action_BodyBreak = 16, //!< a PhysicsBody exceeded its angular-speed threshold.
         action_AnimationBlendComplete = 15, //!< blendToAnimation() or transitionToAnimation() completed; eventType_SpriteAnimate with SpriteAnimateInfo.
 
 		// touch types for SpritTouchInfo
-		touch_MouseEnter = 20, /** NOT IMPLEMENTED **/
-		touch_MouseLeave = 21, /** NOT IMPLEMENTED **/
+		touch_MouseEnter = 20,
+		touch_MouseLeave = 21,
 		touch_MouseDown = 22,
 		touch_MouseUp = 23,
 		touch_MouseClick = 24,
+        touch_MouseMove = 25,
 
 		// collision type
 		collide_None = 0,
@@ -284,8 +339,13 @@ public:
     // per instance, and uses the final pose in the current layer/port.
     void seekAnimation(const char* clip, double timeSeconds);
     void transitionToAnimation(const char* clip, double timeSeconds, double durationSeconds);
+#endif
     bool isAnimationTransitioning() const;
     double getAnimationTransitionProgress() const;
+#ifndef PDG_INTERNAL_LIB
+private:
+#endif
+    /// @cond INTERNAL
     AnimationModifierId addAnimationIK(const AnimationTwoBoneIK& config, int order = 0);
     void setAnimationIKTarget(AnimationModifierId id, double x, double y, int space = animationSpace_Rig);
     AnimationIKResult getAnimationIKResult(AnimationModifierId id) const;
@@ -317,10 +377,12 @@ public:
     void setAnimationJiggleState(AnimationModifierId id, const JiggleState&);
     /// Remove a jiggle controller. See \ref native_procedural_animation.
     void removeAnimationJiggle(AnimationModifierId id);
-    /// @cond INTERNAL
     /// \internal Numeric binding transport.
     std::vector<double> proceduralControl(int operation, const std::vector<double>& values);
     /// @endcond
+#ifndef PDG_INTERNAL_LIB
+public:
+#endif
     AnimationModifierId addAnimationModifier(AnimationPipeline::Modifier callback, int stage = animationStage_PreConstraint, int order = 0);
     void removeAnimationModifier(AnimationModifierId id);
     void clearAnimationModifiers();
@@ -338,60 +400,111 @@ public:
     void setAnimationDrawableEnabled(AnimationDrawableId id, bool enabled);
     std::string getAnimationDrawableError(AnimationDrawableId id) const;
     AnimationDrawBounds getAnimationDrawBounds() const;
-    static bool supportsAnimationPhysics();
     /** Create constrained bodies on bone-named Parts; access them through findPart(name)->physics.
      * Existing names must match an unparented Part without a body or collider with the same bone/offset.
      * Disable before changing mapped bindings, offsets or removing Parts.
      */
-    void setupAnimationPhysics(const AnimationPhysicsDefinition& definition);
+#ifndef PDG_INTERNAL_LIB
+private:
+#endif
+    /// @cond INTERNAL
+    static bool supportsRigPhysics();
+    void setupRigPhysics(const RigPhysicsDefinition& definition);
+    /// @endcond
+#ifndef PDG_INTERNAL_LIB
+public:
+#endif
     /** Generate a dynamic rig from the enabled reference skeleton. The optional
      * unitsPerMeter converts the designated root's 1 mm zero-length fallback.
-     * Parts expose generated capsules and pivot joints through collider/physics.
+     * Customize generated capsules through each Part's collider and physics interfaces.
+     * Existing shared Joints connect the generated physics bodies.
      */
-    Sprite& setupPhysicsFromAnimationRig(double totalMass, double unitsPerMeter = 1);
+    Sprite& setupRigPhysics(double totalMass, double unitsPerMeter = 1);
     /// Register a same-Sprite physical Part in the rig assembly; joints are explicit.
-    Sprite& attachAnimationPhysicsPart(Part* part, Part* parent = nullptr);
+    Sprite& attachRigPhysicsPart(Part* part, Part* parent = nullptr);
     /// Release membership/control and disconnect boundary joints, preserving internal joints.
-    Sprite& detachAnimationPhysicsPart(Part* part, bool includeDescendants = true);
-    bool isAnimationPhysicsPartAttached(const Part* part) const;
-    Sprite& setAnimationPhysicsRoot(AnimationBoneId bone);
-    Sprite& setAnimationPhysicsRoot(const char* bone);
-    AnimationBoneId getAnimationPhysicsRoot() const;
-    Sprite& clearAnimationPhysicsRoot();
-    std::vector<std::string> getAnimationPhysicsSetupWarnings() const { return mAnimationPhysicsSetupWarnings; }
-    Sprite& setAnimationPhysicsMode(int mode, double recoveryTime = 0.5, int direction = rotationDirection_AsSpecified);
-    Sprite& setAnimationPhysicsMode(int mode, AnimationBoneId bone, bool includeDescendants = false,
+    Sprite& detachRigPhysicsPart(Part* part, bool includeDescendants = true);
+    bool isRigPhysicsPartAttached(const Part* part) const;
+    Sprite& setRigPhysicsRoot(AnimationBoneId bone);
+    Sprite& setRigPhysicsRoot(const char* bone);
+    AnimationBoneId getRigPhysicsRoot() const;
+    Sprite& clearRigPhysicsRoot();
+    Sprite& setRigPhysicsRootMode(int mode);
+    int getRigPhysicsRootMode() const;
+    std::vector<std::string> getRigPhysicsSetupWarnings() const { return mRigPhysicsSetupWarnings; }
+    Sprite& setRigPhysicsMode(int mode, double recoveryTime = 0.5, int direction = rotationDirection_AsSpecified);
+    Sprite& setRigPhysicsMode(int mode, AnimationBoneId bone, bool includeDescendants = false,
         double recoveryTime = 0.5, int direction = rotationDirection_AsSpecified);
-    Sprite& setAnimationPhysicsMode(int mode, const char* bone, bool includeDescendants = false,
+    Sprite& setRigPhysicsMode(int mode, const char* bone, bool includeDescendants = false,
         double recoveryTime = 0.5, int direction = rotationDirection_AsSpecified);
-    int getAnimationPhysicsMode() const;
-    int getAnimationPhysicsMode(AnimationBoneId bone, bool includeDescendants = false) const;
-    int getAnimationPhysicsMode(const char* bone, bool includeDescendants = false) const;
-    Sprite& setAnimationPhysicsDriveSettings(const AnimationPhysicsDriveSettings& settings);
-    Sprite& setAnimationPhysicsDriveSettings(const AnimationPhysicsDriveSettings& settings, AnimationBoneId bone, bool includeDescendants = false);
-    Sprite& setAnimationPhysicsDriveSettings(const AnimationPhysicsDriveSettings& settings, const char* bone, bool includeDescendants = false);
-    std::optional<AnimationPhysicsDriveSettings> getAnimationPhysicsDriveSettings(AnimationBoneId bone) const;
-    std::optional<AnimationPhysicsDriveSettings> getAnimationPhysicsDriveSettings(const char* bone) const;
-    void disableAnimationPhysics(double recoveryTime = 0.5, int direction = rotationDirection_AsSpecified);
-    bool isAnimationPhysicsEnabled() const;
+    int getRigPhysicsMode() const;
+    int getRigPhysicsMode(AnimationBoneId bone, bool includeDescendants = false) const;
+    int getRigPhysicsMode(const char* bone, bool includeDescendants = false) const;
+    Sprite& setRigPhysicsDriveSettings(const RigPhysicsDriveSettings& settings);
+    Sprite& setRigPhysicsDriveSettings(const RigPhysicsDriveSettings& settings, AnimationBoneId bone, bool includeDescendants = false);
+    Sprite& setRigPhysicsDriveSettings(const RigPhysicsDriveSettings& settings, const char* bone, bool includeDescendants = false);
+    std::optional<RigPhysicsDriveSettings> getRigPhysicsDriveSettings(AnimationBoneId bone) const;
+    std::optional<RigPhysicsDriveSettings> getRigPhysicsDriveSettings(const char* bone) const;
+    void removeRigPhysics(double recoveryTime = 0.5, int direction = rotationDirection_AsSpecified);
+    bool hasRigPhysics() const;
     bool enableAnimationPose(const char* referenceAnimation);
     void disableAnimationPose();
     bool isAnimationPoseEnabled() const;
     std::string getAnimationRigError() const;
-    std::shared_ptr<const AnimationRig> getAnimationRig() const;
+    /** Create an empty native skeleton without an imported animation entity.
+     * Add bones incrementally, then bind artwork Parts with Part::bindToBone().
+     * Scene ownership advances Bone controls, IK and joint effects.
+     */
+    Sprite& createRig();
+    bool hasProceduralRig() const;
+    /** Add a named bone with parent-local reference geometry and length.
+     * Topology edits require removed rig physics, invalidate Bone/IK handles,
+     * and retain existing artwork Parts. Reacquire handles with getBone().
+     * Returned Bone is borrowed; retain native handles with addRef()/release().
+     */
+    Bone* createBone(const std::string& name, Bone* parent = nullptr,
+        const AnimationTransform& reference = {}, double length = 0);
+    void setBoneDefinition(const std::string& name, Bone* parent,
+        const AnimationTransform& reference, double length);
+    void removeBone(const std::string& name, bool includeDescendants = false);
+    /** Return an owned, independent Sprite assembly at its reference pose.
+     * Retains artwork and authored Joint settings, excluding playback/IK/body
+     * simulation state. Serialize it with the ordinary Sprite/object codec.
+     * Native callers release() the returned reference. Drawings remain shared.
+     */
+    Sprite* createRigAsset() const;
+    std::shared_ptr<const AnimationRigDefinition> getAnimationRig() const;
     AnimationPose getAnimationPose() const;
     AnimationPose sampleAnimationPose(const char* clip, double timeSeconds) const;
     std::vector<std::string> getAnimationBoneNames() const;
     Bone* getBone(const char* name);
     Bone* getBone(AnimationBoneId id);
-    std::vector<std::string> getAnimationBindingNames() const;
+    std::vector<std::string> getRigObjectNames() const;
     AnimationTransform getAnimationBoneTransform(const char* name, int space = animationSpace_Local) const;
-    AnimationTransform getAnimationBindingTransform(const char* name, int space = animationSpace_Local) const;
+    AnimationTransform getRigObjectTransform(const char* name, int space = animationSpace_Local) const;
     // Absolute local overrides survive ticks/clip changes, never accumulate,
     // and are cleared by disable/re-enable or an entity change.
     void setAnimationBoneTransform(const char* name, const AnimationTransform& transform);
     void clearAnimationBoneTransforms();
+    // Object references must belong to this Sprite and its current rig.
+    Sprite& setRigPhysicsRoot(Bone* bone);
+    Sprite& setRigPhysicsRoot(Part* bone);
+    Sprite& setRigPhysicsMode(int mode, Bone* bone, bool includeDescendants = false, double recoveryTime = 0.5, int direction = rotationDirection_AsSpecified);
+    Sprite& setRigPhysicsMode(int mode, Part* bone, bool includeDescendants = false, double recoveryTime = 0.5, int direction = rotationDirection_AsSpecified);
+    int getRigPhysicsMode(Bone* bone, bool includeDescendants = false) const;
+    int getRigPhysicsMode(Part* bone, bool includeDescendants = false) const;
+    Sprite& setRigPhysicsDriveSettings(const RigPhysicsDriveSettings& settings, Bone* bone, bool includeDescendants = false);
+    Sprite& setRigPhysicsDriveSettings(const RigPhysicsDriveSettings& settings, Part* bone, bool includeDescendants = false);
+    std::optional<RigPhysicsDriveSettings> getRigPhysicsDriveSettings(Bone* bone) const;
+    std::optional<RigPhysicsDriveSettings> getRigPhysicsDriveSettings(Part* bone) const;
+    Bone* getBone(Bone* bone);
+    Bone* getBone(Part* bone);
+    AnimationTransform getAnimationBoneTransform(Bone* bone, int space = animationSpace_Local) const;
+    AnimationTransform getAnimationBoneTransform(Part* bone, int space = animationSpace_Local) const;
+    void setAnimationBoneTransform(Bone* bone, const AnimationTransform& transform);
+    void setAnimationBoneTransform(Part* bone, const AnimationTransform& transform);
 
+#ifdef PDG_SPRITER_SUPPORT
     bool	isSpriterSprite() const;
   	bool	hasAnimation(const char* animationName);
   	bool	hasAnimation(int animationId);
@@ -542,6 +655,9 @@ protected:
     Sprite&         setCollideGroup(long group) { mCollideGroup = group; return *this; }
     long            getCollideGroup() { return mCollideGroup; }
 
+#ifndef PDG_INTERNAL_LIB
+private:
+#endif
     // JOINTS:
 
     // pin sprites together, at a particular anchor point (offset from center) on each
@@ -612,6 +728,9 @@ protected:
 
     void            makeJointBreakable(cpConstraint* joint, float breakingForce, Sound* breakSound = 0);
     void            makeJointUnbreakable(cpConstraint* joint);
+#ifndef PDG_INTERNAL_LIB
+public:
+#endif
   #endif // PDG_USE_CHIPMUNK_PHYSICS
     /// @endcond
 
@@ -651,11 +770,17 @@ protected:
     bool            mStatic;
   #endif
 
+    CameraFacing mCameraFacing;
     virtual ~Sprite();
     std::vector<const float*> tweenFields() const override;
 
     // Mouse hit testing remains independent of physical collider selection.
 	bool hitTest(const Point& p);
+#ifndef PDG_NO_GUI
+    /// Test a port-coordinate point through this Sprite's effective camera.
+    /// Requires an eligible scene/layer/view; independent of event subscriptions.
+    bool hitTestInCamera(const Point& point, Camera* camera);
+#endif
 	
 	void recalcOnscreenAndInBounds();
     
@@ -695,43 +820,46 @@ protected:
 	
 	int				mMouseDetectMode;
 
-  #ifdef PDG_SPRITER_SUPPORT
-    AnimationBoneId mAnimationPhysicsRootOverride = animation_NoBone;
-    std::vector<std::string> mAnimationPhysicsSetupWarnings;
-	SpriterEngine::EntityInstance*	mEntityInstance;
-	SpriterEngine::SpriterModel*	mSpriterModel;
+    AnimationBoneId mRigPhysicsRootOverride = animation_NoBone;
+    std::vector<std::string> mRigPhysicsSetupWarnings;
+	SpriterEngine::EntityInstance*	mEntityInstance = nullptr;
+	SpriterEngine::SpriterModel*	mSpriterModel = nullptr;
     std::shared_ptr<SpriterEngine::SpriterModel> mSpriterModelOwner;
-	float					mEntityScaleX;
-	float					mEntityScaleY;
+	float					mEntityScaleX = 1;
+	float					mEntityScaleY = 1;
 	
 	// Character maps
 	std::vector<std::string> mAppliedCharacterMaps;
 	
 	// Event system
-	bool mSpriterEventsEnabled;
+	bool mSpriterEventsEnabled = false;
 	
 	// Animation state
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-    std::unique_ptr<AnimationPhysicsRig> mAnimationPhysics;
-    std::vector<Part*> mAnimationPhysicsParts;
-    std::map<Part*, Part*> mAnimationPhysicsMembers;
-    void updateAnimationPhysicsMembers(std::map<Part*, Part*> members, bool disconnectBoundary = true);
-    uint32_t selectAnimationPhysicsMemberRoot(const std::map<Part*, Part*>& members) const;
+    std::unique_ptr<RigPhysicsRig> mRigPhysics;
+    std::vector<Part*> mRigPhysicsParts;
+    std::map<Part*, Part*> mRigPhysicsMembers;
+    void updateRigPhysicsMembers(std::map<Part*, Part*> members, bool disconnectBoundary = true);
+    uint32_t selectRigPhysicsMemberRoot(const std::map<Part*, Part*>& members) const;
     std::unique_ptr<AnimationPose> mAnimationDesired;
     cpBodyType mAnimationSavedBodyType = CP_BODY_TYPE_DYNAMIC;
     cpShapeFilter mAnimationSavedFilter = CP_SHAPE_FILTER_ALL;
     double mAnimationSavedMass = 1, mAnimationSavedMoment = 1;
-    double mAnimationPhysicsUnitsPerMeter = 1;
-    void prepareAnimationPhysics(double elapsed);
-    void publishAnimationPhysics();
-    void finishAnimationPhysics();
-    AnimationPhysicsRig& animationPhysicsControl() const;
+    double mRigPhysicsUnitsPerMeter = 1;
+    void prepareRigPhysics(double elapsed);
+    void publishRigPhysics();
+    JointAttributes mappedRigJointAttributes(RigPhysicsRig& rig,AnimationBoneId child,AnimationBoneId parent,const AnimationPose& desired,const JointAttributes& source) const;
+    std::function<JointAttributes(const JointAttributes&)> rigJointMapping(RigPhysicsRig& rig,AnimationBoneId child,AnimationBoneId parent,const AnimationPose& desired);
+    void finishRigPhysics();
+    RigPhysicsRig& rigPhysicsControl() const;
 #endif
-    Sprite& changeAnimationPhysicsMode(int mode, std::optional<AnimationBoneId> bone, bool descendants,
+    Sprite& changeRigPhysicsMode(int mode, std::optional<AnimationBoneId> bone, bool descendants,
         double seconds, int direction, bool disabling = false);
-    AnimationBoneId animationPhysicsBone(const char* name) const;
-    void releaseAnimationPhysics();
-    void notifyAnimationPhysicsRecovery(const AnimationPhysicsRecovery& recovery);
+    AnimationBoneId rigPhysicsBone(const char* name) const;
+    AnimationBoneId animationBoneReference(Bone* bone) const;
+    AnimationBoneId animationBoneReference(Part* part) const;
+    void releaseRigPhysics();
+    void notifyRigPhysicsRecovery(const RigPhysicsRecovery& recovery);
     void dispatchSpriterTriggers(double deltaSeconds);
     AnimationDrawings mAnimationDrawings;
     void drawAnimationArt();
@@ -746,15 +874,18 @@ protected:
     mutable std::map<AnimationModifierId,std::shared_ptr<struct SpriteJiggleState>> mAnimationJiggle;
 	std::shared_ptr<SpriterRigSchema> mAnimationRigSchema;
 	mutable std::string mAnimationRigError;
+    void replaceProceduralRig(std::shared_ptr<const AnimationRigDefinition> rig);
+    void advanceProceduralRig(double seconds);
+    bool mRestoringAnimationRig=false;
 	mutable int mAnimationDebugDraw = animationDebug_None;
 	std::string mBlendTargetName;
-	bool mIsBlending;
-	double mBlendDurationMs;
-	double mBlendElapsedMs;
-	float mBlendProgress;
+	bool mIsBlending = false;
+	double mBlendDurationMs = 0;
+	double mBlendElapsedMs = 0;
+	float mBlendProgress = 0;
 	std::vector<std::string> mSpriterAnimationNames;
-	bool mIsAnimationPaused;
-	bool mIsAnimationFinished;
+	bool mIsAnimationPaused = false;
+	bool mIsAnimationFinished = false;
 	
 	// AttachPoint tracking
     Sprite* mSpriterAttachmentOwner = nullptr;
@@ -762,11 +893,11 @@ protected:
 	
 	// Collision box cache and bounds optimization
 	mutable std::map<std::string, RotatedRect> mSpriterCollisionBoxCache;
-	mutable bool mSpriterCollisionBoxCacheValid;
+	mutable bool mSpriterCollisionBoxCacheValid = false;
 	mutable std::string mFallbackCollisionBoxName;
 	mutable Rect mColliderBounds;
-	mutable bool mColliderBoundsValid;
-	mutable bool mSpriterPoseDirty;
+	mutable bool mColliderBoundsValid = false;
+	mutable bool mSpriterPoseDirty = true;
 
 	// Rebuilt only when selecting an entity, never by hasAnimation().
 	void cacheSpriterAnimationNames();
@@ -786,7 +917,7 @@ protected:
 	std::map<std::string, RotatedRect> getActiveSpriterCollisionBoxes() const;
 	std::vector<std::string> getActiveSpriterCollisionBoxNames() const;
 	bool checkSpriterCollisionBoxPointCollision(const Point& p);
-  #endif // PDG_SPRITER_SUPPORT
+
 
   #ifndef PDG_NO_GUI
 	// control which port this sprite draws into

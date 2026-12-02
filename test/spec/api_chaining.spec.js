@@ -33,15 +33,15 @@ if (typeof document !== 'undefined') describe('Generated browser checked methods
             expect(function() { camera.setOpacity('0.5'); }).toThrow();
             expect(function() { camera.setOpacity(true); }).toThrow();
             expect(camera.zoomTo(2, .2)).toBe(camera);
-            camera.animate(.2);
+            advanceTestAnimation(camera,.2);
             expect(camera.getZoom()).toBeCloseTo(2, 5);
             expect(camera.fadeOut(.2)).toBe(camera);
-            camera.animate(.2);
+            advanceTestAnimation(camera,.2);
             expect(camera.getOpacity()).toBeCloseTo(0, 5);
             expect(camera.worldToView(new pdg.Point(2,3)) instanceof pdg.Point).toBe(true);
             expect(camera.getViewport() instanceof pdg.Rect).toBe(true);
             particle.setLifetime(0).setOpacity(1).fadeTo(.25, .2);
-            particle.animate(.2);
+            advanceTestAnimation(particle,.2);
             expect(particle.getOpacity()).toBeCloseTo(.25, 5);
             expect(emitter.setEmissionRate(0).stopEmitting()).toBe(emitter);
         } finally { emitter.delete(); particle.delete(); camera.delete(); }

@@ -22,6 +22,8 @@ static void Scene_finalize(JSObjectRef object) {
 WRAPPER_INITIALIZER_IMPL_REFCOUNTED_CUSTOM(Scene, SCENE_SAVE(cppObj,obj);cppObj->addRef())
 EXPORT_DERIVED_CLASS_SYMBOLS("Scene", Scene, EventEmitter, Scene_finalize, , ,
     HAS_EMITTER_METHODS(Scene)
+    HAS_METHOD(Scene,"addAnimated",AddAnimated)
+    HAS_METHOD(Scene,"removeAnimated",RemoveAnimated)
     HAS_METHOD(Scene, "_raycast", Raycast)
     HAS_METHOD(Scene, "_sweepCircle", SweepCircle)
     HAS_METHOD(Scene, "_overlapPoint", OverlapPoint)
@@ -29,6 +31,14 @@ EXPORT_DERIVED_CLASS_SYMBOLS("Scene", Scene, EventEmitter, Scene_finalize, , ,
     HAS_METHOD(Scene, "_overlapBox", OverlapBox)
     HAS_METHOD(Scene, "_overlapCapsule", OverlapCapsule)
     HAS_METHOD(Scene, "_nearestPoint", NearestPoint)
+    HAS_METHOD(Scene,"moveLayerGroup",MoveLayerGroup)
+    HAS_METHOD(Scene,"getLayerEntryCount",GetLayerEntryCount)
+    HAS_METHOD(Scene,"getLayerGroup",GetLayerGroup)
+    HAS_METHOD(Scene,"getLayerEntry",GetLayerEntry)
+    HAS_METHOD(Scene, "addLayerGroup", AddLayerGroup)
+    HAS_METHOD(Scene, "removeLayerGroup", RemoveLayerGroup)
+    HAS_METHOD(Scene, "disposeLayerGroup", DisposeLayerGroup)
+    HAS_METHOD(Scene, "createLayerGroup", CreateLayerGroup)
     HAS_METHOD(Scene, "addLayer", AddLayer)
     HAS_METHOD(Scene, "removeLayer", RemoveLayer)
     HAS_METHOD(Scene, "disposeLayer", DisposeLayer)
@@ -43,15 +53,28 @@ EXPORT_DERIVED_CLASS_SYMBOLS("Scene", Scene, EventEmitter, Scene_finalize, , ,
     HAS_METHOD(Scene, "getLayerCount", GetLayerCount)
     HAS_METHOD(Scene, "getTimeScale", GetTimeScale)
     HAS_METHOD(Scene, "getFixedStep", GetFixedStep)
+    HAS_METHOD(Scene, "getPhysicsSolverBudget", GetPhysicsSolverBudget)
     HAS_METHOD(Scene, "getSimulationTime", GetSimulationTime)
     HAS_METHOD(Scene, "getDroppedTime", GetDroppedTime)
     HAS_METHOD(Scene, "getInterpolationAlpha", GetInterpolationAlpha)
     HAS_METHOD(Scene, "getTick", GetTick)
     HAS_METHOD(Scene, "isInputEnabled", IsInputEnabled)
+    HAS_METHOD(Scene, "getHoverEnabled", GetHoverEnabled)
+    HAS_METHOD(Scene, "setHoverEnabled", SetHoverEnabled)
     HAS_METHOD(Scene, "isManual", IsManual)
     HAS_METHOD(Scene, "isInterpolationEnabled", IsInterpolationEnabled)
+    HAS_METHOD(Scene, "exportAudioSettings", ExportAudioSettings)
+    HAS_METHOD(Scene, "importAudioSettings", ImportAudioSettings)
+    HAS_METHOD(Scene, "resetAudioMotionHistory", ResetAudioMotionHistory)
+    HAS_METHOD(Scene, "setAudioListener", SetAudioListener)
+    HAS_METHOD(Scene, "setAudioStereoListeners", SetAudioStereoListeners)
+    HAS_METHOD(Scene, "setAudioScale", SetAudioScale)
+    HAS_METHOD(Scene, "setAudioOrientation", SetAudioOrientation)
+    HAS_METHOD(Scene, "setAudioDistances", SetAudioDistances)
+    HAS_METHOD(Scene, "setAudioDoppler", SetAudioDoppler)
     HAS_METHOD(Scene, "setTimeScale", SetTimeScale)
     HAS_METHOD(Scene, "setFixedStep", SetFixedStep)
+    HAS_METHOD(Scene, "setPhysicsSolverBudget", SetPhysicsSolverBudget)
     HAS_METHOD(Scene, "advance", Advance)
     HAS_METHOD(Scene, "setManual", SetManual)
     HAS_METHOD(Scene, "setInputEnabled", SetInputEnabled)
@@ -76,6 +99,60 @@ SceneWrap::~SceneWrap() {if(cppPtr_){cppPtr_->mSceneScriptObj.Reset();cppPtr_->m
 Scene* New_Scene(SCRIPT_ARGS) {if(s_Scene_InNewFromCpp) { return nullptr; }auto* isolate=args.GetIsolate();auto* cppObj=new Scene();cppObj->addRef();SCENE_SAVE(cppObj,args.This());return cppObj;}
 %#endif
 %#undef SCENE_SAVE
+METHOD_IMPL(Scene,AddAnimated)
+    METHOD_SIGNATURE("Manage explicit standalone Scene animation registration.", [this], 1, ([object Animated&] animated));
+    REQUIRE_ARG_COUNT(1);
+%#ifdef PDG_USING_V8
+    auto* animated=V8_GetAnimationTarget(isolate,ARGV[0]);
+%#else
+    auto* animated=JSC_GetAnimationTarget(ctx,ARGV[0]);
+%#endif
+    if(!animated) { THROW_TYPE_ERR("Expected an Animated object"); RETURN_NULL; }
+    try { self->addAnimated(*animated); RETURN_THIS; }catch(const std::exception& error) { THROW_ERR(error.what()); }
+END
+METHOD_IMPL(Scene,RemoveAnimated)
+    METHOD_SIGNATURE("Manage explicit standalone Scene animation registration.", [this], 1, ([object Animated&] animated));
+    REQUIRE_ARG_COUNT(1);
+%#ifdef PDG_USING_V8
+    auto* animated=V8_GetAnimationTarget(isolate,ARGV[0]);
+%#else
+    auto* animated=JSC_GetAnimationTarget(ctx,ARGV[0]);
+%#endif
+    if(!animated) { THROW_TYPE_ERR("Expected an Animated object"); RETURN_NULL; }
+    try { self->removeAnimated(*animated); RETURN_THIS; }catch(const std::exception& error) { THROW_ERR(error.what()); }
+END
+METHOD_IMPL(Scene,MoveLayerGroup)
+    METHOD_SIGNATURE("Inspect or reorder scene entries without splitting groups.", undefined, 2, ([object LayerGroup*] group, [number uint] entryIndex));
+    try{REQUIRE_CPP_OBJECT_ARG(1,group,LayerGroup);REQUIRE_UINT32_ARG(2,entryIndex);self->moveLayerGroup(group,entryIndex);NO_RETURN;}catch(const std::exception& e){THROW_ERR(e.what());}
+END
+METHOD_IMPL(Scene,GetLayerEntryCount)
+    METHOD_SIGNATURE("Inspect or reorder scene entries without splitting groups.", number int, 0, ());
+    try{RETURN_INTEGER(self->getLayerEntryCount());}catch(const std::exception& e){THROW_ERR(e.what());}
+END
+METHOD_IMPL(Scene,GetLayerGroup)
+    METHOD_SIGNATURE("Inspect or reorder scene entries without splitting groups.", [object LayerGroup*], 1, ([number int] entryIndex));
+    try{REQUIRE_INT32_ARG(1,entryIndex);auto* group=self->getLayerGroup(entryIndex);RETURN_CPP_OBJECT(group,LayerGroup);}catch(const std::exception& e){THROW_ERR(e.what());}
+END
+METHOD_IMPL(Scene,GetLayerEntry)
+    METHOD_SIGNATURE("Inspect or reorder scene entries without splitting groups.", [object SpriteLayer*], 1, ([number int] entryIndex));
+    try{REQUIRE_INT32_ARG(1,entryIndex);auto* layer=self->getLayerEntry(entryIndex);RETURN_CPP_OBJECT(layer,SpriteLayer);}catch(const std::exception& e){THROW_ERR(e.what());}
+END
+METHOD_IMPL(Scene, AddLayerGroup)
+    METHOD_SIGNATURE("Adopt an ordered composition group.", undefined, 1, ([object LayerGroup*] group));
+    try { REQUIRE_CPP_OBJECT_ARG(1,group,LayerGroup); self->addLayerGroup(group); NO_RETURN; }catch(const std::exception& e){THROW_ERR(e.what());}
+END
+METHOD_IMPL(Scene, RemoveLayerGroup)
+    METHOD_SIGNATURE("Detach group and its children without destroying them.", undefined, 1, ([object LayerGroup*] group));
+    try { REQUIRE_CPP_OBJECT_ARG(1,group,LayerGroup); self->removeLayerGroup(group); group->release(); NO_RETURN; }catch(const std::exception& e){THROW_ERR(e.what());}
+END
+METHOD_IMPL(Scene, DisposeLayerGroup)
+    METHOD_SIGNATURE("Dispose an attached group and its children.", undefined, 1, ([object LayerGroup*] group));
+    try { REQUIRE_CPP_OBJECT_ARG(1,group,LayerGroup); self->disposeLayerGroup(group); NO_RETURN; }catch(const std::exception& e){THROW_ERR(e.what());}
+END
+METHOD_IMPL(Scene, CreateLayerGroup)
+    METHOD_SIGNATURE("Create a scene-owned composition group.", [object LayerGroup*], 0, ());
+    try {auto* group=self->createLayerGroup(); RETURN_CPP_OBJECT(group,LayerGroup);}catch(const std::exception& e){THROW_ERR(e.what());}
+END
 METHOD_IMPL(Scene, AddLayer)
     METHOD_SIGNATURE("Attach a detached or legacy layer to this scene.", undefined, 1, ([object SpriteLayer*] layer));
     try { REQUIRE_CPP_OBJECT_ARG(1, layer, SpriteLayer); self->addLayer(layer); NO_RETURN; } catch(const std::exception& error) { THROW_ERR(error.what()); }
@@ -90,7 +167,7 @@ METHOD_IMPL(Scene, DisposeLayer)
     END
 METHOD_IMPL(Scene, CreateSpriteLayer)
     METHOD_SIGNATURE("Create a scene-owned sprite layer; setSpritePort selects its output.", [object SpriteLayer*], 0, ());
-    try { RETURN_NEW_CPP_OBJECT(self->createSpriteLayer(), SpriteLayer); } catch(const std::exception& error) { THROW_ERR(error.what()); }
+    try {auto* layer=self->createSpriteLayer(); RETURN_NEW_CPP_OBJECT(layer, SpriteLayer); } catch(const std::exception& error) { THROW_ERR(error.what()); }
     END
 METHOD_IMPL(Scene, GetLayer)
     METHOD_SIGNATURE("Borrow an attached layer by draw order.", [object SpriteLayer*], 1, ([number int] index));
@@ -127,6 +204,14 @@ METHOD_IMPL(Scene, GetLayerCount)
 METHOD_IMPL(Scene, GetTimeScale)
     METHOD_SIGNATURE("Inspect scene state.", number, 0, ());
     try { RETURN_NUMBER(self->getTimeScale()); } catch(const std::exception& error) { THROW_ERR(error.what()); }
+    END
+METHOD_IMPL(Scene, GetPhysicsSolverBudget)
+    METHOD_SIGNATURE("Get the optional shared joint refinement budget in milliseconds; zero disables timing.", number, 0, ());
+    RETURN_NUMBER(self->getPhysicsSolverBudget());
+    END
+METHOD_IMPL(Scene, SetPhysicsSolverBudget)
+    METHOD_SIGNATURE("Set a soft Scene-wide joint refinement budget in milliseconds; zero disables timing.", undefined, 1, (number milliseconds));
+    try { REQUIRE_NUMBER_ARG(1,milliseconds); self->setPhysicsSolverBudget(milliseconds); NO_RETURN; } catch(const std::exception& error) { THROW_ERR(error.what()); }
     END
 METHOD_IMPL(Scene, GetFixedStep)
     METHOD_SIGNATURE("Inspect scene state.", number, 0, ());
@@ -176,6 +261,12 @@ METHOD_IMPL(Scene, SetManual)
     METHOD_SIGNATURE("Configure scene update, input or interpolation behavior.", undefined, 1, (boolean enabled));
     try { REQUIRE_BOOL_ARG(1,enabled); self->setManual(enabled); NO_RETURN; } catch(const std::exception& error) { THROW_ERR(error.what()); }
     END
+METHOD_IMPL(Scene, GetHoverEnabled)
+    METHOD_SIGNATURE("Read the scene-wide hover gate, enabled by default.", boolean, 0, ());
+    REQUIRE_ARG_COUNT(0);RETURN_BOOL(self->getHoverEnabled());END
+METHOD_IMPL(Scene, SetHoverEnabled)
+    METHOD_SIGNATURE("Gate hover for all layers without changing their individual preferences.", undefined, 1, (boolean enabled = true));
+    OPTIONAL_BOOL_ARG(1,enabled,true);self->setHoverEnabled(enabled);NO_RETURN;END
 METHOD_IMPL(Scene, SetInputEnabled)
     METHOD_SIGNATURE("Configure scene update, input or interpolation behavior.", undefined, 1, (boolean enabled));
     try { REQUIRE_BOOL_ARG(1,enabled); self->setInputEnabled(enabled); NO_RETURN; } catch(const std::exception& error) { THROW_ERR(error.what()); }
@@ -445,6 +536,142 @@ METHOD_IMPL(CollisionQueryBuffer, SetPredicate)
     } catch(const std::exception& e){THROW_ERR(e.what());}
     END
 
+METHOD_IMPL(Scene, ExportAudioSettings)
+    METHOD_SIGNATURE("Export portable listener and spatial profile settings; excludes motion and voices.", string, 0, ());
+    try {REQUIRE_ARG_COUNT(0);const auto json=self->exportAudioSettings();RETURN_STRING(json.c_str());}catch(const std::exception& error){THROW_ERR(error.what());}
+END
+METHOD_IMPL(Scene, ImportAudioSettings)
+    METHOD_SIGNATURE("Atomically restore a versioned listener and spatial profile definition.", [this], 1, (string json));
+    try {REQUIRE_STRING_ARG(1,json);self->importAudioSettings(json);RETURN_THIS;}catch(const std::exception& error){THROW_ERR(error.what());}
+END
+METHOD_IMPL(Scene, ResetAudioMotionHistory)
+    METHOD_SIGNATURE("Reset listener Doppler history after a teleport; ordinary listener edits are sampled as motion.", [this], 0, ());
+    try { REQUIRE_ARG_COUNT(0); self->resetAudioMotionHistory(); RETURN_THIS; } catch(const std::exception& e) { THROW_ERR(e.what()); }
+    END
+METHOD_IMPL(Scene, SetAudioListener)
+    METHOD_SIGNATURE("Configure scene audio in map coordinates and meters.", [this], 1, ([object Point const&] point));
+    try { REQUIRE_ARG_MIN_COUNT(1); REQUIRE_POINT_ARG(1,point); self->setAudioListener(point); RETURN_THIS; } catch(const std::exception& e) { THROW_ERR(e.what()); }
+    END
+
+METHOD_IMPL(Scene, SetAudioStereoListeners)
+    METHOD_SIGNATURE("Configure scene audio in map coordinates and meters.", [this], 2, ([object Point const&] left, [object Point const&] right));
+    try { REQUIRE_ARG_MIN_COUNT(2); REQUIRE_POINT_ARG(1,left); REQUIRE_POINT_ARG(2,right); self->setAudioStereoListeners(left,right); RETURN_THIS; } catch(const std::exception& e) { THROW_ERR(e.what()); }
+    END
+
+METHOD_IMPL(Scene, SetAudioScale)
+    METHOD_SIGNATURE("Configure scene audio in map coordinates and meters.", [this], 1, (number unitsPerMeter));
+    try { REQUIRE_ARG_MIN_COUNT(1); REQUIRE_NUMBER_ARG(1,unitsPerMeter); self->setAudioScale(unitsPerMeter); RETURN_THIS; } catch(const std::exception& e) { THROW_ERR(e.what()); }
+    END
+
+METHOD_IMPL(Scene, SetAudioOrientation)
+    METHOD_SIGNATURE("Configure scene audio in map coordinates and meters.", [this], 1, (number radians));
+    try { REQUIRE_ARG_MIN_COUNT(1); REQUIRE_NUMBER_ARG(1,radians); self->setAudioOrientation(radians); RETURN_THIS; } catch(const std::exception& e) { THROW_ERR(e.what()); }
+    END
+
+METHOD_IMPL(Scene, SetAudioDistances)
+    METHOD_SIGNATURE("Configure scene audio in map coordinates and meters.", [this], 2, (number referenceMeters, number maximumMeters, number panMeters = 0));
+    try { REQUIRE_ARG_MIN_COUNT(2); REQUIRE_NUMBER_ARG(1,referenceMeters); REQUIRE_NUMBER_ARG(2,maximumMeters); OPTIONAL_NUMBER_ARG(3,panMeters,0); self->setAudioDistances(referenceMeters,maximumMeters,panMeters); RETURN_THIS; } catch(const std::exception& e) { THROW_ERR(e.what()); }
+    END
+
+METHOD_IMPL(Scene, SetAudioDoppler)
+    METHOD_SIGNATURE("Configure scene audio in map coordinates and meters.", [this], 0, (number strength = 1, number speedMetersPerSecond = 343, number maximumRatio = 2, number smoothingSeconds = 0.02));
+    try { REQUIRE_ARG_MIN_COUNT(0); OPTIONAL_NUMBER_ARG(1,strength,1); OPTIONAL_NUMBER_ARG(2,speedMetersPerSecond,343); OPTIONAL_NUMBER_ARG(3,maximumRatio,2); OPTIONAL_NUMBER_ARG(4,smoothingSeconds,0.02); self->setAudioDoppler(strength,speedMetersPerSecond,maximumRatio,smoothingSeconds); RETURN_THIS; } catch(const std::exception& e) { THROW_ERR(e.what()); }
+    END
+
+%#ifdef PDG_USING_JAVASCRIPT_CORE
+static void LayerGroup_finalize(JSObjectRef object){auto* g=static_cast<LayerGroup*>(JSObjectGetPrivate(object));if(g){g->mLayerGroupScriptObj=nullptr;g->release();}JSObjectSetPrivate(object,nullptr);}
+%#define GROUP_SAVE(cppObj,obj) cppObj->mLayerGroupScriptObj=obj
+%#else
+%#define GROUP_SAVE(cppObj,obj) cppObj->mLayerGroupScriptObj.Reset(isolate,obj);cppObj->mLayerGroupScriptObj.SetWeak()
+%#endif
+WRAPPER_INITIALIZER_IMPL_REFCOUNTED_CUSTOM(LayerGroup, GROUP_SAVE(cppObj,obj);cppObj->addRef())
+EXPORT_FINALIZED_CLASS_SYMBOLS("LayerGroup", LayerGroup, LayerGroup_finalize, , ,
+    HAS_METHOD(LayerGroup,"setCamera",SetCamera)
+    HAS_METHOD(LayerGroup,"getCamera",GetCamera)
+    HAS_METHOD(LayerGroup,"setInputEnabled",SetInputEnabled)
+    HAS_METHOD(LayerGroup,"isInputEnabled",IsInputEnabled)
+    HAS_METHOD(LayerGroup,"setCoverageEnabled",SetCoverageEnabled)
+    HAS_METHOD(LayerGroup,"moveLayer",MoveLayer)
+    HAS_METHOD(LayerGroup,"addLayer",AddLayer)
+    HAS_METHOD(LayerGroup,"removeLayer",RemoveLayer)
+    HAS_METHOD(LayerGroup,"disposeLayer",DisposeLayer)
+    HAS_METHOD(LayerGroup,"dispose",Dispose)
+    HAS_METHOD(LayerGroup,"getLayerCount",GetLayerCount)
+    HAS_METHOD(LayerGroup,"getLayer",GetLayer)
+    HAS_METHOD(LayerGroup,"hide",Hide)
+    HAS_METHOD(LayerGroup,"show",Show)
+    HAS_METHOD(LayerGroup,"isHidden",IsHidden)
+);
+END
+%#ifdef PDG_USING_JAVASCRIPT_CORE
+LayerGroup* New_LayerGroup(SCRIPT_ARGS){return new LayerGroup();}
+%#else
+LayerGroupWrap::LayerGroupWrap(SCRIPT_ARGS):cppPtr_(New_LayerGroup(args)){}
+LayerGroupWrap::~LayerGroupWrap(){if(cppPtr_){cppPtr_->mLayerGroupScriptObj.Reset();cppPtr_->release();}}
+LayerGroup* New_LayerGroup(SCRIPT_ARGS){if(s_LayerGroup_InNewFromCpp)return nullptr;auto* isolate=args.GetIsolate();auto* cppObj=new LayerGroup();cppObj->addRef();GROUP_SAVE(cppObj,args.This());return cppObj;}
+%#endif
+%#undef GROUP_SAVE
+METHOD_IMPL(LayerGroup,SetCamera)
+    METHOD_SIGNATURE("Configure shared group camera, input or coverage.", undefined, 1, ([object Camera*] camera = null));
+    try{if(!ARGC||VALUE_IS_NULL(ARGV[0])||VALUE_IS_UNDEFINED(ARGV[0])){self->setCamera(nullptr);NO_RETURN;}else{REQUIRE_CPP_OBJECT_ARG(1,camera,Camera);self->setCamera(camera);NO_RETURN;}}catch(const std::exception& e){THROW_ERR(e.what());}
+END
+METHOD_IMPL(LayerGroup,GetCamera)
+    METHOD_SIGNATURE("Configure shared group camera, input or coverage.", [object Camera*], 0, ());
+    try{auto* camera=self->getCamera();RETURN_CPP_OBJECT(camera,Camera);}catch(const std::exception& e){THROW_ERR(e.what());}
+END
+METHOD_IMPL(LayerGroup,SetInputEnabled)
+    METHOD_SIGNATURE("Configure shared group camera, input or coverage.", undefined, 1, (boolean enabled));
+    try{REQUIRE_BOOL_ARG(1,enabled);self->setInputEnabled(enabled);NO_RETURN;}catch(const std::exception& e){THROW_ERR(e.what());}
+END
+METHOD_IMPL(LayerGroup,IsInputEnabled)
+    METHOD_SIGNATURE("Configure shared group camera, input or coverage.", boolean, 0, ());
+    try{RETURN_BOOL(self->isInputEnabled());}catch(const std::exception& e){THROW_ERR(e.what());}
+END
+METHOD_IMPL(LayerGroup,SetCoverageEnabled)
+    METHOD_SIGNATURE("Configure shared group camera, input or coverage.", undefined, 1, (boolean enabled));
+    try{REQUIRE_BOOL_ARG(1,enabled);self->setCoverageEnabled(enabled);NO_RETURN;}catch(const std::exception& e){THROW_ERR(e.what());}
+END
+METHOD_IMPL(LayerGroup,MoveLayer)
+    METHOD_SIGNATURE("Reorder a child without changing scene or physics ownership.", undefined, 2, ([object SpriteLayer*] layer, [number uint] index));
+    try{REQUIRE_CPP_OBJECT_ARG(1,layer,SpriteLayer);REQUIRE_UINT32_ARG(2,index);self->moveLayer(layer,index);NO_RETURN;}catch(const std::exception& e){THROW_ERR(e.what());}
+END
+METHOD_IMPL(LayerGroup,AddLayer)
+    METHOD_SIGNATURE("Change group child ownership.", undefined, 1, ([object SpriteLayer*] layer));
+    try { REQUIRE_CPP_OBJECT_ARG(1,layer,SpriteLayer);self->addLayer(layer);NO_RETURN; }catch(const std::exception& e){THROW_ERR(e.what());}
+END
+METHOD_IMPL(LayerGroup,RemoveLayer)
+    METHOD_SIGNATURE("Change group child ownership.", undefined, 1, ([object SpriteLayer*] layer));
+    try { REQUIRE_CPP_OBJECT_ARG(1,layer,SpriteLayer);self->removeLayer(layer);NO_RETURN; }catch(const std::exception& e){THROW_ERR(e.what());}
+END
+METHOD_IMPL(LayerGroup,DisposeLayer)
+    METHOD_SIGNATURE("Change group child ownership.", undefined, 1, ([object SpriteLayer*] layer));
+    try { REQUIRE_CPP_OBJECT_ARG(1,layer,SpriteLayer);self->disposeLayer(layer);NO_RETURN; }catch(const std::exception& e){THROW_ERR(e.what());}
+END
+METHOD_IMPL(LayerGroup,Dispose)
+    METHOD_SIGNATURE("Group lifetime or visibility operation.", undefined, 0, ());
+    try{self->dispose();NO_RETURN;}catch(const std::exception& e){THROW_ERR(e.what());}
+END
+METHOD_IMPL(LayerGroup,Hide)
+    METHOD_SIGNATURE("Group lifetime or visibility operation.", undefined, 0, ());
+    try{self->hide();NO_RETURN;}catch(const std::exception& e){THROW_ERR(e.what());}
+END
+METHOD_IMPL(LayerGroup,Show)
+    METHOD_SIGNATURE("Group lifetime or visibility operation.", undefined, 0, ());
+    try{self->show();NO_RETURN;}catch(const std::exception& e){THROW_ERR(e.what());}
+END
+METHOD_IMPL(LayerGroup,GetLayerCount)
+    METHOD_SIGNATURE("Number of group children.", number int, 0, ());
+    RETURN_INTEGER(self->getLayerCount());
+END
+METHOD_IMPL(LayerGroup,GetLayer)
+    METHOD_SIGNATURE("Borrow a child by group order.", [object SpriteLayer*], 1, ([number int] index));
+    REQUIRE_INT32_ARG(1,index);auto* layer=self->getLayer(index);RETURN_CPP_OBJECT(layer,SpriteLayer);
+END
+METHOD_IMPL(LayerGroup,IsHidden)
+    METHOD_SIGNATURE("Inspect group visibility gate.", boolean, 0, ());
+    RETURN_BOOL(self->isHidden());
+END
+
 }
 // @pdg-member {"name":"Scene.Scene","type":"constructor","native":true,"brief":"Create an independently advancing scene with its own camera and physics world.","returns":"object Scene","params":[]}
 // @pdg-class {"name":"Scene","native_binding":{"ownership":"retained","browser":{"generate":true,"constructors":[{"types":[],"public":true}],"defaults":{"exceptions":"javascript","arguments":"idl"}}}}
@@ -467,3 +694,21 @@ METHOD_IMPL(CollisionQueryBuffer, SetPredicate)
 // @pdg-member {"name":"Scene._overlapCapsule","native_binding":{"symbol":"pdg::Scene::overlapCapsule","signature":"uint32_t(const pdg::Point&, const pdg::Point&, double, pdg::CollisionQueryBuffer&)"},"type":"function","native":true,"brief":"Native query entry point used by the options wrapper.","returns":"number uint","params":[{"name":"arg0","type":"object Point"},{"name":"arg1","type":"object Point"},{"name":"arg2","type":"number"},{"name":"arg3","type":"object CollisionQueryBuffer"}],"internal":true}
 
 // @pdg-member {"name":"Scene._nearestPoint","native_binding":{"symbol":"pdg::Scene::queryNearestPoint","signature":"uint32_t(const pdg::Point&, double, pdg::CollisionQueryBuffer&)"},"type":"function","native":true,"brief":"Native query entry point used by the options wrapper.","returns":"number uint","params":[{"name":"arg0","type":"object Point"},{"name":"arg1","type":"number"},{"name":"arg2","type":"object CollisionQueryBuffer"}],"internal":true}
+
+// @pdg-member {"name":"LayerGroup.LayerGroup","type":"constructor","native":true,"brief":"Create a detached ordered layer group.","returns":"object LayerGroup","params":[]}
+
+// @pdg-contract {"name":"LayerGroup.getCamera","value":{"returns":{"type":"object Camera","nullable":true}}}
+
+// @pdg-contract {"name":"LayerGroup.getLayer","value":{"returns":{"type":"object SpriteLayer","nullable":true}}}
+
+// @pdg-contract {"name":"Scene.getLayerGroup","value":{"returns":{"type":"object LayerGroup","nullable":true}}}
+
+// @pdg-contract {"name":"Scene.getLayerEntry","value":{"returns":{"type":"object SpriteLayer","nullable":true}}}
+
+// @pdg-contract {"name":"LayerGroup.setCamera","value":{"params":{"camera":{"type":"object Camera","nullable":true}}}}
+
+// @pdg-class {"name":"LayerGroup","native_binding":{"ownership":"retained","browser":{"generate":true,"base":null,"support_bindings":[{"name":"_getNativeIdentity","symbol":"pdg::browserLayerGroupIdentity"}],"constructors":[{"types":[],"public":true}],"defaults":{"exceptions":"javascript","arguments":"idl"}}}}
+// @pdg-member {"name":"Scene.removeLayerGroup","native_binding":{"adapter":"Scene.removeLayerGroup","browser":{"generate":true}}}
+
+// @pdg-member {"name":"Scene.addAnimated","native_binding":{"return_policy":"reference"}}
+// @pdg-member {"name":"Scene.removeAnimated","native_binding":{"return_policy":"reference"}}

@@ -1,0 +1,10 @@
+.TH "joint_presets" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+joint_presets \- Named mechanical joint presets 
+.PP
+Each factory returns an independent JointAttributes value\&. Creation copies it; changing a preset later does not change an existing joint\&. These presets describe mechanisms rather than selecting a particular backend constraint\&. Chipmunk compiles them to stock constraint compositions without hidden bodies\&. Swivels use pins/slides; groove/swivels and more complex paths use physical approximations\&. Independent internal responses can be projected onto aggregate motion\&. The original geometry and individual limits remain available for IK\&. See mechanical_joints for the mapping and approximation rules\&.
+
+.PP
+Pivot coordinates are named hinge for hinges/arms/grooves and pivotA/pivotB for swivels\&. Variable connector travel is named extension, prismatic travel slide, and A-side track travel slotA\&. Use these IDs for coordinate patches\&. 

@@ -31,7 +31,7 @@
   <td id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">Pixel Dust Game Engine
-   &#160;<span id="projectnumber">v1.2.0</span>
+   &#160;<span id="projectnumber">v1.3.0</span>
    </div>
   </td>
  </tr>
@@ -423,7 +423,7 @@ Friends</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Serialize and queue owned reliable output; returns this connection. Throws <a class="el" href="structpdg_1_1_net_error.html">NetError</a> if the serialized payload exceeds maxFrameSize. </p>
+<p>Serialize and queue owned reliable output; returns this connection. With noFraming, send only Bytes/MemBlock (or the byte-span overload). onMessage receives Bytes; sendDgram falls back to the same reliable raw output. Throws <a class="el" href="structpdg_1_1_net_error.html">NetError</a> if the serialized payload exceeds maxFrameSize. </p>
 
 <p class="reference">References <a class="el" href="#ac4b700445a7025a5c1a24f2e6417be45">NetConnection()</a>.</p>
 

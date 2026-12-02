@@ -26,7 +26,7 @@
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
    <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -94,7 +94,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="contents">
 <div class="textblock"><p>Camera follows world-space Animated targets with optional exponential smoothing, a deadzone, offsets and sampled-velocity look-ahead. Following owns position until a manual position/movement command takes over. Zoom and rotation remain independently animated. Shared cameras still have one runtime update owner. Scripted zoom commands preserve on-camera zoom completion events: each forward tween emits when it completes, and until() on a single zoom emits the retained zoom when it finishes early. Reverse trajectory sampling does not synthesize another zoom command or completion event; until() on a compound group does not synthesize completions for its child operations.</p>
 <p>Creating a Camera registers two reusable native script presets if their names are not already defined: shake (horizontal six-unit oscillation diminishing over 0.6 seconds) and impulse (twelve-unit upward kick and return over 0.08 seconds). They use the same Animated recording and playback API as application definitions. Use getEffects().playScript(name) to apply them without changing persistent controller pose; modifiers and playback controls apply to that stage. Custom presets may be defined before creating cameras.</p>
-<p>Split-screen uses Camera-owned port-coordinate viewports. Attach each view's layers to its camera; the rendering engine clips the content and composites flash once within each camera output, before output opacity and crossfade composition. Managed offscreen layers also receive runtime frames. Unattached cameras require manual animate(seconds) updates. A single layer has one effective camera, so separate simultaneous views use separate layers.</p>
+<p>Split-screen uses Camera-owned port-coordinate viewports. Attach each view's layers to its camera; the rendering engine clips the content and composites flash once within each camera output, before output opacity and crossfade composition. Managed offscreen layers also receive runtime frames. Unattached cameras can use Scene::addAnimated() to supply a clock. A single layer has one effective camera, so separate simultaneous views use separate layers.</p>
 <p>See <a class="el" href="camera_output.html" title="Camera visibility, fades and transitions">Camera visibility, fades and transitions</a> for visibility, composed fades and crossfades.</p>
 <dl class="section user"><dt>Example</dt><dd><div class="fragment"><div class="line">// topWorld and bottomWorld are layers in the same port.</div>
 <div class="line">var top = new pdg.Camera().setViewport(new pdg.Rect(0, 0, 640, 240));</div>

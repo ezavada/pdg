@@ -4,6 +4,9 @@
 
 Replaces all six transform components; this is an absolute local override, not an accumulated offset. It persists across updates and clip changes until cleared or the rig is replaced. Invalid names or nonfinite values throw.
 
+\par Bone selection
+Names, IDs, Bone and bound Part handles are accepted; see \ref rig_bone_references.
+
 \param name Exact bone name in the current rig.
 \param transform An object containing finite \c x, \c y, \c rotation (radians), \c scaleX, \c scaleY, and \c alpha (0 to 1) values.
 

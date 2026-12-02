@@ -6,4 +6,6 @@ namespace pdg { /**
 
 \note Sounds started with play() never loop
 
+\return this Sound for chaining
+
 **/ }

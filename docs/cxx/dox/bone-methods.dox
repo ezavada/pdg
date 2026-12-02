@@ -37,31 +37,273 @@ A value between zero and one retains the corresponding fraction of control.
 \see getInfluence(), Animated::series()
 */
 
+
+
+
+
+
+
+
 /**
-\fn Bone& pdg::Bone::setIKLimits(double minimum, double maximum)
-\brief Set final local rotation limits.
+\fn Bone& pdg::Bone::twistTo(float radians, double seconds, EasingFunc easing)
+\brief Set rotation around the bone's longitudinal axis.
+
+Twist is a data channel starting at zero. It preserves full turns
+and never changes planar rotation, child attachments, physics, or artwork.
+Use getTwist() to factor it into other animations. Only bone debug drawing shows
+its angle, as a blue dial pointer (red after breaking).
+
+Uses Bone scheduling, easing, pause, cancellation, scripts and completion.
+Completed twist persists. diminish() blends twist toward zero; zero influence
+releases it. For standalone controls, new twist requests start at the displayed, limited angle.
+With setTwistChain(), the requested angle is distributed through assigned parents;
+new requests start at the portion of the preceding request the chain could realize.
+Held torque adds elastic deformation independently of animation influence.
+
+\param radians Finite absolute angle in radians.
+\param seconds Finite nonnegative seconds; default zero.
+\param easing Easing function; default pdg::easeInOutQuad.
+\return This Bone for chaining.
+\note Obtain the Bone from a Sprite with an enabled animation pose. Edits inside
+pose callbacks and reads or edits on invalidated handles throw.
+
+\par Example
+\code{.cpp}
+Bone* forearm = sprite.getBone("forearm"); // borrowed from this Sprite
+forearm->setTwistLimits(-0.5, 0.5).setTwistBreakTorque(10);
+forearm->twistTo(0.4f, 0.3, easeInOutQuad);
+// Supply the loading computed by your simulation, in its torque units.
+forearm->applyTwistTorque(12);
+if (forearm->isTwistBroken()) forearm->twistBy(0.2f, 0.1);
+\endcode
+\see getTwist(), setTwistLimits(), setTwistBreakTorque()
+*/
+
+/**
+\fn Bone& pdg::Bone::twistBy(float radians, double seconds, EasingFunc easing)
+\brief Add rotation around the bone's longitudinal axis.
+
+Twist is a data channel starting at zero. It preserves full turns
+and never changes planar rotation, child attachments, physics, or artwork.
+Use getTwist() to factor it into other animations. Only bone debug drawing shows
+its angle, as a blue dial pointer (red after breaking).
+
+Uses Bone scheduling, easing, pause, cancellation, scripts and completion.
+Completed twist persists. diminish() blends twist toward zero; zero influence
+releases it. For standalone controls, new twist requests start at the displayed, limited angle.
+With setTwistChain(), the requested angle is distributed through assigned parents;
+new requests start at the portion of the preceding request the chain could realize.
+Held torque adds elastic deformation independently of animation influence.
+
+\param radians Finite signed angle increment in radians.
+\param seconds Finite nonnegative seconds; default zero.
+\param easing Easing function; default pdg::easeInOutQuad.
+\return This Bone for chaining.
+\note Obtain the Bone from a Sprite with an enabled animation pose. Edits inside
+pose callbacks and reads or edits on invalidated handles throw.
+\see getTwist(), setTwistLimits(), setTwistBreakTorque()
+*/
+
+/**
+\fn float pdg::Bone::getTwist() const
+\brief Read the resolved local axial twist in radians.
+\return The joint's angle after chain allocation, elastic torque deformation and limits.
+Queries never advance clocks. getChainTwist() sums local angles through the chain.
+*/
+
+/**
+\fn Bone& pdg::Bone::setTwistLimits(double minimum, double maximum)
+\brief Set independent twist angle limits.
+Bounds clamp without wrapping and may span multiple turns. Breaking releases
+these limits while preserving their configuration for resetTwistBreak().
 \param minimum Finite lower angle in radians.
-\param maximum Finite upper angle, no smaller than minimum and at most one turn above it.
-\return This Bone for chaining. Invalid ranges throw without changing the limits.
-\see clearIKLimits()
+\param maximum Finite upper angle, no smaller than minimum.
+\return This Bone for chaining. Invalid ranges throw without changing state.
 */
 
 /**
-\fn Bone& pdg::Bone::setIKLimits(PhysicsConstraint& constraint)
-\brief Share a live rotary limit with the bone.
-
-The constraint must join this bone's physical Part and its physical parent.
-Changes to the constraint update limits immediately. Disconnecting it releases
-its limit; clearIKLimits() removes the explicit association without disconnecting
-physics. Automatically discovered physical or IK limits may still apply.
-
-\param constraint Active rotary limit for this bone's physical joint.
-\return This Bone for chaining; incompatible constraints throw.
-\see PhysicsConstraint::setAngleLimits(), clearIKLimits()
+\fn Bone& pdg::Bone::clearTwistLimits()
+\brief Remove the configured twist limits.
+\return This Bone for chaining. The broken flag is retained.
 */
 
 /**
-\fn Bone& pdg::Bone::clearIKLimits()
-\brief Remove this Bone's explicit limit override.
-\return This Bone for chaining. Existing Part, IK and physical-joint limits still apply.
+\fn bool pdg::Bone::hasTwistLimits() const
+\brief Check whether twist limits currently apply.
+\return True when configured and unbroken.
+*/
+
+/**
+\fn double pdg::Bone::getTwistMinAngle() const
+\brief Read the configured lower twist limit.
+\return Angle in radians, retained after breaking or clearing; initially zero.
+*/
+
+/**
+\fn double pdg::Bone::getTwistMaxAngle() const
+\brief Read the configured upper twist limit.
+\return Angle in radians, retained after breaking or clearing; initially zero.
+*/
+
+/**
+\fn Bone& pdg::Bone::setTwistBreakTorque(double torque)
+\brief Set the torque threshold for breaking twist limits.
+
+Breaking uses the magnitude of transmitted torque. For an assigned chain,
+applyTwistTorque() first resolves animated angles, torque deformation and limits.
+Breaking is permitted only when every movable joint has exhausted its angular
+travel in its own loading direction. A locked joint [0,0] is already exhausted
+and still transmits torque. Then each joint whose transmitted torque strictly
+exceeds its positive threshold latches its broken flag and releases its limits.
+
+This is an animation rule that deliberately permits a weak joint to exceed its
+threshold while another joint still has available travel. Torque remains a
+transmitted load; it is not subtracted or consumed by parent joints. Zero disables
+breaking. An unbounded or already broken joint can keep yielding and prevents
+further chain breaks until bounded travel is restored.
+
+Standalone controls retain the immediate torque-threshold check. No physical
+joint is disconnected and no bone is detached.
+
+Changing the threshold affects subsequent torque inputs. Reducing torque or
+disabling breaking does not clear an already latched flag.
+\param torque Finite nonnegative torque magnitude; zero disables breaking (default).
+Use the same torque units as the simulation supplying the input.
+\return This Bone for chaining. Invalid thresholds throw.
+\see applyTwistTorque(), PhysicsConstraint::setBreakForce()
+
+*/
+
+/**
+\fn double pdg::Bone::getTwistBreakTorque() const
+\brief Read the configured twist break torque threshold.
+\return Torque magnitude; zero disables breaking.
+*/
+
+/**
+\fn bool pdg::Bone::isTwistBroken() const
+\brief Check the latched twist break state.
+\return True after an allowed torque-threshold failure; initially false.
+*/
+
+/**
+\fn Bone& pdg::Bone::resetTwistBreak()
+\brief Repair a broken twist limit.
+Clears the flag and this Bone's direct torque input, then limits its requested
+angle to the restored available travel. In an assigned chain this retains the
+realizable chain request instead of clamping it to this joint's local bounds.
+An active tween continues subject to the restored limits. Torque from assigned
+descendants remains present; resetTwistBreak() does not clear their inputs.
+\return This Bone for chaining.
+
+*/
+
+/**
+\fn Bone& pdg::Bone::applyTwistTorque(double torque)
+\brief Supply torque to the data-only axial joint.
+
+This input replaces the last torque supplied directly to this Bone. In an assigned
+chain, it is transmitted unchanged through assigned parents, including a locked
+joint with limits [0,0]. Other local and descendant torque inputs add algebraically.
+An unassigned parent stops propagation and is not loaded. Joint weights bias IK
+angle requests; they do not scale transmitted torque.
+
+Assigned joints deform elastically by transmitted torque / stiffness, added to
+the resolved animated angle and clamped by unbroken limits. This is a static
+scalar torsion model: repeated inputs and queries do not accumulate angle, and
+there is no inertia, damping, time integration, or Chipmunk body response.
+For standalone controls, torque retains its original role as a break check and
+does not deform the angle. Call setTwistChain() to enable elastic deformation.
+
+\param torque Finite signed axial torque, in the same units as the configured threshold.
+\return This Bone for chaining. Invalid torque throws without changing state.
+The assigned-chain failure rule uses every joint's available travel before
+allowing a torque-threshold failure; see setTwistBreakTorque().
+\see setTwistBreakTorque(), isTwistBroken(), getTwistTorque()
+*/
+
+/**
+\fn double pdg::Bone::getTwistTorque() const
+\brief Read the torque transmitted through this axial joint.
+\return Signed sum of direct and assigned descendant inputs; initially zero.
+resetTwistBreak() clears this Bone's direct input; descendant inputs may still load it.
+*/
+
+/**
+\fn Bone& pdg::Bone::setTwistChain(double weight, double stiffness)
+\brief Assign a joint to a weighted, compliant parent twist chain.
+
+The chain includes this Bone and consecutively assigned authored parents. It
+stops before the first unassigned parent, even if a higher ancestor is assigned.
+Bone handle creation, limits and twistTo()/twistBy() alone do not assign a chain.
+Assign every participating joint explicitly, including locked intermediate joints.
+
+An IK angle request distributes according to weight / stiffness. When a joint
+reaches a local bound, the remaining requested angle is redistributed among
+joints with positive weight and remaining travel. Unused angle is discarded when
+all participating ranges are exhausted. Zero weight disables IK allocation at
+that joint while it continues transmitting torque. Use limits [0,0] to prevent
+elastic twist as well.
+
+Each Bone can retain its own animated request. Descendant requests use available
+travel before ancestor requests; equal-depth requests use stable rig-ID order.
+These requests add to resolved local angles without accumulating across queries.
+\param weight Finite nonnegative relative IK participation weight; default one.
+\param stiffness Finite positive torsional stiffness in torque per radian; default one.
+Higher stiffness means less deformation under a given torque and a smaller IK
+share at equal weight. Invalid values or unrepresentable compliance throw.
+\return This Bone for chaining.
+\note This is scalar axial twist data. Planar rig transforms, attachments,
+artwork and physical bodies are unchanged. Enable the Sprite's animation pose first.
+
+\par Example
+\code{.cpp}
+const double deg = std::numbers::pi / 180;
+Bone* ankle = sprite.getBone("left_foot");
+Bone* knee = sprite.getBone("left_shin");
+Bone* hip = sprite.getBone("left_thigh");
+ankle->setTwistChain(1, 4).setTwistLimits(-5*deg, 45*deg).setTwistBreakTorque(10);
+knee->setTwistChain(0, 4).setTwistLimits(0, 0).setTwistBreakTorque(20);
+hip->setTwistChain(1, 4).setTwistLimits(-10*deg, 45*deg).setTwistBreakTorque(30);
+// Leave the pelvis unassigned. A 60-degree target becomes 30 at ankle and hip.
+ankle->twistTo(60*deg, 0.3);
+// With no animated angle, torque 2 elastically twists each movable joint by 0.5 rad.
+ankle->cancelSchedule().twistTo(0).applyTwistTorque(2);
+\endcode
+\see clearTwistChain(), getChainTwist(), applyTwistTorque()
+*/
+
+/**
+\fn Bone& pdg::Bone::clearTwistChain()
+\brief Remove this joint's chain assignment.
+Descendant propagation stops before this joint. Its local angle request, limits,
+stiffness, weight, direct torque input and broken state are retained as standalone
+controls. Higher ancestors remain assigned but are unreachable through this gap.
+\return This Bone for chaining.
+*/
+
+/**
+\fn bool pdg::Bone::hasTwistChain() const
+\brief Check whether this joint is assigned to a twist chain.
+\return True after setTwistChain(), false initially or after clearTwistChain().
+*/
+
+/**
+\fn double pdg::Bone::getTwistWeight() const
+\brief Read the configured relative IK participation weight.
+\return Nonnegative weight; initially one. It does not scale transmitted torque.
+*/
+
+/**
+\fn double pdg::Bone::getTwistStiffness() const
+\brief Read the configured torsional stiffness.
+\return Positive torque per radian; initially one.
+*/
+
+/**
+\fn double pdg::Bone::getChainTwist() const
+\brief Sum resolved local twist through assigned parents.
+\return Total angle in radians, including held torque deformation and other
+requests sharing those joints. An unassigned joint returns only its local twist.
+Queries never advance clocks or alter inputs, angles, or break flags.
 */

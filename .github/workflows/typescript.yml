@@ -2,7 +2,14 @@ name: TypeScript
 on:
   push:
     paths:
-      - 'docs/javascript/pdg-js.json'
+      - 'docs/javascript/**'
+      - 'src/js/interface_metadata*.js'
+      - 'src/js/net*.js'
+      - 'src/bindings/javascript/pdg.js'
+      - 'src/bindings/common/**'
+      - 'tools/api-contracts.js'
+      - 'tools/build-interface-metadata.js'
+      - 'tools/interface-metadata-source.js'
       - 'docs/typescript/**'
       - 'src/typescript/**'
       - 'tools/typescript/**'
@@ -11,7 +18,14 @@ on:
       - '.github/workflows/typescript.yml'
   pull_request:
     paths:
-      - 'docs/javascript/pdg-js.json'
+      - 'docs/javascript/**'
+      - 'src/js/interface_metadata*.js'
+      - 'src/js/net*.js'
+      - 'src/bindings/javascript/pdg.js'
+      - 'src/bindings/common/**'
+      - 'tools/api-contracts.js'
+      - 'tools/build-interface-metadata.js'
+      - 'tools/interface-metadata-source.js'
       - 'docs/typescript/**'
       - 'src/typescript/**'
       - 'tools/typescript/**'
@@ -27,9 +41,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '26'
           cache: npm
           cache-dependency-path: tools/typescript/package-lock.json
       - run: npm ci --prefix tools/typescript --ignore-scripts
       - run: npm test --prefix tools/typescript
+      - run: sudo apt-get update && sudo apt-get install -y doxygen
       - run: npm run docs --prefix tools/typescript

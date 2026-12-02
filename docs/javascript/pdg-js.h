@@ -8,7 +8,6 @@ namespace pdg
     const action_AnimationComplete = 47;
     const action_AnimationEnd = 9;
     const action_AnimationLoop = 8;
-    const action_AnimationPhysicsRecoveryComplete = 17;
     const action_AnimationStart = 44;
     const action_BodyBreak = 16;
     const action_CollideSprite = 0;
@@ -19,6 +18,8 @@ namespace pdg
     const action_FadeComplete = 10;
     const action_FadeInComplete = 11;
     const action_FadeOutComplete = 12;
+    const action_IKTargetObstructed = 19;
+    const action_IKTargetReached = 18;
     const action_JointBreak = 13;
     const action_LayerFadeInComplete = 49;
     const action_LayerFadeOutComplete = 50;
@@ -28,6 +29,7 @@ namespace pdg
     const action_PostDrawLayer = 42;
     const action_PreAnimateLayer = 45;
     const action_PreDrawLayer = 41;
+    const action_RigPhysicsRecoveryComplete = 17;
     const all_events = 0;
     const all_Frames = 0;
     const animate_Bidirectional = 2;
@@ -36,11 +38,6 @@ namespace pdg
     const animate_NoLooping = 0;
     const animate_StartToEnd = 0;
     const animate_Unidirectional = 0;
-    const animationBinding_Box = 2;
-    const animationBinding_Image = 0;
-    const animationBinding_Point = 1;
-    const animationBody_Dynamic = 0;
-    const animationBody_Kinematic = 1;
     const animationDebug_All = 7;
     const animationDebug_Bones = 1;
     const animationDebug_Boxes = 4;
@@ -53,12 +50,6 @@ namespace pdg
     const animationDraw_ReplaceSlot = 4;
     const animationIK_NoStretch = 0;
     const animationIK_Stretch = 1;
-    const animationPhysics_Driven = 2;
-    const animationPhysics_Dynamic = 1;
-    const animationPhysics_Kinematic = 0;
-    const animationPhysics_Mixed = 3;
-    const animationRoot_Fixed = 0;
-    const animationRoot_Follow = 1;
     const animationSource_Clip = 0;
     const animationSource_Procedural = 2;
     const animationSource_Reference = 1;
@@ -90,6 +81,7 @@ namespace pdg
     const camera_WipeLeft = 1;
     const camera_WipeRight = 2;
     const camera_WipeUp = 3;
+    ChipmunkFactories chipmunk;
     const collide_AlphaChannel = 4;
     const collide_BoundingBox = 2;
     const collide_CollisionRadius = 3;
@@ -158,6 +150,7 @@ namespace pdg
     const eventType_ParticleBreak = 27;
     const eventType_PortDraw = 24;
     const eventType_PortResized = 15;
+    const eventType_QuitRequest = 29;
     const eventType_ScrollWheel = 16;
     const eventType_Shutdown = 2;
     const eventType_SoundEvent = 14;
@@ -200,8 +193,6 @@ namespace pdg
     const init_OverwriteExisting = 1;
     const init_StdErr = 4;
     const init_StdOut = 3;
-    const jiggleMode_Chain = 0;
-    const jiggleMode_IKTarget = 1;
     const key_Backspace = 8;
     const key_Break = 1;
     const key_Clear = 4;
@@ -263,6 +254,7 @@ namespace pdg
     const matchSourceAndSize = 1;
     const matchTarget = 2;
     const matchTargetAndSize = 3;
+    AnimationRig NoRig;
     const partId_None = 4294967295;
     const partPlacement_PreserveWorld = 1;
     const partPlacement_Snap = 0;
@@ -281,6 +273,17 @@ namespace pdg
     const physicsSolver_None = 0;
     const rgtBot = 2;
     const rgtTop = 1;
+    const rigBody_Dynamic = 0;
+    const rigBody_Kinematic = 1;
+    const rigObject_Box = 2;
+    const rigObject_Image = 0;
+    const rigObject_Point = 1;
+    const rigPhysics_Driven = 2;
+    const rigPhysics_Dynamic = 1;
+    const rigPhysics_Kinematic = 0;
+    const rigPhysics_Mixed = 3;
+    const rigRoot_Fixed = 0;
+    const rigRoot_Follow = 1;
     const rotationDirection_AsSpecified = 0;
     const rotationDirection_Clockwise = 2;
     const rotationDirection_CounterClockwise = 3;
@@ -310,9 +313,22 @@ namespace pdg
     const serialization_Complete = 0;
     const serialization_ExternalReferences = 1;
     const SharedSurface = false;
+    const soundClock_Manual = 2;
+    const soundClock_Real = 0;
+    const soundClock_Scene = 1;
     const soundEvent_DonePlaying = 0;
     const soundEvent_FailedToPlay = 2;
     const soundEvent_Looping = 1;
+    const soundPause_Automatic = 0;
+    const soundPause_ContinuePlayback = 1;
+    const soundPause_WithScene = 2;
+    const soundSpatial_Screen = 0;
+    const soundSpatial_World = 1;
+    const soundState_Failed = 4;
+    const soundState_Paused = 3;
+    const soundState_Playing = 2;
+    const soundState_Starting = 1;
+    const soundState_Stopped = 0;
     const spline_Cardinal = 2;
     const spline_CubicBezier = 4;
     const spline_Hermite = 1;
@@ -335,6 +351,7 @@ namespace pdg
     const touch_MouseDown = 22;
     const touch_MouseEnter = 20;
     const touch_MouseLeave = 21;
+    const touch_MouseMove = 25;
     const touch_MouseUp = 23;
     const type_Arc = 3;
     const type_Drawing = 10;
@@ -345,6 +362,7 @@ namespace pdg
     const type_Polygon = 6;
     const type_Quad = 5;
     const type_Rect = 4;
+    const type_SoundEmitter = 12;
     const type_Spline = 2;
     const type_Text = 11;
     string[] argv;
@@ -364,26 +382,38 @@ namespace pdg
     SoundManager snd;
     TimerManager tm;
     boolean animationHasTag (AnimationPose pose, string object, string tag);
+    JointAttributes armJoint (Point arm, PivotMotionAttributes motion = undefined, Point anchorA = undefined, number mountingAngle = undefined);
     captureConsole ();
     cleanupLayer (SpriteLayer layer);
     Drawing createDrawing ();
+/**
+\note Parameter \c port: \c Port or \c null.
+*/
+    SpriteLayer createHexLayer (Port port = null);
     ISerializable createSerializableObject (SerializableImplementation obj, uint classTag);
     SpriteLayer createSpriteLayer (Port port = null);
     SpriteLayer createSpriteLayerFromSpriterFile (string layerSpriterFilename, boolean addSprites = true, Port port = null);
     TileLayer createTileLayer (Port port = null);
+    TwistArmDrawing createTwistArmDrawing (Sprite sprite, TwistArmDrawingOptions options = undefined);
     debug (string msg);
     string describeInterface (string interfaceName = undefined, string memberName = undefined);
     error (string msg);
     fatal (string msg);
+    JointAttributes fixedJoint (Point offset = undefined, number angle = undefined);
+    Gear gear (Animated source, Animated target, GearAttributes options = undefined);
     ConfigManager getConfigManager ();
     EventManager getEventManager ();
     FileManager getFileManager ();
     GraphicsManager getGraphicsManager ();
+    InputManager getInputManager ();
     InterfaceMetadata getInterfaceMetadata (string interfaceName = undefined, string memberName = undefined);
     LogManager getLogManager ();
     ResourceManager getResourceManager ();
     SoundManager getSoundManager ();
     TimerManager getTimerManager ();
+    JointAttributes grooveJoint (Point start, Vector direction, number length, Point anchorB = undefined, SlideAttributes travel = undefined, PivotMotionAttributes motion = undefined);
+    JointAttributes grooveSwivelJoint (number connectorLength, Point start, Vector direction, number trackLength, Point anchorB = undefined, SlideAttributes travel = undefined, PivotMotionAttributes motionA = undefined, PivotMotionAttributes motionB = undefined);
+    JointAttributes hingeJoint (Point anchorA = undefined, Point anchorB = undefined, PivotMotionAttributes motion = undefined, number referenceAngle = undefined);
     idle ();
     info (string msg);
     log (string msg);
@@ -426,6 +456,10 @@ namespace pdg
     openCommandPort (int port = 5757);
     openConsole ();
     openDebugger ();
+/**
+\note Parameter \c polygons: Array of \c Polygon.
+*/
+    array prepareMorph (array polygons, MorphPreparationOptions options = undefined);
     quit ();
     number rand ();
 /**
@@ -438,7 +472,12 @@ namespace pdg
     registerSerializableClass (function klass);
     run ();
     setSerializationDebugMode (boolean debugMode);
+    JointAttributes slideJoint (Vector axis, SlideAttributes motion = undefined, Point origin = undefined, number angle = undefined);
+    JointAttributes slideSwivelJoint (SlideAttributes extension, Point anchorA = undefined, Point anchorB = undefined, PivotMotionAttributes motionA = undefined, PivotMotionAttributes motionB = undefined);
+    IKSolverOutput solverCCDIK (IKSolverInput input);
+    IKSolverOutput solverFABRIK (IKSolverInput input);
     srand (uint seed);
+    JointAttributes swivelJoint (number length, Point anchorA = undefined, Point anchorB = undefined, PivotMotionAttributes motionA = undefined, PivotMotionAttributes motionB = undefined);
     trace (string msg);
     warn (string msg);
 
@@ -450,7 +489,8 @@ namespace pdg
             Animated addAnimationHelper (IAnimationHelper helper);
             Animated andAlso ();
             Animated andThen ();
-            boolean animate (number deltaSeconds);
+            Animated animateValueBy (string name, number value, number seconds, int easing = easeInOutQuad);
+            Animated animateValueTo (string name, number value, number seconds, int easing = easeInOutQuad);
             Animated batch ();
             Animated cancelSchedule ();
 /**
@@ -532,6 +572,7 @@ namespace pdg
             Animated flipY ();
             Rect getBoundingBox ();
             Offset getCenterOffset ();
+            SoundEmitter getDrawingSoundEmitter (string name, uint occurrence = 0); // can return null
             number getHeight ();
             Point getLocation ();
             Offset getMovement ();
@@ -608,6 +649,12 @@ namespace pdg
             Animated pauseIt ();
             Animated pauseSchedule ();
             Animated playScript (string name);
+/**
+\note Parameter \c getter: \ref pdg::AnimatedValueGetter.
+\note Parameter \c setter: \ref pdg::AnimatedValueSetter.
+*/
+            Animated registerAnimatedValue (string name, function getter, function setter);
+            Animated registerAnimatedValue (string name, object object, string property);
             Animated removeAnimationHelper (IAnimationHelper helper);
             Animated repeat ();
             Animated repeat (int additionalExecutions);
@@ -655,7 +702,7 @@ namespace pdg
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
             Animated speedUp (number factor, number seconds, int easing = linearTween);
-            Animated stagger (number intervalSeconds);
+            Animated stagger (number intervalSeconds, StaggerOptions options = undefined);
             Animated stopGrowing ();
             Animated stopIt ();
             Animated stopMovement ();
@@ -666,6 +713,7 @@ namespace pdg
 */
             Animated stretch (number widthFactor, number heightFactor, number durationSeconds = 0, int easing = easeInOutQuad);
             Animated triggerEvent (string name);
+            Animated unregisterAnimatedValue (string name);
 /**
 \note Parameter \c evaluator: \ref pdg::AnimationEvaluator.
 */
@@ -687,7 +735,6 @@ namespace pdg
 */
             AnimatedAttributes (Attributes initial = undefined);
 
-            boolean animate (number deltaSeconds);
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
@@ -862,20 +909,60 @@ namespace pdg
             AnimationContactState update (number deltaSeconds, boolean contactActive, boolean withinReach, number support = 0, AnimationTransform frame = undefined, number releaseSeconds = 0);
     };
 
+    class AnimationRig : public ISerializable
+    {
+        public:
+
+            static const AnimationRig NoRig;
+
+            AnimationRig ();
+
+            AnimationRig clone ();
+            AnimationRig createBone (string name, RigBoneOptions options = undefined);
+            deserialize (Deserializer deserializer);
+            uint getBoneCount ();
+            RigBoneDefinition getBoneDefinition (string name);
+            Array getBoneNames (); // returns Array of string
+            number getMyClassTag ();
+            uint getSerializedSize (Serializer serializer);
+            boolean isAttached ();
+            boolean isEditable ();
+            boolean isPresent ();
+            boolean isProcedural ();
+            AnimationRig removeBone (string name, boolean includeDescendants = false);
+            serialize (Serializer serializer);
+            AnimationRig setBoneDefinition (string name, RigBoneOptions options);
+    };
+
     class AnimationScript : public Animated
     {
         public:
+
+            /** Read-only property. */
+            AnimationScript ik;
+            /** Read-only property. */
+            PhysicsScript physics;
+
             AnimationScript ambientLight (Color color);
             AnimationScript ambientLight (string colorName);
             AnimationScript ambientLight (number colorRGBA);
+            AnimationScript applyTwistTorque (number torque);
 /**
 \note Parameter \c part: \c Part or \c null.
 \note Parameter \c parent: \c Part or \c null.
 */
-            AnimationScript attachAnimationPhysicsPart (Part part, Part parent = undefined);
-            AnimationScript bindToAnimationBinding (string name);
-            AnimationScript bindToAnimationSocket (string name);
+            AnimationScript attachRigPhysicsPart (Part part, Part parent = undefined);
             AnimationScript bindToBone (number bone);
+/**
+\note Parameter \c bone: \c Bone or \c null.
+*/
+            AnimationScript bindToBone (Bone bone);
+/**
+\note Parameter \c part: \c Part or \c null.
+*/
+            AnimationScript bindToBone (Part part);
+            AnimationScript bindToRigObject (string name);
+            AnimationScript bindToSocket (string name);
             AnimationScript blendMode (number mode);
             AnimationScript breakTrail ();
 /**
@@ -1009,6 +1096,14 @@ namespace pdg
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
+            AnimationScript changePan (number pan, number durationSeconds, number easing = undefined);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            AnimationScript changePitch (number octaves, number durationSeconds, number easing = undefined);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
             AnimationScript changePolarOffset (Offset target, number seconds, number easing = undefined);
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
@@ -1034,24 +1129,26 @@ namespace pdg
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
             AnimationScript changeTransform (AffineTransform target, number seconds, number easing = undefined);
-            AnimationScript clearAnimationPhysicsRoot ();
             AnimationScript clearContent ();
-            AnimationScript clearIKLimits ();
-            AnimationScript clearIKTarget ();
+            AnimationScript clearRigPhysicsRoot ();
+            AnimationScript clearTarget (number recoverySeconds = undefined);
             AnimationScript clearTrail ();
+            AnimationScript clearTwistChain ();
+            AnimationScript clearTwistLimits ();
             AnimationScript clearViewBounds ();
             AnimationScript clipOverflow (boolean clip);
             AnimationScript cutTo (Camera destination);
+            AnimationScript detach (boolean finishOneShot = undefined);
 /**
 \note Parameter \c part: \c Part or \c null.
 */
-            AnimationScript detachAnimationPhysicsPart (Part part, boolean includeDescendants = undefined);
+            AnimationScript detachRigPhysicsPart (Part part, boolean includeDescendants = undefined);
             AnimationScript detachSprite ();
             AnimationScript endScript ();
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
-            AnimationScript fadeIn (number seconds, number easing = undefined);
+            AnimationScript fadeBy (number delta, number durationSeconds, number easing = undefined);
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
@@ -1059,11 +1156,19 @@ namespace pdg
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
-            AnimationScript fadeOut (number seconds, number easing = undefined);
+            AnimationScript fadeIn (number seconds, number easing = undefined);
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
             AnimationScript fadeOut (number durationSeconds, number easing = undefined);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            AnimationScript fadeOut (number seconds, number easing = undefined);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            AnimationScript fadeTo (number volume, number durationSeconds, number easing = undefined);
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
@@ -1105,7 +1210,9 @@ namespace pdg
 */
             AnimationScript font (Font font);
             AnimationScript frame (number frame);
+            AnimationScript getPart (string name);
             AnimationScript hide ();
+            AnimationScript importDefinition (string json);
             AnimationScript lightOffset (Offset offset);
             AnimationScript lineColor (Color color);
             AnimationScript lineColor (string colorName);
@@ -1121,6 +1228,10 @@ namespace pdg
             AnimationScript matchCutTo (Camera destination, CameraMatchCutOptions options);
             AnimationScript matchFadeTo (Camera destination, CameraMatchFadeOptions options);
 /**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            AnimationScript morph (Polygon target, number seconds, number easing = undefined);
+/**
 \note Parameter \c sprite: \c Sprite or \c null.
 */
             AnimationScript moveBehind (Sprite sprite);
@@ -1130,19 +1241,23 @@ namespace pdg
             AnimationScript moveInFrontOf (Sprite sprite);
             AnimationScript moveToBack ();
             AnimationScript moveToFront ();
+            AnimationScript pause ();
             AnimationScript polarOffset (Offset offset);
+            AnimationScript resetMotionHistory ();
+            AnimationScript resetTwistBreak ();
+            AnimationScript resume ();
             AnimationScript roundedCorners (number radius);
-            AnimationScript setAnimationPhysicsDriveSettings (AnimationPhysicsDriveSettings settings);
-            AnimationScript setAnimationPhysicsDriveSettings (AnimationPhysicsDriveSettings settings, number bone, boolean includeDescendants = undefined);
-            AnimationScript setAnimationPhysicsDriveSettings (AnimationPhysicsDriveSettings settings, string bone, boolean includeDescendants = undefined);
-            AnimationScript setAnimationPhysicsMode (number mode, number recoveryTime = undefined, number direction = undefined);
-            AnimationScript setAnimationPhysicsMode (number mode, number bone, boolean includeDescendants = undefined, number recoveryTime = undefined, number direction = undefined);
-            AnimationScript setAnimationPhysicsMode (number mode, string bone, boolean includeDescendants = undefined, number recoveryTime = undefined, number direction = undefined);
-            AnimationScript setAnimationPhysicsRoot (number bone);
-            AnimationScript setAnimationPhysicsRoot (string bone);
+            AnimationScript setAutomaticSpatialEffects (boolean distanceGain = undefined, boolean pan = undefined, boolean doppler = undefined);
+            AnimationScript setCameraFacing (number yaw, number pitch);
+            AnimationScript setClock (number clock);
+/**
+\note Parameter \c scene: \c Scene or \c null.
+*/
+            AnimationScript setClock (number clock, Scene scene = undefined);
             AnimationScript setDeadzone (Rect bounds);
             AnimationScript setDrawing (Drawing drawing);
             AnimationScript setEmissionRate (number particlesPerSecond);
+            AnimationScript setFollowAnimClock (boolean follow);
             AnimationScript setFollowOffset (Offset offset);
             AnimationScript setFrame (number frame);
 /**
@@ -1151,24 +1266,23 @@ namespace pdg
 */
             AnimationScript setFrameCollisionMask (Image frameImage, Image maskImage);
 /**
-\note Parameter \c middle: \c Part or \c null.
-\note Parameter \c tip: \c Part or \c null.
+\note Parameter \c group: \c SoundGroup or \c null.
 */
-            AnimationScript setIKDriveTarget (Part middle, Part tip, Point target, number maxForce, number maxTorque, number space = undefined, number bendDirection = undefined, number influence = undefined, number frequency = undefined, number dampingRatio = undefined);
-            AnimationScript setIKLimits (number minimum, number maximum);
-            AnimationScript setIKLimits (PhysicsConstraint constraint);
-            AnimationScript setIKLimits (number minAngle, number maxAngle);
-/**
-\note Parameter \c middle: \c Part or \c null.
-\note Parameter \c tip: \c Part or \c null.
-*/
-            AnimationScript setIKTarget (Part middle, Part tip, Point target, number space = undefined, number bendDirection = undefined, number influence = undefined);
+            AnimationScript setGroup (SoundGroup group);
             AnimationScript setImage (Image image, Rect localBounds);
             AnimationScript setImage (Image image);
+            AnimationScript setInputEnabled (boolean enabled);
             AnimationScript setLifetime (number seconds);
             AnimationScript setLookAhead (number seconds);
+            AnimationScript setLooping (boolean looping);
             AnimationScript setMouseDetectMode (number collisionType = undefined);
+            AnimationScript setMute (boolean muted);
             AnimationScript setOpacity (number opacity);
+            AnimationScript setPan (number pan);
+/**
+\note Parameter \c parent: \c SoundGroup or \c null.
+*/
+            AnimationScript setParent (SoundGroup parent);
 /**
 \note Parameter \c parent: \c Part or \c null.
 */
@@ -1176,16 +1290,69 @@ namespace pdg
             AnimationScript setParticleSpeed (number speed);
             AnimationScript setParticleSpeed (number minimum, number maximum);
             AnimationScript setParticleTemplate (Particle particle);
+            AnimationScript setPausePolicy (number policy);
+            AnimationScript setPhysicsMode (number mode, number recoverySeconds = undefined);
+            AnimationScript setPitch (number octaves);
             AnimationScript setPixelSnapping (boolean snap = undefined);
+            AnimationScript setPlaybackRange (number fromSeconds = undefined, number lengthSeconds = undefined);
+            AnimationScript setPlaybackRate (number rate);
+            AnimationScript setPolygon (Polygon polygon);
+            AnimationScript setRigPhysicsDriveSettings (RigPhysicsDriveSettings settings);
+            AnimationScript setRigPhysicsDriveSettings (RigPhysicsDriveSettings settings, number bone, boolean includeDescendants = undefined);
+            AnimationScript setRigPhysicsDriveSettings (RigPhysicsDriveSettings settings, string bone, boolean includeDescendants = undefined);
+/**
+\note Parameter \c bone: \c Bone or \c null.
+*/
+            AnimationScript setRigPhysicsDriveSettings (RigPhysicsDriveSettings settings, Bone bone, boolean includeDescendants = undefined);
+/**
+\note Parameter \c bone: \c Part or \c null.
+*/
+            AnimationScript setRigPhysicsDriveSettings (RigPhysicsDriveSettings settings, Part bone, boolean includeDescendants = undefined);
+            AnimationScript setRigPhysicsMode (number mode, number recoveryTime = undefined, number direction = undefined);
+            AnimationScript setRigPhysicsMode (number mode, number bone, boolean includeDescendants = undefined, number recoveryTime = undefined, number direction = undefined);
+            AnimationScript setRigPhysicsMode (number mode, string bone, boolean includeDescendants = undefined, number recoveryTime = undefined, number direction = undefined);
+/**
+\note Parameter \c bone: \c Bone or \c null.
+*/
+            AnimationScript setRigPhysicsMode (number mode, Bone bone, boolean includeDescendants = undefined, number recoveryTime = undefined, number direction = undefined);
+/**
+\note Parameter \c bone: \c Part or \c null.
+*/
+            AnimationScript setRigPhysicsMode (number mode, Part bone, boolean includeDescendants = undefined, number recoveryTime = undefined, number direction = undefined);
+            AnimationScript setRigPhysicsRoot (number bone);
+            AnimationScript setRigPhysicsRoot (string bone);
+/**
+\note Parameter \c bone: \c Bone or \c null.
+*/
+            AnimationScript setRigPhysicsRoot (Bone bone);
+/**
+\note Parameter \c bone: \c Part or \c null.
+*/
+            AnimationScript setRigPhysicsRoot (Part bone);
+            AnimationScript setRigPhysicsRootMode (number mode);
+/**
+\note Parameter \c scene: \c Scene or \c null.
+*/
+            AnimationScript setScene (Scene scene);
             AnimationScript setSeed (number seed);
             AnimationScript setSmoothing (number seconds);
+/**
+\note Parameter \c sound: \c Sound or \c null.
+*/
+            AnimationScript setSound (Sound sound);
+            AnimationScript setSpace (number space);
+            AnimationScript setSpatialMode (number mode);
             AnimationScript setSpread (number radians);
             AnimationScript setTrail (ParticleTrailOptions options);
             AnimationScript setTransform (AffineTransform matrix);
-            AnimationScript setupPhysicsFromAnimationRig (number totalMass, number unitsPerMeter = undefined);
+            AnimationScript setTwistBreakTorque (number torque);
+            AnimationScript setTwistChain (number weight = undefined, number stiffness = undefined);
+            AnimationScript setTwistLimits (number minimum, number maximum);
+            AnimationScript setupRigPhysics (number totalMass, number unitsPerMeter = undefined);
             AnimationScript setVelocityInheritance (number fraction);
             AnimationScript setViewBounds (Rect bounds);
             AnimationScript setViewport (Rect viewport);
+            AnimationScript setVolume (number volume);
             AnimationScript setWantsAnimEndEvents (boolean wantsThem = undefined);
             AnimationScript setWantsAnimLoopEvents (boolean wantsThem = undefined);
             AnimationScript setWantsClickEvents (boolean wantsThem = undefined);
@@ -1194,8 +1361,12 @@ namespace pdg
             AnimationScript setWantsOffscreenEvents (boolean wantsThem = undefined);
             AnimationScript setZoom (number zoom);
             AnimationScript show ();
+            AnimationScript skip (number deltaSeconds);
+            AnimationScript skipTo (number positionSeconds);
             AnimationScript sphereRotation (number rotation);
+            AnimationScript start ();
             AnimationScript startEmitting ();
+            AnimationScript stop ();
             AnimationScript stopEmitting ();
             AnimationScript stopFollowing ();
             AnimationScript subsection (Rect section);
@@ -1211,6 +1382,14 @@ namespace pdg
 */
             AnimationScript transitionTo (Camera destination, number seconds, number style = undefined, number easing = undefined);
             AnimationScript translation (Offset offset);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            AnimationScript twistBy (number radians, number seconds = undefined, number easing = undefined);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            AnimationScript twistTo (number radians, number seconds = undefined, number easing = undefined);
             AnimationScript unbindFromBone ();
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
@@ -1330,22 +1509,64 @@ namespace pdg
     class Bone : public Animated
     {
         public:
-            boolean animate (number seconds);
-            Bone clearIKLimits ();
+            Bone applyTwistTorque (number torque);
+            Bone clearTwistChain ();
+            Bone clearTwistLimits ();
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
             Bone diminish (number influence, number seconds, int easing = linearTween);
+            number getChainTwist ();
+            array getChildren (); // returns Array of Bone
             uint getId ();
-            number getIKMaxAngle ();
-            number getIKMinAngle ();
             number getInfluence ();
+            Joint getJoint (); // can return null
             string getName ();
             Sprite getSprite ();
-            boolean hasIKLimits ();
+            number getTwist ();
+            number getTwistBreakTorque ();
+            number getTwistMaxAngle ();
+            number getTwistMinAngle ();
+            number getTwistStiffness ();
+            number getTwistTorque ();
+            number getTwistWeight ();
+            boolean hasTwistChain ();
+            boolean hasTwistLimits ();
             boolean isAttached ();
-            Bone setIKLimits (number minAngle, number maxAngle);
-            Bone setIKLimits (PhysicsConstraint constraint);
+            boolean isTwistBroken ();
+            Bone resetTwistBreak ();
+            Bone setTwistBreakTorque (number torque);
+            Bone setTwistChain (number weight = 1, number stiffness = 1);
+            Bone setTwistLimits (number minimum, number maximum);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            Bone twistBy (number radians, number seconds = 0, int easing = easeInOutQuad);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            Bone twistTo (number radians, number seconds = 0, int easing = easeInOutQuad);
+    };
+
+    class BoneJointAttributes : public JointAttributes
+    {
+        public:
+
+            BoneJointAttributes (JointAttributes source = undefined);
+
+            BoneJointAttributes clearTwistChain ();
+            BoneJointAttributes clearTwistLimits ();
+            BoneJointAttributes clone ();
+            number getMaximumTwist (); // can return undefined
+            number getMinimumTwist (); // can return undefined
+            number getTwistBreakTorque (); // can return undefined
+            boolean getTwistChainEnabled (); // can return undefined
+            boolean getTwistLimitsEnabled (); // can return undefined
+            number getTwistStiffness (); // can return undefined
+            number getTwistWeight (); // can return undefined
+            BoneJointAttributes setTwistBreakTorque (number torque);
+            BoneJointAttributes setTwistChain (number weight = undefined, number stiffness = undefined);
+            BoneJointAttributes setTwistLimits (number minimum, number maximum);
     };
 
     class Camera : public Animated, public EventEmitter
@@ -1354,7 +1575,6 @@ namespace pdg
 
             Camera ();
 
-            boolean animate (number seconds);
             Camera clearViewBounds ();
             Camera cutTo (Camera destination);
 /**
@@ -1378,6 +1598,7 @@ namespace pdg
             Camera getEffects ();
             number getFlashOpacity ();
             Offset getFollowOffset ();
+            boolean getInputEnabled ();
             number getLookAhead ();
             number getOpacity ();
             boolean getPixelSnapping ();
@@ -1389,6 +1610,7 @@ namespace pdg
             Camera hide ();
             boolean isFollowing ();
             boolean isHidden ();
+            boolean isInputEnabled ();
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
@@ -1401,6 +1623,7 @@ namespace pdg
             IEventHandler onZoomComplete (function callback); // returns EventSubscription
             Camera setDeadzone (Rect bounds);
             Camera setFollowOffset (Offset offset);
+            Camera setInputEnabled (boolean enabled);
             Camera setLookAhead (number seconds);
             Camera setOpacity (number opacity);
             Camera setPixelSnapping (boolean snap = true);
@@ -1428,6 +1651,95 @@ namespace pdg
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
             Camera zoomTo (number zoom, number seconds, int easing = easeInOutQuad);
+    };
+
+    class ChipmunkConstraint
+    {
+        public:
+            void activateBodies ();
+            Offset getAnchor (); // can return undefined
+            PhysicsBody getBodyA ();
+            PhysicsBody getBodyB ();
+            number getErrorBias ();
+            number getGearInitialAngle (); // can return undefined
+            number getGearRatio (); // can return undefined
+            Offset getGrooveEnd (); // can return undefined
+            Offset getGrooveStart (); // can return undefined
+            number getImpulse ();
+            number getMaxAngle (); // can return undefined
+            number getMaxBias ();
+            number getMaxForce ();
+            number getMinAngle (); // can return undefined
+            number getMotorSpinRate (); // can return undefined
+            Offset getOtherAnchor (); // can return undefined
+            number getPinDist (); // can return undefined
+            number getRatchetAngle (); // can return undefined
+            number getRatchetInterval (); // can return undefined
+            number getRatchetPhase (); // can return undefined
+            number getRotarySpringRestAngle (); // can return undefined
+            number getSlideMaxDist (); // can return undefined
+            number getSlideMinDist (); // can return undefined
+            number getSpringDamping (); // can return undefined
+            number getSpringRestLength (); // can return undefined
+            number getSpringStiffness (); // can return undefined
+            string getType ();
+            ChipmunkConstraint setAnchor (Offset inAnchor);
+            ChipmunkConstraint setErrorBias (number inErrorBias);
+            ChipmunkConstraint setGearInitialAngle (number inGearInitialAngle);
+            ChipmunkConstraint setGearRatio (number inGearRatio);
+            ChipmunkConstraint setGrooveEnd (Offset inGrooveEnd);
+            ChipmunkConstraint setGrooveStart (Offset inGrooveStart);
+            ChipmunkConstraint setMaxAngle (number inMaxAngle);
+            ChipmunkConstraint setMaxBias (number inMaxBias);
+            ChipmunkConstraint setMaxForce (number inMaxForce);
+            ChipmunkConstraint setMinAngle (number inMinAngle);
+            ChipmunkConstraint setMotorSpinRate (number inMotorSpinRate);
+            ChipmunkConstraint setOtherAnchor (Offset inOtherAnchor);
+            ChipmunkConstraint setPinDist (number inPinDist);
+            ChipmunkConstraint setRatchetAngle (number inRatchetAngle);
+            ChipmunkConstraint setRatchetInterval (number inRatchetInterval);
+            ChipmunkConstraint setRatchetPhase (number inRatchetPhase);
+            ChipmunkConstraint setRotarySpringRestAngle (number inRotarySpringRestAngle);
+            ChipmunkConstraint setSlideMaxDist (number inSlideMaxDist);
+            ChipmunkConstraint setSlideMinDist (number inSlideMinDist);
+            ChipmunkConstraint setSpringDamping (number inSpringDamping);
+            ChipmunkConstraint setSpringRestLength (number inSpringRestLength);
+            ChipmunkConstraint setSpringStiffness (number inSpringStiffness);
+    };
+
+    class ChipmunkFactories
+    {
+        public:
+            JointAttributes gear (number ratio, number phase = undefined);
+            array getConstraints (Joint joint); // returns Array of ChipmunkConstraint
+            ChipmunkSpace getSpace (SpriteLayer layer); // can return null
+            JointAttributes grooveJoint (Point start, Point end, Point anchorB);
+            JointAttributes motor (number speed, number maxTorque);
+            JointAttributes pinJoint (Point anchorA, Point anchorB);
+            JointAttributes pivotJoint (Point anchorA, Point anchorB);
+            JointAttributes ratchet (number interval, number phase = undefined);
+            JointAttributes rotaryLimit (number minimum, number maximum);
+            JointAttributes rotarySpring (number restAngle, number stiffness, number damping);
+            JointAttributes slideJoint (Point anchorA, Point anchorB, number minimum, number maximum);
+            JointAttributes springJoint (Point anchorA, Point anchorB, number restLength, number stiffness, number damping);
+    };
+
+    class ChipmunkSpace
+    {
+        public:
+            number getCollisionBias ();
+            number getCollisionPersistence ();
+            number getCollisionSlop ();
+            number getIdleSpeedThreshold ();
+            number getSleepTimeThreshold ();
+            void reindexStatic ();
+            ChipmunkSpace setCollisionBias (number inCollisionBias);
+            ChipmunkSpace setCollisionPersistence (number inCollisionPersistence);
+            ChipmunkSpace setCollisionSlop (number inCollisionSlop);
+            ChipmunkSpace setIdleSpeedThreshold (number inIdleSpeedThreshold);
+            ChipmunkSpace setSleepTimeThreshold (number inSleepTimeThreshold);
+            void step (number dt);
+            void useSpatialHash (number dim, int count);
     };
 
     class Collider
@@ -1651,6 +1963,7 @@ namespace pdg
             string deserialize_str ();
             number deserialize_uint ();
             Vector deserialize_vector ();
+            Drawing deserializeDrawing ();
             setDataPtr (Uint8Array data);
             setDataPtr (MemBlock data);
     };
@@ -1667,9 +1980,14 @@ namespace pdg
             ElementRef addPolygon (Polygon polygon, Attributes attrs);
             ElementRef addQuad (Quad quad, Attributes attrs);
             ElementRef addRect (Rect rect, Attributes attrs);
+            ElementRef addSoundEmitter (SoundEmitterDefinition definition);
             ElementRef addSpline (Spline spline, Attributes attrs);
             ElementRef addText (string text, Rect rect, Attributes attrs);
             Point centerPoint ();
+/**
+\note Parameter \c scene: \c Scene or \c null.
+*/
+            Animated createSoundInstance (Scene scene = null);
             boolean empty ();
             Rect getBounds ();
             ElementRef getElement (uint index);
@@ -1677,14 +1995,187 @@ namespace pdg
             ElementRef getElementHitBy (Point point);
     };
 
+    class ElementController : public AnimatedAttributes, public Attributes
+    {
+        public:
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeAmbientLight (Color target, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeAmbientLight (string targetColorName, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeAmbientLight (number targetRGBA, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillColor (Color target, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillColor (string targetColorName, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillColor (number targetRGBA, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillGradient (Point start, Color startColor, Point end, Color endColor, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillGradient (Point start, Color startColor, Point end, string endColorName, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillGradient (Point start, Color startColor, Point end, number endRGBA, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillGradient (Point start, string startColorName, Point end, Color endColor, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillGradient (Point start, string startColorName, Point end, string endColorName, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillGradient (Point start, string startColorName, Point end, number endRGBA, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillGradient (Point start, number startRGBA, Point end, Color endColor, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillGradient (Point start, number startRGBA, Point end, string endColorName, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillGradient (Point start, number startRGBA, Point end, number endRGBA, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillOpacity (number target, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillRadialGradient (Point center, Color centerColor, number radius, Color endColor, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillRadialGradient (Point center, Color centerColor, number radius, string endColorName, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillRadialGradient (Point center, Color centerColor, number radius, number endRGBA, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillRadialGradient (Point center, string centerColorName, number radius, Color endColor, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillRadialGradient (Point center, string centerColorName, number radius, string endColorName, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillRadialGradient (Point center, string centerColorName, number radius, number endRGBA, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillRadialGradient (Point center, number centerRGBA, number radius, Color endColor, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillRadialGradient (Point center, number centerRGBA, number radius, string endColorName, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFillRadialGradient (Point center, number centerRGBA, number radius, number endRGBA, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeFrames (int first, int last, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeLightOffset (Offset target, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeLineColor (Color target, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeLineColor (string targetColorName, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeLineColor (number targetRGBA, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeLineOpacity (number target, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeLineThickness (number target, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changePolarOffset (Offset target, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeRoundedCorners (number target, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeSkew (number x, number y, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeSphereRotation (number radians, number seconds, int easing = linearTween, int direction = rotationDirection_AsSpecified);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeSubsection (Rect target, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeTextSize (number target, number seconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            ElementController changeTransform (array number matrix, number seconds, int easing = linearTween);
+            Polygon getPolygon ();
+/**
+\note Parameter \c target: \c Polygon or \c ElementRef or \c ElementController.
+*/
+            ElementController morph (Polygon target, number seconds, int easing = easeInOutQuad);
+            ElementController setPolygon (Polygon polygon);
+    };
+
     class ElementRef
     {
         public:
+
+            /** Read-only property. */
+            ElementController animator;
+
             changeControlPoint (uint controlPointIndex, Point controlPoint);
             clearLiveAttributes ();
+            ElementController getAnimator ();
             Attributes getAttributes ();
             Point getControlPoint (uint controlPointIndex);
             array getControlPoints (); // returns Array of Point
+            SoundEmitterDefinition getSoundEmitterDefinition ();
             string getText ();
             boolean hasLiveAttributes ();
             moveBackward ();
@@ -1692,8 +2183,9 @@ namespace pdg
             moveToBack ();
             moveToFront ();
             remove ();
-            setAttributes (Attributes attrs);
+            resetAttributes (Attributes attrs);
             setLiveAttributes (Attributes attrs);
+            setSoundEmitterDefinition (SoundEmitterDefinition definition);
             setText (string text);
             uint type ();
     };
@@ -1745,6 +2237,17 @@ namespace pdg
             string getFontName ();
     };
 
+    class Gear
+    {
+        public:
+            dispose ();
+            GearAttributes getAttributes ();
+            string getError ();
+            boolean isActive ();
+            Gear resetAttributes (GearAttributes attributes);
+            Gear updateAttributes (GearAttributes attributes);
+    };
+
     class GraphicsManager
     {
         public:
@@ -1764,6 +2267,8 @@ namespace pdg
             Rect getScreenBounds (int screenNum = PRIMARY_SCREEN);
             number getTargetFPS ();
             boolean inFullScreenMode ();
+            boolean isApplicationFocused ();
+            boolean requestWindowFocus (Port port = MAIN_PORT);
             setScreenMode (int width, int height, int screenNum = PRIMARY_SCREEN, int bpp = 0);
             GraphicsManager setTargetFPS (number inTargetFPS);
             boolean switchToFullScreenMode (boolean allowResChange = false, Port port = MAIN_PORT);
@@ -1789,9 +2294,47 @@ namespace pdg
             IEventHandler (function callback);
     };
 
+    class IKController
+    {
+        public:
+
+            IKController clearTarget (number recoverySeconds = 0.5);
+            dispose ();
+            object getChain (); // returns Array of Part
+            string getError ();
+            number getInfluence ();
+            IKResult getResult ();
+            boolean isEnabled ();
+            boolean isPresent ();
+            IKController setEnabled (boolean enabled);
+            IKController setInfluence (number influence);
+/**
+\note Parameter \c space: \ref pdg::IKTargetSpace.
+*/
+            IKController setTarget (Point target, int space = undefined);
+            IKResult solve ();
+    };
+
+    class IKTarget : public Animated
+    {
+        public:
+
+            static const IKTarget NoIK;
+
+            IKTarget clearTarget (number recoverySeconds = 0.5);
+            string getError ();
+            int getSpace ();
+            boolean hasTarget ();
+            boolean isPresent ();
+            boolean isTargetReached ();
+            IKTarget setPhysicsMode (int mode, number recoverySeconds = 0);
+            IKTarget setSpace (int space);
+    };
+
     class Image
     {
         public:
+
             Image (string filename);
             Image (Port port, boolean copyPixels = CopyPixels);
 
@@ -1831,6 +2374,87 @@ namespace pdg
             ImageStrip setNumFrames (int inNumFrames);
     };
 
+    class InputContext
+    {
+        public:
+
+            /** Read-only property. */
+            string name;
+
+            InputContext bind (string action, InputBinding binding);
+            number defineAction (string name, InputActionOptions options);
+            InputContext overrideBinding (string action, string slot, InputBinding binding);
+            InputContext resetOverrides (string action = undefined);
+            InputContext updateBounds (string action, string slot, InputBounds bounds);
+    };
+
+    class InputManager
+    {
+        public:
+            InputSnapshot advance (number deltaSeconds = undefined);
+            function attachBrowser (object canvas); // returns DisposeCallback
+            InputManager beginCapture (InputCaptureOptions options = undefined);
+            InputManager beginRecording ();
+/**
+\note Parameter \c stream: \c string or \ref pdg::InputStream.
+*/
+            InputManager beginReplay (object stream);
+            string bindingLabel (InputBinding binding);
+            InputManager cancel (string reason = undefined);
+            InputManager cancelCapture ();
+            InputManager cancelReplay (string reason = undefined);
+            InputCaptureResult captureResult ();
+            object conflicts (InputBinding binding); // returns Array of InputConflict
+            InputContext createContext (string name);
+            object drainRecordedFrames (); // returns Array of InputRecordedFrame
+            InputStream endRecording ();
+            InputOverrides exportOverrides ();
+            InputManager feed (InputSample sample);
+            InputStream getRecording ();
+            InputReplayStatus getReplayStatus ();
+/**
+\note Parameter \c data: \c string or \ref pdg::InputOverrides.
+*/
+            string[] importOverrides (object data);
+            boolean isRecording ();
+            InputManager popContext (InputContext context);
+            InputManager pushContext (InputContext context, InputContextOptions options = undefined);
+            InputManager resetOverrides ();
+/**
+\note Parameter \c value: \c number or \c boolean or \ref pdg::InputVector.
+*/
+            InputManager submit (string name, object value);
+    };
+
+    class InputSnapshot
+    {
+        public:
+/**
+\note Parameter \c action: \c string or \c number.
+*/
+            number axis (object action);
+/**
+\note Parameter \c action: \c string or \c number.
+*/
+            boolean held (object action);
+/**
+\note Parameter \c action: \c string or \c number.
+*/
+            boolean pressed (object action);
+/**
+\note Parameter \c action: \c string or \c number.
+*/
+            boolean released (object action);
+/**
+\note Parameter \c action: \c string or \c number.
+*/
+            InputActionState state (object action);
+/**
+\note Parameter \c action: \c string or \c number.
+*/
+            InputVector vector (object action);
+    };
+
     class ISerializable
     {
         public:
@@ -1853,16 +2477,197 @@ namespace pdg
             ISpriteDrawHelper (function callback);
     };
 
-    class LogManager
+    class JiggleAttributes
+    {
+        public:
+            JiggleAttributes (JiggleAttributes source = undefined);
+
+            JiggleAttributes clone ();
+            number getCorrectionRate (); // can return undefined
+            boolean getEnabled (); // can return undefined
+            number getImprecision (); // can return undefined
+            number getLag (); // can return undefined
+            number getSeed (); // can return undefined
+            number getTremor (); // can return undefined
+            number getTremorFrequency (); // can return undefined
+            JiggleAttributes setCorrectionRate (number perSecond);
+            JiggleAttributes setEnabled (boolean enabled);
+            JiggleAttributes setImprecision (number amplitude, number correctionRate = 4);
+            JiggleAttributes setLag (number seconds);
+            JiggleAttributes setSeed (uint seed);
+            JiggleAttributes setTremor (number amplitude, number frequency = 8);
+    };
+
+    class Joint
     {
         public:
 
-            const init_AppendToExisting = 2;
-            const init_CreateUniqueNewFile = 0;
-            const init_OverwriteExisting = 1;
-            const init_StdErr = 4;
-            const init_StdOut = 3;
+            /** Read-only property. */
+            JointSolvers solvers;
 
+            Joint attachBodies (PhysicsBody a, PhysicsBody b);
+            Joint clearSlotA ();
+            Joint clearSlotB ();
+            detachBodies ();
+            Joint disconnect ();
+            JointAttributes getAttributes ();
+            PhysicsBody getBodyA ();
+            PhysicsBody getBodyB ();
+            JointDiagnostics getDiagnostics ();
+            JointState getState ();
+            boolean isActive ();
+            boolean isBroken ();
+/**
+\note Parameter \c callback: \ref pdg::JointBreakCallback.
+*/
+            Joint onBreak (function callback = undefined);
+            Joint resetAttributes (JointAttributes attributes);
+            Joint resetJiggle ();
+            Joint setCorrectionRate (number perSecond);
+            Joint setImprecision (number amplitude, number correctionRate = 4);
+            Joint setJiggleEnabled (boolean enabled);
+            Joint setJiggleSeed (number seed);
+            Joint setLag (number seconds);
+            Joint setTremor (number amplitude, number frequency = 8);
+            Joint updateAttributes (JointAttributes attributes);
+    };
+
+    class JointAttributes
+    {
+        public:
+
+            JointAttributes ();
+
+            JointAttributes addFixed (string id, Point offset, number frameAngle = undefined);
+            JointAttributes addPivot (string id, PivotMotionAttributes motion = undefined, number referenceAngle = undefined);
+            JointAttributes addSlide (string id, Vector axis, SlideAttributes motion = undefined, Point origin = undefined, number frameAngle = undefined);
+            JointAttributes clearAngleLimits ();
+            JointAttributes clearSlotA ();
+            JointAttributes clearSlotB ();
+            JointAttributes clone ();
+            Point getAnchorA (); // can return undefined
+            Point getAnchorB (); // can return undefined
+            boolean getAngleLimitsEnabled (); // can return undefined
+            number getBreakForce (); // can return undefined
+            number getBreakTorque (); // can return undefined
+            boolean getCollideBodies (); // can return undefined
+            JiggleAttributes getJiggle (string coordinate = undefined); // can return undefined
+            number getMaxForce (); // can return undefined
+            number getMaximumAngle (); // can return undefined
+            number getMaxTorque (); // can return undefined
+            number getMinimumAngle (); // can return undefined
+            JointSegmentDefinition[] getSegments ();
+            JointSlotDefinition getSlotA (); // can return undefined
+            JointSlotDefinition getSlotB (); // can return undefined
+            JointAttributes setAnchorA (Point offset);
+            JointAttributes setAnchorB (Point offset);
+            JointAttributes setAngleLimits (number minimum, number maximum);
+            JointAttributes setBreakForce (number value);
+            JointAttributes setBreakTorque (number value);
+            JointAttributes setCollideBodies (boolean value);
+            JointAttributes setJiggle (JiggleAttributes settings, string coordinate = undefined);
+            JointAttributes setMaxForce (number value);
+            JointAttributes setMaxTorque (number value);
+            JointAttributes setSegmentAttributes (string id, JointMotionAttributes motion);
+            JointAttributes setSlotA (Vector direction, number length);
+            JointAttributes setSlotAttributesA (SlideAttributes motion);
+            JointAttributes setSlotAttributesB (SlideAttributes motion);
+            JointAttributes setSlotB (Vector direction, number length);
+    };
+
+    class JointIKChain
+    {
+        public:
+
+/**
+\par JavaScript value
+\ref pdg::JointIKSolverSet.
+*/
+            /** Read-only property. */
+            JointIKSolverSet solvers;
+
+            JointIKChain (Joint[] joints);
+
+            JointChainIKResult solve (JointIKTarget target, JointIKOptions options = undefined);
+    };
+
+    class JointMotionAttributes
+    {
+        public:
+
+            JointMotionAttributes ();
+
+            JointMotionAttributes clearLimits ();
+            JointMotionAttributes clone ();
+            JointMotionAttributes disableMotor ();
+            JointMotionAttributes disableRatchet ();
+            JointMotionAttributes disableSpring ();
+            number getDamping (); // can return undefined
+            number getFriction (); // can return undefined
+            number getMaxEffort (); // can return undefined
+            number getMaximum (); // can return undefined
+            number getMinimum (); // can return undefined
+            number getMotorEffort (); // can return undefined
+            number getMotorSpeed (); // can return undefined
+            number getPosition (); // can return undefined
+            number getRatchetPhase (); // can return undefined
+            number getRatchetStep (); // can return undefined
+            number getRestPosition (); // can return undefined
+            number getStiffness (); // can return undefined
+            JointMotionAttributes setDamping (number value);
+            JointMotionAttributes setFriction (number value);
+            JointMotionAttributes setLimits (number minimum, number maximum);
+            JointMotionAttributes setMaxEffort (number value);
+            JointMotionAttributes setMotor (number speed, number effort);
+            JointMotionAttributes setPosition (number value);
+            JointMotionAttributes setRatchet (number step, number phase = undefined);
+            JointMotionAttributes setSpring (number restPosition, number stiffness, number damping);
+    };
+
+    class JointSolvers
+    {
+        public:
+            object[] list (); // returns Array of JointSolverInfo
+            JointSolvers replace (string coordinate, string implementation, number[] parameters = undefined);
+            JointSolvers reset (string coordinate);
+            JointSolvers selectIK (string implementation);
+            JointSolvers setCorrectionRate (number value);
+            JointSolvers setIterations (number value);
+/**
+\note Parameter \c callback: \ref pdg::JointResponseCallback.
+*/
+            JointSolvers setResponse (string coordinate, function callback);
+    };
+
+    class LayerGroup
+    {
+        public:
+
+            LayerGroup ();
+
+            addLayer (SpriteLayer layer);
+            dispose ();
+            disposeLayer (SpriteLayer layer);
+            Camera getCamera (); // can return null
+            SpriteLayer getLayer (int index); // can return null
+            int getLayerCount ();
+            hide ();
+            boolean isHidden ();
+            boolean isInputEnabled ();
+            moveLayer (SpriteLayer layer, uint index);
+            removeLayer (SpriteLayer layer);
+/**
+\note Parameter \c camera: \c Camera or \c null.
+*/
+            setCamera (Camera camera = null);
+            setCoverageEnabled (boolean enabled);
+            setInputEnabled (boolean enabled);
+            show ();
+    };
+
+    class LogManager
+    {
+        public:
             string binaryDump (Uint8Array inData, int length = 0, int bytesPerLine = 20);
             string binaryDump (MemBlock inData, int length = 0, int bytesPerLine = 20);
             number getLogLevel ();
@@ -1945,7 +2750,11 @@ namespace pdg
             boolean allowDatagram;
             NetConnection[] connections;
             number handshakeTimeout;
-            object listeners;
+/**
+\par JavaScript value
+\ref pdg::NetworkListeners.
+*/
+            NetworkListeners listeners;
             boolean listening;
             boolean reservationRequired;
             string serverAddr;
@@ -1971,7 +2780,7 @@ namespace pdg
 \note Parameter \c callback: \ref pdg::NetServerErrorCallback.
 */
             NetServer onError (function callback);
-            object ready ();
+            object ready (); // returns Promise of Array of NetworkListenerAddress
             shutdown (boolean closeExisting = true, boolean kill = false);
     };
 
@@ -2011,78 +2820,56 @@ namespace pdg
             /** Read-only property. */
             Collider collider;
             /** Read-only property. */
+            IKTarget ik;
+            /** Read-only property. */
             PhysicsBody physics;
 
-            boolean animate (number deltaSeconds);
             Part attachSprite (Sprite child, int placement = partPlacement_Snap);
             Part attachSprite (Sprite child, int placement, Part childMount);
-            Part bindToAnimationBinding (string name);
-            Part bindToAnimationSocket (string name);
+/**
+\note Parameter \c boneId: \c string or \c number uint or \c Bone or \c Part.
+*/
             Part bindToBone (uint boneId);
+            Part bindToRigObject (string name);
+            Part bindToSocket (string name);
             Part clearContent ();
-            Part clearIKLimits ();
-            Part clearIKTarget ();
-            Part clearJiggle ();
+            Part clearDrawingUpdater ();
             Part detachSprite ();
-            string getAnimationBindingName ();
-            string getAnimationSocketName ();
             Sprite getAttachedSprite ();
             string getAttachmentError ();
             uint getBoneId ();
             Rect getContentBounds (int space = partSpace_Local);
-            FABRIKResult getFABRIKResult ();
+            SoundEmitter getDrawingSoundEmitter (string name, uint occurrence = 0); // can return null
+            string getDrawingUpdateError ();
             uint getId ();
-            string getIKError ();
-            number getIKMaxAngle ();
-            number getIKMinAngle ();
-            string getJiggleError ();
-            PartJiggleOptions getJiggleOptions ();
-            JiggleResult getJiggleResult ();
-            JiggleState getJiggleState ();
+            Joint getJoint (); // can return null
             string getName ();
             Part getParentPart ();
+            string getRigObjectName ();
+            string getSocketName ();
             Sprite getSprite ();
             AffineTransform getTransform (int space = partSpace_Local); // returns a new copy
             boolean hasContent ();
-            boolean hasIKLimits ();
-            boolean hasIKTarget ();
-            boolean hasJiggle ();
+            boolean hasDrawingUpdater ();
+            Part invalidateDrawing ();
             boolean isAttached ();
             boolean isBoundToBone ();
-            boolean isIKDriven ();
-            boolean isIKTargetReached ();
-            boolean isJiggleEnabled ();
-            Part kickJiggle (PartJiggleKick kick);
             removeCollider ();
             removePhysicsBody ();
-            Part resetJiggle ();
             Part setDrawing (Drawing drawing);
 /**
-\note Parameter \c chain: Array of \c Part.
+\note Parameter \c callback: \ref pdg::PartDrawingUpdateCallback.
 */
-            Part setFABRIKTarget (Part[] chain, Point target, PartFABRIKOptions options = undefined);
-            Part setIKDriveTarget (Part middle, Part tip, Point target, number maxForce, number maxTorque, int space = partSpace_World, int bendDirection = 1, number influence = 1, number frequency = 4, number dampingRatio = 1);
-            Part setIKLimits (number minAngle, number maxAngle);
-            Part setIKLimits (PhysicsConstraint constraint);
-            Part setIKTarget (Part middle, Part tip, Point target, int space = partSpace_World, int bendDirection = 1, number influence = 1);
+            Part setDrawingUpdater (function callback, PartDrawingUpdateOptions options);
             Part setImage (Image image, Rect localBounds);
-            Part setJiggle (PartJiggleOptions options);
-            Part setJiggleEnabled (boolean enabled);
-            Part setJiggleInfluence (number influence, number seconds = undefined);
-            Part setJiggleSettings (PartJiggleSettings settings);
-            Part setJiggleState (JiggleState state);
             Part setParentPart ();
             Part setParentPart (Part parent);
             Collider setupAnimationCollider (string boxName);
             Collider setupCollider ();
             Collider setupFrameCollider (int mode = frameCollider_AlphaMask, int alphaThreshold = 128);
             PhysicsBody setupPhysicsBody (number mass = 1, number momentOfInertia = 1);
-/**
-\note Parameter \c chain: Array of \c Part.
-*/
-            FABRIKResult solveFABRIK (Part[] chain, Point target, PartFABRIKOptions options = undefined);
-            boolean solveIK (Part middle, Part tip, Point target, int space = partSpace_World, int bendDirection = 1, number influence = 1);
             Part unbindFromBone ();
+            boolean updateDrawing ();
     };
 
     class Particle : public Animated, public EventEmitter
@@ -2098,13 +2885,13 @@ namespace pdg
 
             Particle ();
 
-            boolean animate (number seconds);
             Particle breakTrail ();
             Particle clearContent ();
             Particle clearTrail ();
             expire ();
             Particle fadeTo (number opacity, number seconds, int easing = linearTween);
             number getAge ();
+            SoundEmitter getDrawingSoundEmitter (string name, uint occurrence = 0); // can return null
             SpriteLayer getLayer ();
             number getLifetime ();
             number getOpacity ();
@@ -2132,7 +2919,6 @@ namespace pdg
 
             ParticleEmitter ();
 
-            boolean animate (number seconds);
             number emit (uint count = 1);
             number getEmissionRate ();
             SpriteLayer getLayer ();
@@ -2169,26 +2955,17 @@ namespace pdg
             PhysicsBody applyImpulse (Vector impulse, Point worldPoint);
             uint applyTorque (number torque, number durationSeconds, number delaySeconds = 0);
             PhysicsBody clearDrive ();
-            PhysicsConstraint createGear (PhysicsBody other, number ratio, number phase = 0);
-            PhysicsConstraint createGrooveJoint (PhysicsBody other, Point start, Point end, Point otherAnchor);
-            PhysicsConstraint createMotor (PhysicsBody other, number radiansPerSecond, number maxTorque);
-            PhysicsConstraint createPinJoint (PhysicsBody other, Point anchor = Point(0,0), Point otherAnchor = Point(0,0));
-            PhysicsConstraint createPivotJoint (PhysicsBody other, Point anchor = Point(0,0), Point otherAnchor = Point(0,0));
-            PhysicsConstraint createRatchet (PhysicsBody other, number interval, number phase = 0);
-            PhysicsConstraint createRotaryLimit (PhysicsBody other, number minAngle, number maxAngle);
-            PhysicsConstraint createRotarySpring (PhysicsBody other, number restAngle, number stiffness, number damping);
-            PhysicsConstraint createSlideJoint (PhysicsBody other, Point anchor, Point otherAnchor, number minDistance, number maxDistance);
-            PhysicsConstraint createSpring (PhysicsBody other, Point anchor, Point otherAnchor, number restLength, number stiffness, number damping);
+            Joint createJoint (PhysicsBody other, JointAttributes attributes);
             PhysicsBody disconnect (PhysicsBody other = null);
             number getAngularDamping ();
             number getAngularMomentum ();
             number getAngularVelocity ();
             number getBreakAngularSpeed ();
             PhysicsBody getBreakAngularSpeedReference ();
-            PhysicsConstraint getConstraint (uint index);
-            number getConstraintCount ();
             PhysicsDriveState getDriveState ();
             number getFriction ();
+            Joint getJoint (uint index);
+            uint getJointCount ();
             number getLinearDamping ();
             number getMass ();
             number getMode ();
@@ -2218,41 +2995,60 @@ namespace pdg
             PhysicsBody setVelocity (Vector velocity);
             PhysicsBody setVelocity (number xPerSecond, number yPerSecond);
             PhysicsBody setVelocityInRadians (number speed, number direction);
-            step (number deltaSeconds);
             PhysicsBody stopAllForces ();
             PhysicsBody stopMoving ();
             PhysicsBody stopSpinning ();
             PhysicsBody teleport (Point position, number radians);
     };
 
-    class PhysicsConstraint
+    class PhysicsScript
     {
         public:
-            disconnect ();
-            Point getAnchorA ();
-            Point getAnchorB ();
-            PhysicsBody getBodyA ();
-            PhysicsBody getBodyB ();
-            number getBreakForce ();
-            boolean getCollideBodies ();
-            number getForce ();
-            Point getGrooveEnd ();
-            Point getGrooveStart ();
-            number getImpulse ();
-            number getMaxAngle ();
-            number getMaxForce ();
-            number getMinAngle ();
-            number getType ();
-            boolean isActive ();
-            boolean isBroken ();
-            PhysicsConstraint setAnchorA (Point anchor);
-            PhysicsConstraint setAnchorB (Point anchor);
-            PhysicsConstraint setAnchors (Point anchorA, Point anchorB);
-            PhysicsConstraint setAngleLimits (number minAngle, number maxAngle);
-            PhysicsConstraint setBreakForce (number value);
-            PhysicsConstraint setCollideBodies (boolean value);
-            PhysicsConstraint setGroove (Point start, Point end);
-            PhysicsConstraint setMaxForce (number value);
+            PhysicsScript addContinuousForce (Vector force);
+            PhysicsScript addContinuousTorque (number torque);
+            PhysicsScript andThen ();
+            PhysicsScript applyAngularImpulse (number impulse);
+            PhysicsScript applyForce (Vector force, number durationSeconds, number delaySeconds = 0);
+            PhysicsScript applyForce (Vector force, number durationSeconds, number delaySeconds, Point worldPoint);
+            PhysicsScript applyImpulse (Vector impulse);
+            PhysicsScript applyImpulse (Vector impulse, Point worldPoint);
+            PhysicsScript applyTorque (number torque, number durationSeconds, number delaySeconds = 0);
+            PhysicsScript batch ();
+            PhysicsScript clearDrive ();
+            PhysicsScript endBatch ();
+            PhysicsScript endScript ();
+            PhysicsScript endSeries ();
+            PhysicsScript repeat ();
+            PhysicsScript repeat (int additionalExecutions);
+            PhysicsScript series ();
+            PhysicsScript setAngularDamping (number value);
+            PhysicsScript setAngularVelocity (number value);
+            PhysicsScript setBreakAngularSpeed (number radiansPerSecond);
+            PhysicsScript setDriveTarget (Point position, number radians, number maxForce, number maxTorque, number frequency = 4, number dampingRatio = 1, int direction = rotationDirection_Shortest);
+            PhysicsScript setFriction (number value);
+            PhysicsScript setLinearDamping (number value);
+            PhysicsScript setMass (number value);
+            PhysicsScript setMode (number value);
+            PhysicsScript setMomentOfInertia (number value);
+            PhysicsScript setRestitution (number value);
+            PhysicsScript setSpeed (number value);
+            PhysicsScript setVelocity (Vector velocity);
+            PhysicsScript setVelocity (number xPerSecond, number yPerSecond);
+            PhysicsScript setVelocityInRadians (number speed, number direction);
+            PhysicsScript stopAllForces ();
+            PhysicsScript stopMoving ();
+            PhysicsScript stopSpinning ();
+            PhysicsScript teleport (Point position, number radians);
+            PhysicsScript wait (number durationSeconds);
+    };
+
+    class PivotMotionAttributes : public JointMotionAttributes
+    {
+        public:
+
+            PivotMotionAttributes ();
+
+            PivotMotionAttributes clone ();
     };
 
     class Point : public Offset
@@ -2345,11 +3141,13 @@ namespace pdg
             Port drawVector (Vector vector, Attributes attrs);
             Camera getCamera ();
             Point getCameraAnchor ();
+            Camera getCameraAt (Point point, uint index = 0); // can return null
             boolean getCameraDrawingEnabled ();
             Rect getClipRect ();
             Font getCurrentFont (uint style = textStyle_Plain);
             Image getCursor ();
             Rect getDrawingArea ();
+            Sprite getSpriteAt (Point point, Camera camera, uint index = 0); // can return null
             number getTextWidth (string text, int size, uint style = textStyle_Plain, int len = -1);
             Point portToWorld (Point point);
             Port resetClipRect ();
@@ -2511,30 +3309,42 @@ namespace pdg
 
             Scene ();
 
+            Scene addAnimated (Animated animated);
             addLayer (SpriteLayer layer);
+            addLayerGroup (LayerGroup group);
             advance (number seconds);
             cancelAllTimers ();
             cancelTimer (int id);
+            LayerGroup createLayerGroup ();
             SpriteLayer createSpriteLayer ();
             delayTimer (int id, number delayMs);
             dispose ();
             disposeLayer (SpriteLayer layer);
+            disposeLayerGroup (LayerGroup group);
+            string exportAudioSettings ();
             Camera getCamera ();
             number getDroppedTime ();
             number getFixedStep ();
+            boolean getHoverEnabled ();
             number getInterpolationAlpha ();
             SpriteLayer getLayer (int index);
             int getLayerCount ();
+            SpriteLayer getLayerEntry (int entryIndex); // can return null
+            int getLayerEntryCount ();
+            LayerGroup getLayerGroup (int entryIndex); // can return null
+            number getPhysicsSolverBudget ();
             number getSimulationTime ();
             number getTick ();
             number getTimeScale ();
             number getWhenTimerFiresNext (int id);
+            Scene importAudioSettings (string json);
             boolean isDisposed ();
             boolean isInputEnabled ();
             boolean isInterpolationEnabled ();
             boolean isManual ();
             boolean isPaused ();
             boolean isTimerPaused (int id);
+            moveLayerGroup (LayerGroup group, uint entryIndex);
             CollisionQueryHit nearestPoint (Point point, number maxDistance, CollisionQueryOptions options = undefined); // can return null
 /**
 \note Parameter \c callback: \ref pdg::EventCallback.
@@ -2556,13 +3366,24 @@ namespace pdg
             pauseTimer (int id);
             CollisionQueryHit raycast (Point start, Point end, CollisionQueryOptions options = undefined); // can return null
             CollisionQueryHit[] raycast (Point start, Point end, uint maxHits, CollisionQueryOptions options = undefined);
+            Scene removeAnimated (Animated animated);
             removeLayer (SpriteLayer layer);
+            removeLayerGroup (LayerGroup group);
+            Scene resetAudioMotionHistory ();
             resume ();
+            Scene setAudioDistances (number referenceMeters, number maximumMeters, number panMeters = 0);
+            Scene setAudioDoppler (number strength = 1, number speedMetersPerSecond = 343, number maximumRatio = 2, number smoothingSeconds = 0.02);
+            Scene setAudioListener (Point point);
+            Scene setAudioOrientation (number radians);
+            Scene setAudioScale (number unitsPerMeter);
+            Scene setAudioStereoListeners (Point left, Point right);
             setCamera (Camera camera);
             setFixedStep (number seconds);
+            setHoverEnabled (boolean enabled = true);
             setInputEnabled (boolean enabled);
             setInterpolation (boolean enabled);
             setManual (boolean enabled);
+            setPhysicsSolverBudget (number milliseconds);
             setTimeScale (number scale);
             startTimer (int id, number delayMs, boolean oneShot = true);
 /**
@@ -2610,6 +3431,7 @@ namespace pdg
             serialize_str (string str);
             serialize_uint (uint val);
             serialize_vector (Vector val);
+            serializeDrawing (Drawing drawing);
             Serializer setResourceMode (int mode);
             uint sizeof_1 (int val);
             uint sizeof_1u (uint val);
@@ -2640,6 +3462,15 @@ namespace pdg
             uint sizeof_vector (Vector val);
     };
 
+    class SlideAttributes : public JointMotionAttributes
+    {
+        public:
+
+            SlideAttributes ();
+
+            SlideAttributes clone ();
+    };
+
     class Sound : public EventEmitter
     {
         public:
@@ -2649,23 +3480,48 @@ namespace pdg
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
-            changeOffsetX (int targetOffset, int msDuration, int easing = linearTween);
+            Sound changeOffsetX (int targetOffset, number durationSeconds, int easing = linearTween);
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
-            changePitch (number targetOffset, int msDuration, int easing = easeInOutQuad);
+            Sound changePan (number pan, number durationSeconds, int easing = linearTween);
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
-            changeVolume (number level, uint fadeMs, int easing = linearTween);
+            Sound changePitch (number targetOffset, number durationSeconds, int easing = easeInOutQuad);
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
-            fadeIn (uint fadeMs, int easing = linearTween);
+            Sound changeVolume (number level, number durationSeconds, int easing = linearTween);
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
-            fadeOut (uint fadeMs, int easing = linearTween);
+            Sound fadeBy (number delta, number durationSeconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            Sound fadeIn (number durationSeconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            Sound fadeOut (number durationSeconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            Sound fadeTo (number level, number durationSeconds, int easing = linearTween);
+            uint getChannelCount ();
+            number getEffectivePlaybackRate ();
+            number getEffectiveVolume ();
+            boolean getFollowAnimClock ();
+            SoundGroup getGroup ();
+            number getPan ();
+            number getPausePolicy ();
+            number getPitch ();
+            string getPitchCapabilities ();
+            string getPlaybackError ();
+            number getPlaybackRate ();
+            number getPlaybackState ();
+            Scene getScene ();
             number getVolume ();
             boolean isLooping ();
             boolean isPaused ();
@@ -2685,22 +3541,166 @@ namespace pdg
 \note Parameter \c func: \ref pdg::SoundEventCallback.
 */
             IEventHandler onLooping (function func);
-            pause ();
-            play (number vol = 1.0, int offsetX = 0, number pitch = 0, uint fromMs = 0, int lenMs = ENTIRE_LENGTH);
-            resume ();
+            Sound pause ();
+            Sound play (number vol = 1.0, int offsetX = 0, number pitch = 0, number fromSeconds = 0, number lengthSeconds = -1);
+            Sound resume ();
+            Sound setFollowAnimClock (boolean follow);
+            Sound setGroup (SoundGroup value);
             Sound setLooping (boolean loopingOn);
             Sound setOffsetX (int offsetX);
+            Sound setPan (number pan);
+            Sound setPanSpanPixels (number pixels);
+            Sound setPausePolicy (int policy);
             Sound setPitch (number pitchOffset);
+            Sound setPlaybackRange (number fromSeconds = 0, number lengthSeconds = -1);
+            Sound setPlaybackRate (number rate);
+            Sound setScene (Scene value);
             Sound setVolume (number inVolume);
-            Sound skip (int skipMilliseconds);
-            Sound skipTo (uint timeMs);
-            start ();
-            stop ();
+            Sound skip (number deltaSeconds);
+            Sound skipTo (number positionSeconds);
+            Sound start ();
+            Sound stop ();
+            boolean supportsPitch (number octaves);
+    };
+
+    class SoundEmitter : public Animated, public EventEmitter
+    {
+        public:
+
+            SoundEmitter (Sound sound = undefined);
+
+            SoundEmitter attachToPart (Part owner, Point offset = null, boolean finishOneShot = false);
+            SoundEmitter attachToParticle (Particle owner, Point offset = null, boolean finishOneShot = false);
+            SoundEmitter attachToSprite (Sprite owner, Point offset = null, boolean finishOneShot = false);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            SoundEmitter changePan (number pan, number durationSeconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            SoundEmitter changePitch (number octaves, number durationSeconds, int easing = linearTween);
+            SoundEmitter detach (boolean finishOneShot = false);
+            string exportDefinition ();
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            SoundEmitter fadeBy (number delta, number durationSeconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            SoundEmitter fadeIn (number durationSeconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            SoundEmitter fadeOut (number durationSeconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            SoundEmitter fadeTo (number volume, number durationSeconds, int easing = linearTween);
+            number getClock ();
+            number getConfiguredVolume ();
+            number getEffectivePlaybackRate ();
+            boolean getFollowAnimClock ();
+            SoundGroup getGroup ();
+            number getPan ();
+            number getPausePolicy ();
+            number getPitch ();
+            string getPlaybackError ();
+            number getPlaybackRate ();
+            number getPlaybackState ();
+            Scene getScene ();
+            Sound getSound ();
+            number getSpatialMode ();
+            number getVolume ();
+            Point getWorldPosition ();
+            SoundEmitter importDefinition (string json);
+            boolean isAttached ();
+            boolean isLooping ();
+            boolean isPaused ();
+            boolean isPlaying ();
+/**
+\note Parameter \c callback: \ref pdg::SoundEventCallback.
+*/
+            IEventHandler onDonePlaying (function callback);
+/**
+\note Parameter \c callback: \ref pdg::SoundEventCallback.
+*/
+            IEventHandler onFailedToPlay (function callback);
+/**
+\note Parameter \c callback: \ref pdg::SoundEventCallback.
+*/
+            IEventHandler onLooping (function callback);
+/**
+\note Parameter \c callback: \ref pdg::SoundEventCallback.
+*/
+            IEventHandler onSound (int eventCode, function callback);
+            SoundEmitter pause ();
+            SoundEmitter resetMotionHistory ();
+            SoundEmitter resume ();
+            SoundEmitter setAutomaticSpatialEffects (boolean distanceGain = true, boolean pan = true, boolean doppler = true);
+            SoundEmitter setClock (int value);
+            SoundEmitter setFollowAnimClock (boolean follow);
+            SoundEmitter setGroup (SoundGroup value);
+            SoundEmitter setLooping (boolean looping);
+            SoundEmitter setPan (number pan);
+            SoundEmitter setPausePolicy (int value);
+            SoundEmitter setPitch (number octaves);
+            SoundEmitter setPlaybackRange (number fromSeconds = 0, number lengthSeconds = -1);
+            SoundEmitter setPlaybackRate (number rate);
+            SoundEmitter setScene (Scene value);
+            SoundEmitter setSound (Sound value);
+            SoundEmitter setSpatialMode (int mode);
+            SoundEmitter setVolume (number volume);
+            SoundEmitter skip (number deltaSeconds);
+            SoundEmitter skipTo (number positionSeconds);
+            SoundEmitter start ();
+            SoundEmitter stop ();
+    };
+
+    class SoundGroup : public Animated, public EventEmitter
+    {
+        public:
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            SoundGroup fadeBy (number volume, number durationSeconds, int easing = linearTween);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            SoundGroup fadeTo (number volume, number durationSeconds, int easing = linearTween);
+            number getClock ();
+            number getConfiguredVolume ();
+            number getEffectiveVolume ();
+            string getName ();
+            SoundGroup getParent ();
+            Scene getScene ();
+            number getVolume ();
+            boolean isMuted ();
+            boolean isPaused ();
+            boolean isValid ();
+            SoundGroup pause ();
+            SoundGroup resume ();
+            SoundGroup setClock (int clock, Scene scene = null);
+            SoundGroup setMute (boolean muted);
+            SoundGroup setParent (SoundGroup parent);
+            SoundGroup setVolume (number volume);
+            SoundGroup stop ();
     };
 
     class SoundManager
     {
         public:
+            SoundGroup createGroup (string name, SoundGroup parent = null);
+            string exportSettings ();
+            string getDeviceState ();
+            SoundGroup getGroup (string name);
+            number getLiveVoiceCount ();
+            SoundGroup getMasterGroup ();
+            number getVoiceLimit ();
+            number getVolume ();
+            importSettings (string json);
+            boolean isMuted ();
 /**
 \note Parameter \c func: \ref pdg::SoundEventCallback.
 */
@@ -2717,8 +3717,12 @@ namespace pdg
 \note Parameter \c func: \ref pdg::SoundEventCallback.
 */
             IEventHandler onLooping (function func);
+            removeGroup (SoundGroup group);
+            resumeAudioDevice ();
             setMute (boolean muted);
+            setVoiceLimit (uint limit);
             setVolume (number level);
+            stopAllSounds ();
     };
 
     class Spline
@@ -2746,6 +3750,8 @@ namespace pdg
             Collider collider;
             /** Read-only property. */
             PhysicsBody physics;
+            /** Read-only property. */
+            AnimationRig rig;
 
             Sprite ();
 
@@ -2755,9 +3761,6 @@ namespace pdg
 \note Parameter \c callback: \ref pdg::AnimationDrawableCallback.
 */
             uint addAnimationDrawable (function callback, AnimationDrawableOptions options);
-            uint addAnimationFABRIK (AnimationFABRIKOptions options, number order = undefined);
-            uint addAnimationIK (AnimationIKOptions config, int order = 0);
-            uint addAnimationJiggle (AnimationJiggleOptions options, number order = undefined);
 /**
 \note Parameter \c callback: \ref pdg::AnimationModifierCallback.
 */
@@ -2765,7 +3768,7 @@ namespace pdg
             addFramesImage (Image image, int startingFrame = start_FromFirstFrame, int numFrames = all_Frames);
             applyCharacterMap (string mapName);
             boolean areSpriterEventsEnabled ();
-            Sprite attachAnimationPhysicsPart (Part part, Part parent = null);
+            Sprite attachRigPhysicsPart (Part part, Part parent = null);
             attachSprite (Sprite sprite, string attachPointName);
             blendToAnimation (int animationId, number blendTime);
             blendToAnimation (string animationName, number blendTime);
@@ -2773,13 +3776,20 @@ namespace pdg
             clearAnimationBoneTransforms ();
             clearAnimationDrawables ();
             clearAnimationModifiers ();
-            Sprite clearAnimationPhysicsRoot ();
             clearParts ();
+            Sprite clearRigPhysicsRoot ();
+            Bone createBone (string name, ProceduralBoneOptions options = undefined);
+/**
+\note Parameter \c chain: Array of \c Part or \c Bone or \c string.
+\note Parameter \c solver: \ref pdg::IKSolverCallback.
+*/
+            IKController createIK (object chain, function solver = undefined, IKOptions options = undefined);
             Part createPart (string name);
+            Sprite createRig ();
+            Sprite createRigAsset ();
             deserialize (Deserializer deserializer);
-            Sprite detachAnimationPhysicsPart (Part part, boolean includeDescendants = true);
+            Sprite detachRigPhysicsPart (Part part, boolean includeDescendants = true);
             detachSprite (Sprite sprite);
-            disableAnimationPhysics (number recoveryTime = 0.5, int direction = rotationDirection_AsSpecified);
             disableAnimationPose ();
             boolean enableAnimationPose (string referenceAnimation);
             enableSpriterEvents (boolean enable = true);
@@ -2795,26 +3805,19 @@ namespace pdg
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
             Sprite fadeTo (number targetOpacity, number durationSeconds, int easing = linearTween);
+/**
+\note Parameter \c name: \c string or \c Bone or \c Part.
+*/
             Part findPart (string name); // can return null
-            Array getAnimationBindingNames (); // returns Array of string
-            AnimationTransform getAnimationBindingTransform (string name, int space = animationSpace_Local);
             Array getAnimationBoneNames (); // returns Array of string
+/**
+\note Parameter \c name: \c string or \c number uint or \c Bone or \c Part.
+*/
             AnimationTransform getAnimationBoneTransform (string name, int space = animationSpace_Local);
             int getAnimationDebugDraw ();
             string getAnimationDrawableError (uint id);
             AnimationDrawBounds getAnimationDrawBounds ();
-            FABRIKResult getAnimationFABRIKResult (uint id);
-            AnimationIKResult getAnimationIKResult (uint id);
-            AnimationJiggleOptions getAnimationJiggleOptions (uint id);
-            JiggleResult getAnimationJiggleResult (uint id);
-            JiggleState getAnimationJiggleState (uint id);
             string getAnimationModifierError (uint id);
-            AnimationPhysicsDriveSettings getAnimationPhysicsDriveSettings (string bone); // can return null
-            AnimationPhysicsDriveSettings getAnimationPhysicsDriveSettings (uint bone); // can return null
-            int getAnimationPhysicsMode (string bone = undefined, boolean includeDescendants = false);
-            int getAnimationPhysicsMode (uint bone = undefined, boolean includeDescendants = false);
-            uint getAnimationPhysicsRoot ();
-            Array getAnimationPhysicsSetupWarnings (); // returns Array of string
             AnimationPose getAnimationPose ();
             number getAnimationProgress ();
             string getAnimationRigError ();
@@ -2825,19 +3828,42 @@ namespace pdg
             Part getAttachmentPart ();
             Offset getAttachPoint (string attachPointName);
             number getBlendProgress ();
+/**
+\note Parameter \c name: \c string or \c Bone or \c Part.
+*/
             Bone getBone (string name);
             Bone getBone (uint id);
+            CameraFacing getCameraFacing ();
             number getCurrentFrame ();
             Offset getFrameCenterOffset (Image image = null, int frameNum = 0);
             number getFrameCount ();
             RotatedRect getFrameRotatedBounds (int frameNum = -1);
+            object getIKControllers (); // returns Array of IKController
             SpriteLayer getLayer ();
             number getMouseDetectMode ();
             number getMyClassTag ();
             number getOpacity ();
+/**
+\note Parameter \c id: \c number uint or \c Bone or \c Part.
+*/
             Part getPart (uint id);
             uint getPartCount ();
             Array getPartNames (); // returns Array of string
+            Array getRigObjectNames (); // returns Array of string
+            AnimationTransform getRigObjectTransform (string name, int space = animationSpace_Local);
+/**
+\note Parameter \c bone: \c string or \c Bone or \c Part.
+*/
+            RigPhysicsDriveSettings getRigPhysicsDriveSettings (string bone); // can return null
+            RigPhysicsDriveSettings getRigPhysicsDriveSettings (uint bone); // can return null
+/**
+\note Parameter \c bone: \c string or \c Bone or \c Part.
+*/
+            int getRigPhysicsMode (string bone = undefined, boolean includeDescendants = false);
+            int getRigPhysicsMode (uint bone = undefined, boolean includeDescendants = false);
+            uint getRigPhysicsRoot ();
+            int getRigPhysicsRootMode ();
+            Array getRigPhysicsSetupWarnings (); // returns Array of string
             uint getSerializedSize (Serializer serializer);
             RotatedRect getSpriterCollisionBox (string boxName);
             number getSpriterCollisionBoxCount ();
@@ -2852,18 +3878,18 @@ namespace pdg
             boolean hasAnimation (int animationId);
             boolean hasAnimation (string animationName);
             boolean hasAttachPoint (string attachPointName);
+            boolean hasProceduralRig ();
+            boolean hasRigPhysics ();
+            boolean hitTestInCamera (Point point, Camera camera);
             boolean isAnimationDrawingSupported ();
-            boolean isAnimationJiggleEnabled (uint id);
             boolean isAnimationPaused ();
-            boolean isAnimationPhysicsEnabled ();
-            boolean isAnimationPhysicsPartAttached (Part part);
             boolean isAnimationPlaying ();
             boolean isAnimationPoseEnabled ();
             boolean isAnimationTransitioning ();
             boolean isBehind (Sprite sprite);
             boolean isBlending ();
+            boolean isRigPhysicsPartAttached (Part part);
             boolean isSpriterCollisionActive (string boxName);
-            void kickAnimationJiggle (uint id, AnimationJiggleKick kick);
             Sprite moveBehind (Sprite sprite);
             Sprite moveInFrontOf (Sprite sprite);
             Sprite moveToBack ();
@@ -2890,10 +3916,6 @@ namespace pdg
 */
             IEventHandler onAnimationLoop (function func);
 /**
-\note Parameter \c func: \ref pdg::SpriteRecoveryEventCallback.
-*/
-            IEventHandler onAnimationPhysicsRecoveryComplete (function func);
-/**
 \note Parameter \c func: \ref pdg::SpriteCollisionEventCallback.
 */
             IEventHandler onCollideSprite (function func);
@@ -2918,6 +3940,14 @@ namespace pdg
 */
             IEventHandler onFadeOutComplete (function func);
 /**
+\note Parameter \c func: \ref pdg::SpriteIKTargetEventCallback.
+*/
+            IEventHandler onIKTargetObstructed (function func);
+/**
+\note Parameter \c func: \ref pdg::SpriteIKTargetEventCallback.
+*/
+            IEventHandler onIKTargetReached (function func);
+/**
 \note Parameter \c func: \ref pdg::SpriteTouchNotificationCallback.
 */
             IEventHandler onMouseClick (function func);
@@ -2936,6 +3966,10 @@ namespace pdg
 /**
 \note Parameter \c func: \ref pdg::SpriteTouchNotificationCallback.
 */
+            IEventHandler onMouseMove (function func);
+/**
+\note Parameter \c func: \ref pdg::SpriteTouchNotificationCallback.
+*/
             IEventHandler onMouseUp (function func);
 /**
 \note Parameter \c func: \ref pdg::SpriteAnimationEventCallback.
@@ -2945,47 +3979,62 @@ namespace pdg
 \note Parameter \c func: \ref pdg::SpriteAnimationEventCallback.
 */
             IEventHandler onOnscreen (function func);
+/**
+\note Parameter \c func: \ref pdg::SpriteRecoveryEventCallback.
+*/
+            IEventHandler onRigPhysicsRecoveryComplete (function func);
             pauseAnimation ();
             removeAllCharacterMaps ();
             removeAnimationDrawable (uint id);
-            void removeAnimationJiggle (uint id);
             removeAnimationModifier (uint id);
+            removeBone (string name, boolean includeDescendants = false);
             removeCharacterMap (string mapName);
             removeCollider ();
             boolean removePart (uint id);
             removePhysicsBody ();
-            void resetAnimationJiggle (uint id);
+            removeRig ();
+            removeRigPhysics (number recoveryTime = 0.5, int direction = rotationDirection_AsSpecified);
             resumeAnimation ();
             AnimationPose sampleAnimationPose (string clip, number timeSeconds);
             seekAnimation (string clip, number timeSeconds);
             serialize (Serializer serializer);
+/**
+\note Parameter \c name: \c string or \c number uint or \c Bone or \c Part.
+*/
             setAnimationBoneTransform (string name, AnimationTransform transform);
             setAnimationDebugDraw (int flags);
             setAnimationDrawableEnabled (uint id, boolean enabled);
-            setAnimationIKTarget (uint id, number x, number y, int space = animationSpace_Rig);
-            void setAnimationJiggleEnabled (uint id, boolean enabled);
-            void setAnimationJiggleInfluence (uint id, number influence, number seconds = undefined);
-            void setAnimationJiggleSettings (uint id, AnimationJiggleSettings settings);
-            void setAnimationJiggleState (uint id, JiggleState state);
-            Sprite setAnimationPhysicsDriveSettings (AnimationPhysicsDriveOptions settings, string bone = undefined, boolean includeDescendants = false);
-            Sprite setAnimationPhysicsDriveSettings (AnimationPhysicsDriveOptions settings, uint bone = undefined, boolean includeDescendants = false);
-            Sprite setAnimationPhysicsMode (int mode, string bone = undefined, boolean includeDescendants = false, number recoveryTime = 0.5, int direction = rotationDirection_AsSpecified);
-            Sprite setAnimationPhysicsMode (int mode, uint bone = undefined, boolean includeDescendants = false, number recoveryTime = 0.5, int direction = rotationDirection_AsSpecified);
-            Sprite setAnimationPhysicsRoot (number bone);
-            Sprite setAnimationPhysicsRoot (string bone);
             setAnimationSource (int source);
+            Bone setBoneDefinition (string name, ProceduralBoneOptions options);
+            Sprite setCameraFacing (CameraFacing facing);
             setDrawHelper (ISpriteDrawHelper helper);
             Sprite setFrame (int frame);
             Sprite setFrameCollisionMask (Image frameImage, Image maskImage);
             Sprite setMouseDetectMode (int collisionType = collide_BoundingBox);
             Sprite setOpacity (number opacity);
             setPostDrawHelper (ISpriteDrawHelper helper);
+/**
+\note Parameter \c bone: \c string or \c Bone or \c Part.
+*/
+            Sprite setRigPhysicsDriveSettings (RigPhysicsDriveOptions settings, string bone = undefined, boolean includeDescendants = false);
+            Sprite setRigPhysicsDriveSettings (RigPhysicsDriveOptions settings, uint bone = undefined, boolean includeDescendants = false);
+/**
+\note Parameter \c bone: \c string or \c Bone or \c Part.
+*/
+            Sprite setRigPhysicsMode (int mode, string bone = undefined, boolean includeDescendants = false, number recoveryTime = 0.5, int direction = rotationDirection_AsSpecified);
+            Sprite setRigPhysicsMode (int mode, uint bone = undefined, boolean includeDescendants = false, number recoveryTime = 0.5, int direction = rotationDirection_AsSpecified);
+            Sprite setRigPhysicsRoot (number bone);
+/**
+\note Parameter \c bone: \c string or \c Bone or \c Part.
+*/
+            Sprite setRigPhysicsRoot (string bone);
+            Sprite setRigPhysicsRootMode (int mode);
             Collider setupAnimationCollider ();
-            setupAnimationPhysics (AnimationPhysicsDefinition definition);
             Collider setupCollider ();
             Collider setupFrameCollider (int mode = frameCollider_AlphaMask, int alphaThreshold = 128);
             PhysicsBody setupPhysicsBody (number mass = 1, number momentOfInertia = 1);
-            Sprite setupPhysicsFromAnimationRig (number totalMass, number unitsPerMeter = 1);
+            AnimationRig setupRig (AnimationRig rig = undefined);
+            Sprite setupRigPhysics (number totalMass, number unitsPerMeter = 1);
             Sprite setWantsAnimEndEvents (boolean wantsThem = true);
             Sprite setWantsAnimLoopEvents (boolean wantsThem = true);
             Sprite setWantsClickEvents (boolean wantsThem = true);
@@ -2997,7 +4046,6 @@ namespace pdg
             startFrameAnimation (number fps, int startingFrame = start_FromFirstFrame, int numFrames = all_Frames, int animateFlags = animate_Looping);
             stopAnimation ();
             stopFrameAnimation ();
-            boolean supportsAnimationPhysics ();
             Part transferPart (Part part, boolean includeDescendants = true);
             transitionToAnimation (string clip, number timeSeconds, number durationSeconds);
     };
@@ -3008,11 +4056,17 @@ namespace pdg
             addParticle (Particle value);
             addSprite (Sprite newSprite);
             applyCharacterMapToAll (string mapName);
+            clearGrid ();
+            clearGridCell (int q, int r);
+            configureHexGrid (boolean pointy, number radius, uint sheetSide = 8);
+            configureTileGrid (number width, number height, uint sheetSide = 8);
             Particle createParticle ();
             ParticleEmitter createParticleEmitter ();
             Sprite createSprite ();
             Sprite createSpriteFromSpriterEntity (string inEntityName);
             Sprite createSpriteFromSpriterFile (string inFileName, string inEntityName = null);
+            Troupe createTroupe ();
+            defineGridSheet (Image image, int sourceWidth, int sourceHeight, uint side = 8);
             deserialize (Deserializer deserializer);
             disableCollisions ();
             disableCollisionsWithLayer (SpriteLayer otherLayer);
@@ -3030,6 +4084,10 @@ namespace pdg
             Sprite findSprite (int id);
             Camera getCamera ();
             Camera getEffectiveCamera ();
+            int getGridCell (int q, int r);
+            uint getGridCoveredCount ();
+            uint getGridDrawnCount ();
+            boolean getHoverEnabled ();
             uint getMaxParticles ();
             number getMyClassTag ();
             Particle getNthParticle (uint value);
@@ -3038,11 +4096,11 @@ namespace pdg
             number getParticleTrailCount ();
             uint getQueryBits ();
             uint getSerializedSize (Serializer serializer);
-            CpSpace getSpace ();
             Port getSpritePort ();
             int getSpriteZOrder (Sprite sprite);
             Rect getWorldBounds ();
             int getZOrder ();
+            Point gridToWorld (int q, int r);
             boolean hasSprite (Sprite sprite);
             hide ();
             boolean isHidden ();
@@ -3052,6 +4110,8 @@ namespace pdg
             Quad layerToPortQuad (Quad q);
             RotatedRect layerToPortRect (Rect r);
             Vector layerToPortVector (Vector v);
+            loadGridChunk (int chunkQ, int chunkR, Uint8Array data);
+            loadGridRegion (int q, int r, uint width, uint height, Uint8Array data);
             moveBehind (SpriteLayer layer);
             moveInFrontOf (SpriteLayer layer);
             moveToBack ();
@@ -3135,6 +4195,10 @@ namespace pdg
 /**
 \note Parameter \c func: \ref pdg::SpriteTouchNotificationCallback.
 */
+            IEventHandler onMouseMove (function func);
+/**
+\note Parameter \c func: \ref pdg::SpriteTouchNotificationCallback.
+*/
             IEventHandler onMouseUp (function func);
 /**
 \note Parameter \c func: \ref pdg::SpriteAnimationEventCallback.
@@ -3176,8 +4240,22 @@ namespace pdg
             setCamera (Camera camera = null);
             setCameraParallax (number movementRatio = 1, number zoomRatio = 1);
             setDamping (number damping);
+/**
+\note Parameter \c callback: \ref pdg::TileDrawCallback or \c null.
+*/
+            setDrawTileCallback (function callback = null);
             setGravity (number gravity);
+            setGridAnimation (uint slot, Uint8Array frames);
+            setGridCallbackPadding (number worldUnits);
+            setGridCell (int q, int r, uint word);
+            setGridIndexShift (uint shift);
+            setGridOrigin (Point origin);
+            setHoverEnabled (boolean enabled = true);
             SpriteLayer setMaxParticles (uint value);
+/**
+\note Parameter \c callback: \ref pdg::TileDrawCallback or \c null.
+*/
+            setPostDrawTileCallback (function callback = null);
             setQueryBits (uint bits);
             SpriteLayer setSerializationFlags (uint flags);
             setSpritePort (Port port);
@@ -3187,6 +4265,7 @@ namespace pdg
             show ();
             startAnimations ();
             stopAnimations ();
+            Point worldToGrid (Point world);
     };
 
     class TileLayer : public SpriteLayer
@@ -3235,22 +4314,11 @@ namespace pdg
     class Troupe : public Animated
     {
         public:
-
-            Troupe ();
-
             Troupe add (Animated member);
             Troupe ambientLight (Color color);
             Troupe ambientLight (string colorName);
             Troupe ambientLight (number colorRGBA);
-            boolean animate (number deltaSeconds);
-/**
-\note Parameter \c part: \c Part or \c null.
-\note Parameter \c parent: \c Part or \c null.
-*/
-            Troupe attachAnimationPhysicsPart (Part part, Part parent = undefined);
-            Troupe bindToAnimationBinding (string name);
-            Troupe bindToAnimationSocket (string name);
-            Troupe bindToBone (number bone);
+            Troupe applyTwistTorque (number torque);
             Troupe blendMode (number mode);
             Troupe breakTrail ();
 /**
@@ -3384,6 +4452,14 @@ namespace pdg
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
+            Troupe changePan (number pan, number durationSeconds, number easing = undefined);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            Troupe changePitch (number octaves, number durationSeconds, number easing = undefined);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
             Troupe changePolarOffset (Offset target, number seconds, number easing = undefined);
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
@@ -3410,24 +4486,15 @@ namespace pdg
 */
             Troupe changeTransform (AffineTransform target, number seconds, number easing = undefined);
             Troupe clear ();
-            Troupe clearAnimationPhysicsRoot ();
             Troupe clearContent ();
-            Troupe clearIKLimits ();
-            Troupe clearIKTarget ();
+            Troupe clearTarget (number recoverySeconds = undefined);
             Troupe clearTrail ();
-            Troupe clearViewBounds ();
             Troupe clipOverflow (boolean clip);
             boolean contains (Animated member);
-            Troupe cutTo (Camera destination);
-/**
-\note Parameter \c part: \c Part or \c null.
-*/
-            Troupe detachAnimationPhysicsPart (Part part, boolean includeDescendants = undefined);
-            Troupe detachSprite ();
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
-            Troupe fadeIn (number seconds, number easing = undefined);
+            Troupe fadeBy (number delta, number durationSeconds, number easing = undefined);
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
@@ -3435,11 +4502,19 @@ namespace pdg
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
-            Troupe fadeOut (number seconds, number easing = undefined);
+            Troupe fadeIn (number seconds, number easing = undefined);
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
             Troupe fadeOut (number durationSeconds, number easing = undefined);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            Troupe fadeOut (number seconds, number easing = undefined);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            Troupe fadeTo (number volume, number durationSeconds, number easing = undefined);
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
@@ -3475,13 +4550,14 @@ namespace pdg
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
             Troupe flash (number opacity, number seconds, number easing = undefined);
-            Troupe follow (Animated target);
 /**
 \note Parameter \c font: \c Font or \c null.
 */
             Troupe font (Font font);
             Troupe frame (number frame);
+            SpriteLayer getLayer ();
             int getMemberCount ();
+            Animated getNthMember (int index); // can return null
             Troupe hide ();
             Troupe lightOffset (Offset offset);
             Troupe lineColor (Color color);
@@ -3490,13 +4566,6 @@ namespace pdg
             Troupe lineOpacity (number opacity);
             Troupe lineStyle (number style);
             Troupe lineThickness (number thickness);
-/**
-\note Parameter \c mask: \c Image or \c null.
-\note Parameter \c easing: \ref pdg::EasingFunction.
-*/
-            Troupe lumaFadeTo (Camera destination, number seconds, Image mask = undefined, number softness = undefined, boolean darkFirst = undefined, number easing = undefined);
-            Troupe matchCutTo (Camera destination, CameraMatchCutOptions options);
-            Troupe matchFadeTo (Camera destination, CameraMatchFadeOptions options);
 /**
 \note Parameter \c sprite: \c Sprite or \c null.
 */
@@ -3507,75 +4576,38 @@ namespace pdg
             Troupe moveInFrontOf (Sprite sprite);
             Troupe moveToBack ();
             Troupe moveToFront ();
+            Troupe pause ();
             Troupe polarOffset (Offset offset);
             Troupe remove (Animated member);
+            Troupe resume ();
             Troupe roundedCorners (number radius);
-            Troupe setAnimationPhysicsDriveSettings (AnimationPhysicsDriveSettings settings);
-            Troupe setAnimationPhysicsDriveSettings (AnimationPhysicsDriveSettings settings, number bone, boolean includeDescendants = undefined);
-            Troupe setAnimationPhysicsDriveSettings (AnimationPhysicsDriveSettings settings, string bone, boolean includeDescendants = undefined);
-            Troupe setAnimationPhysicsMode (number mode, number recoveryTime = undefined, number direction = undefined);
-            Troupe setAnimationPhysicsMode (number mode, number bone, boolean includeDescendants = undefined, number recoveryTime = undefined, number direction = undefined);
-            Troupe setAnimationPhysicsMode (number mode, string bone, boolean includeDescendants = undefined, number recoveryTime = undefined, number direction = undefined);
-            Troupe setAnimationPhysicsRoot (number bone);
-            Troupe setAnimationPhysicsRoot (string bone);
-            Troupe setDeadzone (Rect bounds);
             Troupe setDrawing (Drawing drawing);
-            Troupe setEmissionRate (number particlesPerSecond);
-            Troupe setFollowOffset (Offset offset);
             Troupe setFrame (number frame);
-/**
-\note Parameter \c frameImage: \c Image or \c null.
-\note Parameter \c maskImage: \c Image or \c null.
-*/
-            Troupe setFrameCollisionMask (Image frameImage, Image maskImage);
-/**
-\note Parameter \c middle: \c Part or \c null.
-\note Parameter \c tip: \c Part or \c null.
-*/
-            Troupe setIKDriveTarget (Part middle, Part tip, Point target, number maxForce, number maxTorque, number space = undefined, number bendDirection = undefined, number influence = undefined, number frequency = undefined, number dampingRatio = undefined);
-            Troupe setIKLimits (number minimum, number maximum);
-            Troupe setIKLimits (PhysicsConstraint constraint);
-            Troupe setIKLimits (number minAngle, number maxAngle);
-/**
-\note Parameter \c middle: \c Part or \c null.
-\note Parameter \c tip: \c Part or \c null.
-*/
-            Troupe setIKTarget (Part middle, Part tip, Point target, number space = undefined, number bendDirection = undefined, number influence = undefined);
             Troupe setImage (Image image, Rect localBounds);
             Troupe setImage (Image image);
+            Troupe setLayer (SpriteLayer layer);
             Troupe setLifetime (number seconds);
-            Troupe setLookAhead (number seconds);
-            Troupe setMouseDetectMode (number collisionType = undefined);
+            Troupe setLooping (boolean looping);
+            Troupe setMute (boolean muted);
             Troupe setOpacity (number opacity);
+            Troupe setPan (number pan);
+            Troupe setPitch (number octaves);
+            Troupe setPlaybackRange (number fromSeconds = undefined, number lengthSeconds = undefined);
 /**
-\note Parameter \c parent: \c Part or \c null.
+\note Parameter \c sound: \c Sound or \c null.
 */
-            Troupe setParentPart (Part parent);
-            Troupe setParticleSpeed (number speed);
-            Troupe setParticleSpeed (number minimum, number maximum);
-            Troupe setParticleTemplate (Particle particle);
-            Troupe setPixelSnapping (boolean snap = undefined);
-            Troupe setSeed (number seed);
-            Troupe setSmoothing (number seconds);
-            Troupe setSpread (number radians);
+            Troupe setSound (Sound sound);
             Troupe setTrail (ParticleTrailOptions options);
-            Troupe setTransform (AffineTransform matrix);
-            Troupe setupPhysicsFromAnimationRig (number totalMass, number unitsPerMeter = undefined);
-            Troupe setVelocityInheritance (number fraction);
-            Troupe setViewBounds (Rect bounds);
-            Troupe setViewport (Rect viewport);
-            Troupe setWantsAnimEndEvents (boolean wantsThem = undefined);
-            Troupe setWantsAnimLoopEvents (boolean wantsThem = undefined);
-            Troupe setWantsClickEvents (boolean wantsThem = undefined);
-            Troupe setWantsCollideWallEvents (boolean wantsThem = undefined);
-            Troupe setWantsMouseOverEvents (boolean wantsThem = undefined);
-            Troupe setWantsOffscreenEvents (boolean wantsThem = undefined);
+            Troupe setVolume (number volume);
             Troupe setZoom (number zoom);
             Troupe show ();
+            Troupe skip (number deltaSeconds);
+            Troupe skipTo (number positionSeconds);
             Troupe sphereRotation (number rotation);
+            Troupe start ();
             Troupe startEmitting ();
+            Troupe stop ();
             Troupe stopEmitting ();
-            Troupe stopFollowing ();
             Troupe subsection (Rect section);
             Troupe textSize (number size);
             Troupe textStyle (number style);
@@ -3584,16 +4616,15 @@ namespace pdg
 */
             Troupe texture (Image texture);
             Troupe transform (AffineTransform matrix);
-/**
-\note Parameter \c easing: \ref pdg::EasingFunction.
-*/
-            Troupe transitionTo (Camera destination, number seconds, number style = undefined, number easing = undefined);
             Troupe translation (Offset offset);
-            Troupe unbindFromBone ();
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
-            Troupe whipPanTo (Camera destination, number seconds, number style = undefined, number blur = undefined, number easing = undefined);
+            Troupe twistBy (number radians, number seconds = undefined, number easing = undefined);
+/**
+\note Parameter \c easing: \ref pdg::EasingFunction.
+*/
+            Troupe twistTo (number radians, number seconds = undefined, number easing = undefined);
 /**
 \note Parameter \c easing: \ref pdg::EasingFunction.
 */
@@ -3681,39 +4712,27 @@ Required.
 number ty;
 };
 /**
-\brief AnimationBindingPose
+\brief AnimatedValueGetter
 \note Documentation-only JavaScript shape, not a runtime constructor.
-\ingroup StructuredDataTypes
-Extends: \ref pdg::AnimationTransform.
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| kind | \c number | Required |  |
-| name | \c string | Required |  |
-| parent | \c number or \c null | Required |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
+\par Call signature
+\c callback()
+\par Result
+\c number.
+\note Must return synchronously.
 */
-struct AnimationBindingPose {
-/** \brief kind
-Type: \c number.
-Required.
+struct AnimatedValueGetter {
+};
+/**
+\brief AnimatedValueSetter
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\par Call signature
+\c callback(value)
+\par Result
+\c void.
+\note Must return synchronously.
+Parameter value: \c number.
 */
-number kind;
-/** \brief name
-Type: \c string.
-Required.
-*/
-string name;
-/** \brief parent
-Type: \c number or \c null.
-Required.
-*/
-number parent;
+struct AnimatedValueSetter {
 };
 /**
 \brief AnimationBonePose
@@ -3819,7 +4838,7 @@ struct AnimationDrawableContext {
 \par Fields
 | Field | Type | Required/default | Meaning |
 | --- | --- | --- | --- |
-| bone | \c string or \c number int | Required | Existing bone name or zero-based bone ID. |
+| bone | \c string or \c number int or \c Bone or \c Part | Required | Existing bone name or zero-based bone ID. |
 | bounds | \ref pdg::AnimationDrawingBounds | Optional | Omit if safe bounds are unknown. |
 | order | \c number int | 0 | Lower values draw first within the same placement and slot; ties preserve registration order. |
 | placement | \c number int | animationDraw_AfterAll | Use an animationDraw placement constant. |
@@ -3832,7 +4851,7 @@ struct AnimationDrawableContext {
 */
 struct AnimationDrawableOptions {
 /** \brief Existing bone name or zero-based bone ID.
-Type: \c string or \c number int.
+Type: \c string or \c number int or \c Bone or \c Part.
 Required.
 */
 object bone;
@@ -4070,82 +5089,6 @@ Parameter event: \ref pdg::AnimationEvent.
 struct AnimationEventHandler {
 };
 /**
-\brief AnimationFABRIKOptions
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\ingroup StructuredDataTypes
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| bendDirection | \c number | Optional |  |
-| chain | Array of \c string or \c number uint | Required |  |
-| influence | \c number | Optional |  |
-| maximum | Array of \c number | Optional |  |
-| maxIterations | \c number | Optional |  |
-| minimum | Array of \c number | Optional |  |
-| space | \c number | Optional |  |
-| targetX | \c number | Optional |  |
-| targetY | \c number | Optional |  |
-| tolerance | \c number | Optional |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
-*/
-struct AnimationFABRIKOptions {
-/** \brief bendDirection
-Type: \c number.
-Optional.
-*/
-number bendDirection;
-/** \brief chain
-Type: Array of \c string or \c number uint.
-Required.
-*/
-object chain;
-/** \brief influence
-Type: \c number.
-Optional.
-*/
-number influence;
-/** \brief maximum
-Type: Array of \c number.
-Optional.
-*/
-object maximum;
-/** \brief maxIterations
-Type: \c number.
-Optional.
-*/
-number maxIterations;
-/** \brief minimum
-Type: Array of \c number.
-Optional.
-*/
-object minimum;
-/** \brief space
-Type: \c number.
-Optional.
-*/
-number space;
-/** \brief targetX
-Type: \c number.
-Optional.
-*/
-number targetX;
-/** \brief targetY
-Type: \c number.
-Optional.
-*/
-number targetY;
-/** \brief tolerance
-Type: \c number.
-Optional.
-*/
-number tolerance;
-};
-/**
 \brief AnimationHelperCallback
 \note Documentation-only JavaScript shape, not a runtime constructor.
 \par Call signature
@@ -4157,558 +5100,6 @@ Parameter animated: \c Animated.
 Parameter deltaSeconds: \c number.
 */
 struct AnimationHelperCallback {
-};
-/**
-\brief AnimationIKOptions
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\ingroup StructuredDataTypes
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| bendDirection | \c number | Optional |  |
-| influence | \c number | Optional |  |
-| matchOrientation | \c boolean | Optional |  |
-| middle | \c string or \c number | Required |  |
-| middleLength | \c number | Optional |  |
-| middleMax | \c number | Optional |  |
-| middleMin | \c number | Optional |  |
-| root | \c string or \c number | Required |  |
-| rootLength | \c number | Optional |  |
-| rootMax | \c number | Optional |  |
-| rootMin | \c number | Optional |  |
-| space | \c number | Optional |  |
-| stretch | \c number | Optional |  |
-| targetRotation | \c number | Optional |  |
-| targetX | \c number | Optional |  |
-| targetY | \c number | Optional |  |
-| tip | \c string or \c number | Required |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
-*/
-struct AnimationIKOptions {
-/** \brief bendDirection
-Type: \c number.
-Optional.
-*/
-number bendDirection;
-/** \brief influence
-Type: \c number.
-Optional.
-*/
-number influence;
-/** \brief matchOrientation
-Type: \c boolean.
-Optional.
-*/
-boolean matchOrientation;
-/** \brief middle
-Type: \c string or \c number.
-Required.
-*/
-object middle;
-/** \brief middleLength
-Type: \c number.
-Optional.
-*/
-number middleLength;
-/** \brief middleMax
-Type: \c number.
-Optional.
-*/
-number middleMax;
-/** \brief middleMin
-Type: \c number.
-Optional.
-*/
-number middleMin;
-/** \brief root
-Type: \c string or \c number.
-Required.
-*/
-object root;
-/** \brief rootLength
-Type: \c number.
-Optional.
-*/
-number rootLength;
-/** \brief rootMax
-Type: \c number.
-Optional.
-*/
-number rootMax;
-/** \brief rootMin
-Type: \c number.
-Optional.
-*/
-number rootMin;
-/** \brief space
-Type: \c number.
-Optional.
-*/
-number space;
-/** \brief stretch
-Type: \c number.
-Optional.
-*/
-number stretch;
-/** \brief targetRotation
-Type: \c number.
-Optional.
-*/
-number targetRotation;
-/** \brief targetX
-Type: \c number.
-Optional.
-*/
-number targetX;
-/** \brief targetY
-Type: \c number.
-Optional.
-*/
-number targetY;
-/** \brief tip
-Type: \c string or \c number.
-Required.
-*/
-object tip;
-};
-/**
-\brief AnimationIKResult
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\ingroup StructuredDataTypes
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| clamped | \c boolean | Required |  |
-| limited | \c boolean | Required |  |
-| reachable | \c boolean | Required |  |
-| reachError | \c number | Required |  |
-| stretched | \c boolean | Required |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
-*/
-struct AnimationIKResult {
-/** \brief clamped
-Type: \c boolean.
-Required.
-*/
-boolean clamped;
-/** \brief limited
-Type: \c boolean.
-Required.
-*/
-boolean limited;
-/** \brief reachable
-Type: \c boolean.
-Required.
-*/
-boolean reachable;
-/** \brief reachError
-Type: \c number.
-Required.
-*/
-number reachError;
-/** \brief stretched
-Type: \c boolean.
-Required.
-*/
-boolean stretched;
-};
-/**
-\brief AnimationJiggleJointOptions
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\ingroup StructuredDataTypes
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| bone | \c string or \c number uint | Optional |  |
-| dampingRatio | \c number | Optional |  |
-| frequency | \c number | Optional |  |
-| gravityX | \c number | Optional |  |
-| gravityY | \c number | Optional |  |
-| inertia | \c number | Optional |  |
-| length | \c number | Optional |  |
-| maxAngle | \c number | Optional |  |
-| maxAngularSpeed | \c number | Optional |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
-*/
-struct AnimationJiggleJointOptions {
-/** \brief bone
-Type: \c string or \c number uint.
-Optional.
-*/
-object bone;
-/** \brief dampingRatio
-Type: \c number.
-Optional.
-*/
-number dampingRatio;
-/** \brief frequency
-Type: \c number.
-Optional.
-*/
-number frequency;
-/** \brief gravityX
-Type: \c number.
-Optional.
-*/
-number gravityX;
-/** \brief gravityY
-Type: \c number.
-Optional.
-*/
-number gravityY;
-/** \brief inertia
-Type: \c number.
-Optional.
-*/
-number inertia;
-/** \brief length
-Type: \c number.
-Optional.
-*/
-number length;
-/** \brief maxAngle
-Type: \c number.
-Optional.
-*/
-number maxAngle;
-/** \brief maxAngularSpeed
-Type: \c number.
-Optional.
-*/
-number maxAngularSpeed;
-};
-/**
-\brief AnimationJiggleKick
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\ingroup StructuredDataTypes
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| angularVelocity | \c number | Optional |  |
-| joint | \c string or \c number uint | Optional |  |
-| velocityX | \c number | Optional |  |
-| velocityY | \c number | Optional |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
-*/
-struct AnimationJiggleKick {
-/** \brief angularVelocity
-Type: \c number.
-Optional.
-*/
-number angularVelocity;
-/** \brief joint
-Type: \c string or \c number uint.
-Optional.
-*/
-object joint;
-/** \brief velocityX
-Type: \c number.
-Optional.
-*/
-number velocityX;
-/** \brief velocityY
-Type: \c number.
-Optional.
-*/
-number velocityY;
-};
-/**
-\brief AnimationJiggleOptions
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\ingroup StructuredDataTypes
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| chain | Array of \c string or \c number uint | Optional |  |
-| dampingRatio | \c number | Optional |  |
-| enabled | \c boolean | Optional |  |
-| frequency | \c number | Optional |  |
-| gravityX | \c number | Optional |  |
-| gravityY | \c number | Optional |  |
-| ik | \c number uint | Optional |  |
-| inertia | \c number | Optional |  |
-| influence | \c number | Optional |  |
-| joints | Array of \ref pdg::AnimationJiggleJointOptions | Optional |  |
-| length | \c number | Optional |  |
-| maxAngle | \c number | Optional |  |
-| maxAngularSpeed | \c number | Optional |  |
-| maxDistance | \c number | Optional |  |
-| maxSpeed | \c number | Optional |  |
-| maxStepSeconds | \c number | Optional |  |
-| maxSubsteps | \c number | Optional |  |
-| mode | \c number uint | Required |  |
-| resetOnSeek | \c boolean | Optional |  |
-| resetOnTeleport | \c boolean | Optional |  |
-| teleportAngle | \c number | Optional |  |
-| teleportDistance | \c number | Optional |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
-*/
-struct AnimationJiggleOptions {
-/** \brief chain
-Type: Array of \c string or \c number uint.
-Optional.
-*/
-object chain;
-/** \brief dampingRatio
-Type: \c number.
-Optional.
-*/
-number dampingRatio;
-/** \brief enabled
-Type: \c boolean.
-Optional.
-*/
-boolean enabled;
-/** \brief frequency
-Type: \c number.
-Optional.
-*/
-number frequency;
-/** \brief gravityX
-Type: \c number.
-Optional.
-*/
-number gravityX;
-/** \brief gravityY
-Type: \c number.
-Optional.
-*/
-number gravityY;
-/** \brief ik
-Type: \c number uint.
-Optional.
-*/
-number uint ik;
-/** \brief inertia
-Type: \c number.
-Optional.
-*/
-number inertia;
-/** \brief influence
-Type: \c number.
-Optional.
-*/
-number influence;
-/** \brief joints
-Type: Array of \ref pdg::AnimationJiggleJointOptions.
-Optional.
-*/
-object joints;
-/** \brief length
-Type: \c number.
-Optional.
-*/
-number length;
-/** \brief maxAngle
-Type: \c number.
-Optional.
-*/
-number maxAngle;
-/** \brief maxAngularSpeed
-Type: \c number.
-Optional.
-*/
-number maxAngularSpeed;
-/** \brief maxDistance
-Type: \c number.
-Optional.
-*/
-number maxDistance;
-/** \brief maxSpeed
-Type: \c number.
-Optional.
-*/
-number maxSpeed;
-/** \brief maxStepSeconds
-Type: \c number.
-Optional.
-*/
-number maxStepSeconds;
-/** \brief maxSubsteps
-Type: \c number.
-Optional.
-*/
-number maxSubsteps;
-/** \brief mode
-Type: \c number uint.
-Required.
-*/
-number uint mode;
-/** \brief resetOnSeek
-Type: \c boolean.
-Optional.
-*/
-boolean resetOnSeek;
-/** \brief resetOnTeleport
-Type: \c boolean.
-Optional.
-*/
-boolean resetOnTeleport;
-/** \brief teleportAngle
-Type: \c number.
-Optional.
-*/
-number teleportAngle;
-/** \brief teleportDistance
-Type: \c number.
-Optional.
-*/
-number teleportDistance;
-};
-/**
-\brief AnimationJiggleSettings
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\ingroup StructuredDataTypes
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| dampingRatio | \c number | Optional |  |
-| enabled | \c boolean | Optional |  |
-| frequency | \c number | Optional |  |
-| gravityX | \c number | Optional |  |
-| gravityY | \c number | Optional |  |
-| inertia | \c number | Optional |  |
-| influence | \c number | Optional |  |
-| joints | Array of \ref pdg::AnimationJiggleJointOptions | Optional |  |
-| length | \c number | Optional |  |
-| maxAngle | \c number | Optional |  |
-| maxAngularSpeed | \c number | Optional |  |
-| maxDistance | \c number | Optional |  |
-| maxSpeed | \c number | Optional |  |
-| maxStepSeconds | \c number | Optional |  |
-| maxSubsteps | \c number | Optional |  |
-| resetOnSeek | \c boolean | Optional |  |
-| resetOnTeleport | \c boolean | Optional |  |
-| teleportAngle | \c number | Optional |  |
-| teleportDistance | \c number | Optional |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
-*/
-struct AnimationJiggleSettings {
-/** \brief dampingRatio
-Type: \c number.
-Optional.
-*/
-number dampingRatio;
-/** \brief enabled
-Type: \c boolean.
-Optional.
-*/
-boolean enabled;
-/** \brief frequency
-Type: \c number.
-Optional.
-*/
-number frequency;
-/** \brief gravityX
-Type: \c number.
-Optional.
-*/
-number gravityX;
-/** \brief gravityY
-Type: \c number.
-Optional.
-*/
-number gravityY;
-/** \brief inertia
-Type: \c number.
-Optional.
-*/
-number inertia;
-/** \brief influence
-Type: \c number.
-Optional.
-*/
-number influence;
-/** \brief joints
-Type: Array of \ref pdg::AnimationJiggleJointOptions.
-Optional.
-*/
-object joints;
-/** \brief length
-Type: \c number.
-Optional.
-*/
-number length;
-/** \brief maxAngle
-Type: \c number.
-Optional.
-*/
-number maxAngle;
-/** \brief maxAngularSpeed
-Type: \c number.
-Optional.
-*/
-number maxAngularSpeed;
-/** \brief maxDistance
-Type: \c number.
-Optional.
-*/
-number maxDistance;
-/** \brief maxSpeed
-Type: \c number.
-Optional.
-*/
-number maxSpeed;
-/** \brief maxStepSeconds
-Type: \c number.
-Optional.
-*/
-number maxStepSeconds;
-/** \brief maxSubsteps
-Type: \c number.
-Optional.
-*/
-number maxSubsteps;
-/** \brief resetOnSeek
-Type: \c boolean.
-Optional.
-*/
-boolean resetOnSeek;
-/** \brief resetOnTeleport
-Type: \c boolean.
-Optional.
-*/
-boolean resetOnTeleport;
-/** \brief teleportAngle
-Type: \c number.
-Optional.
-*/
-number teleportAngle;
-/** \brief teleportDistance
-Type: \c number.
-Optional.
-*/
-number teleportDistance;
 };
 /**
 \brief AnimationModifierCallback
@@ -4765,314 +5156,6 @@ Required.
 number simulationDeltaSeconds;
 };
 /**
-\brief AnimationPhysicsBodyDefinition
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\ingroup StructuredDataTypes
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| bone | \c string or \c number | Required |  |
-| categories | \c number | Optional |  |
-| elasticity | \c number | Optional |  |
-| friction | \c number | Optional |  |
-| length | \c number | Required |  |
-| mask | \c number | Optional |  |
-| mass | \c number | Required |  |
-| mode | \c number | Optional |  |
-| offsetRotation | \c number | Optional |  |
-| offsetX | \c number | Optional |  |
-| offsetY | \c number | Optional |  |
-| radius | \c number | Required |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
-*/
-struct AnimationPhysicsBodyDefinition {
-/** \brief bone
-Type: \c string or \c number.
-Required.
-*/
-object bone;
-/** \brief categories
-Type: \c number.
-Optional.
-*/
-number categories;
-/** \brief elasticity
-Type: \c number.
-Optional.
-*/
-number elasticity;
-/** \brief friction
-Type: \c number.
-Optional.
-*/
-number friction;
-/** \brief length
-Type: \c number.
-Required.
-*/
-number length;
-/** \brief mask
-Type: \c number.
-Optional.
-*/
-number mask;
-/** \brief mass
-Type: \c number.
-Required.
-*/
-number mass;
-/** \brief mode
-Type: \c number.
-Optional.
-*/
-number mode;
-/** \brief offsetRotation
-Type: \c number.
-Optional.
-*/
-number offsetRotation;
-/** \brief offsetX
-Type: \c number.
-Optional.
-*/
-number offsetX;
-/** \brief offsetY
-Type: \c number.
-Optional.
-*/
-number offsetY;
-/** \brief radius
-Type: \c number.
-Required.
-*/
-number radius;
-};
-/**
-\brief AnimationPhysicsDefinition
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\ingroup StructuredDataTypes
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| bodies | Array of \ref pdg::AnimationPhysicsBodyDefinition | Required |  |
-| joints | Array of \ref pdg::AnimationPhysicsJointDefinition | Optional |  |
-| rootBody | \c number | Optional |  |
-| rootMode | \c number | Optional |  |
-| selfCollisions | \c boolean | Optional |  |
-| version | \c 1 | Optional |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
-*/
-struct AnimationPhysicsDefinition {
-/** \brief bodies
-Type: Array of \ref pdg::AnimationPhysicsBodyDefinition.
-Required.
-*/
-object bodies;
-/** \brief joints
-Type: Array of \ref pdg::AnimationPhysicsJointDefinition.
-Optional.
-*/
-object joints;
-/** \brief rootBody
-Type: \c number.
-Optional.
-*/
-number rootBody;
-/** \brief rootMode
-Type: \c number.
-Optional.
-*/
-number rootMode;
-/** \brief selfCollisions
-Type: \c boolean.
-Optional.
-*/
-boolean selfCollisions;
-/** \brief version
-Type: \c 1.
-Optional.
-*/
-object version;
-};
-/**
-\brief AnimationPhysicsDriveOptions
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\ingroup StructuredDataTypes
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| dampingRatio | \c number | Optional |  |
-| direction | \c number | Optional |  |
-| frequency | \c number | Optional |  |
-| maxForce | \c number | Required |  |
-| maxTorque | \c number | Required |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
-*/
-struct AnimationPhysicsDriveOptions {
-/** \brief dampingRatio
-Type: \c number.
-Optional.
-*/
-number dampingRatio;
-/** \brief direction
-Type: \c number.
-Optional.
-*/
-number direction;
-/** \brief frequency
-Type: \c number.
-Optional.
-*/
-number frequency;
-/** \brief maxForce
-Type: \c number.
-Required.
-*/
-number maxForce;
-/** \brief maxTorque
-Type: \c number.
-Required.
-*/
-number maxTorque;
-};
-/**
-\brief AnimationPhysicsDriveSettings
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\ingroup StructuredDataTypes
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| dampingRatio | \c number | Required |  |
-| direction | \c number | Required |  |
-| frequency | \c number | Required |  |
-| maxForce | \c number | Required |  |
-| maxTorque | \c number | Required |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
-*/
-struct AnimationPhysicsDriveSettings {
-/** \brief dampingRatio
-Type: \c number.
-Required.
-*/
-number dampingRatio;
-/** \brief direction
-Type: \c number.
-Required.
-*/
-number direction;
-/** \brief frequency
-Type: \c number.
-Required.
-*/
-number frequency;
-/** \brief maxForce
-Type: \c number.
-Required.
-*/
-number maxForce;
-/** \brief maxTorque
-Type: \c number.
-Required.
-*/
-number maxTorque;
-};
-/**
-\brief AnimationPhysicsJointDefinition
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\ingroup StructuredDataTypes
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| child | \c number | Required |  |
-| childX | \c number | Optional |  |
-| childY | \c number | Optional |  |
-| collide | \c boolean | Optional |  |
-| maxAngle | \c number | Optional |  |
-| maxForce | \c number | Optional |  |
-| minAngle | \c number | Optional |  |
-| parent | \c number | Required |  |
-| parentX | \c number | Optional |  |
-| parentY | \c number | Optional |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
-*/
-struct AnimationPhysicsJointDefinition {
-/** \brief child
-Type: \c number.
-Required.
-*/
-number child;
-/** \brief childX
-Type: \c number.
-Optional.
-*/
-number childX;
-/** \brief childY
-Type: \c number.
-Optional.
-*/
-number childY;
-/** \brief collide
-Type: \c boolean.
-Optional.
-*/
-boolean collide;
-/** \brief maxAngle
-Type: \c number.
-Optional.
-*/
-number maxAngle;
-/** \brief maxForce
-Type: \c number.
-Optional.
-*/
-number maxForce;
-/** \brief minAngle
-Type: \c number.
-Optional.
-*/
-number minAngle;
-/** \brief parent
-Type: \c number.
-Required.
-*/
-number parent;
-/** \brief parentX
-Type: \c number.
-Optional.
-*/
-number parentX;
-/** \brief parentY
-Type: \c number.
-Optional.
-*/
-number parentY;
-};
-/**
 \brief Independent pose snapshot; bone and binding transforms are local to their parent.
 \note Documentation-only JavaScript shape, not a runtime constructor.
 \ingroup StructuredDataTypes
@@ -5082,8 +5165,8 @@ number parentY;
 \par Fields
 | Field | Type | Required/default | Meaning |
 | --- | --- | --- | --- |
-| bindings | Array of \ref pdg::AnimationBindingPose | Required |  |
 | bones | Array of \ref pdg::AnimationBonePose | Required |  |
+| rigObjects | Array of \ref pdg::RigObjectPose | Required |  |
 | rigRevision | \c string | Required |  |
 | tags | Array of \ref pdg::AnimationTags | Required |  |
 | variables | Array of \ref pdg::AnimationVariable | Required |  |
@@ -5092,16 +5175,16 @@ number parentY;
 \endhtmlonly
 */
 struct AnimationPose {
-/** \brief bindings
-Type: Array of \ref pdg::AnimationBindingPose.
-Required.
-*/
-object bindings;
 /** \brief bones
 Type: Array of \ref pdg::AnimationBonePose.
 Required.
 */
 object bones;
+/** \brief rigObjects
+Type: Array of \ref pdg::RigObjectPose.
+Required.
+*/
+object rigObjects;
 /** \brief rigRevision
 Type: \c string.
 Required.
@@ -5311,6 +5394,34 @@ object value;
 \c Uint8Array.
 */
 struct ByteArray {
+};
+/**
+\brief CameraFacing
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| pitch | \c number | Required |  |
+| yaw | \c number | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct CameraFacing {
+/** \brief pitch
+Type: \c number.
+Required.
+*/
+number pitch;
+/** \brief yaw
+Type: \c number.
+Required.
+*/
+number yaw;
 };
 /**
 \brief CameraMatchCutOptions
@@ -5644,18 +5755,6 @@ Required.
 number shape;
 };
 /**
-\brief ColliderContactEventCallback
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\par Call signature
-\c callback(event)
-\par Result
-\c boolean.
-\note Must return synchronously.
-Parameter event: \ref pdg::ColliderContactEvent.
-*/
-struct ColliderContactEventCallback {
-};
-/**
 \brief ColliderFilterCallback
 \note Documentation-only JavaScript shape, not a runtime constructor.
 \par Call signature
@@ -5871,6 +5970,16 @@ Required.
 number yaw;
 };
 /**
+\brief DisposeCallback
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\par Call signature
+\c callback()
+\par Result
+\c void.
+*/
+struct DisposeCallback {
+};
+/**
 \brief EasingCallback
 \note Documentation-only JavaScript shape, not a runtime constructor.
 \par Call signature
@@ -5987,64 +6096,6 @@ Extends: \c IEventHandler.
 struct EventSubscription {
 };
 /**
-\brief FABRIKResult
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\ingroup StructuredDataTypes
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| converged | \c boolean | Required |  |
-| iterations | \c number | Required |  |
-| limited | \c boolean | Required |  |
-| reached | \c boolean | Required |  |
-| reachError | \c number | Required |  |
-| solveError | \c number | Required |  |
-| withinGeometricReach | \c boolean | Required |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
-*/
-struct FABRIKResult {
-/** \brief converged
-Type: \c boolean.
-Required.
-*/
-boolean converged;
-/** \brief iterations
-Type: \c number.
-Required.
-*/
-number iterations;
-/** \brief limited
-Type: \c boolean.
-Required.
-*/
-boolean limited;
-/** \brief reached
-Type: \c boolean.
-Required.
-*/
-boolean reached;
-/** \brief reachError
-Type: \c number.
-Required.
-*/
-number reachError;
-/** \brief solveError
-Type: \c number.
-Required.
-*/
-number solveError;
-/** \brief withinGeometricReach
-Type: \c boolean.
-Required.
-*/
-boolean withinGeometricReach;
-};
-/**
 \brief Native search handle. Obtain from findFirst and release using findClose.
 \note Documentation-only JavaScript shape, not a runtime constructor.
 \ingroup StructuredDataTypes
@@ -6077,6 +6128,1047 @@ Type: \c string.
 Required.
 */
 string nodeName;
+};
+/**
+\brief GearAttributes
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| maxTorque | \c number | Optional |  |
+| mode | \c "auto" or \c "animated" or \c "physical" | Optional |  |
+| phase | \c number | Optional |  |
+| ratio | \c number | Optional |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct GearAttributes {
+/** \brief maxTorque
+Type: \c number.
+Optional.
+*/
+number maxTorque;
+/** \brief mode
+Type: \c "auto" or \c "animated" or \c "physical".
+Optional.
+*/
+object mode;
+/** \brief phase
+Type: \c number.
+Optional.
+*/
+number phase;
+/** \brief ratio
+Type: \c number.
+Optional.
+*/
+number ratio;
+};
+/**
+\brief IKOptions
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| bendDirection | \c number int | Optional |  |
+| maxIterations | \c number int | Optional |  |
+| tolerance | \c number | Optional |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct IKOptions {
+/** \brief bendDirection
+Type: \c number int.
+Optional.
+*/
+int bendDirection;
+/** \brief maxIterations
+Type: \c number int.
+Optional.
+*/
+int maxIterations;
+/** \brief tolerance
+Type: \c number.
+Optional.
+*/
+number tolerance;
+};
+/**
+\brief IKResult
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| actualError | \c number | Required |  |
+| blocked | \c boolean | Required |  |
+| iterations | \c number int | Required |  |
+| limited | \c boolean | Required |  |
+| positionError | \c number | Required |  |
+| reached | \c boolean | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct IKResult {
+/** \brief actualError
+Type: \c number.
+Required.
+*/
+number actualError;
+/** \brief blocked
+Type: \c boolean.
+Required.
+*/
+boolean blocked;
+/** \brief iterations
+Type: \c number int.
+Required.
+*/
+int iterations;
+/** \brief limited
+Type: \c boolean.
+Required.
+*/
+boolean limited;
+/** \brief positionError
+Type: \c number.
+Required.
+*/
+number positionError;
+/** \brief reached
+Type: \c boolean.
+Required.
+*/
+boolean reached;
+};
+/**
+\brief IKSolverCallback
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\par Call signature
+\c callback(input)
+\par Result
+\ref pdg::IKSolverOutput.
+\note Must return synchronously.
+Parameter input: \ref pdg::IKSolverInput.
+*/
+struct IKSolverCallback {
+};
+/**
+\brief IKSolverInput
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| locked | Array of \c boolean | Required |  |
+| maximum | Array of \c number | Required |  |
+| minimum | Array of \c number | Required |  |
+| options | \ref pdg::IKOptions | Required |  |
+| parent | \ref pdg::AnimationTransform | Required |  |
+| target | \ref pdg::XY | Required |  |
+| transforms | Array of \ref pdg::AnimationTransform | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct IKSolverInput {
+/** \brief locked
+Type: Array of \c boolean.
+Required.
+*/
+object locked;
+/** \brief maximum
+Type: Array of \c number.
+Required.
+*/
+object maximum;
+/** \brief minimum
+Type: Array of \c number.
+Required.
+*/
+object minimum;
+/** \brief options
+Type: \ref pdg::IKOptions.
+Required.
+*/
+IKOptions options;
+/** \brief parent
+Type: \ref pdg::AnimationTransform.
+Required.
+*/
+AnimationTransform parent;
+/** \brief target
+Type: \ref pdg::XY.
+Required.
+*/
+XY target;
+/** \brief transforms
+Type: Array of \ref pdg::AnimationTransform.
+Required.
+*/
+object transforms;
+};
+/**
+\brief IKSolverOutput
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| iterations | \c number int | Optional |  |
+| rotations | Array of \c number | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct IKSolverOutput {
+/** \brief iterations
+Type: \c number int.
+Optional.
+*/
+int iterations;
+/** \brief rotations
+Type: Array of \c number.
+Required.
+*/
+object rotations;
+};
+/**
+\brief IKTargetSpace
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\par Type
+\c number int or \c "world" or \c "sprite" or \c "rig" or \c "local".
+*/
+struct IKTargetSpace {
+};
+/**
+\brief InputActionOptions
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| mode | \c "direction" or \c "position" or \c "delta" | Optional |  |
+| type | \c "button" or \c "axis" or \c "vector2" | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct InputActionOptions {
+/** \brief mode
+Type: \c "direction" or \c "position" or \c "delta".
+Optional.
+*/
+object mode;
+/** \brief type
+Type: \c "button" or \c "axis" or \c "vector2".
+Required.
+*/
+object type;
+};
+/**
+\brief InputActionState
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| cancellationReason | \c string | Required |  |
+| held | \c boolean | Required |  |
+| pressed | \c boolean | Required |  |
+| released | \c boolean | Required |  |
+| value | \c number | Required |  |
+| vector | \ref pdg::InputVector | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct InputActionState {
+/** \brief cancellationReason
+Type: \c string.
+Required.
+*/
+string cancellationReason;
+/** \brief held
+Type: \c boolean.
+Required.
+*/
+boolean held;
+/** \brief pressed
+Type: \c boolean.
+Required.
+*/
+boolean pressed;
+/** \brief released
+Type: \c boolean.
+Required.
+*/
+boolean released;
+/** \brief value
+Type: \c number.
+Required.
+*/
+number value;
+/** \brief vector
+Type: \ref pdg::InputVector.
+Required.
+*/
+InputVector vector;
+};
+/**
+\brief InputBinding
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| bounds | \ref pdg::InputBounds | Optional |  |
+| button | \c number or \c "left" or \c "right" or \c "middle" | Optional |  |
+| code | \c string | Optional |  |
+| component | \c "x" or \c "y" | Optional |  |
+| coordinateSpace | \c "port" | Optional |  |
+| down | \c string | Optional |  |
+| id | \c string | Required |  |
+| left | \c string | Optional |  |
+| modifiers | \c number | Optional |  |
+| name | \c string | Optional |  |
+| negative | \c string | Optional |  |
+| normalize | \c boolean | Optional |  |
+| positive | \c string | Optional |  |
+| radius | \c number | Optional |  |
+| right | \c string | Optional |  |
+| share | \c boolean | Optional |  |
+| source | \c "key" or \c "mouseButton" or \c "keyAxis" or \c "keyVector" or \c "pointerPosition" or \c "pointerDelta" or \c "pointerDrag" or \c "wheel" or \c "touchButton" or \c "touchDrag" or \c "touchStick" or \c "programmatic" | Required |  |
+| up | \c string | Optional |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct InputBinding {
+/** \brief bounds
+Type: \ref pdg::InputBounds.
+Optional.
+*/
+InputBounds bounds;
+/** \brief button
+Type: \c number or \c "left" or \c "right" or \c "middle".
+Optional.
+*/
+object button;
+/** \brief code
+Type: \c string.
+Optional.
+*/
+string code;
+/** \brief component
+Type: \c "x" or \c "y".
+Optional.
+*/
+object component;
+/** \brief coordinateSpace
+Type: \c "port".
+Optional.
+*/
+object coordinateSpace;
+/** \brief down
+Type: \c string.
+Optional.
+*/
+string down;
+/** \brief id
+Type: \c string.
+Required.
+*/
+string id;
+/** \brief left
+Type: \c string.
+Optional.
+*/
+string left;
+/** \brief modifiers
+Type: \c number.
+Optional.
+*/
+number modifiers;
+/** \brief name
+Type: \c string.
+Optional.
+*/
+string name;
+/** \brief negative
+Type: \c string.
+Optional.
+*/
+string negative;
+/** \brief normalize
+Type: \c boolean.
+Optional.
+*/
+boolean normalize;
+/** \brief positive
+Type: \c string.
+Optional.
+*/
+string positive;
+/** \brief radius
+Type: \c number.
+Optional.
+*/
+number radius;
+/** \brief right
+Type: \c string.
+Optional.
+*/
+string right;
+/** \brief share
+Type: \c boolean.
+Optional.
+*/
+boolean share;
+/** \brief source
+Type: \c "key" or \c "mouseButton" or \c "keyAxis" or \c "keyVector" or \c "pointerPosition" or \c "pointerDelta" or \c "pointerDrag" or \c "wheel" or \c "touchButton" or \c "touchDrag" or \c "touchStick" or \c "programmatic".
+Required.
+*/
+object source;
+/** \brief up
+Type: \c string.
+Optional.
+*/
+string up;
+};
+/**
+\brief InputBounds
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| bottom | \c number | Required |  |
+| left | \c number | Required |  |
+| right | \c number | Required |  |
+| top | \c number | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct InputBounds {
+/** \brief bottom
+Type: \c number.
+Required.
+*/
+number bottom;
+/** \brief left
+Type: \c number.
+Required.
+*/
+number left;
+/** \brief right
+Type: \c number.
+Required.
+*/
+number right;
+/** \brief top
+Type: \c number.
+Required.
+*/
+number top;
+};
+/**
+\brief InputCaptureOptions
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| devices | Array of \c "keyboard" or \c "mouse" or \c "touch" or \c "programmatic" | Optional |  |
+| movementThreshold | \c number | Optional |  |
+| timeoutSeconds | \c number | Optional |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct InputCaptureOptions {
+/** \brief devices
+Type: Array of \c "keyboard" or \c "mouse" or \c "touch" or \c "programmatic".
+Optional.
+*/
+object devices;
+/** \brief movementThreshold
+Type: \c number.
+Optional.
+*/
+number movementThreshold;
+/** \brief timeoutSeconds
+Type: \c number.
+Optional.
+*/
+number timeoutSeconds;
+};
+/**
+\brief InputCaptureResult
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| binding | \ref pdg::InputBinding or \c null | Required |  |
+| status | \c "idle" or \c "waiting" or \c "candidate" or \c "cancelled" or \c "timeout" | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct InputCaptureResult {
+/** \brief binding
+Type: \ref pdg::InputBinding or \c null.
+Required.
+*/
+InputBinding binding;
+/** \brief status
+Type: \c "idle" or \c "waiting" or \c "candidate" or \c "cancelled" or \c "timeout".
+Required.
+*/
+object status;
+};
+/**
+\brief InputConflict
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| action | \c string | Required |  |
+| context | \c string | Required |  |
+| slot | \c string | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct InputConflict {
+/** \brief action
+Type: \c string.
+Required.
+*/
+string action;
+/** \brief context
+Type: \c string.
+Required.
+*/
+string context;
+/** \brief slot
+Type: \c string.
+Required.
+*/
+string slot;
+};
+/**
+\brief InputContextOptions
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| modal | \c boolean | Optional |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct InputContextOptions {
+/** \brief modal
+Type: \c boolean.
+Optional.
+*/
+boolean modal;
+};
+/**
+\brief InputOverride
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| action | \c string | Required |  |
+| binding | \ref pdg::InputBinding or \c null | Required |  |
+| context | \c string | Required |  |
+| slot | \c string | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct InputOverride {
+/** \brief action
+Type: \c string.
+Required.
+*/
+string action;
+/** \brief binding
+Type: \ref pdg::InputBinding or \c null.
+Required.
+*/
+InputBinding binding;
+/** \brief context
+Type: \c string.
+Required.
+*/
+string context;
+/** \brief slot
+Type: \c string.
+Required.
+*/
+string slot;
+};
+/**
+\brief InputOverrides
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| overrides | Array of \ref pdg::InputOverride | Required |  |
+| version | \c 1 | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct InputOverrides {
+/** \brief overrides
+Type: Array of \ref pdg::InputOverride.
+Required.
+*/
+object overrides;
+/** \brief version
+Type: \c 1.
+Required.
+*/
+object version;
+};
+/**
+\brief InputRecordedCancelEvent
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| cancel | \c string | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct InputRecordedCancelEvent {
+/** \brief cancel
+Type: \c string.
+Required.
+*/
+string cancel;
+};
+/**
+\brief InputRecordedCaptureEvent
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| captureStatus | \c "cancelled" or \c "timeout" | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct InputRecordedCaptureEvent {
+/** \brief captureStatus
+Type: \c "cancelled" or \c "timeout".
+Required.
+*/
+object captureStatus;
+};
+/**
+\brief InputRecordedFrame
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| deltaSeconds | \c number | Required |  |
+| events | Array of \ref pdg::InputRecordedSampleEvent or \ref pdg::InputRecordedCancelEvent or \ref pdg::InputRecordedCaptureEvent | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct InputRecordedFrame {
+/** \brief deltaSeconds
+Type: \c number.
+Required.
+*/
+number deltaSeconds;
+/** \brief events
+Type: Array of \ref pdg::InputRecordedSampleEvent or \ref pdg::InputRecordedCancelEvent or \ref pdg::InputRecordedCaptureEvent.
+Required.
+*/
+object events;
+};
+/**
+\brief InputRecordedSample
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| button | \c number | Optional |  |
+| code | \c string | Optional |  |
+| contact | \c number or \c string | Optional |  |
+| coordinateSpace | \c "port" | Optional |  |
+| displayLabel | \c string | Optional |  |
+| down | \c boolean | Optional |  |
+| kind | \c "key" or \c "mouseButton" or \c "pointer" or \c "wheel" or \c "touchBegin" or \c "touchMove" or \c "touchEnd" or \c "touchCancel" or \c "programmatic" or \c "focusLost" | Required |  |
+| modifiers | \c number | Optional |  |
+| name | \c string | Optional |  |
+| x | \c number | Optional |  |
+| y | \c number | Optional |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct InputRecordedSample {
+/** \brief button
+Type: \c number.
+Optional.
+*/
+number button;
+/** \brief code
+Type: \c string.
+Optional.
+*/
+string code;
+/** \brief contact
+Type: \c number or \c string.
+Optional.
+*/
+object contact;
+/** \brief coordinateSpace
+Type: \c "port".
+Optional.
+*/
+object coordinateSpace;
+/** \brief displayLabel
+Type: \c string.
+Optional.
+*/
+string displayLabel;
+/** \brief down
+Type: \c boolean.
+Optional.
+*/
+boolean down;
+/** \brief kind
+Type: \c "key" or \c "mouseButton" or \c "pointer" or \c "wheel" or \c "touchBegin" or \c "touchMove" or \c "touchEnd" or \c "touchCancel" or \c "programmatic" or \c "focusLost".
+Required.
+*/
+object kind;
+/** \brief modifiers
+Type: \c number.
+Optional.
+*/
+number modifiers;
+/** \brief name
+Type: \c string.
+Optional.
+*/
+string name;
+/** \brief x
+Type: \c number.
+Optional.
+*/
+number x;
+/** \brief y
+Type: \c number.
+Optional.
+*/
+number y;
+};
+/**
+\brief InputRecordedSampleEvent
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| sample | \ref pdg::InputRecordedSample | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct InputRecordedSampleEvent {
+/** \brief sample
+Type: \ref pdg::InputRecordedSample.
+Required.
+*/
+InputRecordedSample sample;
+};
+/**
+\brief InputReplayStatus
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| deltaSeconds | \c number | Required |  |
+| finished | \c boolean | Required |  |
+| frame | \c number | Required |  |
+| playing | \c boolean | Required |  |
+| totalFrames | \c number | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct InputReplayStatus {
+/** \brief deltaSeconds
+Type: \c number.
+Required.
+*/
+number deltaSeconds;
+/** \brief finished
+Type: \c boolean.
+Required.
+*/
+boolean finished;
+/** \brief frame
+Type: \c number.
+Required.
+*/
+number frame;
+/** \brief playing
+Type: \c boolean.
+Required.
+*/
+boolean playing;
+/** \brief totalFrames
+Type: \c number.
+Required.
+*/
+number totalFrames;
+};
+/**
+\brief InputSample
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| button | \c number | Optional |  |
+| code | \c string | Optional |  |
+| contact | \c number | Optional |  |
+| coordinateSpace | \c "port" | Optional |  |
+| displayLabel | \c string | Optional |  |
+| down | \c boolean | Optional |  |
+| kind | \c "key" or \c "mouseButton" or \c "pointer" or \c "wheel" or \c "touchBegin" or \c "touchMove" or \c "touchEnd" or \c "touchCancel" or \c "programmatic" or \c "focusLost" | Required |  |
+| modifiers | \c number | Optional |  |
+| name | \c string | Optional |  |
+| x | \c number | Optional |  |
+| y | \c number | Optional |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct InputSample {
+/** \brief button
+Type: \c number.
+Optional.
+*/
+number button;
+/** \brief code
+Type: \c string.
+Optional.
+*/
+string code;
+/** \brief contact
+Type: \c number.
+Optional.
+*/
+number contact;
+/** \brief coordinateSpace
+Type: \c "port".
+Optional.
+*/
+object coordinateSpace;
+/** \brief displayLabel
+Type: \c string.
+Optional.
+*/
+string displayLabel;
+/** \brief down
+Type: \c boolean.
+Optional.
+*/
+boolean down;
+/** \brief kind
+Type: \c "key" or \c "mouseButton" or \c "pointer" or \c "wheel" or \c "touchBegin" or \c "touchMove" or \c "touchEnd" or \c "touchCancel" or \c "programmatic" or \c "focusLost".
+Required.
+*/
+object kind;
+/** \brief modifiers
+Type: \c number.
+Optional.
+*/
+number modifiers;
+/** \brief name
+Type: \c string.
+Optional.
+*/
+string name;
+/** \brief x
+Type: \c number.
+Optional.
+*/
+number x;
+/** \brief y
+Type: \c number.
+Optional.
+*/
+number y;
+};
+/**
+\brief InputStream
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| configuration | \c object | Required |  |
+| format | \c "pdg-input-stream" | Required |  |
+| frames | Array of \ref pdg::InputRecordedFrame | Required |  |
+| initial | \c object | Required |  |
+| version | \c 1 | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct InputStream {
+/** \brief configuration
+Type: \c object.
+Required.
+*/
+object configuration;
+/** \brief format
+Type: \c "pdg-input-stream".
+Required.
+*/
+object format;
+/** \brief frames
+Type: Array of \ref pdg::InputRecordedFrame.
+Required.
+*/
+object frames;
+/** \brief initial
+Type: \c object.
+Required.
+*/
+object initial;
+/** \brief version
+Type: \c 1.
+Required.
+*/
+object version;
+};
+/**
+\brief InputVector
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| x | \c number | Required |  |
+| y | \c number | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct InputVector {
+/** \brief x
+Type: \c number.
+Required.
+*/
+number x;
+/** \brief y
+Type: \c number.
+Required.
+*/
+number y;
 };
 /**
 \brief An independent metadata module, class or member record. Extension fields contain JSON metadata.
@@ -6149,7 +7241,227 @@ Required.
 string type;
 };
 /**
-\brief JiggleJointState
+\brief JointBreakCallback
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\par Call signature
+\c callback(sample)
+\par Result
+\c void.
+\note Must return synchronously.
+Parameter sample: \ref pdg::JointBreakInfo.
+*/
+struct JointBreakCallback {
+};
+/**
+\brief JointBreakInfo
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| bodyA | \c PhysicsBody | Required |  |
+| bodyB | \c PhysicsBody | Required |  |
+| force | \c number | Required |  |
+| joint | \c Joint | Required |  |
+| reason | \c "force" or \c "torque" | Required |  |
+| threshold | \c number | Required |  |
+| torque | \c number | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct JointBreakInfo {
+/** \brief bodyA
+Type: \c PhysicsBody.
+Required.
+*/
+PhysicsBody bodyA;
+/** \brief bodyB
+Type: \c PhysicsBody.
+Required.
+*/
+PhysicsBody bodyB;
+/** \brief force
+Type: \c number.
+Required.
+*/
+number force;
+/** \brief joint
+Type: \c Joint.
+Required.
+*/
+Joint joint;
+/** \brief reason
+Type: \c "force" or \c "torque".
+Required.
+*/
+object reason;
+/** \brief threshold
+Type: \c number.
+Required.
+*/
+number threshold;
+/** \brief torque
+Type: \c number.
+Required.
+*/
+number torque;
+};
+/**
+\brief JointChainIKResult
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| angleError | \c number | Required |  |
+| converged | \c boolean | Required |  |
+| coordinates | Array of Array of \c number | Required |  |
+| frames | Array of \ref pdg::JointFrame | Required |  |
+| iterations | \c number uint | Required |  |
+| limited | \c boolean | Required |  |
+| positionError | \c number | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct JointChainIKResult {
+/** \brief angleError
+Type: \c number.
+Required.
+*/
+number angleError;
+/** \brief converged
+Type: \c boolean.
+Required.
+*/
+boolean converged;
+/** \brief coordinates
+Type: Array of Array of \c number.
+Required.
+*/
+object coordinates;
+/** \brief frames
+Type: Array of \ref pdg::JointFrame.
+Required.
+*/
+object frames;
+/** \brief iterations
+Type: \c number uint.
+Required.
+*/
+number uint iterations;
+/** \brief limited
+Type: \c boolean.
+Required.
+*/
+boolean limited;
+/** \brief positionError
+Type: \c number.
+Required.
+*/
+number positionError;
+};
+/**
+\brief JointCoordinateSample
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| position | \c number | Required |  |
+| seconds | \c number | Required |  |
+| velocity | \c number | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct JointCoordinateSample {
+/** \brief position
+Type: \c number.
+Required.
+*/
+number position;
+/** \brief seconds
+Type: \c number.
+Required.
+*/
+number seconds;
+/** \brief velocity
+Type: \c number.
+Required.
+*/
+number velocity;
+};
+/**
+\brief JointDiagnostics
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| angleError | \c number | Required |  |
+| error | \c string | Required |  |
+| force | \c number | Required |  |
+| positionError | \c number | Required |  |
+| rank | \c number uint | Required |  |
+| saturated | \c boolean | Required |  |
+| torque | \c number | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct JointDiagnostics {
+/** \brief angleError
+Type: \c number.
+Required.
+*/
+number angleError;
+/** \brief error
+Type: \c string.
+Required.
+*/
+string error;
+/** \brief force
+Type: \c number.
+Required.
+*/
+number force;
+/** \brief positionError
+Type: \c number.
+Required.
+*/
+number positionError;
+/** \brief rank
+Type: \c number uint.
+Required.
+*/
+number uint rank;
+/** \brief saturated
+Type: \c boolean.
+Required.
+*/
+boolean saturated;
+/** \brief torque
+Type: \c number.
+Required.
+*/
+number torque;
+};
+/**
+\brief JointFrame
 \note Documentation-only JavaScript shape, not a runtime constructor.
 \ingroup StructuredDataTypes
 \htmlonly[block]
@@ -6159,55 +7471,41 @@ string type;
 | Field | Type | Required/default | Meaning |
 | --- | --- | --- | --- |
 | angle | \c number | Required |  |
-| desired | \c number | Required |  |
-| pivotVelocityX | \c number | Required |  |
-| pivotVelocityY | \c number | Required |  |
-| pivotX | \c number | Required |  |
-| pivotY | \c number | Required |  |
-| velocity | \c number | Required |  |
+| x | \c number | Required |  |
+| y | \c number | Required |  |
 \htmlonly[block]
 </div>
 \endhtmlonly
 */
-struct JiggleJointState {
+struct JointFrame {
 /** \brief angle
 Type: \c number.
 Required.
 */
 number angle;
-/** \brief desired
+/** \brief x
 Type: \c number.
 Required.
 */
-number desired;
-/** \brief pivotVelocityX
+number x;
+/** \brief y
 Type: \c number.
 Required.
 */
-number pivotVelocityX;
-/** \brief pivotVelocityY
-Type: \c number.
-Required.
-*/
-number pivotVelocityY;
-/** \brief pivotX
-Type: \c number.
-Required.
-*/
-number pivotX;
-/** \brief pivotY
-Type: \c number.
-Required.
-*/
-number pivotY;
-/** \brief velocity
-Type: \c number.
-Required.
-*/
-number velocity;
+number y;
 };
 /**
-\brief JiggleResult
+\brief JointIKList
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\par Call signature
+\c callback()
+\par Result
+Array of \ref pdg::JointSolverInfo.
+*/
+struct JointIKList {
+};
+/**
+\brief JointIKOptions
 \note Documentation-only JavaScript shape, not a runtime constructor.
 \ingroup StructuredDataTypes
 \htmlonly[block]
@@ -6216,68 +7514,53 @@ number velocity;
 \par Fields
 | Field | Type | Required/default | Meaning |
 | --- | --- | --- | --- |
-| desiredTarget | \ref pdg::JiggleTarget | Required |  |
-| effectiveTarget | \ref pdg::JiggleTarget | Required |  |
-| filteredTarget | \ref pdg::JiggleTarget | Required |  |
-| influence | \c number | Required |  |
-| lagDistance | \c number | Required |  |
-| limited | \c boolean | Required |  |
-| reset | \c boolean | Required |  |
-| simulatedSeconds | \c number | Required |  |
-| substeps | \c number | Required |  |
+| matchOrientation | \c boolean | Optional |  |
+| maxIterations | \c number uint | Optional |  |
+| tolerance | \c number | Optional |  |
 \htmlonly[block]
 </div>
 \endhtmlonly
 */
-struct JiggleResult {
-/** \brief desiredTarget
-Type: \ref pdg::JiggleTarget.
-Required.
-*/
-JiggleTarget desiredTarget;
-/** \brief effectiveTarget
-Type: \ref pdg::JiggleTarget.
-Required.
-*/
-JiggleTarget effectiveTarget;
-/** \brief filteredTarget
-Type: \ref pdg::JiggleTarget.
-Required.
-*/
-JiggleTarget filteredTarget;
-/** \brief influence
-Type: \c number.
-Required.
-*/
-number influence;
-/** \brief lagDistance
-Type: \c number.
-Required.
-*/
-number lagDistance;
-/** \brief limited
+struct JointIKOptions {
+/** \brief matchOrientation
 Type: \c boolean.
-Required.
+Optional.
 */
-boolean limited;
-/** \brief reset
-Type: \c boolean.
-Required.
+boolean matchOrientation;
+/** \brief maxIterations
+Type: \c number uint.
+Optional.
 */
-boolean reset;
-/** \brief simulatedSeconds
+number uint maxIterations;
+/** \brief tolerance
 Type: \c number.
-Required.
+Optional.
 */
-number simulatedSeconds;
-/** \brief substeps
-Type: \c number.
-Required.
-*/
-number substeps;
+number tolerance;
 };
 /**
-\brief JiggleState
+\brief JointIKReset
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\par Call signature
+\c callback()
+\par Result
+\ref pdg::JointIKSolverSet.
+*/
+struct JointIKReset {
+};
+/**
+\brief JointIKSelect
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\par Call signature
+\c callback(implementation)
+\par Result
+\ref pdg::JointIKSolverSet.
+Parameter implementation: \c string.
+*/
+struct JointIKSelect {
+};
+/**
+\brief JointIKSolverSet
 \note Documentation-only JavaScript shape, not a runtime constructor.
 \ingroup StructuredDataTypes
 \htmlonly[block]
@@ -6286,80 +7569,130 @@ number substeps;
 \par Fields
 | Field | Type | Required/default | Meaning |
 | --- | --- | --- | --- |
-| chain | Array of \c number uint | Required |  |
-| ik | \c number uint | Required |  |
-| initialized | \c boolean | Required |  |
-| joints | Array of \ref pdg::JiggleJointState | Required |  |
-| mode | \c number uint | Required |  |
-| rigRevision | \c string | Required |  |
-| velocityX | \c number | Required |  |
-| velocityY | \c number | Required |  |
-| version | \c 1 | Required |  |
+| list | \ref pdg::JointIKList | Required |  |
+| reset | \ref pdg::JointIKReset | Required |  |
+| select | \ref pdg::JointIKSelect | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct JointIKSolverSet {
+/** \brief list
+Type: \ref pdg::JointIKList.
+Required.
+*/
+JointIKList list;
+/** \brief reset
+Type: \ref pdg::JointIKReset.
+Required.
+*/
+JointIKReset reset;
+/** \brief select
+Type: \ref pdg::JointIKSelect.
+Required.
+*/
+JointIKSelect select;
+};
+/**
+\brief JointIKTarget
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| angle | \c number | Optional |  |
 | x | \c number | Required |  |
 | y | \c number | Required |  |
 \htmlonly[block]
 </div>
 \endhtmlonly
 */
-struct JiggleState {
-/** \brief chain
-Type: Array of \c number uint.
+struct JointIKTarget {
+/** \brief angle
+Type: \c number.
+Optional.
+*/
+number angle;
+/** \brief x
+Type: \c number.
 Required.
 */
-object chain;
-/** \brief ik
-Type: \c number uint.
+number x;
+/** \brief y
+Type: \c number.
 Required.
 */
-number uint ik;
-/** \brief initialized
+number y;
+};
+/**
+\brief JointResponseCallback
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\par Call signature
+\c callback(sample)
+\par Result
+\c number.
+\note Must return synchronously.
+Parameter sample: \ref pdg::JointCoordinateSample.
+*/
+struct JointResponseCallback {
+};
+/**
+\brief JointSegmentDefinition
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| direction | \ref pdg::XY | Required |  |
+| fixed | \c boolean | Required |  |
+| frame | \ref pdg::JointFrame | Required |  |
+| id | \c string | Required |  |
+| kind | \c number int | Required |  |
+| motion | \c JointMotionAttributes | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct JointSegmentDefinition {
+/** \brief direction
+Type: \ref pdg::XY.
+Required.
+*/
+XY direction;
+/** \brief fixed
 Type: \c boolean.
 Required.
 */
-boolean initialized;
-/** \brief joints
-Type: Array of \ref pdg::JiggleJointState.
+boolean fixed;
+/** \brief frame
+Type: \ref pdg::JointFrame.
 Required.
 */
-object joints;
-/** \brief mode
-Type: \c number uint.
-Required.
-*/
-number uint mode;
-/** \brief rigRevision
+JointFrame frame;
+/** \brief id
 Type: \c string.
 Required.
 */
-string rigRevision;
-/** \brief velocityX
-Type: \c number.
+string id;
+/** \brief kind
+Type: \c number int.
 Required.
 */
-number velocityX;
-/** \brief velocityY
-Type: \c number.
+int kind;
+/** \brief motion
+Type: \c JointMotionAttributes.
 Required.
 */
-number velocityY;
-/** \brief version
-Type: \c 1.
-Required.
-*/
-object version;
-/** \brief x
-Type: \c number.
-Required.
-*/
-number x;
-/** \brief y
-Type: \c number.
-Required.
-*/
-number y;
+JointMotionAttributes motion;
 };
 /**
-\brief JiggleTarget
+\brief JointSlotDefinition
 \note Documentation-only JavaScript shape, not a runtime constructor.
 \ingroup StructuredDataTypes
 \htmlonly[block]
@@ -6368,23 +7701,109 @@ number y;
 \par Fields
 | Field | Type | Required/default | Meaning |
 | --- | --- | --- | --- |
-| x | \c number | Required |  |
-| y | \c number | Required |  |
+| direction | \ref pdg::XY | Required |  |
+| length | \c number | Required |  |
+| motion | \c SlideAttributes | Required |  |
 \htmlonly[block]
 </div>
 \endhtmlonly
 */
-struct JiggleTarget {
-/** \brief x
+struct JointSlotDefinition {
+/** \brief direction
+Type: \ref pdg::XY.
+Required.
+*/
+XY direction;
+/** \brief length
 Type: \c number.
 Required.
 */
-number x;
-/** \brief y
+number length;
+/** \brief motion
+Type: \c SlideAttributes.
+Required.
+*/
+SlideAttributes motion;
+};
+/**
+\brief JointSolverInfo
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| implementation | \c string | Required |  |
+| required | \c boolean | Required |  |
+| role | \c string | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct JointSolverInfo {
+/** \brief implementation
+Type: \c string.
+Required.
+*/
+string implementation;
+/** \brief required
+Type: \c boolean.
+Required.
+*/
+boolean required;
+/** \brief role
+Type: \c string.
+Required.
+*/
+string role;
+};
+/**
+\brief JointState
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| active | \c boolean | Required |  |
+| broken | \c boolean | Required |  |
+| coordinates | Array of \c number | Required |  |
+| revision | \c number | Required |  |
+| velocities | Array of \c number | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct JointState {
+/** \brief active
+Type: \c boolean.
+Required.
+*/
+boolean active;
+/** \brief broken
+Type: \c boolean.
+Required.
+*/
+boolean broken;
+/** \brief coordinates
+Type: Array of \c number.
+Required.
+*/
+object coordinates;
+/** \brief revision
 Type: \c number.
 Required.
 */
-number y;
+number revision;
+/** \brief velocities
+Type: Array of \c number.
+Required.
+*/
+object velocities;
 };
 /**
 \brief JSONValue
@@ -6405,14 +7824,22 @@ struct JSONValue {
 \par Fields
 | Field | Type | Required/default | Meaning |
 | --- | --- | --- | --- |
+| displayLabel | \c string | Required |  |
 | emitter | \c EventEmitter | Required |  |
 | eventType | \c number | Required |  |
 | keyCode | \c number | Required |  |
+| modifiers | \c number | Required |  |
+| physicalCode | \c string | Required |  |
 \htmlonly[block]
 </div>
 \endhtmlonly
 */
 struct KeyEvent {
+/** \brief displayLabel
+Type: \c string.
+Required.
+*/
+string displayLabel;
 /** \brief emitter
 Type: \c EventEmitter.
 Required.
@@ -6428,6 +7855,16 @@ Type: \c number.
 Required.
 */
 number keyCode;
+/** \brief modifiers
+Type: \c number.
+Required.
+*/
+number modifiers;
+/** \brief physicalCode
+Type: \c string.
+Required.
+*/
+string physicalCode;
 };
 /**
 \brief KeyEventCallback
@@ -6518,6 +7955,34 @@ Parameter event: \ref pdg::KeyPressEvent.
 struct KeyPressEventCallback {
 };
 /**
+\brief MorphPreparationOptions
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| landmarks | Array of Array of \c number uint | Optional |  |
+| maxPoints | \c number uint | Optional |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct MorphPreparationOptions {
+/** \brief landmarks
+Type: Array of Array of \c number uint.
+Optional.
+*/
+object landmarks;
+/** \brief maxPoints
+Type: \c number uint.
+Optional.
+*/
+number uint maxPoints;
+};
+/**
 \brief MouseEvent
 \note Documentation-only JavaScript shape, not a runtime constructor.
 \ingroup StructuredDataTypes
@@ -6529,7 +7994,12 @@ struct KeyPressEventCallback {
 | --- | --- | --- | --- |
 | alt | \c boolean | Required |  |
 | buttonNumber | \c number | Required |  |
+| camera | \c Camera or \c null | Required |  |
+| cameraPos | \c Point | Required |  |
+| cancelled | \c boolean | Required |  |
+| contactId | \c number | Required |  |
 | ctrl | \c boolean | Required |  |
+| deviceKind | \c number | Required |  |
 | emitter | \c EventEmitter | Required |  |
 | eventType | \c number | Required |  |
 | lastClickElapsed | \c number | Required |  |
@@ -6537,6 +8007,7 @@ struct KeyPressEventCallback {
 | leftButton | \c boolean | Required |  |
 | meta | \c boolean | Required |  |
 | mousePos | \c Point | Required |  |
+| port | \c Port or \c null | Required |  |
 | rightButton | \c boolean | Required |  |
 | shift | \c boolean | Required |  |
 \htmlonly[block]
@@ -6554,11 +8025,36 @@ Type: \c number.
 Required.
 */
 number buttonNumber;
+/** \brief camera
+Type: \c Camera or \c null.
+Required.
+*/
+Camera camera;
+/** \brief cameraPos
+Type: \c Point.
+Required.
+*/
+Point cameraPos;
+/** \brief cancelled
+Type: \c boolean.
+Required.
+*/
+boolean cancelled;
+/** \brief contactId
+Type: \c number.
+Required.
+*/
+number contactId;
 /** \brief ctrl
 Type: \c boolean.
 Required.
 */
 boolean ctrl;
+/** \brief deviceKind
+Type: \c number.
+Required.
+*/
+number deviceKind;
 /** \brief emitter
 Type: \c EventEmitter.
 Required.
@@ -6594,6 +8090,11 @@ Type: \c Point.
 Required.
 */
 Point mousePos;
+/** \brief port
+Type: \c Port or \c null.
+Required.
+*/
+Port port;
 /** \brief rightButton
 Type: \c boolean.
 Required.
@@ -6616,112 +8117,6 @@ boolean shift;
 Parameter event: \ref pdg::MouseEvent.
 */
 struct MouseEventCallback {
-};
-/**
-\brief Browser mouse tracking payload; the native V8 converter does not deliver these events.
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\ingroup StructuredDataTypes
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| alt | \c boolean | Required |  |
-| buttonNumber | \c number | Required |  |
-| ctrl | \c boolean | Required |  |
-| emitter | \c EventEmitter | Required |  |
-| eventType | \c number | Required |  |
-| lastClickElapsed | \c number | Required |  |
-| lastClickPos | \c Point | Required |  |
-| leftButton | \c boolean | Required |  |
-| meta | \c boolean | Required |  |
-| mousePos | \c Point | Required |  |
-| rightButton | \c boolean | Required |  |
-| shift | \c boolean | Required |  |
-| trackingRef | \c number | Required |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
-*/
-struct MouseTrackingEvent {
-/** \brief alt
-Type: \c boolean.
-Required.
-*/
-boolean alt;
-/** \brief buttonNumber
-Type: \c number.
-Required.
-*/
-number buttonNumber;
-/** \brief ctrl
-Type: \c boolean.
-Required.
-*/
-boolean ctrl;
-/** \brief emitter
-Type: \c EventEmitter.
-Required.
-*/
-EventEmitter emitter;
-/** \brief eventType
-Type: \c number.
-Required.
-*/
-number eventType;
-/** \brief lastClickElapsed
-Type: \c number.
-Required.
-*/
-number lastClickElapsed;
-/** \brief lastClickPos
-Type: \c Point.
-Required.
-*/
-Point lastClickPos;
-/** \brief leftButton
-Type: \c boolean.
-Required.
-*/
-boolean leftButton;
-/** \brief meta
-Type: \c boolean.
-Required.
-*/
-boolean meta;
-/** \brief mousePos
-Type: \c Point.
-Required.
-*/
-Point mousePos;
-/** \brief rightButton
-Type: \c boolean.
-Required.
-*/
-boolean rightButton;
-/** \brief shift
-Type: \c boolean.
-Required.
-*/
-boolean shift;
-/** \brief trackingRef
-Type: \c number.
-Required.
-*/
-number trackingRef;
-};
-/**
-\brief MouseTrackingEventCallback
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\par Call signature
-\c callback(event)
-\par Result
-\c boolean.
-\note Must return synchronously.
-Parameter event: \ref pdg::MouseTrackingEvent.
-*/
-struct MouseTrackingEventCallback {
 };
 /**
 \brief NativeEventCallback
@@ -6820,6 +8215,8 @@ struct NetClientErrorCallback {
 | Field | Type | Required/default | Meaning |
 | --- | --- | --- | --- |
 | noDatagram | \c boolean | Optional |  |
+| noFraming | \c boolean | Optional |  |
+| noHandshake | \c boolean | Optional |  |
 \htmlonly[block]
 </div>
 \endhtmlonly
@@ -6830,6 +8227,16 @@ Type: \c boolean.
 Optional.
 */
 boolean noDatagram;
+/** \brief noFraming
+Type: \c boolean.
+Optional.
+*/
+boolean noFraming;
+/** \brief noHandshake
+Type: \c boolean.
+Optional.
+*/
+boolean noHandshake;
 };
 /**
 \brief NetCloseCallback
@@ -6885,7 +8292,7 @@ struct NetMessageCallback {
 | secure | \c boolean | Optional |  |
 | serverCertificateHashes | Array of \ref pdg::NetCertificateHash | Optional |  |
 | timeout | \c number | Optional |  |
-| tls | \ref pdg::NodeTLSConnectionOptions or \ref pdg::NativeWebTransportTLSOptions | Optional |  |
+| tls | native/node: \ref pdg::NodeTLSConnectionOptions or \ref pdg::NativeWebTransportTLSOptions; ios: \ref pdg::NativeWebTransportTLSOptions; browser: \c never | Optional |  |
 | transportPolicy | \c string | Optional |  |
 | webPath | \c string | Optional |  |
 | webPort | \c number | Optional |  |
@@ -6943,7 +8350,7 @@ Optional.
 */
 number timeout;
 /** \brief tls
-Type: \ref pdg::NodeTLSConnectionOptions or \ref pdg::NativeWebTransportTLSOptions.
+Type: native/node: \ref pdg::NodeTLSConnectionOptions or \ref pdg::NativeWebTransportTLSOptions; ios: \ref pdg::NativeWebTransportTLSOptions; browser: \c never.
 Optional.
 */
 object tls;
@@ -7006,15 +8413,17 @@ struct NetServerErrorCallback {
 | handshakeTimeout | \c number | Optional |  |
 | native | \c boolean | Optional |  |
 | noDatagram | \c boolean | Optional |  |
+| noFraming | \c boolean | Optional |  |
+| noHandshake | \c boolean | Optional |  |
 | port | \c number | Optional |  |
 | reservationRequired | \c boolean | Optional |  |
 | serverAddr | \c string | Optional |  |
 | serverPort | \c number | Optional |  |
-| tls | \c object | Optional |  |
+| tls | \ref pdg::NetworkTLSOptions | Optional |  |
 | webPath | \c string | Optional |  |
 | webPort | \c number | Optional |  |
-| webSocket | \c boolean or \c object | Optional |  |
-| webTransport | \c boolean or \c object | Optional |  |
+| webSocket | \c boolean or \ref pdg::NetworkListenerOptions | Optional |  |
+| webTransport | \c boolean or \ref pdg::NetworkListenerOptions | Optional |  |
 \htmlonly[block]
 </div>
 \endhtmlonly
@@ -7050,6 +8459,16 @@ Type: \c boolean.
 Optional.
 */
 boolean noDatagram;
+/** \brief noFraming
+Type: \c boolean.
+Optional.
+*/
+boolean noFraming;
+/** \brief noHandshake
+Type: \c boolean.
+Optional.
+*/
+boolean noHandshake;
 /** \brief port
 Type: \c number.
 Optional.
@@ -7071,10 +8490,10 @@ Optional.
 */
 number serverPort;
 /** \brief tls
-Type: \c object.
+Type: \ref pdg::NetworkTLSOptions.
 Optional.
 */
-object tls;
+NetworkTLSOptions tls;
 /** \brief webPath
 Type: \c string.
 Optional.
@@ -7086,12 +8505,12 @@ Optional.
 */
 number webPort;
 /** \brief webSocket
-Type: \c boolean or \c object.
+Type: \c boolean or \ref pdg::NetworkListenerOptions.
 Optional.
 */
 object webSocket;
 /** \brief webTransport
-Type: \c boolean or \c object.
+Type: \c boolean or \ref pdg::NetworkListenerOptions.
 Optional.
 */
 object webTransport;
@@ -7152,6 +8571,162 @@ Optional.
 string transport;
 };
 /**
+\brief NetworkListenerAddress
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| address | \c string | Required |  |
+| family | \c string | Optional |  |
+| path | \c string | Optional |  |
+| port | \c number | Required |  |
+| secure | \c boolean | Required |  |
+| transport | \c string | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct NetworkListenerAddress {
+/** \brief address
+Type: \c string.
+Required.
+*/
+string address;
+/** \brief family
+Type: \c string.
+Optional.
+*/
+string family;
+/** \brief path
+Type: \c string.
+Optional.
+*/
+string path;
+/** \brief port
+Type: \c number.
+Required.
+*/
+number port;
+/** \brief secure
+Type: \c boolean.
+Required.
+*/
+boolean secure;
+/** \brief transport
+Type: \c string.
+Required.
+*/
+string transport;
+};
+/**
+\brief NetworkListenerOptions
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| allowedOrigins | Array of \c string | Optional |  |
+| host | \c string | Optional |  |
+| maxFrameSize | \c number | Optional |  |
+| maxIncompleteHandshakes | \c number | Optional |  |
+| maxPendingBytes | \c number | Optional |  |
+| path | \c string | Optional |  |
+| port | \c number | Optional |  |
+| secure | \c boolean | Optional |  |
+| tls | \ref pdg::NetworkTLSOptions | Optional |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct NetworkListenerOptions {
+/** \brief allowedOrigins
+Type: Array of \c string.
+Optional.
+*/
+object allowedOrigins;
+/** \brief host
+Type: \c string.
+Optional.
+*/
+string host;
+/** \brief maxFrameSize
+Type: \c number.
+Optional.
+*/
+number maxFrameSize;
+/** \brief maxIncompleteHandshakes
+Type: \c number.
+Optional.
+*/
+number maxIncompleteHandshakes;
+/** \brief maxPendingBytes
+Type: \c number.
+Optional.
+*/
+number maxPendingBytes;
+/** \brief path
+Type: \c string.
+Optional.
+*/
+string path;
+/** \brief port
+Type: \c number.
+Optional.
+*/
+number port;
+/** \brief secure
+Type: \c boolean.
+Optional.
+*/
+boolean secure;
+/** \brief tls
+Type: \ref pdg::NetworkTLSOptions.
+Optional.
+*/
+NetworkTLSOptions tls;
+};
+/**
+\brief NetworkListeners
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| native | \ref pdg::NetworkListenerAddress or \c null | Required |  |
+| websocket | \ref pdg::NetworkListenerAddress or \c null | Required |  |
+| webtransport | \ref pdg::NetworkListenerAddress or \c null | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct NetworkListeners {
+/** \brief native
+Type: \ref pdg::NetworkListenerAddress or \c null.
+Required.
+*/
+NetworkListenerAddress native;
+/** \brief websocket
+Type: \ref pdg::NetworkListenerAddress or \c null.
+Required.
+*/
+NetworkListenerAddress websocket;
+/** \brief webtransport
+Type: \ref pdg::NetworkListenerAddress or \c null.
+Required.
+*/
+NetworkListenerAddress webtransport;
+};
+/**
 \brief NetworkMessage
 \note Documentation-only JavaScript shape, not a runtime constructor.
 \ingroup StructuredDataTypes
@@ -7172,10 +8747,59 @@ struct NetworkSendable {
 /**
 \brief NetworkSocket
 \note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\par Type
+native/node: \ref pdg::NodeNetworkSocket; browser/ios: \ref pdg::NetworkByteTransport.
+*/
+struct NetworkSocket {
+};
+/**
+\brief NetworkTLSOptions
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| cert | \c string or \c Uint8Array | Optional |  |
+| certFile | \c string | Optional |  |
+| key | \c string or \c Uint8Array | Optional |  |
+| keyFile | \c string | Optional |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct NetworkTLSOptions {
+/** \brief cert
+Type: \c string or \c Uint8Array.
+Optional.
+*/
+object cert;
+/** \brief certFile
+Type: \c string.
+Optional.
+*/
+string certFile;
+/** \brief key
+Type: \c string or \c Uint8Array.
+Optional.
+*/
+object key;
+/** \brief keyFile
+Type: \c string.
+Optional.
+*/
+string keyFile;
+};
+/**
+\brief NodeNetworkSocket
+\note Documentation-only JavaScript shape, not a runtime constructor.
 \par External type
 \c Socket from \c node:net.
 */
-struct NetworkSocket {
+struct NodeNetworkSocket {
 };
 /**
 \brief NodeTLSConnectionOptions
@@ -7226,7 +8850,7 @@ Required.
 string type;
 };
 /**
-\brief PartFABRIKOptions
+\brief PartDrawingTwistSample
 \note Documentation-only JavaScript shape, not a runtime constructor.
 \ingroup StructuredDataTypes
 \htmlonly[block]
@@ -7235,41 +8859,139 @@ string type;
 \par Fields
 | Field | Type | Required/default | Meaning |
 | --- | --- | --- | --- |
-| bendDirection | \c number | Optional |  |
-| influence | \c number | Optional |  |
-| maxIterations | \c number | Optional |  |
-| space | \c number | Optional |  |
-| tolerance | \c number | Optional |  |
+| broken | \c boolean | Required |  |
+| chainTwist | \c number | Required |  |
+| id | \c number uint | Required |  |
+| previousBroken | \c boolean | Required |  |
+| previousChainTwist | \c number | Required |  |
+| previousTwist | \c number | Required |  |
+| twist | \c number | Required |  |
 \htmlonly[block]
 </div>
 \endhtmlonly
 */
-struct PartFABRIKOptions {
-/** \brief bendDirection
-Type: \c number.
-Optional.
+struct PartDrawingTwistSample {
+/** \brief broken
+Type: \c boolean.
+Required.
 */
-number bendDirection;
-/** \brief influence
+boolean broken;
+/** \brief chainTwist
 Type: \c number.
-Optional.
+Required.
 */
-number influence;
-/** \brief maxIterations
+number chainTwist;
+/** \brief id
+Type: \c number uint.
+Required.
+*/
+number uint id;
+/** \brief previousBroken
+Type: \c boolean.
+Required.
+*/
+boolean previousBroken;
+/** \brief previousChainTwist
 Type: \c number.
-Optional.
+Required.
 */
-number maxIterations;
-/** \brief space
+number previousChainTwist;
+/** \brief previousTwist
 Type: \c number.
-Optional.
+Required.
 */
-number space;
-/** \brief tolerance
+number previousTwist;
+/** \brief twist
 Type: \c number.
-Optional.
+Required.
 */
-number tolerance;
+number twist;
+};
+/**
+\brief PartDrawingUpdate
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| bones | Array of \ref pdg::PartDrawingTwistSample | Required |  |
+| cameraFacing | \ref pdg::CameraFacing | Required |  |
+| initial | \c boolean | Required |  |
+| part | \c Part | Required |  |
+| previousCameraFacing | \ref pdg::CameraFacing | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct PartDrawingUpdate {
+/** \brief bones
+Type: Array of \ref pdg::PartDrawingTwistSample.
+Required.
+*/
+object bones;
+/** \brief cameraFacing
+Type: \ref pdg::CameraFacing.
+Required.
+*/
+CameraFacing cameraFacing;
+/** \brief initial
+Type: \c boolean.
+Required.
+*/
+boolean initial;
+/** \brief part
+Type: \c Part.
+Required.
+*/
+Part part;
+/** \brief previousCameraFacing
+Type: \ref pdg::CameraFacing.
+Required.
+*/
+CameraFacing previousCameraFacing;
+};
+/**
+\brief PartDrawingUpdateCallback
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\par Call signature
+\c callback(context)
+\par Result
+\c void.
+\note Must return synchronously.
+Parameter context: \ref pdg::PartDrawingUpdate.
+*/
+struct PartDrawingUpdateCallback {
+};
+/**
+\brief PartDrawingUpdateOptions
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| bones | Array of \c string or \c number uint or \c Bone or \c Part | Required |  |
+| bounds | \c Rect | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct PartDrawingUpdateOptions {
+/** \brief bones
+Type: Array of \c string or \c number uint or \c Bone or \c Part.
+Required.
+*/
+object bones;
+/** \brief bounds
+Type: \c Rect.
+Required.
+*/
+Rect bounds;
 };
 /**
 \brief ParticleBreakEvent
@@ -7322,18 +9044,6 @@ Type: \c PhysicsBody or \c null.
 Required.
 */
 PhysicsBody referenceBody;
-};
-/**
-\brief ParticleBreakEventCallback
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\par Call signature
-\c callback(event)
-\par Result
-\c boolean.
-\note Must return synchronously.
-Parameter event: \ref pdg::ParticleBreakEvent.
-*/
-struct ParticleBreakEventCallback {
 };
 /**
 \brief ParticleTrailOptions
@@ -7404,394 +9114,6 @@ Type: \c number.
 Optional.
 */
 number width;
-};
-/**
-\brief PartJiggleJointOptions
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\ingroup StructuredDataTypes
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| bone | \c number uint | Optional |  |
-| dampingRatio | \c number | Optional |  |
-| frequency | \c number | Optional |  |
-| gravityX | \c number | Optional |  |
-| gravityY | \c number | Optional |  |
-| inertia | \c number | Optional |  |
-| length | \c number | Optional |  |
-| maxAngle | \c number | Optional |  |
-| maxAngularSpeed | \c number | Optional |  |
-| part | \c Part | Optional |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
-*/
-struct PartJiggleJointOptions {
-/** \brief bone
-Type: \c number uint.
-Optional.
-*/
-number uint bone;
-/** \brief dampingRatio
-Type: \c number.
-Optional.
-*/
-number dampingRatio;
-/** \brief frequency
-Type: \c number.
-Optional.
-*/
-number frequency;
-/** \brief gravityX
-Type: \c number.
-Optional.
-*/
-number gravityX;
-/** \brief gravityY
-Type: \c number.
-Optional.
-*/
-number gravityY;
-/** \brief inertia
-Type: \c number.
-Optional.
-*/
-number inertia;
-/** \brief length
-Type: \c number.
-Optional.
-*/
-number length;
-/** \brief maxAngle
-Type: \c number.
-Optional.
-*/
-number maxAngle;
-/** \brief maxAngularSpeed
-Type: \c number.
-Optional.
-*/
-number maxAngularSpeed;
-/** \brief part
-Type: \c Part.
-Optional.
-*/
-Part part;
-};
-/**
-\brief PartJiggleKick
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\ingroup StructuredDataTypes
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| angularVelocity | \c number | Optional |  |
-| joint | \c Part | Optional |  |
-| velocityX | \c number | Optional |  |
-| velocityY | \c number | Optional |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
-*/
-struct PartJiggleKick {
-/** \brief angularVelocity
-Type: \c number.
-Optional.
-*/
-number angularVelocity;
-/** \brief joint
-Type: \c Part.
-Optional.
-*/
-Part joint;
-/** \brief velocityX
-Type: \c number.
-Optional.
-*/
-number velocityX;
-/** \brief velocityY
-Type: \c number.
-Optional.
-*/
-number velocityY;
-};
-/**
-\brief PartJiggleOptions
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\ingroup StructuredDataTypes
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| chain | Array of \c Part | Optional |  |
-| dampingRatio | \c number | Optional |  |
-| enabled | \c boolean | Optional |  |
-| frequency | \c number | Optional |  |
-| gravityX | \c number | Optional |  |
-| gravityY | \c number | Optional |  |
-| inertia | \c number | Optional |  |
-| influence | \c number | Optional |  |
-| joints | Array of \ref pdg::PartJiggleJointOptions | Optional |  |
-| length | \c number | Optional |  |
-| maxAngle | \c number | Optional |  |
-| maxAngularSpeed | \c number | Optional |  |
-| maxDistance | \c number | Optional |  |
-| maxSpeed | \c number | Optional |  |
-| maxStepSeconds | \c number | Optional |  |
-| maxSubsteps | \c number | Optional |  |
-| mode | \c number uint | Required |  |
-| resetOnSeek | \c boolean | Optional |  |
-| resetOnTeleport | \c boolean | Optional |  |
-| teleportAngle | \c number | Optional |  |
-| teleportDistance | \c number | Optional |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
-*/
-struct PartJiggleOptions {
-/** \brief chain
-Type: Array of \c Part.
-Optional.
-*/
-object chain;
-/** \brief dampingRatio
-Type: \c number.
-Optional.
-*/
-number dampingRatio;
-/** \brief enabled
-Type: \c boolean.
-Optional.
-*/
-boolean enabled;
-/** \brief frequency
-Type: \c number.
-Optional.
-*/
-number frequency;
-/** \brief gravityX
-Type: \c number.
-Optional.
-*/
-number gravityX;
-/** \brief gravityY
-Type: \c number.
-Optional.
-*/
-number gravityY;
-/** \brief inertia
-Type: \c number.
-Optional.
-*/
-number inertia;
-/** \brief influence
-Type: \c number.
-Optional.
-*/
-number influence;
-/** \brief joints
-Type: Array of \ref pdg::PartJiggleJointOptions.
-Optional.
-*/
-object joints;
-/** \brief length
-Type: \c number.
-Optional.
-*/
-number length;
-/** \brief maxAngle
-Type: \c number.
-Optional.
-*/
-number maxAngle;
-/** \brief maxAngularSpeed
-Type: \c number.
-Optional.
-*/
-number maxAngularSpeed;
-/** \brief maxDistance
-Type: \c number.
-Optional.
-*/
-number maxDistance;
-/** \brief maxSpeed
-Type: \c number.
-Optional.
-*/
-number maxSpeed;
-/** \brief maxStepSeconds
-Type: \c number.
-Optional.
-*/
-number maxStepSeconds;
-/** \brief maxSubsteps
-Type: \c number.
-Optional.
-*/
-number maxSubsteps;
-/** \brief mode
-Type: \c number uint.
-Required.
-*/
-number uint mode;
-/** \brief resetOnSeek
-Type: \c boolean.
-Optional.
-*/
-boolean resetOnSeek;
-/** \brief resetOnTeleport
-Type: \c boolean.
-Optional.
-*/
-boolean resetOnTeleport;
-/** \brief teleportAngle
-Type: \c number.
-Optional.
-*/
-number teleportAngle;
-/** \brief teleportDistance
-Type: \c number.
-Optional.
-*/
-number teleportDistance;
-};
-/**
-\brief PartJiggleSettings
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\ingroup StructuredDataTypes
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| dampingRatio | \c number | Optional |  |
-| enabled | \c boolean | Optional |  |
-| frequency | \c number | Optional |  |
-| gravityX | \c number | Optional |  |
-| gravityY | \c number | Optional |  |
-| inertia | \c number | Optional |  |
-| influence | \c number | Optional |  |
-| joints | Array of \ref pdg::PartJiggleJointOptions | Optional |  |
-| length | \c number | Optional |  |
-| maxAngle | \c number | Optional |  |
-| maxAngularSpeed | \c number | Optional |  |
-| maxDistance | \c number | Optional |  |
-| maxSpeed | \c number | Optional |  |
-| maxStepSeconds | \c number | Optional |  |
-| maxSubsteps | \c number | Optional |  |
-| resetOnSeek | \c boolean | Optional |  |
-| resetOnTeleport | \c boolean | Optional |  |
-| teleportAngle | \c number | Optional |  |
-| teleportDistance | \c number | Optional |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
-*/
-struct PartJiggleSettings {
-/** \brief dampingRatio
-Type: \c number.
-Optional.
-*/
-number dampingRatio;
-/** \brief enabled
-Type: \c boolean.
-Optional.
-*/
-boolean enabled;
-/** \brief frequency
-Type: \c number.
-Optional.
-*/
-number frequency;
-/** \brief gravityX
-Type: \c number.
-Optional.
-*/
-number gravityX;
-/** \brief gravityY
-Type: \c number.
-Optional.
-*/
-number gravityY;
-/** \brief inertia
-Type: \c number.
-Optional.
-*/
-number inertia;
-/** \brief influence
-Type: \c number.
-Optional.
-*/
-number influence;
-/** \brief joints
-Type: Array of \ref pdg::PartJiggleJointOptions.
-Optional.
-*/
-object joints;
-/** \brief length
-Type: \c number.
-Optional.
-*/
-number length;
-/** \brief maxAngle
-Type: \c number.
-Optional.
-*/
-number maxAngle;
-/** \brief maxAngularSpeed
-Type: \c number.
-Optional.
-*/
-number maxAngularSpeed;
-/** \brief maxDistance
-Type: \c number.
-Optional.
-*/
-number maxDistance;
-/** \brief maxSpeed
-Type: \c number.
-Optional.
-*/
-number maxSpeed;
-/** \brief maxStepSeconds
-Type: \c number.
-Optional.
-*/
-number maxStepSeconds;
-/** \brief maxSubsteps
-Type: \c number.
-Optional.
-*/
-number maxSubsteps;
-/** \brief resetOnSeek
-Type: \c boolean.
-Optional.
-*/
-boolean resetOnSeek;
-/** \brief resetOnTeleport
-Type: \c boolean.
-Optional.
-*/
-boolean resetOnTeleport;
-/** \brief teleportAngle
-Type: \c number.
-Optional.
-*/
-number teleportAngle;
-/** \brief teleportDistance
-Type: \c number.
-Optional.
-*/
-number teleportDistance;
 };
 /**
 \brief PhysicsBodyState
@@ -7980,18 +9302,6 @@ Required.
 Port port;
 };
 /**
-\brief PortDrawEventCallback
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\par Call signature
-\c callback(event)
-\par Result
-\c boolean.
-\note Must return synchronously.
-Parameter event: \ref pdg::PortDrawEvent.
-*/
-struct PortDrawEventCallback {
-};
-/**
 \brief PortResizeEvent
 \note Documentation-only JavaScript shape, not a runtime constructor.
 \ingroup StructuredDataTypes
@@ -8050,16 +9360,323 @@ Required.
 number screenPos;
 };
 /**
-\brief PortResizeEventCallback
+\brief ProceduralBoneOptions
 \note Documentation-only JavaScript shape, not a runtime constructor.
-\par Call signature
-\c callback(event)
-\par Result
-\c boolean.
-\note Must return synchronously.
-Parameter event: \ref pdg::PortResizeEvent.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| alpha | \c number | Optional |  |
+| length | \c number | Optional |  |
+| parent | \c string or \c Bone or \c null | Optional |  |
+| rotation | \c number | Optional |  |
+| scaleX | \c number | Optional |  |
+| scaleY | \c number | Optional |  |
+| x | \c number | Optional |  |
+| y | \c number | Optional |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
 */
-struct PortResizeEventCallback {
+struct ProceduralBoneOptions {
+/** \brief alpha
+Type: \c number.
+Optional.
+*/
+number alpha;
+/** \brief length
+Type: \c number.
+Optional.
+*/
+number length;
+/** \brief parent
+Type: \c string or \c Bone or \c null.
+Optional.
+*/
+object parent;
+/** \brief rotation
+Type: \c number.
+Optional.
+*/
+number rotation;
+/** \brief scaleX
+Type: \c number.
+Optional.
+*/
+number scaleX;
+/** \brief scaleY
+Type: \c number.
+Optional.
+*/
+number scaleY;
+/** \brief x
+Type: \c number.
+Optional.
+*/
+number x;
+/** \brief y
+Type: \c number.
+Optional.
+*/
+number y;
+};
+/**
+\brief RigBoneDefinition
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| alpha | \c number | Required |  |
+| length | \c number | Required |  |
+| parent | \c string or \c null | Required |  |
+| rotation | \c number | Required |  |
+| scaleX | \c number | Required |  |
+| scaleY | \c number | Required |  |
+| x | \c number | Required |  |
+| y | \c number | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct RigBoneDefinition {
+/** \brief alpha
+Type: \c number.
+Required.
+*/
+number alpha;
+/** \brief length
+Type: \c number.
+Required.
+*/
+number length;
+/** \brief parent
+Type: \c string or \c null.
+Required.
+*/
+string parent;
+/** \brief rotation
+Type: \c number.
+Required.
+*/
+number rotation;
+/** \brief scaleX
+Type: \c number.
+Required.
+*/
+number scaleX;
+/** \brief scaleY
+Type: \c number.
+Required.
+*/
+number scaleY;
+/** \brief x
+Type: \c number.
+Required.
+*/
+number x;
+/** \brief y
+Type: \c number.
+Required.
+*/
+number y;
+};
+/**
+\brief RigBoneOptions
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| alpha | \c number | Optional |  |
+| length | \c number | Optional |  |
+| parent | \c string or \c null | Optional |  |
+| rotation | \c number | Optional |  |
+| scaleX | \c number | Optional |  |
+| scaleY | \c number | Optional |  |
+| x | \c number | Optional |  |
+| y | \c number | Optional |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct RigBoneOptions {
+/** \brief alpha
+Type: \c number.
+Optional.
+*/
+number alpha;
+/** \brief length
+Type: \c number.
+Optional.
+*/
+number length;
+/** \brief parent
+Type: \c string or \c null.
+Optional.
+*/
+string parent;
+/** \brief rotation
+Type: \c number.
+Optional.
+*/
+number rotation;
+/** \brief scaleX
+Type: \c number.
+Optional.
+*/
+number scaleX;
+/** \brief scaleY
+Type: \c number.
+Optional.
+*/
+number scaleY;
+/** \brief x
+Type: \c number.
+Optional.
+*/
+number x;
+/** \brief y
+Type: \c number.
+Optional.
+*/
+number y;
+};
+/**
+\brief RigObjectPose
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+Extends: \ref pdg::AnimationTransform.
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| kind | \c number | Required |  |
+| name | \c string | Required |  |
+| parent | \c number or \c null | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct RigObjectPose {
+/** \brief kind
+Type: \c number.
+Required.
+*/
+number kind;
+/** \brief name
+Type: \c string.
+Required.
+*/
+string name;
+/** \brief parent
+Type: \c number or \c null.
+Required.
+*/
+number parent;
+};
+/**
+\brief RigPhysicsDriveOptions
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| dampingRatio | \c number | Optional |  |
+| direction | \c number | Optional |  |
+| frequency | \c number | Optional |  |
+| maxForce | \c number | Required |  |
+| maxTorque | \c number | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct RigPhysicsDriveOptions {
+/** \brief dampingRatio
+Type: \c number.
+Optional.
+*/
+number dampingRatio;
+/** \brief direction
+Type: \c number.
+Optional.
+*/
+number direction;
+/** \brief frequency
+Type: \c number.
+Optional.
+*/
+number frequency;
+/** \brief maxForce
+Type: \c number.
+Required.
+*/
+number maxForce;
+/** \brief maxTorque
+Type: \c number.
+Required.
+*/
+number maxTorque;
+};
+/**
+\brief RigPhysicsDriveSettings
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| dampingRatio | \c number | Required |  |
+| direction | \c number | Required |  |
+| frequency | \c number | Required |  |
+| maxForce | \c number | Required |  |
+| maxTorque | \c number | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct RigPhysicsDriveSettings {
+/** \brief dampingRatio
+Type: \c number.
+Required.
+*/
+number dampingRatio;
+/** \brief direction
+Type: \c number.
+Required.
+*/
+number direction;
+/** \brief frequency
+Type: \c number.
+Required.
+*/
+number frequency;
+/** \brief maxForce
+Type: \c number.
+Required.
+*/
+number maxForce;
+/** \brief maxTorque
+Type: \c number.
+Required.
+*/
+number maxTorque;
 };
 /**
 \brief RuntimeProfile
@@ -8194,18 +9811,6 @@ Required.
 number vertDelta;
 };
 /**
-\brief ScrollWheelEventCallback
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\par Call signature
-\c callback(event)
-\par Result
-\c boolean.
-\note Must return synchronously.
-Parameter event: \ref pdg::ScrollWheelEvent.
-*/
-struct ScrollWheelEventCallback {
-};
-/**
 \brief A no-argument constructor returning an ISerializable instance.
 \note Documentation-only JavaScript shape, not a runtime constructor.
 \par Call signature
@@ -8311,6 +9916,148 @@ number exitReason;
 Parameter event: \ref pdg::ShutdownEvent.
 */
 struct ShutdownEventCallback {
+};
+/**
+\brief SoundEmitterDefinition
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| automaticPan | \c boolean | Optional |  |
+| distanceGain | \c boolean | Optional |  |
+| doppler | \c boolean | Optional |  |
+| finishOneShot | \c boolean | Optional |  |
+| followAnimClock | \c boolean | Optional |  |
+| from | \c number | Optional |  |
+| group | \c string | Optional |  |
+| length | \c number | Optional |  |
+| looping | \c boolean | Optional |  |
+| name | \c string | Required |  |
+| pan | \c number | Optional |  |
+| pausePolicy | \c number | Optional |  |
+| pitch | \c number | Optional |  |
+| playbackRate | \c number | Optional |  |
+| resource | \c string | Required |  |
+| script | \c string | Optional |  |
+| spatialMode | \c number | Optional |  |
+| startOnActivation | \c boolean | Optional |  |
+| volume | \c number | Optional |  |
+| x | \c number | Optional |  |
+| y | \c number | Optional |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct SoundEmitterDefinition {
+/** \brief automaticPan
+Type: \c boolean.
+Optional.
+*/
+boolean automaticPan;
+/** \brief distanceGain
+Type: \c boolean.
+Optional.
+*/
+boolean distanceGain;
+/** \brief doppler
+Type: \c boolean.
+Optional.
+*/
+boolean doppler;
+/** \brief finishOneShot
+Type: \c boolean.
+Optional.
+*/
+boolean finishOneShot;
+/** \brief followAnimClock
+Type: \c boolean.
+Optional.
+*/
+boolean followAnimClock;
+/** \brief from
+Type: \c number.
+Optional.
+*/
+number from;
+/** \brief group
+Type: \c string.
+Optional.
+*/
+string group;
+/** \brief length
+Type: \c number.
+Optional.
+*/
+number length;
+/** \brief looping
+Type: \c boolean.
+Optional.
+*/
+boolean looping;
+/** \brief name
+Type: \c string.
+Required.
+*/
+string name;
+/** \brief pan
+Type: \c number.
+Optional.
+*/
+number pan;
+/** \brief pausePolicy
+Type: \c number.
+Optional.
+*/
+number pausePolicy;
+/** \brief pitch
+Type: \c number.
+Optional.
+*/
+number pitch;
+/** \brief playbackRate
+Type: \c number.
+Optional.
+*/
+number playbackRate;
+/** \brief resource
+Type: \c string.
+Required.
+*/
+string resource;
+/** \brief script
+Type: \c string.
+Optional.
+*/
+string script;
+/** \brief spatialMode
+Type: \c number.
+Optional.
+*/
+number spatialMode;
+/** \brief startOnActivation
+Type: \c boolean.
+Optional.
+*/
+boolean startOnActivation;
+/** \brief volume
+Type: \c number.
+Optional.
+*/
+number volume;
+/** \brief x
+Type: \c number.
+Optional.
+*/
+number x;
+/** \brief y
+Type: \c number.
+Optional.
+*/
+number y;
 };
 /**
 \brief SoundEvent
@@ -8535,18 +10282,6 @@ Required.
 Sprite targetSprite;
 };
 /**
-\brief SpriteBreakEventCallback
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\par Call signature
-\c callback(event)
-\par Result
-\c boolean.
-\note Must return synchronously.
-Parameter event: \ref pdg::SpriteBreakEvent.
-*/
-struct SpriteBreakEventCallback {
-};
-/**
 \brief SpriteCollisionEvent
 \note Documentation-only JavaScript shape, not a runtime constructor.
 \ingroup StructuredDataTypes
@@ -8670,6 +10405,65 @@ Parameter sprite: \c Sprite.
 Parameter port: \c Port.
 */
 struct SpriteDrawCallback {
+};
+/**
+\brief SpriteIKTargetEvent
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+Extends: \ref pdg::SpriteAnimationEvent.
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| partId | \c number | Required |  |
+| positionError | \c number | Required |  |
+| reason | \c number | Required |  |
+| targetX | \c number | Required |  |
+| targetY | \c number | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct SpriteIKTargetEvent {
+/** \brief partId
+Type: \c number.
+Required.
+*/
+number partId;
+/** \brief positionError
+Type: \c number.
+Required.
+*/
+number positionError;
+/** \brief reason
+Type: \c number.
+Required.
+*/
+number reason;
+/** \brief targetX
+Type: \c number.
+Required.
+*/
+number targetX;
+/** \brief targetY
+Type: \c number.
+Required.
+*/
+number targetY;
+};
+/**
+\brief SpriteIKTargetEventCallback
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\par Call signature
+\c callback(event)
+\par Result
+\c boolean.
+\note Must return synchronously.
+Parameter event: \ref pdg::SpriteIKTargetEvent.
+*/
+struct SpriteIKTargetEventCallback {
 };
 /**
 \brief SpriteLayerEvent
@@ -8841,15 +10635,22 @@ struct SpriteRecoveryEventCallback {
 | --- | --- | --- | --- |
 | alt | \c boolean | Required |  |
 | buttonNumber | \c number | Required |  |
+| camera | \c Camera or \c null | Required |  |
+| cameraPos | \c Point | Required |  |
+| cancelled | \c boolean | Required |  |
+| contactId | \c number | Required |  |
 | ctrl | \c boolean | Required |  |
+| deviceKind | \c number | Required |  |
 | emitter | \c EventEmitter | Required |  |
 | eventType | \c number | Required |  |
 | inLayer | \c SpriteLayer | Required |  |
 | lastClickElapsed | \c number | Required |  |
 | lastClickPos | \c Point | Required |  |
+| layerPos | \c Point | Required |  |
 | leftButton | \c boolean | Required |  |
 | meta | \c boolean | Required |  |
 | mousePos | \c Point | Required |  |
+| port | \c Port or \c null | Required |  |
 | rightButton | \c boolean | Required |  |
 | shift | \c boolean | Required |  |
 | touchedSprite | \c Sprite | Required |  |
@@ -8869,11 +10670,36 @@ Type: \c number.
 Required.
 */
 number buttonNumber;
+/** \brief camera
+Type: \c Camera or \c null.
+Required.
+*/
+Camera camera;
+/** \brief cameraPos
+Type: \c Point.
+Required.
+*/
+Point cameraPos;
+/** \brief cancelled
+Type: \c boolean.
+Required.
+*/
+boolean cancelled;
+/** \brief contactId
+Type: \c number.
+Required.
+*/
+number contactId;
 /** \brief ctrl
 Type: \c boolean.
 Required.
 */
 boolean ctrl;
+/** \brief deviceKind
+Type: \c number.
+Required.
+*/
+number deviceKind;
 /** \brief emitter
 Type: \c EventEmitter.
 Required.
@@ -8899,6 +10725,11 @@ Type: \c Point.
 Required.
 */
 Point lastClickPos;
+/** \brief layerPos
+Type: \c Point.
+Required.
+*/
+Point layerPos;
 /** \brief leftButton
 Type: \c boolean.
 Required.
@@ -8914,6 +10745,11 @@ Type: \c Point.
 Required.
 */
 Point mousePos;
+/** \brief port
+Type: \c Port or \c null.
+Required.
+*/
+Port port;
 /** \brief rightButton
 Type: \c boolean.
 Required.
@@ -8936,62 +10772,13 @@ Required.
 number touchType;
 };
 /**
-\brief SpriteTouchEventCallback
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\par Call signature
-\c callback(event)
-\par Result
-\c boolean.
-\note Must return synchronously.
-Parameter event: \ref pdg::SpriteTouchEvent.
-*/
-struct SpriteTouchEventCallback {
-};
-/**
-\brief Touch convenience handlers expose the touched sprite, layer and touch type.
+\brief Convenience handlers expose full pointer data in graphical runtimes and the Sprite/layer identity summary in headless Node.
 \note Documentation-only JavaScript shape, not a runtime constructor.
 \ingroup StructuredDataTypes
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-\par Fields
-| Field | Type | Required/default | Meaning |
-| --- | --- | --- | --- |
-| emitter | \c EventEmitter | Required |  |
-| eventType | \c number | Required |  |
-| inLayer | \c SpriteLayer | Required |  |
-| touchedSprite | \c Sprite | Required |  |
-| touchType | \c number | Required |  |
-\htmlonly[block]
-</div>
-\endhtmlonly
+\par Type
+native/browser/ios: \ref pdg::SpriteTouchEvent; node: \ref pdg::SpriteTouchNotificationSummary.
 */
 struct SpriteTouchNotification {
-/** \brief emitter
-Type: \c EventEmitter.
-Required.
-*/
-EventEmitter emitter;
-/** \brief eventType
-Type: \c number.
-Required.
-*/
-number eventType;
-/** \brief inLayer
-Type: \c SpriteLayer.
-Required.
-*/
-SpriteLayer inLayer;
-/** \brief touchedSprite
-Type: \c Sprite.
-Required.
-*/
-Sprite touchedSprite;
-/** \brief touchType
-Type: \c number.
-Required.
-*/
-number touchType;
 };
 /**
 \brief SpriteTouchNotificationCallback
@@ -9082,19 +10869,7 @@ Required.
 string triggerName;
 };
 /**
-\brief SpriteTriggerEventCallback
-\note Documentation-only JavaScript shape, not a runtime constructor.
-\par Call signature
-\c callback(event)
-\par Result
-\c boolean.
-\note Must return synchronously.
-Parameter event: \ref pdg::SpriteTriggerEvent.
-*/
-struct SpriteTriggerEventCallback {
-};
-/**
-\brief StartupEvent
+\brief StaggerOptions
 \note Documentation-only JavaScript shape, not a runtime constructor.
 \ingroup StructuredDataTypes
 \htmlonly[block]
@@ -9103,41 +10878,99 @@ struct SpriteTriggerEventCallback {
 \par Fields
 | Field | Type | Required/default | Meaning |
 | --- | --- | --- | --- |
-| emitter | \c EventEmitter | Required |  |
-| eventType | \c number | Required |  |
-| startupReason | \c number | Required |  |
+| columns | \c number | Optional |  |
+| easing | \c number | Optional |  |
+| origin | \c "first" or \c "last" or \c "center" or \c number | Optional |  |
+| rows | \c number | Optional |  |
 \htmlonly[block]
 </div>
 \endhtmlonly
 */
-struct StartupEvent {
-/** \brief emitter
-Type: \c EventEmitter.
-Required.
-*/
-EventEmitter emitter;
-/** \brief eventType
+struct StaggerOptions {
+/** \brief columns
 Type: \c number.
-Required.
+Optional.
 */
-number eventType;
-/** \brief startupReason
+number columns;
+/** \brief easing
 Type: \c number.
-Required.
+Optional.
 */
-number startupReason;
+number easing;
+/** \brief origin
+Type: \c "first" or \c "last" or \c "center" or \c number.
+Optional.
+*/
+object origin;
+/** \brief rows
+Type: \c number.
+Optional.
+*/
+number rows;
 };
 /**
-\brief StartupEventCallback
+\brief TileDrawCallback
 \note Documentation-only JavaScript shape, not a runtime constructor.
 \par Call signature
-\c callback(event)
+\c callback(context)
 \par Result
-\c boolean.
+\c void.
 \note Must return synchronously.
-Parameter event: \ref pdg::StartupEvent.
+Parameter context: \ref pdg::TileDrawContext.
 */
-struct StartupEventCallback {
+struct TileDrawCallback {
+};
+/**
+\brief TileDrawContext
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| corners | Array of \c Point | Required |  |
+| port | \c Port | Required |  |
+| q | \c number | Required |  |
+| r | \c number | Required |  |
+| userData | \c number | Required |  |
+| word | \c number | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct TileDrawContext {
+/** \brief corners
+Type: Array of \c Point.
+Required.
+*/
+object corners;
+/** \brief port
+Type: \c Port.
+Required.
+*/
+Port port;
+/** \brief q
+Type: \c number.
+Required.
+*/
+number q;
+/** \brief r
+Type: \c number.
+Required.
+*/
+number r;
+/** \brief userData
+Type: \c number.
+Required.
+*/
+number userData;
+/** \brief word
+Type: \c number.
+Required.
+*/
+number word;
 };
 /**
 \brief TileInfo
@@ -9258,6 +11091,134 @@ Type: \c number.
 Required.
 */
 number timer;
+};
+/**
+\brief TwistArmDrawing
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| dispose | \ref pdg::DisposeCallback | Required |  |
+| forearm | \c Part | Required |  |
+| forearmDrawing | \c Drawing | Required |  |
+| hand | \c Part | Required |  |
+| handDrawing | \c Drawing | Required |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct TwistArmDrawing {
+/** \brief dispose
+Type: \ref pdg::DisposeCallback.
+Required.
+*/
+DisposeCallback dispose;
+/** \brief forearm
+Type: \c Part.
+Required.
+*/
+Part forearm;
+/** \brief forearmDrawing
+Type: \c Drawing.
+Required.
+*/
+Drawing forearmDrawing;
+/** \brief hand
+Type: \c Part.
+Required.
+*/
+Part hand;
+/** \brief handDrawing
+Type: \c Drawing.
+Required.
+*/
+Drawing handDrawing;
+};
+/**
+\brief TwistArmDrawingOptions
+\note Documentation-only JavaScript shape, not a runtime constructor.
+\ingroup StructuredDataTypes
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Fields
+| Field | Type | Required/default | Meaning |
+| --- | --- | --- | --- |
+| forearm | \c string | Optional |  |
+| forearmLength | \c number | Optional |  |
+| forearmRadius | \c number | Optional |  |
+| hand | \c string | Optional |  |
+| handLength | \c number | Optional |  |
+| handRadius | \c number | Optional |  |
+| lineWidth | \c number | Optional |  |
+| namePrefix | \c string | Optional |  |
+| outline | \c string | Optional |  |
+| restAngle | \c number | Optional |  |
+| skin | \c string | Optional |  |
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+struct TwistArmDrawingOptions {
+/** \brief forearm
+Type: \c string.
+Optional.
+*/
+string forearm;
+/** \brief forearmLength
+Type: \c number.
+Optional.
+*/
+number forearmLength;
+/** \brief forearmRadius
+Type: \c number.
+Optional.
+*/
+number forearmRadius;
+/** \brief hand
+Type: \c string.
+Optional.
+*/
+string hand;
+/** \brief handLength
+Type: \c number.
+Optional.
+*/
+number handLength;
+/** \brief handRadius
+Type: \c number.
+Optional.
+*/
+number handRadius;
+/** \brief lineWidth
+Type: \c number.
+Optional.
+*/
+number lineWidth;
+/** \brief namePrefix
+Type: \c string.
+Optional.
+*/
+string namePrefix;
+/** \brief outline
+Type: \c string.
+Optional.
+*/
+string outline;
+/** \brief restAngle
+Type: \c number.
+Optional.
+*/
+number restAngle;
+/** \brief skin
+Type: \c string.
+Optional.
+*/
+string skin;
 };
 /**
 \brief A plain pair of coordinates accepted by geometry constructors.

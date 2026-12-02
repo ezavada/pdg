@@ -1,4 +1,4 @@
-.TH "javascript_mvc_guide" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "javascript_mvc_guide" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -53,6 +53,42 @@ This creates a base View; subclass drawSelf() or use a concrete control to provi
 
 .PP
 Use \fRview\&.setParentView(parent)\fP for a visual parent, and \fRnull\fP to detach\&. The link supplies inherited transforms, clipping, and visibility; it does not replace controller ownership\&. Nested views must belong to the same controller\&. \fRview\&.getParentView()\fP returns a View or null\&. \fRview\&.getController(Type)\fP returns the controller only when it is an instance of Type, otherwise null\&.
+.SH "Retained message text"
+.PP
+MessageView and the message view inside MessageDialog retain measured lines and positions for drawing, scrolling and text hit testing\&. Width-based word wrapping is enabled by default\&. Reflow happens on the next draw or layout query after changes to the message, layout width or height, margins, font, text size/style, alignment, line spacing or maximum lines\&. Position, rotation, reflection and color changes reuse measurements\&. In JavaScript and TypeScript, direct edits to message and layout option fields are also detected\&.
+
+.PP
+Newlines and CRLF preserve empty lines, including a trailing empty line\&. Disabling word wrapping still honors these explicit breaks\&. A long word splits at code point boundaries; even a zero-width area makes progress\&. Spaces and tabs at soft breaks are omitted\&. This layout does not implement shaping, fallback fonts, grapheme-aware breaking or international line-break rules\&. Empty text has no lines\&.
+
+.PP
+\fRsetTextAlignment\fP accepts the constants \fR\fBpdg\&.textStyle_LeftJustified\fP\fP, \fR\fBpdg\&.textStyle_Centered\fP\fP and \fR\fBpdg\&.textStyle_RightJustified\fP\fP, or their names as strings\&. Each line aligns within the view width after subtracting margins\&. \fRsetMaxLines(0)\fP permits all lines; a positive count limits drawing, retained positions and scrollable height\&. \fRgetWrappedLines()\fP, \fRgetLineCount()\fP and \fRgetLine(index)\fP expose the complete wrapped message before that display limit\&.
+
+.PP
+\fRgetTextLayout()\fP returns an independent snapshot\&. Its \fRwidth\fP and \fRheight\fP are the available text area after margins; \fRcontentHeight\fP counts displayed lines at \fRlineHeight\fP\&. Each item in \fRlines\fP has \fRtext\fP, source \fRstart\fP and \fRend\fP offsets, measured \fRwidth\fP, local \fRx\fP and \fRy\fP, local \fRbaseline\fP and \fRheight\fP, plus parallel \fRoffsets\fP and \fRadvances\fP arrays for character boundaries\&. Positions include margins and precede scrolling; subtract \fRgetScrollOffset()\fP from line y/baseline when placing an overlay\&.
+
+.PP
+\fRgetTextHit(point)\fP accepts a Point in Port coordinates, including parent and View transforms, and returns \fR{lineIndex\fP,characterIndex} at the nearest retained character boundary, or null outside visible text\&. Indices are UTF-16 source string offsets, so they can be passed to \fRslice()\fP\&. Scrolling uses the same layout and clamps immediately on its next query after text shrinks or bounds grow\&.
+
+.PP
+\fBNote\fP
+.RS 4
+Requires a graphics-capable PDG runtime and an existing Controller\&. 
+.PP
+.nf
+const { MessageView } = framework\&.MessageView;
+const message = new MessageView(controller, new pdg\&.Rect(20, 20, 300, 160),
+    'A message that reflows when its view gets narrower\&.');
+message\&.setTextAlignment(pdg\&.textStyle_Centered);
+message\&.setViewArea(new pdg\&.Rect(20, 20, 180, 160));
+const layout = message\&.getTextLayout(); // already reflowed, before drawing
+const hit = message\&.getTextHit(new pdg\&.Point(70, 35));
+if (hit) console\&.log(message\&.getMessage()\&.slice(hit\&.characterIndex));
+
+.fi
+.PP
+.RE
+.PP
+The C++ MessageView provides the same retained positions through \fRpdg::MessageTextLayout\fP and \fRgetTextLayout()\fP\&. \fRgetTextHit()\fP returns a \fRpdg::TextHit\fP with \fRlineIndex=-1\fP on a miss; source indices are UTF-8 byte offsets\&. Native text also preserves the historical \fR\fP| paragraph separator\&. Defaults stay language-specific: native MessageView uses 18-point centered text and 10-unit margins; JavaScript/TypeScript use 12-point left-aligned text, 5-unit margins and 2-unit extra line spacing\&. Inherited \fRtextSize()\fP, \fRtextStyle()\fP and \fRfont()\fP changes participate in reflow in each implementation\&.
 .SH "Inventory coverage"
 .PP
 The generated inventory enumerates module exports, nested module exports, and own prototype/static members without constructing controls or invoking getters\&. Inherited operations are identified through the base class\&. It deliberately labels unresolved method signatures and does not infer instance fields from a dummy constructor call\&. Complete typed MVC signatures remain separate work; this inventory establishes coverage without inventing overloads or requiring a live application window\&.

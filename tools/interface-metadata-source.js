@@ -4,8 +4,14 @@
 const fs = require('fs');
 const path = require('path');
 const {spawnSync} = require('child_process');
-const acorn = require('../deps/node/deps/acorn/acorn/dist/acorn');
+// Declaration-only CI installs the locked tooling workspace without checking
+// out Node. Full engine builds can still bootstrap from Node's vendored parser.
+const toolingAcorn = path.join(__dirname, 'typescript/node_modules/acorn');
+const acorn = fs.existsSync(path.join(toolingAcorn, 'package.json'))
+    ? require(toolingAcorn) : require('../deps/node/deps/acorn/acorn/dist/acorn');
 const root = path.resolve(__dirname, '..');
+const portablePath = filename => filename.replace(/\\/g, '/');
+const sourceText = filename => fs.readFileSync(filename, 'utf8').replace(/\r\n/g, '\n');
 function filesUnder(directory, extension) {
     return fs.readdirSync(directory, {withFileTypes: true}).sort((a,b) => a.name.localeCompare(b.name)).flatMap(entry => {
         const filename = path.join(directory, entry.name);
@@ -17,7 +23,7 @@ function sourceFiles() {
         filesUnder(path.join(root, 'src/bindings/common'), '.h'),
         path.join(root, 'src/bindings/javascript/v8/pdg_js_classes.cpp'),
         path.join(root, 'src/bindings/javascript/pdg.js'),
-        filesUnder(path.join(root, 'src/js'), '.js').filter(file => !file.includes('/mvc-app/') && !file.endsWith('/interface_metadata_data.js')),
+        filesUnder(path.join(root, 'src/js'), '.js').filter(file => !portablePath(file).includes('/mvc-app/') && !portablePath(file).endsWith('/interface_metadata_data.js')),
         filesUnder(path.join(root, 'src/bindings/emscripten'), '.h'),
         filesUnder(path.join(root, 'src/bindings/emscripten'), '.cpp'));
 }
@@ -85,11 +91,17 @@ function signature(brief, result, parameters) {
     return descriptor;
 }
 function extractNative(nativeFiles = sourceFiles().filter(file =>
-    (file.endsWith('.cpp') || file.endsWith('_bindings.h')) && !file.includes('/emscripten/'))) {
+    (file.endsWith('.cpp') || file.endsWith('_bindings.h')) && !portablePath(file).includes('/emscripten/'))) {
     const candidates = process.env.PDG_METADATA_CPP ? [process.env.PDG_METADATA_CPP] : ['clang', 'gcc'];
+    if (!process.env.PDG_METADATA_CPP && process.platform === 'win32') {
+        const vswhere = path.join(process.env['ProgramFiles(x86)'] || 'C:/Program Files (x86)',
+            'Microsoft Visual Studio/Installer/vswhere.exe');
+        const found = spawnSync(vswhere, ['-all', '-products', '*', '-find', 'VC\\Tools\\Llvm\\bin\\clang.exe'], {encoding:'utf8'});
+        if (found.status === 0) candidates.push(...found.stdout.trim().split(/\r?\n/).filter(Boolean));
+    }
     const compiler = candidates.find(candidate => spawnSync(candidate, ['--version'], {stdio: 'ignore'}).status === 0);
     if (!compiler) throw Error('A C++ preprocessor (clang/gcc or PDG_METADATA_CPP) is required for interface metadata');
-    const source = nativeFiles.map(file => 'PDG_META_SOURCE(' + JSON.stringify(path.relative(root, file)) + ')\n#include ' + JSON.stringify(file)).join('\n');
+    const source = nativeFiles.map(file => 'PDG_META_SOURCE(' + JSON.stringify(portablePath(path.relative(root, file))) + ')\n#include ' + JSON.stringify(portablePath(file))).join('\n');
     const processed = spawnSync(compiler, ['-E', '-P', '-x', 'c++', '-DPDG_BUILDING_INTERFACE_FILES', '-DPDG_USE_CHIPMUNK_PHYSICS', '-DPDG_SPRITER_SUPPORT',
         '-I'+path.join(root,'src/bindings/javascript/v8'), '-I'+path.join(root,'src/bindings/common'),
         '-include', path.join(root,'tools/interface-metadata-macros.h'), '-'], {input:source, encoding:'utf8', maxBuffer:32*1024*1024});
@@ -227,7 +239,7 @@ function extractNative(nativeFiles = sourceFiles().filter(file =>
 function extractJavaScript(files = sourceFiles().filter(file => file.endsWith('.js'))) {
     const methods = new Map(), classes = new Map(), bases = new Map(), singletons = new Map();
     for (const file of files) {
-        const source = fs.readFileSync(file, 'utf8');
+        const source = sourceText(file);
         const tree = acorn.parse(source, {ecmaVersion:'latest', sourceType:'script'});
         const getterAliases = new Map();
         function walk(node, owner, method) {
@@ -245,13 +257,13 @@ function extractJavaScript(files = sourceFiles().filter(file => file.endsWith('.
             if (node.type === 'ClassDeclaration' || node.type === 'ClassExpression') {
                 owner = node.id && node.id.name;
                 if (owner) {
-                    classes.set(owner,{source:path.relative(root,file),position:node.start});
+                    classes.set(owner,{source:portablePath(path.relative(root,file)),position:node.start});
                     if (node.superClass && node.superClass.type === 'Identifier') bases.set(owner,[node.superClass.name]);
                 }
             }
             if (node.type === 'MethodDefinition' && owner) {
                 method = owner+'.'+(node.kind === 'constructor' ? 'constructor' : node.key.name);
-                methods.set(method,{source:path.relative(root,file),position:node.start});
+                methods.set(method,{source:portablePath(path.relative(root,file)),position:node.start});
             }
             if (node.type === 'AssignmentExpression' && node.left.type === 'MemberExpression' && node.left.property.name === 'superclass') {
                 const klass = node.left.object.property && node.left.object.property.name;
@@ -274,10 +286,10 @@ function extractJavaScript(files = sourceFiles().filter(file => file.endsWith('.
 function annotations(files = sourceFiles()) {
     const records = [];
     for (const file of files) {
-        const source = fs.readFileSync(file,'utf8');
+        const source = sourceText(file);
         const pattern = /^[ \t]*\/\/ @pdg-(class|member|contract|schema|adapter) (\{[^\r\n]*\})[ \t]*$|\/\* @pdg-(class|member|contract|schema|adapter)\s*([\s\S]*?)\*\//gm;
         for (const match of source.matchAll(pattern)) {
-            records.push({kind:match[1] || match[3], data:JSON.parse(match[2] || match[4]), source:path.relative(root,file)});
+            records.push({kind:match[1] || match[3], data:JSON.parse(match[2] || match[4]), source:portablePath(path.relative(root,file))});
         }
     }
     return records;
@@ -321,7 +333,7 @@ function inventory() {
             klass = {name:data.name,type:'class',implements:[],interface:[]}; classes.set(data.name,klass);
         }
         if (data.native_binding) Object.assign(klass.native_binding || (klass.native_binding = {}),data.native_binding);
-        for (const key of ['construction','mixins','availability']) if (data[key]) klass[key] = data[key];
+        for (const key of ['construction','mixins','availability','iterable']) if (data[key]) klass[key] = data[key];
     }
     for (const [name,klass] of classes) {
         const registration = [...native.classes].find(([,value]) => value.name === name);

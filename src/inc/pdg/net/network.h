@@ -32,7 +32,14 @@ struct NetTlsOptions {
     // Lowercase hex SHA-256 DER certificate digests; WebTransport clients only.
     std::vector<std::string> serverCertificateHashes;
 };
-struct NetClientOptions : NetLimits { bool noDatagram = false; };
+struct NetClientOptions : NetLimits {
+    bool noDatagram = false;
+    /// Skip PDG version/key negotiation; also disables datagrams.
+    bool noHandshake = false;
+    /// Raw binary delivery without PDG serialization/framing. Implies noHandshake.
+    /// TCP callbacks carry arbitrary chunks; WebSocket callbacks preserve messages.
+    bool noFraming = false;
+};
 struct NetConnectOptions {
     std::string host = "localhost";
     uint16_t port = 5000, webPort = 5443;
@@ -51,6 +58,8 @@ struct NetListenerOptions {
 };
 struct NetServerOptions : NetLimits {
     bool native = true, noDatagram = false, reservationRequired = false, fixedPort = false;
+    /// Same semantics as NetClientOptions. Reservations require the PDG handshake.
+    bool noHandshake = false, noFraming = false;
     std::string serverAddr = "0.0.0.0";
     uint16_t serverPort = 5000;
     NetListenerOptions webSocket, webTransport;
@@ -104,6 +113,8 @@ public:
     NetConnection& operator=(const NetConnection&) = delete;
     using MessageCallback = std::function<void(NetConnection&, const NetMessage&, NetDelivery)>;
     /// Serialize and queue owned reliable output; returns this connection.
+    /// With noFraming, send only Bytes/MemBlock (or the byte-span overload).
+    /// onMessage receives Bytes; sendDgram falls back to the same reliable raw output.
     /// Throws NetError if the serialized payload exceeds maxFrameSize.
     NetConnection& send(const NetMessage& message);
     NetConnection& send(const std::string& message);
@@ -143,7 +154,8 @@ public:
     ~NetClient();
     NetClient(const NetClient&) = delete;
     NetClient& operator=(const NetClient&) = delete;
-    /// Start an asynchronous connection attempt. Callback follows the PDG handshake.
+    /// Start an asynchronous connection attempt. Callback follows transport readiness
+    /// when noHandshake is set, or the PDG handshake otherwise.
     NetClient& connect(NetConnectOptions options, std::function<void(NetConnectionPtr)> callback,
         std::string clientKey = {});
     void cancelConnect();

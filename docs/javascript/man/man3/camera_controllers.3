@@ -1,4 +1,4 @@
-.TH "camera_controllers" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "camera_controllers" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -10,7 +10,7 @@ Camera follows world-space Animated targets with optional exponential smoothing,
 Creating a Camera registers two reusable native script presets if their names are not already defined: shake (horizontal six-unit oscillation diminishing over 0\&.6 seconds) and impulse (twelve-unit upward kick and return over 0\&.08 seconds)\&. They use the same Animated recording and playback API as application definitions\&. Use getEffects()\&.playScript(name) to apply them without changing persistent controller pose; modifiers and playback controls apply to that stage\&. Custom presets may be defined before creating cameras\&.
 
 .PP
-Split-screen uses Camera-owned port-coordinate viewports\&. Attach each view's layers to its camera; the rendering engine clips the content and composites flash once within each camera output, before output opacity and crossfade composition\&. Managed offscreen layers also receive runtime frames\&. Unattached cameras require manual animate(seconds) updates\&. A single layer has one effective camera, so separate simultaneous views use separate layers\&.
+Split-screen uses Camera-owned port-coordinate viewports\&. Attach each view's layers to its camera; the rendering engine clips the content and composites flash once within each camera output, before output opacity and crossfade composition\&. Managed offscreen layers also receive runtime frames\&. Unattached cameras can use Scene::addAnimated() to supply a clock\&. A single layer has one effective camera, so separate simultaneous views use separate layers\&.
 
 .PP
 See \fBCamera visibility, fades and transitions\fP for visibility, composed fades and crossfades\&.

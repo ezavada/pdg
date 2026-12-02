@@ -46,12 +46,10 @@ class NetClient {
         this.connection = false;
         this._errorCallback = false;
         this._connectCallback = false;
-        this._allowDatagram = true;
-        if (typeof opt != 'undefined' && opt !== null) {
-            if (typeof opt.noDatagram != 'undefined') {
-                this._allowDatagram = !opt.noDatagram
-            }
-        }
+        var modes = require((browserNetwork || iosNetwork || typeof require.resolve !== 'function') ? 'net_transport' : './net_transport').protocolOptions(opt);
+        this._noFraming = modes.noFraming;
+        this._noHandshake = modes.noHandshake;
+        this._allowDatagram = !modes.noDatagram;
     }
 
 	//! attempt to connect to a server for your game
@@ -60,7 +58,8 @@ class NetClient {
 	//!        addr and port members, ie: { host: "localhost", port: 5454 }
 	// @pdg-member {"name":"NetClient.connect","type":"function","brief":"connect to a server for your game","params":[{"name":"serverInfo","type":"object"},{"name":"callback","type":"function"},{"name":"clientKey","type":"string","optional":true,"default_value":"\"\""}],"returns":"this"}
 	connect(serverInfo, callback, clientKey) {
-        serverInfo = serverInfo || {};
+        serverInfo = Object.assign({}, serverInfo || {}, {noFraming:this._noFraming});
+        if (this._noHandshake && clientKey) throw new TypeError('Client keys require the PDG handshake');
         var policy = serverInfo.transportPolicy || 'auto';
         this._connectCallback = callback;
         if (['auto', 'native-only', 'websocket-only', 'webtransport-required'].indexOf(policy) === -1) {
@@ -177,6 +176,8 @@ if(!(typeof exports === 'undefined')) {
   "value": {
     "kind": "record",
     "fields": {
+      "noHandshake": {"type":"boolean", "optional":true},
+      "noFraming": {"type":"boolean", "optional":true},
       "noDatagram": {
         "type": "boolean",
         "optional": true
@@ -241,7 +242,7 @@ if(!(typeof exports === 'undefined')) {
         "optional": true
       },
       "tls": {
-        "one_of": [{"schema":"NodeTLSConnectionOptions"},{"schema":"NativeWebTransportTLSOptions"}],
+        "variants": [{"runtimes":["native","node"],"one_of":[{"schema":"NodeTLSConnectionOptions"},{"schema":"NativeWebTransportTLSOptions"}]},{"runtimes":["ios"],"schema":"NativeWebTransportTLSOptions"},{"runtimes":["browser"],"type":"never"}],
         "optional": true
       },
       "maxFrameSize": {

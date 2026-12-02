@@ -1,0 +1,23 @@
+'use strict';
+global._pdgNoAutoExit=true;
+const pdg=require('pdg'),assert=require('assert'),path=require('path');
+const resource=new pdg.Sound(path.resolve(__dirname,'../data/sound-tests/tone-mono.wav'));
+const scene=new pdg.Scene();scene.setManual(true);
+const group=pdg.snd.createGroup('Scene playback acceptance');
+const paused=new pdg.SoundEmitter(resource).setScene(scene).setGroup(group).setLooping(true).start();
+const tail=new pdg.SoundEmitter(resource).setScene(scene).setPausePolicy(pdg.soundPause_ContinuePlayback).setPlaybackRange(0,.125).start();
+scene.pause();assert(paused.isPaused());assert(!tail.isPaused());
+paused.pause();scene.resume();assert(paused.isPaused(),'explicit pause survives Scene resume');
+paused.resume();assert(paused.isPlaying());group.pause();assert(paused.isPaused());
+scene.pause();group.resume();assert(paused.isPaused(),'Scene pause survives group resume');
+scene.resume();assert(paused.isPlaying());
+paused.pause().skipTo(.05);assert(paused.isPaused(),'seek preserves explicit pause');paused.resume();
+const capabilities=JSON.parse(resource.getPitchCapabilities());assert(capabilities.durationPreserving);assert.strictEqual(capabilities.minimumOctaves,-2);
+const budget=pdg.snd.getVoiceLimit();pdg.snd.setVoiceLimit(2);
+const rejected=new pdg.SoundEmitter(resource).start();assert.strictEqual(rejected.getPlaybackState(),pdg.soundState_Failed);
+assert(rejected.getPlaybackError());pdg.snd.setVoiceLimit(budget);
+pdg.run();setTimeout(()=>{
+    assert.strictEqual(tail.getPlaybackState(),pdg.soundState_Stopped,'short continuePlayback completes while Scene can pause');
+    paused.stop();scene.dispose();pdg.snd.removeGroup(group);
+    assert.strictEqual(pdg.snd.getLiveVoiceCount(),0);console.log('Sound Scene playback acceptance passed');pdg.quit();
+},800);

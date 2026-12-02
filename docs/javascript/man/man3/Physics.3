@@ -1,4 +1,4 @@
-.TH "Physics" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "Physics" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -21,6 +21,22 @@ Physics \- Physics
 .br
 .RI "Spring target smoothing and recoil impulses\&. "
 .ti -1c
+.RI "class \fBBoneJointAttributes\fP"
+.br
+.RI "\fBJoint\fP attributes extended with longitudinal twist tuning\&. "
+.ti -1c
+.RI "class \fBChipmunkConstraint\fP"
+.br
+.RI "Checked access to the current Chipmunk allocation of a \fBJoint\fP\&. Obtain through pdg\&.chipmunk\&.getConstraints()\&. Retains the logical \fBJoint\fP and checks its current allocation on each call, including after resetAttributes()\&. Disconnected or unprepared joints throw\&. No raw pointer escapes\&. Use \fBgetBodyA()\fP/getBodyB() for owner-independent endpoint access; Part-backed bodies are supported\&. Primitive-specific getters return undefined for incompatible types; setters throw\&. Mechanical joints expose their constituent stock constraints\&. An explicitly selected application closure reports "MechanicalJoint"\&. Backend writes apply to the current allocation\&. \fBJoint\fP attributes remain authoritative and may reapply settings on simulation steps or rebuilds; use attributes for persistent tuning\&. "
+.ti -1c
+.RI "class \fBChipmunkFactories\fP"
+.br
+.RI "Factories for exact Chipmunk constraints\&. "
+.ti -1c
+.RI "class \fBChipmunkSpace\fP"
+.br
+.RI "Checked access to the current Chipmunk space of a layer\&. Obtain through pdg\&.chipmunk\&.getSpace()\&. Each call resolves the retained layer's current space\&. A disposed layer throws\&. Layer relocation follows its new space\&. Ordinary Scene/layer updates advance simulation; calling \fBstep()\fP also advances it\&. "
+.ti -1c
 .RI "class \fBCollider\fP"
 .br
 .RI "Optional shapes, filtering, sensors and contacts for a \fBSprite\fP, \fBPart\fP or \fBParticle\fP\&. "
@@ -41,6 +57,49 @@ Physics \- Physics
 .br
 .RI "container for simulating objects (\fIChipmunk Physics Only\fP) "
 .ti -1c
+.RI "class \fBGear\fP"
+.br
+.RI "A retained rotation coupling created with \fBpdg::gear()\fP\&. "
+.ti -1c
+.RI "class \fBIKController\fP"
+.br
+.RI "A registered IK chain with a retained target and solver\&. "
+.ti -1c
+.RI "class \fBJoint\fP"
+.br
+.ti -1c
+.RI "class \fBJointAttributes\fP"
+.br
+.ti -1c
+.RI "class \fBJointBreakCallback\fP"
+.br
+.RI "\fBJointBreakCallback\fP\&. "
+.ti -1c
+.RI "class \fBJointIKChain\fP"
+.br
+.ti -1c
+.RI "class \fBJointIKList\fP"
+.br
+.RI "\fBJointIKList\fP\&. "
+.ti -1c
+.RI "class \fBJointIKReset\fP"
+.br
+.RI "\fBJointIKReset\fP\&. "
+.ti -1c
+.RI "class \fBJointIKSelect\fP"
+.br
+.RI "\fBJointIKSelect\fP\&. "
+.ti -1c
+.RI "class \fBJointMotionAttributes\fP"
+.br
+.ti -1c
+.RI "class \fBJointResponseCallback\fP"
+.br
+.RI "\fBJointResponseCallback\fP\&. "
+.ti -1c
+.RI "class \fBJointSolvers\fP"
+.br
+.ti -1c
 .RI "class \fBParticle\fP"
 .br
 .RI "Lightweight whole-body artwork and optional physics\&. "
@@ -53,9 +112,11 @@ Physics \- Physics
 .br
 .RI "Optional physical motion for a \fBSprite\fP or \fBPart\fP, using seconds\&. "
 .ti -1c
-.RI "class \fBPhysicsConstraint\fP"
+.RI "class \fBPivotMotionAttributes\fP"
 .br
-.RI "A retained physical relationship between any two \fBPhysicsBody\fP owners\&. "
+.ti -1c
+.RI "class \fBSlideAttributes\fP"
+.br
 .ti -1c
 .RI "struct \fBSpriteBreakEvent\fP"
 .br
@@ -91,7 +152,7 @@ Physics \- Physics
 .PP 
 Things used for handling physics simulation\&. 
 
-\fBPhysicsBody\fP controls motion, forces and material properties; \fBCollider\fP supplies collision geometry and contact events, and \fBPhysicsConstraint\fP connects bodies\&. Sprites and Parts share these APIs\&.
+\fBPhysicsBody\fP controls motion, forces and material properties; \fBCollider\fP supplies collision geometry and contact events, and \fBpdg::PhysicsConstraint\fP connects bodies\&. Sprites and Parts share these APIs\&.
 
 .PP
 \fBNote\fP
@@ -122,7 +183,7 @@ The approach grid varies vertical offset by row and first-contact time from 10 t
 \fBPhysical accuracy and settling, with sleeping disabled\&.\fP Errors are maximum world distances at the end of the run; lower is better\&. Boxes are 2 units wide\&. Settling times include warmup; “Unsettled” means the scene had not settled by 21\&.2 simulated seconds\&.
 
 .PP
-Test  Owner  Error measured  Basic error  Chipmunk error  Basic settled at  Chipmunk settled at  Stacks of 10 boxes  \fBSprite\fP  Box overlap  0\&.790635  0\&.001428  Unsettled  6\&.50 s  Stacks of 10 boxes  \fBPart\fP  Box overlap  0\&.790635  0\&.001296  Unsettled  1\&.20 s  Chains of 10 pivoted links  \fBSprite\fP  Joint anchor separation  0\&.046692  0\&.000002  Unsettled  Unsettled  Chains of 10 pivoted links  \fBPart\fP  Joint anchor separation  0\&.046692  0\&.000002  Unsettled  Unsettled  Piles of 40 boxes  \fBSprite\fP  Box overlap  0\&.897555  0\&.096559  Unsettled  11\&.93 s  Piles of 40 boxes  \fBPart\fP  Box overlap  0\&.965468  0\&.097151  Unsettled  10\&.82 s  
+Test  Owner  Error measured  Basic error  Chipmunk error  Basic settled at  Chipmunk settled at  Stacks of 10 boxes  \fBSprite\fP  Box overlap  0\&.790635  0\&.001428  Unsettled  6\&.50 s  Stacks of 10 boxes  \fBPart\fP  Box overlap  0\&.790635  0\&.001296  Unsettled  1\&.20 s  Chains of 10 pivoted links  \fBSprite\fP  \fBJoint\fP anchor separation  0\&.046692  0\&.000002  Unsettled  Unsettled  Chains of 10 pivoted links  \fBPart\fP  \fBJoint\fP anchor separation  0\&.046692  0\&.000002  Unsettled  Unsettled  Piles of 40 boxes  \fBSprite\fP  Box overlap  0\&.897555  0\&.096559  Unsettled  11\&.93 s  Piles of 40 boxes  \fBPart\fP  Box overlap  0\&.965468  0\&.097151  Unsettled  10\&.82 s  
 
 .PP
 Settling requires every body below 0\&.05 units/second and 0\&.05 radians/second for a full simulated second\&. No bodies escaped their test areas\&.
@@ -213,6 +274,176 @@ number \fIshape\fP shape Type: \fRnumber\fP\&. Required\&.
 .PP
 .RE
 .PP
+.SH "class IKController"
+.PP 
+A registered IK chain with a retained target and solver\&. 
+
+Sprite\&.createIK() registers an ordered root-to-tip chain of at least two distinct, contiguous Parts in one Sprite\&. In JavaScript, Bone handles or bone/Part names may replace Part handles, and may be mixed in one chain\&. All handles must belong to this Sprite; Bone handles must be from its current rig\&. See \fBrig_bone_references\fP\&. Duplicate ordered chains are rejected\&. A chain remains registered until its controller is disposed or its Sprite is destroyed\&. Unreachable targets produce residual diagnostics rather than stretching the chain\&.
+
+.PP
+The controller uses \fBpdg\&.solverFABRIK\fP by default in JavaScript and \fBpdg::solverFABRIK\fP in C++\&. Supply a custom synchronous solver function through the same contract\&. Immediate controller targets preserve endpoint rotation\&. Part::ik also supports timed endpoint orientation\&. For rig chains, the endpoint and actual-error diagnostics use the bone origin, independently of a physical capsule’s center offset\&. This controller supports rotational hinge chains with positive segment lengths and nonsingular uniform frames\&. Use the advanced JointPath APIs for other mechanical freedoms\&.
+
+.PP
+Animation supplies the incoming pose\&. IK blends solved rotations by the controller influence and applies shared Joint limits\&. Post-constraint callbacks receive the constrained desired pose; shared limits are enforced again after callback edits\&. Shorter active prefixes solve first; their rotations are fixed for later targets in that update\&. Equal-length targets use ascending stable Part IDs\&. Later targets report blocked when locked rotations leave insufficient freedom\&. Independent dynamic Parts pursue the pose using their configured PhysicsBody drive budgets; missing drive budgets are a solve error\&. Rig bodies use the rig’s selected kinematic, driven or dynamic modes\&.
+
+.PP
+Targets solve on engine updates\&. solve() explicitly reevaluates the active targets without advancing animation or physics clocks\&. Pose queries never integrate physics\&. Changes that detach or reparent a chain are reported by getError(); a bad callback result preserves the incoming rotations and can be corrected on a later solve\&. Custom callbacks must not modify controllers, Part graphs or transforms during their solve\&.
+
+.PP
+Built-in chains, enabled/influence settings and targets are portable in initial Sprite snapshots\&. getIKControllers() returns the restored registrations\&. Custom solver callbacks are runtime resources; saving rejects them instead of silently discarding them\&. Dispose each custom controller before saving\&. Native createIK() returns a Sprite-owned pointer: addRef()/release() if retaining it across disposal\&. JavaScript retains the native controller and its Sprite until dispose()/collection\&. dispose() releases the registration and Part leases; it is idempotent\&.
+
+.PP
+ 
+.SS "Options, solver input, and results"
+
+.PP
+ FieldMeaningoptions\&.tolerancePositive world/layer distance tolerance; default 0\&.01\&.options\&.maxIterationsInteger 1–256; default 64\&.options\&.bendDirection0 preserves the incoming bend by default; −1 or +1 prefers the negative or positive two-segment elbow branch when compatible with Joint limits\&. Longer chains use the direction to seed folded solves\&.input\&.transformsCopied local transforms, root first and tip last\&. Each has x, y, rotation, scaleX, scaleY\&.input\&.parentThe world/layer frame of the root’s parent\&.input\&.targetA copied world/layer point\&.input\&.minimum, input\&.maximumLocal angular bounds, one pair per solved rotation, excluding the tip\&. Unlimited angles use a finite equivalent branch for the solve\&. Equal bounds fix a rotation through authored limits or an earlier target\&.input\&.locked (JavaScript)Boolean per solved rotation, true where the bounds are equal\&.output\&.rotationsOne finite local rotation in radians per transform excluding the tip\&. The engine blends influence and enforces bounds before applying the result\&.output\&.iterationsInteger 0–256; defaults to zero for custom JavaScript solvers\&.result\&.positionErrorDesired-pose endpoint distance after IK influence and limits, before jiggle\&.result\&.actualError, result\&.reachedCurrent resulting-pose endpoint distance and whether it is within tolerance\&. Physical pursuit and joint effects can leave actualError above positionError\&.result\&.limited, result\&.blockedlimited is true when a rotation was clamped or an unreachable desired pose reaches an authored angular bound\&. blocked is true when previously solved rotations leave a residual above tolerance\&.
+
+.PP
+\fBNote\fP
+.RS 4
+The example requires an enabled rig with the contiguous shoulder, forearm, and hand bones\&. 
+.PP
+.nf
+const ik = sprite\&.createIK(["shoulder", "forearm", "hand"], pdg\&.solverFABRIK);
+const hand = sprite\&.findPart("hand");
+hand\&.ik\&.setSpace(pdg\&.partSpace_Sprite)\&.setLocation(new pdg\&.Point(12, 8));
+const result = ik\&.solve();
+// The same callable contract supports custom behavior\&.
+ik\&.dispose();
+const alternate = sprite\&.createIK(["shoulder", "forearm", "hand"], input => {
+    const output = pdg\&.solverFABRIK(input);
+    return output;
+});
+// Dispose custom registrations before snapshotting\&.
+alternate\&.dispose();
+
+.fi
+.PP
+ 
+.RE
+.PP
+
+.SH "class pdg::JointBreakCallback"
+.PP 
+\fBJointBreakCallback\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&. 
+.RE
+.PP
+\fBCall signature\fP
+.RS 4
+\fRcallback(sample)\fP 
+.RE
+.PP
+\fBResult\fP
+.RS 4
+\fRvoid\fP\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Must return synchronously\&. Parameter sample: \fBJointBreakInfo\fP\&. 
+.RE
+.PP
+
+.SH "class pdg::JointIKList"
+.PP 
+\fBJointIKList\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&. 
+.RE
+.PP
+\fBCall signature\fP
+.RS 4
+\fRcallback()\fP 
+.RE
+.PP
+\fBResult\fP
+.RS 4
+Array of \fBJointSolverInfo\fP\&. 
+.RE
+.PP
+
+.SH "class pdg::JointIKReset"
+.PP 
+\fBJointIKReset\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&. 
+.RE
+.PP
+\fBCall signature\fP
+.RS 4
+\fRcallback()\fP 
+.RE
+.PP
+\fBResult\fP
+.RS 4
+\fBJointIKSolverSet\fP\&. 
+.RE
+.PP
+
+.SH "class pdg::JointIKSelect"
+.PP 
+\fBJointIKSelect\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&. 
+.RE
+.PP
+\fBCall signature\fP
+.RS 4
+\fRcallback(implementation)\fP 
+.RE
+.PP
+\fBResult\fP
+.RS 4
+\fBJointIKSolverSet\fP\&. Parameter implementation: \fRstring\fP\&. 
+.RE
+.PP
+
+.SH "class pdg::JointResponseCallback"
+.PP 
+\fBJointResponseCallback\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&. 
+.RE
+.PP
+\fBCall signature\fP
+.RS 4
+\fRcallback(sample)\fP 
+.RE
+.PP
+\fBResult\fP
+.RS 4
+\fRnumber\fP\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Must return synchronously\&. Parameter sample: \fBJointCoordinateSample\fP\&. 
+.RE
+.PP
+
 .SH "struct pdg::SpriteBreakEvent"
 .PP 
 \fBSpriteBreakEvent\fP\&. 
@@ -250,7 +481,7 @@ Field  Meaning  emitter, eventType  Standard event emitter and eventType_SpriteB
 Angular-speed notifications do not clamp speed, apply braking, disconnect joints or split artwork, regardless of the handler's return value\&. They fire once per sampled excursion above the limit; returning to or below the limit rearms them\&. See \fBPhysicsBody\&.setBreakAngularSpeed()\fP for sampling and reference lifetime rules\&.
 
 .PP
-Legacy Chipmunk joint-force events retain their existing behavior: returning true handles the notification; an unhandled event invokes the existing disconnect path\&. Shared \fBPhysicsConstraint\fP force breaking retains its existing behavior too; this body feature does not add force events to that separate constraint path\&.
+Legacy Chipmunk joint-force events retain their existing behavior: returning true handles the notification; an unhandled event invokes the existing disconnect path\&. Shared \fBJoint\fP force breaking retains its existing behavior too; this body feature does not add force events to that separate constraint path\&.
 
 .PP
 \fBSee also\fP

@@ -26,7 +26,7 @@
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
    <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -133,23 +133,57 @@ Collaboration diagram for Bone:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a3202f90a9b6fe873698158fc1abaccca" id="r_a3202f90a9b6fe873698158fc1abaccca"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#a3202f90a9b6fe873698158fc1abaccca">animate</a> (number seconds)</td></tr>
-<tr class="memitem:a5c50af3edab0909ab062aeb8e2f742d6" id="r_a5c50af3edab0909ab062aeb8e2f742d6"><td class="memItemLeft"><a class="el" href="classpdg_1_1_bone.html">Bone</a>&#160;</td><td class="memItemRight"><a class="el" href="#a5c50af3edab0909ab062aeb8e2f742d6">clearIKLimits</a> ()</td></tr>
-<tr class="memdesc:a5c50af3edab0909ab062aeb8e2f742d6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove this <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a>'s explicit limit override.  <br /></td></tr>
+<tr class="memitem:a7f094d6149d7d9d847ef90836d794bd5" id="r_a7f094d6149d7d9d847ef90836d794bd5"><td class="memItemLeft"><a class="el" href="classpdg_1_1_bone.html">Bone</a>&#160;</td><td class="memItemRight"><a class="el" href="#a7f094d6149d7d9d847ef90836d794bd5">applyTwistTorque</a> (number torque)</td></tr>
+<tr class="memdesc:a7f094d6149d7d9d847ef90836d794bd5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Supply torque to the data-only axial joint.  <br /></td></tr>
+<tr class="memitem:ac98f15c4d56fca13b56cd3c0acf6512c" id="r_ac98f15c4d56fca13b56cd3c0acf6512c"><td class="memItemLeft"><a class="el" href="classpdg_1_1_bone.html">Bone</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac98f15c4d56fca13b56cd3c0acf6512c">clearTwistChain</a> ()</td></tr>
+<tr class="memdesc:ac98f15c4d56fca13b56cd3c0acf6512c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove this joint's chain assignment. Descendant propagation stops before this joint. Its local angle request, limits, stiffness, weight, direct torque input and broken state are retained as standalone controls. Higher ancestors remain assigned but are unreachable through this gap.  <br /></td></tr>
+<tr class="memitem:a3517f572d97358a940b5ce2282569155" id="r_a3517f572d97358a940b5ce2282569155"><td class="memItemLeft"><a class="el" href="classpdg_1_1_bone.html">Bone</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3517f572d97358a940b5ce2282569155">clearTwistLimits</a> ()</td></tr>
+<tr class="memdesc:a3517f572d97358a940b5ce2282569155"><td class="mdescLeft">&#160;</td><td class="mdescRight">Remove the configured twist limits.  <br /></td></tr>
 <tr class="memitem:a1c7ebd7dba0a164e7499b42da00266c5" id="r_a1c7ebd7dba0a164e7499b42da00266c5"><td class="memItemLeft"><a class="el" href="classpdg_1_1_bone.html">Bone</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1c7ebd7dba0a164e7499b42da00266c5">diminish</a> (number influence, number seconds, int easing=<a class="el" href="namespacepdg.html#a7bcfd1177fc1c9a7d8550e89e3776fed">linearTween</a>)</td></tr>
 <tr class="memdesc:a1c7ebd7dba0a164e7499b42da00266c5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ease scripted bone influence back toward the running animation.  <br /></td></tr>
+<tr class="memitem:a4ea00e16463c582556d1f26e730d73f1" id="r_a4ea00e16463c582556d1f26e730d73f1"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#a4ea00e16463c582556d1f26e730d73f1">getChainTwist</a> ()</td></tr>
+<tr class="memdesc:a4ea00e16463c582556d1f26e730d73f1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sum resolved local twist through assigned parents.  <br /></td></tr>
+<tr class="memitem:a9df32f5804f37fd42bdb8bec3725809c" id="r_a9df32f5804f37fd42bdb8bec3725809c"><td class="memItemLeft">array&#160;</td><td class="memItemRight"><a class="el" href="#a9df32f5804f37fd42bdb8bec3725809c">getChildren</a> ()</td></tr>
+<tr class="memdesc:a9df32f5804f37fd42bdb8bec3725809c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the immediate skeletal children in rig order.  <br /></td></tr>
 <tr class="memitem:aed1f7623536072003b8a2bc55723c7ac" id="r_aed1f7623536072003b8a2bc55723c7ac"><td class="memItemLeft">uint&#160;</td><td class="memItemRight"><a class="el" href="#aed1f7623536072003b8a2bc55723c7ac">getId</a> ()</td></tr>
-<tr class="memitem:a539d6d4cbb69e242dac1199b3372176b" id="r_a539d6d4cbb69e242dac1199b3372176b"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#a539d6d4cbb69e242dac1199b3372176b">getIKMaxAngle</a> ()</td></tr>
-<tr class="memitem:a985cae51b834eec365e4b54f3d17302d" id="r_a985cae51b834eec365e4b54f3d17302d"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#a985cae51b834eec365e4b54f3d17302d">getIKMinAngle</a> ()</td></tr>
 <tr class="memitem:aa4679b761dedba3662e55b89a2d55b31" id="r_aa4679b761dedba3662e55b89a2d55b31"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#aa4679b761dedba3662e55b89a2d55b31">getInfluence</a> ()</td></tr>
+<tr class="memitem:a2349743c07f85d32e473dec313265d69" id="r_a2349743c07f85d32e473dec313265d69"><td class="memItemLeft"><a class="el" href="classpdg_1_1_joint.html">Joint</a>&#160;</td><td class="memItemRight"><a class="el" href="#a2349743c07f85d32e473dec313265d69">getJoint</a> ()</td></tr>
+<tr class="memdesc:a2349743c07f85d32e473dec313265d69"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the connection to this element's parent.  <br /></td></tr>
 <tr class="memitem:a11335e13e50af74108bf926dc1340b4b" id="r_a11335e13e50af74108bf926dc1340b4b"><td class="memItemLeft">string&#160;</td><td class="memItemRight"><a class="el" href="#a11335e13e50af74108bf926dc1340b4b">getName</a> ()</td></tr>
 <tr class="memitem:a42e0c28b301f06b0f849a0e00666da9f" id="r_a42e0c28b301f06b0f849a0e00666da9f"><td class="memItemLeft"><a class="el" href="classpdg_1_1_sprite.html">Sprite</a>&#160;</td><td class="memItemRight"><a class="el" href="#a42e0c28b301f06b0f849a0e00666da9f">getSprite</a> ()</td></tr>
-<tr class="memitem:af0d57018ece7cefdbb26e5cac3b9bad7" id="r_af0d57018ece7cefdbb26e5cac3b9bad7"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#af0d57018ece7cefdbb26e5cac3b9bad7">hasIKLimits</a> ()</td></tr>
+<tr class="memitem:a5daa338bb021b16fe40687c1387e8b08" id="r_a5daa338bb021b16fe40687c1387e8b08"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#a5daa338bb021b16fe40687c1387e8b08">getTwist</a> ()</td></tr>
+<tr class="memdesc:a5daa338bb021b16fe40687c1387e8b08"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the resolved local axial twist in radians.  <br /></td></tr>
+<tr class="memitem:a9c981097b6ac423a149ac3dd0c676cbf" id="r_a9c981097b6ac423a149ac3dd0c676cbf"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#a9c981097b6ac423a149ac3dd0c676cbf">getTwistBreakTorque</a> ()</td></tr>
+<tr class="memdesc:a9c981097b6ac423a149ac3dd0c676cbf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the configured twist break torque threshold.  <br /></td></tr>
+<tr class="memitem:a20343ac68e13c3392f2cfc1ba3b00290" id="r_a20343ac68e13c3392f2cfc1ba3b00290"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#a20343ac68e13c3392f2cfc1ba3b00290">getTwistMaxAngle</a> ()</td></tr>
+<tr class="memdesc:a20343ac68e13c3392f2cfc1ba3b00290"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the configured upper twist limit.  <br /></td></tr>
+<tr class="memitem:abb4e585b223202614ab292dbae9c6e6e" id="r_abb4e585b223202614ab292dbae9c6e6e"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#abb4e585b223202614ab292dbae9c6e6e">getTwistMinAngle</a> ()</td></tr>
+<tr class="memdesc:abb4e585b223202614ab292dbae9c6e6e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the configured lower twist limit.  <br /></td></tr>
+<tr class="memitem:a52db09935b15838b041b2589ac602ae3" id="r_a52db09935b15838b041b2589ac602ae3"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#a52db09935b15838b041b2589ac602ae3">getTwistStiffness</a> ()</td></tr>
+<tr class="memdesc:a52db09935b15838b041b2589ac602ae3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the configured torsional stiffness.  <br /></td></tr>
+<tr class="memitem:a3024dd01ca2700007f4f2d57b5e4428a" id="r_a3024dd01ca2700007f4f2d57b5e4428a"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#a3024dd01ca2700007f4f2d57b5e4428a">getTwistTorque</a> ()</td></tr>
+<tr class="memdesc:a3024dd01ca2700007f4f2d57b5e4428a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the torque transmitted through this axial joint.  <br /></td></tr>
+<tr class="memitem:a4a1948d9a0b79d30efb039fdfd06519a" id="r_a4a1948d9a0b79d30efb039fdfd06519a"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#a4a1948d9a0b79d30efb039fdfd06519a">getTwistWeight</a> ()</td></tr>
+<tr class="memdesc:a4a1948d9a0b79d30efb039fdfd06519a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the configured relative IK participation weight.  <br /></td></tr>
+<tr class="memitem:ab2cda399698f33092013a3283d080d3f" id="r_ab2cda399698f33092013a3283d080d3f"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#ab2cda399698f33092013a3283d080d3f">hasTwistChain</a> ()</td></tr>
+<tr class="memdesc:ab2cda399698f33092013a3283d080d3f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether this joint is assigned to a twist chain.  <br /></td></tr>
+<tr class="memitem:a327043ccfe5d0f3adf7bbfa4054b0e20" id="r_a327043ccfe5d0f3adf7bbfa4054b0e20"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#a327043ccfe5d0f3adf7bbfa4054b0e20">hasTwistLimits</a> ()</td></tr>
+<tr class="memdesc:a327043ccfe5d0f3adf7bbfa4054b0e20"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether twist limits currently apply.  <br /></td></tr>
 <tr class="memitem:ad86968cd22ad264ee18a623eef19c2b2" id="r_ad86968cd22ad264ee18a623eef19c2b2"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#ad86968cd22ad264ee18a623eef19c2b2">isAttached</a> ()</td></tr>
-<tr class="memitem:aceb083c18abd6b5deeb27e1b3cc2b59b" id="r_aceb083c18abd6b5deeb27e1b3cc2b59b"><td class="memItemLeft"><a class="el" href="classpdg_1_1_bone.html">Bone</a>&#160;</td><td class="memItemRight"><a class="el" href="#aceb083c18abd6b5deeb27e1b3cc2b59b">setIKLimits</a> (number minAngle, number maxAngle)</td></tr>
-<tr class="memdesc:aceb083c18abd6b5deeb27e1b3cc2b59b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set final local rotation limits.  <br /></td></tr>
-<tr class="memitem:a33ca276f46f7c4696755e71c900c5731" id="r_a33ca276f46f7c4696755e71c900c5731"><td class="memItemLeft"><a class="el" href="classpdg_1_1_bone.html">Bone</a>&#160;</td><td class="memItemRight"><a class="el" href="#a33ca276f46f7c4696755e71c900c5731">setIKLimits</a> (<a class="el" href="classpdg_1_1_physics_constraint.html">PhysicsConstraint</a> constraint)</td></tr>
-<tr class="memdesc:a33ca276f46f7c4696755e71c900c5731"><td class="mdescLeft">&#160;</td><td class="mdescRight">Share a live rotary limit with the bone.  <br /></td></tr>
+<tr class="memitem:a3ee46c45f05d317395197386e1a08d5d" id="r_a3ee46c45f05d317395197386e1a08d5d"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#a3ee46c45f05d317395197386e1a08d5d">isTwistBroken</a> ()</td></tr>
+<tr class="memdesc:a3ee46c45f05d317395197386e1a08d5d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check the latched twist break state.  <br /></td></tr>
+<tr class="memitem:a7822cfb2780a82789d29275330a49eee" id="r_a7822cfb2780a82789d29275330a49eee"><td class="memItemLeft"><a class="el" href="classpdg_1_1_bone.html">Bone</a>&#160;</td><td class="memItemRight"><a class="el" href="#a7822cfb2780a82789d29275330a49eee">resetTwistBreak</a> ()</td></tr>
+<tr class="memdesc:a7822cfb2780a82789d29275330a49eee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Repair a broken twist limit. Clears the flag and this <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a>'s direct torque input, then limits its requested angle to the restored available travel. In an assigned chain this retains the realizable chain request instead of clamping it to this joint's local bounds. An active tween continues subject to the restored limits. Torque from assigned descendants remains present; <a class="el" href="#a7822cfb2780a82789d29275330a49eee" title="Repair a broken twist limit. Clears the flag and this Bone&#39;s direct torque input, then limits its req...">resetTwistBreak()</a> does not clear their inputs.  <br /></td></tr>
+<tr class="memitem:a654396e8c2d58c779663f2503c9ab75b" id="r_a654396e8c2d58c779663f2503c9ab75b"><td class="memItemLeft"><a class="el" href="classpdg_1_1_bone.html">Bone</a>&#160;</td><td class="memItemRight"><a class="el" href="#a654396e8c2d58c779663f2503c9ab75b">setTwistBreakTorque</a> (number torque)</td></tr>
+<tr class="memdesc:a654396e8c2d58c779663f2503c9ab75b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the torque threshold for breaking twist limits.  <br /></td></tr>
+<tr class="memitem:a536e1bfbdc7fb497a813fa6b119ada0d" id="r_a536e1bfbdc7fb497a813fa6b119ada0d"><td class="memItemLeft"><a class="el" href="classpdg_1_1_bone.html">Bone</a>&#160;</td><td class="memItemRight"><a class="el" href="#a536e1bfbdc7fb497a813fa6b119ada0d">setTwistChain</a> (number weight=1, number stiffness=1)</td></tr>
+<tr class="memdesc:a536e1bfbdc7fb497a813fa6b119ada0d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Assign a joint to a weighted, compliant parent twist chain.  <br /></td></tr>
+<tr class="memitem:aeee1a7e197a807ca5fb5e428da935244" id="r_aeee1a7e197a807ca5fb5e428da935244"><td class="memItemLeft"><a class="el" href="classpdg_1_1_bone.html">Bone</a>&#160;</td><td class="memItemRight"><a class="el" href="#aeee1a7e197a807ca5fb5e428da935244">setTwistLimits</a> (number minimum, number maximum)</td></tr>
+<tr class="memdesc:aeee1a7e197a807ca5fb5e428da935244"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set independent twist angle limits. Bounds clamp without wrapping and may span multiple turns. Breaking releases these limits while preserving their configuration for <a class="el" href="#a7822cfb2780a82789d29275330a49eee" title="Repair a broken twist limit. Clears the flag and this Bone&#39;s direct torque input, then limits its req...">resetTwistBreak()</a>.  <br /></td></tr>
+<tr class="memitem:a399fe14b30572aaecdf3a71c1e69f6da" id="r_a399fe14b30572aaecdf3a71c1e69f6da"><td class="memItemLeft"><a class="el" href="classpdg_1_1_bone.html">Bone</a>&#160;</td><td class="memItemRight"><a class="el" href="#a399fe14b30572aaecdf3a71c1e69f6da">twistBy</a> (number radians, number seconds=0, int easing=<a class="el" href="namespacepdg.html#a65995f8e145befd5e1885d9856a086a5">easeInOutQuad</a>)</td></tr>
+<tr class="memdesc:a399fe14b30572aaecdf3a71c1e69f6da"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add rotation around the bone's longitudinal axis.  <br /></td></tr>
+<tr class="memitem:a114d9a0f80b4bf1f9790f79fa977fb0c" id="r_a114d9a0f80b4bf1f9790f79fa977fb0c"><td class="memItemLeft"><a class="el" href="classpdg_1_1_bone.html">Bone</a>&#160;</td><td class="memItemRight"><a class="el" href="#a114d9a0f80b4bf1f9790f79fa977fb0c">twistTo</a> (number radians, number seconds=0, int easing=<a class="el" href="namespacepdg.html#a65995f8e145befd5e1885d9856a086a5">easeInOutQuad</a>)</td></tr>
+<tr class="memdesc:a114d9a0f80b4bf1f9790f79fa977fb0c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set rotation around the bone's longitudinal axis.  <br /></td></tr>
 <tr class="inherit_header pub_methods_classpdg_1_1_animated"><td colspan="2">Public Member Functions inherited from <a class="el" href="classpdg_1_1_animated.html">Animated</a></td></tr>
 <tr class="memitem:adaa3c6a13ebc4e9d05a751528864f969 pub_methods_classpdg_1_1_animated" id="r_adaa3c6a13ebc4e9d05a751528864f969"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a> ()</td></tr>
 <tr class="memitem:af4cc13d494fd2ffdba0f74b0336c3970 pub_methods_classpdg_1_1_animated" id="r_af4cc13d494fd2ffdba0f74b0336c3970"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#af4cc13d494fd2ffdba0f74b0336c3970">addAnimationHelper</a> (<a class="el" href="classpdg_1_1_i_animation_helper.html">IAnimationHelper</a> helper)</td></tr>
@@ -158,8 +192,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ab98805c459af60d954546ca560090f47 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Join the following operand to the preceding parallel chain.  <br /></td></tr>
 <tr class="memitem:a0896acff3a693e471028ca1a6ffda73e pub_methods_classpdg_1_1_animated" id="r_a0896acff3a693e471028ca1a6ffda73e"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a0896acff3a693e471028ca1a6ffda73e">andThen</a> ()</td></tr>
 <tr class="memdesc:a0896acff3a693e471028ca1a6ffda73e pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start the next timed operation after the most recently scheduled operation finishes.  <br /></td></tr>
-<tr class="memitem:ac6fb308680d98db48c6dc2ac22ce46fa pub_methods_classpdg_1_1_animated" id="r_ac6fb308680d98db48c6dc2ac22ce46fa"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#ac6fb308680d98db48c6dc2ac22ce46fa">animate</a> (number deltaSeconds)</td></tr>
-<tr class="memdesc:ac6fb308680d98db48c6dc2ac22ce46fa pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance programmed animation by elapsed seconds.  <br /></td></tr>
+<tr class="memitem:ad60d7a54a788772288bcd6f744b1f283 pub_methods_classpdg_1_1_animated" id="r_ad60d7a54a788772288bcd6f744b1f283"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#ad60d7a54a788772288bcd6f744b1f283">animateValueBy</a> (string name, number value, number seconds, int easing=<a class="el" href="namespacepdg.html#a65995f8e145befd5e1885d9856a086a5">easeInOutQuad</a>)</td></tr>
+<tr class="memdesc:ad60d7a54a788772288bcd6f744b1f283 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tween a registered property by a relative numeric amount.  <br /></td></tr>
+<tr class="memitem:aa64e5cce1fda65f46eae073d93c27dd5 pub_methods_classpdg_1_1_animated" id="r_aa64e5cce1fda65f46eae073d93c27dd5"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#aa64e5cce1fda65f46eae073d93c27dd5">animateValueTo</a> (string name, number value, number seconds, int easing=<a class="el" href="namespacepdg.html#a65995f8e145befd5e1885d9856a086a5">easeInOutQuad</a>)</td></tr>
+<tr class="memdesc:aa64e5cce1fda65f46eae073d93c27dd5 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tween a registered property to an absolute numeric value.  <br /></td></tr>
 <tr class="memitem:ac5f77cb4d8473a4a18f3dadd45942b31 pub_methods_classpdg_1_1_animated" id="r_ac5f77cb4d8473a4a18f3dadd45942b31"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#ac5f77cb4d8473a4a18f3dadd45942b31">batch</a> ()</td></tr>
 <tr class="memdesc:ac5f77cb4d8473a4a18f3dadd45942b31 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Open an anonymous animation block.  <br /></td></tr>
 <tr class="memitem:ad1aee9d665ef83cd34cc2b7057bbde89 pub_methods_classpdg_1_1_animated" id="r_ad1aee9d665ef83cd34cc2b7057bbde89"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#ad1aee9d665ef83cd34cc2b7057bbde89">cancelSchedule</a> ()</td></tr>
@@ -216,6 +252,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a598b3a1b6d245dd8f64abeaf45fd2ded pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read axis-aligned logical bounds.  <br /></td></tr>
 <tr class="memitem:a992aa45c6a578895aeb65d7408577f1e pub_methods_classpdg_1_1_animated" id="r_a992aa45c6a578895aeb65d7408577f1e"><td class="memItemLeft"><a class="el" href="classpdg_1_1_offset.html">Offset</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a992aa45c6a578895aeb65d7408577f1e">getCenterOffset</a> ()</td></tr>
 <tr class="memdesc:a992aa45c6a578895aeb65d7408577f1e pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the rotation-center offset.  <br /></td></tr>
+<tr class="memitem:a4edd9888cdb54ced4532de9371fbcbff pub_methods_classpdg_1_1_animated" id="r_a4edd9888cdb54ced4532de9371fbcbff"><td class="memItemLeft"><a class="el" href="classpdg_1_1_sound_emitter.html">SoundEmitter</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a4edd9888cdb54ced4532de9371fbcbff">getDrawingSoundEmitter</a> (string name, uint occurrence=0)</td></tr>
 <tr class="memitem:ae8888785e7371feff75ccd464f0deb4e pub_methods_classpdg_1_1_animated" id="r_ae8888785e7371feff75ccd464f0deb4e"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#ae8888785e7371feff75ccd464f0deb4e">getHeight</a> ()</td></tr>
 <tr class="memdesc:ae8888785e7371feff75ccd464f0deb4e pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read logical height.  <br /></td></tr>
 <tr class="memitem:aa714e1609dbfece14083f67edbdaac9b pub_methods_classpdg_1_1_animated" id="r_aa714e1609dbfece14083f67edbdaac9b"><td class="memItemLeft"><a class="el" href="classpdg_1_1_point.html">Point</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#aa714e1609dbfece14083f67edbdaac9b">getLocation</a> ()</td></tr>
@@ -284,6 +321,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a333095cab3209793d23b1ad2b7b86603 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pause scheduled animations and their delays.  <br /></td></tr>
 <tr class="memitem:a9ff9e5417ac5ce0ad50fddf4b1f0e6a1 pub_methods_classpdg_1_1_animated" id="r_a9ff9e5417ac5ce0ad50fddf4b1f0e6a1"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a9ff9e5417ac5ce0ad50fddf4b1f0e6a1">playScript</a> (string name)</td></tr>
 <tr class="memdesc:a9ff9e5417ac5ce0ad50fddf4b1f0e6a1 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Instantiate a named animation script on this target.  <br /></td></tr>
+<tr class="memitem:a457802a41b580fa237d78e4491cfa02a pub_methods_classpdg_1_1_animated" id="r_a457802a41b580fa237d78e4491cfa02a"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a457802a41b580fa237d78e4491cfa02a">registerAnimatedValue</a> (string name, function getter, function setter)</td></tr>
+<tr class="memdesc:a457802a41b580fa237d78e4491cfa02a pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bind a named numeric property to synchronous accessors.  <br /></td></tr>
+<tr class="memitem:a29742e207060ecb1e71eb902097a947c pub_methods_classpdg_1_1_animated" id="r_a29742e207060ecb1e71eb902097a947c"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a29742e207060ecb1e71eb902097a947c">registerAnimatedValue</a> (string name, object object, string property)</td></tr>
+<tr class="memdesc:a29742e207060ecb1e71eb902097a947c pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bind a named numeric property on an application object.  <br /></td></tr>
 <tr class="memitem:aa60cccef6dd0e7362edf101cc3b98cd6 pub_methods_classpdg_1_1_animated" id="r_aa60cccef6dd0e7362edf101cc3b98cd6"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#aa60cccef6dd0e7362edf101cc3b98cd6">removeAnimationHelper</a> (<a class="el" href="classpdg_1_1_i_animation_helper.html">IAnimationHelper</a> helper)</td></tr>
 <tr class="memdesc:aa60cccef6dd0e7362edf101cc3b98cd6 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retire a specific animation helper.  <br /></td></tr>
 <tr class="memitem:ac6c2f7051f916b1b225cc6d28966f5db pub_methods_classpdg_1_1_animated" id="r_ac6c2f7051f916b1b225cc6d28966f5db"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#ac6c2f7051f916b1b225cc6d28966f5db">repeat</a> ()</td></tr>
@@ -341,8 +382,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a90029227183d5ce49e75bcedfbc66ed7 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Divide the preceding block playback rate.  <br /></td></tr>
 <tr class="memitem:ac7ef9bac5dc23cdef183a248c2447f89 pub_methods_classpdg_1_1_animated" id="r_ac7ef9bac5dc23cdef183a248c2447f89"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#ac7ef9bac5dc23cdef183a248c2447f89">speedUp</a> (number factor, number seconds, int easing=<a class="el" href="namespacepdg.html#a7bcfd1177fc1c9a7d8550e89e3776fed">linearTween</a>)</td></tr>
 <tr class="memdesc:ac7ef9bac5dc23cdef183a248c2447f89 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Increase the preceding block playback rate.  <br /></td></tr>
-<tr class="memitem:a56e7d9cafb40be94c9851694ba30052d pub_methods_classpdg_1_1_animated" id="r_a56e7d9cafb40be94c9851694ba30052d"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a56e7d9cafb40be94c9851694ba30052d">stagger</a> (number intervalSeconds)</td></tr>
-<tr class="memdesc:a56e7d9cafb40be94c9851694ba30052d pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classpdg_1_1_offset.html" title="offset within a 2D coordinate system">Offset</a> the selected block's start across successive <a class="el" href="classpdg_1_1_troupe.html" title="Animate a collection of targets with one script clock.">Troupe</a> members.  <br /></td></tr>
+<tr class="memitem:a0c436dd2330889b9c41e41cc5d41d722 pub_methods_classpdg_1_1_animated" id="r_a0c436dd2330889b9c41e41cc5d41d722"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a0c436dd2330889b9c41e41cc5d41d722">stagger</a> (number intervalSeconds, <a class="el" href="group___structured_data_types.html#structpdg_1_1_stagger_options">StaggerOptions</a> options=undefined)</td></tr>
+<tr class="memdesc:a0c436dd2330889b9c41e41cc5d41d722 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classpdg_1_1_offset.html" title="offset within a 2D coordinate system">Offset</a> the selected block's start across successive <a class="el" href="classpdg_1_1_troupe.html" title="Animate a collection of targets with one script clock.">Troupe</a> members.  <br /></td></tr>
 <tr class="memitem:a4e1a1291fbc6804c014a893c19827fae pub_methods_classpdg_1_1_animated" id="r_a4e1a1291fbc6804c014a893c19827fae"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a4e1a1291fbc6804c014a893c19827fae">stopGrowing</a> ()</td></tr>
 <tr class="memdesc:a4e1a1291fbc6804c014a893c19827fae pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stop all programmed changes to logical size.  <br /></td></tr>
 <tr class="memitem:a381a2cb9974538e11913f9f1b2e0daae pub_methods_classpdg_1_1_animated" id="r_a381a2cb9974538e11913f9f1b2e0daae"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a381a2cb9974538e11913f9f1b2e0daae">stopIt</a> ()</td></tr>
@@ -357,6 +398,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a563b979c48649710166579236116aa5f pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Multiply logical width and height by independent factors.  <br /></td></tr>
 <tr class="memitem:ab8e6efcdf6322504cc5684376e671b8d pub_methods_classpdg_1_1_animated" id="r_ab8e6efcdf6322504cc5684376e671b8d"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#ab8e6efcdf6322504cc5684376e671b8d">triggerEvent</a> (string name)</td></tr>
 <tr class="memdesc:ab8e6efcdf6322504cc5684376e671b8d pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Emit a custom named animation event or record an event step.  <br /></td></tr>
+<tr class="memitem:af655159cd8e99748b985660fb74cfcbb pub_methods_classpdg_1_1_animated" id="r_af655159cd8e99748b985660fb74cfcbb"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#af655159cd8e99748b985660fb74cfcbb">unregisterAnimatedValue</a> (string name)</td></tr>
+<tr class="memdesc:af655159cd8e99748b985660fb74cfcbb pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release a runtime property binding while the schedule is empty.  <br /></td></tr>
 <tr class="memitem:a8b12690b3aaf58aed03f76594f6e7727 pub_methods_classpdg_1_1_animated" id="r_a8b12690b3aaf58aed03f76594f6e7727"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a8b12690b3aaf58aed03f76594f6e7727">until</a> (function evaluator)</td></tr>
 <tr class="memdesc:a8b12690b3aaf58aed03f76594f6e7727 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finish the preceding block when its evaluator returns true.  <br /></td></tr>
 <tr class="memitem:a3e2ac57fae74ef9606ca97e81fa9a187 pub_methods_classpdg_1_1_animated" id="r_a3e2ac57fae74ef9606ca97e81fa9a187"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a3e2ac57fae74ef9606ca97e81fa9a187">wait</a> (number durationSeconds)</td></tr>
@@ -390,31 +433,43 @@ Additional Inherited Members</h2></td></tr>
 </div><!-- fragment --></dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classpdg_1_1_sprite.html#aca480e671f56fd3da8b3d961cf775fbf" title="Enable pose access using a reference clip.">Sprite::enableAnimationPose()</a>, <a class="el" href="classpdg_1_1_sprite.html#a0711cd98e46b3c8711ad7a36e205aa48" title="Get animated controls for a bone in the current rig.">Sprite::getBone()</a>, <a class="el" href="classpdg_1_1_animated.html" title="something that can be automatically moved, spun or resized over time.">Animated</a> </dd></dl>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a3202f90a9b6fe873698158fc1abaccca" name="a3202f90a9b6fe873698158fc1abaccca"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3202f90a9b6fe873698158fc1abaccca">&#9670;&#160;</a></span>animate()</h2>
+<a id="a7f094d6149d7d9d847ef90836d794bd5" name="a7f094d6149d7d9d847ef90836d794bd5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7f094d6149d7d9d847ef90836d794bd5">&#9670;&#160;</a></span>applyTwistTorque()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">boolean animate </td>
+          <td class="memname"><a class="el" href="classpdg_1_1_bone.html">Bone</a> applyTwistTorque </td>
           <td>(</td>
-          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>seconds</em></span></td><td>)</td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>torque</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
+<p>Supply torque to the data-only axial joint. </p>
+<p>This input replaces the last torque supplied directly to this <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a>. In an assigned chain, it is transmitted unchanged through assigned parents, including a locked joint with limits [0,0]. Other local and descendant torque inputs add algebraically. An unassigned parent stops propagation and is not loaded. <a class="el" href="classpdg_1_1_joint.html">Joint</a> weights bias IK angle requests; they do not scale transmitted torque.</p>
+<p>Assigned joints deform elastically by transmitted torque / stiffness, added to the resolved animated angle and clamped by unbroken limits. This is a static scalar torsion model: repeated inputs and queries do not accumulate angle, and there is no inertia, damping, time integration, or Chipmunk body response. For standalone controls, torque retains its original role as a break check and does not deform the angle. Call <a class="el" href="#a536e1bfbdc7fb497a813fa6b119ada0d" title="Assign a joint to a weighted, compliant parent twist chain.">setTwistChain()</a> to enable elastic deformation.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">torque</td><td>Finite signed axial torque, in the same units as the configured threshold. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> for chaining. Invalid torque throws without changing state. The assigned-chain failure rule uses every joint's available travel before allowing a torque-threshold failure; see <a class="el" href="#a654396e8c2d58c779663f2503c9ab75b" title="Set the torque threshold for breaking twist limits.">setTwistBreakTorque()</a>. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a654396e8c2d58c779663f2503c9ab75b" title="Set the torque threshold for breaking twist limits.">setTwistBreakTorque()</a>, <a class="el" href="#a3ee46c45f05d317395197386e1a08d5d" title="Check the latched twist break state.">isTwistBroken()</a>, <a class="el" href="#a3024dd01ca2700007f4f2d57b5e4428a" title="Read the torque transmitted through this axial joint.">getTwistTorque()</a> </dd></dl>
+
 </div>
 </div>
-<a id="a5c50af3edab0909ab062aeb8e2f742d6" name="a5c50af3edab0909ab062aeb8e2f742d6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5c50af3edab0909ab062aeb8e2f742d6">&#9670;&#160;</a></span>clearIKLimits()</h2>
+<a id="ac98f15c4d56fca13b56cd3c0acf6512c" name="ac98f15c4d56fca13b56cd3c0acf6512c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac98f15c4d56fca13b56cd3c0acf6512c">&#9670;&#160;</a></span>clearTwistChain()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classpdg_1_1_bone.html">Bone</a> clearIKLimits </td>
+          <td class="memname"><a class="el" href="classpdg_1_1_bone.html">Bone</a> clearTwistChain </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -422,8 +477,28 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Remove this <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a>'s explicit limit override. </p>
-<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> for chaining. Existing <a class="el" href="classpdg_1_1_part.html" title="An independently animated part owned by a Sprite.">Part</a>, IK and physical-joint limits still apply. </dd></dl>
+<p>Remove this joint's chain assignment. Descendant propagation stops before this joint. Its local angle request, limits, stiffness, weight, direct torque input and broken state are retained as standalone controls. Higher ancestors remain assigned but are unreachable through this gap. </p>
+<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> for chaining. </dd></dl>
+
+</div>
+</div>
+<a id="a3517f572d97358a940b5ce2282569155" name="a3517f572d97358a940b5ce2282569155"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3517f572d97358a940b5ce2282569155">&#9670;&#160;</a></span>clearTwistLimits()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_bone.html">Bone</a> clearTwistLimits </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Remove the configured twist limits. </p>
+<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> for chaining. The broken flag is retained. </dd></dl>
 
 </div>
 </div>
@@ -469,6 +544,46 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="a4ea00e16463c582556d1f26e730d73f1" name="a4ea00e16463c582556d1f26e730d73f1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4ea00e16463c582556d1f26e730d73f1">&#9670;&#160;</a></span>getChainTwist()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">number getChainTwist </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Sum resolved local twist through assigned parents. </p>
+<dl class="section return"><dt>Returns</dt><dd>Total angle in radians, including held torque deformation and other requests sharing those joints. An unassigned joint returns only its local twist. Queries never advance clocks or alter inputs, angles, or break flags. </dd></dl>
+
+</div>
+</div>
+<a id="a9df32f5804f37fd42bdb8bec3725809c" name="a9df32f5804f37fd42bdb8bec3725809c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9df32f5804f37fd42bdb8bec3725809c">&#9670;&#160;</a></span>getChildren()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">array getChildren </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Read the immediate skeletal children in rig order. </p>
+<dl class="section return"><dt>Returns</dt><dd>Child <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> handles, or an empty collection for a terminal bone. Native handles are borrowed from the <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a>; JavaScript wrappers retain them. Invalidated <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> handles throw. Query outside pose modifier callbacks. </dd></dl>
+
+</div>
+</div>
 <a id="aed1f7623536072003b8a2bc55723c7ac" name="aed1f7623536072003b8a2bc55723c7ac"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aed1f7623536072003b8a2bc55723c7ac">&#9670;&#160;</a></span>getId()</h2>
 
@@ -477,40 +592,6 @@ Additional Inherited Members</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname">uint getId </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a539d6d4cbb69e242dac1199b3372176b" name="a539d6d4cbb69e242dac1199b3372176b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a539d6d4cbb69e242dac1199b3372176b">&#9670;&#160;</a></span>getIKMaxAngle()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">number getIKMaxAngle </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a985cae51b834eec365e4b54f3d17302d" name="a985cae51b834eec365e4b54f3d17302d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a985cae51b834eec365e4b54f3d17302d">&#9670;&#160;</a></span>getIKMinAngle()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">number getIKMinAngle </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
@@ -534,6 +615,26 @@ Additional Inherited Members</h2></td></tr>
         </tr>
       </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2349743c07f85d32e473dec313265d69" name="a2349743c07f85d32e473dec313265d69"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2349743c07f85d32e473dec313265d69">&#9670;&#160;</a></span>getJoint()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_joint.html">Joint</a> getJoint </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Read the connection to this element's parent. </p>
+<dl class="section return"><dt>Returns</dt><dd>The shared <a class="el" href="classpdg_1_1_joint.html">Joint</a>, or null for a root or an unconnected <a class="el" href="classpdg_1_1_part.html" title="An independently animated part owned by a Sprite.">Part</a>. <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> and its corresponding <a class="el" href="classpdg_1_1_part.html" title="An independently animated part owned by a Sprite.">Part</a> return the same connection. Native references are borrowed; retain with addRef/release to keep a handle after removal. JavaScript wrappers retain their native handle. Detached handles never silently reconnect to a replacement rig. </dd></dl>
 
 </div>
 </div>
@@ -571,20 +672,183 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="af0d57018ece7cefdbb26e5cac3b9bad7" name="af0d57018ece7cefdbb26e5cac3b9bad7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af0d57018ece7cefdbb26e5cac3b9bad7">&#9670;&#160;</a></span>hasIKLimits()</h2>
+<a id="a5daa338bb021b16fe40687c1387e8b08" name="a5daa338bb021b16fe40687c1387e8b08"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5daa338bb021b16fe40687c1387e8b08">&#9670;&#160;</a></span>getTwist()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">boolean hasIKLimits </td>
+          <td class="memname">number getTwist </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Read the resolved local axial twist in radians. </p>
+<dl class="section return"><dt>Returns</dt><dd>The joint's angle after chain allocation, elastic torque deformation and limits. Queries never advance clocks. <a class="el" href="#a4ea00e16463c582556d1f26e730d73f1" title="Sum resolved local twist through assigned parents.">getChainTwist()</a> sums local angles through the chain. </dd></dl>
+
+</div>
+</div>
+<a id="a9c981097b6ac423a149ac3dd0c676cbf" name="a9c981097b6ac423a149ac3dd0c676cbf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9c981097b6ac423a149ac3dd0c676cbf">&#9670;&#160;</a></span>getTwistBreakTorque()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">number getTwistBreakTorque </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Read the configured twist break torque threshold. </p>
+<dl class="section return"><dt>Returns</dt><dd>Torque magnitude; zero disables breaking. </dd></dl>
+
+</div>
+</div>
+<a id="a20343ac68e13c3392f2cfc1ba3b00290" name="a20343ac68e13c3392f2cfc1ba3b00290"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a20343ac68e13c3392f2cfc1ba3b00290">&#9670;&#160;</a></span>getTwistMaxAngle()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">number getTwistMaxAngle </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Read the configured upper twist limit. </p>
+<dl class="section return"><dt>Returns</dt><dd>Angle in radians, retained after breaking or clearing; initially zero. </dd></dl>
+
+</div>
+</div>
+<a id="abb4e585b223202614ab292dbae9c6e6e" name="abb4e585b223202614ab292dbae9c6e6e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abb4e585b223202614ab292dbae9c6e6e">&#9670;&#160;</a></span>getTwistMinAngle()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">number getTwistMinAngle </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Read the configured lower twist limit. </p>
+<dl class="section return"><dt>Returns</dt><dd>Angle in radians, retained after breaking or clearing; initially zero. </dd></dl>
+
+</div>
+</div>
+<a id="a52db09935b15838b041b2589ac602ae3" name="a52db09935b15838b041b2589ac602ae3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a52db09935b15838b041b2589ac602ae3">&#9670;&#160;</a></span>getTwistStiffness()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">number getTwistStiffness </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Read the configured torsional stiffness. </p>
+<dl class="section return"><dt>Returns</dt><dd>Positive torque per radian; initially one. </dd></dl>
+
+</div>
+</div>
+<a id="a3024dd01ca2700007f4f2d57b5e4428a" name="a3024dd01ca2700007f4f2d57b5e4428a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3024dd01ca2700007f4f2d57b5e4428a">&#9670;&#160;</a></span>getTwistTorque()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">number getTwistTorque </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Read the torque transmitted through this axial joint. </p>
+<dl class="section return"><dt>Returns</dt><dd>Signed sum of direct and assigned descendant inputs; initially zero. <a class="el" href="#a7822cfb2780a82789d29275330a49eee" title="Repair a broken twist limit. Clears the flag and this Bone&#39;s direct torque input, then limits its req...">resetTwistBreak()</a> clears this <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a>'s direct input; descendant inputs may still load it. </dd></dl>
+
+</div>
+</div>
+<a id="a4a1948d9a0b79d30efb039fdfd06519a" name="a4a1948d9a0b79d30efb039fdfd06519a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4a1948d9a0b79d30efb039fdfd06519a">&#9670;&#160;</a></span>getTwistWeight()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">number getTwistWeight </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Read the configured relative IK participation weight. </p>
+<dl class="section return"><dt>Returns</dt><dd>Nonnegative weight; initially one. It does not scale transmitted torque. </dd></dl>
+
+</div>
+</div>
+<a id="ab2cda399698f33092013a3283d080d3f" name="ab2cda399698f33092013a3283d080d3f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab2cda399698f33092013a3283d080d3f">&#9670;&#160;</a></span>hasTwistChain()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">boolean hasTwistChain </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Check whether this joint is assigned to a twist chain. </p>
+<dl class="section return"><dt>Returns</dt><dd>True after <a class="el" href="#a536e1bfbdc7fb497a813fa6b119ada0d" title="Assign a joint to a weighted, compliant parent twist chain.">setTwistChain()</a>, false initially or after <a class="el" href="#ac98f15c4d56fca13b56cd3c0acf6512c" title="Remove this joint&#39;s chain assignment. Descendant propagation stops before this joint....">clearTwistChain()</a>. </dd></dl>
+
+</div>
+</div>
+<a id="a327043ccfe5d0f3adf7bbfa4054b0e20" name="a327043ccfe5d0f3adf7bbfa4054b0e20"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a327043ccfe5d0f3adf7bbfa4054b0e20">&#9670;&#160;</a></span>hasTwistLimits()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">boolean hasTwistLimits </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Check whether twist limits currently apply. </p>
+<dl class="section return"><dt>Returns</dt><dd>True when configured and unbroken. </dd></dl>
 
 </div>
 </div>
@@ -605,14 +869,131 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
-<a id="aceb083c18abd6b5deeb27e1b3cc2b59b" name="aceb083c18abd6b5deeb27e1b3cc2b59b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aceb083c18abd6b5deeb27e1b3cc2b59b">&#9670;&#160;</a></span>setIKLimits() <span class="overload">[1/2]</span></h2>
+<a id="a3ee46c45f05d317395197386e1a08d5d" name="a3ee46c45f05d317395197386e1a08d5d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3ee46c45f05d317395197386e1a08d5d">&#9670;&#160;</a></span>isTwistBroken()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classpdg_1_1_bone.html">Bone</a> setIKLimits </td>
+          <td class="memname">boolean isTwistBroken </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Check the latched twist break state. </p>
+<dl class="section return"><dt>Returns</dt><dd>True after an allowed torque-threshold failure; initially false. </dd></dl>
+
+</div>
+</div>
+<a id="a7822cfb2780a82789d29275330a49eee" name="a7822cfb2780a82789d29275330a49eee"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7822cfb2780a82789d29275330a49eee">&#9670;&#160;</a></span>resetTwistBreak()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_bone.html">Bone</a> resetTwistBreak </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Repair a broken twist limit. Clears the flag and this <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a>'s direct torque input, then limits its requested angle to the restored available travel. In an assigned chain this retains the realizable chain request instead of clamping it to this joint's local bounds. An active tween continues subject to the restored limits. Torque from assigned descendants remains present; <a class="el" href="#a7822cfb2780a82789d29275330a49eee" title="Repair a broken twist limit. Clears the flag and this Bone&#39;s direct torque input, then limits its req...">resetTwistBreak()</a> does not clear their inputs. </p>
+<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> for chaining. </dd></dl>
+
+</div>
+</div>
+<a id="a654396e8c2d58c779663f2503c9ab75b" name="a654396e8c2d58c779663f2503c9ab75b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a654396e8c2d58c779663f2503c9ab75b">&#9670;&#160;</a></span>setTwistBreakTorque()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_bone.html">Bone</a> setTwistBreakTorque </td>
+          <td>(</td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>torque</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set the torque threshold for breaking twist limits. </p>
+<p>Breaking uses the magnitude of transmitted torque. For an assigned chain, <a class="el" href="#a7f094d6149d7d9d847ef90836d794bd5" title="Supply torque to the data-only axial joint.">applyTwistTorque()</a> first resolves animated angles, torque deformation and limits. Breaking is permitted only when every movable joint has exhausted its angular travel in its own loading direction. A locked joint [0,0] is already exhausted and still transmits torque. Then each joint whose transmitted torque strictly exceeds its positive threshold latches its broken flag and releases its limits.</p>
+<p>This is an animation rule that deliberately permits a weak joint to exceed its threshold while another joint still has available travel. Torque remains a transmitted load; it is not subtracted or consumed by parent joints. Zero disables breaking. An unbounded or already broken joint can keep yielding and prevents further chain breaks until bounded travel is restored.</p>
+<p>Standalone controls retain the immediate torque-threshold check. No physical joint is disconnected and no bone is detached.</p>
+<p>Changing the threshold affects subsequent torque inputs. Reducing torque or disabling breaking does not clear an already latched flag. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">torque</td><td>Finite nonnegative torque magnitude; zero disables breaking (default). Use the same torque units as the simulation supplying the input. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> for chaining. Invalid thresholds throw. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a7f094d6149d7d9d847ef90836d794bd5" title="Supply torque to the data-only axial joint.">applyTwistTorque()</a>, <a class="el" href="classpdg_1_1_joint_attributes.html#a628ec66baaab18004fefa69451354e66">JointAttributes::setBreakTorque()</a> </dd></dl>
+
+</div>
+</div>
+<a id="a536e1bfbdc7fb497a813fa6b119ada0d" name="a536e1bfbdc7fb497a813fa6b119ada0d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a536e1bfbdc7fb497a813fa6b119ada0d">&#9670;&#160;</a></span>setTwistChain()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_bone.html">Bone</a> setTwistChain </td>
+          <td>(</td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>weight</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>stiffness</em></span><span class="paramdefsep"> = </span><span class="paramdefval">1</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Assign a joint to a weighted, compliant parent twist chain. </p>
+<p>The chain includes this <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> and consecutively assigned authored parents. It stops before the first unassigned parent, even if a higher ancestor is assigned. <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> handle creation, limits and <a class="el" href="#a114d9a0f80b4bf1f9790f79fa977fb0c" title="Set rotation around the bone&#39;s longitudinal axis.">twistTo()</a>/twistBy() alone do not assign a chain. Assign every participating joint explicitly, including locked intermediate joints.</p>
+<p>An IK angle request distributes according to weight / stiffness. When a joint reaches a local bound, the remaining requested angle is redistributed among joints with positive weight and remaining travel. Unused angle is discarded when all participating ranges are exhausted. Zero weight disables IK allocation at that joint while it continues transmitting torque. Use limits [0,0] to prevent elastic twist as well.</p>
+<p>Each <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> can retain its own animated request. Descendant requests use available travel before ancestor requests; equal-depth requests use stable rig-ID order. These requests add to resolved local angles without accumulating across queries. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">weight</td><td>Finite nonnegative relative IK participation weight; default one. </td></tr>
+    <tr><td class="paramname">stiffness</td><td>Finite positive torsional stiffness in torque per radian; default one. Higher stiffness means less deformation under a given torque and a smaller IK share at equal weight. Invalid values or unrepresentable compliance throw. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> for chaining. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>This is scalar axial twist data. Planar rig transforms, attachments, artwork and physical bodies are unchanged. Enable the <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a>'s animation pose first.</dd></dl>
+<dl class="section user"><dt>Example</dt><dd><div class="fragment"><div class="line">const deg = Math.PI / 180;</div>
+<div class="line">const ankle = sprite.getBone(&#39;left_foot&#39;);</div>
+<div class="line">const knee = sprite.getBone(&#39;left_shin&#39;);</div>
+<div class="line">const hip = sprite.getBone(&#39;left_thigh&#39;);</div>
+<div class="line">ankle.setTwistChain(1, 4).setTwistLimits(-5*deg, 45*deg).setTwistBreakTorque(10);</div>
+<div class="line">knee.setTwistChain(0, 4).setTwistLimits(0, 0).setTwistBreakTorque(20);</div>
+<div class="line">hip.setTwistChain(1, 4).setTwistLimits(-10*deg, 45*deg).setTwistBreakTorque(30);</div>
+<div class="line">// Leave the pelvis unassigned. A 60-degree target becomes 30 at ankle and hip.</div>
+<div class="line">ankle.twistTo(60*deg, 0.3);</div>
+<div class="line">// With no animated angle, torque 2 elastically twists each movable joint by 0.5 rad.</div>
+<div class="line">ankle.cancelSchedule().twistTo(0).applyTwistTorque(2);</div>
+</div><!-- fragment --> </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ac98f15c4d56fca13b56cd3c0acf6512c" title="Remove this joint&#39;s chain assignment. Descendant propagation stops before this joint....">clearTwistChain()</a>, <a class="el" href="#a4ea00e16463c582556d1f26e730d73f1" title="Sum resolved local twist through assigned parents.">getChainTwist()</a>, <a class="el" href="#a7f094d6149d7d9d847ef90836d794bd5" title="Supply torque to the data-only axial joint.">applyTwistTorque()</a> </dd></dl>
+
+</div>
+</div>
+<a id="aeee1a7e197a807ca5fb5e428da935244" name="aeee1a7e197a807ca5fb5e428da935244"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeee1a7e197a807ca5fb5e428da935244">&#9670;&#160;</a></span>setTwistLimits()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_bone.html">Bone</a> setTwistLimits </td>
           <td>(</td>
           <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>minimum</em></span>, </td>
         </tr>
@@ -624,44 +1005,112 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Set final local rotation limits. </p>
+<p>Set independent twist angle limits. Bounds clamp without wrapping and may span multiple turns. Breaking releases these limits while preserving their configuration for <a class="el" href="#a7822cfb2780a82789d29275330a49eee" title="Repair a broken twist limit. Clears the flag and this Bone&#39;s direct torque input, then limits its req...">resetTwistBreak()</a>. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">minimum</td><td>Finite lower angle in radians. </td></tr>
-    <tr><td class="paramname">maximum</td><td>Finite upper angle, no smaller than minimum and at most one turn above it. </td></tr>
+    <tr><td class="paramname">maximum</td><td>Finite upper angle, no smaller than minimum. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> for chaining. Invalid ranges throw without changing the limits. </dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a5c50af3edab0909ab062aeb8e2f742d6" title="Remove this Bone&#39;s explicit limit override.">clearIKLimits()</a> </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> for chaining. Invalid ranges throw without changing state. </dd></dl>
 
 </div>
 </div>
-<a id="a33ca276f46f7c4696755e71c900c5731" name="a33ca276f46f7c4696755e71c900c5731"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a33ca276f46f7c4696755e71c900c5731">&#9670;&#160;</a></span>setIKLimits() <span class="overload">[2/2]</span></h2>
+<a id="a399fe14b30572aaecdf3a71c1e69f6da" name="a399fe14b30572aaecdf3a71c1e69f6da"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a399fe14b30572aaecdf3a71c1e69f6da">&#9670;&#160;</a></span>twistBy()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classpdg_1_1_bone.html">Bone</a> setIKLimits </td>
+          <td class="memname"><a class="el" href="classpdg_1_1_bone.html">Bone</a> twistBy </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="classpdg_1_1_physics_constraint.html">PhysicsConstraint</a></td>          <td class="paramname"><span class="paramname"><em>constraint</em></span></td><td>)</td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>radians</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
           <td></td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>seconds</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>easing</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="namespacepdg.html#a65995f8e145befd5e1885d9856a086a5">easeInOutQuad</a></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Share a live rotary limit with the bone. </p>
-<p>The constraint must join this bone's physical <a class="el" href="classpdg_1_1_part.html" title="An independently animated part owned by a Sprite.">Part</a> and its physical parent. Changes to the constraint update limits immediately. Disconnecting it releases its limit; <a class="el" href="#a5c50af3edab0909ab062aeb8e2f742d6" title="Remove this Bone&#39;s explicit limit override.">clearIKLimits()</a> removes the explicit association without disconnecting physics. Automatically discovered physical or IK limits may still apply.</p>
+<p>Add rotation around the bone's longitudinal axis. </p>
+<dl class="section note"><dt>Note</dt><dd>Parameter <code>easing:</code> <a class="el" href="group___structured_data_types.html#structpdg_1_1_easing_function" title="EasingFunction">EasingFunction</a>.</dd></dl>
+<p>Twist is a data channel starting at zero. It preserves full turns and never changes planar rotation, child attachments, physics, or artwork. Use <a class="el" href="#a5daa338bb021b16fe40687c1387e8b08" title="Read the resolved local axial twist in radians.">getTwist()</a> to factor it into other animations. Only bone debug drawing shows its angle, as a blue dial pointer (red after breaking).</p>
+<p>Uses <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> scheduling, easing, pause, cancellation, scripts and completion. Completed twist persists. <a class="el" href="#a1c7ebd7dba0a164e7499b42da00266c5" title="Ease scripted bone influence back toward the running animation.">diminish()</a> blends twist toward zero; zero influence releases it. For standalone controls, new twist requests start at the displayed, limited angle. With <a class="el" href="#a536e1bfbdc7fb497a813fa6b119ada0d" title="Assign a joint to a weighted, compliant parent twist chain.">setTwistChain()</a>, the requested angle is distributed through assigned parents; new requests start at the portion of the preceding request the chain could realize. Held torque adds elastic deformation independently of animation influence.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">constraint</td><td>Active rotary limit for this bone's physical joint. </td></tr>
+    <tr><td class="paramname">radians</td><td>Finite signed angle increment in radians. </td></tr>
+    <tr><td class="paramname">seconds</td><td>Finite nonnegative seconds; default zero. </td></tr>
+    <tr><td class="paramname">easing</td><td>Easing function constant; default <a class="el" href="namespacepdg.html#a65995f8e145befd5e1885d9856a086a5">pdg::easeInOutQuad</a>. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> for chaining; incompatible constraints throw. </dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="classpdg_1_1_physics_constraint.html#a4b2308e9916582d605c640201448e42d" title="Change both bounds of a rotary-limit constraint.">PhysicsConstraint::setAngleLimits()</a>, <a class="el" href="#a5c50af3edab0909ab062aeb8e2f742d6" title="Remove this Bone&#39;s explicit limit override.">clearIKLimits()</a> </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> for chaining. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Obtain the <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> from a <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> with an enabled animation pose. Edits inside pose callbacks and reads or edits on invalidated handles throw. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a5daa338bb021b16fe40687c1387e8b08" title="Read the resolved local axial twist in radians.">getTwist()</a>, <a class="el" href="#aeee1a7e197a807ca5fb5e428da935244" title="Set independent twist angle limits. Bounds clamp without wrapping and may span multiple turns....">setTwistLimits()</a>, <a class="el" href="#a654396e8c2d58c779663f2503c9ab75b" title="Set the torque threshold for breaking twist limits.">setTwistBreakTorque()</a> </dd></dl>
+
+<p class="reference">References <a class="el" href="namespacepdg.html#a65995f8e145befd5e1885d9856a086a5">pdg::easeInOutQuad</a>.</p>
+
+</div>
+</div>
+<a id="a114d9a0f80b4bf1f9790f79fa977fb0c" name="a114d9a0f80b4bf1f9790f79fa977fb0c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a114d9a0f80b4bf1f9790f79fa977fb0c">&#9670;&#160;</a></span>twistTo()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_bone.html">Bone</a> twistTo </td>
+          <td>(</td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>radians</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>seconds</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>easing</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="namespacepdg.html#a65995f8e145befd5e1885d9856a086a5">easeInOutQuad</a></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set rotation around the bone's longitudinal axis. </p>
+<dl class="section note"><dt>Note</dt><dd>Parameter <code>easing:</code> <a class="el" href="group___structured_data_types.html#structpdg_1_1_easing_function" title="EasingFunction">EasingFunction</a>.</dd></dl>
+<p>Twist is a data channel starting at zero. It preserves full turns and never changes planar rotation, child attachments, physics, or artwork. Use <a class="el" href="#a5daa338bb021b16fe40687c1387e8b08" title="Read the resolved local axial twist in radians.">getTwist()</a> to factor it into other animations. Only bone debug drawing shows its angle, as a blue dial pointer (red after breaking).</p>
+<p>Uses <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> scheduling, easing, pause, cancellation, scripts and completion. Completed twist persists. <a class="el" href="#a1c7ebd7dba0a164e7499b42da00266c5" title="Ease scripted bone influence back toward the running animation.">diminish()</a> blends twist toward zero; zero influence releases it. For standalone controls, new twist requests start at the displayed, limited angle. With <a class="el" href="#a536e1bfbdc7fb497a813fa6b119ada0d" title="Assign a joint to a weighted, compliant parent twist chain.">setTwistChain()</a>, the requested angle is distributed through assigned parents; new requests start at the portion of the preceding request the chain could realize. Held torque adds elastic deformation independently of animation influence.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">radians</td><td>Finite absolute angle in radians. </td></tr>
+    <tr><td class="paramname">seconds</td><td>Finite nonnegative seconds; default zero. </td></tr>
+    <tr><td class="paramname">easing</td><td>Easing function constant; default <a class="el" href="namespacepdg.html#a65995f8e145befd5e1885d9856a086a5">pdg::easeInOutQuad</a>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> for chaining. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Obtain the <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> from a <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> with an enabled animation pose. Edits inside pose callbacks and reads or edits on invalidated handles throw.</dd></dl>
+<dl class="section user"><dt>Example</dt><dd><div class="fragment"><div class="line">const forearm = sprite.getBone(&#39;forearm&#39;);</div>
+<div class="line">forearm.setTwistLimits(-0.5, 0.5).setTwistBreakTorque(10);</div>
+<div class="line">forearm.twistTo(0.4, 0.3, pdg.easeInOutQuad);</div>
+<div class="line">// Supply the loading computed by your simulation, in its torque units.</div>
+<div class="line">forearm.applyTwistTorque(12);</div>
+<div class="line">if (forearm.isTwistBroken()) {</div>
+<div class="line">    forearm.twistBy(0.2, 0.1);</div>
+<div class="line">}</div>
+</div><!-- fragment --> </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a5daa338bb021b16fe40687c1387e8b08" title="Read the resolved local axial twist in radians.">getTwist()</a>, <a class="el" href="#aeee1a7e197a807ca5fb5e428da935244" title="Set independent twist angle limits. Bounds clamp without wrapping and may span multiple turns....">setTwistLimits()</a>, <a class="el" href="#a654396e8c2d58c779663f2503c9ab75b" title="Set the torque threshold for breaking twist limits.">setTwistBreakTorque()</a> </dd></dl>
+
+<p class="reference">References <a class="el" href="namespacepdg.html#a65995f8e145befd5e1885d9856a086a5">pdg::easeInOutQuad</a>.</p>
 
 </div>
 </div>

@@ -3,6 +3,7 @@
 #include <map>
 #include <set>
 #include <limits>
+#include <optional>
 
 namespace pdg {
 namespace animation_script_detail {
@@ -22,6 +23,7 @@ struct ScriptNode {
     uint8 mode = animationMode_Assign, playback = 0, completion = 0;
     int direction = rotationDirection_AsSpecified, count = 0, dependency = -1;
     uint32 externalDependency=0, requiredClass=0;
+    StaggerOptions stagger;
 };
 using ScriptNodePtr = std::shared_ptr<ScriptNode>;
 } // namespace animation_script_detail
@@ -30,6 +32,11 @@ using animation_script_detail::ScriptNodePtr;
 namespace {
 struct ScriptJump { std::string name; bool restore; double remaining; ScriptExecution* scope; AnimatedBase* target; };
 constexpr double scriptInfinity = std::numeric_limits<double>::infinity();
+
+bool relativeScriptTarget(const ScriptNodePtr& node) {
+    return node->kind==ScriptNode::Target && (node->name.starts_with("@part:") ||
+        node->name=="@ik" || node->name.starts_with("@partIK:"));
+}
 
 bool scriptCustomEventName(const std::string& name) {
     static const std::set<std::string> reserved={"started","finished","scriptFinished","mark","yoyo","repeat","untilFired","unsupportedOp"};
@@ -51,11 +58,12 @@ ScriptNodePtr cloneScript(const ScriptNodePtr& source) {
 }
 
 bool scriptCommandNumeric(const ScriptNodePtr& node) {
+    if(node->name=="animateValueTo" || node->name=="animateValueBy") return true;
     return node->name.starts_with("change") || node->name=="fadeTo" || node->name=="fadeIn" ||
         node->name=="fadeOut" || node->name=="zoomTo" || node->name=="zoom";
 }
 bool scriptReversible(const ScriptNodePtr& node) {
-    if(node->kind==ScriptNode::Command) return scriptCommandNumeric(node);
+    if(node->kind==ScriptNode::Command) return scriptCommandNumeric(node) || node->name=="morph";
     if (node->kind==ScriptNode::Flip || node->kind==ScriptNode::Mark || node->kind==ScriptNode::Jump || node->kind==ScriptNode::Emit) return false;
     if (node->kind == ScriptNode::Operation)
         for (const auto& value : node->values) if ((value.field >= animationChannel_MovementX && value.field <= animationChannel_StretchingHeight) || value.field==animationChannel_CameraHidden || value.field==animationChannel_CameraTransition) return false;
@@ -65,6 +73,7 @@ bool scriptReversible(const ScriptNodePtr& node) {
 }
 
 bool scriptNumeric(const ScriptNodePtr& node) {
+    if(node->kind==ScriptNode::Operation && node->requiredClass==CLASSTAG_ELEMENT_CONTROLLER)return false;
     if(node->kind==ScriptNode::Command) return scriptCommandNumeric(node);
     if (node->kind==ScriptNode::Flip || node->kind==ScriptNode::Mark || node->kind==ScriptNode::Jump || node->kind==ScriptNode::Emit) return false;
     if (node->kind==ScriptNode::Operation)
@@ -73,12 +82,41 @@ bool scriptNumeric(const ScriptNodePtr& node) {
     return true;
 }
 
+// Clock remapping can safely schedule audio actions as well as numeric poses.
+// Gain/yoyo still require their existing reversible numeric contract.
+bool scriptClockable(const ScriptNodePtr& node) {
+    if(node->kind==ScriptNode::Command) {
+        static const std::set<std::string> audio={"start","stop","pause","resume","setVolume","setPitch","setPan","setPlaybackRate","setFollowAnimClock","setLooping","skip","skipTo","setPlaybackRange"};
+        return scriptCommandNumeric(node) || node->name=="morph" || audio.contains(node->name);
+    }
+    if(node->kind==ScriptNode::Flip || node->kind==ScriptNode::Mark || node->kind==ScriptNode::Jump || node->kind==ScriptNode::Emit)return false;
+    if(node->kind==ScriptNode::Operation)for(const auto& value:node->values)
+        if((value.field>=animationChannel_MovementX && value.field<=animationChannel_StretchingHeight) || value.field==animationChannel_CameraHidden || value.field==animationChannel_CameraTransition)return false;
+    for(const auto& child:node->children)if(!scriptClockable(child))return false;
+    return true;
+}
 std::set<unsigned> scriptChannels(const ScriptNodePtr& node, bool skipStopped = false) {
     std::set<unsigned> result;
+    if(relativeScriptTarget(node))return result;
     if (skipStopped && (node->playback&2)) return result;
     if (node->kind==ScriptNode::Operation) for (auto& value : node->values) result.insert(value.field);
     if (node->kind==ScriptNode::Flip) { result.insert(animationChannel_CenterOffsetX+node->values.at(0).field); result.insert(UINT32_MAX-node->values.at(0).field); }
     for (auto& child : node->children) { auto fields=scriptChannels(child,skipStopped); result.insert(fields.begin(),fields.end()); }
+    return result;
+}
+bool scriptProgramsTransform(const ScriptNodePtr& node){
+    if(relativeScriptTarget(node))return false;
+    if(node->kind==ScriptNode::Command && !node->name.starts_with("@physics:") && node->name!="animateValueTo" && node->name!="animateValueBy")return true;
+    if(node->kind==ScriptNode::Operation)for(const auto& value:node->values)
+        if(value.field<=animationChannel_Facing || (value.field>=animationChannel_MovementX && value.field<=animationChannel_Spinning))return true;
+    for(const auto& child:node->children)if(scriptProgramsTransform(child))return true;
+    return false;
+}
+std::set<std::string> scriptPropertyChannels(const ScriptNodePtr& node) {
+    std::set<std::string> result;
+    if(relativeScriptTarget(node) || (node->playback&2)) return result;
+    if(node->kind==ScriptNode::Command && (node->name=="animateValueTo" || node->name=="animateValueBy")) result.insert(animationArgument<std::string>(node->arguments.at(0)));
+    for(const auto& child:node->children){auto names=scriptPropertyChannels(child);result.insert(names.begin(),names.end());}
     return result;
 }
 void scriptValidateParallel(const ScriptNodePtr& node) {
@@ -88,6 +126,8 @@ void scriptValidateParallel(const ScriptNodePtr& node) {
         for (int predecessor=node->children[i]->dependency;predecessor>=0;predecessor=node->children.at(predecessor)->dependency)
             if (predecessor==static_cast<int>(j)) {ordered=true;break;}
         if (ordered) continue;
+        const auto properties=scriptPropertyChannels(node->children[i]),otherProperties=scriptPropertyChannels(node->children[j]);
+        for(const auto& name:properties) if(otherProperties.contains(name)) throw std::logic_error("Concurrent script blocks claim the same animated property; use andThen");
         const auto a=scriptChannels(node->children[i],true),b=scriptChannels(node->children[j],true);
         for (auto field : a) {
             if (b.contains(field) || (field<=animationChannel_Height && b.contains(field+animationChannel_MovementX)) || (field>=animationChannel_MovementX && field<=animationChannel_StretchingHeight && b.contains(field-animationChannel_MovementX)))
@@ -140,10 +180,20 @@ void registerAnimationOperation(const std::string& name,
     animationOperations().push_back({name,std::move(apply),std::move(duration)});
 }
 bool applyAnimationOperation(AnimatedBase& target,const std::string& name,const AnimationArguments& arguments) {
+    if(name=="animateValueTo" || name=="animateValueBy") {
+        const auto property=animationArgument<std::string>(arguments.at(0));
+        const auto value=animationArgument<float>(arguments.at(1));
+        const auto seconds=animationArgument<double>(arguments.at(2));
+        const auto easing=animationArgument<EasingFunc>(arguments.at(3));
+        if(name=="animateValueTo") target.animateValueTo(property,value,seconds,easing);
+        else target.animateValueBy(property,value,seconds,easing);
+        return true;
+    }
     for(const auto& operation:animationOperations()) if(operation.name==name && operation.apply(target,arguments)) return true;
     return false;
 }
 double animationOperationDuration(const std::string& name,const AnimationArguments& arguments) {
+    if(name=="animateValueTo" || name=="animateValueBy") return animationArgument<double>(arguments.at(2));
 #include "animation-operation-durations.inc"
     for(const auto& operation:animationOperations()) if(operation.name==name) {
         try { const double duration=operation.duration(arguments); if(duration!=0) return duration; }
@@ -193,11 +243,13 @@ struct ScriptExecution {
     using Publisher=std::function<void(AnimatedBase&,const std::vector<float>&)>;
     AnimatedBase* memberTarget() const {
         const auto lifetime=node->target.lock(), owner=node->troupe.lock();
-        if(!lifetime || !*lifetime || !owner || !*owner) return nullptr;
+        if(!owner || !*owner)return nullptr;
+        if(relativeScriptTarget(node))return (*owner)->resolveScriptTarget(node->name);
+        if(!lifetime || !*lifetime) return nullptr;
         const auto targets=(*owner)->animationTargets();
         return std::find(targets.begin(),targets.end(),*lifetime)!=targets.end()?*lifetime:nullptr;
     }
-    static std::vector<const float*> fields(AnimatedBase& target) { return target.tweenFields(); }
+    static std::vector<const float*> fields(AnimatedBase& target) { return target.animationFields(); }
     static uint8 trackFlags(AnimatedBase& target,const AnimatedBase::Animation& a) { return target.animationFlags(a); }
     static void readFlags(AnimatedBase& target,AnimatedBase::Animation& a,uint8 flags) { target.readAnimationFlags(a,flags,true); }
     static void attach(ScriptExecution& execution) {
@@ -207,8 +259,9 @@ struct ScriptExecution {
         }
     }
     static std::vector<float> readValues(AnimatedBase& target) {
+        target.readAnimatedValues();
         std::vector<float> values;
-        for(auto field:target.tweenFields()) values.push_back(*field);
+        for(auto field:target.animationFields()) values.push_back(*field);
         values.push_back(target.mFlipX); values.push_back(target.mFlipY); return values;
     }
     ScriptExecution& root() { auto* owner=this; while(owner->parent && !(owner->node->kind==ScriptNode::Group && owner->node->name.starts_with("@script:"))) owner=owner->parent; return *owner; }
@@ -244,7 +297,7 @@ struct ScriptExecution {
             target.mAnimations=found->second.animations; target.mTroupeRateTime=found->second.credits;
             for(const auto& member:found->second.members) if(auto entry=member.lifetime.lock();entry && *entry) {
                 auto* receiver=*entry;
-                const auto fields=receiver->tweenFields();
+                const auto fields=receiver->animationFields();
                 for(size_t i=0;i<fields.size();++i) *const_cast<float*>(fields[i])=member.values[i];
                 const bool beforeX=receiver->mFlipX,beforeY=receiver->mFlipY;
                 receiver->mFlipX=member.values[fields.size()]!=0; receiver->mFlipY=member.values[fields.size()+1]!=0;
@@ -287,6 +340,7 @@ struct ScriptExecution {
     uint64 lastPollTick=UINT64_MAX;
     double lastPollElapsed=-1;
     bool active=false, complete=false, paused=false, stopped=false, reverse=false, completionSent=false;
+    bool physicsCommandsAllowed=true;
 
     explicit ScriptExecution(ScriptNodePtr definition) : node(std::move(definition)), paused((node->playback&1)!=0), stopped((node->playback&2)!=0) {
         for (const auto& child : node->children) { children.push_back(std::make_unique<ScriptExecution>(child)); children.back()->parent=this; }
@@ -438,6 +492,7 @@ struct ScriptExecution {
         if (++budget>100000) throw std::runtime_error("Animation script made no bounded progress");
         if (complete) return seconds;
         if (paused || stopped) return 0;
+        if(physicsCommandDeferred())return 0;
         if(node->kind==ScriptNode::Target) {
             auto* member=memberTarget();
             if(!member) { complete=true; duration=elapsed; externalLifetime.reset(); return seconds; }
@@ -458,13 +513,13 @@ struct ScriptExecution {
         if (!active) {
             if (node->kind==ScriptNode::Operation) for (const auto& value : node->values) {
                 if(target.prepareSampledAnimation(value.field,node->mode,values.at(value.field)))
-                    values.at(value.field)=*target.tweenFields().at(value.field);
+                    values.at(value.field)=*target.animationFields().at(value.field);
             }
             capture(values); born=target.scriptOwnerTime();
             emit("started",target);
             if(node->kind==ScriptNode::Command) { publish(target,values); prepareCommand(values,target); }
             if(target.isTroupe()) for(auto* member:target.animationTargets()) memberBaselines[member]=readValues(*member);
-            const auto fields=target.tweenFields();
+            const auto fields=target.animationFields();
             auto* previousAcquirer=target.mScriptAcquiring; target.mScriptAcquiring=this;
             struct AcquisitionGuard { ScriptExecution*& slot; ScriptExecution* previous; ~AcquisitionGuard(){slot=previous;} } acquisitionGuard{target.mScriptAcquiring,previousAcquirer};
             if (node->kind==ScriptNode::Operation) for (const auto& value : node->values) {
@@ -484,7 +539,7 @@ struct ScriptExecution {
             for(auto& child:children) if(!child->complete)
                 rest=std::min(rest,child->advance(seconds,values,target,budget,publish,tick));
             const double step=std::max(seconds-rest,std::min(seconds,std::max(0.0,node->seconds-elapsed)));
-            elapsed+=step; duration=elapsed; collectChannels();
+            elapsed=snapAnimationBoundary(elapsed+step,node->seconds); duration=elapsed; collectChannels();
             complete=elapsed>=node->seconds && std::all_of(children.begin(),children.end(),[](const auto& child){return child->complete;});
             return complete?seconds-step:0;
         }
@@ -513,7 +568,7 @@ struct ScriptExecution {
         if (node->kind==ScriptNode::Operation || node->kind==ScriptNode::Flip) {
             const double step=std::min(seconds,std::max(0.0,node->seconds-elapsed));
             const double before=elapsed;
-            elapsed+=step; duration=node->seconds;
+            elapsed=snapAnimationBoundary(elapsed+step,node->seconds); duration=node->seconds;
             if (node->kind==ScriptNode::Operation) for (size_t i=0;i<node->values.size();++i) {
                 const auto field=node->values[i].field;
                 if (field<animationChannel_MovementX || field>animationChannel_StretchingHeight || std::find(canceled.begin(),canceled.end(),field)!=canceled.end()) continue;
@@ -615,7 +670,7 @@ struct ScriptExecution {
         }
         if (node->kind==ScriptNode::Yoyo && reverse) {
             const double step=std::min(seconds,std::max(0.0,2*child.duration-elapsed));
-            elapsed+=step; duration=2*child.duration;
+            elapsed=snapAnimationBoundary(elapsed+step,2*child.duration); duration=2*child.duration;
             auto copy=baseline; child.sample(duration-elapsed,copy,publish,target);
             for (auto field : channels) values[field]=copy[field];
             complete=elapsed>=duration;
@@ -712,8 +767,13 @@ struct ScriptExecution {
         }
         return false;
     }
+    bool physicsCommandDeferred() const {
+        if(active||node->kind!=ScriptNode::Command||!node->name.starts_with("@physics:"))return false;
+        auto* owner=this;while(owner->parent)owner=owner->parent;
+        return !owner->physicsCommandsAllowed;
+    }
     double nextBoundary() const {
-        if (complete || paused || stopped) return scriptInfinity;
+        if (complete || paused || stopped || physicsCommandDeferred()) return scriptInfinity;
         if(node->kind==ScriptNode::Target) { auto* member=memberTarget(); if(member && member->mSchedulePaused) return scriptInfinity; }
         if (!active) return 0;
         if (node->kind==ScriptNode::Mark || node->kind==ScriptNode::Jump || node->kind==ScriptNode::Emit) return 0;
@@ -755,6 +815,9 @@ public:
         uint32 externalDependency=0;
     };
     bool recording=false, sealed=false, evaluating=false, deleted=false;
+    bool hasParent=false;
+    std::weak_ptr<AnimationScriptState> parent;
+    std::vector<std::weak_ptr<AnimationScriptState>> selectors;
     uint64 tick=0;
     double clock=0;
     uint32 nextId=1;
@@ -776,11 +839,13 @@ public:
         selectedExecution=selectedRoot=nullptr; selectionPath.clear(); append(std::move(node));
     }
     void editable() const {
+        if(hasParent){auto owner=parent.lock();if(!owner)throw std::logic_error("Animation script was deleted from the library");owner->editable();}
         if (deleted) throw std::logic_error("Animation script was deleted from the library");
         if (sealed) throw std::logic_error("Animation script is sealed");
         if (evaluating) throw std::logic_error("Animation evaluators cannot mutate the executing script graph");
     }
     void closed() const {
+        for(const auto& selector:selectors) if(auto child=selector.lock()) child->closed();
         if (contexts.size()!=1) throw std::logic_error("Animation script has an unclosed block");
         if (contexts.back().pending || contexts.back().parallelNext) throw std::logic_error("Animation placement requires a successor");
         scriptNonempty(contexts[0].block);
@@ -855,7 +920,7 @@ void ScriptExecution::prepareCommand(std::vector<float>& values, AnimatedBase& t
         auto definition=cloneScript(node); definition->children.clear(); node=definition;
         children.clear();
         if(!supported) { emit("unsupportedOp",target); return; }
-        const auto fields=target.tweenFields();
+        const auto fields=target.animationFields();
         for(auto& track:target.mAnimations) {
             target.animationStarting(track);
             const auto found=std::find(fields.begin(),fields.end(),track.value);
@@ -890,10 +955,12 @@ bool AnimatedBase::isRecordingOperation() const {
     return isTroupe() || (mScripts && (mScripts->recording || mScripts->contexts.size()>1 ||
         !mScripts->contexts[0].block->children.empty() || mScripts->contexts[0].pending || mScripts->contexts[0].parallelNext));
 }
-bool AnimatedBase::recordOperation(const std::string& name, AnimationArguments arguments) {
-    if(!isRecordingOperation()) return false;
+bool AnimatedBase::recordOperation(const std::string& name, AnimationArguments arguments, bool force) {
+    const bool recording=isRecordingOperation();
+    if(!recording && !(force && !mScriptAcquiring)) return false;
     if(!mScripts) mScripts=std::make_shared<AnimationScriptState>();
     mScripts->editable();
+    if(force && !recording){mScripts->contexts.back().delay+=mDelaySeconds;finishAnimationRequest();}
     const double seconds=animationOperationDuration(name,arguments); validateDuration(seconds);
     auto node=std::make_shared<ScriptNode>(); node->kind=ScriptNode::Command;
     node->name=name; node->seconds=seconds; node->arguments=std::move(arguments);
@@ -936,6 +1003,15 @@ void AnimatedBase::clearScriptLibrary() {
     auto& library=scriptLibrary();
     while(!library.empty()) deleteScript(library.begin()->first);
 }
+AnimationScript& AnimationScript::selectTarget(const std::string& selector){
+    mScripts->editable();auto* selected=new AnimationScript(mName);selected->addRef();
+    std::shared_ptr<AnimationScript> retained(selected,[](AnimationScript* value){value->release();});
+    selected->mScripts->hasParent=true;selected->mScripts->parent=mScripts;mScripts->selectors.push_back(selected->mScripts);
+    auto node=std::make_shared<ScriptNode>();node->kind=ScriptNode::Target;node->name=selector;node->children.push_back(selected->mScripts->contexts[0].block);
+    mScripts->append(node);mSelectors.push_back(std::move(retained));return *selected;
+}
+AnimationScript& AnimationScript::getPart(const std::string& name){if(name.empty()||name.find(char(0))!=std::string::npos)throw std::invalid_argument("Part selector requires a name");return selectTarget("@part:"+name);}
+AnimationScript& AnimationScript::getIK(){return selectTarget("@ik");}
 AnimationScript& AnimationScript::endScript() {
     mScripts->editable(); mScripts->closed(); mScripts->sealed=true; return *this;
 }
@@ -944,7 +1020,7 @@ bool AnimatedBase::recordScriptAnimation(std::initializer_list<ScriptValue> valu
     if(!mSampledPreparationDepth)validateSampledRequest(values,seconds,easing,mode);
     if (!mSampledPreparationDepth && !isRecordingOperation() && (!mScripts || (!mScripts->recording && mScripts->contexts.size()==1 && mScripts->contexts[0].block->children.empty()))) {
         for (const auto& value : values) if (mode!=animationMode_Add || value.target!=0)
-            prepareSampledAnimation(value.field,mode,*tweenFields().at(value.field));
+            prepareSampledAnimation(value.field,mode,*animationFields().at(value.field));
     }
     if (!mScripts && isTroupe()) mScripts=std::make_shared<AnimationScriptState>();
     if (!mScripts) return false;
@@ -1102,7 +1178,7 @@ AnimatedBase& AnimatedBase::speedUp(float factor, double seconds, EasingFunc eas
     validateDuration(seconds);
     if (!std::isfinite(factor) || factor<=0 || !easing) throw std::invalid_argument("Playback rate must be finite and positive");
     selectScriptOperand();
-    if (!scriptNumeric(mScripts->selected())) throw std::logic_error("Script clock modifiers do not support programmed rates or discrete actions");
+    if (!scriptClockable(mScripts->selected())) throw std::logic_error("Script clock modifiers support numeric trajectories and audio actions");
     auto node=std::make_shared<ScriptNode>(); node->kind=ScriptNode::Rate; node->factor=factor; node->seconds=seconds; node->easing=easing;
     mScripts->wrap(node); return *this;
 }
@@ -1129,7 +1205,7 @@ ScriptNodePtr AnimationScriptState::resolve(const ScriptNodePtr& source, size_t 
         }
         auto result=std::make_shared<ScriptNode>(*source); result->children.clear();
         for (const auto& child : source->children) result->children.push_back(resolve(child));
-        if ((result->kind==ScriptNode::Gain || result->kind==ScriptNode::Rate) && !scriptNumeric(result)) throw std::logic_error("Script modifier requires numeric pose channels");
+        if ((result->kind==ScriptNode::Gain && !scriptNumeric(result)) || (result->kind==ScriptNode::Rate && !scriptClockable(result))) throw std::logic_error("Script modifier requires compatible pose or audio channels");
         std::function<bool(const ScriptNodePtr&)> zero=[&](const ScriptNodePtr& node) {
             if (node->delay>0 || ((node->kind==ScriptNode::Operation || node->kind==ScriptNode::Command) && node->seconds>0) || node->kind==ScriptNode::Conditional || node->kind==ScriptNode::Until) return false;
             return std::all_of(node->children.begin(),node->children.end(),zero);
@@ -1169,41 +1245,70 @@ ScriptNodePtr AnimationScriptState::resolve(const ScriptNodePtr& source, size_t 
     return result;
 }
 namespace {
-ScriptNodePtr bindTroupe(const ScriptNodePtr& source, AnimatedBase& troupe) {
+ScriptNodePtr bindTroupe(const ScriptNodePtr& source, AnimatedBase& troupe, AnimatedBase* rigOwner=nullptr, const std::string& partName="") {
     auto result=cloneScript(source);
-    if(source->kind==ScriptNode::Stagger) {
+    if(source->kind==ScriptNode::Target && (source->name.starts_with("@part:")||source->name=="@ik")){
+        result->troupe=troupe.animationLifetime();result->target.reset();
+        if(source->name=="@ik" && rigOwner){result->troupe=rigOwner->animationLifetime();result->name="@partIK:"+partName;}
+        result->children.clear();if(auto* member=troupe.resolveScriptTarget(source->name)){
+            // Keep the selected channel layout available before rig members are restored.
+            result->count=member->animationFields().size()+2;
+            auto block=AnimationScriptState::resolve(source->children.at(0),member->animationFields().size(),member->scriptClassTag());
+            result->children.push_back(bindTroupe(block,*member,source->name.starts_with("@part:")?&troupe:rigOwner,source->name.starts_with("@part:")?source->name.substr(6):partName));
+        }else result->children.push_back(cloneScript(source->children.at(0)));
+    }else if(source->kind==ScriptNode::Stagger && troupe.isTroupe()) {
         result=std::make_shared<ScriptNode>();
         result->delay=source->delay; result->dependency=source->dependency; result->externalDependency=source->externalDependency; result->playback=source->playback;
         result->handlers=source->handlers;
+        const auto members=troupe.animationTargets();
+        const auto& options=source->stagger;
+        const size_t count=members.size();
+        unsigned columns=options.columns?options.columns:(options.rows?unsigned((count+options.rows-1)/options.rows):unsigned(count));
+        columns=std::max(1u,columns);
+        unsigned rows=options.rows?options.rows:unsigned((count+columns-1)/columns);
+        if(options.rows && options.columns && uint64_t(rows)*columns<count) throw std::invalid_argument("Stagger grid cannot hold all members");
+        if(count && options.origin==StaggerOptions::Index && options.index>=count) throw std::invalid_argument("Stagger origin index is out of range");
+        double ox=0,oy=0;
+        if(options.origin==StaggerOptions::Last && count){ox=(count-1)%columns;oy=(count-1)/columns;}
+        if(options.origin==StaggerOptions::Center){ox=(columns-1)*.5;oy=rows? (rows-1)*.5:0;}
+        if(options.origin==StaggerOptions::Index){ox=options.index%columns;oy=options.index/columns;}
+        std::vector<double> delays;
+        double maximum=0,minimum=scriptInfinity;
+        for(size_t i=0;i<count;++i){double d=std::hypot(double(i%columns)-ox,double(i/columns)-oy);delays.push_back(d);maximum=std::max(maximum,d);minimum=std::min(minimum,d);}
+        // Nearest members always start immediately, including even center grids.
+        const double span=maximum-minimum;
+        for(auto& delay:delays){double fraction=span>0?options.easing((delay-minimum)/span,0,1,1):0;
+            if(!std::isfinite(fraction)) throw std::invalid_argument("Stagger easing returned a nonfinite value");
+            delay=std::clamp(fraction,0.0,1.0)*std::max(0.0,span)*source->seconds;}
         unsigned index=0;
-        for(auto* member:troupe.animationTargets()) {
-            member->validateTransformEdit(); member->validateProgrammedTransform();
+        for(auto* member:members) {
+            if(scriptProgramsTransform(source)){member->validateTransformEdit();member->validateProgrammedTransform();}
             auto child=std::make_shared<ScriptNode>(); child->kind=ScriptNode::Target;
-            child->delay=index++*source->seconds;
+            child->delay=delays.at(index++);
             if(!std::isfinite(child->delay)) throw std::invalid_argument("Stagger delay overflow");
             child->target=member->animationLifetime(); child->troupe=troupe.animationLifetime();
-            auto block=AnimationScriptState::resolve(source->children.at(0),member->tweenFields().size(),member->scriptClassTag());
+            auto block=AnimationScriptState::resolve(source->children.at(0),member->animationFields().size(),member->scriptClassTag());
             if(block->kind!=ScriptNode::Group) { auto scope=std::make_shared<ScriptNode>(); scope->children.push_back(block); block=scope; }
             block->name="@script:@stagger"; child->children.push_back(block);
             result->children.push_back(child);
         }
-    } else if(source->kind==ScriptNode::Operation || source->kind==ScriptNode::Flip || source->kind==ScriptNode::Command) {
+    } else if(troupe.isTroupe() && (source->kind==ScriptNode::Operation || source->kind==ScriptNode::Flip || source->kind==ScriptNode::Command)) {
         result=std::make_shared<ScriptNode>();
         result->delay=source->delay; result->dependency=source->dependency; result->externalDependency=source->externalDependency;
         result->playback=source->playback;
         result->handlers=source->handlers;
         for(auto* member:troupe.animationTargets()) {
-            member->validateTransformEdit(); member->validateProgrammedTransform();
+            if(scriptProgramsTransform(source)){member->validateTransformEdit();member->validateProgrammedTransform();}
             auto leaf=cloneScript(source); leaf->delay=0; leaf->dependency=-1; leaf->externalDependency=0; leaf->playback=0;
             leaf->handlers.clear();
-            leaf=AnimationScriptState::resolve(leaf,member->tweenFields().size(),member->scriptClassTag());
+            leaf=AnimationScriptState::resolve(leaf,member->animationFields().size(),member->scriptClassTag());
             auto child=std::make_shared<ScriptNode>(); child->kind=ScriptNode::Target;
             child->target=member->animationLifetime(); child->troupe=troupe.animationLifetime(); child->children.push_back(leaf);
             result->children.push_back(child);
         }
     } else {
         result->children.clear();
-        for(const auto& child:source->children) result->children.push_back(bindTroupe(child,troupe));
+        for(const auto& child:source->children) result->children.push_back(bindTroupe(child,troupe,rigOwner,partName));
     }
     return result;
 }
@@ -1218,18 +1323,20 @@ AnimatedBase& AnimatedBase::playScript(const std::string& name) {
         mScripts->append(node); return *this;
     }
     found->second->mScripts->closed();
-    auto definition=AnimationScriptState::resolve(found->second->mScripts->contexts[0].block,tweenFields().size(),isTroupe()?0:scriptClassTag());
+    auto definition=AnimationScriptState::resolve(found->second->mScripts->contexts[0].block,animationFields().size(),isTroupe()?0:scriptClassTag());
     definition->name="@script:"+name;
-    if(isTroupe()) definition=bindTroupe(definition,*this);
+    definition=bindTroupe(definition,*this);
     auto execution=std::make_unique<ScriptExecution>(definition);
-    validateTransformEdit(); validateProgrammedTransform();
+    if(scriptProgramsTransform(definition)){validateTransformEdit();validateProgrammedTransform();}
     if (!mScripts) mScripts=std::make_shared<AnimationScriptState>();
     mScripts->editable(); execution->id=mScripts->nextId++; mScripts->selectedRoot=mScripts->selectedExecution=execution.get(); mScripts->selectionPath.clear(); mScripts->executions.push_back(std::move(execution)); return *this;
 }
-AnimatedBase& AnimatedBase::stagger(double intervalSeconds) {
+AnimatedBase& AnimatedBase::stagger(double intervalSeconds) { return stagger(intervalSeconds,StaggerOptions{}); }
+AnimatedBase& AnimatedBase::stagger(double intervalSeconds,const StaggerOptions& options) {
+    if(!options.easing || options.origin<StaggerOptions::First || options.origin>StaggerOptions::Index || options.rows>1000000 || options.columns>1000000) throw std::invalid_argument("Invalid stagger options");
     validateDuration(intervalSeconds); selectScriptOperand();
     if(!isTroupe() && !mScripts->recording) return *this;
-    auto node=std::make_shared<ScriptNode>(); node->kind=ScriptNode::Stagger; node->seconds=intervalSeconds;
+    auto node=std::make_shared<ScriptNode>(); node->kind=ScriptNode::Stagger; node->seconds=intervalSeconds; node->stagger=options;
     mScripts->wrap(node); return *this;
 }
 AnimatedBase& AnimatedBase::mark(const std::string& name, bool saveState) {
@@ -1287,7 +1394,8 @@ AnimatedBase& AnimatedBase::jumpToMark(const std::string& name, bool restoreStat
         mScripts->append(node); return *this;
     }
     if(!mScripts->selectedRoot) throw std::logic_error("jumpToMark requires a selected script");
-    const auto fields=tweenFields(); std::vector<float> values;
+    readAnimatedValues();
+    const auto fields=animationFields(); std::vector<float> values;
     for(auto field:fields) values.push_back(*field);
     values.push_back(mFlipX); values.push_back(mFlipY);
     auto& selected=mScripts->selectedExecution->root();
@@ -1299,7 +1407,7 @@ AnimatedBase& AnimatedBase::jumpToMark(const std::string& name, bool restoreStat
                 if(execution.children[0]->findMark(name,path)) if(auto* member=execution.memberTarget()) {
                     auto current=ScriptExecution::readValues(*member);
                     execution.children[0]->jump(name,restoreState,current,*member);
-                    const auto fields=member->tweenFields();
+                    const auto fields=member->animationFields();
                     for(size_t i=0;i<fields.size();++i) *const_cast<float*>(fields[i])=current[i];
                     const bool beforeX=member->mFlipX,beforeY=member->mFlipY;
                     member->mFlipX=current[fields.size()]!=0; member->mFlipY=current[fields.size()+1]!=0;
@@ -1347,7 +1455,7 @@ AnimatedBase& AnimatedBase::restartIt() {
     if (!mScripts->contexts[0].block->children.empty()) { mScripts->selected()->playback=0; return *this; }
     auto& execution=*mScripts->selectedExecution;
     auto definition=cloneScript(execution.node); definition->playback=0;
-    const auto fields=tweenFields();
+    const auto fields=animationFields();
     for (auto channel : execution.channels) {
         if (channel<fields.size()) *const_cast<float*>(fields[channel])=execution.baseline.at(channel);
         else if (channel==fields.size()) mFlipX=execution.baseline.at(channel)!=0;
@@ -1356,7 +1464,7 @@ AnimatedBase& AnimatedBase::restartIt() {
     if(isTroupe()) for(auto* member:animationTargets()) {
         const auto found=execution.memberBaselines.find(member);
         if(found==execution.memberBaselines.end()) continue;
-        const auto fields=member->tweenFields();
+        const auto fields=member->animationFields();
         for(auto channel:execution.channels) if(channel<fields.size()) *const_cast<float*>(fields[channel])=found->second.at(channel);
         member->animationValuesChanged();
     }
@@ -1376,8 +1484,8 @@ bool AnimatedBase::advanceScripts(double seconds, bool beginUpdate) {
     if (!std::isfinite(state.clock+seconds)) throw std::invalid_argument("Animation owner clock overflow");
     if (beginUpdate) ++state.tick;
     if (state.contexts.size()==1 && !state.contexts[0].block->children.empty() && !state.contexts[0].parallelNext) {
-        auto definition=AnimationScriptState::resolve(state.contexts[0].block,tweenFields().size(),isTroupe()?0:scriptClassTag());
-        if(isTroupe()) definition=bindTroupe(definition,*this);
+        auto definition=AnimationScriptState::resolve(state.contexts[0].block,animationFields().size(),isTroupe()?0:scriptClassTag());
+        definition=bindTroupe(definition,*this);
         auto execution=std::make_unique<ScriptExecution>(definition);
         state.selectedRoot=execution.get(); state.selectionPath={static_cast<unsigned>(execution->children.size()-1)};
         execution->id=state.nextId++;
@@ -1391,12 +1499,13 @@ bool AnimatedBase::advanceScripts(double seconds, bool beginUpdate) {
     if (state.evaluating) throw std::logic_error("Animation script playback cannot be reentered");
     state.evaluating=true;
     struct Guard { bool& flag; ~Guard(){flag=false;} } guard{state.evaluating};
-    const auto fields=tweenFields(); std::vector<float> values;
+    readAnimatedValues();
+    const auto fields=animationFields(); std::vector<float> values;
     for (auto field : fields) values.push_back(*field);
     values.push_back(mFlipX); values.push_back(mFlipY);
     bool changed=false;
     const auto publish=[&](AnimatedBase& receiver,const std::vector<float>& current) {
-        const auto fields=receiver.tweenFields();
+        const auto fields=receiver.animationFields();
         for (auto value : current) if (!std::isfinite(value)) throw std::runtime_error("Animation script produced a nonfinite value");
         for (size_t i=0;i<fields.size();++i) if (*fields[i]!=current[i]) {
             *const_cast<float*>(fields[i])=current[i]; changed=true;
@@ -1404,12 +1513,14 @@ bool AnimatedBase::advanceScripts(double seconds, bool beginUpdate) {
         const bool flipX=receiver.mFlipX,flipY=receiver.mFlipY;
         receiver.mFlipX=current[fields.size()]!=0; receiver.mFlipY=current[fields.size()+1]!=0;
         if (flipX!=receiver.mFlipX || flipY!=receiver.mFlipY) { receiver.flipChanged(flipX!=receiver.mFlipX,flipY!=receiver.mFlipY); changed=true; }
-        receiver.animationValuesChanged();
+        receiver.writeAnimatedValues(); receiver.animationValuesChanged();
     };
     std::vector<ScriptExecution::Notification> notifications;
     for (auto& execution : state.executions) {
         unsigned budget=0;
         try {
+            // AnimatedBase opens this phase once, before advancing frame time.
+            execution->physicsCommandsAllowed=beginUpdate;
             double remaining=seconds;
             for(;;) {
                 try { execution->advance(remaining,values,*this,budget,publish,state.tick); break; }
@@ -1470,8 +1581,9 @@ void writeAnimationReference(ISerializer* serializer,AnimatedBase* member) {
     if(owner) serializer->serialize_uint(member->snapshotAnimationId());
 }
 struct AnimationReference { AnimatedBase* member; std::shared_ptr<AnimatedBase> retained; };
-AnimationReference readAnimationReference(IDeserializer* reader) {
+AnimationReference readAnimationReference(IDeserializer* reader,AnimatedBase* receiver=nullptr) {
     const auto kind=reader->deserialize_1u();
+    if(kind==2 && receiver)return {receiver,{}};
     if(kind>1) throw std::runtime_error("Invalid animation member reference");
     auto* object=reader->deserialize_obj(); auto* owner=dynamic_cast<AnimatedBase*>(object);
     if(object && !owner) { object->release(); throw std::runtime_error("Invalid animation member owner"); }
@@ -1506,6 +1618,10 @@ void Troupe::deserialize(IDeserializer* deserializer) {
     }
     AnimatedBase::deserialize(deserializer);
 }
+std::vector<Troupe*>& Troupe::liveTroupes(){static std::vector<Troupe*> value;return value;}
+void (*Troupe::membershipChanged)(Troupe&,AnimatedBase&)=nullptr;
+Troupe::Troupe(){liveTroupes().push_back(this);}
+Troupe::~Troupe(){std::erase(liveTroupes(),this);}
 Troupe& Troupe::add(AnimatedBase& member) {
     validateScriptEdit();
     if(member.mScripts && member.mScripts->recording) throw std::invalid_argument("Animation recorders cannot be Troupe members");
@@ -1514,6 +1630,13 @@ Troupe& Troupe::add(AnimatedBase& member) {
         if(nested->contains(*this)) throw std::invalid_argument("Troupe membership cannot form a cycle");
     }
     for(const auto& weak:mMembers) if(auto entry=weak.lock();entry && *entry==&member) return *this;
+    std::vector<std::pair<Troupe*,std::vector<std::weak_ptr<AnimatedBase*>>>> previous;
+    for(auto* troupe:liveTroupes())if(troupe!=this) {
+        previous.emplace_back(troupe,troupe->mMembers);
+        std::erase_if(troupe->mMembers,[&](const auto& weak){auto life=weak.lock();return !life || *life==&member;});
+    }
+    try {if(membershipChanged)membershipChanged(*this,member);}
+    catch(...) {for(auto& [troupe,members]:previous)troupe->mMembers=std::move(members);throw;}
     mMembers.push_back(member.animationLifetime()); return *this;
 }
 Troupe& Troupe::remove(AnimatedBase& member) {
@@ -1532,6 +1655,13 @@ bool Troupe::contains(const AnimatedBase& member) const {
 unsigned Troupe::getMemberCount() const {
     unsigned count=0; for(const auto& weak:mMembers) if(auto entry=weak.lock();entry && *entry) ++count; return count;
 }
+AnimatedBase* Troupe::getNthMember(int index) const {
+    if(index<0)return nullptr;
+    for(const auto& weak:mMembers)if(auto life=weak.lock();life && *life) {
+        if(index--==0)return *life;
+    }
+    return nullptr;
+}
 std::vector<AnimatedBase*> Troupe::animationTargets() const {
     std::vector<AnimatedBase*> result;
     for(const auto& weak:mMembers) if(auto entry=weak.lock();entry && *entry) {
@@ -1549,7 +1679,11 @@ struct ScriptWriter {
     bool writing;
     AnimatedBase& receiver;
     uint32 size=0;
-    void object(AnimatedBase* target) { size+=animationReferenceSize(serializer,target); if(writing) writeAnimationReference(serializer,target); }
+    void object(AnimatedBase* target) {
+        // Self references must bind to this restored receiver, including direct serialize().
+        if(target==&receiver){++size;if(writing)serializer->serialize_1u(2);return;}
+        size+=animationReferenceSize(serializer,target); if(writing) writeAnimationReference(serializer,target);
+    }
     void string(const std::string& value) {
         if(value.size()>1000000) throw std::runtime_error("Animation snapshot name exceeds limit");
         size+=serializer->sizeof_mem(value.data(),value.size());
@@ -1579,12 +1713,9 @@ struct ScriptWriter {
     void definition(const ScriptNodePtr& node) {
         if (!node->handlers.empty() || node->evaluator || easingFuncToId(node->easing)>=NUM_BUILTIN_EASINGS) throw std::runtime_error("Animation snapshots cannot store runtime callback resources");
         if (node->kind==ScriptNode::Invocation) throw std::runtime_error("Publish script invocations before saving an animation snapshot");
-        if(node->kind==ScriptNode::Stagger) {
-            auto child=cloneScript(node->children.at(0)); child->delay=node->delay; child->dependency=node->dependency; child->externalDependency=node->externalDependency;
-            definition(child); return;
-        }
         if (node->kind==ScriptNode::Emit && (!scriptCustomEventName(node->name) || node->name.size()>1000000))
             throw std::runtime_error("Invalid custom animation event in snapshot");
+        if(node->kind==ScriptNode::Stagger && easingFuncToId(node->stagger.easing)>=NUM_BUILTIN_EASINGS) throw std::runtime_error("Stagger snapshots require builtin easing");
         byte(node->kind); byte(easingFuncToId(node->easing)); byte(node->mode); byte(node->direction); byte(node->playback); byte(node->completion);
         real(node->seconds); real(node->delay); floating(node->factor);
         integer(static_cast<uint32>(node->count)); integer(static_cast<uint32>(node->dependency)); integer(node->externalDependency); integer(node->requiredClass);
@@ -1599,6 +1730,9 @@ struct ScriptWriter {
             if (writing) serializer->serialize_mem(node->name.data(),static_cast<uint32>(node->name.size()));
         }
 
+        if(node->kind==ScriptNode::Stagger) {
+            integer(node->stagger.rows); integer(node->stagger.columns); byte(node->stagger.origin); integer(node->stagger.index); byte(easingFuncToId(node->stagger.easing));
+        }
         if(node->kind==ScriptNode::Command) {
             integer(node->arguments.size());
             for(const auto& argument:node->arguments) size+=serializeAnimationArgument(argument,serializer,writing);
@@ -1634,7 +1768,7 @@ struct ScriptWriter {
         if(state->contexts[0].parallelNext) throw std::runtime_error("Complete andAlso construction before saving a snapshot");
         if (state->recording || state->contexts.size()!=1)
             throw std::runtime_error("Complete animation construction before saving a snapshot");
-        byte(3); real(state->clock); integer(state->nextId);
+        byte(4); real(state->clock); integer(state->nextId);
         real(state->contexts[0].delay); integer(state->contexts[0].externalDependency); integer(static_cast<uint32>(state->contexts[0].dependency)); byte(state->contexts[0].pending);
         definition(AnimationScriptState::resolve(state->contexts[0].block,UINT32_MAX));
         integer(state->executions.size());
@@ -1654,7 +1788,7 @@ struct ScriptReader {
     std::vector<std::shared_ptr<AnimatedBase>> objects;
     unsigned depth=0, total=0;
     AnimatedBase* object() {
-        auto reference=readAnimationReference(reader);
+        auto reference=readAnimationReference(reader,&receiver);
         auto* target=reference.member;
         if(reference.retained.get()!=&receiver) objects.push_back(std::move(reference.retained));
         return target;
@@ -1712,11 +1846,12 @@ struct ScriptReader {
         }
         return result;
     }
+    bool stagger=false;
     ScriptNodePtr definition() {
         if (++depth>256) throw std::runtime_error("Animation script snapshot nesting exceeds limits");
         auto node=std::make_shared<ScriptNode>();
         const auto kind=reader->deserialize_1u();
-        if ((kind>ScriptNode::Flip && kind!=ScriptNode::Emit && !(commands && kind==ScriptNode::Command) && !(extended && (kind==ScriptNode::Mark || kind==ScriptNode::Jump || kind==ScriptNode::Target))) || kind==ScriptNode::Conditional || kind==ScriptNode::Until)
+        if ((kind>ScriptNode::Flip && kind!=ScriptNode::Emit && !(commands && kind==ScriptNode::Command) && !(stagger && kind==ScriptNode::Stagger) && !(extended && (kind==ScriptNode::Mark || kind==ScriptNode::Jump || kind==ScriptNode::Target))) || kind==ScriptNode::Conditional || kind==ScriptNode::Until)
             throw std::runtime_error("Unsupported animation script snapshot block");
         node->kind=static_cast<ScriptNode::Kind>(kind);
         node->easing=easingIdToFunc(reader->deserialize_1u());
@@ -1736,9 +1871,10 @@ struct ScriptReader {
         if(node->kind==ScriptNode::Target) {
             auto* target=object(); auto* owner=object();
             if(target) node->target=target->animationLifetime();
-            if(owner && !owner->isTroupe()) throw std::runtime_error("Invalid animation Troupe reference");
+
             if(owner) node->troupe=owner->animationLifetime();
             if(target) fieldCount=ScriptExecution::fields(*target).size()+2;
+            else if(node->count>0 && node->count<=256) fieldCount=node->count;
         }
         const auto children=count();
         for (uint32 i=0;i<children;++i) {
@@ -1748,6 +1884,7 @@ struct ScriptReader {
         }
         fieldCount=previousFieldCount;
         if(extended && node->kind!=ScriptNode::Emit) node->name=string();
+        if(node->kind==ScriptNode::Target){auto owner=node->troupe.lock();if(owner&&*owner&&!(*owner)->isTroupe()&&!node->name.starts_with("@part:")&&node->name!="@ik"&&!node->name.starts_with("@partIK:"))throw std::runtime_error("Invalid animation target owner");}
         if ((node->kind==ScriptNode::Operation || node->kind==ScriptNode::Flip) && (node->values.empty() || !node->children.empty()))
             throw std::runtime_error("Invalid animation script operation");
         if (node->kind!=ScriptNode::Operation && node->kind!=ScriptNode::Flip && node->kind!=ScriptNode::Group && node->kind!=ScriptNode::Emit && node->kind!=ScriptNode::Mark && node->kind!=ScriptNode::Jump && node->kind!=ScriptNode::Command && node->children.size()!=1)
@@ -1763,11 +1900,18 @@ struct ScriptReader {
                 throw std::runtime_error("Invalid custom animation event name in snapshot");
         }
         if((node->kind==ScriptNode::Mark || node->kind==ScriptNode::Jump) && (node->name.empty() || node->mode>1 || !node->children.empty() || !node->values.empty() || node->seconds!=0)) throw std::runtime_error("Invalid animation mark");
+        if(node->kind==ScriptNode::Stagger) {
+            node->stagger.rows=integer(); node->stagger.columns=integer();
+            const auto origin=reader->deserialize_1u(); node->stagger.origin=static_cast<StaggerOptions::Origin>(origin);
+            node->stagger.index=integer(); node->stagger.easing=easingIdToFunc(reader->deserialize_1u());
+            if(origin>StaggerOptions::Index || !node->stagger.easing || node->stagger.rows>1000000 || node->stagger.columns>1000000 || node->children.size()!=1) throw std::runtime_error("Invalid saved stagger options");
+        }
         if(node->kind==ScriptNode::Command) {
             if(node->name.empty() || !node->values.empty()) throw std::runtime_error("Invalid semantic animation command");
             const auto arguments=count();
             for(uint32 i=0;i<arguments;++i) node->arguments.push_back(deserializeAnimationArgument(reader));
         }
+        if(node->kind==ScriptNode::Gain && !scriptNumeric(node))throw std::runtime_error("Geometry morphs do not support amplitude modifiers");
         --depth; return node;
     }
     std::unique_ptr<ScriptExecution> execution(bool attach=true) {
@@ -1793,7 +1937,10 @@ struct ScriptReader {
         const auto children=count();
         if (children!=instance->children.size()) throw std::runtime_error("Invalid animation script execution children");
         const auto previousFieldCount=fieldCount;
-        if(instance->node->kind==ScriptNode::Target) if(auto* member=instance->memberTarget()) fieldCount=ScriptExecution::fields(*member).size()+2;
+        if(instance->node->kind==ScriptNode::Target) {
+            if(auto* member=instance->memberTarget()) fieldCount=ScriptExecution::fields(*member).size()+2;
+            else if(instance->node->count>0 && instance->node->count<=256) fieldCount=instance->node->count;
+        }
         instance->children.clear();
         for (uint32 i=0;i<children;++i) { instance->children.push_back(execution(attach)); instance->children.back()->parent=instance.get(); }
         if (instance->active && instance->node->kind==ScriptNode::Group &&
@@ -1819,8 +1966,8 @@ struct ScriptReader {
     }
     std::shared_ptr<AnimationScriptState> state() {
         const auto flag=reader->deserialize_1u(); if (flag==0) return {};
-        if (flag!=1 && flag!=2 && flag!=3) throw std::runtime_error("Invalid animation script state flag");
-        extended=flag>=2; commands=flag>=3;
+        if (flag!=1 && flag!=2 && flag!=3 && flag!=4) throw std::runtime_error("Invalid animation script state flag");
+        extended=flag>=2; commands=flag>=3; stagger=flag>=4;
         auto state=std::make_shared<AnimationScriptState>();
         state->clock=real(); state->nextId=integer();
         state->contexts[0].delay=real(); state->contexts[0].externalDependency=integer(); state->contexts[0].dependency=static_cast<int32>(integer());
@@ -1844,14 +1991,17 @@ struct ScriptReader {
 };
 } // namespace
 uint32 AnimatedBase::scriptSerializedSize(ISerializer* serializer) const {
+    if(!mAnimatedValues.empty()) throw std::runtime_error("Runtime animated property bindings cannot be saved; unregister them first");
     ScriptWriter writer{serializer,false,*const_cast<AnimatedBase*>(this)}; writer.state(mScripts); return writer.size;
 }
 void AnimatedBase::serializeScripts(ISerializer* serializer) const {
+    if(!mAnimatedValues.empty()) throw std::runtime_error("Runtime animated property bindings cannot be saved; unregister them first");
     ScriptWriter validation{serializer,false,*const_cast<AnimatedBase*>(this)}; validation.state(mScripts);
     ScriptWriter writer{serializer,true,*const_cast<AnimatedBase*>(this)}; writer.state(mScripts);
 }
 void AnimatedBase::deserializeScripts(IDeserializer* deserializer) {
-    ScriptReader reader{deserializer,tweenFields().size()+2,*this,false,false,{}};
+    if(!mAnimatedValues.empty()) throw std::runtime_error("Unregister runtime animated properties before restoring an owner");
+    ScriptReader reader{deserializer,animationFields().size()+2,*this,false,false,{}};
     auto state=reader.state(); mScripts=std::move(state); mSnapshotScriptObjects=std::move(reader.objects);
 }
 void AnimatedBase::copyScriptStateFrom(const AnimatedBase& source) {
@@ -1869,7 +2019,7 @@ void AnimatedBase::copyScriptStateFrom(const AnimatedBase& source) {
         }
         state->executions.push_back(std::move(copy));
     }
-    const auto before=source.tweenFields(),after=tweenFields();
+    const auto before=source.animationFields(),after=animationFields();
     std::function<void(ScriptExecution&)> rebindMarks=[&](ScriptExecution& execution) {
         for(auto& [name,mark]:execution.marks) {
             for(auto& animation:mark.animations) {
@@ -1930,6 +2080,42 @@ void AnimatedBase::enqueueScriptCompletion(unsigned field, float value, EasingFu
     mScripts->completions.push_back({field,value,easing,seconds,completion});
 }
 double AnimatedBase::scriptOwnerTime() const { return mScripts?mScripts->clock:0; }
+
+double AnimatedBase::animationClockRate() const {
+    if(mSchedulePaused)return 0;
+    std::optional<double> selected;
+    auto claim=[&](double rate) {
+        if(!std::isfinite(rate) || rate<0)throw std::out_of_range("animation sound clock overflow");
+        if(selected && std::abs(*selected-rate)>1e-9*std::max({1.0,*selected,rate}))
+            throw std::logic_error("followAnimClock sound has conflicting concurrent animation clocks; wrap the whole audio sequence in one rate scope");
+        selected=rate;
+    };
+    std::function<void(const ScriptExecution&,double,bool)> visit;
+    visit=[&](const ScriptExecution& execution,double rate,bool paused) {
+        if(!execution.active || execution.complete || execution.stopped)return;
+        if(execution.node->kind==ScriptNode::Target && execution.memberTarget()!=this)return;
+        paused=paused || execution.paused;
+        if(execution.node->kind==ScriptNode::Rate)rate*=scriptEnvelope(*execution.node,execution.elapsed,1);
+        bool childActive=false;
+        for(const auto& child:execution.children)if(child->active && !child->complete && !child->stopped) {
+            if(child->node->kind==ScriptNode::Target && child->memberTarget()!=this)continue;
+            childActive=true;visit(*child,rate,paused);
+        }
+        if(!childActive)claim(paused?0:rate);
+    };
+    if(mScripts)for(const auto& execution:mScripts->executions)visit(*execution,1,false);
+    for(const auto& weak:mExternalScriptExecutions)if(auto life=weak.lock();life && *life) {
+        const auto* execution=*life;double rate=1;bool paused=false,live=true;
+        for(auto* parent=execution->parent;parent;parent=parent->parent) {
+            if(parent->complete || parent->stopped){live=false;break;}
+            paused=paused || parent->paused;
+            if(parent->node->kind==ScriptNode::Rate)rate*=scriptEnvelope(*parent->node,parent->elapsed,1);
+        }
+        if(live)visit(*execution,rate,paused);
+    }
+    return selected.value_or(1);
+}
+
 double AnimatedBase::scriptDependencyStart(uint32 id) const {
     if (mScripts) for (auto& root : mScripts->executions) {
         if (root->id==id) return root->finished;
@@ -1956,6 +2142,7 @@ void AnimatedBase::validateScriptControl() const {
     if (mScripts && mScripts->recording) throw std::logic_error("Schedule controls cannot be recorded in animation definitions");
 }
 void AnimatedBase::validateScriptEdit() const {
+    if(animatedValueCallbacks.contains(this)) throw std::logic_error("Animated property callbacks cannot edit their owner schedule");
     if (mScripts) mScripts->editable();
 }
 void AnimatedBase::cancelScripts() {
@@ -1967,7 +2154,7 @@ void AnimatedBase::cancelScripts() {
 bool AnimatedBase::animationChannelScheduled(const float* field) const {
     if (std::any_of(mAnimations.begin(),mAnimations.end(),[&](const Animation& a){return a.value==field;})) return true;
     if (!mScripts) return false;
-    const auto fields=tweenFields();
+    const auto fields=animationFields();
     const auto found=std::find(fields.begin(),fields.end(),field);
     if (found==fields.end()) return false;
     const unsigned index=static_cast<unsigned>(found-fields.begin());
@@ -1983,14 +2170,14 @@ bool AnimatedBase::animationChannelScheduled(const float* field) const {
 }
 bool AnimatedBase::animationChannelSelected(const float* field) const {
     if (!mScripts) return false;
-    const auto fields=tweenFields();const auto found=std::find(fields.begin(),fields.end(),field);
+    const auto fields=animationFields();const auto found=std::find(fields.begin(),fields.end(),field);
     if (found==fields.end()) return false;
     try {return scriptChannels(mScripts->selected()).contains(static_cast<unsigned>(found-fields.begin()));}
     catch (const std::logic_error&) {return false;}
 }
 void AnimatedBase::stopAnimationChannel(const float* field) {
     if (!mScripts) return;
-    const auto fields=tweenFields();const auto found=std::find(fields.begin(),fields.end(),field);
+    const auto fields=animationFields();const auto found=std::find(fields.begin(),fields.end(),field);
     if (found==fields.end()) return;
     const unsigned index=static_cast<unsigned>(found-fields.begin());
     // Resource cancellation must also stop operations that have not started;
@@ -2012,7 +2199,7 @@ void AnimatedBase::selectScriptOperand() {
         !mScripts->contexts[0].block->children.empty() || mScripts->selectedExecution)) {
         mScripts->editable(); mScripts->selected(); return;
     }
-    const auto fields=tweenFields();
+    const auto fields=animationFields();
     auto block=std::make_shared<ScriptNode>();
     for (const auto& track : mAnimations) if (track.operation==mAnimationOperation) {
         if (track.elapsedSeconds!=0) throw std::logic_error("Playback modifiers must be applied before execution begins");
@@ -2024,6 +2211,7 @@ void AnimatedBase::selectScriptOperand() {
         float target=track.targetVal;
         if (track.spawnRelative && !track.chained) { target-=track.beginVal; operation->mode=animationMode_Add; }
         if (track.relativeRotation) operation->mode=animationMode_Add;
+        if(scriptClassTag()==CLASSTAG_ELEMENT_CONTROLLER && found-fields.begin()>=static_cast<long>(fields.size()-2))operation->requiredClass=CLASSTAG_ELEMENT_CONTROLLER;
         operation->values.push_back({static_cast<unsigned>(found-fields.begin()),target}); block->children.push_back(operation);
     }
     scriptNonempty(block);
@@ -2036,11 +2224,11 @@ void AnimatedBase::selectScriptOperand() {
     std::erase_if(mAnimations,[&](const Animation& track){return track.operation==mAnimationOperation;});
 }
 void AnimatedBase::cancelScriptChannel(float* value) {
-    const auto externalFields=tweenFields(); const auto externalField=std::find(externalFields.begin(),externalFields.end(),value);
+    const auto externalFields=animationFields(); const auto externalField=std::find(externalFields.begin(),externalFields.end(),value);
     if(externalField!=externalFields.end()) for(const auto& weak:mExternalScriptExecutions) if(auto entry=weak.lock();entry && *entry)
         (*entry)->cancelChannel(static_cast<unsigned>(externalField-externalFields.begin()),mScriptAcquiring);
     if (!mScripts || mScripts->recording) return;
-    const auto fields=tweenFields(); const auto field=std::find(fields.begin(),fields.end(),value);
+    const auto fields=animationFields(); const auto field=std::find(fields.begin(),fields.end(),value);
     if (field==fields.end()) return;
     for (auto& instance : mScripts->executions) instance->cancelChannel(static_cast<unsigned>(field-fields.begin()),mScriptAcquiring);
 }
@@ -2050,5 +2238,27 @@ double AnimatedBase::scriptNextBoundary() const {
     if (mScripts->contexts.size()==1 && !mScripts->contexts[0].block->children.empty() && !mScripts->contexts[0].parallelNext) boundary=0;
     for (const auto& execution : mScripts->executions) boundary=std::min(boundary,execution->nextBoundary());
     return boundary;
+}
+std::vector<float> AnimatedBase::animationChannelSamples(const float* pointer) const {
+    const auto fields=animationFields();const auto found=std::find(fields.begin(),fields.end(),pointer);
+    if(found==fields.end())return {};
+    const unsigned field=found-fields.begin();std::vector<float> result{*pointer};
+    auto sample=[&](const std::vector<float>& values){if(field<values.size())result.push_back(values[field]);};
+    std::function<void(const ScriptNodePtr&)> definition=[&](const ScriptNodePtr& node){
+        if(node->kind==ScriptNode::Target){auto target=node->target.lock();if(!target || *target!=this)return;}
+        if(node->kind==ScriptNode::Operation)for(const auto& value:node->values)if(value.field==field)result.push_back(value.target);
+        for(const auto& child:node->children)definition(child);
+    };
+    std::function<void(const ScriptExecution&)> execution=[&](const ScriptExecution& cursor){
+        if(cursor.node->kind==ScriptNode::Target && cursor.memberTarget()!=this)return;
+        definition(cursor.node);sample(cursor.baseline);sample(cursor.logical);
+        for(size_t i=0;i<cursor.channels.size();++i)if(cursor.channels[i]==field){if(i<cursor.begin.size())result.push_back(cursor.begin[i]);if(i<cursor.end.size())result.push_back(cursor.end[i]);}
+        for(const auto& [name,state]:cursor.marks){sample(state.values);for(const auto& member:state.members)if(auto life=member.lifetime.lock();life && *life==this)sample(member.values);if(state.cursor)execution(*state.cursor);}
+        for(const auto& child:cursor.children)execution(*child);
+        for(const auto& past:cursor.history)execution(*past);
+    };
+    if(mScripts){for(const auto& context:mScripts->contexts)definition(context.block);for(const auto& cursor:mScripts->executions)execution(*cursor);}
+    for(const auto& weak:mExternalScriptExecutions)if(auto entry=weak.lock();entry && *entry)execution((*entry)->root());
+    return result;
 }
 } // namespace pdg

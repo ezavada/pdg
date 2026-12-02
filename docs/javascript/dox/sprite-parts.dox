@@ -26,11 +26,11 @@ body.applyImpulse(new pdg.Vector(4, 0));
 \fn pdg::Sprite::removePhysicsBody()
 \brief Detach the optional physics body.
 
-Restores the physics property to PhysicsBody.NoPhysics. A retained body keeps its state, loses its owner/solver, and can be advanced with PhysicsBody.step(). Calling when no body exists is harmless.
+Restores the physics property to PhysicsBody.NoPhysics. A retained body keeps its state and loses its owner, solver and simulation clock. It no longer advances. Calling when no body exists is harmless.
 
 \return No value.
 
-\see setupPhysicsBody(), PhysicsBody::step()
+\see setupPhysicsBody(), Scene::advance()
 */
 
 /**
@@ -54,6 +54,8 @@ hand.moveTo(new pdg.Point(12, 0), 0.25, pdg.easeInOutQuad);
 
 /**
 \fn pdg::Sprite::getPart(uint id)
+\par Handle selection
+Also accepts Bone and same-owner Part handles; see \ref rig_bone_references.
 \brief Find an owned Part by ID.
 
 \param id ID returned by Part.getId(), scoped to this Sprite.
@@ -65,6 +67,8 @@ hand.moveTo(new pdg.Point(12, 0), 0.25, pdg.easeInOutQuad);
 
 /**
 \fn pdg::Sprite::findPart(string name)
+\par Handle selection
+Also accepts Bone and same-owner Part handles; see \ref rig_bone_references.
 \brief Find an owned Part by name.
 
 \param name The exact name passed to createPart().
@@ -96,7 +100,7 @@ hand.moveTo(new pdg.Point(12, 0), 0.25, pdg.easeInOutQuad);
 \fn pdg::Sprite::removePart(uint id)
 \brief Remove an owned Part.
 
-Detaches any mounted Sprites in this Part's descendant chain. Direct child Parts stay owned by the Sprite and lose this explicit parent. Retained references to the removed Part remain valid, keep local state, and stop automatic updates; its bindings and physics body are detached. Removing a mapped physical-rig Part requires disableAnimationPhysics() first; otherwise this operation throws without changing the graph.
+Detaches any mounted Sprites in this Part's descendant chain. Direct child Parts stay owned by the Sprite and lose this explicit parent. Retained references to the removed Part remain valid, keep local state, and stop automatic updates; its bindings and physics body are detached. Removing a mapped physical-rig Part requires removeRigPhysics() first; otherwise this operation throws without changing the graph.
 
 \param id The Part ID, scoped to this Sprite.
 
@@ -109,7 +113,7 @@ Detaches any mounted Sprites in this Part's descendant chain. Direct child Parts
 \fn pdg::Sprite::clearParts()
 \brief Remove all owned Parts.
 
-Detaches mounts, authored bindings, and physics bodies. Retained Part references remain usable with their local state, but no longer update with the Sprite. If any Part belongs to the active physical rig, throws before removing anything; call disableAnimationPhysics() first.
+Detaches mounts, authored bindings, and physics bodies. Retained Part references remain usable with their local state, but no longer update with the Sprite. If any Part belongs to the active physical rig, throws before removing anything; call removeRigPhysics() first.
 
 \return No value.
 

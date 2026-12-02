@@ -57,6 +57,16 @@
 #endif
 
 namespace pdg {
+struct StaggerOptions {
+    enum Origin { First, Last, Center, Index };
+    unsigned rows=0, columns=0;
+    Origin origin=First;
+    unsigned index=0;
+    EasingFunc easing=linearTween;
+};
+class SoundEmitter;
+class DrawingAudioRuntime;
+class Drawing;
 
 // Internal scheduler channel IDs. Values are snapshot IDs and must remain stable.
 // Numeric channels follow tweenFields(); Camera appends its channels to the base fields.
@@ -80,6 +90,8 @@ enum AnimationChannel : unsigned {
     animationChannel_CameraOpacity = 16,
     animationChannel_CameraHidden = 17,
     animationChannel_CameraTransition = 18,
+    // Derived classes reuse slots, guarded by their script class tag.
+    animationChannel_BoneTwist = 15,
     animationChannel_BaseCount = animationChannel_CameraZoom
 };
 
@@ -97,6 +109,11 @@ enum AnimationFlipAxis : unsigned {
 };
 
 class AnimationScript;
+class PhysicsScript;
+class Sprite;
+class SpriteLayer;
+class Scene;
+class PhysicsBody;
 class AnimationScriptState;
 struct ScriptExecution;
 struct AnimationEvaluationContext;
@@ -117,6 +134,7 @@ using AnimationEventHandler = std::function<void(const AnimationEvent&)>;
  * Use Animated<T> for fluent methods that return the concrete owner type.
  */
 class AnimatedBase : public ISerializable {
+    friend class Gear;
 public:
 
 	SERIALIZABLE_TAG( CLASSTAG_ANIMATED );
@@ -276,12 +294,26 @@ public:
     AnimatedBase& endSeries();
     AnimatedBase& andAlso();
     AnimatedBase& stagger(double intervalSeconds);
+    AnimatedBase& stagger(double intervalSeconds, const StaggerOptions& options);
+    /// @cond INTERNAL
+    AnimatedBase& staggerOptions(double seconds,unsigned rows,unsigned columns,int origin,unsigned index,EasingFunc easing) {
+        StaggerOptions options; options.rows=rows; options.columns=columns; options.origin=static_cast<StaggerOptions::Origin>(origin); options.index=index; options.easing=easing;
+        return stagger(seconds,options);
+    }
+    /// @endcond
+    /** Register a borrowed float. It must outlive the registration and scheduled work. */
+    AnimatedBase& registerAnimatedValue(const std::string& name, float& value);
+    /** Retain synchronous numeric accessors until unregisterAnimatedValue or destruction. */
+    AnimatedBase& registerAnimatedValue(const std::string& name, std::function<float()> getter, std::function<void(float)> setter);
+    AnimatedBase& unregisterAnimatedValue(const std::string& name);
+    AnimatedBase& animateValueTo(const std::string& name, float value, double seconds, EasingFunc easing=easeInOutQuad);
+    AnimatedBase& animateValueBy(const std::string& name, float delta, double seconds, EasingFunc easing=easeInOutQuad);
     AnimatedBase& mark(const std::string& name, bool saveState = true);
     AnimatedBase& jumpToMark(const std::string& name, bool restoreState = true);
     AnimatedBase& on(const std::string& event, AnimationEventHandler handler);
     AnimatedBase& triggerEvent(const std::string& name);
     /// Capture a chainable mutation when constructing a script; live calls return false.
-    bool recordOperation(const std::string& name, AnimationArguments arguments);
+    bool recordOperation(const std::string& name, AnimationArguments arguments, bool force = false);
     bool isRecordingOperation() const;
     AnimatedBase& onStarted(AnimationEventHandler handler) { return on("started", std::move(handler)); }
     AnimatedBase& onFinished(AnimationEventHandler handler) { return on("finished", std::move(handler)); }
@@ -320,6 +352,10 @@ public:
 	SCRIPT_OBJECT_REF mAnimatedScriptObj;
 #endif
 
+#ifndef PDG_NO_SOUND
+    SoundEmitter* getDrawingSoundEmitter(const std::string& name,unsigned occurrence=0) const;
+#endif
+
 #ifndef PDG_INTERNAL_LIB
 protected:
 #endif
@@ -329,6 +365,26 @@ protected:
     /// @cond INTERNAL
     friend AnimationObjectArgument captureAnimationObject(RefCountedObj*);
     std::weak_ptr<AnimatedBase*> animationLifetime() const;
+    // Borrowed stack values have no intrusive references; JS/heap owners do.
+    std::shared_ptr<AnimatedBase> animationUpdateLease() {
+        if(!refs)return {};
+        addRef();return std::shared_ptr<AnimatedBase>(this,[](AnimatedBase* value){value->release();});
+    }
+#ifndef PDG_NO_SOUND
+    void detachOwnedSounds();
+    friend class SoundEmitter;
+    friend class DrawingAudioRuntime;
+    friend class Drawing;
+    void setDrawingAudio(const Drawing*);
+    void resumeDrawingAudio();
+    std::unique_ptr<DrawingAudioRuntime> mDrawingAudio;
+    friend class SpriteLayer;
+    std::vector<std::shared_ptr<SoundEmitter>> mAttachedSounds;
+#endif
+    /// @cond INTERNAL
+    virtual AnimatedBase* resolveScriptTarget(const std::string&) { return nullptr; }
+    virtual PhysicsBody* scriptPhysicsBody() const { return nullptr; }
+    /// @endcond
     virtual std::vector<AnimatedBase*> animationTargets() const { return {}; }
     virtual bool isTroupe() const { return false; }
     /// @cond INTERNAL
@@ -351,7 +407,13 @@ protected:
 
 	// called by subclasses to do the actual work of animating
 	// returns true if anything changed
+#ifndef PDG_INTERNAL_LIB
+protected:
+#endif
+    /// @cond INTERNAL
 	virtual bool	animate(double deltaSeconds);
+    /// @endcond
+public:
 
 	// ---------------------------------------
 	// subclasses should override these when something needs to
@@ -367,6 +429,8 @@ protected:
 	virtual void validateProgrammedTransform() const {}
     virtual void validateTransformEdit() const {}
     virtual void animationValuesChanged() {}
+    // Clock observed by opted-in attached audio. Conflicting parallel scopes reject.
+    double animationClockRate() const;
 
 	virtual void locationChanged(const Offset& delta);
 	virtual void sizeChanged(float deltaW, float deltaH);
@@ -474,6 +538,8 @@ protected:
     std::array<float,5> mScriptFrameRates{};
     ScriptExecution* mScriptAcquiring = nullptr;
     bool hasScriptAnimations() const;
+    // Reachable sample values, including script history/marks; used by bulk geometry tracks.
+    std::vector<float> animationChannelSamples(const float* field) const;
     double scriptNextBoundary() const;
     void validateScriptEdit() const;
     void copyScriptStateFrom(const AnimatedBase& source);
@@ -503,6 +569,17 @@ protected:
 
     std::vector<Animation> mAnimations;
     virtual std::vector<const float*> tweenFields() const;
+    struct AnimatedValueBinding {
+        std::string name;
+        float value=0;
+        std::function<float()> getter;
+        std::function<void(float)> setter;
+    };
+    std::vector<std::unique_ptr<AnimatedValueBinding>> mAnimatedValues;
+    std::vector<const float*> animationFields() const;
+    void readAnimatedValues();
+    void writeAnimatedValues();
+    void validateAnimatedValueRegistration() const;
     // Copy values and remaining scheduled work, rebinding channels to this owner.
     // Event handlers and animation helpers are deliberately not copied.
     void copyAnimationStateFrom(const AnimatedBase& source);
@@ -900,6 +977,12 @@ public:
     Self& endSeries() { Base::endSeries(); return static_cast<Self&>(*this); }
     Self& andAlso() { Base::andAlso(); return static_cast<Self&>(*this); }
     Self& stagger(double intervalSeconds) { Base::stagger(intervalSeconds); return static_cast<Self&>(*this); }
+    Self& stagger(double seconds,const StaggerOptions& options) { Base::stagger(seconds,options); return static_cast<Self&>(*this); }
+    Self& registerAnimatedValue(const std::string& name,float& value) { Base::registerAnimatedValue(name,value); return static_cast<Self&>(*this); }
+    Self& registerAnimatedValue(const std::string& name,std::function<float()> get,std::function<void(float)> set) { Base::registerAnimatedValue(name,std::move(get),std::move(set)); return static_cast<Self&>(*this); }
+    Self& unregisterAnimatedValue(const std::string& name) { Base::unregisterAnimatedValue(name); return static_cast<Self&>(*this); }
+    Self& animateValueTo(const std::string& name,float value,double seconds,EasingFunc easing=easeInOutQuad) { Base::animateValueTo(name,value,seconds,easing); return static_cast<Self&>(*this); }
+    Self& animateValueBy(const std::string& name,float value,double seconds,EasingFunc easing=easeInOutQuad) { Base::animateValueBy(name,value,seconds,easing); return static_cast<Self&>(*this); }
     Self& mark(const std::string& name, bool saveState = true) { Base::mark(name, saveState); return static_cast<Self&>(*this); }
     Self& jumpToMark(const std::string& name, bool restoreState = true) { Base::jumpToMark(name, restoreState); return static_cast<Self&>(*this); }
     Self& on(const std::string& event, AnimationEventHandler handler) { Base::on(event, std::move(handler)); return static_cast<Self&>(*this); }
@@ -1280,8 +1363,22 @@ struct AnimationEvent {
  * Snapshots serialize members as shared objects; restored members are retained.
  */
 class Troupe : public Animated<Troupe> {
+    friend class SpriteLayer;
+    friend class Scene;
 public:
-    Troupe() = default;
+#ifndef PDG_INTERNAL_LIB
+private:
+#endif
+    Troupe();
+public:
+    ~Troupe() override;
+    Troupe& setLayer(SpriteLayer* layer);
+    SpriteLayer* getLayer() const { return mLayer; }
+    /// @cond INTERNAL
+    static void (*membershipChanged)(Troupe&,AnimatedBase&);
+    static std::vector<Troupe*>& liveTroupes();
+    static void spriteTransferring(Sprite* sprite, SpriteLayer* destination);
+    /// @endcond
     #include "pdg/sys/animation-troupe-methods.inc"
     uint32 getMyClassTag() const override { return CLASSTAG_TROUPE; }
     Troupe& add(AnimatedBase& member);
@@ -1289,12 +1386,15 @@ public:
     Troupe& clear();
     bool contains(const AnimatedBase& member) const;
     unsigned getMemberCount() const;
+    AnimatedBase* getNthMember(int index) const;
     uint32 getSerializedSize(ISerializer* serializer) const override;
     void serialize(ISerializer* serializer) const override;
     void deserialize(IDeserializer* deserializer) override;
     std::vector<AnimatedBase*> animationTargets() const override;
     bool isTroupe() const override { return true; }
 private:
+    SpriteLayer* mLayer=nullptr;
+    bool mTransferring=false;
     std::vector<std::weak_ptr<AnimatedBase*>> mMembers;
     std::vector<std::shared_ptr<AnimatedBase>> mRestoredMembers;
 };
@@ -1306,12 +1406,69 @@ public:
     SCRIPT_OBJECT_REF mAnimationScriptScriptObj{};
 #endif
     #include "pdg/sys/animation-script-methods.inc"
+    AnimationScript& getPart(const std::string& name);
+    AnimationScript& getIK();
+    PhysicsScript getPhysics();
+#ifndef PDG_INTERNAL_LIB
+private:
+#endif
+    /// @cond INTERNAL
+    AnimationScript& recordPhysicsCommand(int operation,const std::vector<double>& values);
+    /// @endcond
+public:
     AnimationScript& endScript();
     const std::string& getName() const { return mName; }
 private:
     friend class AnimatedBase;
+    friend class PhysicsScript;
     explicit AnimationScript(std::string name);
+    AnimationScript& selectTarget(const std::string& selector);
+    std::vector<std::shared_ptr<AnimationScript>> mSelectors;
     std::string mName;
+};
+
+/** Records body mutations relative to a script's current Sprite, Part or Particle. */
+class PhysicsScript {
+    friend class AnimationScript;
+    explicit PhysicsScript(AnimationScript& recorder);
+    std::shared_ptr<AnimationScript> mRecorder;
+    PhysicsScript& record(int operation,const std::vector<double>& values){mRecorder->recordPhysicsCommand(operation,values);return *this;}
+public:
+    PhysicsScript& setMode(int mode){return record(0,{double(mode)});}
+    PhysicsScript& setMass(double mass){return record(1,{mass});}
+    PhysicsScript& setMomentOfInertia(double inertia){return record(2,{inertia});}
+    PhysicsScript& setLinearDamping(double perSecond){return record(3,{perSecond});}
+    PhysicsScript& setAngularDamping(double perSecond){return record(4,{perSecond});}
+    PhysicsScript& setFriction(double coefficient){return record(5,{coefficient});}
+    PhysicsScript& setRestitution(double coefficient){return record(6,{coefficient});}
+    PhysicsScript& setVelocity(const Vector& velocity){return record(7,{velocity.x,velocity.y});}
+    PhysicsScript& setSpeed(double speed){return record(8,{speed});}
+    PhysicsScript& setVelocityInRadians(double speed,double direction){return record(9,{speed,direction});}
+    PhysicsScript& setAngularVelocity(double radiansPerSecond){return record(10,{radiansPerSecond});}
+    PhysicsScript& teleport(const Point& position,double radians){return record(11,{position.x,position.y,radians});}
+    PhysicsScript& applyImpulse(const Vector& impulse){return record(12,{impulse.x,impulse.y});}
+    PhysicsScript& applyAngularImpulse(double impulse){return record(13,{impulse});}
+    PhysicsScript& applyForce(const Vector& force,double seconds,double delay=0){return record(14,{force.x,force.y,seconds,delay});}
+    PhysicsScript& applyTorque(double torque,double seconds,double delay=0){return record(15,{torque,seconds,delay});}
+    PhysicsScript& addContinuousForce(const Vector& force){return record(16,{force.x,force.y});}
+    PhysicsScript& addContinuousTorque(double torque){return record(17,{torque});}
+    PhysicsScript& stopAllForces(){return record(18,{});}
+    PhysicsScript& stopMoving(){return record(19,{});}
+    PhysicsScript& stopSpinning(){return record(20,{});}
+    PhysicsScript& setDriveTarget(const Point& position,double radians,double maxForce,double maxTorque,double frequency=4,double dampingRatio=1,int direction=rotationDirection_Shortest){return record(21,{position.x,position.y,radians,maxForce,maxTorque,frequency,dampingRatio,double(direction)});}
+    PhysicsScript& clearDrive(){return record(22,{});}
+    PhysicsScript& setBreakAngularSpeed(double radiansPerSecond){return record(23,{radiansPerSecond});}
+    PhysicsScript& setVelocity(double x,double y){return setVelocity(Vector(x,y));}
+    PhysicsScript& applyImpulse(const Vector& impulse,const Point& worldPoint){return record(12,{impulse.x,impulse.y,worldPoint.x,worldPoint.y});}
+    PhysicsScript& applyForce(const Vector& force,const Point& worldPoint,double seconds,double delay=0){return record(14,{force.x,force.y,seconds,delay,worldPoint.x,worldPoint.y});}
+    PhysicsScript& andThen(){mRecorder->andThen();return *this;}
+    PhysicsScript& wait(double seconds){mRecorder->wait(seconds);return *this;}
+    PhysicsScript& series(){mRecorder->series();return *this;}
+    PhysicsScript& endSeries(){mRecorder->endSeries();return *this;}
+    PhysicsScript& batch(){mRecorder->batch();return *this;}
+    PhysicsScript& endBatch(){mRecorder->endBatch();return *this;}
+    PhysicsScript& repeat(int count=-1){mRecorder->repeat(count);return *this;}
+    PhysicsScript& endScript(){mRecorder->endScript();return *this;}
 };
 
 } // end namespace pdg

@@ -2,17 +2,8 @@
 template<class... Args> Troupe& ambientLight(const Args&... args) {
     recordOperation("ambientLight", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& attachAnimationPhysicsPart(const Args&... args) {
-    recordOperation("attachAnimationPhysicsPart", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& bindToAnimationBinding(const Args&... args) {
-    recordOperation("bindToAnimationBinding", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& bindToAnimationSocket(const Args&... args) {
-    recordOperation("bindToAnimationSocket", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& bindToBone(const Args&... args) {
-    recordOperation("bindToBone", captureAnimationArguments(args...)); return *this;
+template<class... Args> Troupe& applyTwistTorque(const Args&... args) {
+    recordOperation("applyTwistTorque", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> Troupe& blendMode(const Args&... args) {
     recordOperation("blendMode", captureAnimationArguments(args...)); return *this;
@@ -50,6 +41,12 @@ template<class... Args> Troupe& changeLineOpacity(const Args&... args) {
 template<class... Args> Troupe& changeLineThickness(const Args&... args) {
     recordOperation("changeLineThickness", captureAnimationArguments(args...)); return *this;
 }
+template<class... Args> Troupe& changePan(const Args&... args) {
+    recordOperation("changePan", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> Troupe& changePitch(const Args&... args) {
+    recordOperation("changePitch", captureAnimationArguments(args...)); return *this;
+}
 template<class... Args> Troupe& changePolarOffset(const Args&... args) {
     recordOperation("changePolarOffset", captureAnimationArguments(args...)); return *this;
 }
@@ -71,35 +68,20 @@ template<class... Args> Troupe& changeTextSize(const Args&... args) {
 template<class... Args> Troupe& changeTransform(const Args&... args) {
     recordOperation("changeTransform", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& clearAnimationPhysicsRoot(const Args&... args) {
-    recordOperation("clearAnimationPhysicsRoot", captureAnimationArguments(args...)); return *this;
-}
 template<class... Args> Troupe& clearContent(const Args&... args) {
     recordOperation("clearContent", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& clearIKLimits(const Args&... args) {
-    recordOperation("clearIKLimits", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& clearIKTarget(const Args&... args) {
-    recordOperation("clearIKTarget", captureAnimationArguments(args...)); return *this;
+template<class... Args> Troupe& clearTarget(const Args&... args) {
+    recordOperation("clearTarget", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> Troupe& clearTrail(const Args&... args) {
     recordOperation("clearTrail", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& clearViewBounds(const Args&... args) {
-    recordOperation("clearViewBounds", captureAnimationArguments(args...)); return *this;
-}
 template<class... Args> Troupe& clipOverflow(const Args&... args) {
     recordOperation("clipOverflow", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& cutTo(const Args&... args) {
-    recordOperation("cutTo", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& detachAnimationPhysicsPart(const Args&... args) {
-    recordOperation("detachAnimationPhysicsPart", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& detachSprite(const Args&... args) {
-    recordOperation("detachSprite", captureAnimationArguments(args...)); return *this;
+template<class... Args> Troupe& fadeBy(const Args&... args) {
+    recordOperation("fadeBy", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> Troupe& fadeIn(const Args&... args) {
     recordOperation("fadeIn", captureAnimationArguments(args...)); return *this;
@@ -128,9 +110,6 @@ template<class... Args> Troupe& fitType(const Args&... args) {
 template<class... Args> Troupe& flash(const Args&... args) {
     recordOperation("flash", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& follow(const Args&... args) {
-    recordOperation("follow", captureAnimationArguments(args...)); return *this;
-}
 template<class... Args> Troupe& font(const Args&... args) {
     recordOperation("font", captureAnimationArguments(args...)); return *this;
 }
@@ -155,15 +134,6 @@ template<class... Args> Troupe& lineStyle(const Args&... args) {
 template<class... Args> Troupe& lineThickness(const Args&... args) {
     recordOperation("lineThickness", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& lumaFadeTo(const Args&... args) {
-    recordOperation("lumaFadeTo", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& matchCutTo(const Args&... args) {
-    recordOperation("matchCutTo", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& matchFadeTo(const Args&... args) {
-    recordOperation("matchFadeTo", captureAnimationArguments(args...)); return *this;
-}
 template<class... Args> Troupe& moveBehind(const Args&... args) {
     recordOperation("moveBehind", captureAnimationArguments(args...)); return *this;
 }
@@ -176,47 +146,23 @@ template<class... Args> Troupe& moveToBack(const Args&... args) {
 template<class... Args> Troupe& moveToFront(const Args&... args) {
     recordOperation("moveToFront", captureAnimationArguments(args...)); return *this;
 }
+template<class... Args> Troupe& pause(const Args&... args) {
+    recordOperation("pause", captureAnimationArguments(args...)); return *this;
+}
 template<class... Args> Troupe& polarOffset(const Args&... args) {
     recordOperation("polarOffset", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> Troupe& resume(const Args&... args) {
+    recordOperation("resume", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> Troupe& roundedCorners(const Args&... args) {
     recordOperation("roundedCorners", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& setAnimationPhysicsDriveSettings(const Args&... args) {
-    recordOperation("setAnimationPhysicsDriveSettings", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setAnimationPhysicsMode(const Args&... args) {
-    recordOperation("setAnimationPhysicsMode", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setAnimationPhysicsRoot(const Args&... args) {
-    recordOperation("setAnimationPhysicsRoot", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setDeadzone(const Args&... args) {
-    recordOperation("setDeadzone", captureAnimationArguments(args...)); return *this;
-}
 template<class... Args> Troupe& setDrawing(const Args&... args) {
     recordOperation("setDrawing", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& setEmissionRate(const Args&... args) {
-    recordOperation("setEmissionRate", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setFollowOffset(const Args&... args) {
-    recordOperation("setFollowOffset", captureAnimationArguments(args...)); return *this;
-}
 template<class... Args> Troupe& setFrame(const Args&... args) {
     recordOperation("setFrame", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setFrameCollisionMask(const Args&... args) {
-    recordOperation("setFrameCollisionMask", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setIKDriveTarget(const Args&... args) {
-    recordOperation("setIKDriveTarget", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setIKLimits(const Args&... args) {
-    recordOperation("setIKLimits", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setIKTarget(const Args&... args) {
-    recordOperation("setIKTarget", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> Troupe& setImage(const Args&... args) {
     recordOperation("setImage", captureAnimationArguments(args...)); return *this;
@@ -224,89 +170,59 @@ template<class... Args> Troupe& setImage(const Args&... args) {
 template<class... Args> Troupe& setLifetime(const Args&... args) {
     recordOperation("setLifetime", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& setLookAhead(const Args&... args) {
-    recordOperation("setLookAhead", captureAnimationArguments(args...)); return *this;
+template<class... Args> Troupe& setLooping(const Args&... args) {
+    recordOperation("setLooping", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& setMouseDetectMode(const Args&... args) {
-    recordOperation("setMouseDetectMode", captureAnimationArguments(args...)); return *this;
+template<class... Args> Troupe& setMute(const Args&... args) {
+    recordOperation("setMute", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> Troupe& setOpacity(const Args&... args) {
     recordOperation("setOpacity", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& setParentPart(const Args&... args) {
-    recordOperation("setParentPart", captureAnimationArguments(args...)); return *this;
+template<class... Args> Troupe& setPan(const Args&... args) {
+    recordOperation("setPan", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& setParticleSpeed(const Args&... args) {
-    recordOperation("setParticleSpeed", captureAnimationArguments(args...)); return *this;
+template<class... Args> Troupe& setPitch(const Args&... args) {
+    recordOperation("setPitch", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& setParticleTemplate(const Args&... args) {
-    recordOperation("setParticleTemplate", captureAnimationArguments(args...)); return *this;
+template<class... Args> Troupe& setPlaybackRange(const Args&... args) {
+    recordOperation("setPlaybackRange", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& setPixelSnapping(const Args&... args) {
-    recordOperation("setPixelSnapping", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setSeed(const Args&... args) {
-    recordOperation("setSeed", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setSmoothing(const Args&... args) {
-    recordOperation("setSmoothing", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setSpread(const Args&... args) {
-    recordOperation("setSpread", captureAnimationArguments(args...)); return *this;
+template<class... Args> Troupe& setSound(const Args&... args) {
+    recordOperation("setSound", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> Troupe& setTrail(const Args&... args) {
     recordOperation("setTrail", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& setTransform(const Args&... args) {
-    recordOperation("setTransform", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setVelocityInheritance(const Args&... args) {
-    recordOperation("setVelocityInheritance", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setViewBounds(const Args&... args) {
-    recordOperation("setViewBounds", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setViewport(const Args&... args) {
-    recordOperation("setViewport", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setWantsAnimEndEvents(const Args&... args) {
-    recordOperation("setWantsAnimEndEvents", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setWantsAnimLoopEvents(const Args&... args) {
-    recordOperation("setWantsAnimLoopEvents", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setWantsClickEvents(const Args&... args) {
-    recordOperation("setWantsClickEvents", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setWantsCollideWallEvents(const Args&... args) {
-    recordOperation("setWantsCollideWallEvents", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setWantsMouseOverEvents(const Args&... args) {
-    recordOperation("setWantsMouseOverEvents", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& setWantsOffscreenEvents(const Args&... args) {
-    recordOperation("setWantsOffscreenEvents", captureAnimationArguments(args...)); return *this;
+template<class... Args> Troupe& setVolume(const Args&... args) {
+    recordOperation("setVolume", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> Troupe& setZoom(const Args&... args) {
     recordOperation("setZoom", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& setupPhysicsFromAnimationRig(const Args&... args) {
-    recordOperation("setupPhysicsFromAnimationRig", captureAnimationArguments(args...)); return *this;
-}
 template<class... Args> Troupe& show(const Args&... args) {
     recordOperation("show", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> Troupe& skip(const Args&... args) {
+    recordOperation("skip", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> Troupe& skipTo(const Args&... args) {
+    recordOperation("skipTo", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> Troupe& sphereRotation(const Args&... args) {
     recordOperation("sphereRotation", captureAnimationArguments(args...)); return *this;
 }
+template<class... Args> Troupe& start(const Args&... args) {
+    recordOperation("start", captureAnimationArguments(args...)); return *this;
+}
 template<class... Args> Troupe& startEmitting(const Args&... args) {
     recordOperation("startEmitting", captureAnimationArguments(args...)); return *this;
 }
+template<class... Args> Troupe& stop(const Args&... args) {
+    recordOperation("stop", captureAnimationArguments(args...)); return *this;
+}
 template<class... Args> Troupe& stopEmitting(const Args&... args) {
     recordOperation("stopEmitting", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> Troupe& stopFollowing(const Args&... args) {
-    recordOperation("stopFollowing", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> Troupe& subsection(const Args&... args) {
     recordOperation("subsection", captureAnimationArguments(args...)); return *this;
@@ -323,17 +239,14 @@ template<class... Args> Troupe& texture(const Args&... args) {
 template<class... Args> Troupe& transform(const Args&... args) {
     recordOperation("transform", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& transitionTo(const Args&... args) {
-    recordOperation("transitionTo", captureAnimationArguments(args...)); return *this;
-}
 template<class... Args> Troupe& translation(const Args&... args) {
     recordOperation("translation", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& unbindFromBone(const Args&... args) {
-    recordOperation("unbindFromBone", captureAnimationArguments(args...)); return *this;
+template<class... Args> Troupe& twistBy(const Args&... args) {
+    recordOperation("twistBy", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> Troupe& whipPanTo(const Args&... args) {
-    recordOperation("whipPanTo", captureAnimationArguments(args...)); return *this;
+template<class... Args> Troupe& twistTo(const Args&... args) {
+    recordOperation("twistTo", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> Troupe& zoom(const Args&... args) {
     recordOperation("zoom", captureAnimationArguments(args...)); return *this;

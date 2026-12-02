@@ -27,6 +27,11 @@
 
 #include "snapshot-codec.h"
 #include "pdg/sys/drawing.h"
+#include "pdg/sys/animated.h"
+#include "pdg/sys/elementcontroller.h"
+#include <set>
+#include <limits>
+#include "pdg/sys/scene.h"
 #include "pdg/sys/port.h"
 #include "pdg/sys/color.h"
 #include "pdg/sys/spline.h"
@@ -48,11 +53,16 @@
 #include "pdg/sys/graphicsmanager.h"
 #include "font-impl.h"
 #endif
+#include "pdg/sys/serializer.h"
+#include "pdg/sys/deserializer.h"
 #include "pdg/sys/iserializer.h"
 #include "pdg/sys/ideserializer.h"
 #include "pdg/sys/serializable.h"
 
 namespace pdg {
+static uint64 sSoundDefinitionRevision=0;
+uint64 Drawing::soundDefinitionRevision(){return sSoundDefinitionRevision;}
+
 
 // Forward declarations for classes used in element data structures
 class Spline;
@@ -84,19 +94,21 @@ struct Element {
     // the attributes of the element
     Attributes attrs;
     std::shared_ptr<Attributes::LiveSample> live;
+    std::shared_ptr<ElementController> animator;
+    std::shared_ptr<ElementControllerBinding> controllerBinding;
     std::shared_ptr<void> identity = std::make_shared<char>();
     const Attributes& appearance() const { return live ? live->get() : attrs; }
     
     // Control points for editing (varies by element type)
     std::vector<Point> controlPoints;
     
-    void setAttributes(const Attributes& value) {
+    void resetAttributes(const Attributes& value) {
         Attributes sample(value);
         live.reset();
         attrs = sample;
     }
-    Element(const Attributes& attrsData) { setAttributes(attrsData); }
-    virtual ~Element() = default;
+    Element(const Attributes& attrsData) { resetAttributes(attrsData); }
+    virtual ~Element() { if(animator)animator->detachElement(); }
 };
 
 // Specific element data structures
@@ -214,6 +226,10 @@ struct DrawingElement : public Element {
     }
 };
 
+struct SoundElement : Element {
+    SoundEmitterDefinition definition;
+    explicit SoundElement(const SoundEmitterDefinition& config):Element(Attributes()),definition(config){++sSoundDefinitionRevision;controlPoints.emplace_back(config.x,config.y);}
+};
 struct TextElement : public Element {
     std::string text;
     Rect rect;
@@ -454,6 +470,11 @@ public:
         return *static_cast<TextElement*>(elements[index].second);
     }
     ElementRef* addDrawing(const Rect& rect, const Drawing& drawing, const Attributes& attrs) override;
+    ElementRef* addSoundEmitter(const SoundEmitterDefinition&) override;
+    void collectAnimated(std::vector<AnimatedBase*>&) const override;
+    void collectSoundEmitters(std::vector<DrawingSoundOccurrence>&) const override;
+    void collectSounds(std::vector<DrawingSoundOccurrence>&,std::vector<std::shared_ptr<void>>&,const glm::mat3&,unsigned) const;
+    void validateSoundName(const std::string& name,const Element* except=nullptr) const;
 
     size_t getElementCount() const override;
     ElementRef* getElement(size_t index) const override;
@@ -487,7 +508,7 @@ public:
     void clearElements();
 
     void getAttributes(size_t index, Attributes& attrs) const;
-    void setAttributes(size_t index, const Attributes& attrs);
+    void resetAttributes(size_t index, const Attributes& attrs);
 
     DrawingImpl();
     virtual ~DrawingImpl();
@@ -517,6 +538,19 @@ public:
 };
 
 #include "drawing-snapshot.inc"
+#include "drawing-animator.inc"
+#include "polygon-morph.inc"
+
+#ifndef PDG_NO_GUI
+void Serializer::serializeDrawing(const Drawing* drawing) {
+    pdg::serializeDrawing(drawing, this);
+}
+Drawing* Deserializer::deserializeDrawing() {
+    auto drawing = pdg::deserializeDrawing(this);
+    if (!drawing) return nullptr;
+    return new DrawingImpl(static_cast<DrawingImpl*>(drawing.get())->storage);
+}
+#endif
 
 Drawing* Drawing::create() {
     return new DrawingImpl();
@@ -546,6 +580,44 @@ ElementRef::ElementRef(Drawing* owner, uint32_t elementIndex)
 }
 
 // Add methods for each element type
+void DrawingImpl::validateSoundName(const std::string& name,const Element* except) const {
+    for(const auto& [type,element]:elements)if(type==type_SoundEmitter && element!=except && static_cast<SoundElement*>(element)->definition.name==name)throw std::invalid_argument("duplicate Drawing sound name");
+}
+ElementRef* DrawingImpl::addSoundEmitter(const SoundEmitterDefinition& definition){
+    definition.validate();validateSoundName(definition.name);
+    if(elements.size()>=1000000)throw std::length_error("Drawing element budget exceeded");
+    elements.emplace_back(type_SoundEmitter,new SoundElement(definition));return new ElementRef(this,elements.size()-1);
+}
+SoundEmitterDefinition ElementRef::getSoundEmitterDefinition() const {
+    auto* impl=static_cast<DrawingImpl*>(drawing.get());const auto index=resolveIndex();
+    if(impl->getElementType(index)!=type_SoundEmitter)throw std::logic_error("Element is not a sound emitter");
+    auto* element=static_cast<SoundElement*>(impl->elements[index].second);auto definition=element->definition;definition.x=element->controlPoints[0].x;definition.y=element->controlPoints[0].y;return definition;
+}
+void ElementRef::setSoundEmitterDefinition(const SoundEmitterDefinition& definition){
+    definition.validate();auto* impl=static_cast<DrawingImpl*>(drawing.get());const auto index=resolveIndex();
+    if(impl->getElementType(index)!=type_SoundEmitter)throw std::logic_error("Element is not a sound emitter");
+    auto* element=static_cast<SoundElement*>(impl->elements[index].second);impl->validateSoundName(definition.name,element);
+    element->definition=definition;element->controlPoints[0]=Point(definition.x,definition.y);
+}
+void DrawingImpl::collectSoundEmitters(std::vector<DrawingSoundOccurrence>& result) const {
+    std::vector<std::shared_ptr<void>> path{storage};collectSounds(result,path,glm::mat3(1),0);
+}
+void DrawingImpl::collectSounds(std::vector<DrawingSoundOccurrence>& result,std::vector<std::shared_ptr<void>>& path,const glm::mat3& parent,unsigned depth) const {
+    if(depth>64 || result.size()>4096)throw std::length_error("Drawing sound graph budget exceeded");
+    for(const auto& [type,element]:elements){
+        const auto matrix=parent*element->appearance().getTransform();
+        if(type==type_SoundEmitter){
+            auto definition=static_cast<SoundElement*>(element)->definition;definition.x=element->controlPoints[0].x;definition.y=element->controlPoints[0].y;definition.validate();
+            const auto point=matrix*glm::vec3(definition.x,definition.y,1);if(!std::isfinite(point.x) || !std::isfinite(point.y))throw std::runtime_error("nonfinite Drawing sound transform");
+            if(result.size()>=4096)throw std::length_error("Drawing sound graph budget exceeded");
+            path.push_back(element->identity);result.push_back({path,definition,Point(point.x,point.y)});path.pop_back();
+        }else if(type==type_Drawing){
+            const auto* nested=static_cast<DrawingElement*>(element);path.push_back(element->identity);
+            // Match nested visual placement, including rotation/shear/reflection.
+            static_cast<const DrawingImpl*>(nested->drawing.get())->collectSounds(result,path,matrix*nested->drawing->destinationTransform(Quad(nested->rect)),depth+1);path.pop_back();
+        }
+    }
+}
 ElementRef* DrawingImpl::addLine(const Point& from, const Point& to, const Attributes& attrs) {
     LineElement* element = new LineElement(from, to, attrs);
     elements.push_back(std::make_pair(type_Line, element));
@@ -622,6 +694,7 @@ ElementRef* DrawingImpl::addDrawing(const Rect& rect, const Drawing& drawing, co
         throw std::invalid_argument("Nested drawings must not contain cycles");
     DrawingElement* element = new DrawingElement(rect, drawing, attrs);
     elements.push_back(std::make_pair(type_Drawing, element));
+    try { Scene::refreshAnimationOwners(); }catch(...) {elements.pop_back();delete element;throw;}
     invalidateBounds();
     return new ElementRef(this, elements.size() - 1);
 }
@@ -696,6 +769,7 @@ void DrawingImpl::changeElementControlPointPosition(size_t index, size_t control
     
     Element* element = static_cast<Element*>(elements[index].second);
     if (element && controlPointIndex < element->controlPoints.size()) {
+        if(!std::isfinite(controlPoint.x) || !std::isfinite(controlPoint.y))throw std::invalid_argument("Control points must be finite");
         element->controlPoints[controlPointIndex] = controlPoint;
         invalidateBounds();
         
@@ -728,7 +802,8 @@ void DrawingImpl::changeElementControlPointPosition(size_t index, size_t control
                     }
                 } else if (controlPointIndex >= 1 && controlPointIndex <= 4) {
                     // Moving a radius point
-                    element->controlPoints[controlPointIndex] = controlPoint;
+                    if(!std::isfinite(controlPoint.x) || !std::isfinite(controlPoint.y))throw std::invalid_argument("Control points must be finite");
+        element->controlPoints[controlPointIndex] = controlPoint;
                     // Recalculate radii
                     float leftDist = fabs(controlPoint.x - ellipseElement->center.x);
                     float rightDist = fabs(controlPoint.x - ellipseElement->center.x);
@@ -763,6 +838,7 @@ void DrawingImpl::changeElementControlPointPosition(size_t index, size_t control
             }
             case type_Polygon: {
                 static_cast<PolygonElement*>(element)->polygon.setPoint(controlPointIndex,controlPoint);
+                if(element->animator)element->animator->geometryEdited();
                 break;
             }
             default:
@@ -787,6 +863,7 @@ void DrawingImpl::removeElement(size_t index) {
     delete static_cast<Element*>(elements[index].second);
     elements.erase(elements.begin() + index);
     invalidateBounds();
+    Scene::refreshAnimationOwners();
 }
 
 void DrawingImpl::clearElements() {
@@ -802,9 +879,14 @@ void DrawingImpl::getAttributes(size_t index, Attributes& attrs) const {
     attrs = static_cast<Element*>(elements[index].second)->appearance();
 }
 
-void DrawingImpl::setAttributes(size_t index, const Attributes& attrs) {
+void DrawingImpl::resetAttributes(size_t index, const Attributes& attrs) {
     if (index >= elements.size()) return;
-    static_cast<Element*>(elements[index].second)->setAttributes(attrs);
+    auto* element=elements[index].second;
+    if(element->animator) {
+        element->animator->resetElementAttributes(attrs);
+        element->live=element->animator->liveSample();
+    } else element->resetAttributes(attrs);
+    Scene::refreshAnimationOwners();
     invalidateBounds();
 }
 
@@ -825,6 +907,7 @@ Rect DrawingImpl::getBounds() const {
     bool first = true;
     
     for (const auto& element : elements) {
+        if(element.first==type_SoundEmitter)continue;
         Rect elementBounds = getElementBounds(static_cast<Element*>(element.second), element.first);
         const auto& matrix = element.second->appearance().getTransform();
         Quad corners(elementBounds);
@@ -880,8 +963,6 @@ bool DrawingImpl::empty() const {
     return elements.empty();
 }
 
-#ifndef PDG_NO_GUI
-
 glm::mat3 Drawing::destinationTransform(const Quad& destination) const {
     for (const auto& point : destination.points)
         if (!std::isfinite(point.x) || !std::isfinite(point.y))
@@ -905,6 +986,7 @@ glm::mat3 Drawing::destinationTransform(const Quad& destination) const {
                 - matrix[0]*bounds.left - matrix[1]*bounds.top;
     return matrix;
 }
+#ifndef PDG_NO_GUI
 void DrawingImpl::draw(Port* port) { drawTransformed(port, Attributes(), false); }
 void DrawingImpl::drawTransformed(Port* port, const Attributes& parent, bool localStrokes) const {
     if (!port) return;
@@ -964,6 +1046,7 @@ void DrawingImpl::drawTransformed(Port* port, const Attributes& parent, bool loc
                 const auto* text=static_cast<TextElement*>(elementData);
                 port->drawText(text->text.c_str(),text->rect,attrs);break;
             }
+            case type_SoundEmitter: break; // Visual replay never owns or advances audio.
             case type_Drawing: {
                 DrawingElement* drawingElement = static_cast<DrawingElement*>(elementData);
                 attrs.setTransform(attrs.getTransform() * drawingElement->drawing->destinationTransform(Quad(drawingElement->rect)));
@@ -987,6 +1070,23 @@ void DrawingImpl::draw(Port* port, const RotatedRect& rr) { draw(port, rr.getQua
 // ElementRef methods
 // ================================
 
+ElementController* ElementRef::getAnimator() const {
+    auto* impl=static_cast<DrawingImpl*>(drawing.get());const auto index=resolveIndex();
+    if(index>=impl->elements.size())throw std::logic_error("The Drawing element has been removed");
+    auto* element=impl->elements[index].second;
+    if(!element->animator){
+        auto binding=std::make_shared<ElementControllerBinding>();binding->element=element;binding->type=impl->elements[index].first;
+        std::weak_ptr<DrawingImpl::Storage> storage=impl->storage;
+        binding->invalidate=[storage]{if(auto owner=storage.lock())owner->dirty=true;};
+        auto* controller=new ElementController(element->appearance(),binding);controller->addRef();
+        element->controllerBinding=binding;
+        element->animator=std::shared_ptr<ElementController>(controller,[](auto* value){value->release();});
+        const auto previous=element->live;element->live=controller->liveSample();
+        try{Scene::refreshAnimationOwners();}catch(...){element->live=previous;element->animator.reset();element->controllerBinding.reset();throw;}
+        impl->invalidateBounds();
+    }
+    return element->animator.get();
+}
 size_t ElementRef::resolveIndex() const {
     auto* impl = static_cast<DrawingImpl*>(drawing.get());
     const auto id = identity.lock();
@@ -994,19 +1094,44 @@ size_t ElementRef::resolveIndex() const {
         if (impl->elements[i].second->identity == id) return i;
     return impl->elements.size();
 }
+void DrawingImpl::collectAnimated(std::vector<AnimatedBase*>& targets) const {
+    // A shared nested Drawing can occur more than once; visit its storage once.
+    std::vector<const DrawingImpl*> pending{this}, visited;
+    while(!pending.empty()) {
+        auto* current=pending.back();pending.pop_back();
+        if(std::find(visited.begin(),visited.end(),current)!=visited.end())continue;
+        visited.push_back(current);
+        for(const auto& [type,element]:current->elements) {
+            if(element->animator)targets.push_back(element->animator.get());
+            if(element->live && element->live->source)
+                if(auto* animated=dynamic_cast<const AnimatedBase*>(element->live->source))
+                    targets.push_back(const_cast<AnimatedBase*>(animated));
+            if(type==type_Drawing)pending.push_back(static_cast<const DrawingImpl*>(static_cast<DrawingElement*>(element)->drawing.get()));
+        }
+    }
+}
 void ElementRef::setLiveAttributes(const Attributes& attrs) {
     auto* impl = static_cast<DrawingImpl*>(drawing.get());
     const auto index = resolveIndex();
     if (index < impl->elements.size()) {
+        if(impl->elements[index].second->animator && static_cast<const Attributes*>(impl->elements[index].second->animator.get())!=&attrs)
+            throw std::logic_error("ElementRef.animator owns these attributes; edit the animator instead of replacing its live source");
         const auto sample = attrs.liveSample();
-        impl->elements[index].second->setAttributes(Attributes());
-        impl->elements[index].second->live = sample;
+        auto* element=impl->elements[index].second;
+        auto previous=element->live;
+        element->live = sample;
+        try { Scene::refreshAnimationOwners(); }
+        catch(...) { element->live=previous; throw; }
+        element->attrs=Attributes();
         impl->invalidateBounds();
     }
 }
 void ElementRef::clearLiveAttributes() {
+    auto* impl=static_cast<DrawingImpl*>(drawing.get());const auto index=resolveIndex();
+    if(index<impl->elements.size() && impl->elements[index].second->animator)
+        throw std::logic_error("ElementRef.animator owns these attributes; cancel or edit the animator instead of detaching it");
     if (!hasLiveAttributes()) return;
-    Attributes sample; getAttributes(sample); setAttributes(sample);
+    Attributes sample; getAttributes(sample); resetAttributes(sample);
 }
 bool ElementRef::hasLiveAttributes() const {
     auto* impl = static_cast<DrawingImpl*>(drawing.get());
@@ -1022,8 +1147,8 @@ const std::vector<Point>& ElementRef::getControlPoints() const {
 void ElementRef::getAttributes(Attributes& attrs) const {
     static_cast<DrawingImpl*>(drawing.get())->getAttributes(resolveIndex(), attrs);
 }
-void ElementRef::setAttributes(const Attributes& attrs) {
-    static_cast<DrawingImpl*>(drawing.get())->setAttributes(resolveIndex(), attrs);
+void ElementRef::resetAttributes(const Attributes& attrs) {
+    static_cast<DrawingImpl*>(drawing.get())->resetAttributes(resolveIndex(), attrs);
 }
 const Point& ElementRef::getControlPoint(int controlPointIndex) const {
     return static_cast<DrawingImpl*>(drawing.get())->getElementControlPoint(resolveIndex(), controlPointIndex);

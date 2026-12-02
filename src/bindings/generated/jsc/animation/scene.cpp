@@ -81,6 +81,8 @@ namespace pdg
             { "clear", Scene_Clear, kJSPropertyAttributeDontDelete },
             { "blockEvent", Scene_BlockEvent, kJSPropertyAttributeDontDelete },
             { "unblockEvent", Scene_UnblockEvent, kJSPropertyAttributeDontDelete },
+            { "addAnimated", Scene_AddAnimated, kJSPropertyAttributeDontDelete },
+            { "removeAnimated", Scene_RemoveAnimated, kJSPropertyAttributeDontDelete },
             { "_raycast", Scene_Raycast, kJSPropertyAttributeDontDelete },
             { "_sweepCircle", Scene_SweepCircle, kJSPropertyAttributeDontDelete },
             { "_overlapPoint", Scene_OverlapPoint, kJSPropertyAttributeDontDelete },
@@ -88,6 +90,14 @@ namespace pdg
             { "_overlapBox", Scene_OverlapBox, kJSPropertyAttributeDontDelete },
             { "_overlapCapsule", Scene_OverlapCapsule, kJSPropertyAttributeDontDelete },
             { "_nearestPoint", Scene_NearestPoint, kJSPropertyAttributeDontDelete },
+            { "moveLayerGroup", Scene_MoveLayerGroup, kJSPropertyAttributeDontDelete },
+            { "getLayerEntryCount", Scene_GetLayerEntryCount, kJSPropertyAttributeDontDelete },
+            { "getLayerGroup", Scene_GetLayerGroup, kJSPropertyAttributeDontDelete },
+            { "getLayerEntry", Scene_GetLayerEntry, kJSPropertyAttributeDontDelete },
+            { "addLayerGroup", Scene_AddLayerGroup, kJSPropertyAttributeDontDelete },
+            { "removeLayerGroup", Scene_RemoveLayerGroup, kJSPropertyAttributeDontDelete },
+            { "disposeLayerGroup", Scene_DisposeLayerGroup, kJSPropertyAttributeDontDelete },
+            { "createLayerGroup", Scene_CreateLayerGroup, kJSPropertyAttributeDontDelete },
             { "addLayer", Scene_AddLayer, kJSPropertyAttributeDontDelete },
             { "removeLayer", Scene_RemoveLayer, kJSPropertyAttributeDontDelete },
             { "disposeLayer", Scene_DisposeLayer, kJSPropertyAttributeDontDelete },
@@ -102,15 +112,28 @@ namespace pdg
             { "getLayerCount", Scene_GetLayerCount, kJSPropertyAttributeDontDelete },
             { "getTimeScale", Scene_GetTimeScale, kJSPropertyAttributeDontDelete },
             { "getFixedStep", Scene_GetFixedStep, kJSPropertyAttributeDontDelete },
+            { "getPhysicsSolverBudget", Scene_GetPhysicsSolverBudget, kJSPropertyAttributeDontDelete },
             { "getSimulationTime", Scene_GetSimulationTime, kJSPropertyAttributeDontDelete },
             { "getDroppedTime", Scene_GetDroppedTime, kJSPropertyAttributeDontDelete },
             { "getInterpolationAlpha", Scene_GetInterpolationAlpha, kJSPropertyAttributeDontDelete },
             { "getTick", Scene_GetTick, kJSPropertyAttributeDontDelete },
             { "isInputEnabled", Scene_IsInputEnabled, kJSPropertyAttributeDontDelete },
+            { "getHoverEnabled", Scene_GetHoverEnabled, kJSPropertyAttributeDontDelete },
+            { "setHoverEnabled", Scene_SetHoverEnabled, kJSPropertyAttributeDontDelete },
             { "isManual", Scene_IsManual, kJSPropertyAttributeDontDelete },
             { "isInterpolationEnabled", Scene_IsInterpolationEnabled, kJSPropertyAttributeDontDelete },
+            { "exportAudioSettings", Scene_ExportAudioSettings, kJSPropertyAttributeDontDelete },
+            { "importAudioSettings", Scene_ImportAudioSettings, kJSPropertyAttributeDontDelete },
+            { "resetAudioMotionHistory", Scene_ResetAudioMotionHistory, kJSPropertyAttributeDontDelete },
+            { "setAudioListener", Scene_SetAudioListener, kJSPropertyAttributeDontDelete },
+            { "setAudioStereoListeners", Scene_SetAudioStereoListeners, kJSPropertyAttributeDontDelete },
+            { "setAudioScale", Scene_SetAudioScale, kJSPropertyAttributeDontDelete },
+            { "setAudioOrientation", Scene_SetAudioOrientation, kJSPropertyAttributeDontDelete },
+            { "setAudioDistances", Scene_SetAudioDistances, kJSPropertyAttributeDontDelete },
+            { "setAudioDoppler", Scene_SetAudioDoppler, kJSPropertyAttributeDontDelete },
             { "setTimeScale", Scene_SetTimeScale, kJSPropertyAttributeDontDelete },
             { "setFixedStep", Scene_SetFixedStep, kJSPropertyAttributeDontDelete },
+            { "setPhysicsSolverBudget", Scene_SetPhysicsSolverBudget, kJSPropertyAttributeDontDelete },
             { "advance", Scene_Advance, kJSPropertyAttributeDontDelete },
             { "setManual", Scene_SetManual, kJSPropertyAttributeDontDelete },
             { "setInputEnabled", Scene_SetInputEnabled, kJSPropertyAttributeDontDelete },
@@ -133,7 +156,7 @@ namespace pdg
             definition.parentClass = EventEmitter_class();
             definition.finalize = Scene_finalize;
             definition.className = "Scene";
-            definition.staticFunctions = Scene_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("Scene", Scene_staticFunctions);
             definition.staticValues = Scene_staticValues;
             definition.callAsConstructor = Scene_new;
             jsClass = JSClassCreate(&definition);
@@ -237,6 +260,243 @@ namespace pdg
     }
 #endif
 #undef SCENE_SAVE
+    JSValueRef Scene_AddAnimated(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        if (argumentCount != 1)
+            return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
+#ifdef PDG_USING_V8
+        auto* animated=V8_GetAnimationTarget(isolate,arguments[0]);
+#else
+        auto* animated=JSC_GetAnimationTarget(ctx,arguments[0]);
+#endif
+        if(!animated)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "Expected an Animated object" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+        try { self->addAnimated(*animated); return thisObject; }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef Scene_RemoveAnimated(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        if (argumentCount != 1)
+            return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
+#ifdef PDG_USING_V8
+        auto* animated=V8_GetAnimationTarget(isolate,arguments[0]);
+#else
+        auto* animated=JSC_GetAnimationTarget(ctx,arguments[0]);
+#endif
+        if(!animated)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "Expected an Animated object" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+        try { self->removeAnimated(*animated); return thisObject; }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef Scene_MoveLayerGroup(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            LayerGroup* group = 0;
+            if (JSValueIsObject(ctx, arguments[1 -1]))
+            {
+                JSObjectRef group_ = JSValueToObject(ctx, arguments[1 -1], exception);
+                group = LayerGroup_getCppObject(group_);
+            }
+            if (!group)
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""LayerGroup"" (""group"")");if (!JSValueIsNumber(ctx, arguments[2 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""entryIndex"")");
+            uint32 entryIndex = pdg::JSC_NumberToUint32(JSValueToNumber(ctx, arguments[2 -1], exception));self->moveLayerGroup(group,entryIndex);return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef Scene_GetLayerEntryCount(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        try{return JSValueMakeNumber(ctx, self->getLayerEntryCount());}
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef Scene_GetLayerGroup(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            if (!JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""entryIndex"")");
+            int32 entryIndex = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[1 -1], exception));auto* group=self->getLayerGroup(entryIndex);if (!group) return JSValueMakeNull(ctx);
+            if (!group->mLayerGroupScriptObj)
+            {
+                return LayerGroup_newFromCpp(ctx, group);
+            }
+            else
+            {
+                return group->mLayerGroupScriptObj;
+            };
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef Scene_GetLayerEntry(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            if (!JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""entryIndex"")");
+            int32 entryIndex = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[1 -1], exception));auto* layer=self->getLayerEntry(entryIndex);if (!layer) return JSValueMakeNull(ctx);
+            if (!layer->mSpriteLayerScriptObj)
+            {
+                return SpriteLayer_newFromCpp(ctx, layer);
+            }
+            else
+            {
+                return layer->mSpriteLayerScriptObj;
+            };
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef Scene_AddLayerGroup(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            LayerGroup* group = 0;
+            if (JSValueIsObject(ctx, arguments[1 -1]))
+            {
+                JSObjectRef group_ = JSValueToObject(ctx, arguments[1 -1], exception);
+                group = LayerGroup_getCppObject(group_);
+            }
+            if (!group)
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""LayerGroup"" (""group"")"); self->addLayerGroup(group); return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef Scene_RemoveLayerGroup(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            LayerGroup* group = 0;
+            if (JSValueIsObject(ctx, arguments[1 -1]))
+            {
+                JSObjectRef group_ = JSValueToObject(ctx, arguments[1 -1], exception);
+                group = LayerGroup_getCppObject(group_);
+            }
+            if (!group)
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""LayerGroup"" (""group"")"); self->removeLayerGroup(group); group->release(); return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef Scene_DisposeLayerGroup(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            LayerGroup* group = 0;
+            if (JSValueIsObject(ctx, arguments[1 -1]))
+            {
+                JSObjectRef group_ = JSValueToObject(ctx, arguments[1 -1], exception);
+                group = LayerGroup_getCppObject(group_);
+            }
+            if (!group)
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""LayerGroup"" (""group"")"); self->disposeLayerGroup(group); return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef Scene_CreateLayerGroup(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            auto* group=self->createLayerGroup(); if (!group) return JSValueMakeNull(ctx);
+            if (!group->mLayerGroupScriptObj)
+            {
+                return LayerGroup_newFromCpp(ctx, group);
+            }
+            else
+            {
+                return group->mLayerGroupScriptObj;
+            };
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
     JSValueRef Scene_AddLayer(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
     {
         Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
@@ -312,8 +572,8 @@ namespace pdg
         ;
         try
         {
-            if (!self->createSpriteLayer()) return JSValueMakeNull(ctx);
-            return SpriteLayer_newFromCpp(ctx, self->createSpriteLayer());;
+            auto* layer=self->createSpriteLayer(); if (!layer) return JSValueMakeNull(ctx);
+            return SpriteLayer_newFromCpp(ctx, layer);;
         }
         catch(const std::exception& error)
         {
@@ -445,6 +705,30 @@ namespace pdg
         Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
         ;
         try { return JSValueMakeNumber(ctx, self->getTimeScale()); }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef Scene_GetPhysicsSolverBudget(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        return JSValueMakeNumber(ctx, self->getPhysicsSolverBudget());
+    }
+    JSValueRef Scene_SetPhysicsSolverBudget(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""milliseconds"")");
+            double milliseconds = JSValueToNumber(ctx, arguments[1 -1], exception); self->setPhysicsSolverBudget(milliseconds); return JSValueMakeUndefined(ctx);
+        }
         catch(const std::exception& error)
         {
             std::ostringstream excpt_;
@@ -628,6 +912,21 @@ namespace pdg
             JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
             return JSValueMakeNull(ctx);
         }
+    }
+    JSValueRef Scene_GetHoverEnabled(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        if (argumentCount != 0)
+            return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);return JSValueMakeBoolean(ctx, self->getHoverEnabled());
+    }
+    JSValueRef Scene_SetHoverEnabled(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        if (argumentCount >= 1 && !JSValueIsBoolean(ctx, arguments[1 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 1, "a boolean (""enabled"")");
+        bool enabled = (argumentCount<1) ? true : JSValueToBoolean(ctx, arguments[1 -1]);self->setHoverEnabled(enabled);return JSValueMakeUndefined(ctx);
     }
     JSValueRef Scene_SetInputEnabled(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
     {
@@ -1172,7 +1471,7 @@ namespace pdg
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.finalize = CollisionQueryBuffer_finalize;
             definition.className = "CollisionQueryBuffer";
-            definition.staticFunctions = CollisionQueryBuffer_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("CollisionQueryBuffer", CollisionQueryBuffer_staticFunctions);
             definition.staticValues = CollisionQueryBuffer_staticValues;
             definition.callAsConstructor = CollisionQueryBuffer_new;
             jsClass = JSClassCreate(&definition);
@@ -1710,6 +2009,570 @@ namespace pdg
             JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
             return JSValueMakeNull(ctx);
         }
+    }
+
+    JSValueRef Scene_ExportAudioSettings(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            if (argumentCount != 0)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);const auto json=self->exportAudioSettings();return JSC_MakeValueFromCString(ctx, json.c_str());
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef Scene_ImportAudioSettings(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            if (!JSValueIsString(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a string (""json"")");
+            JSStringRef json_Str = JSValueToStringCopy(ctx, arguments[1 -1], exception);
+            MemBlock json_Mem(JSStringGetMaximumUTF8CStringSize(json_Str));
+            JSStringGetUTF8CString(json_Str, json_Mem.ptr, json_Mem.bytes);
+            const char* json = (const char*)json_Mem.ptr;
+            JSStringRelease(json_Str);self->importAudioSettings(json);return thisObject;
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef Scene_ResetAudioMotionHistory(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            if (argumentCount != 0)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0); self->resetAudioMotionHistory(); return thisObject;
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef Scene_SetAudioListener(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            if (argumentCount < 1)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1, true); pdg::Point point;
+            auto point_isPoint = JSC_ValueIsPoint(ctx, arguments[1 -1], point, exception);
+            if (!point_isPoint.has_value()) { return JSValueMakeNull(ctx); }
+            if (!*point_isPoint)
+            {
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "Point", arguments[1 -1]);
+            };
+            self->setAudioListener(point); return thisObject;
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+
+    JSValueRef Scene_SetAudioStereoListeners(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            if (argumentCount < 2)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 2, true); pdg::Point left;
+            auto left_isPoint = JSC_ValueIsPoint(ctx, arguments[1 -1], left, exception);
+            if (!left_isPoint.has_value()) { return JSValueMakeNull(ctx); }
+            if (!*left_isPoint)
+            {
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "Point", arguments[1 -1]);
+            }; pdg::Point right;
+            auto right_isPoint = JSC_ValueIsPoint(ctx, arguments[2 -1], right, exception);
+            if (!right_isPoint.has_value()) { return JSValueMakeNull(ctx); }
+            if (!*right_isPoint)
+            {
+                return JSC_ThrowArgTypeException(ctx, exception, 2, "Point", arguments[2 -1]);
+            };
+            self->setAudioStereoListeners(left,right); return thisObject;
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+
+    JSValueRef Scene_SetAudioScale(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            if (argumentCount < 1)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1, true); if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""unitsPerMeter"")");
+            double unitsPerMeter = JSValueToNumber(ctx, arguments[1 -1], exception); self->setAudioScale(unitsPerMeter); return thisObject;
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+
+    JSValueRef Scene_SetAudioOrientation(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            if (argumentCount < 1)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1, true); if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""radians"")");
+            double radians = JSValueToNumber(ctx, arguments[1 -1], exception); self->setAudioOrientation(radians); return thisObject;
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+
+    JSValueRef Scene_SetAudioDistances(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            if (argumentCount < 2)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 2, true); if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""referenceMeters"")");
+            double referenceMeters = JSValueToNumber(ctx, arguments[1 -1], exception); if (argumentCount < 2 || !JSValueIsNumber(ctx, arguments[2 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""maximumMeters"")");
+            double maximumMeters = JSValueToNumber(ctx, arguments[2 -1], exception); if (argumentCount >= 3 && !JSValueIsNumber(ctx, arguments[3 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""panMeters"")");
+            double panMeters = (argumentCount<3) ? 0 : JSValueToNumber(ctx, arguments[3 -1], exception); self->setAudioDistances(referenceMeters,maximumMeters,panMeters); return thisObject;
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+
+    JSValueRef Scene_SetAudioDoppler(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Scene* self = static_cast<Scene*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            if (argumentCount < 0)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0, true); if (argumentCount >= 1 && !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""strength"")");
+            double strength = (argumentCount<1) ? 1 : JSValueToNumber(ctx, arguments[1 -1], exception); if (argumentCount >= 2 && !JSValueIsNumber(ctx, arguments[2 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""speedMetersPerSecond"")");
+            double speedMetersPerSecond = (argumentCount<2) ? 343 : JSValueToNumber(ctx, arguments[2 -1], exception); if (argumentCount >= 3 && !JSValueIsNumber(ctx, arguments[3 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""maximumRatio"")");
+            double maximumRatio = (argumentCount<3) ? 2 : JSValueToNumber(ctx, arguments[3 -1], exception); if (argumentCount >= 4 && !JSValueIsNumber(ctx, arguments[4 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 4, "a number (""smoothingSeconds"")");
+            double smoothingSeconds = (argumentCount<4) ? 0.02 : JSValueToNumber(ctx, arguments[4 -1], exception); self->setAudioDoppler(strength,speedMetersPerSecond,maximumRatio,smoothingSeconds); return thisObject;
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+
+#ifdef PDG_USING_JAVASCRIPT_CORE
+    static void LayerGroup_finalize(JSObjectRef object)
+    {
+        auto* g=static_cast<LayerGroup*>(JSObjectGetPrivate(object));if(g)
+        {
+            g->mLayerGroupScriptObj=nullptr;g->release();
+        }
+        JSObjectSetPrivate(object,nullptr);
+    }
+#define GROUP_SAVE(cppObj,obj) cppObj->mLayerGroupScriptObj=obj
+#else
+#define GROUP_SAVE(cppObj,obj) cppObj->mLayerGroupScriptObj.Reset(isolate,obj);cppObj->mLayerGroupScriptObj.SetWeak()
+#endif
+    JSObjectRef LayerGroup_newFromCpp(JSContextRef ctx, LayerGroup* cppObj)
+    {
+        JSObjectRef obj = JSObjectMake(ctx, LayerGroup_class(), cppObj);
+        JSC_SetObjectClassConstructor(ctx, obj, LayerGroup_class());
+        GROUP_SAVE(cppObj,obj);cppObj->addRef();
+        return obj;
+    }
+
+    JSObjectRef LayerGroup_new(JSContextRef ctx, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        LayerGroup* cppObj = New_LayerGroup(argumentCount, arguments, exception);
+        if (exception && *exception) return nullptr;
+        if (s_HaveSavedError)
+        {
+            s_HaveSavedError = false;
+            std::ostringstream excpt_;
+            excpt_ << "throw '" << s_SavedError.str().c_str() << "'";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return 0;
+        };
+        if (!cppObj)
+        {
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( "throw 'failed to " "create" " C++ native " "LayerGroup" "'"), NULL, 0, 1, exception);
+            return 0;
+        }
+        JSObjectRef obj = JSObjectMake(ctx, LayerGroup_class(), cppObj);
+        JSC_SetObjectClassConstructor(ctx, obj, LayerGroup_class());
+        GROUP_SAVE(cppObj,obj);cppObj->addRef();
+        return obj;
+    }
+
+    JSClassRef LayerGroup_class()
+    {
+        static JSStaticValue LayerGroup_staticValues[] =
+        {
+            { 0, 0, 0, 0 }
+        };
+        static JSStaticFunction LayerGroup_staticFunctions[] =
+        {
+            { "setCamera", LayerGroup_SetCamera, kJSPropertyAttributeDontDelete },
+            { "getCamera", LayerGroup_GetCamera, kJSPropertyAttributeDontDelete },
+            { "setInputEnabled", LayerGroup_SetInputEnabled, kJSPropertyAttributeDontDelete },
+            { "isInputEnabled", LayerGroup_IsInputEnabled, kJSPropertyAttributeDontDelete },
+            { "setCoverageEnabled", LayerGroup_SetCoverageEnabled, kJSPropertyAttributeDontDelete },
+            { "moveLayer", LayerGroup_MoveLayer, kJSPropertyAttributeDontDelete },
+            { "addLayer", LayerGroup_AddLayer, kJSPropertyAttributeDontDelete },
+            { "removeLayer", LayerGroup_RemoveLayer, kJSPropertyAttributeDontDelete },
+            { "disposeLayer", LayerGroup_DisposeLayer, kJSPropertyAttributeDontDelete },
+            { "dispose", LayerGroup_Dispose, kJSPropertyAttributeDontDelete },
+            { "getLayerCount", LayerGroup_GetLayerCount, kJSPropertyAttributeDontDelete },
+            { "getLayer", LayerGroup_GetLayer, kJSPropertyAttributeDontDelete },
+            { "hide", LayerGroup_Hide, kJSPropertyAttributeDontDelete },
+            { "show", LayerGroup_Show, kJSPropertyAttributeDontDelete },
+            { "isHidden", LayerGroup_IsHidden, kJSPropertyAttributeDontDelete },
+            { 0, 0, 0 }
+        };
+        static JSClassRef jsClass = 0;
+        if (!jsClass)
+        {
+            JSClassDefinition definition = kJSClassDefinitionEmpty;
+            definition.finalize = LayerGroup_finalize;
+            definition.className = "LayerGroup";
+            definition.staticFunctions = JSC_PublicClassFunctions("LayerGroup", LayerGroup_staticFunctions);
+            definition.staticValues = LayerGroup_staticValues;
+            definition.callAsConstructor = LayerGroup_new;
+            jsClass = JSClassCreate(&definition);
+        }
+        return jsClass;
+
+    }
+#ifdef PDG_USING_JAVASCRIPT_CORE
+    LayerGroup* New_LayerGroup(size_t argumentCount, const JSValueRef arguments[], JSValueRef* constructorException){return new LayerGroup();}
+#else
+    LayerGroupWrap::LayerGroupWrap(size_t argumentCount, const JSValueRef arguments[], JSValueRef* constructorException):cppPtr_(New_LayerGroup(args)){}
+    LayerGroupWrap::~LayerGroupWrap()
+    {
+        if(cppPtr_)
+        {
+            cppPtr_->mLayerGroupScriptObj.Reset();cppPtr_->release();
+        }
+    }
+    LayerGroup* New_LayerGroup(size_t argumentCount, const JSValueRef arguments[], JSValueRef* constructorException){if(s_LayerGroup_InNewFromCpp)return nullptr;auto* isolate=args.GetIsolate();auto* cppObj=new LayerGroup();cppObj->addRef();GROUP_SAVE(cppObj,args.This());return cppObj;}
+#endif
+#undef GROUP_SAVE
+    JSValueRef LayerGroup_SetCamera(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        LayerGroup* self = static_cast<LayerGroup*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            if(!argumentCount||JSValueIsNull(ctx, arguments[0])||JSValueIsUndefined(ctx, arguments[0]))
+            {
+                self->setCamera(nullptr);return JSValueMakeUndefined(ctx);
+            }
+            else
+            {
+                Camera* camera = 0;
+                if (JSValueIsObject(ctx, arguments[1 -1]))
+                {
+                    JSObjectRef camera_ = JSValueToObject(ctx, arguments[1 -1], exception);
+                    camera = Camera_getCppObject(camera_);
+                }
+                if (!camera)
+                    return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""Camera"" (""camera"")");self->setCamera(camera);return JSValueMakeUndefined(ctx);
+            }
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef LayerGroup_GetCamera(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        LayerGroup* self = static_cast<LayerGroup*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            auto* camera=self->getCamera();if (!camera) return JSValueMakeNull(ctx);
+            if (!camera->mCameraScriptObj)
+            {
+                return Camera_newFromCpp(ctx, camera);
+            }
+            else
+            {
+                return camera->mCameraScriptObj;
+            };
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef LayerGroup_SetInputEnabled(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        LayerGroup* self = static_cast<LayerGroup*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            if (!JSValueIsBoolean(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a boolean (""enabled"")");
+            bool enabled = JSValueToBoolean(ctx, arguments[1 -1]);self->setInputEnabled(enabled);return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef LayerGroup_IsInputEnabled(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        LayerGroup* self = static_cast<LayerGroup*>(JSObjectGetPrivate(thisObject));
+        ;
+        try{return JSValueMakeBoolean(ctx, self->isInputEnabled());}
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef LayerGroup_SetCoverageEnabled(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        LayerGroup* self = static_cast<LayerGroup*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            if (!JSValueIsBoolean(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a boolean (""enabled"")");
+            bool enabled = JSValueToBoolean(ctx, arguments[1 -1]);self->setCoverageEnabled(enabled);return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef LayerGroup_MoveLayer(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        LayerGroup* self = static_cast<LayerGroup*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            SpriteLayer* layer = 0;
+            if (JSValueIsObject(ctx, arguments[1 -1]))
+            {
+                JSObjectRef layer_ = JSValueToObject(ctx, arguments[1 -1], exception);
+                layer = SpriteLayer_getCppObject(layer_);
+            }
+            if (!layer)
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""SpriteLayer"" (""layer"")");if (!JSValueIsNumber(ctx, arguments[2 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""index"")");
+            uint32 index = pdg::JSC_NumberToUint32(JSValueToNumber(ctx, arguments[2 -1], exception));self->moveLayer(layer,index);return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef LayerGroup_AddLayer(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        LayerGroup* self = static_cast<LayerGroup*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            SpriteLayer* layer = 0;
+            if (JSValueIsObject(ctx, arguments[1 -1]))
+            {
+                JSObjectRef layer_ = JSValueToObject(ctx, arguments[1 -1], exception);
+                layer = SpriteLayer_getCppObject(layer_);
+            }
+            if (!layer)
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""SpriteLayer"" (""layer"")");self->addLayer(layer);return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef LayerGroup_RemoveLayer(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        LayerGroup* self = static_cast<LayerGroup*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            SpriteLayer* layer = 0;
+            if (JSValueIsObject(ctx, arguments[1 -1]))
+            {
+                JSObjectRef layer_ = JSValueToObject(ctx, arguments[1 -1], exception);
+                layer = SpriteLayer_getCppObject(layer_);
+            }
+            if (!layer)
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""SpriteLayer"" (""layer"")");self->removeLayer(layer);return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef LayerGroup_DisposeLayer(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        LayerGroup* self = static_cast<LayerGroup*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            SpriteLayer* layer = 0;
+            if (JSValueIsObject(ctx, arguments[1 -1]))
+            {
+                JSObjectRef layer_ = JSValueToObject(ctx, arguments[1 -1], exception);
+                layer = SpriteLayer_getCppObject(layer_);
+            }
+            if (!layer)
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""SpriteLayer"" (""layer"")");self->disposeLayer(layer);return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef LayerGroup_Dispose(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        LayerGroup* self = static_cast<LayerGroup*>(JSObjectGetPrivate(thisObject));
+        ;
+        try{self->dispose();return JSValueMakeUndefined(ctx);}
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef LayerGroup_Hide(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        LayerGroup* self = static_cast<LayerGroup*>(JSObjectGetPrivate(thisObject));
+        ;
+        try{self->hide();return JSValueMakeUndefined(ctx);}
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef LayerGroup_Show(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        LayerGroup* self = static_cast<LayerGroup*>(JSObjectGetPrivate(thisObject));
+        ;
+        try{self->show();return JSValueMakeUndefined(ctx);}
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef LayerGroup_GetLayerCount(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        LayerGroup* self = static_cast<LayerGroup*>(JSObjectGetPrivate(thisObject));
+        ;
+        return JSValueMakeNumber(ctx, self->getLayerCount());
+    }
+    JSValueRef LayerGroup_GetLayer(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        LayerGroup* self = static_cast<LayerGroup*>(JSObjectGetPrivate(thisObject));
+        ;
+        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""index"")");
+        int32 index = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[1 -1], exception));auto* layer=self->getLayer(index);if (!layer) return JSValueMakeNull(ctx);
+        if (!layer->mSpriteLayerScriptObj)
+        {
+            return SpriteLayer_newFromCpp(ctx, layer);
+        }
+        else
+        {
+            return layer->mSpriteLayerScriptObj;
+        };
+    }
+    JSValueRef LayerGroup_IsHidden(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        LayerGroup* self = static_cast<LayerGroup*>(JSObjectGetPrivate(thisObject));
+        ;
+        return JSValueMakeBoolean(ctx, self->isHidden());
     }
 
 }

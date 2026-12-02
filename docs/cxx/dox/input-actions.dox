@@ -1,0 +1,71 @@
+/**
+\class pdg::InputManager
+\ingroup Managers
+\brief Resolve normalized device samples into named actions and update snapshots.
+
+The action core has no graphics dependencies. Use getSingletonInstance() for the
+engine feed, or a separate InputManager for synthetic tests. All calls belong
+on the game thread. InputBinding and InputSample contain typed descriptors;
+InputActionHandle resolves definitions without repeated name lookup. Contexts
+are identified by stable strings and remain owned by the manager.
+
+InputSnapshot is an independent value: repeated state(handle) or state(name)
+queries do not consume edges. Buttons combine with OR and a tap between two
+advance calls preserves both pressed and released. Digital opposing keys cancel;
+InputBinding.normalize optionally normalizes diagonal key vectors. Use Delta
+mode for wheel and drag/delta bindings. Deltas reset only after advance returns.
+
+Modal contexts cancel lower held actions; nonmodal contexts claim their controls.
+Controls cancelled by focus loss, rebinding or capture require release before
+reactivation. cancellationReason distinguishes interruptions from ordinary
+releases. Feed samples before ordinary raw handlers. Existing platform dispatch
+already does this for keyboard, mouse, wheel and iOS touch.
+
+\code
+pdg::InputManager input;
+input.createContext("game");
+auto jump = input.defineAction("game", "jump", pdg::InputActionType::Button);
+pdg::InputBinding binding;
+binding.id = "keyboard"; binding.code = "Space";
+input.bind("game", "jump", binding);
+input.pushContext("game");
+pdg::InputSample sample;
+sample.code = "Space"; sample.down = true;
+input.feed(sample);
+auto controls = input.advance();
+if (controls.state(jump).pressed) { /* jump */ }
+\endcode
+
+TouchButton, TouchDrag and TouchStick use InputBounds in port coordinates and
+stable uint64 contact IDs. TouchEnd releases normally; TouchCancel carries a
+cancellation reason. updateBounds replaces region bounds after resizing. A
+programmatic binding uses name and receives x/y values from Programmatic samples.
+
+beginCapture accepts allowed devices, timeoutSeconds (default 10) and a pointer
+movementThreshold (default 12 port units). captureResult reports a candidate;
+the caller chooses whether to apply it. conflicts reports matching binding
+slots. overrideBinding uses nullptr to explicitly unbind a slot. Replacement
+IDs must match the slot. exportOverrides returns versioned JSON; importOverrides
+validates the whole document before applying it, replaces prior overrides, and
+reports unknown context/action/slot entries. Invalid descriptors throw
+std::invalid_argument; malformed JSON can throw the JSON parser's exception.
+Storage is application-owned. resetOverrides supports an action, context or all
+contexts. See the JavaScript input reference for the complete descriptor table.
+
+beginRecording captures normalized input, initial input state and configuration.
+advance(deltaSeconds) records one game-update frame, including empty frames;
+omitting the duration uses elapsed monotonic time. getRecording and endRecording
+return versioned JSON. drainRecordedFrames returns and removes completed frames
+for incremental storage; retain the header and concatenate frames in order.
+
+beginReplay validates a stream before applying it. Matching contexts and action
+types must exist. Replay temporarily applies historical bindings and suppresses
+live normalized input; exportOverrides still exports live preferences.
+getReplayStatus reports the current frame, totalFrames, deltaSeconds and finished.
+The final frame remains playing until cancelReplay or the next advance, allowing
+the game's final update to use the recorded configuration. cancelReplay restores
+live bindings and clears held replay sources. The game must restore its starting
+world/random state and repeat context/capture decisions at the same boundaries.
+Raw/text/external events are not part of the input stream. Capture timeout
+decisions are recorded; recording cannot start during a waiting capture.
+*/

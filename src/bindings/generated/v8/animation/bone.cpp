@@ -41,7 +41,6 @@
 #include <cmath>
 #include <limits>
 
-#ifdef PDG_SPRITER_SUPPORT
 namespace pdg
 {
 
@@ -173,6 +172,26 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> Stagger_Tpl =
             v8::FunctionTemplate::New(isolate, Stagger, v8::Local<v8::Value>(), Stagger_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "stagger").ToLocalChecked(), Stagger_Tpl);
+        v8::Local<v8::Signature> RegisterAnimatedValue_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> RegisterAnimatedValue_Tpl =
+            v8::FunctionTemplate::New(isolate, RegisterAnimatedValue, v8::Local<v8::Value>(), RegisterAnimatedValue_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "registerAnimatedValue").ToLocalChecked(), RegisterAnimatedValue_Tpl);
+        v8::Local<v8::Signature> UnregisterAnimatedValue_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> UnregisterAnimatedValue_Tpl =
+            v8::FunctionTemplate::New(isolate, UnregisterAnimatedValue, v8::Local<v8::Value>(), UnregisterAnimatedValue_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "unregisterAnimatedValue").ToLocalChecked(), UnregisterAnimatedValue_Tpl);
+        v8::Local<v8::Signature> AnimateValueTo_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> AnimateValueTo_Tpl =
+            v8::FunctionTemplate::New(isolate, AnimateValueTo, v8::Local<v8::Value>(), AnimateValueTo_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "animateValueTo").ToLocalChecked(), AnimateValueTo_Tpl);
+        v8::Local<v8::Signature> AnimateValueBy_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> AnimateValueBy_Tpl =
+            v8::FunctionTemplate::New(isolate, AnimateValueBy, v8::Local<v8::Value>(), AnimateValueBy_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "animateValueBy").ToLocalChecked(), AnimateValueBy_Tpl);
+        v8::Local<v8::Signature> StaggerOptions_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> StaggerOptions_Tpl =
+            v8::FunctionTemplate::New(isolate, StaggerOptions, v8::Local<v8::Value>(), StaggerOptions_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "_staggerOptions").ToLocalChecked(), StaggerOptions_Tpl);
         v8::Local<v8::Signature> Mark_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> Mark_Tpl =
             v8::FunctionTemplate::New(isolate, Mark, v8::Local<v8::Value>(), Mark_Sig);
@@ -533,10 +552,6 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> DiminishInfluence_Tpl =
             v8::FunctionTemplate::New(isolate, DiminishInfluence, v8::Local<v8::Value>(), DiminishInfluence_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "diminish").ToLocalChecked(), DiminishInfluence_Tpl);
-        v8::Local<v8::Signature> Animate_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> Animate_Tpl =
-            v8::FunctionTemplate::New(isolate, Animate, v8::Local<v8::Value>(), Animate_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "animate").ToLocalChecked(), Animate_Tpl);
         v8::Local<v8::Signature> GetId_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> GetId_Tpl =
             v8::FunctionTemplate::New(isolate, GetId, v8::Local<v8::Value>(), GetId_Sig);
@@ -545,6 +560,10 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> GetName_Tpl =
             v8::FunctionTemplate::New(isolate, GetName, v8::Local<v8::Value>(), GetName_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getName").ToLocalChecked(), GetName_Tpl);
+        v8::Local<v8::Signature> GetJoint_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetJoint_Tpl =
+            v8::FunctionTemplate::New(isolate, GetJoint, v8::Local<v8::Value>(), GetJoint_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getJoint").ToLocalChecked(), GetJoint_Tpl);
         v8::Local<v8::Signature> GetSprite_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> GetSprite_Tpl =
             v8::FunctionTemplate::New(isolate, GetSprite, v8::Local<v8::Value>(), GetSprite_Sig);
@@ -557,26 +576,86 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> GetInfluence_Tpl =
             v8::FunctionTemplate::New(isolate, GetInfluence, v8::Local<v8::Value>(), GetInfluence_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getInfluence").ToLocalChecked(), GetInfluence_Tpl);
-        v8::Local<v8::Signature> SetIKLimits_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> SetIKLimits_Tpl =
-            v8::FunctionTemplate::New(isolate, SetIKLimits, v8::Local<v8::Value>(), SetIKLimits_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setIKLimits").ToLocalChecked(), SetIKLimits_Tpl);
-        v8::Local<v8::Signature> ClearIKLimits_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> ClearIKLimits_Tpl =
-            v8::FunctionTemplate::New(isolate, ClearIKLimits, v8::Local<v8::Value>(), ClearIKLimits_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "clearIKLimits").ToLocalChecked(), ClearIKLimits_Tpl);
-        v8::Local<v8::Signature> HasIKLimits_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> HasIKLimits_Tpl =
-            v8::FunctionTemplate::New(isolate, HasIKLimits, v8::Local<v8::Value>(), HasIKLimits_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "hasIKLimits").ToLocalChecked(), HasIKLimits_Tpl);
-        v8::Local<v8::Signature> GetIKMinAngle_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> GetIKMinAngle_Tpl =
-            v8::FunctionTemplate::New(isolate, GetIKMinAngle, v8::Local<v8::Value>(), GetIKMinAngle_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getIKMinAngle").ToLocalChecked(), GetIKMinAngle_Tpl);
-        v8::Local<v8::Signature> GetIKMaxAngle_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> GetIKMaxAngle_Tpl =
-            v8::FunctionTemplate::New(isolate, GetIKMaxAngle, v8::Local<v8::Value>(), GetIKMaxAngle_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getIKMaxAngle").ToLocalChecked(), GetIKMaxAngle_Tpl);
+        v8::Local<v8::Signature> GetTwist_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetTwist_Tpl =
+            v8::FunctionTemplate::New(isolate, GetTwist, v8::Local<v8::Value>(), GetTwist_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getTwist").ToLocalChecked(), GetTwist_Tpl);
+        v8::Local<v8::Signature> SetTwistChain_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetTwistChain_Tpl =
+            v8::FunctionTemplate::New(isolate, SetTwistChain, v8::Local<v8::Value>(), SetTwistChain_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setTwistChain").ToLocalChecked(), SetTwistChain_Tpl);
+        v8::Local<v8::Signature> ClearTwistChain_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> ClearTwistChain_Tpl =
+            v8::FunctionTemplate::New(isolate, ClearTwistChain, v8::Local<v8::Value>(), ClearTwistChain_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "clearTwistChain").ToLocalChecked(), ClearTwistChain_Tpl);
+        v8::Local<v8::Signature> HasTwistChain_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> HasTwistChain_Tpl =
+            v8::FunctionTemplate::New(isolate, HasTwistChain, v8::Local<v8::Value>(), HasTwistChain_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "hasTwistChain").ToLocalChecked(), HasTwistChain_Tpl);
+        v8::Local<v8::Signature> GetTwistWeight_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetTwistWeight_Tpl =
+            v8::FunctionTemplate::New(isolate, GetTwistWeight, v8::Local<v8::Value>(), GetTwistWeight_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getTwistWeight").ToLocalChecked(), GetTwistWeight_Tpl);
+        v8::Local<v8::Signature> GetTwistStiffness_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetTwistStiffness_Tpl =
+            v8::FunctionTemplate::New(isolate, GetTwistStiffness, v8::Local<v8::Value>(), GetTwistStiffness_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getTwistStiffness").ToLocalChecked(), GetTwistStiffness_Tpl);
+        v8::Local<v8::Signature> GetChainTwist_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetChainTwist_Tpl =
+            v8::FunctionTemplate::New(isolate, GetChainTwist, v8::Local<v8::Value>(), GetChainTwist_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getChainTwist").ToLocalChecked(), GetChainTwist_Tpl);
+        v8::Local<v8::Signature> TwistTo_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> TwistTo_Tpl =
+            v8::FunctionTemplate::New(isolate, TwistTo, v8::Local<v8::Value>(), TwistTo_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "twistTo").ToLocalChecked(), TwistTo_Tpl);
+        v8::Local<v8::Signature> TwistBy_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> TwistBy_Tpl =
+            v8::FunctionTemplate::New(isolate, TwistBy, v8::Local<v8::Value>(), TwistBy_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "twistBy").ToLocalChecked(), TwistBy_Tpl);
+        v8::Local<v8::Signature> SetTwistLimits_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetTwistLimits_Tpl =
+            v8::FunctionTemplate::New(isolate, SetTwistLimits, v8::Local<v8::Value>(), SetTwistLimits_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setTwistLimits").ToLocalChecked(), SetTwistLimits_Tpl);
+        v8::Local<v8::Signature> ClearTwistLimits_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> ClearTwistLimits_Tpl =
+            v8::FunctionTemplate::New(isolate, ClearTwistLimits, v8::Local<v8::Value>(), ClearTwistLimits_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "clearTwistLimits").ToLocalChecked(), ClearTwistLimits_Tpl);
+        v8::Local<v8::Signature> HasTwistLimits_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> HasTwistLimits_Tpl =
+            v8::FunctionTemplate::New(isolate, HasTwistLimits, v8::Local<v8::Value>(), HasTwistLimits_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "hasTwistLimits").ToLocalChecked(), HasTwistLimits_Tpl);
+        v8::Local<v8::Signature> GetTwistMinAngle_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetTwistMinAngle_Tpl =
+            v8::FunctionTemplate::New(isolate, GetTwistMinAngle, v8::Local<v8::Value>(), GetTwistMinAngle_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getTwistMinAngle").ToLocalChecked(), GetTwistMinAngle_Tpl);
+        v8::Local<v8::Signature> GetTwistMaxAngle_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetTwistMaxAngle_Tpl =
+            v8::FunctionTemplate::New(isolate, GetTwistMaxAngle, v8::Local<v8::Value>(), GetTwistMaxAngle_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getTwistMaxAngle").ToLocalChecked(), GetTwistMaxAngle_Tpl);
+        v8::Local<v8::Signature> SetTwistBreakTorque_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetTwistBreakTorque_Tpl =
+            v8::FunctionTemplate::New(isolate, SetTwistBreakTorque, v8::Local<v8::Value>(), SetTwistBreakTorque_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setTwistBreakTorque").ToLocalChecked(), SetTwistBreakTorque_Tpl);
+        v8::Local<v8::Signature> GetTwistBreakTorque_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetTwistBreakTorque_Tpl =
+            v8::FunctionTemplate::New(isolate, GetTwistBreakTorque, v8::Local<v8::Value>(), GetTwistBreakTorque_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getTwistBreakTorque").ToLocalChecked(), GetTwistBreakTorque_Tpl);
+        v8::Local<v8::Signature> ApplyTwistTorque_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> ApplyTwistTorque_Tpl =
+            v8::FunctionTemplate::New(isolate, ApplyTwistTorque, v8::Local<v8::Value>(), ApplyTwistTorque_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "applyTwistTorque").ToLocalChecked(), ApplyTwistTorque_Tpl);
+        v8::Local<v8::Signature> GetTwistTorque_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetTwistTorque_Tpl =
+            v8::FunctionTemplate::New(isolate, GetTwistTorque, v8::Local<v8::Value>(), GetTwistTorque_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getTwistTorque").ToLocalChecked(), GetTwistTorque_Tpl);
+        v8::Local<v8::Signature> IsTwistBroken_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> IsTwistBroken_Tpl =
+            v8::FunctionTemplate::New(isolate, IsTwistBroken, v8::Local<v8::Value>(), IsTwistBroken_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "isTwistBroken").ToLocalChecked(), IsTwistBroken_Tpl);
+        v8::Local<v8::Signature> ResetTwistBreak_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> ResetTwistBreak_Tpl =
+            v8::FunctionTemplate::New(isolate, ResetTwistBreak, v8::Local<v8::Value>(), ResetTwistBreak_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "resetTwistBreak").ToLocalChecked(), ResetTwistBreak_Tpl);
         v8::Local<v8::Function> func = t->GetFunction(isolate->GetCurrentContext()).ToLocalChecked();
         target->Set(isolate->GetCurrentContext(), name_str, func).ToChecked();
 
@@ -791,6 +870,275 @@ namespace pdg
             }
             double intervalSeconds = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();
             self->stagger(intervalSeconds); { args.GetReturnValue().Set( args.This() ); return; };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::RegisterAnimatedValue(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        try
+        {
+            ;
+            if (args.Length() != 3)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 3);
+                return;
+            };
+            if (!args[1 -1]->IsString())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a string  (""name"")");
+                return;
+            }
+            v8::String::Utf8Value name_Str(isolate, args[1 -1]->ToString(isolate->GetCurrentContext()).ToLocalChecked());
+            const char* name = *name_Str;; if (!args[2 -1]->IsFunction())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a function (""getter"")");
+                return;
+            }
+            v8::Local<v8::Function> getter = v8::Local<v8::Function>::Cast(args[2 -1]);; if (!args[3 -1]->IsFunction())
+            {
+                v8_ThrowArgTypeException(isolate, 3, "a function (""setter"")");
+                return;
+            }
+            v8::Local<v8::Function> setter = v8::Local<v8::Function>::Cast(args[3 -1]);;
+            RegisterScriptAnimatedValue(*self,name,getter,setter); { args.GetReturnValue().Set( args.This() ); return; };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::UnregisterAnimatedValue(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        try
+        {
+            ;
+            if (args.Length() != 1)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 1);
+                return;
+            };
+            if (!args[1 -1]->IsString())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a string  (""name"")");
+                return;
+            }
+            v8::String::Utf8Value name_Str(isolate, args[1 -1]->ToString(isolate->GetCurrentContext()).ToLocalChecked());
+            const char* name = *name_Str;; self->unregisterAnimatedValue(name); { args.GetReturnValue().Set( args.This() ); return; };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::AnimateValueTo(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        try
+        {
+            ;
+            if (args.Length() < 3)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 3, true);
+                return;
+            };
+            if(args.Length()>4)
+            {
+                if (args.Length() != 4)
+                {
+                    v8_ThrowArgCountException(isolate, args.Length(), 4);
+                    return;
+                };
+            }
+            if (!args[1 -1]->IsString())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a string  (""name"")");
+                return;
+            }
+            v8::String::Utf8Value name_Str(isolate, args[1 -1]->ToString(isolate->GetCurrentContext()).ToLocalChecked());
+            const char* name = *name_Str;; if (!args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""value"")");
+                return;
+            }
+            double value = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (!args[3 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 3, "a number (""seconds"")");
+                return;
+            }
+            double seconds = args[3 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();
+            if (args.Length() >= 4 && !args[4 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 4, "a number (""easingValue"")");
+                return;
+            }
+            double easingValue = (args.Length()<4) ? static_cast<int>(EasingFuncRef::easeInOutQuad) : args[4 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();;
+            if(!std::isfinite(easingValue) || easingValue!=std::floor(easingValue) || easingValue<0 || easingValue>=NUM_EASING_FUNCTIONS || !gEasingFunctions[int(easingValue)]) throw std::invalid_argument("Invalid easing constant");
+            self->animateValueTo(name,value,seconds,gEasingFunctions[int(easingValue)]); { args.GetReturnValue().Set( args.This() ); return; };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::AnimateValueBy(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        try
+        {
+            ;
+            if (args.Length() < 3)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 3, true);
+                return;
+            };
+            if(args.Length()>4)
+            {
+                if (args.Length() != 4)
+                {
+                    v8_ThrowArgCountException(isolate, args.Length(), 4);
+                    return;
+                };
+            }
+            if (!args[1 -1]->IsString())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a string  (""name"")");
+                return;
+            }
+            v8::String::Utf8Value name_Str(isolate, args[1 -1]->ToString(isolate->GetCurrentContext()).ToLocalChecked());
+            const char* name = *name_Str;; if (!args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""value"")");
+                return;
+            }
+            double value = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (!args[3 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 3, "a number (""seconds"")");
+                return;
+            }
+            double seconds = args[3 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();
+            if (args.Length() >= 4 && !args[4 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 4, "a number (""easingValue"")");
+                return;
+            }
+            double easingValue = (args.Length()<4) ? static_cast<int>(EasingFuncRef::easeInOutQuad) : args[4 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();;
+            if(!std::isfinite(easingValue) || easingValue!=std::floor(easingValue) || easingValue<0 || easingValue>=NUM_EASING_FUNCTIONS || !gEasingFunctions[int(easingValue)]) throw std::invalid_argument("Invalid easing constant");
+            self->animateValueBy(name,value,seconds,gEasingFunctions[int(easingValue)]); { args.GetReturnValue().Set( args.This() ); return; };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::StaggerOptions(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        try
+        {
+            ;
+            if (args.Length() != 6)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 6);
+                return;
+            };
+            if (!args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""seconds"")");
+                return;
+            }
+            double seconds = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (!args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""rows"")");
+                return;
+            }
+            unsigned long rows = args[2 -1]->Uint32Value(isolate->GetCurrentContext()).ToChecked(); if (!args[3 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 3, "a number (""columns"")");
+                return;
+            }
+            unsigned long columns = args[3 -1]->Uint32Value(isolate->GetCurrentContext()).ToChecked(); if (!args[4 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 4, "a number (""origin"")");
+                return;
+            }
+            long origin = args[4 -1]->Int32Value(isolate->GetCurrentContext()).ToChecked(); if (!args[5 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 5, "a number (""index"")");
+                return;
+            }
+            unsigned long index = args[5 -1]->Uint32Value(isolate->GetCurrentContext()).ToChecked(); if (!args[6 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 6, "a number (""easing"")");
+                return;
+            }
+            long easing = args[6 -1]->Int32Value(isolate->GetCurrentContext()).ToChecked();
+            if(easing<0 || easing>=NUM_EASING_FUNCTIONS || !gEasingFunctions[easing]) throw std::invalid_argument("Invalid easing constant");
+            self->staggerOptions(seconds,rows,columns,origin,index,gEasingFunctions[easing]); { args.GetReturnValue().Set( args.This() ); return; };
         }
         catch(const std::exception& error)
         {
@@ -5405,11 +5753,11 @@ namespace pdg
             self->mAnimatedScriptObj.Reset(isolate, args.This()); self->mAnimatedScriptObj.SetWeak();
             SCRIPT_DEBUG_ONLY( if (args[0].IsEmpty())
             {
-                std::cerr << __func__<<":"<< 77 << " - NIL JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<")\n";
+                std::cerr << __func__<<":"<< 92 << " - NIL JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<")\n";
             }
             else if (!args[0]->IsObject())
             {
-                std::cerr << __func__<<":"<< 77 << " - NOT JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<") : " << (args[0].IsEmpty() ? "empty" : args[0]->IsArray() ? "array" : args[0]->IsFunction() ? "function" : args[0]->IsStringObject() ? "string (object)" : args[0]->IsString() ? "string" : args[0]->IsNull() ? "null" : args[0]->IsUndefined() ? "undefined" : args[0]->IsNumberObject() ? "number (object)" : args[0]->IsNumber() ? "number" : args[0]->IsBoolean() ? "boolean" : args[0]->IsDate() ? "date" : args[0]->IsRegExp() ? "regexp" : args[0]->IsNativeError() ? "error" : args[0]->IsObject() ? "object" : "unknown") << "\n";
+                std::cerr << __func__<<":"<< 92 << " - NOT JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<") : " << (args[0].IsEmpty() ? "empty" : args[0]->IsArray() ? "array" : args[0]->IsFunction() ? "function" : args[0]->IsStringObject() ? "string (object)" : args[0]->IsString() ? "string" : args[0]->IsNull() ? "null" : args[0]->IsUndefined() ? "undefined" : args[0]->IsNumberObject() ? "number (object)" : args[0]->IsNumber() ? "number" : args[0]->IsBoolean() ? "boolean" : args[0]->IsDate() ? "date" : args[0]->IsRegExp() ? "regexp" : args[0]->IsNativeError() ? "error" : args[0]->IsObject() ? "object" : "unknown") << "\n";
             }
             else
             {
@@ -5427,17 +5775,17 @@ namespace pdg
                     }
                     if (obj__)
                     {
-                        std::cout << __func__<<":"<< 77 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - is a subclass of C++ ""IAnimationHelper""\n";
+                        std::cout << __func__<<":"<< 92 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - is a subclass of C++ ""IAnimationHelper""\n";
                     }
                     else
                     {
-                        std::cout << __func__<<":"<< 77 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - does not wrap ""IAnimationHelper""\n";
+                        std::cout << __func__<<":"<< 92 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - does not wrap ""IAnimationHelper""\n";
                     }
                 }
                 else
                 {
                     IAnimationHelper* obj = dynamic_cast<IAnimationHelper*>(obj__->getCppObject());
-                        std::cout << __func__<<":"<< 77 << " - JS Object (""args[0]""|" << *((void**)&(args[0])) << "): " << objName<<" - wraps C++ ""IAnimationHelper"" ("<<(void*)obj<<")\n";
+                        std::cout << __func__<<":"<< 92 << " - JS Object (""args[0]""|" << *((void**)&(args[0])) << "): " << objName<<" - wraps C++ ""IAnimationHelper"" ("<<(void*)obj<<")\n";
                 }
             } );
             if (args.Length() != 1)
@@ -5526,44 +5874,6 @@ namespace pdg
         }
     }
 
-    void BoneWrap::Animate(const v8::FunctionCallbackInfo<v8::Value>& args)
-    {
-        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
-        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
-        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
-
-        ;
-        if (args.Length() != 1)
-        {
-            v8_ThrowArgCountException(isolate, args.Length(), 1);
-            return;
-        };
-        if (!args[1 -1]->IsNumber())
-        {
-            v8_ThrowArgTypeException(isolate, 1, "a number (""seconds"")");
-            return;
-        }
-        double seconds = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();
-        try
-        {
-            {
-                args.GetReturnValue().Set( v8::Boolean::New(isolate, self->animate(seconds)) ); return;
-            };
-        }
-        catch(const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << error.what();
-            isolate->ThrowException( v8::Exception::Error( ([&]()
-            {
-                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                    return maybe.IsEmpty() ?
-                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-            }
-            ())));
-        }
-    }
-
     void BoneWrap::DiminishInfluence(const v8::FunctionCallbackInfo<v8::Value>& args)
     {
         [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
@@ -5638,6 +5948,54 @@ namespace pdg
         {
             {
                 args.GetReturnValue().Set( v8::Integer::NewFromUnsigned(isolate, self->getId()) ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::GetJoint(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if (args.Length() != 0)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 0);
+                return;
+            };
+            auto* result=self->getJoint(); if(!result)
+            {
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            if (!result)
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+            if (result->mJointScriptObj.IsEmpty())
+            {
+                { args.GetReturnValue().Set( JointWrap::NewFromCpp(isolate, result) ); return; };
+            }
+            else
+            {
+                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, result->mJointScriptObj );
+                { args.GetReturnValue().Set( obj__ ); return; };
             };
         }
         catch(const std::exception& error)
@@ -5788,20 +6146,27 @@ namespace pdg
         }
     }
 
-    void BoneWrap::ClearIKLimits(const v8::FunctionCallbackInfo<v8::Value>& args)
+    void BoneWrap::SetTwistChain(const v8::FunctionCallbackInfo<v8::Value>& args)
     {
         [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
         BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
         Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
 
-        ; if (args.Length() != 0)
+        ;
+        if (args.Length() >= 1 && !args[1 -1]->IsNumber())
         {
-            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            v8_ThrowArgTypeException(isolate, 1, "a number (""weight"")");
             return;
-        };
+        }
+        double weight = (args.Length()<1) ? 1 : args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();;if (args.Length() >= 2 && !args[2 -1]->IsNumber())
+        {
+            v8_ThrowArgTypeException(isolate, 2, "a number (""stiffness"")");
+            return;
+        }
+        double stiffness = (args.Length()<2) ? 1 : args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();;
         try
         {
-            self->clearIKLimits();
+            self->setTwistChain(weight,stiffness);
             {
                 args.GetReturnValue().Set( args.This() ); return;
             };
@@ -5820,7 +6185,7 @@ namespace pdg
         }
     }
 
-    void BoneWrap::HasIKLimits(const v8::FunctionCallbackInfo<v8::Value>& args)
+    void BoneWrap::ClearTwistChain(const v8::FunctionCallbackInfo<v8::Value>& args)
     {
         [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
         BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
@@ -5833,8 +6198,9 @@ namespace pdg
         };
         try
         {
+            self->clearTwistChain();
             {
-                args.GetReturnValue().Set( v8::Boolean::New(isolate, self->hasIKLimits()) ); return;
+                args.GetReturnValue().Set( args.This() ); return;
             };
         }
         catch(const std::exception& error)
@@ -5851,7 +6217,7 @@ namespace pdg
         }
     }
 
-    void BoneWrap::GetIKMinAngle(const v8::FunctionCallbackInfo<v8::Value>& args)
+    void BoneWrap::HasTwistChain(const v8::FunctionCallbackInfo<v8::Value>& args)
     {
         [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
         BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
@@ -5865,7 +6231,7 @@ namespace pdg
         try
         {
             {
-                args.GetReturnValue().Set( v8::Number::New(isolate, self->getIKMinAngle()) ); return;
+                args.GetReturnValue().Set( v8::Boolean::New(isolate, self->hasTwistChain()) ); return;
             };
         }
         catch(const std::exception& error)
@@ -5882,7 +6248,7 @@ namespace pdg
         }
     }
 
-    void BoneWrap::GetIKMaxAngle(const v8::FunctionCallbackInfo<v8::Value>& args)
+    void BoneWrap::GetTwistWeight(const v8::FunctionCallbackInfo<v8::Value>& args)
     {
         [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
         BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
@@ -5896,7 +6262,7 @@ namespace pdg
         try
         {
             {
-                args.GetReturnValue().Set( v8::Number::New(isolate, self->getIKMaxAngle()) ); return;
+                args.GetReturnValue().Set( v8::Number::New(isolate, self->getTwistWeight()) ); return;
             };
         }
         catch(const std::exception& error)
@@ -5913,72 +6279,574 @@ namespace pdg
         }
     }
 
-    void BoneWrap::SetIKLimits(const v8::FunctionCallbackInfo<v8::Value>& args)
+    void BoneWrap::GetTwistStiffness(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        ; if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        try
+        {
+            {
+                args.GetReturnValue().Set( v8::Number::New(isolate, self->getTwistStiffness()) ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::GetChainTwist(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        ; if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        try
+        {
+            {
+                args.GetReturnValue().Set( v8::Number::New(isolate, self->getChainTwist()) ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::TwistTo(const v8::FunctionCallbackInfo<v8::Value>& args)
     {
         [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
         BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
         Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
 
         ;
+        if (!args[1 -1]->IsNumber())
+        {
+            v8_ThrowArgTypeException(isolate, 1, "a number (""radians"")");
+            return;
+        }
+        double radians = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if (args.Length() >= 2 && !args[2 -1]->IsNumber())
+        {
+            v8_ThrowArgTypeException(isolate, 2, "a number (""seconds"")");
+            return;
+        }
+        double seconds = (args.Length()<2) ? 0 : args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();;if (args.Length() >= 3 && !args[3 -1]->IsNumber())
+        {
+            v8_ThrowArgTypeException(isolate, 3, "a number (""easing"")");
+            return;
+        }
+        long easing = (args.Length()<3) ? static_cast<int>(EasingFuncRef::easeInOutQuad) : args[3 -1]->Int32Value(isolate->GetCurrentContext()).ToChecked();;
+        if(easing<0 || easing>=NUM_EASING_FUNCTIONS || !gEasingFunctions[easing])
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Unknown easing constant";
+            isolate->ThrowException( v8::Exception::RangeError( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
         try
         {
-            if (args.Length()==1)
+            self->twistTo(radians,seconds,gEasingFunctions[easing]);
             {
-#ifdef PDG_USING_JAVASCRIPT_CORE
-                if (!JSValueIsObjectOfClass(ctx,args[0],PhysicsConstraint_class()))
-                {
-                    std::ostringstream excpt_;
-                    excpt_ << "Expected a PhysicsConstraint";
-                    isolate->ThrowException( v8::Exception::TypeError( ([&]()
-                    {
-                        v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                            return maybe.IsEmpty() ?
-                            v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-                    }
-                    ())));
-                    {
-                        args.GetReturnValue().SetNull(); return;
-                    };
-                }
-#else
-                if (!PhysicsConstraintWrap::GetTemplate(isolate)->HasInstance(args[0]))
-                {
-                    std::ostringstream excpt_;
-                    excpt_ << "Expected a PhysicsConstraint";
-                    isolate->ThrowException( v8::Exception::TypeError( ([&]()
-                    {
-                        v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                            return maybe.IsEmpty() ?
-                            v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-                    }
-                    ())));
-                    {
-                        args.GetReturnValue().SetNull(); return;
-                    };
-                }
-#endif
-                REQUIRE_CPP_OBJECT_ARG(1,constraint,PhysicsConstraint); self->setIKLimits(*constraint);
-            }
-            else
+                args.GetReturnValue().Set( args.This() ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
             {
-                if (args.Length() != 2)
-                {
-                    v8_ThrowArgCountException(isolate, args.Length(), 2);
-                    return;
-                };
-                if (!args[1 -1]->IsNumber())
-                {
-                    v8_ThrowArgTypeException(isolate, 1, "a number (""lo"")");
-                    return;
-                }
-                double lo = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (!args[2 -1]->IsNumber())
-                {
-                    v8_ThrowArgTypeException(isolate, 2, "a number (""hi"")");
-                    return;
-                }
-                double hi = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); self->setIKLimits(lo,hi);
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
             }
-            { args.GetReturnValue().Set( args.This() ); return; };
+            ())));
+        }
+    }
+
+    void BoneWrap::TwistBy(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        ;
+        if (!args[1 -1]->IsNumber())
+        {
+            v8_ThrowArgTypeException(isolate, 1, "a number (""radians"")");
+            return;
+        }
+        double radians = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if (args.Length() >= 2 && !args[2 -1]->IsNumber())
+        {
+            v8_ThrowArgTypeException(isolate, 2, "a number (""seconds"")");
+            return;
+        }
+        double seconds = (args.Length()<2) ? 0 : args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();;if (args.Length() >= 3 && !args[3 -1]->IsNumber())
+        {
+            v8_ThrowArgTypeException(isolate, 3, "a number (""easing"")");
+            return;
+        }
+        long easing = (args.Length()<3) ? static_cast<int>(EasingFuncRef::easeInOutQuad) : args[3 -1]->Int32Value(isolate->GetCurrentContext()).ToChecked();;
+        if(easing<0 || easing>=NUM_EASING_FUNCTIONS || !gEasingFunctions[easing])
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Unknown easing constant";
+            isolate->ThrowException( v8::Exception::RangeError( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+        try
+        {
+            self->twistBy(radians,seconds,gEasingFunctions[easing]);
+            {
+                args.GetReturnValue().Set( args.This() ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::GetTwist(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        ; if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        try
+        {
+            {
+                args.GetReturnValue().Set( v8::Number::New(isolate, self->getTwist()) ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::HasTwistLimits(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        ; if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        try
+        {
+            {
+                args.GetReturnValue().Set( v8::Boolean::New(isolate, self->hasTwistLimits()) ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::GetTwistMinAngle(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        ; if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        try
+        {
+            {
+                args.GetReturnValue().Set( v8::Number::New(isolate, self->getTwistMinAngle()) ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::GetTwistMaxAngle(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        ; if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        try
+        {
+            {
+                args.GetReturnValue().Set( v8::Number::New(isolate, self->getTwistMaxAngle()) ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::GetTwistBreakTorque(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        ; if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        try
+        {
+            {
+                args.GetReturnValue().Set( v8::Number::New(isolate, self->getTwistBreakTorque()) ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::IsTwistBroken(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        ; if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        try
+        {
+            {
+                args.GetReturnValue().Set( v8::Boolean::New(isolate, self->isTwistBroken()) ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::ClearTwistLimits(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        ; if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        try
+        {
+            self->clearTwistLimits();
+            {
+                args.GetReturnValue().Set( args.This() ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::ResetTwistBreak(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        ; if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        try
+        {
+            self->resetTwistBreak();
+            {
+                args.GetReturnValue().Set( args.This() ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::SetTwistLimits(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        ;
+        if (args.Length() != 2)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 2);
+            return;
+        };
+        if (!args[1 -1]->IsNumber())
+        {
+            v8_ThrowArgTypeException(isolate, 1, "a number (""minimum"")");
+            return;
+        }
+        double minimum = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if (!args[2 -1]->IsNumber())
+        {
+            v8_ThrowArgTypeException(isolate, 2, "a number (""maximum"")");
+            return;
+        }
+        double maximum = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();
+        try
+        {
+            self->setTwistLimits(minimum,maximum);
+            {
+                args.GetReturnValue().Set( args.This() ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::ApplyTwistTorque(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        ;
+        if (args.Length() != 1)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 1);
+            return;
+        };
+        if (!args[1 -1]->IsNumber())
+        {
+            v8_ThrowArgTypeException(isolate, 1, "a number (""torque"")");
+            return;
+        }
+        double torque = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();
+        try
+        {
+            self->applyTwistTorque(torque);
+            {
+                args.GetReturnValue().Set( args.This() ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::GetTwistTorque(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        ; if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        try
+        {
+            {
+                args.GetReturnValue().Set( v8::Number::New(isolate, self->getTwistTorque()) ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void BoneWrap::SetTwistBreakTorque(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        BoneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<BoneWrap>(args.This());
+        Bone* self = dynamic_cast<Bone*>(objWrapper->cppPtr_);
+
+        ;
+        if (args.Length() != 1)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 1);
+            return;
+        };
+        if (!args[1 -1]->IsNumber())
+        {
+            v8_ThrowArgTypeException(isolate, 1, "a number (""torque"")");
+            return;
+        }
+        double torque = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();
+        try
+        {
+            self->setTwistBreakTorque(torque);
+            {
+                args.GetReturnValue().Set( args.This() ); return;
+            };
         }
         catch(const std::exception& error)
         {
@@ -5994,4 +6862,648 @@ namespace pdg
         }
     }
 }
+
+
+namespace pdg
+{
+}
+
+
+namespace pdg
+{
+}
+
+
+namespace pdg
+{
+#ifdef PDG_USING_JAVASCRIPT_CORE
+    AnimationRig* New_AnimationRig(const v8::FunctionCallbackInfo<v8::Value>& args){return new AnimationRig();}
+    static void AnimationRig_finalize(JSObjectRef object)
+    {
+        auto* value=static_cast<AnimationRig*>(JSObjectGetPrivate(object));if(value)
+        {
+            value->mAnimationRigScriptObj=nullptr;JSObjectSetPrivate(object,nullptr);value->release();
+        }
+    }
+#define RIG_SAVE(cppObj,obj) cppObj->mAnimationRigScriptObj=obj
+#else
+    AnimationRigWrap::AnimationRigWrap(const v8::FunctionCallbackInfo<v8::Value>& args):cppPtr_(New_AnimationRig(args)){}
+    AnimationRigWrap::~AnimationRigWrap()
+    {
+        if(cppPtr_)
+        {
+            cppPtr_->mAnimationRigScriptObj.Reset();cppPtr_->release();
+        }
+    }
+    AnimationRig* New_AnimationRig(const v8::FunctionCallbackInfo<v8::Value>& args);
+#define RIG_SAVE(cppObj,obj) cppObj->mAnimationRigScriptObj.Reset(isolate,obj);cppObj->mAnimationRigScriptObj.SetWeak()
 #endif
+    static bool s_AnimationRig_InNewFromCpp = false;
+
+    void AnimationRigWrap::New(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        AnimationRigWrap* objWrapper = new AnimationRigWrap(args);
+        objWrapper->Wrap(args.This());
+        ;
+        if (s_HaveSavedError)
+        {
+            s_HaveSavedError = false;
+            v8::Local<v8::Value> s_err_ = v8::Local<v8::Value>::New(isolate, s_SavedError);
+            isolate->ThrowException(s_err_);
+        };
+        { args.GetReturnValue().Set( args.This() ); return; };
+    }
+    v8::Local<v8::Object> AnimationRigWrap::NewFromCpp(v8::Isolate* isolate, AnimationRig* cppObj)
+    {
+        s_AnimationRig_InNewFromCpp = true;
+        v8::EscapableHandleScope scope(isolate);
+        v8::Local<v8::FunctionTemplate> constructor = v8::Local<v8::FunctionTemplate>::New(isolate, constructorTpl_);
+        v8::MaybeLocal<v8::Function> maybeFunc = constructor->GetFunction(isolate->GetCurrentContext());
+        if (maybeFunc.IsEmpty())
+        {
+            s_AnimationRig_InNewFromCpp = false;
+            return v8::Local<v8::Object>();
+        }
+        v8::Local<v8::Function> func = maybeFunc.ToLocalChecked();
+        v8::MaybeLocal<v8::Object> maybeInstance = func->NewInstance(isolate->GetCurrentContext());
+        if (maybeInstance.IsEmpty())
+        {
+            s_AnimationRig_InNewFromCpp = false;
+            return v8::Local<v8::Object>();
+        }
+        v8::Local<v8::Object> instance = maybeInstance.ToLocalChecked();
+        AnimationRigWrap* objWrapper = jswrap::ObjectWrap::Unwrap<AnimationRigWrap>(instance);
+        { [[maybe_unused]] v8::Local<v8::Object> obj = instance; RIG_SAVE(cppObj,obj);cppObj->addRef(); }
+        DEBUG_ASSERT(objWrapper->cppPtr_ == 0, "NewFromCpp() already have C++ object!");
+        if (objWrapper->cppPtr_) objWrapper->cppPtr_->release();
+        objWrapper->cppPtr_ = cppObj;
+        s_AnimationRig_InNewFromCpp = false;
+        return scope.Escape(instance);
+    }
+
+    v8::Persistent<v8::FunctionTemplate> AnimationRigWrap::constructorTpl_;
+
+    void AnimationRigWrap::Init(v8::Isolate* isolate, v8::Local<v8::Object> target)
+    {
+
+        static bool initialized = false;
+        if (initialized)
+        {
+            return;
+        }
+        initialized = true;
+        v8::Local<v8::FunctionTemplate> t = v8::FunctionTemplate::New(isolate, New);
+        t->InstanceTemplate()->SetInternalFieldCount(1);
+        v8::Local<v8::String> name_str = v8::String::NewFromUtf8(isolate, "AnimationRig").ToLocalChecked();
+        t->SetClassName(name_str);
+        constructorTpl_.Reset(isolate, t);
+        v8::Local<v8::Signature> GetMyClassTag_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetMyClassTag_Tpl =
+            v8::FunctionTemplate::New(isolate, GetMyClassTag, v8::Local<v8::Value>(), GetMyClassTag_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "get""MyClassTag").ToLocalChecked(), GetMyClassTag_Tpl);
+        v8::Local<v8::Signature> GetSerializedSize_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetSerializedSize_Tpl =
+            v8::FunctionTemplate::New(isolate, GetSerializedSize, v8::Local<v8::Value>(), GetSerializedSize_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "get""SerializedSize").ToLocalChecked(), GetSerializedSize_Tpl);
+        v8::Local<v8::Signature> Serialize_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> Serialize_Tpl =
+            v8::FunctionTemplate::New(isolate, Serialize, v8::Local<v8::Value>(), Serialize_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "serialize").ToLocalChecked(), Serialize_Tpl);
+        v8::Local<v8::Signature> Deserialize_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> Deserialize_Tpl =
+            v8::FunctionTemplate::New(isolate, Deserialize, v8::Local<v8::Value>(), Deserialize_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "deserialize").ToLocalChecked(), Deserialize_Tpl);
+        v8::Local<v8::Signature> IsPresent_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> IsPresent_Tpl =
+            v8::FunctionTemplate::New(isolate, IsPresent, v8::Local<v8::Value>(), IsPresent_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "isPresent").ToLocalChecked(), IsPresent_Tpl);
+        v8::Local<v8::Signature> IsAttached_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> IsAttached_Tpl =
+            v8::FunctionTemplate::New(isolate, IsAttached, v8::Local<v8::Value>(), IsAttached_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "isAttached").ToLocalChecked(), IsAttached_Tpl);
+        v8::Local<v8::Signature> IsEditable_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> IsEditable_Tpl =
+            v8::FunctionTemplate::New(isolate, IsEditable, v8::Local<v8::Value>(), IsEditable_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "isEditable").ToLocalChecked(), IsEditable_Tpl);
+        v8::Local<v8::Signature> IsProcedural_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> IsProcedural_Tpl =
+            v8::FunctionTemplate::New(isolate, IsProcedural, v8::Local<v8::Value>(), IsProcedural_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "isProcedural").ToLocalChecked(), IsProcedural_Tpl);
+        v8::Local<v8::Signature> GetBoneCount_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetBoneCount_Tpl =
+            v8::FunctionTemplate::New(isolate, GetBoneCount, v8::Local<v8::Value>(), GetBoneCount_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getBoneCount").ToLocalChecked(), GetBoneCount_Tpl);
+        v8::Local<v8::Signature> GetBoneNames_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetBoneNames_Tpl =
+            v8::FunctionTemplate::New(isolate, GetBoneNames, v8::Local<v8::Value>(), GetBoneNames_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getBoneNames").ToLocalChecked(), GetBoneNames_Tpl);
+        v8::Local<v8::Signature> GetBoneDefinition_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetBoneDefinition_Tpl =
+            v8::FunctionTemplate::New(isolate, GetBoneDefinition, v8::Local<v8::Value>(), GetBoneDefinition_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getBoneDefinition").ToLocalChecked(), GetBoneDefinition_Tpl);
+        v8::Local<v8::Signature> EditBone_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> EditBone_Tpl =
+            v8::FunctionTemplate::New(isolate, EditBone, v8::Local<v8::Value>(), EditBone_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "_editBone").ToLocalChecked(), EditBone_Tpl);
+        v8::Local<v8::Signature> RemoveBone_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> RemoveBone_Tpl =
+            v8::FunctionTemplate::New(isolate, RemoveBone, v8::Local<v8::Value>(), RemoveBone_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "removeBone").ToLocalChecked(), RemoveBone_Tpl);
+        v8::Local<v8::Signature> Clone_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> Clone_Tpl =
+            v8::FunctionTemplate::New(isolate, Clone, v8::Local<v8::Value>(), Clone_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "clone").ToLocalChecked(), Clone_Tpl);
+        v8::Local<v8::Function> func = t->GetFunction(isolate->GetCurrentContext()).ToLocalChecked();
+        target->Set(isolate->GetCurrentContext(), name_str, func).ToChecked();
+
+    }
+#ifndef PDG_USING_JAVASCRIPT_CORE
+    AnimationRig* New_AnimationRig(const v8::FunctionCallbackInfo<v8::Value>& args){if(s_AnimationRig_InNewFromCpp)return nullptr;auto* isolate=args.GetIsolate();auto* value=new AnimationRig();value->addRef();value->mAnimationRigScriptObj.Reset(isolate,args.This());value->mAnimationRigScriptObj.SetWeak();return value;}
+#endif
+#undef RIG_SAVE
+
+    void AnimationRigWrap::GetMyClassTag(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        AnimationRigWrap* objWrapper = jswrap::ObjectWrap::Unwrap<AnimationRigWrap>(args.This());
+        AnimationRig* self = dynamic_cast<AnimationRig*>(objWrapper->cppPtr_);
+
+        ;
+        if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+
+        uint32 theMyClassTag = self->getMyClassTag();
+        { args.GetReturnValue().Set( v8::Integer::NewFromUnsigned(isolate, theMyClassTag) ); return; };
+    }
+
+    void AnimationRigWrap::GetSerializedSize(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        AnimationRigWrap* objWrapper = jswrap::ObjectWrap::Unwrap<AnimationRigWrap>(args.This());
+        AnimationRig* self = dynamic_cast<AnimationRig*>(objWrapper->cppPtr_);
+
+        ;
+        if (args.Length() < 1)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 1, true);
+            return;
+        };
+        REQUIRE_CPP_OBJECT_ARG(1, serializer, Serializer);
+        try
+        {
+            uint32 dataSize = self->getSerializedSize(serializer);
+            { args.GetReturnValue().Set( v8::Integer::NewFromUnsigned(isolate, dataSize) ); return; };
+        }
+        catch (const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void AnimationRigWrap::Serialize(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        AnimationRigWrap* objWrapper = jswrap::ObjectWrap::Unwrap<AnimationRigWrap>(args.This());
+        AnimationRig* self = dynamic_cast<AnimationRig*>(objWrapper->cppPtr_);
+
+        ;
+        if (args.Length() < 1)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 1, true);
+            return;
+        };
+        REQUIRE_CPP_OBJECT_ARG(1, serializer, Serializer);
+        try { self->serialize(serializer); args.GetReturnValue().SetUndefined(); }
+        catch (const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void AnimationRigWrap::Deserialize(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        AnimationRigWrap* objWrapper = jswrap::ObjectWrap::Unwrap<AnimationRigWrap>(args.This());
+        AnimationRig* self = dynamic_cast<AnimationRig*>(objWrapper->cppPtr_);
+
+        ;
+        if (args.Length() < 1)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 1, true);
+            return;
+        };
+        REQUIRE_CPP_OBJECT_ARG(1, deserializer, Deserializer);
+        try
+        {
+            self->deserialize(deserializer);
+            args.GetReturnValue().SetUndefined();
+        }
+        catch(out_of_data& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }())));
+        }
+        catch(bad_tag& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }())));
+        }
+        catch(sync_error& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }())));
+        }
+        catch(unknown_object& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }())));
+        }
+        catch (const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void AnimationRigWrap::IsPresent(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        AnimationRigWrap* objWrapper = jswrap::ObjectWrap::Unwrap<AnimationRigWrap>(args.This());
+        AnimationRig* self = dynamic_cast<AnimationRig*>(objWrapper->cppPtr_);
+
+        ;if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        {
+            args.GetReturnValue().Set( v8::Boolean::New(isolate, self->isPresent()) ); return;
+        };
+    }
+
+    void AnimationRigWrap::IsAttached(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        AnimationRigWrap* objWrapper = jswrap::ObjectWrap::Unwrap<AnimationRigWrap>(args.This());
+        AnimationRig* self = dynamic_cast<AnimationRig*>(objWrapper->cppPtr_);
+
+        ;if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        {
+            args.GetReturnValue().Set( v8::Boolean::New(isolate, self->isAttached()) ); return;
+        };
+    }
+
+    void AnimationRigWrap::IsEditable(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        AnimationRigWrap* objWrapper = jswrap::ObjectWrap::Unwrap<AnimationRigWrap>(args.This());
+        AnimationRig* self = dynamic_cast<AnimationRig*>(objWrapper->cppPtr_);
+
+        ;if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        {
+            args.GetReturnValue().Set( v8::Boolean::New(isolate, self->isEditable()) ); return;
+        };
+    }
+
+    void AnimationRigWrap::IsProcedural(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        AnimationRigWrap* objWrapper = jswrap::ObjectWrap::Unwrap<AnimationRigWrap>(args.This());
+        AnimationRig* self = dynamic_cast<AnimationRig*>(objWrapper->cppPtr_);
+
+        ;if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        {
+            args.GetReturnValue().Set( v8::Boolean::New(isolate, self->isProcedural()) ); return;
+        };
+    }
+
+    void AnimationRigWrap::GetBoneCount(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        AnimationRigWrap* objWrapper = jswrap::ObjectWrap::Unwrap<AnimationRigWrap>(args.This());
+        AnimationRig* self = dynamic_cast<AnimationRig*>(objWrapper->cppPtr_);
+
+        ;if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        {
+            args.GetReturnValue().Set( v8::Integer::NewFromUnsigned(isolate, self->getBoneCount()) ); return;
+        };
+    }
+
+    void AnimationRigWrap::GetBoneNames(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        AnimationRigWrap* objWrapper = jswrap::ObjectWrap::Unwrap<AnimationRigWrap>(args.This());
+        AnimationRig* self = dynamic_cast<AnimationRig*>(objWrapper->cppPtr_);
+
+        ;if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        auto names=self->getBoneNames();
+#ifdef PDG_USING_JAVASCRIPT_CORE
+        auto result=JSObjectMakeArray(ctx,0,nullptr,exception);for(size_t i=0;i<names.size();++i)JSObjectSetPropertyAtIndex(ctx,result,i,v8::String::NewFromUtf8(isolate, names[i].c_str()).ToLocalChecked(),exception);
+#else
+        auto result=v8::Array::New(isolate);for(size_t i=0;i<names.size();++i)(void)result->Set(isolate->GetCurrentContext(),i,v8::String::NewFromUtf8(isolate, names[i].c_str()).ToLocalChecked()).ToChecked();
+#endif
+        { args.GetReturnValue().Set( result ); return; };
+    }
+    ;
+    ;
+    ;
+    ;
+    ;
+    ;
+    ;
+    ;
+
+    void AnimationRigWrap::GetBoneDefinition(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        AnimationRigWrap* objWrapper = jswrap::ObjectWrap::Unwrap<AnimationRigWrap>(args.This());
+        AnimationRig* self = dynamic_cast<AnimationRig*>(objWrapper->cppPtr_);
+
+        ;if (args.Length() != 1)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 1);
+            return;
+        };
+        if (!args[1 -1]->IsString())
+        {
+            v8_ThrowArgTypeException(isolate, 1, "a string  (""name"")");
+            return;
+        }
+        v8::String::Utf8Value name_Str(isolate, args[1 -1]->ToString(isolate->GetCurrentContext()).ToLocalChecked());
+        const char* name = *name_Str;;
+        try
+        {
+            const auto b=self->getBoneDefinition(name);v8::Local<v8::Object> result=v8_ObjectCreateEmpty(isolate, 0);
+            (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "x").ToLocalChecked(), v8::Number::New(isolate, b.reference.x)).ToChecked();
+            (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "y").ToLocalChecked(), v8::Number::New(isolate, b.reference.y)).ToChecked();
+            (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "rotation").ToLocalChecked(), v8::Number::New(isolate, b.reference.rotation)).ToChecked();
+            (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "scaleX").ToLocalChecked(), v8::Number::New(isolate, b.reference.scaleX)).ToChecked();
+            (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "scaleY").ToLocalChecked(), v8::Number::New(isolate, b.reference.scaleY)).ToChecked();
+            (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "alpha").ToLocalChecked(), v8::Number::New(isolate, b.reference.alpha)).ToChecked();
+            (void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "length").ToLocalChecked(), v8::Number::New(isolate, b.length)).ToChecked();
+            const auto names=self->getBoneNames();(void)result->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "parent").ToLocalChecked(), v8::String::NewFromUtf8(isolate, b.parent==animation_NoBone?"":names.at(b.parent).c_str()).ToLocalChecked()).ToChecked();{ args.GetReturnValue().Set( result ); return; };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void AnimationRigWrap::EditBone(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        AnimationRigWrap* objWrapper = jswrap::ObjectWrap::Unwrap<AnimationRigWrap>(args.This());
+        AnimationRig* self = dynamic_cast<AnimationRig*>(objWrapper->cppPtr_);
+
+        ;
+        if (args.Length() != 10)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 10);
+            return;
+        };
+        if (!args[1 -1]->IsString())
+        {
+            v8_ThrowArgTypeException(isolate, 1, "a string  (""name"")");
+            return;
+        }
+        v8::String::Utf8Value name_Str(isolate, args[1 -1]->ToString(isolate->GetCurrentContext()).ToLocalChecked());
+        const char* name = *name_Str;;if (!args[2 -1]->IsString())
+        {
+            v8_ThrowArgTypeException(isolate, 2, "a string  (""parent"")");
+            return;
+        }
+        v8::String::Utf8Value parent_Str(isolate, args[2 -1]->ToString(isolate->GetCurrentContext()).ToLocalChecked());
+        const char* parent = *parent_Str;;if (!args[3 -1]->IsNumber())
+        {
+            v8_ThrowArgTypeException(isolate, 3, "a number (""x"")");
+            return;
+        }
+        double x = args[3 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if (!args[4 -1]->IsNumber())
+        {
+            v8_ThrowArgTypeException(isolate, 4, "a number (""y"")");
+            return;
+        }
+        double y = args[4 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if (!args[5 -1]->IsNumber())
+        {
+            v8_ThrowArgTypeException(isolate, 5, "a number (""rotation"")");
+            return;
+        }
+        double rotation = args[5 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if (!args[6 -1]->IsNumber())
+        {
+            v8_ThrowArgTypeException(isolate, 6, "a number (""sx"")");
+            return;
+        }
+        double sx = args[6 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if (!args[7 -1]->IsNumber())
+        {
+            v8_ThrowArgTypeException(isolate, 7, "a number (""sy"")");
+            return;
+        }
+        double sy = args[7 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if (!args[8 -1]->IsNumber())
+        {
+            v8_ThrowArgTypeException(isolate, 8, "a number (""alpha"")");
+            return;
+        }
+        double alpha = args[8 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if (!args[9 -1]->IsNumber())
+        {
+            v8_ThrowArgTypeException(isolate, 9, "a number (""length"")");
+            return;
+        }
+        double length = args[9 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if (!args[10 -1]->IsBoolean())
+        {
+            v8_ThrowArgTypeException(isolate, 10, "a boolean (""replace"")");
+            return;
+        }
+        bool replace = args[10 -1]->BooleanValue(isolate);
+        try
+        {
+            AnimationTransform t
+            {
+                x,y,rotation,sx,sy,alpha
+            };
+            if(replace)self->setBoneDefinition(name,parent,t,length);else self->createBone(name,parent,t,length);
+            {
+                args.GetReturnValue().Set( args.This() ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void AnimationRigWrap::RemoveBone(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        AnimationRigWrap* objWrapper = jswrap::ObjectWrap::Unwrap<AnimationRigWrap>(args.This());
+        AnimationRig* self = dynamic_cast<AnimationRig*>(objWrapper->cppPtr_);
+
+        ;if (args.Length() < 1)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 1, true);
+            return;
+        };
+        if (!args[1 -1]->IsString())
+        {
+            v8_ThrowArgTypeException(isolate, 1, "a string  (""name"")");
+            return;
+        }
+        v8::String::Utf8Value name_Str(isolate, args[1 -1]->ToString(isolate->GetCurrentContext()).ToLocalChecked());
+        const char* name = *name_Str;;if (args.Length() >= 2 && !args[2 -1]->IsBoolean())
+        {
+            v8_ThrowArgTypeException(isolate, 2, "a boolean (""descendants"")");
+            return;
+        }
+        bool descendants = (args.Length()<2) ? false : args[2 -1]->BooleanValue(isolate);;
+        try
+        {
+            self->removeBone(name,descendants);
+            {
+                args.GetReturnValue().Set( args.This() ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void AnimationRigWrap::Clone(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        AnimationRigWrap* objWrapper = jswrap::ObjectWrap::Unwrap<AnimationRigWrap>(args.This());
+        AnimationRig* self = dynamic_cast<AnimationRig*>(objWrapper->cppPtr_);
+
+        ;if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        try
+        {
+            std::unique_ptr<AnimationRig,void(*)(AnimationRig*)> owned(self->clone(),[](AnimationRig* p)
+            {
+                p->release();
+            }
+            );auto* result=owned.get();if (!result)
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+            if (result->mAnimationRigScriptObj.IsEmpty())
+            {
+                { args.GetReturnValue().Set( AnimationRigWrap::NewFromCpp(isolate, result) ); return; };
+            }
+            else
+            {
+                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, result->mAnimationRigScriptObj );
+                { args.GetReturnValue().Set( obj__ ); return; };
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+}

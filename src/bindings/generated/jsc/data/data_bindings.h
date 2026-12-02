@@ -124,6 +124,9 @@ namespace pdg
     extern JSValueRef Serializer_Serialize_quad(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Serializer_Serialize_str(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Serializer_Serialize_mem(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+#ifndef PDG_NO_GUI
+    extern JSValueRef Serializer_SerializeDrawing(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+#endif
     extern JSValueRef Serializer_Serialize_obj(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Serializer_Serialize_ref(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Serializer_SerializedSize(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
@@ -187,6 +190,9 @@ namespace pdg
     extern JSValueRef Deserializer_Deserialize_strGetLen(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Deserializer_Deserialize_mem(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Deserializer_Deserialize_memGetLen(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+#ifndef PDG_NO_GUI
+    extern JSValueRef Deserializer_DeserializeDrawing(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
+#endif
     extern JSValueRef Deserializer_Deserialize_obj(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Deserializer_Deserialize_ref(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef Deserializer_SetDataPtr(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);

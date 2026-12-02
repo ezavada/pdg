@@ -37,6 +37,10 @@
 #include "port-clip.h"
 #include "particletrail.h"
 #include "pdg/sys/camera.h"
+#include "pdg/sys/scene.h"
+#include "pdg/sys/sprite.h"
+#include "pdg/sys/layergroup.h"
+#include "spritemanager.h"
 #include "pdg/sys/renderer.h"
 #include "pdg/sys/graphics.h"
 #include "pdg/sys/drawing.h"
@@ -70,6 +74,44 @@ namespace pdg {
             camera->attach(); mCamera=camera;
         }
         return mCamera;
+    }
+    Camera* Port::getCameraAt(const Point& point, uint32 index) const {
+        if (!std::isfinite(point.x) || !std::isfinite(point.y))
+            throw std::invalid_argument("Pointer coordinates must be finite");
+        const auto area=const_cast<Port*>(this)->getDrawingArea();
+        auto contains=[&](const Rect& r) { return point.x>=r.left && point.x<r.right && point.y>=r.top && point.y<r.bottom; };
+        if (!contains(area)) return nullptr;
+        std::vector<Camera*> cameras;
+        auto append=[&](Camera* camera) {
+            if (!camera) return;
+            camera->ensureViewport(*const_cast<Port*>(this));
+            if (camera->canPick() && contains(camera->getViewport()) &&
+                std::find(cameras.begin(),cameras.end(),camera)==cameras.end()) cameras.push_back(camera);
+        };
+        auto appendLayer=[&](SpriteLayer* layer) {
+            if (auto* scene=Scene::findSceneForLayer(layer);scene && !scene->isInputEnabled()) return;
+            if (layer->mPort==this && !layer->isHidden() &&
+                (!layer->mLayerGroup || layer->mLayerGroup->isInputEnabled())) append(layer->getEffectiveCamera());
+        };
+        auto sceneLayers=Scene::layersInDrawOrder();
+        for (auto it=sceneLayers.rbegin();it!=sceneLayers.rend();++it) appendLayer(*it);
+        for (auto* layer=SpriteManager::instance().mLastLayer;layer;layer=layer->mPrevLayer) appendLayer(layer);
+        append(getCamera());
+        return index<cameras.size()?cameras[index]:nullptr;
+    }
+    Sprite* Port::getSpriteAt(const Point& point, Camera* camera, uint32 index) const {
+        if (!std::isfinite(point.x) || !std::isfinite(point.y)) throw std::invalid_argument("Pointer coordinates must be finite");
+        if (!camera) throw std::invalid_argument("Expected a Camera");
+        auto layers=Scene::layersInDrawOrder();
+        std::vector<SpriteLayer*> legacy;
+        for(auto* layer=SpriteManager::instance().mFirstLayer;layer;layer=layer->mNextLayer)legacy.push_back(layer);
+        legacy.insert(legacy.end(),layers.begin(),layers.end());
+        for(auto it=legacy.rbegin();it!=legacy.rend();++it) {
+            auto* layer=*it;if(layer->mPort!=this || layer->getEffectiveCamera()!=camera)continue;
+            for(auto* sprite=layer->mLastSprite;sprite;sprite=sprite->mPrevSprite)
+                if(sprite->hitTestInCamera(point,camera)){if(!index)return sprite;--index;}
+        }
+        return nullptr;
     }
     void Port::queueCameraEffects(Camera* camera) {
         if (!camera || std::find(mFrameCameras.begin(),mFrameCameras.end(),camera)!=mFrameCameras.end()) return;
@@ -361,13 +403,14 @@ namespace pdg {
         return std::clamp(segments, minSegments, maxSegments);
     }
 
-    // Tessellate a joined, centered outline in screen pixels. GL_LINE_LOOP
-    // leaves gaps at thick joins and WebGL implementations may only support width 1.
-    static void drawClosedStroke(PortImpl& port, const std::vector<Point>& points,
-                                 float thickness, const Color& color, BlendMode blend) {
-        if (points.size() < 3 || thickness <= 0) return;
+    // Tessellate joined strokes in screen pixels instead of relying on driver
+    // line-width limits (WebGL commonly supports only one-pixel GL lines).
+    static void drawStroke(PortImpl& port, const std::vector<Point>& points,
+                           float thickness, const Color& color, BlendMode blend, bool closed = true) {
+        if (points.size() < (closed ? 3u : 2u) || thickness <= 0) return;
+        const size_t segments = closed ? points.size() : points.size()-1;
         std::vector<Point> normals(points.size());
-        for (size_t i = 0; i < points.size(); ++i) {
+        for (size_t i = 0; i < segments; ++i) {
             const Point& a = points[i];
             const Point& b = points[(i+1)%points.size()];
             const float length = std::hypot(b.x-a.x, b.y-a.y);
@@ -375,6 +418,10 @@ namespace pdg {
         }
         std::vector<Point> joins(points.size());
         for (size_t i = 0; i < points.size(); ++i) {
+            if (!closed && (i == 0 || i+1 == points.size())) {
+                joins[i] = normals[i == 0 ? 0 : segments-1];
+                continue;
+            }
             const Point a = normals[(i+points.size()-1)%points.size()];
             const Point b = normals[i];
             const float denominator = 1 + a.x*b.x + a.y*b.y;
@@ -392,8 +439,8 @@ namespace pdg {
         // Three joined strips: outside fringe, solid stroke, inside fringe.
         // Bound batches by the ES1 emulation color-array capacity (1024 floats).
         for (int band = 0; band < 3; ++band) {
-            for (size_t start = 0; start < points.size(); start += 120) {
-                const size_t end = std::min(start+120, points.size());
+            for (size_t start = 0; start < segments; start += 120) {
+                const size_t end = std::min(start+120, segments);
                 glBegin(GL_TRIANGLE_STRIP);
                 for (size_t i = start; i <= end; ++i) {
                     const size_t index = i%points.size();
@@ -597,28 +644,10 @@ namespace pdg {
         lineBounds.right += padding; lineBounds.bottom += padding;
         if (lineBounds.intersection(drawableRect).empty()) return *this;
 
-        // Set up OpenGL state
-        port.setOpenGLModesForDrawing(lineColor.alpha < 1.0f, attrs.getBlendMode());
-        
-        // Set line color
-        glColor4f(lineColor.red, lineColor.green, lineColor.blue, lineColor.alpha);
-        
-        // Set line width if thickness > 1.0f
-        if (attrs.getLineThickness() > 1.0f) {
-            glLineWidth(attrs.getLineThickness());
-        }
-        
-        // Draw the line directly with OpenGL
-        glBegin(GL_LINES);
-        glVertex2f(transformedFrom.x, transformedFrom.y);
-        glVertex2f(transformedTo.x, transformedTo.y);
-        glEnd();
-        
-        // Reset line width if it was changed
-        if (attrs.getLineThickness() > 1.0f) {
-            glLineWidth(1.0f);
-        }
-        
+        if (!attrs.hasLine()) return *this;
+        drawStroke(port, {transformedFrom, transformedTo}, attrs.getLineThickness(),
+                   lineColor, attrs.getBlendMode(), false);
+
         // Mark port as needing redraw
         port.mNeedRedraw = true;
         return *this;
@@ -895,7 +924,7 @@ namespace pdg {
 
         // Draw outline if needed
         if (lineStyle != lineStyle_None && attrs.getLineThickness() > 0.0f && lineColor.alpha > 0.0f) {
-            drawClosedStroke(port, std::vector<Point>(transformedQuad.points, transformedQuad.points+4),
+            drawStroke(port, std::vector<Point>(transformedQuad.points, transformedQuad.points+4),
                 attrs.getLineThickness(), lineColor, attrs.getBlendMode());
         }
         
@@ -947,24 +976,36 @@ namespace pdg {
         }
         const glm::mat3 transform = attrs.getTransform() * fitting;
         const bool hasTransform = transform != glm::mat3(1.0f);
+        const float xx=transform[0][0], xy=transform[1][0], tx=transform[2][0];
+        const float yx=transform[0][1], yy=transform[1][1], ty=transform[2][1];
         const auto transformPoint = [&](const Point& p) {
             if (!hasTransform) return p;
-            const auto result = transform * glm::vec3(p.x, p.y, 1.0f);
-            return Point(result.x, result.y);
+            return Point(xx*p.x+xy*p.y+tx, yx*p.x+yy*p.y+ty);
         };
-        // The transformed contour is needed for culling and the stroke, but
-        // never for tessellation (including even-odd intersection vertices).
+        // Unstroked contours need only a conservative transformed bounds for
+        // culling. Avoid allocating/transforming the whole outline in that case.
+        const bool stroke=lineStyle!=lineStyle_None && attrs.getLineThickness()>0.0f && lineColor.alpha>0.0f;
         std::vector<Point> outline;
-        outline.reserve(polygon.getPointCount());
-        Point first = transformPoint(polygon.getPoint(0));
+        Point first = transformPoint(Point(originalBounds.left,originalBounds.top));
         Rect transformedBounds(first.x, first.y, first.x, first.y);
-        for (size_t i = 0; i < polygon.getPointCount(); ++i) {
-            Point p = transformPoint(polygon.getPoint(i));
-            outline.push_back(p);
+        const auto includePoint=[&](const Point& p) {
             transformedBounds.left = std::min(transformedBounds.left, p.x);
             transformedBounds.right = std::max(transformedBounds.right, p.x);
             transformedBounds.top = std::min(transformedBounds.top, p.y);
             transformedBounds.bottom = std::max(transformedBounds.bottom, p.y);
+        };
+        if(stroke) {
+            outline.reserve(polygon.getPointCount());
+            first=transformPoint(polygon.getPoint(0));
+            transformedBounds=Rect(first.x,first.y,first.x,first.y);
+            for(size_t i=0;i<polygon.getPointCount();++i) {
+                const Point p=transformPoint(polygon.getPoint(i));
+                outline.push_back(p);includePoint(p);
+            }
+        } else {
+            includePoint(transformPoint(Point(originalBounds.right,originalBounds.top)));
+            includePoint(transformPoint(Point(originalBounds.right,originalBounds.bottom)));
+            includePoint(transformPoint(Point(originalBounds.left,originalBounds.bottom)));
         }
         if (transformedBounds.intersection(port.drawableRect()).empty()) return *this;
 
@@ -1073,7 +1114,7 @@ namespace pdg {
         }
 
         if (lineStyle != lineStyle_None && attrs.getLineThickness() > 0.0f && lineColor.alpha > 0.0f) {
-            drawClosedStroke(port, outline, attrs.getLineThickness(), lineColor, attrs.getBlendMode());
+            drawStroke(port, outline, attrs.getLineThickness(), lineColor, attrs.getBlendMode());
         }
 
         // Mark port as needing redraw
@@ -1108,31 +1149,18 @@ namespace pdg {
 
         if (maxU <= 0.0f) return *this;  // No segments to draw
         
-        port.setOpenGLModesForDrawing(lineColor.alpha < 1.0f, attrs.getBlendMode());
-        glColor4f(lineColor.red, lineColor.green, lineColor.blue, lineColor.alpha); 
-        if (attrs.getLineThickness() > 1.0f) {
-            glLineWidth(attrs.getLineThickness());
-        }
-
-        auto transformPoint = [&](const Point& p) {
-            const auto value = attrs.getTransform() * glm::vec3(p.x, p.y, 1);
-            return Point(value.x, value.y);
-        };
-        Point lastPoint = transformPoint(spline.getFirstOrder(0.0f));
-        glBegin(GL_LINE_STRIP);
-        glVertex2f(lastPoint.x, lastPoint.y);
+        std::vector<Point> points;
+        points.reserve(numSegments+1);
         for (int i = 0; i <= numSegments; i++) {
-            float u = ((float)i / (float)numSegments) * maxU;
-            Point currentPoint = transformPoint(spline.getFirstOrder(u));
-            if (currentPoint.distanceSquared(lastPoint) < 1.0f) continue; // skip if the point is too close to the last point
-            glVertex2f(currentPoint.x, currentPoint.y);
-            lastPoint = currentPoint;
+            const float u = ((float)i / (float)numSegments) * maxU;
+            const Point p = spline.getFirstOrder(u);
+            const auto transformed = attrs.getTransform() * glm::vec3(p.x, p.y, 1);
+            const Point current(transformed.x, transformed.y);
+            if (!points.empty() && current.distanceSquared(points.back()) < 0.000001f) continue;
+            points.push_back(current);
         }
-        glEnd();
-        
-        if (attrs.getLineThickness() > 1.0f) {
-            glLineWidth(1.0f);
-        }
+        drawStroke(port, points, attrs.getLineThickness(), lineColor, attrs.getBlendMode(), false);
+        port.mNeedRedraw = true;
         return *this;
     }
 
@@ -1409,7 +1437,7 @@ namespace pdg {
                     center.x+xRadius*std::cos(angle), center.y+yRadius*std::sin(angle), 1);
                 outline.emplace_back(p.x, p.y);
             }
-            drawClosedStroke(port, outline, attrs.getLineThickness(), lineColor, attrs.getBlendMode());
+            drawStroke(port, outline, attrs.getLineThickness(), lineColor, attrs.getBlendMode());
         }
         
         // Mark port as needing redraw
@@ -1426,11 +1454,9 @@ namespace pdg {
         if (!attrs.hasLine()) return *this;
         // Apply transformation if needed
         Point transformedCenter = center;
-        bool needsTransform = false;
-        if (attrs.getTransform() != glm::mat3(1.0f)) {  // not identity matrix
-            glm::vec3 transformed = attrs.getTransform() * glm::vec3(center.x, center.y, 1.0f);
+        if (attrs.getTransform() != glm::mat3(1.0f)) {
+            const auto transformed = attrs.getTransform() * glm::vec3(center.x, center.y, 1.0f);
             transformedCenter = Point(transformed.x, transformed.y);
-            needsTransform = true;
         }
 
         // Get port implementation for OpenGL access
@@ -1448,39 +1474,20 @@ namespace pdg {
         Color lineColor = attrs.getLineColor();
         lineColor.alpha *= attrs.getLineOpacity();
 
-        // Draw arc using direct OpenGL
-        port.setOpenGLModesForDrawing(lineColor.alpha < 1.0f, attrs.getBlendMode());
-        glColor4f(lineColor.red, lineColor.green, lineColor.blue, lineColor.alpha);
-        
-        if (attrs.getLineThickness() > 1.0f) {
-            glLineWidth(attrs.getLineThickness());
-        }
-        
-        // Draw arc using line strip
-        const int segments = 32; // Number of segments for smooth arc
-        float angleStep = (endAngle - startAngle) / segments;
-        
-        glBegin(GL_LINE_STRIP);
+        const int segments = std::max(1, static_cast<int>(std::ceil(
+            calculateEllipseSegments(center, xRadius, yRadius, attrs.getTransform(), true) *
+            std::abs(endAngle-startAngle)/(2*std::numbers::pi))));
+        std::vector<Point> points;
+        points.reserve(segments+1);
+        const float angleStep = (endAngle - startAngle) / segments;
         for (int i = 0; i <= segments; i++) {
-            float angle = startAngle + i * angleStep;
-            // Convert from mathematical angle (0 = right) to screen angle (0 = up)
-            float screenAngle = angle - std::numbers::pi/2;
-            float x = center.x + xRadius * cos(screenAngle);
-            float y = center.y + yRadius * sin(screenAngle);
-            if (needsTransform) {
-                glm::vec3 transformed = attrs.getTransform() * glm::vec3(x, y, 1.0f);
-                glVertex2f(transformed.x, transformed.y);
-            }
-            else {
-                glVertex2f(x, y);
-            }
+            const float angle = startAngle + i*angleStep - std::numbers::pi/2;
+            const auto transformed = attrs.getTransform() * glm::vec3(
+                center.x+xRadius*std::cos(angle), center.y+yRadius*std::sin(angle), 1);
+            points.emplace_back(transformed.x, transformed.y);
         }
-        glEnd();
-        
-        if (attrs.getLineThickness() > 1.0f) {
-            glLineWidth(1.0f);
-        }
-        
+        drawStroke(port, points, attrs.getLineThickness(), lineColor, attrs.getBlendMode(), false);
+
         // Mark port as needing redraw
         port.mNeedRedraw = true;
         return *this;

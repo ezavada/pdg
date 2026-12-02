@@ -31,7 +31,7 @@
   <td id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">Pixel Dust Game Engine
-   &#160;<span id="projectnumber">v1.2.0</span>
+   &#160;<span id="projectnumber">v1.3.0</span>
    </div>
   </td>
  </tr>
@@ -108,8 +108,8 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <li>animationArgument()&#160;:&#160;<a class="el" href="namespacepdg.html#a9c83aba904a3b91fd616743989633242">pdg</a></li>
 <li>animationHasTag()&#160;:&#160;<a class="el" href="group___animation_targets.html#gae7c938e6ae092a7a9d91b803b0317238">pdg</a></li>
 <li>animationOperationDuration()&#160;:&#160;<a class="el" href="namespacepdg.html#a5fe48654245e8a07994dbbb9753911ef">pdg</a></li>
-<li>appendIDs()&#160;:&#160;<a class="el" href="namespacepdg.html#a4c0e740f75e023de9468f22c6d5b1f55">pdg</a></li>
 <li>applyAnimationOperation()&#160;:&#160;<a class="el" href="namespacepdg.html#a99a462be3a905f7b425076449a998f27">pdg</a></li>
+<li>armJoint()&#160;:&#160;<a class="el" href="namespacepdg.html#ac3eea2c08c35657791f051870e830890">pdg</a></li>
 </ul>
 
 
@@ -119,6 +119,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <li>captureAnimationObject()&#160;:&#160;<a class="el" href="namespacepdg.html#a7a3633bd4e22e826b3746b1da0c53034">pdg</a></li>
 <li>captureRecorderMatchOptions()&#160;:&#160;<a class="el" href="namespacepdg.html#a01cf16779d0156ad5ae244f4a9643ef5">pdg</a></li>
 <li>cleanupLayer()&#160;:&#160;<a class="el" href="namespacepdg.html#a29d0e27bd7e7a7a2203119b33448542f">pdg</a></li>
+<li>createHexLayer()&#160;:&#160;<a class="el" href="namespacepdg.html#ae05587abb1b2a3eb93781dd1018c8a08">pdg</a></li>
 <li>createSpriteLayer()&#160;:&#160;<a class="el" href="namespacepdg.html#ac7993144a8de2a5883f76771f8b3e6ba">pdg</a></li>
 <li>createSpriteLayerFromSpriterFile()&#160;:&#160;<a class="el" href="namespacepdg.html#a1e9cf78229e8f846bb5ba1c6011d8d12">pdg</a></li>
 <li>createTileLayer()&#160;:&#160;<a class="el" href="namespacepdg.html#af6c9cd288dcfa0392159fd10be58a314">pdg</a></li>
@@ -127,10 +128,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 
 <h3 class="doxsection"><a id="index_d" name="index_d"></a>- d -</h3><ul>
 <li>decodeAnimationDrawableOptions()&#160;:&#160;<a class="el" href="group___animation_drawing.html#ga1407825b1ef3ab894463697930b44d34">pdg</a></li>
-<li>decodeAnimationPhysicsDefinition()&#160;:&#160;<a class="el" href="group___animation_physics.html#ga9688618b7334be11b48ce7639f44e4cc">pdg</a></li>
-<li>decodeFABRIK()&#160;:&#160;<a class="el" href="namespacepdg.html#a86dc47bb773015172f2187cbf89ab68c">pdg</a></li>
-<li>decodeJiggle()&#160;:&#160;<a class="el" href="namespacepdg.html#afc77dae00ff5c7b6dd3ef68c10b53fb8">pdg</a></li>
-<li>decodeJiggleState()&#160;:&#160;<a class="el" href="namespacepdg.html#a9d2e0d39d35b26bf0bcf6ab79cec3bdb">pdg</a></li>
+<li>decodeRigPhysicsDefinition()&#160;:&#160;<a class="el" href="group___rig_physics.html#gac671e9aecc33cfb947c76cb86a0ef385">pdg</a></li>
 <li>deserializeAnimationArgument()&#160;:&#160;<a class="el" href="namespacepdg.html#a48af257c441989fd8ce8f5c2b94fac59">pdg</a></li>
 </ul>
 
@@ -165,21 +163,34 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <li>easeOutSine()&#160;:&#160;<a class="el" href="group___animation_easing.html#gad2c25ddb80defe5257b452a3c48558b3">pdg</a></li>
 <li>easingFuncToId()&#160;:&#160;<a class="el" href="group___animation_easing.html#ga5d49b60607d8a41e806439e5b63a5099">pdg</a></li>
 <li>easingIdToFunc()&#160;:&#160;<a class="el" href="group___animation_easing.html#ga6b99631e5c79ec5a15432a480a702f66">pdg</a></li>
-<li>encodeFABRIK()&#160;:&#160;<a class="el" href="namespacepdg.html#a2767a3f327a99eb29c49834c7d35cb33">pdg</a></li>
-<li>encodeFABRIKResult()&#160;:&#160;<a class="el" href="namespacepdg.html#aadf69c294c39a717ea56e99308890be9">pdg</a></li>
-<li>encodeJiggle()&#160;:&#160;<a class="el" href="namespacepdg.html#ac2a5633265572396513a1a7f117302d4">pdg</a></li>
-<li>encodeJiggleResult()&#160;:&#160;<a class="el" href="namespacepdg.html#a82dd72b2c24b2b1720cd9cb1753462df">pdg</a></li>
-<li>encodeJiggleState()&#160;:&#160;<a class="el" href="namespacepdg.html#a001479ca6c48a11503c5834db4f87697">pdg</a></li>
+<li>evaluateSoundSpatial()&#160;:&#160;<a class="el" href="namespacepdg.html#a6160eb363543a63db830e2651e506cdf">pdg</a></li>
 </ul>
 
 
 <h3 class="doxsection"><a id="index_f" name="index_f"></a>- f -</h3><ul>
+<li>fixedJoint()&#160;:&#160;<a class="el" href="namespacepdg.html#aabfe8ae0c2d64631ae60ee9d81e48e04">pdg</a></li>
 <li>fround2i()&#160;:&#160;<a class="el" href="namespacepdg.html#a18ee173b04d6f4d1d620cdd12bbd88e2">pdg</a></li>
 </ul>
 
 
 <h3 class="doxsection"><a id="index_g" name="index_g"></a>- g -</h3><ul>
+<li>gear()&#160;:&#160;<a class="el" href="namespacepdg_1_1chipmunk.html#a1e3fb6dc2e622591c2746f5543fae0ff">pdg::chipmunk</a>, <a class="el" href="namespacepdg.html#aa9680f76bc291a845334a2eb0cd70357">pdg</a></li>
+<li>gearFromParameters()&#160;:&#160;<a class="el" href="namespacepdg.html#addb09b8cc4630bb8892b8d0abc2d7a4a">pdg</a></li>
 <li>getEventName()&#160;:&#160;<a class="el" href="namespacepdg.html#a9ba38dfb5d1b8ec2f451e94dff6d8c92">pdg</a></li>
+<li>grooveJoint()&#160;:&#160;<a class="el" href="namespacepdg_1_1chipmunk.html#adb8b5d67bd993400282efd9464ea5bf7">pdg::chipmunk</a>, <a class="el" href="namespacepdg.html#aa68579e47adb8028dc4b404285ebde08">pdg</a></li>
+<li>grooveSwivelJoint()&#160;:&#160;<a class="el" href="namespacepdg.html#aba8b53340436728ca61248d5890497b5">pdg</a></li>
+</ul>
+
+
+<h3 class="doxsection"><a id="index_h" name="index_h"></a>- h -</h3><ul>
+<li>hingeJoint()&#160;:&#160;<a class="el" href="namespacepdg.html#af2555d109d25169f7710540ebbaf9f24">pdg</a></li>
+</ul>
+
+
+<h3 class="doxsection"><a id="index_i" name="index_i"></a>- i -</h3><ul>
+<li>inputPhysicalKeyFromGlfw()&#160;:&#160;<a class="el" href="namespacepdg.html#affb19c19b8c6ba98dd34331d0d0d5f4d">pdg</a></li>
+<li>inputPhysicalKeyFromNative()&#160;:&#160;<a class="el" href="namespacepdg.html#a50e5a8bcf47bce2aefb45b227ada2423">pdg</a></li>
+<li>inputPhysicalKeyFromWindowsScan()&#160;:&#160;<a class="el" href="namespacepdg.html#a3335380229db9fc3fd444da039883996">pdg</a></li>
 </ul>
 
 
@@ -188,30 +199,49 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 </ul>
 
 
+<h3 class="doxsection"><a id="index_m" name="index_m"></a>- m -</h3><ul>
+<li>motor()&#160;:&#160;<a class="el" href="namespacepdg_1_1chipmunk.html#adadcdffcc057a5e7741d4c78dac49ecf">pdg::chipmunk</a></li>
+</ul>
+
+
 <h3 class="doxsection"><a id="index_o" name="index_o"></a>- o -</h3><ul>
 <li>operator==()&#160;:&#160;<a class="el" href="namespacepdg.html#a5c6f701832261d35c7cfdf4ae0fc53dd">pdg</a></li>
 </ul>
 
 
+<h3 class="doxsection"><a id="index_p" name="index_p"></a>- p -</h3><ul>
+<li>pinJoint()&#160;:&#160;<a class="el" href="namespacepdg_1_1chipmunk.html#a0f812849e5162b382ea6f1b8023676d4">pdg::chipmunk</a></li>
+<li>pivotJoint()&#160;:&#160;<a class="el" href="namespacepdg_1_1chipmunk.html#aefb0e0391be72de8098fb7ad130a880a">pdg::chipmunk</a></li>
+<li>prepareMorph()&#160;:&#160;<a class="el" href="namespacepdg.html#aec6ae27863c727d8100faeb65792afc9">pdg</a></li>
+</ul>
+
+
 <h3 class="doxsection"><a id="index_r" name="index_r"></a>- r -</h3><ul>
+<li>ratchet()&#160;:&#160;<a class="el" href="namespacepdg_1_1chipmunk.html#a335b8d2f71f193293d31157a708ebfe5">pdg::chipmunk</a></li>
 <li>recordScriptCommand()&#160;:&#160;<a class="el" href="namespacepdg.html#aa71d01d710526bc03caa611d40770a2d">pdg</a></li>
 <li>registerAnimationOperation()&#160;:&#160;<a class="el" href="namespacepdg.html#a74566456e9b034f1aed968bb1e2ec3ac">pdg</a></li>
 <li>registerAnimationValueCodec()&#160;:&#160;<a class="el" href="namespacepdg.html#a3cae8b4318f98e9bd31d0353cab9cdf1">pdg</a></li>
 <li>resolveAnimationArgument()&#160;:&#160;<a class="el" href="namespacepdg.html#ac4d699d5b0b6f31477afe62835091207">pdg</a></li>
+<li>rotaryLimit()&#160;:&#160;<a class="el" href="namespacepdg_1_1chipmunk.html#ac52e6f88a2bd7549c81831ad5ff1e082">pdg::chipmunk</a></li>
+<li>rotarySpring()&#160;:&#160;<a class="el" href="namespacepdg_1_1chipmunk.html#a1f96079b925bca8067137fcc163da12f">pdg::chipmunk</a></li>
 </ul>
 
 
 <h3 class="doxsection"><a id="index_s" name="index_s"></a>- s -</h3><ul>
 <li>serializeAnimationArgument()&#160;:&#160;<a class="el" href="namespacepdg.html#abcc62357f5e93fc4f0ecadae89c3af08">pdg</a></li>
-<li>solveAnimationFABRIK()&#160;:&#160;<a class="el" href="group___animation_modifiers.html#gac636a575c72f03edd775fb8864b29451">pdg</a></li>
-<li>solveAnimationJiggle()&#160;:&#160;<a class="el" href="group___animation_modifiers.html#ga3a7264204f1757092df550f67fa4a6c5">pdg</a></li>
-<li>solveAnimationTwoBoneIK()&#160;:&#160;<a class="el" href="group___animation_modifiers.html#gaa992e43f2adaa552cb187ed465611b44">pdg</a></li>
-<li>stepJiggleTarget()&#160;:&#160;<a class="el" href="group___animation_modifiers.html#ga6fa6797be4f609ebd2a65e06a9a5387a">pdg</a></li>
+<li>slideJoint()&#160;:&#160;<a class="el" href="namespacepdg_1_1chipmunk.html#ab03b60ab403529be2693a7482ceae0c3">pdg::chipmunk</a>, <a class="el" href="namespacepdg.html#aac3f5bd07db2b09a7624d91dc065160d">pdg</a></li>
+<li>slideSwivelJoint()&#160;:&#160;<a class="el" href="namespacepdg.html#a73747a3bd9af66368deff102b4a76360">pdg</a></li>
+<li>solveJointChainIK()&#160;:&#160;<a class="el" href="namespacepdg.html#a6645651ff9111f92be5b84f9cf898a44">pdg</a></li>
+<li>solverCCDIK()&#160;:&#160;<a class="el" href="namespacepdg.html#a35c661180619030713ceae17a0cb7263">pdg</a></li>
+<li>solverFABRIK()&#160;:&#160;<a class="el" href="namespacepdg.html#ac0335b217654ac3db88e21ce9567f273">pdg</a></li>
+<li>soundSecondsToMilliseconds()&#160;:&#160;<a class="el" href="namespacepdg.html#a18dd5e0a95d34cf256cd59edc8178789">pdg</a></li>
+<li>springJoint()&#160;:&#160;<a class="el" href="namespacepdg_1_1chipmunk.html#a9175275aee5f40a2d2ef29a04fdbf6c4">pdg::chipmunk</a></li>
+<li>swivelJoint()&#160;:&#160;<a class="el" href="namespacepdg.html#afd62387305cc55e6a7148db713b72452">pdg</a></li>
 </ul>
 
 
 <h3 class="doxsection"><a id="index_v" name="index_v"></a>- v -</h3><ul>
-<li>validateAnimationJiggle()&#160;:&#160;<a class="el" href="group___animation_modifiers.html#ga5b109c54b26d24e22c1562e18bf37e7b">pdg</a></li>
+<li>validateSoundSeconds()&#160;:&#160;<a class="el" href="namespacepdg.html#add4972f0d0c85049e61579dbf17439d0">pdg</a></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->

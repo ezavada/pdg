@@ -309,6 +309,7 @@ function valueAlternatives(member, api) {
 function wrapperSpec(owner, member, api) {
     const native = member.native_binding || {};
     const browser = native.browser || {};
+    if (browser.wrapper === false) return null;
     const valueParams = valueAlternatives(member, api);
     const flatParams = member.params?.flat() || [];
     const convertedParams = !!valueParams || (!Array.isArray(member.params?.[0]) && member.params?.some(param =>
@@ -395,6 +396,7 @@ function guarded(guard, code) {
     return '#' + (guard[0] === '!' ? 'ifndef ' + guard.slice(1) : 'ifdef ' + guard) + '\n' + code + '\n#endif';
 }
 function customFragments(source) {
+    source = source.replace(/\r\n/g, '\n');
     const result = new Map();
     const rest = source.replace(/^\/\/ @pdg-custom (\w+)\n([\s\S]*?)^\/\/ @pdg-end-custom[ \t]*$/gm, (_, name, text) => {
         if (result.has(name)) throw Error('Duplicate custom fragment: ' + name);
@@ -525,13 +527,17 @@ function generate(api, custom, manual) {
             const customHandle = /\.smart_ptr(?:_constructor)?\b/.test(fragments.get(owner.name) || '');
             if (retained && !customHandle && !(browser.constructors || []).length)
                 body.push('    .smart_ptr<std::shared_ptr<' + nativeType + '>>(' + JSON.stringify(owner.name+'Handle') + ')');
+            let retainedConstructor = false;
             for (const constructor of browser.constructors || []) {
-                if (constructor.types && retained) body.push('    .smart_ptr_constructor(' + JSON.stringify(owner.name+'Handle') +
-                    ', &pdg::EmscriptenRetainedConstructor<' + [nativeType,...constructor.types].join(', ') + '>::create)');
+                const retainedPrefix = retainedConstructor ? '    .constructor(' : '    .smart_ptr_constructor(' + JSON.stringify(owner.name+'Handle') + ', ';
+                if (constructor.types && retained) body.push(retainedPrefix +
+                    '&pdg::EmscriptenRetainedConstructor<' + [nativeType,...constructor.types].join(', ') + '>::create)');
                 else if (constructor.types) body.push('    .constructor<' + constructor.types.join(', ') + '>()');
+                else if (constructor.factory && retained) body.push(retainedPrefix + '&' + constructor.factory + ')');
                 else if (constructor.factory) body.push('    .constructor(&' + constructor.factory +
                     (constructor.allow_raw_pointers ? ', emscripten::allow_raw_pointers()' : '') + ')');
                 else throw Error('Missing native constructor mapping: ' + owner.name);
+                if (retained) retainedConstructor = true;
                 if (constructor.public) {
                     const name = owner.name+'.'+owner.name;
                     const member = members.get(name)?.member;
@@ -553,8 +559,8 @@ function generate(api, custom, manual) {
                 const qualified = owner.name + '.' + support.name;
                 if (registrations.has(qualified)) throw Error('Duplicate generated registration: ' + qualified);
                 registrations.add(qualified);
-                body.push(renderBinding(owner, {name:support.name, type:'function', static:!!support.static,
-                    native_binding:{...support, browser:support.browser || {}}}, api, {support:true}));
+                body.push(renderBinding(owner, {name:support.name, type:'function', static:!!support.static, returns:support.returns,
+                    native_binding:{binding_name:support.name, ...support, browser:support.browser || {}}}, api, {support:true}));
                 stats.supportBindings++;
             }
             stats.classes++;
@@ -602,7 +608,7 @@ function main() {
     // Validate all inputs before writing any generated output.
     for (const [name, content] of outputs()) {
         const filename = path.join(root, name);
-        if (fs.existsSync(filename) && fs.readFileSync(filename, 'utf8') === content) continue;
+        if (fs.existsSync(filename) && fs.readFileSync(filename, 'utf8').replace(/\r\n/g, '\n') === content) continue;
         if (check) throw Error('Stale Emscripten output: ' + name + '; run node tools/emscripten/generate.js');
         fs.writeFileSync(filename, content);
     }

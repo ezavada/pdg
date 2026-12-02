@@ -46,3 +46,44 @@ namespace pdg { /**
 
 True in standalone and Node runtimes, false in browser and iOS/JSC runtimes.
 **/ }
+
+/** \page network_raw Raw TCP and binary WebSocket connections
+
+NetClient and NetServer constructor options accept noHandshake and noFraming,
+alongside the existing noDatagram option. The native C++ NetClientOptions and
+NetServerOptions have the same fields.
+
+- noDatagram disables UDP/datagram setup and keeps sendDgram() on the reliable path.
+- noHandshake skips PDG version/key negotiation and implies noDatagram. PDG
+  serialization and application framing remain enabled.
+- noFraming bypasses PDG serialization and framing, and implies noHandshake and
+  noDatagram. Raw WebSockets perform the standard WebSocket upgrade without the
+  pdg-net-v1 subprotocol. TLS and WebSocket transport handshakes still occur.
+
+\code
+const client = new pdg.NetClient({noFraming:true});
+client.connect({host:'127.0.0.1', port:7000}, connection => {
+    connection.onMessage(bytes => receiveProtocolBytes(bytes));
+    connection.send(new Uint8Array([0x42, 0x52, 0x43, 0x4c]));
+});
+\endcode
+
+Raw send() and sendDgram() accept Uint8Array (including Buffer), ArrayBuffer or
+MemBlock; other values are rejected. Received values are binary Uint8Array/Buffer.
+C++ raw sends accept NetMessage::bytes(), NetMessage::memBlock(), or the byte-span
+send()/sendDgram() overloads, and onMessage receives NetMessageType::Bytes.
+
+TCP callbacks contain arbitrary chunks, which may split or coalesce application
+records. Accumulate and parse the external protocol yourself. Raw WebSocket
+callbacks preserve complete binary message boundaries, including empty messages.
+Text WebSocket messages are rejected. maxFrameSize limits each raw send and each
+WebSocket message; TCP receive chunks are split to that limit. maxPendingBytes
+continues to bound transport buffering. onMessage reports the reliable carrier
+as "tcp"; inspect connection.transport to identify WebSocket transport.
+
+The connection/accept callback runs when the underlying transport is ready.
+Skipping PDG negotiation cannot be combined with client keys, reservations or
+reservationRequired. These combinations are rejected. Authenticate the external
+protocol at the application layer when required. Defaults preserve PDG's normal
+handshake, typed serialization, framing and datagram behavior.
+*/

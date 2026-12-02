@@ -1,4 +1,4 @@
-.TH "_particle_effects" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "_particle_effects" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -10,7 +10,7 @@ Particles provide whole-object artwork, programmed animation and optional physic
 SpriteLayer owns active particles and standalone emitters\&. Its particle budget defaults to 10000 and also covers child emitters\&. Existing particles survive a reduced budget\&. Particles draw after the layer's Sprites, in creation order; use separate layers to order effects around other scene objects\&. Hiding a layer affects drawing only\&. Stopping layer animation pauses lifetime, programmed animation and emission; shared physics continues as for Sprites\&.
 
 .PP
-Templates share Image/Drawing resources and capture current values plus remaining scheduled actions\&. Every emission starts at age zero and gets independent animation tracks, body, collider and child-emitter state\&. The emitter supplies initial position, facing and linear velocity\&. Relative moveBy/rotateBy schedules follow the spawn pose; absolute moveTo/rotateTo destinations retain their meaning\&. Helpers, event/contact callbacks, external constraints and external body associations are not copied\&. Prefer fresh detached particles as templates\&. Detached objects advance only when animate(seconds) is called explicitly\&. Calling animate() on a layer-owned particle or emitter throws\&. Particle\&.animate() returns whether the particle is alive; ParticleEmitter\&.animate() returns whether emission is armed, and detached emitters do not emit\&.
+Templates share Image/Drawing resources and capture current values plus remaining scheduled actions\&. Every emission starts at age zero and gets independent animation tracks, body, collider and child-emitter state\&. The emitter supplies initial position, facing and linear velocity\&. Relative moveBy/rotateBy schedules follow the spawn pose; absolute moveTo/rotateTo destinations retain their meaning\&. Helpers, event/contact callbacks, external constraints and external body associations are not copied\&. Prefer fresh detached particles as templates\&. Layer-owned particles and emitters use their Scene clock\&. Register detached particles with Scene::addAnimated() to advance them without adding them to a layer\&. Detached emitters cannot emit until they have a layer\&.
 
 .PP
 Particles and emitters are transient and cannot be serialized individually\&. Layer snapshots omit them; restoring an initial layer snapshot clears live particles and emitters\&. Use retained effect configuration to recreate effects after loading\&.

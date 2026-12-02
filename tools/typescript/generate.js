@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '../..');
 const input = 'docs/javascript/pdg-js.json';
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 
-function generate(api) {
+function generate(api, options = {}) {
     const classes = new Map(api.interface.filter(x => x.type === 'class').map(x => [x.name, x]));
     const schemas = api.schemas || {};
     const invalidSchemas = new Map();
@@ -26,7 +26,8 @@ function generate(api) {
             return type(variant, location);
         }
         let result;
-        if (Object.hasOwn(c, 'literal')) result = JSON.stringify(c.literal);
+        if (c.promise) result = 'Promise<' + type(c.promise, location) + '>';
+        else if (Object.hasOwn(c, 'literal')) result = JSON.stringify(c.literal);
         else if (c.builtin && ['object','unknown','Uint8Array','ArrayBuffer'].includes(c.builtin)) result = c.builtin;
         else if (c.items) result = '(' + type(c.items, location) + ')[]';
         else if (c.values) result = '{[key: string]: ' + type(c.values, location) + '}';
@@ -56,7 +57,14 @@ function generate(api) {
             if (!/^[A-Za-z_$][\w$]*$/.test(p.name)) throw Error('Unresolved parameter name at ' + location);
             if (p.optional && params.slice(i + 1).some(q => !q.optional)) throw Error('Optional parameter before required parameter at ' + location);
             if (p.rest && (i !== params.length - 1 || p.optional)) throw Error('Invalid rest parameter at ' + location);
-            return (p.rest ? '...' : '') + p.name + (p.optional ? '?' : '') + ': ' + type(p.contract || p, location + '.' + p.name);
+            const contract = p.contract || p;
+            const match = /^object (\w+)$/.exec(contract.type || '');
+            // C++ base references accept derived native wrappers even when the
+            // host does not install all base methods on their JS prototypes.
+            const parameterType = match && classes.get(match[1])?.native
+                ? 'NativeInstance<' + match[1] + '>' + (contract.nullable ? ' | null' : '')
+                : type(contract, location + '.' + p.name);
+            return (p.rest ? '...' : '') + p.name + (p.optional ? '?' : '') + ': ' + parameterType;
         }).join(', ');
     }
     function comment(member, extra = []) {
@@ -88,7 +96,10 @@ function generate(api) {
                         (p.name === map.selector ? 'K' : p.name === map.callback ? '(event: ' + eventType + ') => ' + type(map.returns, location) : type(p.contract || p, location))).join(', ');
                 }
                 const name = constructor ? 'new' : (owner ? '' : 'function ') + m.name;
-                result.push(comment(m, params.filter(p => p.default_value !== undefined).map(p => '@param ' + p.name + ' - Defaults to ' + p.default_value + '.')) + name + generic + '(' + args + '): ' + ret + ';');
+                const proseKey = signatureKey(location,params);
+                const prose = options.prose?.[proseKey];
+                result.push(comment(prose ? {...m,brief:prose,description:undefined} : m,
+                    prose ? [] : params.filter(p => p.default_value !== undefined).map(p => '@param ' + p.name + ' - Defaults to ' + p.default_value + '.')) + name + generic + '(' + args + '): ' + ret + ';');
                 emitted++;
             } catch (e) { gap(location + (signatures.length > 1 ? '#' + (i + 1) : ''), e.message); }
         });
@@ -124,15 +135,17 @@ function generate(api) {
     } while (changed);
     const declarations = [];
     for (const [name, schema] of Object.entries(schemas)) {
+        const schemaComment = {...schema,description:options.prose?.schemas?.[name] || schema.description,
+            note:[schema.note,'@category Structured Data Types'].filter(Boolean).join('\n')};
         if (invalidSchemas.has(name)) { gap(name, invalidSchemas.get(name)); continue; }
         if (['callback','constructor'].includes(schema.kind)) {
-            try { declarations.push(comment(schema) + 'type ' + name + ' = ' + (schema.kind === 'constructor' ? 'new ' : '') + '(' + parameters(schema.params, name) + ') => ' + type(schema.returns, name) + ';'); }
+            try { declarations.push(comment(schemaComment) + 'type ' + name + ' = ' + (schema.kind === 'constructor' ? 'new ' : '') + '(' + parameters(schema.params, name) + ') => ' + type(schema.returns, name) + ';'); }
             catch (e) { gap(name, e.message); }
         } else if (schema.kind === 'alias') {
-            declarations.push(comment(schema) + 'type ' + name + ' = ' + type(schema.value, name) + ';');
+            declarations.push(comment(schemaComment) + 'type ' + name + ' = ' + type(schema.value, name) + ';');
         } else if (schema.kind === 'external') {
             if (!schema.module || !/^[A-Za-z_$][\w$]*$/.test(schema.export)) throw Error('Invalid external schema ' + name);
-            declarations.push(comment(schema) + 'type ' + name + ' = import(' + JSON.stringify(schema.module) + ').' + schema.export + ';');
+            declarations.push(comment(schemaComment) + 'type ' + name + ' = import(' + JSON.stringify(schema.module) + ').' + schema.export + ';');
         } else {
             const fields = [];
             if (schema.identity) fields.push('readonly [recordIdentity]: ' + JSON.stringify(schema.identity) + ';');
@@ -149,7 +162,7 @@ function generate(api) {
             for (const [key, method] of Object.entries(schema.methods || {})) {
                 fields.push(member({...method, name: key, returns_contract: method.returns}, name));
             }
-            declarations.push(comment(schema) + 'interface ' + name + ((schema.extends || []).length ? ' extends ' + schema.extends.map(base => type(base, name)).join(', ') : '') + ' {\n' + indent(fields.filter(Boolean).join('\n')) + '\n}');
+            declarations.push(comment(schemaComment) + 'interface ' + name + ((schema.extends || []).length ? ' extends ' + schema.extends.map(base => type(base, name)).join(', ') : '') + ' {\n' + indent(fields.filter(Boolean).join('\n')) + '\n}');
         }
     }
     for (const m of api.interface) {
@@ -161,6 +174,7 @@ function generate(api) {
         // Flatten the IDL's inherited inventory: JavaScript supports mixins and
         // overrides which cannot be represented as multiple TS class bases.
         const fields = [], values = [];
+        if(m.iterable)fields.push('[Symbol.iterator](): IterableIterator<'+type(m.iterable.element_type,m.name+'.iterator')+'>;');
         // A factory-only class still exports a runtime constructor object for
         // prototype access and instanceof; omit only its public new signature.
         values.push('readonly prototype: ' + m.name + ';');
@@ -197,22 +211,27 @@ function generate(api) {
     const text = typePackages.map(name => '/// <reference types=' + JSON.stringify(name) + ' />\n').join('') +
         '// Generated by tools/typescript/generate.js from ' + input + '. Do not edit.\n' +
         '// PDG ' + api.vers + '; inventory runtime: ' + (api.runtime_profile?.runtime || 'unspecified') + '. See coverage.json.\n' +
-        'declare const nativeIdentity: unique symbol;\ndeclare const recordIdentity: unique symbol;\ndeclare namespace pdg {\n' + indent(declarations.join('\n\n')) + '\n}\nexport = pdg;\n';
+        'declare const nativeIdentity: unique symbol;\ndeclare const recordIdentity: unique symbol;\ndeclare namespace pdg {\n' +
+        ([...classes.values()].some(klass=>klass.native) ?
+            '    /** A native base reference; derived wrappers need not expose every base method. */\n' +
+            '    type NativeInstance<T extends {readonly [nativeIdentity]: object}> = Pick<T, typeof nativeIdentity>;\n' : '') +
+        indent(declarations.join('\n\n')) + '\n}\nexport = pdg;\n';
     return {text, report: {version: api.vers, runtimeProfile:api.runtime_profile, typePackages, emittedSignaturesAndProperties: emitted, nonConstructible, deferred: deferred.sort((a,b) => compare(a.symbol,b.symbol) || compare(a.reason,b.reason))}};
 }
 function indent(text) { return text.split('\n').map(x => x ? '    ' + x : '').join('\n'); }
 function run(check = false) {
-    const source = fs.readFileSync(path.join(root, input));
+    const source = fs.readFileSync(path.join(root, input), 'utf8').replace(/\r\n/g, '\n');
     const {text, report} = generate(JSON.parse(source));
     report.input = input;
     report.sha256 = crypto.createHash('sha256').update(source).digest('hex');
     const files = {'types/index.d.ts':text, 'types/coverage.json':JSON.stringify(report, null, 2) + '\n'};
     for (const [file, content] of Object.entries(files)) {
         const target = path.join(root, file);
-        if (check) { if (!fs.existsSync(target) || fs.readFileSync(target,'utf8') !== content) throw Error('Stale generated file: ' + file); }
+        if (check) { if (!fs.existsSync(target) || fs.readFileSync(target,'utf8').replace(/\r\n/g,'\n') !== content) throw Error('Stale generated file: ' + file); }
         else { fs.mkdirSync(path.dirname(target),{recursive:true}); fs.writeFileSync(target,content); }
     }
     console.log((check ? 'Checked' : 'Generated') + ' TypeScript declarations: ' + report.emittedSignaturesAndProperties + ' signatures/properties; ' + report.deferred.length + ' deferred entries.');
 }
-module.exports = {generate, run};
+function signatureKey(name,params) { return name+'('+params.map(p=>p.name+':'+JSON.stringify(p.contract || {type:p.type})).join(',')+')'; }
+module.exports = {generate, run, signatureKey};
 if (require.main === module) run(process.argv.includes('--check'));

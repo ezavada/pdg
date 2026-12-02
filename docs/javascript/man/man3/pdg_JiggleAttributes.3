@@ -1,0 +1,329 @@
+.TH "JiggleAttributes" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+JiggleAttributes \- Configure desired-motion lag, tremor and imprecision on a joint coordinate\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBJiggleAttributes\fP (JiggleAttributes source=undefined)"
+.br
+.RI "Copy an independent desired-motion settings value\&. "
+.ti -1c
+.RI "\fBJiggleAttributes\fP \fBclone\fP ()"
+.br
+.RI "Copy these settings independently\&. "
+.ti -1c
+.RI "number \fBgetCorrectionRate\fP ()"
+.br
+.RI "Return the copied correctionRate setting\&. "
+.ti -1c
+.RI "boolean \fBgetEnabled\fP ()"
+.br
+.RI "Return the copied enabled setting\&. "
+.ti -1c
+.RI "number \fBgetImprecision\fP ()"
+.br
+.RI "Return the copied imprecision setting\&. "
+.ti -1c
+.RI "number \fBgetLag\fP ()"
+.br
+.RI "Return the copied lag setting\&. "
+.ti -1c
+.RI "number \fBgetSeed\fP ()"
+.br
+.RI "Return the copied seed setting\&. "
+.ti -1c
+.RI "number \fBgetTremor\fP ()"
+.br
+.RI "Return the copied tremor setting\&. "
+.ti -1c
+.RI "number \fBgetTremorFrequency\fP ()"
+.br
+.RI "Return the copied tremorFrequency setting\&. "
+.ti -1c
+.RI "\fBJiggleAttributes\fP \fBsetCorrectionRate\fP (number perSecond)"
+.br
+.RI "Update error correction without changing enablement\&. "
+.ti -1c
+.RI "\fBJiggleAttributes\fP \fBsetEnabled\fP (boolean enabled)"
+.br
+.RI "Enable or bypass configured effects\&. "
+.ti -1c
+.RI "\fBJiggleAttributes\fP \fBsetImprecision\fP (number amplitude, number correctionRate=4)"
+.br
+.RI "Set seeded movement error and enable effects\&. "
+.ti -1c
+.RI "\fBJiggleAttributes\fP \fBsetLag\fP (number seconds)"
+.br
+.RI "Set reaction lag and enable effects\&. "
+.ti -1c
+.RI "\fBJiggleAttributes\fP \fBsetSeed\fP (uint seed)"
+.br
+.RI "Set the seed used when effect history is initialized\&. "
+.ti -1c
+.RI "\fBJiggleAttributes\fP \fBsetTremor\fP (number amplitude, number frequency=8)"
+.br
+.RI "Set oscillation amplitude and frequency and enable effects\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+Configure desired-motion lag, tremor and imprecision on a joint coordinate\&. 
+
+\fBJointAttributes::setJiggle()\fP copies these settings\&. Pivots use radians and slides use world units\&. Effects modify desired motion after IK and before physical driving\&. Ordinary physical inertia, springs and dampers still belong to physics\&. A joint with no enabled effects allocates no effect history\&.
+
+.PP
+
+.PP
+Fresh settings leave fields unspecified, so \fBJoint::updateAttributes()\fP changes only supplied values\&. \fBJoint::resetAttributes()\fP replaces the complete definition\&. Getters return independent values; unspecified fields return undefined in JavaScript or an empty optional in C++\&. Captured settings contain resolved values\&. Use \fBJoint::resetJiggle()\fP to discard history and seed from the next desired motion\&. Settings and history survive portable joint and rig snapshots\&.
+
+.PP
+Simulation steps advance effects; pose queries and \fBIKController::solve()\fP do not advance time\&. Updated angular/travel limits bound the effect output\&. Physical connections apply effects to a driven desired pose or an enabled mechanical spring's rest target, preserving force/torque budgets\&. An undriven free body continues under physical inertia\&. Custom response callbacks own their targets\&.
+
+.PP
+\fBNote\fP
+.RS 4
+Use a \fBPart\fP's incoming \fBJoint\fP or \fBBone::getJoint()\fP for rig motion\&. A root without a parent connection has no incoming \fBJoint\fP\&. Configure physical drive budgets before targeting dynamic Parts with IK\&. 
+.PP
+.nf
+const forearm = sprite\&.findPart("forearm");
+forearm\&.getJoint()\&.setLag(0\&.08)\&.setTremor(0\&.01, 5)\&.setJiggleSeed(42);
+
+.fi
+.PP
+ 
+.RE
+.PP
+
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "JiggleAttributes (JiggleAttributes source = \fRundefined\fP)"
+
+.PP
+Copy an independent desired-motion settings value\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIsource\fP Settings to copy ; omission creates an empty patch\&. 
+.RE
+.PP
+
+.PP
+References \fBJiggleAttributes()\fP\&.
+.PP
+Referenced by \fBJiggleAttributes()\fP, \fBclone()\fP, \fBsetCorrectionRate()\fP, \fBsetEnabled()\fP, \fBsetImprecision()\fP, \fBsetLag()\fP, \fBsetSeed()\fP, and \fBsetTremor()\fP\&.
+.SH "Member Function Documentation"
+.PP 
+.SS "\fBJiggleAttributes\fP clone ()"
+
+.PP
+Copy these settings independently\&. 
+.PP
+\fBReturns\fP
+.RS 4
+New \fBJiggleAttributes\fP value\&. 
+.RE
+.PP
+
+.PP
+References \fBJiggleAttributes()\fP\&.
+.SS "number getCorrectionRate ()"
+
+.PP
+Return the copied correctionRate setting\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Supplied value, or undefined if unspecified; see \fBjoint_jiggle_settings\fP\&. 
+.RE
+.PP
+
+.SS "boolean getEnabled ()"
+
+.PP
+Return the copied enabled setting\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Supplied value, or undefined if unspecified; see \fBjoint_jiggle_settings\fP\&. 
+.RE
+.PP
+
+.SS "number getImprecision ()"
+
+.PP
+Return the copied imprecision setting\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Supplied value, or undefined if unspecified; see \fBjoint_jiggle_settings\fP\&. 
+.RE
+.PP
+
+.SS "number getLag ()"
+
+.PP
+Return the copied lag setting\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Supplied value, or undefined if unspecified; see \fBjoint_jiggle_settings\fP\&. 
+.RE
+.PP
+
+.SS "number getSeed ()"
+
+.PP
+Return the copied seed setting\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Supplied value, or undefined if unspecified; see \fBjoint_jiggle_settings\fP\&. 
+.RE
+.PP
+
+.SS "number getTremor ()"
+
+.PP
+Return the copied tremor setting\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Supplied value, or undefined if unspecified; see \fBjoint_jiggle_settings\fP\&. 
+.RE
+.PP
+
+.SS "number getTremorFrequency ()"
+
+.PP
+Return the copied tremorFrequency setting\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Supplied value, or undefined if unspecified; see \fBjoint_jiggle_settings\fP\&. 
+.RE
+.PP
+
+.SS "\fBJiggleAttributes\fP setCorrectionRate (number perSecond)"
+
+.PP
+Update error correction without changing enablement\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIperSecond\fP Finite nonnegative error correction per second\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This settings value, for chaining\&. 
+.RE
+.PP
+
+.PP
+References \fBJiggleAttributes()\fP\&.
+.SS "\fBJiggleAttributes\fP setEnabled (boolean enabled)"
+
+.PP
+Enable or bypass configured effects\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIenabled\fP True enables configured effects; false bypasses them\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This settings value, for chaining\&. 
+.RE
+.PP
+
+.PP
+References \fBJiggleAttributes()\fP\&.
+.SS "\fBJiggleAttributes\fP setImprecision (number amplitude, number correctionRate = \fR4\fP)"
+
+.PP
+Set seeded movement error and enable effects\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIamplitude\fP Finite nonnegative error bound in coordinate units\&. 
+.br
+\fIcorrectionRate\fP Finite nonnegative error correction per second; defaults to 4\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This settings value, for chaining\&. 
+.RE
+.PP
+
+.PP
+References \fBJiggleAttributes()\fP\&.
+.SS "\fBJiggleAttributes\fP setLag (number seconds)"
+
+.PP
+Set reaction lag and enable effects\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIseconds\fP Finite nonnegative pursuit time constant in seconds\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This settings value, for chaining\&. 
+.RE
+.PP
+
+.PP
+References \fBJiggleAttributes()\fP\&.
+.SS "\fBJiggleAttributes\fP setSeed (uint seed)"
+
+.PP
+Set the seed used when effect history is initialized\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIseed\fP Unsigned 32-bit reproducibility seed\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This settings value, for chaining\&. 
+.RE
+.PP
+
+.PP
+References \fBJiggleAttributes()\fP\&.
+.SS "\fBJiggleAttributes\fP setTremor (number amplitude, number frequency = \fR8\fP)"
+
+.PP
+Set oscillation amplitude and frequency and enable effects\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIamplitude\fP Finite nonnegative amplitude in coordinate units\&. 
+.br
+\fIfrequency\fP Finite nonnegative cycles per second; defaults to 8\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This settings value, for chaining\&. 
+.RE
+.PP
+
+.PP
+References \fBJiggleAttributes()\fP\&.
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

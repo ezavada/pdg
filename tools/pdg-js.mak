@@ -7,6 +7,10 @@
 
 # build target specs
 
+# Browser-only checkouts need no embedded Node build. Allow an explicit override,
+# otherwise prefer the repository runtime when present and then Node on PATH.
+NODE ?= $(if $(wildcard $(PDG_ROOT)/tools/node),$(PDG_ROOT)/tools/node,node)
+
 # first target entry is the target invoked when typing 'make'
 .PHONY: all unit-tests
 all: libpdg
@@ -42,9 +46,8 @@ INCLUDES := \
 	-I$(PDG_ROOT)/deps/libtess2/Source \
 	-I$(PDG_ROOT)/deps/SpriterPlusPlus/ \
 	-I$(PDG_ROOT)/deps/SpriterPlusPlus/tinyxml2 \
-	-I$(PDG_ROOT)/deps/SpriterPlusPlus/pugixml \
 	-I$(PDG_ROOT)/deps/SpriterPlusPlus/example \
-	-I$(PDG_ROOT)/deps/SpriterPlusPlus/nlohmann-json
+	-I$(PDG_ROOT)/deps
 
 COMMON_DEFINES := \
 	'-DPDG_USE_CHIPMUNK_PHYSICS' \
@@ -74,6 +77,7 @@ LIBS = \
     -s USE_LIBJPEG=1 \
     -s USE_GLFW=3 \
     -s LEGACY_GL_EMULATION=1 \
+    --js-library $(PDG_ROOT)/tools/emscripten/legacy-gl-init.js \
     -s ALLOW_MEMORY_GROWTH=1 \
     -s INITIAL_MEMORY=67108864 \
     -s STACK_SIZE=$(WASM_STACK_SIZE) \
@@ -138,6 +142,7 @@ RUNTIME_JS_FILES= \
     --embed-file $(SRC_BINDINGS_DIR)/pdg_em_generated.js@/js_modules/pdg_em_generated.js \
     --embed-file $(SRC_JS_DIR)/interface_metadata.js@/js_modules/interface_metadata.js \
     --embed-file $(SRC_JS_DIR)/interface_metadata_data.js@/js_modules/interface_metadata_data.js \
+    --embed-file $(SRC_JS_DIR)/twist_drawing.js@/js_modules/twist_drawing.js \
     --embed-file $(SRC_JS_DIR)/dump.js@/js_modules/dump.js \
     --embed-file $(SRC_JS_DIR)/coordinates.js@/js_modules/coordinates.js \
     --embed-file $(SRC_JS_DIR)/color.js@/js_modules/color.js \
@@ -176,14 +181,27 @@ endif
 
 
 OBJS= \
+	$(OUT_DIR)/sound-controls.cpp.o \
+	$(OUT_DIR)/sound-groups.cpp.o \
+	$(OUT_DIR)/sound-settings.cpp.o \
+	$(OUT_DIR)/sound-emitter.cpp.o \
+	$(OUT_DIR)/sound-spatial.cpp.o $(OUT_DIR)/sound-definition.cpp.o $(OUT_DIR)/drawing-audio.cpp.o \
+	$(OUT_DIR)/sound-decoders.cpp.o \
     $(OUT_DIR)/pdg_em_adaptors.cpp.o \
     $(OUT_DIR)/ConvertUTF.c.o \
 	$(OUT_DIR)/memblock.cpp.o \
 	$(OUT_DIR)/animated.cpp.o \
 	$(OUT_DIR)/scene.cpp.o \
 	$(OUT_DIR)/camera.cpp.o \
+    $(OUT_DIR)/inputmanager.cpp.o \
+    $(OUT_DIR)/layergroup.cpp.o \
+    $(OUT_DIR)/tilegrid.cpp.o \
 	$(OUT_DIR)/bone.cpp.o \
 	$(OUT_DIR)/physicsbody.cpp.o \
+	$(OUT_DIR)/physics-script.cpp.o \
+	$(OUT_DIR)/jointattributes.cpp.o \
+	$(OUT_DIR)/gear.cpp.o \
+	$(OUT_DIR)/ik.cpp.o \
 	$(OUT_DIR)/particle.cpp.o \
 	$(OUT_DIR)/collider.cpp.o \
 	$(OUT_DIR)/animationpose.cpp.o \
@@ -275,7 +293,6 @@ OBJS= \
 
 OBJS += $(SPRITER_ENGINE_OBJS) \
 	$(OUT_DIR)/tinyxml2.cpp.o \
-	$(OUT_DIR)/pugixml.cpp.o \
 	$(SPRITER_OVERRIDE_OBJS) \
 	$(PDG_SPRITER_OBJS)
 
@@ -285,36 +302,55 @@ $(OUT_DIR):
 $(OBJS): | $(OUT_DIR)
 
 
+# Bootstrap old objects once, then use compiler-generated header dependencies.
+DEPFILES := $(OBJS:.o=.d)
+OBJS_MISSING_DEPS := $(foreach object,$(OBJS),$(if $(wildcard $(object:.o=.d)),,$(object)))
+.PHONY: bootstrap-dependencies
+bootstrap-dependencies:
+$(OBJS_MISSING_DEPS): bootstrap-dependencies
+-include $(DEPFILES)
+
 PDG_METADATA_INPUTS := $(shell find $(PDG_ROOT)/src/bindings/common $(SRC_JS_DIR) -type f \( -name '*.cpp' -o -name '*.h' -o -name '*.inc' -o -name '*.js' \) ! -name interface_metadata_data.js)
-$(SRC_JS_DIR)/interface_metadata_data.js: $(PDG_METADATA_INPUTS) $(wildcard $(SRC_BINDINGS_DIR)/*.h $(SRC_BINDINGS_DIR)/*.cpp) $(PDG_ROOT)/src/bindings/javascript/v8/pdg_js_classes.cpp $(PDG_ROOT)/src/bindings/javascript/v8/pdg_script_macros.h $(PDG_ROOT)/src/bindings/javascript/v8/pdg_js_macros.h $(SRC_BINDINGS_JAVASCRIPT_DIR)/pdg.js $(PDG_ROOT)/tools/build-interface-metadata.js $(PDG_ROOT)/tools/animation-recorder.js $(PDG_ROOT)/tools/animation-operations-inventory.json $(PDG_ROOT)/tools/interface-metadata-source.js $(PDG_ROOT)/tools/interface-metadata-macros.h $(PDG_ROOT)/tools/api-contracts.js $(PDG_ROOT)/deps/node/deps/acorn/acorn/dist/acorn.js $(PDG_ROOT)/VERSION
-	$(PDG_ROOT)/tools/node $(PDG_ROOT)/tools/build-interface-metadata.js
+$(SRC_JS_DIR)/interface_metadata_data.js: $(PDG_METADATA_INPUTS) $(wildcard $(SRC_BINDINGS_DIR)/*.h $(SRC_BINDINGS_DIR)/*.cpp) $(PDG_ROOT)/src/bindings/javascript/v8/pdg_js_classes.cpp $(PDG_ROOT)/src/bindings/javascript/v8/pdg_script_macros.h $(PDG_ROOT)/src/bindings/javascript/v8/pdg_js_macros.h $(SRC_BINDINGS_JAVASCRIPT_DIR)/pdg.js $(PDG_ROOT)/tools/build-interface-metadata.js $(PDG_ROOT)/tools/animation-recorder.js $(PDG_ROOT)/tools/animation-operations-inventory.json $(PDG_ROOT)/tools/troupe-actions.json $(PDG_ROOT)/tools/interface-metadata-source.js $(PDG_ROOT)/tools/interface-metadata-macros.h $(PDG_ROOT)/tools/api-contracts.js $(PDG_ROOT)/deps/node/deps/acorn/acorn/dist/acorn.js $(PDG_ROOT)/VERSION
+	"$(NODE)" $(PDG_ROOT)/tools/build-interface-metadata.js
 
 # This inexpensive source-only pass runs once per make invocation, before any
 # consumer of the generated bindings. It validates the manual inventory too.
 .PHONY: emscripten-bindings check-emscripten-bindings
 emscripten-bindings:
-	$(PDG_ROOT)/tools/node $(PDG_ROOT)/tools/emscripten/generate.js
+	"$(NODE)" $(PDG_ROOT)/tools/emscripten/generate.js
 
 check-emscripten-bindings:
-	$(PDG_ROOT)/tools/node $(PDG_ROOT)/tools/emscripten/generate.js --check
+	"$(NODE)" $(PDG_ROOT)/tools/emscripten/generate.js --check
 
-libpdg: emscripten-bindings $(SRC_BINDINGS_DIR)/pdg_em_runtime.js $(SRC_BINDINGS_DIR)/pdg_em_generated.js
+libpdg: $(PDG_ROOT)/tools/emscripten/legacy-gl-init.js emscripten-bindings $(SRC_BINDINGS_DIR)/pdg_em_runtime.js $(SRC_BINDINGS_DIR)/pdg_em_generated.js $(WASM_OUT_DIR)/pdg-sound-worklet.js $(SRC_BINDINGS_DIR)/pdg_audio.js
 
 libpdg: $(wildcard $(SRC_JS_DIR)/net*.js) $(SRC_JS_DIR)/interface_metadata.js $(SRC_JS_DIR)/interface_metadata_data.js $(OBJS) \
 	$(SRC_BINDINGS_DIR)/pdg_em_bindings.cpp \
 	$(SRC_BINDINGS_DIR)/pdg.embind \
 	$(SRC_BINDINGS_DIR)/pdg_em_particles.h \
 	$(SRC_BINDINGS_DIR)/pdg_em_camera.h \
+	$(SRC_BINDINGS_DIR)/pdg_em_joints.h \
 	$(SRC_BINDINGS_DIR)/platform-emscripten.js \
 	$(SRC_BINDINGS_DIR)/pdg_emscripten.js \
 	$(SRC_BINDINGS_JAVASCRIPT_DIR)/pdg.js
 	@echo  'Linking libpdg...'
 	@mkdir -p $(WASM_OUT_DIR)
-	@$(CXX) --bind $(CXXFLAGS) $(ADDITIONAL_JS_FILES) -o $(WASM_OUT_DIR)/libpdg.js $(OBJS) $(LIBS) $(SRC_BINDINGS_DIR)/pdg_em_bindings.cpp
+	@$(CXX) --bind $(CXXFLAGS) $(ADDITIONAL_JS_FILES) --pre-js $(WASM_OUT_DIR)/pdg-sound-worklet.js --pre-js $(SRC_BINDINGS_DIR)/pdg_audio.js -o $(WASM_OUT_DIR)/libpdg.js $(OBJS) $(LIBS) $(SRC_BINDINGS_DIR)/pdg_em_bindings.cpp
 	@echo Done.
 
 
 # this C++ file contains the actual bindings spec
+$(WASM_OUT_DIR)/pdg-sound-worklet.js: $(PDG_ROOT)/tools/build-sound-worklet.py $(PDG_ROOT)/deps/signalsmith-stretch/signalsmith-stretch.h $(PDG_ROOT)/deps/signalsmith-stretch/web/web-wrapper.js $(PDG_ROOT)/deps/signalsmith-stretch/web/emscripten/main.cpp $(PDG_ROOT)/deps/signalsmith-stretch/web/emscripten/pre.js $(wildcard $(PDG_ROOT)/deps/signalsmith-linear/*.h)
+	@python3 $(PDG_ROOT)/tools/build-sound-worklet.py $@
+
+$(OUT_DIR)/drawing-audio.cpp.o: $(SRC_SYS_DIR)/drawing-audio.cpp
+	@mkdir -p $(OUT_DIR)
+	@$(CXX) $(CXXFLAGS) -o $@ -c $<
+
+$(OUT_DIR)/sound-%.cpp.o: $(SRC_SYS_DIR)/sound-%.cpp
+	@mkdir -p $(OUT_DIR)
+	@$(CXX) $(CXXFLAGS) -O2 -o $@ -c $<
 $(OUT_DIR)/pdg_em_bindings.cpp.o: | emscripten-bindings
 $(OUT_DIR)/pdg_em_bindings.cpp.o: $(SRC_BINDINGS_DIR)/pdg_em_bindings.cpp $(SRC_BINDINGS_DIR)/pdg_em_adaptors.h
 	@echo  'Compiling pdg_em_bindings.cpp...'
@@ -348,7 +384,28 @@ $(OUT_DIR)/particle.cpp.o: $(SRC_SYS_DIR)/particle.cpp
 $(OUT_DIR)/physicsbody.cpp.o: $(SRC_SYS_DIR)/physicsbody.cpp
 	@$(CXX) $(CXXFLAGS) -o $@ -c $<
 
+$(OUT_DIR)/physics-script.cpp.o: $(SRC_SYS_DIR)/physics-script.cpp
+	@$(CXX) $(CXXFLAGS) -o $@ -c $<
+
+$(OUT_DIR)/jointattributes.cpp.o: $(SRC_SYS_DIR)/jointattributes.cpp
+	@$(CXX) $(CXXFLAGS) -o $@ -c $<
+
+$(OUT_DIR)/gear.cpp.o: $(SRC_SYS_DIR)/gear.cpp
+	@$(CXX) $(CXXFLAGS) -o $@ -c $<
+
+$(OUT_DIR)/ik.cpp.o: $(SRC_SYS_DIR)/ik.cpp
+	@$(CXX) $(CXXFLAGS) -o $@ -c $<
+
 $(OUT_DIR)/collider.cpp.o: $(SRC_SYS_DIR)/collider.cpp
+	@$(CXX) $(CXXFLAGS) -o $@ -c $<
+
+$(OUT_DIR)/inputmanager.cpp.o: $(SRC_SYS_DIR)/inputmanager.cpp
+	@$(CXX) $(CXXFLAGS) -o $@ -c $<
+
+$(OUT_DIR)/layergroup.cpp.o: $(SRC_SYS_DIR)/layergroup.cpp
+	@$(CXX) $(CXXFLAGS) -o $@ -c $<
+
+$(OUT_DIR)/tilegrid.cpp.o: $(SRC_SYS_DIR)/tilegrid.cpp
 	@$(CXX) $(CXXFLAGS) -o $@ -c $<
 
 $(OUT_DIR)/camera.cpp.o: $(SRC_SYS_DIR)/camera.cpp
@@ -484,10 +541,6 @@ $(OUT_DIR)/spriterengine/%.cpp.o: $(SRC_SPRITERPLUSPLUS_DIR)/spriterengine/%.cpp
 
 $(OUT_DIR)/tinyxml2.cpp.o: $(SRC_SPRITERPLUSPLUS_DIR)/tinyxml2/tinyxml2.cpp
 	@echo  'Compiling tinyxml2.cpp...'
-	@$(CXX) $(CXXFLAGS) -o $@ -c $<
-
-$(OUT_DIR)/pugixml.cpp.o: $(SRC_SPRITERPLUSPLUS_DIR)/pugixml/pugixml.cpp
-	@echo  'Compiling pugixml.cpp...'
 	@$(CXX) $(CXXFLAGS) -o $@ -c $<
 
 $(OUT_DIR)/spriter-override/%.cpp.o: $(SRC_SPRITERPLUSPLUS_DIR)/example/override/%.cpp

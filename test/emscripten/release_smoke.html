@@ -1,0 +1,50 @@
+<!doctype html>
+<html data-status="running"><meta charset="utf-8"><title>PDG release smoke</title>
+<canvas id="canvas" width="320" height="240" hidden></canvas>
+<pre id="pdg-ui-result-json" hidden></pre>
+<script>
+window.Module = {canvas:document.getElementById('canvas')};
+function result(status, message) {
+    document.documentElement.dataset.status=status;
+    document.getElementById('pdg-ui-result-json').textContent=JSON.stringify({status,message});
+}
+window.addEventListener('error',event=>result('failed',event.message));
+window.addEventListener('unhandledrejection',event=>result('failed',String(event.reason)));
+const pause=milliseconds=>new Promise(resolve=>setTimeout(resolve,milliseconds));
+async function check() {
+    let scene,context,node;
+    try {
+        const deadline=Date.now()+60000;
+        while(!window.pdg || !pdg.pdgReady) {
+            if(Date.now()>deadline)throw Error('Runtime initialization timed out');
+            await pause(25);
+        }
+        if(!pdg.hasGraphics || !pdg.hasSound)throw Error('Release runtime lacks graphics or sound');
+        const rig=new pdg.AnimationRig();rig.createBone('root',{length:10});
+        if(rig.getBoneDefinition('root').length!==10)throw Error('Rig definition round trip failed');
+        const drawing=pdg.createDrawing(),polygon=scale=>new pdg.Polygon([
+            new pdg.Point(0,0),new pdg.Point(scale,0),new pdg.Point(scale,scale)]);
+        const controller=drawing.addPolygon(polygon(10),new pdg.Attributes()).animator;
+        scene=new pdg.Scene();scene.setManual(true);scene.addAnimated(controller);
+        controller.morph(polygon(30),1,pdg.linearTween);scene.advance(.25);
+        if(Math.abs(controller.getPolygon().getPoint(1).x-15)>.0001)throw Error('Element animation failed');
+        context=new AudioContext();await context.resume();
+        node=await Module.pdgSignalsmithStretch(context,{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});
+        node.connect(context.destination);
+        let processorError;
+        node.onprocessorerror=()=>{processorError=Error('AudioWorklet processor failed');};
+        const latency=await node.latency();
+        if(!Number.isFinite(latency) || latency<0)throw Error('AudioWorklet did not initialize');
+        await node.pdgFreeze(true);await node.pdgReset();await node.pdgFreeze(false);
+        await pause(100);
+        if(processorError)throw processorError;
+        result('passed','Rig assets, element animation and compiled AudioWorklet initialized');
+    } catch(error) {result('failed',String(error.stack || error));}
+    finally {
+        if(node){node.disconnect();node.port.close();}
+        if(context)await context.close();
+        if(scene)scene.dispose();
+    }
+}
+</script>
+<script src="/runtime/libpdg.js"></script><script>check();</script></html>

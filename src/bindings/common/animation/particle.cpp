@@ -58,6 +58,9 @@ WRAPPER_INITIALIZER_IMPL_REFCOUNTED_CUSTOM(Particle, PARTICLE_SAVE(cppObj,obj); 
         HAS_METHOD(Particle, "getTrailPointCount", GetTrailPointCount)
         HAS_METHOD(Particle, "clearContent", ClearContent)
         HAS_METHOD(Particle, "hasContent", HasContent)
+%#ifndef PDG_NO_SOUND CR
+        HAS_METHOD(Particle, "getDrawingSoundEmitter", GetDrawingSoundEmitter)
+%#endif CR
         HAS_METHOD(Particle, "setOpacity", SetOpacity)
         HAS_METHOD(Particle, "getOpacity", GetOpacity)
         HAS_METHOD(Particle, "fadeTo", FadeTo)
@@ -67,7 +70,7 @@ WRAPPER_INITIALIZER_IMPL_REFCOUNTED_CUSTOM(Particle, PARTICLE_SAVE(cppObj,obj); 
         HAS_METHOD(Particle, "isAlive", IsAlive)
         HAS_METHOD(Particle, "expire", Expire)
         HAS_METHOD(Particle, "getLayer", GetLayer)
-        HAS_METHOD(Particle, "animate", Animate)
+
 %#ifndef PDG_NO_GUI CR
         HAS_METHOD(Particle, "setImage", SetImage)
         HAS_METHOD(Particle, "setDrawing", SetDrawing)
@@ -143,10 +146,7 @@ METHOD_IMPL(Particle, IsAlive)
     METHOD_SIGNATURE("", boolean, 0, ());
     try { REQUIRE_ARG_COUNT(0); RETURN_BOOL(self->isAlive()); } catch (const std::exception& error) { THROW_ERR(error.what()); }
     END
-METHOD_IMPL(Particle, Animate)
-    METHOD_SIGNATURE("advance a detached object in simulation seconds", boolean, 1, (number seconds));
-    try { REQUIRE_ARG_COUNT(1); REQUIRE_NUMBER_ARG(1,seconds); RETURN_BOOL(self->animate(seconds)); } catch (const std::exception& error) { THROW_ERR(error.what()); }
-    END
+
 METHOD_IMPL(Particle, GetLayer)
     METHOD_SIGNATURE("", [object SpriteLayer*], 0, ());
     try { REQUIRE_ARG_COUNT(0); auto* result=self->getLayer(); RETURN_CPP_OBJECT(result,SpriteLayer); } catch (const std::exception& error) { THROW_ERR(error.what()); }
@@ -287,3 +287,14 @@ METHOD_IMPL(Particle, SetDrawing)
 }
 */
 // @pdg-contract {"name":"Particle.setTrail","value":{"params":{"options":{"schema":"ParticleTrailOptions"}}}}
+
+%#ifndef PDG_NO_SOUND
+namespace pdg {
+// @pdg-contract {"name":"Particle.getDrawingSoundEmitter","value":{"returns":{"type":"object SoundEmitter","nullable":true}}}
+METHOD_IMPL(Particle, GetDrawingSoundEmitter)
+    METHOD_SIGNATURE("Look up this owner's independent Drawing occurrence.", [object SoundEmitter*], 1, (string name, [number uint] occurrence = 0));
+    try {REQUIRE_STRING_ARG(1,name);OPTIONAL_UINT32_ARG(2,occurrence,0);RETURN_CPP_OBJECT(self->getDrawingSoundEmitter(name,occurrence),SoundEmitter);}
+    catch(const std::exception& error){THROW_ERR(error.what());}
+END
+}
+%#endif

@@ -90,6 +90,11 @@ namespace pdg
             { "endSeries", Camera_EndSeries, kJSPropertyAttributeDontDelete },
             { "andAlso", Camera_AndAlso, kJSPropertyAttributeDontDelete },
             { "stagger", Camera_Stagger, kJSPropertyAttributeDontDelete },
+            { "registerAnimatedValue", Camera_RegisterAnimatedValue, kJSPropertyAttributeDontDelete },
+            { "unregisterAnimatedValue", Camera_UnregisterAnimatedValue, kJSPropertyAttributeDontDelete },
+            { "animateValueTo", Camera_AnimateValueTo, kJSPropertyAttributeDontDelete },
+            { "animateValueBy", Camera_AnimateValueBy, kJSPropertyAttributeDontDelete },
+            { "_staggerOptions", Camera_StaggerOptions, kJSPropertyAttributeDontDelete },
             { "mark", Camera_Mark, kJSPropertyAttributeDontDelete },
             { "jumpToMark", Camera_JumpToMark, kJSPropertyAttributeDontDelete },
             { "on", Camera_ScriptOn, kJSPropertyAttributeDontDelete },
@@ -190,7 +195,6 @@ namespace pdg
             { "set""PixelSnapping", Camera_SetPixelSnapping, kJSPropertyAttributeDontDelete },
             { "zoom", Camera_Zoom, kJSPropertyAttributeDontDelete },
             { "zoomTo", Camera_ZoomTo, kJSPropertyAttributeDontDelete },
-            { "animate", Camera_Animate, kJSPropertyAttributeDontDelete },
             { "follow", Camera_Follow, kJSPropertyAttributeDontDelete },
             { "stopFollowing", Camera_StopFollowing, kJSPropertyAttributeDontDelete },
             { "isFollowing", Camera_IsFollowing, kJSPropertyAttributeDontDelete },
@@ -216,6 +220,9 @@ namespace pdg
             { "show", Camera_Show, kJSPropertyAttributeDontDelete },
             { "hide", Camera_Hide, kJSPropertyAttributeDontDelete },
             { "isHidden", Camera_IsHidden, kJSPropertyAttributeDontDelete },
+            { "setInputEnabled", Camera_SetInputEnabled, kJSPropertyAttributeDontDelete },
+            { "getInputEnabled", Camera_GetInputEnabled, kJSPropertyAttributeDontDelete },
+            { "isInputEnabled", Camera_IsInputEnabled, kJSPropertyAttributeDontDelete },
             { "setOpacity", Camera_SetOpacity, kJSPropertyAttributeDontDelete },
             { "getOpacity", Camera_GetOpacity, kJSPropertyAttributeDontDelete },
             { "fadeTo", Camera_FadeTo, kJSPropertyAttributeDontDelete },
@@ -236,7 +243,7 @@ namespace pdg
             definition.parentClass = AnimatedBase_class();
             definition.finalize = Camera_finalize;
             definition.className = "Camera";
-            definition.staticFunctions = Camera_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("Camera", Camera_staticFunctions);
             definition.staticValues = Camera_staticValues;
             definition.callAsConstructor = Camera_new;
             jsClass = JSClassCreate(&definition);
@@ -389,6 +396,177 @@ namespace pdg
                 return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""intervalSeconds"")");
             double intervalSeconds = JSValueToNumber(ctx, arguments[1 -1], exception);
             self->stagger(intervalSeconds); return thisObject;
+        }
+        catch(const std::exception& error)
+        {
+            {
+                JSStringRef errorMessage = JSStringCreateWithUTF8CString(error.what());
+                JSValueRef errorValue = JSValueMakeString(ctx, errorMessage);
+                JSStringRelease(errorMessage);
+                *exception = JSObjectMakeError(ctx, 1, &errorValue, nullptr);
+                return JSValueMakeNull(ctx);
+            };
+        }
+    }
+    JSValueRef Camera_RegisterAnimatedValue(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Camera* self = static_cast<Camera*>(JSObjectGetPrivate(thisObject));
+        try
+        {
+            ;
+            if (argumentCount != 3)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 3); if (!JSValueIsString(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a string (""name"")");
+            JSStringRef name_Str = JSValueToStringCopy(ctx, arguments[1 -1], exception);
+            MemBlock name_Mem(JSStringGetMaximumUTF8CStringSize(name_Str));
+            JSStringGetUTF8CString(name_Str, name_Mem.ptr, name_Mem.bytes);
+            const char* name = (const char*)name_Mem.ptr;
+            JSStringRelease(name_Str); JSObjectRef getter = JSValueToObject(ctx, arguments[2 -1], exception);
+            if (!getter || !JSObjectIsFunction(ctx, getter) )
+                return JSC_ThrowArgTypeException(ctx, exception, 2, "a function (""getter"")"); JSObjectRef setter = JSValueToObject(ctx, arguments[3 -1], exception);
+            if (!setter || !JSObjectIsFunction(ctx, setter) )
+                return JSC_ThrowArgTypeException(ctx, exception, 3, "a function (""setter"")");
+            RegisterScriptAnimatedValue(*self,name,getter,setter); return thisObject;
+        }
+        catch(const std::exception& error)
+        {
+            {
+                JSStringRef errorMessage = JSStringCreateWithUTF8CString(error.what());
+                JSValueRef errorValue = JSValueMakeString(ctx, errorMessage);
+                JSStringRelease(errorMessage);
+                *exception = JSObjectMakeError(ctx, 1, &errorValue, nullptr);
+                return JSValueMakeNull(ctx);
+            };
+        }
+    }
+    JSValueRef Camera_UnregisterAnimatedValue(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Camera* self = static_cast<Camera*>(JSObjectGetPrivate(thisObject));
+        try
+        {
+            ;
+            if (argumentCount != 1)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1); if (!JSValueIsString(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a string (""name"")");
+            JSStringRef name_Str = JSValueToStringCopy(ctx, arguments[1 -1], exception);
+            MemBlock name_Mem(JSStringGetMaximumUTF8CStringSize(name_Str));
+            JSStringGetUTF8CString(name_Str, name_Mem.ptr, name_Mem.bytes);
+            const char* name = (const char*)name_Mem.ptr;
+            JSStringRelease(name_Str); self->unregisterAnimatedValue(name); return thisObject;
+        }
+        catch(const std::exception& error)
+        {
+            {
+                JSStringRef errorMessage = JSStringCreateWithUTF8CString(error.what());
+                JSValueRef errorValue = JSValueMakeString(ctx, errorMessage);
+                JSStringRelease(errorMessage);
+                *exception = JSObjectMakeError(ctx, 1, &errorValue, nullptr);
+                return JSValueMakeNull(ctx);
+            };
+        }
+    }
+    JSValueRef Camera_AnimateValueTo(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Camera* self = static_cast<Camera*>(JSObjectGetPrivate(thisObject));
+        try
+        {
+            ;
+            if (argumentCount < 3)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 3, true); if(argumentCount>4)
+            {
+                if (argumentCount != 4)
+                    return JSC_ThrowArgCountException(ctx, exception, argumentCount, 4);
+            }
+            if (!JSValueIsString(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a string (""name"")");
+            JSStringRef name_Str = JSValueToStringCopy(ctx, arguments[1 -1], exception);
+            MemBlock name_Mem(JSStringGetMaximumUTF8CStringSize(name_Str));
+            JSStringGetUTF8CString(name_Str, name_Mem.ptr, name_Mem.bytes);
+            const char* name = (const char*)name_Mem.ptr;
+            JSStringRelease(name_Str); if (argumentCount < 2 || !JSValueIsNumber(ctx, arguments[2 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""value"")");
+            double value = JSValueToNumber(ctx, arguments[2 -1], exception); if (argumentCount < 3 || !JSValueIsNumber(ctx, arguments[3 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""seconds"")");
+            double seconds = JSValueToNumber(ctx, arguments[3 -1], exception);
+            if (argumentCount >= 4 && !JSValueIsNumber(ctx, arguments[4 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 4, "a number (""easingValue"")");
+            double easingValue = (argumentCount<4) ? static_cast<int>(EasingFuncRef::easeInOutQuad) : JSValueToNumber(ctx, arguments[4 -1], exception);
+            if(!std::isfinite(easingValue) || easingValue!=std::floor(easingValue) || easingValue<0 || easingValue>=NUM_EASING_FUNCTIONS || !gEasingFunctions[int(easingValue)]) throw std::invalid_argument("Invalid easing constant");
+            self->animateValueTo(name,value,seconds,gEasingFunctions[int(easingValue)]); return thisObject;
+        }
+        catch(const std::exception& error)
+        {
+            {
+                JSStringRef errorMessage = JSStringCreateWithUTF8CString(error.what());
+                JSValueRef errorValue = JSValueMakeString(ctx, errorMessage);
+                JSStringRelease(errorMessage);
+                *exception = JSObjectMakeError(ctx, 1, &errorValue, nullptr);
+                return JSValueMakeNull(ctx);
+            };
+        }
+    }
+    JSValueRef Camera_AnimateValueBy(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Camera* self = static_cast<Camera*>(JSObjectGetPrivate(thisObject));
+        try
+        {
+            ;
+            if (argumentCount < 3)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 3, true); if(argumentCount>4)
+            {
+                if (argumentCount != 4)
+                    return JSC_ThrowArgCountException(ctx, exception, argumentCount, 4);
+            }
+            if (!JSValueIsString(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a string (""name"")");
+            JSStringRef name_Str = JSValueToStringCopy(ctx, arguments[1 -1], exception);
+            MemBlock name_Mem(JSStringGetMaximumUTF8CStringSize(name_Str));
+            JSStringGetUTF8CString(name_Str, name_Mem.ptr, name_Mem.bytes);
+            const char* name = (const char*)name_Mem.ptr;
+            JSStringRelease(name_Str); if (argumentCount < 2 || !JSValueIsNumber(ctx, arguments[2 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""value"")");
+            double value = JSValueToNumber(ctx, arguments[2 -1], exception); if (argumentCount < 3 || !JSValueIsNumber(ctx, arguments[3 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""seconds"")");
+            double seconds = JSValueToNumber(ctx, arguments[3 -1], exception);
+            if (argumentCount >= 4 && !JSValueIsNumber(ctx, arguments[4 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 4, "a number (""easingValue"")");
+            double easingValue = (argumentCount<4) ? static_cast<int>(EasingFuncRef::easeInOutQuad) : JSValueToNumber(ctx, arguments[4 -1], exception);
+            if(!std::isfinite(easingValue) || easingValue!=std::floor(easingValue) || easingValue<0 || easingValue>=NUM_EASING_FUNCTIONS || !gEasingFunctions[int(easingValue)]) throw std::invalid_argument("Invalid easing constant");
+            self->animateValueBy(name,value,seconds,gEasingFunctions[int(easingValue)]); return thisObject;
+        }
+        catch(const std::exception& error)
+        {
+            {
+                JSStringRef errorMessage = JSStringCreateWithUTF8CString(error.what());
+                JSValueRef errorValue = JSValueMakeString(ctx, errorMessage);
+                JSStringRelease(errorMessage);
+                *exception = JSObjectMakeError(ctx, 1, &errorValue, nullptr);
+                return JSValueMakeNull(ctx);
+            };
+        }
+    }
+    JSValueRef Camera_StaggerOptions(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Camera* self = static_cast<Camera*>(JSObjectGetPrivate(thisObject));
+        try
+        {
+            ;
+            if (argumentCount != 6)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 6); if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""seconds"")");
+            double seconds = JSValueToNumber(ctx, arguments[1 -1], exception); if (!JSValueIsNumber(ctx, arguments[2 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""rows"")");
+            uint32 rows = pdg::JSC_NumberToUint32(JSValueToNumber(ctx, arguments[2 -1], exception)); if (!JSValueIsNumber(ctx, arguments[3 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""columns"")");
+            uint32 columns = pdg::JSC_NumberToUint32(JSValueToNumber(ctx, arguments[3 -1], exception)); if (!JSValueIsNumber(ctx, arguments[4 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 4, "a number (""origin"")");
+            int32 origin = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[4 -1], exception)); if (!JSValueIsNumber(ctx, arguments[5 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 5, "a number (""index"")");
+            uint32 index = pdg::JSC_NumberToUint32(JSValueToNumber(ctx, arguments[5 -1], exception)); if (!JSValueIsNumber(ctx, arguments[6 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 6, "a number (""easing"")");
+            int32 easing = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[6 -1], exception));
+            if(easing<0 || easing>=NUM_EASING_FUNCTIONS || !gEasingFunctions[easing]) throw std::invalid_argument("Invalid easing constant");
+            self->staggerOptions(seconds,rows,columns,origin,index,gEasingFunctions[easing]); return thisObject;
         }
         catch(const std::exception& error)
         {
@@ -3407,6 +3585,26 @@ namespace pdg
         double theZoom = self->getZoom();
         return JSValueMakeNumber(ctx, theZoom);
     }
+    JSValueRef Camera_SetInputEnabled(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Camera* self = static_cast<Camera*>(JSObjectGetPrivate(thisObject));
+        ;
+        if (!JSValueIsBoolean(ctx, arguments[1 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 1, "a boolean (""enabled"")");
+        bool enabled = JSValueToBoolean(ctx, arguments[1 -1]); self->setInputEnabled(enabled); return thisObject;
+    }
+    JSValueRef Camera_GetInputEnabled(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Camera* self = static_cast<Camera*>(JSObjectGetPrivate(thisObject));
+        ;
+        return JSValueMakeBoolean(ctx, self->getInputEnabled());
+    }
+    JSValueRef Camera_IsInputEnabled(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Camera* self = static_cast<Camera*>(JSObjectGetPrivate(thisObject));
+        ;
+        return JSValueMakeBoolean(ctx, self->isInputEnabled());
+    }
     JSValueRef Camera_SetZoom(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
     {
         Camera* self = static_cast<Camera*>(JSObjectGetPrivate(thisObject));
@@ -3518,24 +3716,7 @@ namespace pdg
             return JSValueMakeNull(ctx);
         }
     }
-    JSValueRef Camera_Animate(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
-    {
-        Camera* self = static_cast<Camera*>(JSObjectGetPrivate(thisObject));
-        ;
-        try
-        {
-            if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
-                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""seconds"")");
-            double seconds = JSValueToNumber(ctx, arguments[1 -1], exception); return JSValueMakeBoolean(ctx, self->animate(seconds));
-        }
-        catch(const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx);
-        }
-    }
+
 #ifdef PDG_USING_JAVASCRIPT_CORE
     Camera* New_Camera(size_t argumentCount, const JSValueRef arguments[], JSValueRef* constructorException) { return new Camera(); }
 #else

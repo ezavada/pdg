@@ -74,6 +74,7 @@ link.addEllipse(P(0, 0), 11, 11, ink('#d9efff'));
 root.setDrawing(link);
 middle.setParentPart(root).setLocation(92, 0).setDrawing(link);
 tip.setParentPart(middle).setLocation(92, 0).setDrawing(disc(10, '#d9efff'));
+arm.createIK([root, middle, tip]);
 const aim = sprite(305, 494, disc(5, '#ff7a97'));
 
 let simSeconds = 0, lastClock = pdg.tm.getMilliseconds() / 1000;
@@ -201,7 +202,7 @@ source.onPreAnimateLayer(() => {
     if (!scheduled.hasScheduledAnimations()) scheduleTrip();
     const destination = mouse || P(280 + 55 * Math.cos(simSeconds * 1.1), 506 + 35 * Math.sin(simSeconds * 1.7));
     aim.setLocation(destination);
-    root.solveIK(middle, tip, destination, pdg.partSpace_World);
+    tip.ik.setLocation(destination);
     moved.script ||= Math.abs(scripted.getLocation().x - 260) > 20;
     moved.scheduled ||= scheduled.getLocation().x > 200;
     moved.physics ||= Math.abs(balls[0].getLocation().x - 82) > 15;

@@ -7,6 +7,7 @@ const {pixelsPerCm:scale}=require('../../data/human-rig/human');
 const {plantFeet}=require('../../data/human-rig/ground');
 const {createArmBlocker}=require('../../data/human-rig/arm-blocker');
 const {createRagdoll}=require('../../data/human-rig/ragdoll');
+const {readJointCoordinate}=require('../../data/human-rig/joint-limits');
 const layer=pdg.createSpriteLayer();layer.setUseChipmunkPhysics(true);
 const sprite=layer.createSpriteFromSpriterFile(path.resolve(__dirname,'../../data/human-rig/human.scml'));
 const origin=new pdg.Point(422,668),now=()=>pdg.tm.getMilliseconds()/1000,degrees=Math.PI/180;
@@ -15,8 +16,8 @@ const ground=plantFeet(pdg,sprite),blocker=createArmBlocker(pdg,layer,sprite,ori
 // Include the wrist limits used by the real demo, not only the elbow limits.
 const rig=createRagdoll(pdg,layer,sprite,ground,blocker,origin,scale,now);
 const hand=sprite.findPart('left_hand').physics,forearm=sprite.findPart('left_forearm').physics;
-const joint=rig.joints.find(j=>j.name==='left_hand').joint;
-const wristAngle=()=>hand.getState().rotation-forearm.getState().rotation;
+const wrist=rig.joints.find(j=>j.name==='left_hand'),joint=wrist.joint;
+const wristAngle=()=>readJointCoordinate(wrist);
 let phase='kinematic',started=now(),finished=false,activations=0,positiveAngle=0;
 let minWave=Infinity,maxWave=-Infinity,maxReleasedError=0;
 sprite.startAnimation('wave_hello');
@@ -30,7 +31,7 @@ function stop(error) {
 function activate() {
     sprite.startAnimation('wave_hello');sprite.resumeAnimation();blocker.setEnabled(true);activations++;
     assert(sprite.getAnimationProgress()<1e-6,'Enabling the blocker must rewind an already-playing wave');
-    assert(wristAngle()>=joint.getMinAngle() && wristAngle()<=joint.getMaxAngle(),'Handoff changed the wrist angular branch');
+    assert(wristAngle()>=joint.getAttributes().getSegments()[0].motion.getMinimum() && wristAngle()<=joint.getAttributes().getSegments()[0].motion.getMaximum(),'Handoff changed the wrist angular branch');
     phase='raising';started=now();
 }
 function hold(time,next) {
@@ -52,7 +53,7 @@ layer.onPreAnimateLayer(()=> {
         const elapsed=now()-started,angle=wristAngle();
         assert(Math.abs(sprite.physics.getMass()-50)<1e-8);
         if(phase==='kinematic') {
-            assert(angle>=joint.getMinAngle() && angle<=joint.getMaxAngle(),'Kinematic wave wrapped the wrist outside its physical limits');
+            assert(angle>=joint.getAttributes().getSegments()[0].motion.getMinimum() && angle<=joint.getAttributes().getSegments()[0].motion.getMaximum(),'Kinematic wave wrapped the wrist outside its physical limits');
             if(elapsed>=1.9)activate(); // Negative wrist angle, authored near 360 degrees.
         } else {
             assert(Math.abs(hand.getDriveState().rotationError)<Math.PI,'Wrist drive acquired an extra full turn');

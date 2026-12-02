@@ -12,12 +12,12 @@ if [ -z "$PDG_WT_CMAKE" ]; then echo 'error: Native WebTransport requires CMake 
 for PDG_WT_ARCH in $ARCHS; do
     PDG_WT_BUILD="$PDG_TASK_ROOT/build/webtransport/ios-$PLATFORM_NAME-$PDG_WT_ARCH-$CONFIGURATION"
     set -- -S "$PDG_TASK_ROOT/src/sys/webtransport" -B "$PDG_WT_BUILD" \
-        -DCMAKE_SYSTEM_NAME=iOS "-DCMAKE_OSX_SYSROOT=$SDKROOT" \
+        -DCMAKE_SYSTEM_NAME=iOS -DPDG_WEBTRANSPORT_CRYPTO=MBEDTLS "-DCMAKE_OSX_SYSROOT=$SDKROOT" \
         "-DCMAKE_OSX_ARCHITECTURES=$PDG_WT_ARCH" "-DCMAKE_OSX_DEPLOYMENT_TARGET=$IPHONEOS_DEPLOYMENT_TARGET" \
         "-DCMAKE_BUILD_TYPE=$CONFIGURATION" -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY
     # Optional pre-fetched source cache for offline builds; never share SDK object files.
     if [ -n "${PDG_WEBTRANSPORT_SOURCES:-}" ]; then
-        for PDG_WT_DEP in picoquic picotls mbedtls cjson; do
+        for PDG_WT_DEP in picoquic picotls mbedtls; do
             PDG_WT_UPPER=$(printf '%s' "$PDG_WT_DEP" | tr '[:lower:]' '[:upper:]')
             set -- "$@" "-DFETCHCONTENT_SOURCE_DIR_$PDG_WT_UPPER=$PDG_WEBTRANSPORT_SOURCES/$PDG_WT_DEP"
         done

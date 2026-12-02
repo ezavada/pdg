@@ -31,7 +31,7 @@
   <td id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">Pixel Dust Game Engine
-   &#160;<span id="projectnumber">v1.2.0</span>
+   &#160;<span id="projectnumber">v1.3.0</span>
    </div>
   </td>
  </tr>
@@ -148,6 +148,10 @@ Classes</h2></td></tr>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ae1816404bada39b32bd72f5369de1c49" id="r_ae1816404bada39b32bd72f5369de1c49"><td class="memItemLeft"><a class="el" href="#ad8bd9afbbd7af19d996da80e9d25890d">Camera</a> *&#160;</td><td class="memItemRight"><a class="el" href="#ae1816404bada39b32bd72f5369de1c49">getCamera</a> () const</td></tr>
 <tr class="memdesc:ae1816404bada39b32bd72f5369de1c49"><td class="mdescLeft">&#160;</td><td class="mdescRight">Port-owned camera, created lazily; its viewport always covers this <a class="el" href="classpdg_1_1_port.html" title="Drawing and setter operations return this port by reference for chaining.">Port</a>.  <br /></td></tr>
+<tr class="memitem:ad18c7a25801b0a50158e6754fa206392" id="r_ad18c7a25801b0a50158e6754fa206392"><td class="memItemLeft"><a class="el" href="#ad8bd9afbbd7af19d996da80e9d25890d">Camera</a> *&#160;</td><td class="memItemRight"><a class="el" href="#ad18c7a25801b0a50158e6754fa206392">getCameraAt</a> (const <a class="el" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">Point</a> &amp;point, uint32 index=0) const</td></tr>
+<tr class="memdesc:ad18c7a25801b0a50158e6754fa206392"><td class="mdescLeft">&#160;</td><td class="mdescRight">Find a camera under a port-coordinate point.  <br /></td></tr>
+<tr class="memitem:a97878a05333d300fbd032c7f6b817442" id="r_a97878a05333d300fbd032c7f6b817442"><td class="memItemLeft"><a class="el" href="classpdg_1_1_sprite.html">Sprite</a> *&#160;</td><td class="memItemRight"><a class="el" href="#a97878a05333d300fbd032c7f6b817442">getSpriteAt</a> (const <a class="el" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">Point</a> &amp;point, <a class="el" href="#ad8bd9afbbd7af19d996da80e9d25890d">Camera</a> *camera, uint32 index=0) const</td></tr>
+<tr class="memdesc:a97878a05333d300fbd032c7f6b817442"><td class="mdescLeft">&#160;</td><td class="mdescRight">Enumerate eligible <a class="el" href="classpdg_1_1_sprite.html" title="Animated image frames, Spriter playback, and pose-based animation extensions.">Sprite</a> hits through a camera, front to back.  <br /></td></tr>
 <tr class="memitem:afdda017f05cba1311cfa7d0e43e79234" id="r_afdda017f05cba1311cfa7d0e43e79234"><td class="memItemLeft"><a class="el" href="classpdg_1_1_port.html">Port</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#afdda017f05cba1311cfa7d0e43e79234">setCameraAnchor</a> (const <a class="el" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">Point</a> &amp;anchor)</td></tr>
 <tr class="memdesc:afdda017f05cba1311cfa7d0e43e79234"><td class="mdescLeft">&#160;</td><td class="mdescRight">Anchor in port coordinates; initially (0,0). Does not change the camera.  <br /></td></tr>
 <tr class="memitem:a24dd4fd5ad3e30b3e510e105951ff18e" id="r_a24dd4fd5ad3e30b3e510e105951ff18e"><td class="memItemLeft"><a class="el" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">Point</a>&#160;</td><td class="memItemRight"><a class="el" href="#a24dd4fd5ad3e30b3e510e105951ff18e">getCameraAnchor</a> () const</td></tr>
@@ -989,6 +993,48 @@ Friends</h2></td></tr>
 
 </div>
 </div>
+<a id="ad18c7a25801b0a50158e6754fa206392" name="ad18c7a25801b0a50158e6754fa206392"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad18c7a25801b0a50158e6754fa206392">&#9670;&#160;</a></span>getCameraAt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#ad8bd9afbbd7af19d996da80e9d25890d">Camera</a> * getCameraAt </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">Point</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>point</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32</td>          <td class="paramname"><span class="paramname"><em>index</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;) const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Find a camera under a port-coordinate point. </p>
+<p><a class="el" href="classpdg_1_1_camera.html" title="Animated view owned by a Port or shared by layers.Each Port owns its camera. A layer uses its retaine...">Camera</a> under a port-coordinate point, in front-to-back draw order. Each camera occurs once; index zero selects the frontmost. Hidden views, input-disabled layer groups and transition destinations are excluded. The port camera is the final fallback. Returns nullptr outside the <a class="el" href="classpdg_1_1_port.html" title="Drawing and setter operations return this port by reference for chaining.">Port</a> or when index exceeds the matching views. Does not require a <a class="el" href="classpdg_1_1_sprite.html" title="Animated image frames, Spriter playback, and pose-based animation extensions.">Sprite</a> hit.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">point</td><td>Finite pointer position in this <a class="el" href="classpdg_1_1_port.html" title="Drawing and setter operations return this port by reference for chaining.">Port</a>'s coordinates. </td></tr>
+    <tr><td class="paramname">index</td><td>Zero-based index among unique matching cameras, from front to back. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>A borrowed <a class="el" href="classpdg_1_1_camera.html" title="Animated view owned by a Port or shared by layers.Each Port owns its camera. A layer uses its retaine...">Camera</a> pointer, or nullptr outside the <a class="el" href="classpdg_1_1_port.html" title="Drawing and setter operations return this port by reference for chaining.">Port</a> or when the index is exhausted.</dd></dl>
+<p><a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, camera advancement and logical timers.">Scene</a> layers are considered in reverse drawing order, then legacy layers, with the <a class="el" href="classpdg_1_1_port.html" title="Drawing and setter operations return this port by reference for chaining.">Port</a>'s built-in camera as the final fallback. Shared cameras occur only once. Hidden layers, disabled scenes or layer groups, hidden or input-disabled cameras, and ineligible transition destinations are skipped. No <a class="el" href="classpdg_1_1_sprite.html" title="Animated image frames, Spriter playback, and pose-based animation extensions.">Sprite</a> hit or click-event subscription is required. Viewport left/top edges are included; right/bottom edges are excluded. <a class="el" href="classpdg_1_1_camera.html" title="Animated view owned by a Port or shared by layers.Each Port owns its camera. A layer uses its retaine...">Camera</a> opacity and <a class="el" href="classpdg_1_1_port.html" title="Drawing and setter operations return this port by reference for chaining.">Port</a> camera-drawing enable do not alter eligibility. Nonfinite positions throw std::invalid_argument. Native indices are unsigned integers.</p>
+<dl class="section note"><dt>Note</dt><dd>Requires graphics. Use the <a class="el" href="classpdg_1_1_port.html" title="Drawing and setter operations return this port by reference for chaining.">Port</a> which supplied the pointer coordinates.</dd></dl>
+<div class="fragment"><div class="line"><span class="keywordflow">for</span> (uint32 index = 0; <span class="keyword">auto</span>* camera = port.getCameraAt(pointer, index); ++index) {</div>
+<div class="line">    <span class="keyword">const</span> <a class="code hl_typedef" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">pdg::Point</a> worldPosition = camera-&gt;viewToWorld(pointer);</div>
+<div class="line">    <span class="comment">// Use worldPosition to update a world-space cursor for this view.</span></div>
+<div class="line">}</div>
+<div class="ttc" id="agroup___graphics_html_ga3ad09d2eca9e6b332034b77b71251024"><div class="ttname"><a href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">pdg::Point</a></div><div class="ttdeci">PointT&lt; float &gt; Point</div><div class="ttdef"><b>Definition</b> coordinates.h:309</div></div>
+</div><!-- fragment --> <dl class="section see"><dt>See also</dt><dd><a class="el" href="classpdg_1_1_camera.html#a35fe80df230500d5848059746ae2da3b" title="Convert a centered viewport point into world coordinates.">Camera.viewToWorld()</a>, <a class="el" href="classpdg_1_1_sprite_layer.html#ad0cb1ee468f6550f3f81368d60c2f8f3">SpriteLayer.portToLayer()</a> </dd></dl>
+
+<p class="reference">References <a class="el" href="#ad8bd9afbbd7af19d996da80e9d25890d">Camera</a>.</p>
+
+</div>
+</div>
 <a id="a30c7eb3871337100be537a7d8867e586" name="a30c7eb3871337100be537a7d8867e586"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a30c7eb3871337100be537a7d8867e586">&#9670;&#160;</a></span>getCameraDrawingEnabled()</h2>
 
@@ -1108,6 +1154,47 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+
+</div>
+</div>
+<a id="a97878a05333d300fbd032c7f6b817442" name="a97878a05333d300fbd032c7f6b817442"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a97878a05333d300fbd032c7f6b817442">&#9670;&#160;</a></span>getSpriteAt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_sprite.html">Sprite</a> * getSpriteAt </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">Point</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>point</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ad8bd9afbbd7af19d996da80e9d25890d">Camera</a> *</td>          <td class="paramname"><span class="paramname"><em>camera</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32</td>          <td class="paramname"><span class="paramname"><em>index</em></span><span class="paramdefsep"> = </span><span class="paramdefval">0</span>&#160;) const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Enumerate eligible <a class="el" href="classpdg_1_1_sprite.html" title="Animated image frames, Spriter playback, and pose-based animation extensions.">Sprite</a> hits through a camera, front to back. </p>
+<p>Enumerate eligible <a class="el" href="classpdg_1_1_sprite.html" title="Animated image frames, Spriter playback, and pose-based animation extensions.">Sprite</a> hits through one camera, front to back. <a class="el" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">Point</a> uses port coordinates; subscriptions and hover switches do not filter. Borrowed result, nullptr outside the view or when index is exhausted.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">point</td><td>Finite <a class="el" href="classpdg_1_1_port.html" title="Drawing and setter operations return this port by reference for chaining.">Port</a> coordinates. </td></tr>
+    <tr><td class="paramname">camera</td><td>Explicit camera. Only layers with this effective camera participate. </td></tr>
+    <tr><td class="paramname">index</td><td>Zero-based hit index, default zero. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Borrowed <a class="el" href="classpdg_1_1_sprite.html" title="Animated image frames, Spriter playback, and pose-based animation extensions.">Sprite</a> pointer, or nullptr outside the view/when exhausted.</dd></dl>
+<p>Scenes are visited in reverse drawing order, then legacy layers. Queries do not emit events, require subscriptions or change hover state. Native callers retain returned Sprites with addRef/release when holding them across removal. </p><dl class="section see"><dt>See also</dt><dd>Sprite::hitTestInCamera </dd></dl>
+
+<p class="reference">References <a class="el" href="#ad8bd9afbbd7af19d996da80e9d25890d">Camera</a>.</p>
 
 </div>
 </div>
@@ -1483,7 +1570,7 @@ API stability: 2 — Evolving. </dd></dl>
 
 <p class="reference">References <a class="el" href="#ad8bd9afbbd7af19d996da80e9d25890d">Camera</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="#ad8bd9afbbd7af19d996da80e9d25890d">Camera</a>, <a class="el" href="#ae1816404bada39b32bd72f5369de1c49">getCamera()</a>, and <a class="el" href="#a78ad7b9baba72a10a0af9f2ec46ef901">graphics_finishDrawing</a>.</p>
+<p class="reference">Referenced by <a class="el" href="#ad8bd9afbbd7af19d996da80e9d25890d">Camera</a>, <a class="el" href="#ae1816404bada39b32bd72f5369de1c49">getCamera()</a>, <a class="el" href="#ad18c7a25801b0a50158e6754fa206392">getCameraAt()</a>, <a class="el" href="#a97878a05333d300fbd032c7f6b817442">getSpriteAt()</a>, and <a class="el" href="#a78ad7b9baba72a10a0af9f2ec46ef901">graphics_finishDrawing</a>.</p>
 
 </div>
 </div>

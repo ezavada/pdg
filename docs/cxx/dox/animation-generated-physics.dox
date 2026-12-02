@@ -1,9 +1,9 @@
 /**
-\fn Sprite & pdg::Sprite::setupPhysicsFromAnimationRig(double totalMass, double unitsPerMeter)
+\fn Sprite & pdg::Sprite::setupRigPhysics(double totalMass, double unitsPerMeter)
 \brief Generate a dynamic physical rig from the reference skeleton.
 
-Creates bone-named Parts with shared PhysicsBodies, capsule Colliders and pivot
-PhysicsConstraints. Bodies start dynamic; the Sprite follows the selected root's
+Creates bone-named Parts with shared PhysicsBodies, capsule Colliders and the rig’s shared
+Joint connections. Bodies start dynamic; the Sprite follows the selected root's
 translation. Its coordinating body stays kinematic and does not add simulated
 mass. The initial body pose and velocity come from the current Sprite pose/motion.
 
@@ -20,9 +20,14 @@ units, so nonuniform bone display scales do not deform the capsules. Local/Sprit
 transform queries convert that same rigid frame into the requested space. Included segment lengths determine mass
 fractions; the coordinating body and unrelated Parts are excluded.
 
+While rig physics is enabled, desired translations are projected onto the shared
+Joint mounting geometry. An animation cannot stretch a hinge away from its
+anchor. Edit that Joint's anchors to change a physical mounting point; disabling
+rig physics restores the animation's unconstrained translation requests.
+
 Each included child connects to its nearest included ancestor at the child's
 current joint location. Distinct skeletal trees remain separate components.
-Pivots have unlimited strength, no break threshold and free rotation. Components
+New connections default to unlimited strength, no break threshold and free rotation. Existing Joint attributes supply authored angular limits, response/effort settings and break thresholds. Components
 share a nonzero collision group to suppress internal contacts; callers can edit
 their filters. There are no automatically inferred angular limits or drives.
 
@@ -30,12 +35,12 @@ Repeated setup requires the original membership (all generated Parts, no added
 accessories); edited membership must first be restored. It reapplies the original mass fractions,
 scaling inertia proportionally while keeping bodies, colliders, joints, edited
 geometry, velocity and independent loads. Changing unitsPerMeter or switching
-from an explicit definition requires disableAnimationPhysics() first. Ordinary
+from an explicit definition requires removeRigPhysics() first. Ordinary
 physics.setMass() preserves the current, possibly tuned, mass fractions instead.
 An existing bone-named Part must have the same binding/offset, no parent, unit
 unreflected local scale, and no body or collider. Conflicts throw before replacing
 caller-owned associations. Mapped offsets/bindings and Part removal
-remain fixed until disabled. Change body control with setAnimationPhysicsMode(). Edit physical properties and geometry through the
+remain fixed until disabled. Change body control with setRigPhysicsMode(). Edit physical properties and geometry through the
 Part's physics/collider objects; changing geometry does not recalculate inertia.
 
 The Sprite's physics.getMass() reports component mass; physics.setMass() scales
@@ -64,17 +69,17 @@ membership and control/recovery state. The example assumes a bone named forearm 
 
 \par Example
 \code{.cpp}
-sprite.setupPhysicsFromAnimationRig(70);
+sprite.setupRigPhysics(70);
 sprite.findPart("forearm")->physics.setMass(3); // changes the total
 sprite.physics.setMass(80); // scales the current distribution
 sprite.physics.applyImpulse(pdg::Vector(20, 0));
 \endcode
 
-\see findPart(), setAnimationPhysicsRoot(), getAnimationPhysicsSetupWarnings(), disableAnimationPhysics()
+\see findPart(), setRigPhysicsRoot(), getRigPhysicsSetupWarnings(), removeRigPhysics()
 */
 
 /**
-\fn Sprite & pdg::Sprite::setAnimationPhysicsRoot(AnimationBoneId bone)
+\fn Sprite & pdg::Sprite::setRigPhysicsRoot(AnimationBoneId bone)
 \brief Select the bone receiving whole-Sprite impulses and root follow.
 
 Selection normally prefers the exact name root, otherwise the bone with the most
@@ -88,42 +93,58 @@ Root overrides are runtime configuration and are not yet included in snapshots.
 
 \param bone Bone selector in the current enabled animation rig.
 \return This Sprite, for chaining.
-\see clearAnimationPhysicsRoot(), getAnimationPhysicsRoot()
+\see clearRigPhysicsRoot(), getRigPhysicsRoot()
 */
 
 /**
-\fn AnimationBoneId pdg::Sprite::getAnimationPhysicsRoot() const
+\fn AnimationBoneId pdg::Sprite::getRigPhysicsRoot() const
 \brief Read the selected physical root bone ID.
 
 \return Current rig bone ID, using automatic selection when no override exists.
 Requires an enabled pose; does not require a physical rig.
-\see setAnimationPhysicsRoot()
+\see setRigPhysicsRoot()
 */
 
 /**
-\fn Sprite & pdg::Sprite::clearAnimationPhysicsRoot()
+\fn Sprite & pdg::Sprite::clearRigPhysicsRoot()
 \brief Restore automatic physical root selection.
 
-Applies the same live-mapping validation as setAnimationPhysicsRoot().
+Applies the same live-mapping validation as setRigPhysicsRoot().
 \return This Sprite, for chaining.
-\see setAnimationPhysicsRoot()
+\see setRigPhysicsRoot()
 */
 
 /**
-\fn std::vector< std::string > pdg::Sprite::getAnimationPhysicsSetupWarnings() const
+\fn std::vector< std::string > pdg::Sprite::getRigPhysicsSetupWarnings() const
 \brief Copy diagnostics from the last successful generated setup.
 
 Reports reference-artwork inference, missing artwork, skipped segments and any
 1 mm root fallback. Geometry remains inspectable through each Part's Collider.
 Failed setup preserves the previous diagnostics. Rig replacement clears them.
 \return Independent vector of diagnostic strings; empty before generated setup.
-\see setupPhysicsFromAnimationRig()
+\see setupRigPhysics()
 */
 
 /**
-\fn Sprite & pdg::Sprite::setAnimationPhysicsRoot(const char * bone)
+\fn Sprite & pdg::Sprite::setRigPhysicsRoot(const char * bone)
 \brief Select a physical root by its exact bone name.
 \param bone Non-null name in the current enabled animation rig.
 \return This Sprite, for chaining.
-\see setAnimationPhysicsRoot(AnimationBoneId)
+\see setRigPhysicsRoot(AnimationBoneId)
+*/
+
+/**
+\fn Sprite& Sprite::setRigPhysicsRootMode(int mode)
+\brief Select whether the Sprite frame follows its physical root.
+\param mode rigRoot_Fixed or rigRoot_Follow.
+\return This Sprite for chaining.
+\details Requires an enabled physical rig. Follow updates the Sprite's position
+from the selected root while preserving its current physical pose. Fixed keeps
+the Sprite frame independent of resulting body motion. Switching does not move
+bodies or rebuild geometry. The policy survives physical-rig snapshots.
+*/
+/**
+\fn int Sprite::getRigPhysicsRootMode() const
+\brief Read the physical root's frame policy.
+\return rigRoot_Fixed or rigRoot_Follow. Throws without an enabled physical rig.
 */

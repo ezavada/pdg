@@ -1,0 +1,7 @@
+<map id="InputSample" name="InputSample">
+<area shape="rect" id="Node000001" title=" " alt="" coords="30,238,124,264"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="50,80,104,106"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="80,121,80,238,74,237,74,123"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,5,149,31"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="78,44,80,80,74,80,76,49"/>
+</map>

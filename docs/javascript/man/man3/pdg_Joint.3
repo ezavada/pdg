@@ -1,0 +1,309 @@
+.TH "Joint" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+Joint
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBJoint\fP \fBattachBodies\fP (\fBPhysicsBody\fP a, \fBPhysicsBody\fP b)"
+.br
+.RI "Activate physical solving on a pose connection\&. "
+.ti -1c
+.RI "\fBJoint\fP \fBclearSlotA\fP ()"
+.br
+.ti -1c
+.RI "\fBJoint\fP \fBclearSlotB\fP ()"
+.br
+.ti -1c
+.RI "\fBdetachBodies\fP ()"
+.br
+.RI "Release the connection's physical endpoints\&. Pose-created connections remain active for pose queries\&. Body-created connections become inactive\&. Edits during a solve or callback throw\&. "
+.ti -1c
+.RI "\fBJoint\fP \fBdisconnect\fP ()"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBgetAttributes\fP ()"
+.br
+.ti -1c
+.RI "\fBPhysicsBody\fP \fBgetBodyA\fP ()"
+.br
+.ti -1c
+.RI "\fBPhysicsBody\fP \fBgetBodyB\fP ()"
+.br
+.ti -1c
+.RI "\fBJointDiagnostics\fP \fBgetDiagnostics\fP ()"
+.br
+.ti -1c
+.RI "\fBJointState\fP \fBgetState\fP ()"
+.br
+.ti -1c
+.RI "boolean \fBisActive\fP ()"
+.br
+.ti -1c
+.RI "boolean \fBisBroken\fP ()"
+.br
+.ti -1c
+.RI "\fBJoint\fP \fBonBreak\fP (function callback=undefined)"
+.br
+.ti -1c
+.RI "\fBJoint\fP \fBresetAttributes\fP (\fBJointAttributes\fP attributes)"
+.br
+.RI "Replace the connection definition and resolve omitted settings to defaults\&. "
+.ti -1c
+.RI "\fBJoint\fP \fBresetJiggle\fP ()"
+.br
+.RI "Discard desired-motion effect history without changing settings\&. "
+.ti -1c
+.RI "\fBJoint\fP \fBsetCorrectionRate\fP (number perSecond)"
+.br
+.RI "Update jiggle error correction\&. "
+.ti -1c
+.RI "\fBJoint\fP \fBsetImprecision\fP (number amplitude, number correctionRate=4)"
+.br
+.RI "Update desired-motion imprecision\&. "
+.ti -1c
+.RI "\fBJoint\fP \fBsetJiggleEnabled\fP (boolean enabled)"
+.br
+.RI "Enable or bypass desired-motion effects\&. "
+.ti -1c
+.RI "\fBJoint\fP \fBsetJiggleSeed\fP (number seed)"
+.br
+.RI "Set reproducible jiggle history seed\&. "
+.ti -1c
+.RI "\fBJoint\fP \fBsetLag\fP (number seconds)"
+.br
+.RI "Update desired-motion lag on one joint coordinate\&. "
+.ti -1c
+.RI "\fBJoint\fP \fBsetTremor\fP (number amplitude, number frequency=8)"
+.br
+.RI "Update desired-motion tremor\&. "
+.ti -1c
+.RI "\fBJoint\fP \fBupdateAttributes\fP (\fBJointAttributes\fP attributes)"
+.br
+.RI "Apply an atomic partial tuning patch\&. "
+.in -1c
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "\fBJointSolvers\fP \fBsolvers\fP"
+.br
+.in -1c
+.SH "Member Function Documentation"
+.PP 
+.SS "\fBJoint\fP attachBodies (\fBPhysicsBody\fP a, \fBPhysicsBody\fP b)"
+
+.PP
+Activate physical solving on a pose connection\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIa\fP First present body\&. 
+.br
+\fIb\fP Distinct second body in the same world\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBJoint\fP for chaining\&. Only pose-created connections support attachment; already attached connections throw\&. The connection's identity and copied settings are retained\&. Body poses are not teleported\&. Create the bodies explicitly before calling this method\&. 
+.RE
+.PP
+
+.SS "\fBJoint\fP clearSlotA ()"
+
+.SS "\fBJoint\fP clearSlotB ()"
+
+.SS "detachBodies ()"
+
+.PP
+Release the connection's physical endpoints\&. Pose-created connections remain active for pose queries\&. Body-created connections become inactive\&. Edits during a solve or callback throw\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Undefined\&. 
+.RE
+.PP
+
+.SS "\fBJoint\fP disconnect ()"
+
+.SS "\fBJointAttributes\fP getAttributes ()"
+
+.SS "\fBPhysicsBody\fP getBodyA ()"
+
+.SS "\fBPhysicsBody\fP getBodyB ()"
+
+.SS "\fBJointDiagnostics\fP getDiagnostics ()"
+
+.SS "\fBJointState\fP getState ()"
+
+.SS "boolean isActive ()"
+
+.SS "boolean isBroken ()"
+
+.SS "\fBJoint\fP onBreak (function callback = \fRundefined\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRcallback:\fP \fBJointBreakCallback\fP\&. 
+.RE
+.PP
+
+.SS "\fBJoint\fP resetAttributes (\fBJointAttributes\fP attributes)"
+
+.PP
+Replace the connection definition and resolve omitted settings to defaults\&. May change anchors, slots and path structure\&. Coordinates and velocities with matching IDs are preserved, with coordinates clamped to new limits\&. Ratchet history is preserved only when its settings match\&. Remove custom coordinate responses before removing their coordinates\&. Bodies are not teleported\&. Edits during a physical solve throw\&. The definition is copied\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIattributes\fP Complete replacement definition\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This joint for chaining\&. 
+.RE
+.PP
+
+.SS "\fBJoint\fP resetJiggle ()"
+
+.PP
+Discard desired-motion effect history without changing settings\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This \fBJoint\fP, for chaining\&.
+.RE
+.PP
+The next evaluation seeds from its desired coordinate\&. Reset does not advance simulation time, teleport physical bodies or change their velocities\&. 
+.SS "\fBJoint\fP setCorrectionRate (number perSecond)"
+
+.PP
+Update jiggle error correction\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIperSecond\fP Nonnegative correction rate; zero preserves error\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBJoint\fP for chaining\&.
+.RE
+.PP
+Selects the first pivot, or the first movable slide when no pivot exists\&. Use \fBJointAttributes::setJiggle()\fP for a specific coordinate\&. Applies a partial jiggle attribute patch\&. Unspecified settings and physical budgets are preserved\&. See \fBjoint_jiggle_settings\fP\&. 
+.SS "\fBJoint\fP setImprecision (number amplitude, number correctionRate = \fR4\fP)"
+
+.PP
+Update desired-motion imprecision\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIamplitude\fP Nonnegative bounded error in coordinate units\&. 
+.br
+\fIcorrectionRate\fP Nonnegative error correction per second\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBJoint\fP for chaining\&.
+.RE
+.PP
+Selects the first pivot, or the first movable slide when no pivot exists\&. Use \fBJointAttributes::setJiggle()\fP for a specific coordinate\&. Applies a partial jiggle attribute patch\&. Unspecified settings and physical budgets are preserved\&. See \fBjoint_jiggle_settings\fP\&. 
+.SS "\fBJoint\fP setJiggleEnabled (boolean enabled)"
+
+.PP
+Enable or bypass desired-motion effects\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIenabled\fP Whether effects participate; disabling preserves history\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBJoint\fP for chaining\&.
+.RE
+.PP
+Selects the first pivot, or the first movable slide when no pivot exists\&. Use \fBJointAttributes::setJiggle()\fP for a specific coordinate\&. Applies a partial jiggle attribute patch\&. Unspecified settings and physical budgets are preserved\&. See \fBjoint_jiggle_settings\fP\&. 
+.SS "\fBJoint\fP setJiggleSeed (number seed)"
+
+.PP
+Set reproducible jiggle history seed\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIseed\fP Unsigned 32-bit seed\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBJoint\fP for chaining\&.
+.RE
+.PP
+Selects the first pivot, or the first movable slide when no pivot exists\&. Use \fBJointAttributes::setJiggle()\fP for a specific coordinate\&. Applies a partial jiggle attribute patch\&. Unspecified settings and physical budgets are preserved\&. See \fBjoint_jiggle_settings\fP\&. 
+.SS "\fBJoint\fP setLag (number seconds)"
+
+.PP
+Update desired-motion lag on one joint coordinate\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIseconds\fP Nonnegative pursuit time constant in seconds; zero responds immediately\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBJoint\fP for chaining\&.
+.RE
+.PP
+Selects the first pivot, or the first movable slide when no pivot exists\&. Use \fBJointAttributes::setJiggle()\fP for a specific coordinate\&. Changes only lag and enables jiggle\&. Other jiggle settings, joint limits and physical budgets are preserved\&. See \fBjoint_jiggle_settings\fP\&. 
+.SS "\fBJoint\fP setTremor (number amplitude, number frequency = \fR8\fP)"
+
+.PP
+Update desired-motion tremor\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIamplitude\fP Nonnegative amplitude in radians for pivots or world units for slides\&. 
+.br
+\fIfrequency\fP Nonnegative cycles per second\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBJoint\fP for chaining\&.
+.RE
+.PP
+Selects the first pivot, or the first movable slide when no pivot exists\&. Use \fBJointAttributes::setJiggle()\fP for a specific coordinate\&. Applies a partial jiggle attribute patch\&. Unspecified settings and physical budgets are preserved\&. See \fBjoint_jiggle_settings\fP\&. 
+.SS "\fBJoint\fP updateAttributes (\fBJointAttributes\fP attributes)"
+
+.PP
+Apply an atomic partial tuning patch\&. Unspecified settings remain unchanged\&. Geometry and path structure cannot be changed by a patch; use \fBresetAttributes()\fP\&. Edits during a physical solve throw\&. The definition is copied\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIattributes\fP Partial tuning patch\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This joint for chaining\&. 
+.RE
+.PP
+
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBJointSolvers\fP solvers"
+Read-only property\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

@@ -28,6 +28,9 @@
 
 #include "pdg_project.h"
 #include "pdg/sys/camera.h"
+#ifndef PDG_NO_SOUND
+#include "pdg/sys/soundemitter.h"
+#endif
 
 #include "pdg/sys/deserializer.h"
 #include "pdg/sys/serializable.h"
@@ -59,7 +62,12 @@ namespace pdg {
 
 // maps class tags to class factory functions
 typedef std::map<uint32, IDeserializer::CreateSerializableFunc> SerializableRegistryT;
-SerializableRegistryT gSerializableRegistry;
+static SerializableRegistryT& serializableRegistry() {
+    // Drawing and other components register classes before main. Construct the
+    // registry on first use, independently of translation-unit initializer order.
+    static SerializableRegistryT registry;
+    return registry;
+}
 
 // maps object unique ids to the object pointers
 ObjectRegistryT gObjectRegistry;
@@ -397,13 +405,17 @@ Deserializer::deserialize_obj() {
         if (!obj) {
             // if we didn't find the object in the Javascript registry, then
             // check for it in the native C++ registry
-			IDeserializer::CreateSerializableFunc create_func = gSerializableRegistry[classTag];
+			IDeserializer::CreateSerializableFunc create_func = serializableRegistry()[classTag];
 			if (create_func) { 
 				obj = create_func();
 			}
 		}
         if (!obj && classTag == CLASSTAG_SPRITE) obj = Sprite::CreateInstance();
         if (!obj && classTag == CLASSTAG_CAMERA) obj = Camera::CreateInstance();
+#ifndef PDG_NO_SOUND
+        if (!obj && classTag == CLASSTAG_SOUND_EMITTER) obj = new SoundEmitter();
+#endif
+        if (!obj && classTag == CLASSTAG_ANIMATION_RIG) obj = new AnimationRig();
         if (!obj && classTag == CLASSTAG_TROUPE) obj = new Troupe();
         if (!obj && classTag == CLASSTAG_ANIMATED) obj = AnimatedBase::CreateInstance();
         if (!obj && classTag == CLASSTAG_IMAGE) {
@@ -516,7 +528,9 @@ Deserializer::Deserializer(void* ptr, uint32 ptrSize)
 }
 
 Deserializer::~Deserializer() {
-	if (mDataPtr) {
+	// setDataCopy() stores bytes in mOwnedData; that vector releases its own
+	// allocation. Pointer-based readers retain their legacy malloc ownership.
+	if (mDataPtr && mDataPtr != mOwnedData.data()) {
 		std::free(mDataPtr);
 		mDataPtr = 0;
 	}
@@ -545,7 +559,7 @@ IDeserializer::registerObject(void* obj, uint32 uniqueId) {
 
 void
 IDeserializer::registerClass(uint32 classTag, CreateSerializableFunc classNewFunc) {
-	gSerializableRegistry[classTag] = classNewFunc;
+	serializableRegistry()[classTag] = classNewFunc;
 }
 
 #ifdef PDG_COMPILING_FOR_SCRIPT_BINDINGS

@@ -1,0 +1,339 @@
+.TH "JointAttributes" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+JointAttributes
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.PP
+Inherited by \fBBoneJointAttributes\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBJointAttributes\fP ()"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBaddFixed\fP (string id, \fBPoint\fP offset, number frameAngle=undefined)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBaddPivot\fP (string id, \fBPivotMotionAttributes\fP motion=undefined, number referenceAngle=undefined)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBaddSlide\fP (string id, \fBVector\fP axis, \fBSlideAttributes\fP motion=undefined, \fBPoint\fP origin=undefined, number frameAngle=undefined)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBclearAngleLimits\fP ()"
+.br
+.RI "Release both angular bounds on the primary pivot\&. "
+.ti -1c
+.RI "\fBJointAttributes\fP \fBclearSlotA\fP ()"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBclearSlotB\fP ()"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBclone\fP ()"
+.br
+.ti -1c
+.RI "\fBPoint\fP \fBgetAnchorA\fP ()"
+.br
+.ti -1c
+.RI "\fBPoint\fP \fBgetAnchorB\fP ()"
+.br
+.ti -1c
+.RI "boolean \fBgetAngleLimitsEnabled\fP ()"
+.br
+.RI "Read whether the primary angular pivot has a finite bound\&. The primary pivot is the first pivot in the path\&. "
+.ti -1c
+.RI "number \fBgetBreakForce\fP ()"
+.br
+.ti -1c
+.RI "number \fBgetBreakTorque\fP ()"
+.br
+.ti -1c
+.RI "boolean \fBgetCollideBodies\fP ()"
+.br
+.ti -1c
+.RI "\fBJiggleAttributes\fP \fBgetJiggle\fP (string coordinate=undefined)"
+.br
+.RI "Copy desired-motion settings for a coordinate\&. "
+.ti -1c
+.RI "number \fBgetMaxForce\fP ()"
+.br
+.ti -1c
+.RI "number \fBgetMaximumAngle\fP ()"
+.br
+.RI "Read the upper angular bound on the primary pivot\&. The primary pivot is the first pivot in the path\&. "
+.ti -1c
+.RI "number \fBgetMaxTorque\fP ()"
+.br
+.ti -1c
+.RI "number \fBgetMinimumAngle\fP ()"
+.br
+.RI "Read the lower angular bound on the primary pivot\&. The primary pivot is the first pivot in the path\&. "
+.ti -1c
+.RI "\fBJointSegmentDefinition\fP[] \fBgetSegments\fP ()"
+.br
+.ti -1c
+.RI "\fBJointSlotDefinition\fP \fBgetSlotA\fP ()"
+.br
+.ti -1c
+.RI "\fBJointSlotDefinition\fP \fBgetSlotB\fP ()"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetAnchorA\fP (\fBPoint\fP offset)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetAnchorB\fP (\fBPoint\fP offset)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetAngleLimits\fP (number minimum, number maximum)"
+.br
+.RI "Set limits for the primary angular pivot\&. "
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetBreakForce\fP (number value)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetBreakTorque\fP (number value)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetCollideBodies\fP (boolean value)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetJiggle\fP (\fBJiggleAttributes\fP settings, string coordinate=undefined)"
+.br
+.RI "Merge desired-motion settings for the primary or a named joint coordinate\&. "
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetMaxForce\fP (number value)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetMaxTorque\fP (number value)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetSegmentAttributes\fP (string id, \fBJointMotionAttributes\fP motion)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetSlotA\fP (\fBVector\fP direction, number length)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetSlotAttributesA\fP (\fBSlideAttributes\fP motion)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetSlotAttributesB\fP (\fBSlideAttributes\fP motion)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetSlotB\fP (\fBVector\fP direction, number length)"
+.br
+.in -1c
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "JointAttributes ()"
+
+.PP
+Referenced by \fBBoneJointAttributes::BoneJointAttributes()\fP, \fBaddFixed()\fP, \fBaddPivot()\fP, \fBaddSlide()\fP, \fBclearAngleLimits()\fP, \fBclearSlotA()\fP, \fBclearSlotB()\fP, \fBclone()\fP, \fBsetAnchorA()\fP, \fBsetAnchorB()\fP, \fBsetAngleLimits()\fP, \fBsetBreakForce()\fP, \fBsetBreakTorque()\fP, \fBsetCollideBodies()\fP, \fBsetJiggle()\fP, \fBsetMaxForce()\fP, \fBsetMaxTorque()\fP, \fBsetSegmentAttributes()\fP, \fBsetSlotA()\fP, \fBsetSlotAttributesA()\fP, \fBsetSlotAttributesB()\fP, and \fBsetSlotB()\fP\&.
+.SH "Member Function Documentation"
+.PP 
+.SS "\fBJointAttributes\fP addFixed (string id, \fBPoint\fP offset, number frameAngle = \fRundefined\fP)"
+
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBJointAttributes\fP addPivot (string id, \fBPivotMotionAttributes\fP motion = \fRundefined\fP, number referenceAngle = \fRundefined\fP)"
+
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBJointAttributes\fP addSlide (string id, \fBVector\fP axis, \fBSlideAttributes\fP motion = \fRundefined\fP, \fBPoint\fP origin = \fRundefined\fP, number frameAngle = \fRundefined\fP)"
+
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBJointAttributes\fP clearAngleLimits ()"
+
+.PP
+Release both angular bounds on the primary pivot\&. The primary pivot is the first pivot in the path\&. An empty patch selects the destination joint's primary pivot when applied\&. Paths without a pivot reject the patch\&. Other pivots and all other tuning are preserved\&.
+
+.PP
+\fBReturns\fP
+.RS 4
+This attributes value for chaining\&. 
+.RE
+.PP
+
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBJointAttributes\fP clearSlotA ()"
+
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBJointAttributes\fP clearSlotB ()"
+
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBJointAttributes\fP clone ()"
+
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBPoint\fP getAnchorA ()"
+
+.SS "\fBPoint\fP getAnchorB ()"
+
+.SS "boolean getAngleLimitsEnabled ()"
+
+.PP
+Read whether the primary angular pivot has a finite bound\&. The primary pivot is the first pivot in the path\&. 
+.PP
+\fBReturns\fP
+.RS 4
+True if either bound is finite, false if both are unbounded, or unspecified if neither bound was supplied\&. 
+.RE
+.PP
+
+.SS "number getBreakForce ()"
+
+.SS "number getBreakTorque ()"
+
+.SS "boolean getCollideBodies ()"
+
+.SS "\fBJiggleAttributes\fP getJiggle (string coordinate = \fRundefined\fP)"
+
+.PP
+Copy desired-motion settings for a coordinate\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIcoordinate\fP Optional coordinate name; omission selects the primary motion as described in \fBsetJiggle()\fP\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Independent \fBJiggleAttributes\fP value, or undefined if not configured\&. 
+.RE
+.PP
+
+.SS "number getMaxForce ()"
+
+.SS "number getMaximumAngle ()"
+
+.PP
+Read the upper angular bound on the primary pivot\&. The primary pivot is the first pivot in the path\&. 
+.PP
+\fBReturns\fP
+.RS 4
+The upper bound in radians, positive infinity after clearing, or unspecified if no bound was supplied\&. 
+.RE
+.PP
+
+.SS "number getMaxTorque ()"
+
+.SS "number getMinimumAngle ()"
+
+.PP
+Read the lower angular bound on the primary pivot\&. The primary pivot is the first pivot in the path\&. 
+.PP
+\fBReturns\fP
+.RS 4
+The lower bound in radians, negative infinity after clearing, or unspecified if no bound was supplied\&. 
+.RE
+.PP
+
+.SS "\fBJointSegmentDefinition\fP[] getSegments ()"
+
+.SS "\fBJointSlotDefinition\fP getSlotA ()"
+
+.SS "\fBJointSlotDefinition\fP getSlotB ()"
+
+.SS "\fBJointAttributes\fP setAnchorA (\fBPoint\fP offset)"
+
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBJointAttributes\fP setAnchorB (\fBPoint\fP offset)"
+
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBJointAttributes\fP setAngleLimits (number minimum, number maximum)"
+
+.PP
+Set limits for the primary angular pivot\&. The primary pivot is the first pivot added to the path: the only pivot on a hinge or arm, or pivotA on a swivel preset\&. An empty tuning patch selects the destination joint's primary pivot when applied\&. Applying angle tuning to a path without a pivot throws\&. Limits use radians relative to that pivot's reference angle\&. Configure additional pivots through \fBaddPivot()\fP motion attributes, or update them with \fBsetSegmentAttributes()\fP\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fIminimum\fP Finite lower bound in clockwise radians\&. 
+.br
+\fImaximum\fP Finite upper bound, at least minimum\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This attributes value for chaining\&. 
+.RE
+.PP
+
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBJointAttributes\fP setBreakForce (number value)"
+
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBJointAttributes\fP setBreakTorque (number value)"
+
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBJointAttributes\fP setCollideBodies (boolean value)"
+
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBJointAttributes\fP setJiggle (\fBJiggleAttributes\fP settings, string coordinate = \fRundefined\fP)"
+
+.PP
+Merge desired-motion settings for the primary or a named joint coordinate\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIsettings\fP Copied partial settings; see \fBjoint_jiggle_settings\fP\&. 
+.br
+\fIcoordinate\fP Optional named movable pivot, slide or endpoint slot\&. Omission selects the first pivot, or the first movable slide when no pivot exists\&. Empty patches defer selection until applied to a concrete joint\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This attribute value, for chaining\&.
+.RE
+.PP
+Unknown coordinates reject creation or update atomically\&. Exact Chipmunk primitive packets expose native parameters rather than mechanical path coordinates\&. 
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBJointAttributes\fP setMaxForce (number value)"
+
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBJointAttributes\fP setMaxTorque (number value)"
+
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBJointAttributes\fP setSegmentAttributes (string id, \fBJointMotionAttributes\fP motion)"
+
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBJointAttributes\fP setSlotA (\fBVector\fP direction, number length)"
+
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBJointAttributes\fP setSlotAttributesA (\fBSlideAttributes\fP motion)"
+
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBJointAttributes\fP setSlotAttributesB (\fBSlideAttributes\fP motion)"
+
+.PP
+References \fBJointAttributes()\fP\&.
+.SS "\fBJointAttributes\fP setSlotB (\fBVector\fP direction, number length)"
+
+.PP
+References \fBJointAttributes()\fP\&.
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

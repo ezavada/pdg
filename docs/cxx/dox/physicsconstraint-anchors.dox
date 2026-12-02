@@ -77,16 +77,9 @@ captured chain offsets.
 \param anchorB New point in body B's unscaled local distance units; copied.
 \return This constraint for chaining.
 
-\note The example assumes upperArm and forearm are Parts with physics bodies
-in the same layer, with millimeters as the application's distance unit. The
-coordinates are relative to each body's origin.
-
-\par Example
-\code{.cpp}
-auto& elbow = upperArm.physics.createPivotJoint(forearm.physics,
-    pdg::Point(0, 150), pdg::Point(0, -130));
-elbow.setAnchors(pdg::Point(0, 145), pdg::Point(0, -125));
-\endcode
+Application code edits Joint anchors through copied JointAttributes and
+Joint::resetAttributes(). PhysicsConstraint anchor operations apply only to
+retained backend compatibility handles.
 
 \see getAnchorA(), getAnchorB(), setAnchorA(), setAnchorB(), setGroove()
 */

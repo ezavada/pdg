@@ -1,0 +1,7 @@
+<map id="JointMotionAttributes" name="JointMotionAttributes">
+<area shape="rect" id="Node000001" title=" " alt="" coords="81,5,225,31"/>
+<area shape="rect" id="Node000002" href="$classpdg_1_1_pivot_motion_attributes.html" title=" " alt="" coords="5,79,152,105"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="132,41,93,81,89,77,127,43"/>
+<area shape="rect" id="Node000003" href="$classpdg_1_1_slide_attributes.html" title=" " alt="" coords="176,79,282,105"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="178,39,219,79,214,78,176,44"/>
+</map>

@@ -1,0 +1,15 @@
+{
+  "name": "pdg-mapview-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An atlas map camera blending Mercator into local azimuthal equidistant projection",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "../../pdg demo.js",
+    "preview": "node tools/preview.cjs",
+    "test": "node test/mapview.cjs && node test/review.cjs",
+    "test:pdg": "../../pdg demo.js --smoke",
+    "read-map": "python3 tools/map-reader/read-map.py",
+    "test:reader": "python3 tools/map-reader/test_reader.py"
+  }
+}

@@ -37,7 +37,10 @@ public:
 	void doClick(int part);
 	bool doLeftClick(const MouseInfo* mi, int id, int part) override;
 	void setClickSound(Sound* clickSound);
-	void setAttributes(const ControlAttributes& attributes);
+	/** Merge copied settings; unspecified fields retain their values. */
+    void updateAttributes(const ControlAttributes& attributes);
+    /** Replace overrides using built-in defaults, discarding prior overrides and theme. */
+    void resetAttributes(const ControlAttributes& attributes);
 	const ControlAttributes& getAttributes() const { return mAttributes; }
 
 protected:
@@ -45,6 +48,7 @@ protected:
 	std::string mString;
 	int  mTextSize;
 	ControlAttributes mAttributes;
+    ControlAttributes mDefaultAttributes;
 };
 
 } // end namespace pdg

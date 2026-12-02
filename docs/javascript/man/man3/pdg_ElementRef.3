@@ -1,4 +1,4 @@
-.TH "ElementRef" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "ElementRef" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -21,6 +21,9 @@ ElementRef \- Reference to a drawing element that allows modification of its pro
 .br
 .RI "Freeze the current attribute sample and release its live association\&. "
 .ti -1c
+.RI "\fBElementController\fP \fBgetAnimator\fP ()"
+.br
+.ti -1c
 .RI "\fBAttributes\fP \fBgetAttributes\fP ()"
 .br
 .RI "returns the attributes of the element "
@@ -32,6 +35,9 @@ ElementRef \- Reference to a drawing element that allows modification of its pro
 .RI "array \fBgetControlPoints\fP ()"
 .br
 .RI "returns all control points of the element "
+.ti -1c
+.RI "\fBSoundEmitterDefinition\fP \fBgetSoundEmitterDefinition\fP ()"
+.br
 .ti -1c
 .RI "string \fBgetText\fP ()"
 .br
@@ -61,13 +67,16 @@ ElementRef \- Reference to a drawing element that allows modification of its pro
 .br
 .RI "removes the element from the drawing "
 .ti -1c
-.RI "\fBsetAttributes\fP (\fBAttributes\fP attrs)"
+.RI "\fBresetAttributes\fP (\fBAttributes\fP attrs)"
 .br
-.RI "sets the attributes of the element "
+.RI "Replace the element's copied drawing attributes\&. "
 .ti -1c
 .RI "\fBsetLiveAttributes\fP (\fBAttributes\fP attrs)"
 .br
 .RI "Associate an element with a live \fBAttributes\fP or \fBAnimatedAttributes\fP source\&. "
+.ti -1c
+.RI "\fBsetSoundEmitterDefinition\fP (\fBSoundEmitterDefinition\fP definition)"
+.br
 .ti -1c
 .RI "\fBsetText\fP (string text)"
 .br
@@ -76,6 +85,13 @@ ElementRef \- Reference to a drawing element that allows modification of its pro
 .RI "uint \fBtype\fP ()"
 .br
 .RI "returns the type of the element "
+.in -1c
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "\fBElementController\fP \fBanimator\fP"
+.br
 .in -1c
 .SH "Detailed Description"
 .PP 
@@ -111,6 +127,8 @@ Nothing\&. A removed or already unassociated element is unchanged\&.
 .RE
 .PP
 
+.SS "\fBElementController\fP getAnimator ()"
+
 .SS "\fBAttributes\fP getAttributes ()"
 
 .PP
@@ -118,7 +136,7 @@ returns the attributes of the element Returns an independent snapshot of the cur
 .PP
 \fBSee also\fP
 .RS 4
-\fBsetLiveAttributes()\fP, \fBsetAttributes()\fP 
+\fBsetLiveAttributes()\fP, \fBresetAttributes()\fP 
 .RE
 .PP
 
@@ -130,6 +148,8 @@ returns the control point at the specified index
 
 .PP
 returns all control points of the element 
+.SS "\fBSoundEmitterDefinition\fP getSoundEmitterDefinition ()"
+
 .SS "string getText ()"
 
 .PP
@@ -153,7 +173,7 @@ Test whether this element holds a live sample association\&.
 .PP
 \fBReturns\fP
 .RS 4
-True until \fBclearLiveAttributes()\fP, \fBsetAttributes()\fP or removal, including an association holding a frozen sample after source destruction\&. 
+True until \fBclearLiveAttributes()\fP, \fBresetAttributes()\fP or removal, including an association holding a frozen sample after source destruction\&. 
 .RE
 .PP
 
@@ -177,10 +197,20 @@ moves the element to the front of the drawing (top layer)
 
 .PP
 removes the element from the drawing 
-.SS "setAttributes (\fBAttributes\fP attrs)"
+.SS "resetAttributes (\fBAttributes\fP attrs)"
 
 .PP
-sets the attributes of the element Copies the current values and clears any live association\&. Later source changes do not affect this element\&. 
+Replace the element's copied drawing attributes\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIattrs\fP Current appearance values to copy\&. Unspecified fields use \fBAttributes\fP defaults\&. Copies a sample and clears any live-source association\&. Later source edits do not change the element\&. Removed elements throw\&. Partial attribute updates are not supported\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Undefined\&. 
+.RE
 .PP
 \fBSee also\fP
 .RS 4
@@ -191,10 +221,10 @@ sets the attributes of the element Copies the current values and clears any live
 .SS "setLiveAttributes (\fBAttributes\fP attrs)"
 
 .PP
-Associate an element with a live \fBAttributes\fP or \fBAnimatedAttributes\fP source\&. Rendering, bounds queries and hit tests read the source's current values\&. Multiple elements may share one source\&. Geometry and control points remain unchanged\&. The association follows the element when it is reordered; removed references never retarget a different element\&. Calling \fBsetAttributes()\fP replaces the association with a copy\&. \fBclearLiveAttributes()\fP freezes its current sample\&.
+Associate an element with a live \fBAttributes\fP or \fBAnimatedAttributes\fP source\&. Rendering, bounds queries and hit tests read the source's current values\&. Multiple elements may share one source\&. Geometry and control points remain unchanged\&. The association follows the element when it is reordered; removed references never retarget a different element\&. Calling \fBresetAttributes()\fP replaces the association with a copy\&. \fBclearLiveAttributes()\fP freezes its current sample\&.
 
 .PP
-The association retains its final values and image/font resources if the source is destroyed or garbage collected\&. It does not retain or run the source's animation schedule\&. Advance a standalone \fBAnimatedAttributes\fP with animate(deltaSeconds), once per update regardless of how many elements share it or how often they are drawn\&. Keep a reference to the source while you intend to edit or advance it\&.
+The association retains its final values and image/font resources if the source is destroyed or garbage collected\&. It does not retain or run the source's animation schedule\&. Assigning the \fBDrawing\fP to a Scene-owned \fBPart\fP automatically registers its live animated attributes with that \fBScene\fP\&. Standalone Drawings can use \fBScene::addAnimated()\fP for each live source\&. A shared source advances once per \fBScene\fP step, regardless of how many elements reference it\&. Different \fBScene\fP clocks require separate animated sources\&. Keep a reference to the source while you intend to edit or advance it\&.
 
 .PP
 \fBDrawing\fP snapshots serialize current values, not the association or its schedule\&. \fBgetAttributes()\fP continues to return an independent value snapshot\&.
@@ -220,7 +250,7 @@ const style = new pdg\&.AnimatedAttributes()\&.fillColor(new pdg\&.Color(1, 0, 0
 const element = drawing\&.addRect(new pdg\&.Rect(0, 0, 40, 40), style);
 element\&.setLiveAttributes(style);
 style\&.moveTo(100, 0, 1, pdg\&.linearTween);
-// In your update callback, advance style\&.animate(deltaSeconds) once\&.
+scene\&.addAnimated(style); // Needed only while the Drawing has no Scene\-owned Part\&.
 // Every subsequent draw uses the current sample automatically\&.
 
 .fi
@@ -230,9 +260,11 @@ style\&.moveTo(100, 0, 1, pdg\&.linearTween);
 .PP
 \fBSee also\fP
 .RS 4
-\fBclearLiveAttributes()\fP, \fBhasLiveAttributes()\fP, \fBsetAttributes()\fP, \fBgetAttributes()\fP 
+\fBclearLiveAttributes()\fP, \fBhasLiveAttributes()\fP, \fBresetAttributes()\fP, \fBgetAttributes()\fP 
 .RE
 .PP
+
+.SS "setSoundEmitterDefinition (\fBSoundEmitterDefinition\fP definition)"
 
 .SS "setText (string text)"
 
@@ -259,6 +291,10 @@ undefined\&. Throws for a non-string, non-text or removed element\&.
 
 .PP
 returns the type of the element 
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBElementController\fP animator"
+Read-only property\&. 
 
 .SH "Author"
 .PP 

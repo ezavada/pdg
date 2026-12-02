@@ -255,26 +255,35 @@ CPP_MANAGED_CONSTRUCTOR_IMPL(ISerializable)
 AnimatedBase* V8_GetAnimationTarget(v8::Isolate* isolate, v8::Local<v8::Value> value) {
     auto* wrapper=v8script::safe_unwrap_object_wrap_or_prototype(isolate,value);
     if(auto* target=dynamic_cast<TroupeWrap*>(wrapper)) return target->getCppObject();
-%#ifdef PDG_SPRITER_SUPPORT
     if(auto* target=dynamic_cast<BoneWrap*>(wrapper)) return target->getCppObject();
-%#endif
+    if(auto* target=dynamic_cast<IKTargetWrap*>(wrapper)) return target->getCppObject();
     if(auto* target=dynamic_cast<PartWrap*>(wrapper)) return target->getCppObject();
     if(auto* target=dynamic_cast<SpriteWrap*>(wrapper)) return target->getCppObject();
+    if(auto* target=dynamic_cast<ElementControllerWrap*>(wrapper)) return target->getCppObject();
     if(auto* target=dynamic_cast<AnimatedAttributesBaseWrap*>(wrapper)) return target->getCppObject();
     if(auto* target=dynamic_cast<CameraWrap*>(wrapper)) return target->getCppObject();
     if(auto* target=dynamic_cast<ParticleWrap*>(wrapper)) return target->getCppObject();
     if(auto* target=dynamic_cast<ParticleEmitterWrap*>(wrapper)) return target->getCppObject();
+%#ifndef PDG_NO_SOUND
+    if(auto* target=dynamic_cast<SoundEmitterWrap*>(wrapper))return target->getCppObject();
+    if(auto* target=dynamic_cast<SoundGroupWrap*>(wrapper))return target->getCppObject();
+%#endif
     if(auto* target=dynamic_cast<AnimatedBaseWrap*>(wrapper)) return target->getCppObject();
     return nullptr;
 }
 
 ISerializable* V8_GetSerializable(v8::Isolate* isolate, v8::Local<v8::Value> value) {
     auto* wrapper = v8script::safe_unwrap_object_wrap_or_prototype(isolate, value);
+    if(auto* rig=dynamic_cast<AnimationRigWrap*>(wrapper))return rig->getCppObject();
     // Image data and snapshots are available without a rendering backend.
     if (auto* image = dynamic_cast<ImageStripWrap*>(wrapper)) return image->getCppObject();
     if (auto* image = dynamic_cast<ImageWrap*>(wrapper)) return image->getCppObject();
     if (auto* camera = dynamic_cast<CameraWrap*>(wrapper)) return camera->getCppObject();
     if (auto* troupe = dynamic_cast<TroupeWrap*>(wrapper)) return troupe->getCppObject();
+%#ifndef PDG_NO_SOUND
+    if(auto* emitter=dynamic_cast<SoundEmitterWrap*>(wrapper))return emitter->getCppObject();
+%#endif
+    if (auto* element = dynamic_cast<ElementControllerWrap*>(wrapper)) return element->getCppObject();
     if (auto* animated = dynamic_cast<AnimatedBaseWrap*>(wrapper)) return animated->getCppObject();
     if (auto* sprite = dynamic_cast<SpriteWrap*>(wrapper)) return sprite->getCppObject();
     if (auto* layer = dynamic_cast<TileLayerWrap*>(wrapper)) return static_cast<Serializable<SpriteLayer>*>(layer->getCppObject());
@@ -714,11 +723,24 @@ bool ScriptEventHandler::handleEvent(EventEmitter* emitter, long inEventType, vo
 	SpriteLayerInfo* sli = static_cast<SpriteLayerInfo*>(inEventData);
 	OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("emitter"), emitter_);
 	OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("eventType"), INT2VAL(inEventType));
+    %#ifndef PDG_NO_GUI
+    if (inEventData && (inEventType==eventType_MouseDown || inEventType==eventType_MouseUp || inEventType==eventType_MouseMove || inEventType==eventType_SpriteTouch || inEventType==eventType_MouseEnter || inEventType==eventType_MouseLeave)) {
+        auto* info=static_cast<MouseInfo*>(inEventData);
+        auto* port=info->port;
+        OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("port"), (port ? (port->mPortScriptObj.IsEmpty() ? PortWrap::NewFromCpp(isolate,port) : v8::Local<v8::Object>::New(isolate,port->mPortScriptObj)).As<v8::Value>() : v8::Null(isolate).As<v8::Value>()));
+        auto* camera=info->camera;
+        OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("camera"), (camera ? (camera->mCameraScriptObj.IsEmpty() ? CameraWrap::NewFromCpp(isolate,camera) : v8::Local<v8::Object>::New(isolate,camera->mCameraScriptObj)).As<v8::Value>() : v8::Null(isolate).As<v8::Value>()));
+        OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("cameraPos"), POINT2VAL(info->cameraPos));
+    }
+    %#endif
 	switch (inEventType) {
 		case pdg::eventType_Startup:
 			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("startupReason"), INT2VAL(static_cast<StartupInfo*>(inEventData)->startupReason));
 // TODO: startup params converted to an array
 //			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("startupParams"), INT2VAL(static_cast<StartupInfo*>(inEventData)->startupParam));
+			break;
+		case pdg::eventType_QuitRequest:
+			// No payload; the eventType and emitter identify this user request.
 			break;
 		case pdg::eventType_Shutdown:
 			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("exitReason"), INT2VAL(static_cast<ShutdownInfo*>(inEventData)->exitReason));
@@ -739,6 +761,9 @@ bool ScriptEventHandler::handleEvent(EventEmitter* emitter, long inEventType, vo
 		case pdg::eventType_KeyDown:
 		case pdg::eventType_KeyUp:
 			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("keyCode"), INT2VAL(static_cast<KeyInfo*>(inEventData)->keyCode));
+            OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("physicalCode"), STR2VAL(static_cast<KeyInfo*>(inEventData)->physicalCode ? static_cast<KeyInfo*>(inEventData)->physicalCode : ""));
+            OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("displayLabel"), STR2VAL(static_cast<KeyInfo*>(inEventData)->displayLabel ? static_cast<KeyInfo*>(inEventData)->displayLabel : ""));
+            OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("modifiers"), UINT2VAL(static_cast<KeyInfo*>(inEventData)->modifiers));
 			break;
 		case pdg::eventType_KeyPress:
 			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("shift"), BOOL2VAL(static_cast<KeyPressInfo*>(inEventData)->shift));
@@ -749,6 +774,7 @@ bool ScriptEventHandler::handleEvent(EventEmitter* emitter, long inEventType, vo
 			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("isRepeating"), BOOL2VAL(static_cast<KeyPressInfo*>(inEventData)->isRepeating));
 			break;
 		case pdg::eventType_SpriteTouch:
+            OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("layerPos"), POINT2VAL(static_cast<SpriteTouchInfo*>(inEventData)->layerPos));
             obj1_ = v8::Local<v8::Object>::New(isolate, static_cast<SpriteTouchInfo*>(inEventData)->touchedSprite->mSpriteScriptObj);
             obj2_ = v8::Local<v8::Object>::New(isolate, static_cast<SpriteTouchInfo*>(inEventData)->inLayer->mSpriteLayerScriptObj);
 			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("touchType"), INT2VAL(static_cast<SpriteTouchInfo*>(inEventData)->touchType));
@@ -766,6 +792,9 @@ bool ScriptEventHandler::handleEvent(EventEmitter* emitter, long inEventType, vo
 			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("leftButton"), BOOL2VAL(static_cast<MouseInfo*>(inEventData)->leftButton));
 			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("rightButton"), BOOL2VAL(static_cast<MouseInfo*>(inEventData)->rightButton));
 			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("buttonNumber"), UINT2VAL(static_cast<MouseInfo*>(inEventData)->buttonNumber));
+            OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("deviceKind"), UINT2VAL(static_cast<MouseInfo*>(inEventData)->deviceKind));
+            OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("contactId"), NUM2VAL(static_cast<double>(static_cast<MouseInfo*>(inEventData)->contactId)));
+            OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("cancelled"), BOOL2VAL(static_cast<MouseInfo*>(inEventData)->cancelled));
 			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("lastClickPos"), POINT2VAL(static_cast<MouseInfo*>(inEventData)->lastClickPos));
 			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("lastClickElapsed"), UINT2VAL(static_cast<MouseInfo*>(inEventData)->lastClickElapsed));
 			break;
@@ -936,8 +965,16 @@ bool ScriptEventHandler::handleEvent(EventEmitter* emitter, long inEventType, vo
 			}
 			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("action"), INT2VAL(sai->action));
 
-            if (inEventType==pdg::eventType_SpriteAnimate && static_cast<SpriteAnimateInfo*>(inEventData)->action==Sprite::action_AnimationPhysicsRecoveryComplete) {
-                const auto* recovery=static_cast<SpriteAnimationPhysicsRecoveryInfo*>(inEventData);
+            if(static_cast<SpriteAnimateInfo*>(inEventData)->action==Sprite::action_IKTargetReached || static_cast<SpriteAnimateInfo*>(inEventData)->action==Sprite::action_IKTargetObstructed) {
+        const auto* ik=static_cast<SpriteIKTargetInfo*>(inEventData);
+        OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("partId"), UINT2VAL(ik->partId));
+        OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("targetX"), NUM2VAL(ik->targetX));
+        OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("targetY"), NUM2VAL(ik->targetY));
+        OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("positionError"), NUM2VAL(ik->positionError));
+        OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("reason"), INT2VAL(ik->reason));
+    }
+    if (inEventType==pdg::eventType_SpriteAnimate && static_cast<SpriteAnimateInfo*>(inEventData)->action==Sprite::action_RigPhysicsRecoveryComplete) {
+                const auto* recovery=static_cast<SpriteRigPhysicsRecoveryInfo*>(inEventData);
                 OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("id"), NUM2VAL(recovery->id));
                 OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("bone"), UINT2VAL(recovery->bone));
                 OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("wholeRig"), BOOL2VAL(recovery->wholeRig));
@@ -1057,8 +1094,16 @@ bool ScriptAnimationEventHandler::handleEvent(EventEmitter* emitter, long inEven
     OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("emitter"), v8::Local<v8::Object>::New(isolate, emitter->mEventEmitterScriptObj));
     OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("eventType"), INT2VAL(inEventType));
     OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("action"), INT2VAL(animateInfo->action));
-    if(animateInfo->action==Sprite::action_AnimationPhysicsRecoveryComplete) {
-        const auto* recovery=static_cast<SpriteAnimationPhysicsRecoveryInfo*>(inEventData);
+    if(animateInfo->action==Sprite::action_IKTargetReached || animateInfo->action==Sprite::action_IKTargetObstructed) {
+        const auto* ik=static_cast<SpriteIKTargetInfo*>(inEventData);
+        OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("partId"), UINT2VAL(ik->partId));
+        OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("targetX"), NUM2VAL(ik->targetX));
+        OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("targetY"), NUM2VAL(ik->targetY));
+        OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("positionError"), NUM2VAL(ik->positionError));
+        OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("reason"), INT2VAL(ik->reason));
+    }
+    if(animateInfo->action==Sprite::action_RigPhysicsRecoveryComplete) {
+        const auto* recovery=static_cast<SpriteRigPhysicsRecoveryInfo*>(inEventData);
         OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("id"), NUM2VAL(recovery->id));
         OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("bone"), UINT2VAL(recovery->bone));
         OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("wholeRig"), BOOL2VAL(recovery->wholeRig));
@@ -1169,6 +1214,28 @@ bool ScriptTouchEventHandler::handleEvent(EventEmitter* emitter, long inEventTyp
     obj2_ = v8::Local<v8::Object>::New(isolate, touchInfo->inLayer->mSpriteLayerScriptObj);
     OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("touchedSprite"), obj1_);
     OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("inLayer"), obj2_);
+
+    %#ifndef PDG_NO_GUI
+			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("shift"), BOOL2VAL(touchInfo->shift));
+			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("ctrl"), BOOL2VAL(touchInfo->ctrl));
+			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("alt"), BOOL2VAL(touchInfo->alt));
+			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("meta"), BOOL2VAL(touchInfo->meta));
+			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("mousePos"), POINT2VAL(touchInfo->mousePos));
+			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("leftButton"), BOOL2VAL(touchInfo->leftButton));
+			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("rightButton"), BOOL2VAL(touchInfo->rightButton));
+			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("buttonNumber"), UINT2VAL(touchInfo->buttonNumber));
+            OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("deviceKind"), UINT2VAL(touchInfo->deviceKind));
+            OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("contactId"), NUM2VAL(static_cast<double>(touchInfo->contactId)));
+            OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("cancelled"), BOOL2VAL(touchInfo->cancelled));
+			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("lastClickPos"), POINT2VAL(touchInfo->lastClickPos));
+			OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("lastClickElapsed"), UINT2VAL(touchInfo->lastClickElapsed));
+        auto* port=touchInfo->port;
+        OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("port"), (port ? (port->mPortScriptObj.IsEmpty() ? PortWrap::NewFromCpp(isolate,port) : v8::Local<v8::Object>::New(isolate,port->mPortScriptObj)).As<v8::Value>() : v8::Null(isolate).As<v8::Value>()));
+    auto* camera=touchInfo->camera;
+    OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("camera"), (camera ? (camera->mCameraScriptObj.IsEmpty() ? CameraWrap::NewFromCpp(isolate,camera) : v8::Local<v8::Object>::New(isolate,camera->mCameraScriptObj)).As<v8::Value>() : v8::Null(isolate).As<v8::Value>()));
+    OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("cameraPos"), POINT2VAL(touchInfo->cameraPos));
+    OBJECT_SET_PROPERTY_VALUE(jsEvent, STR2VAL("layerPos"), POINT2VAL(touchInfo->layerPos));
+    %#endif
 
     v8::Local<v8::Value> argv[1];
     argv[0] = v8::Local<v8::Value>::New(isolate, jsEvent);
@@ -1604,17 +1671,20 @@ void initBindings(v8::Local<v8::Object> target) {
     INIT_CLASS(AnimationScript);
     INIT_CLASS(Troupe);
 	INIT_CLASS(Part);
-%#ifdef PDG_SPRITER_SUPPORT
+    INIT_CLASS(AnimationRig);
     INIT_CLASS(Bone);
-%#endif
     INIT_CLASS(CollisionQueryBuffer);
     INIT_CLASS(Scene);
+    INIT_CLASS(LayerGroup);
     INIT_CLASS(Camera);
     INIT_CLASS(Particle);
     INIT_CLASS(ParticleEmitter);
     INIT_CLASS(PhysicsBody);
     INIT_CLASS(Collider);
-    INIT_CLASS(PhysicsConstraint);
+    INIT_CLASS(Joint);
+    INIT_CLASS(Gear);
+    INIT_CLASS(IKController);
+    INIT_CLASS(IKTarget);
   %#ifdef PDG_USE_CHIPMUNK_PHYSICS
 	INIT_CLASS(cpArbiter);
 	INIT_CLASS(cpConstraint);
@@ -1632,8 +1702,10 @@ void initBindings(v8::Local<v8::Object> target) {
 	INIT_CLASS(Polygon);
 	INIT_CLASS(Attributes);
     INIT_CLASS(AnimatedAttributesBase);
+    INIT_CLASS(ElementController);
 	INIT_CLASS(ElementRef);
 	INIT_CLASS(Drawing);
+    INIT_FUNCTION("_prepareMorph", PrepareMorph);
   %#ifndef PDG_NO_GUI
 	INIT_CLASS(Font);
 	INIT_CLASS(Port);
@@ -1641,6 +1713,8 @@ void initBindings(v8::Local<v8::Object> target) {
   %#endif
   %#ifndef PDG_NO_SOUND
 	INIT_CLASS(Sound);
+    INIT_CLASS(SoundGroup);
+    INIT_CLASS(SoundEmitter);
 	INIT_CLASS(SoundManager);
   %#endif
 
@@ -1683,12 +1757,17 @@ void initBindings(v8::Local<v8::Object> target) {
   %#endif
 	INIT_FUNCTION("cleanupLayer", CleanupLayer);
 	INIT_FUNCTION("createTileLayer", CreateTileLayer);
+    INIT_FUNCTION("createHexLayer", CreateHexLayer);
 	INIT_FUNCTION("createDrawing", CreateDrawing);
+    INIT_FUNCTION("_createGear", CreateGear);
+    INIT_FUNCTION("_solverFABRIK", SolveIKBuiltin);
+    INIT_FUNCTION("_solverCCDIK", SolveCCDIKBuiltin);
 
 	// Constants
     INIT_CONSTANT("all_events", all_events);
 //	INIT_CONSTANT("eventType_Startup", eventType_Startup);
 	INIT_CONSTANT("eventType_Shutdown", eventType_Shutdown);
+	INIT_CONSTANT("eventType_QuitRequest", eventType_QuitRequest);
 	INIT_CONSTANT("eventType_Timer", eventType_Timer);
 	INIT_CONSTANT("eventType_KeyDown", eventType_KeyDown);
 	INIT_CONSTANT("eventType_KeyUp", eventType_KeyUp);
@@ -1735,6 +1814,21 @@ void initBindings(v8::Local<v8::Object> target) {
 	INIT_CONSTANT("eventType_PortDraw", eventType_PortDraw);
 
 	INIT_CONSTANT("soundEvent_DonePlaying", soundEvent_DonePlaying);
+  %#ifndef PDG_NO_SOUND
+    INIT_CONSTANT("soundPause_Automatic",soundPause_Automatic);
+    INIT_CONSTANT("soundPause_ContinuePlayback",soundPause_ContinuePlayback);
+    INIT_CONSTANT("soundPause_WithScene",soundPause_WithScene);
+    INIT_CONSTANT("soundState_Stopped",soundState_Stopped);
+    INIT_CONSTANT("soundState_Starting",soundState_Starting);
+    INIT_CONSTANT("soundState_Playing",soundState_Playing);
+    INIT_CONSTANT("soundState_Paused",soundState_Paused);
+    INIT_CONSTANT("soundState_Failed",soundState_Failed);
+    INIT_CONSTANT("soundSpatial_Screen",soundSpatial_Screen);
+    INIT_CONSTANT("soundSpatial_World",soundSpatial_World);
+    INIT_CONSTANT("soundClock_Real",soundClock_Real);
+    INIT_CONSTANT("soundClock_Scene",soundClock_Scene);
+    INIT_CONSTANT("soundClock_Manual",soundClock_Manual);
+  %#endif // !PDG_NO_SOUND
 	INIT_CONSTANT("soundEvent_Looping", soundEvent_Looping);
 	INIT_CONSTANT("soundEvent_FailedToPlay", soundEvent_FailedToPlay);
 
@@ -1830,6 +1924,7 @@ void initBindings(v8::Local<v8::Object> target) {
 	INIT_CONSTANT("type_ImageStrip", type_ImageStrip);
 	INIT_CONSTANT("type_Drawing", type_Drawing);
 	INIT_CONSTANT("type_Text", type_Text);
+    INIT_CONSTANT("type_SoundEmitter", type_SoundEmitter);
 
 	INIT_CONSTANT("gradientType_None", gradientType_None);
 	INIT_CONSTANT("gradientType_Linear", gradientType_Linear);
@@ -1862,6 +1957,8 @@ void initBindings(v8::Local<v8::Object> target) {
     INIT_UINT_CONSTANT("physicsSolver_None", physicsSolver_None);
     INIT_UINT_CONSTANT("physicsSolver_Basic", physicsSolver_Basic);
     INIT_UINT_CONSTANT("physicsSolver_Chipmunk", physicsSolver_Chipmunk);
+    // Bootstrap-only capability: the JavaScript facade removes it after setup.
+    target->DefineOwnProperty(isolate->GetCurrentContext(), _V8_STR("_chipmunkIncluded"), UINT2VAL(chipmunkIncluded), v8::ReadOnly).ToChecked();
     INIT_UINT_CONSTANT("physicsForce_None", physicsForce_None);
     INIT_UINT_CONSTANT("collisionShape_None", collisionShape_None);
     INIT_UINT_CONSTANT("collisionShape_Circle", collisionShape_Circle);
@@ -1918,19 +2015,20 @@ void initBindings(v8::Local<v8::Object> target) {
     INIT_CONSTANT("physicsBreak_Force", physicsBreak_Force);
     INIT_CONSTANT("physicsBreak_AngularSpeed", physicsBreak_AngularSpeed);
 	INIT_CONSTANT("action_AnimationBlendComplete", Sprite::action_AnimationBlendComplete);
-    INIT_CONSTANT("action_AnimationPhysicsRecoveryComplete", Sprite::action_AnimationPhysicsRecoveryComplete);
-    %#ifdef PDG_SPRITER_SUPPORT
-    INIT_CONSTANT("animationPhysics_Kinematic", animationPhysics_Kinematic);
-    INIT_CONSTANT("animationPhysics_Dynamic", animationPhysics_Dynamic);
-    INIT_CONSTANT("animationPhysics_Driven", animationPhysics_Driven);
-    INIT_CONSTANT("animationPhysics_Mixed", animationPhysics_Mixed);
-    %#endif
+    INIT_CONSTANT("action_RigPhysicsRecoveryComplete", Sprite::action_RigPhysicsRecoveryComplete);
+    INIT_CONSTANT("action_IKTargetReached", Sprite::action_IKTargetReached);
+    INIT_CONSTANT("action_IKTargetObstructed", Sprite::action_IKTargetObstructed);
+        INIT_CONSTANT("rigPhysics_Kinematic", rigPhysics_Kinematic);
+    INIT_CONSTANT("rigPhysics_Dynamic", rigPhysics_Dynamic);
+    INIT_CONSTANT("rigPhysics_Driven", rigPhysics_Driven);
+    INIT_CONSTANT("rigPhysics_Mixed", rigPhysics_Mixed);
 	
 	INIT_CONSTANT("touch_MouseEnter", Sprite::touch_MouseEnter);
 	INIT_CONSTANT("touch_MouseLeave", Sprite::touch_MouseLeave);
 	INIT_CONSTANT("touch_MouseDown", Sprite::touch_MouseDown);
 	INIT_CONSTANT("touch_MouseUp", Sprite::touch_MouseUp);
 	INIT_CONSTANT("touch_MouseClick", Sprite::touch_MouseClick);
+    INIT_CONSTANT("touch_MouseMove", Sprite::touch_MouseMove);
 
 	INIT_CONSTANT("collide_None", Sprite::collide_None);
 	INIT_CONSTANT("collide_Point", Sprite::collide_Point);
@@ -1940,7 +2038,6 @@ void initBindings(v8::Local<v8::Object> target) {
 	INIT_CONSTANT("collide_SpriterCollisionBox", Sprite::collide_SpriterCollisionBox);
 	INIT_CONSTANT("collide_Last", Sprite::collide_Last);
 
-%#ifdef PDG_SPRITER_SUPPORT
 	INIT_CONSTANT("animationSpace_Local", animationSpace_Local);
 	INIT_CONSTANT("animationSpace_Rig", animationSpace_Rig);
 	INIT_CONSTANT("animationSpace_World", animationSpace_World);
@@ -1949,9 +2046,9 @@ void initBindings(v8::Local<v8::Object> target) {
 	INIT_CONSTANT("animationDebug_Sockets", animationDebug_Sockets);
 	INIT_CONSTANT("animationDebug_Boxes", animationDebug_Boxes);
 	INIT_CONSTANT("animationDebug_All", animationDebug_All);
-	INIT_CONSTANT("animationBinding_Image", animationBinding_Image);
-	INIT_CONSTANT("animationBinding_Point", animationBinding_Point);
-	INIT_CONSTANT("animationBinding_Box", animationBinding_Box);
+	INIT_CONSTANT("rigObject_Image", rigObject_Image);
+	INIT_CONSTANT("rigObject_Point", rigObject_Point);
+	INIT_CONSTANT("rigObject_Box", rigObject_Box);
 	INIT_CONSTANT("animationVariable_Float", animationVariable_Float);
 	INIT_CONSTANT("animationVariable_Int", animationVariable_Int);
 	INIT_CONSTANT("animationVariable_String", animationVariable_String);
@@ -1961,10 +2058,10 @@ void initBindings(v8::Local<v8::Object> target) {
 	INIT_CONSTANT("animationSource_Clip", animationSource_Clip);
 	INIT_CONSTANT("animationSource_Reference", animationSource_Reference);
 	INIT_CONSTANT("animationSource_Procedural", animationSource_Procedural);
-	INIT_CONSTANT("animationBody_Dynamic", animationBody_Dynamic);
-	INIT_CONSTANT("animationBody_Kinematic", animationBody_Kinematic);
-	INIT_CONSTANT("animationRoot_Fixed", animationRoot_Fixed);
-	INIT_CONSTANT("animationRoot_Follow", animationRoot_Follow);
+	INIT_CONSTANT("rigBody_Dynamic", rigBody_Dynamic);
+	INIT_CONSTANT("rigBody_Kinematic", rigBody_Kinematic);
+	INIT_CONSTANT("rigRoot_Fixed", rigRoot_Fixed);
+	INIT_CONSTANT("rigRoot_Follow", rigRoot_Follow);
 	INIT_CONSTANT("animationDraw_BeforeAll", animationDraw_BeforeAll);
 	INIT_CONSTANT("animationDraw_AfterAll", animationDraw_AfterAll);
 	INIT_CONSTANT("animationDraw_BeforeSlot", animationDraw_BeforeSlot);
@@ -1974,7 +2071,6 @@ void initBindings(v8::Local<v8::Object> target) {
 	INIT_CONSTANT("animationStroke_Local", animationStroke_Local);
 	INIT_CONSTANT("animationIK_NoStretch", animationIK_NoStretch);
 	INIT_CONSTANT("animationIK_Stretch", animationIK_Stretch);
-%#endif
 
 	INIT_CONSTANT("action_ErasePort", SpriteLayer::action_ErasePort);
 	INIT_CONSTANT("action_PreDrawLayer", SpriteLayer::action_PreDrawLayer);
@@ -2366,6 +2462,15 @@ extern "C" void pdg_LibContainerDoIdle() {
       },
       "keyCode": {
         "type": "number"
+      },
+      "physicalCode": {
+        "type": "string"
+      },
+      "displayLabel": {
+        "type": "string"
+      },
+      "modifiers": {
+        "type": "number"
       }
     }
   }
@@ -2486,6 +2591,26 @@ extern "C" void pdg_LibContainerDoIdle() {
       },
       "lastClickElapsed": {
         "type": "number"
+      },
+      "deviceKind": {
+        "type": "number"
+      },
+      "contactId": {
+        "type": "number"
+      },
+      "cancelled": {
+        "type": "boolean"
+      },
+      "camera": {
+        "type": "object Camera",
+        "nullable": true
+      },
+      "cameraPos": {
+        "type": "object Point"
+      },
+      "port": {
+        "type": "object Port",
+        "nullable": true
       }
     }
   }
@@ -2609,6 +2734,17 @@ extern "C" void pdg_LibContainerDoIdle() {
       },
       "trackingRef": {
         "type": "number"
+      },
+      "camera": {
+        "type": "object Camera",
+        "nullable": true
+      },
+      "cameraPos": {
+        "type": "object Point"
+      },
+      "port": {
+        "type": "object Port",
+        "nullable": true
       }
     },
     "description": "Browser mouse tracking payload; the native V8 converter does not deliver these events."
@@ -3023,6 +3159,29 @@ extern "C" void pdg_LibContainerDoIdle() {
       },
       "inLayer": {
         "type": "object SpriteLayer"
+      },
+      "camera": {
+        "type": "object Camera",
+        "nullable": true
+      },
+      "cameraPos": {
+        "type": "object Point"
+      },
+      "layerPos": {
+        "type": "object Point"
+      },
+      "port": {
+        "type": "object Port",
+        "nullable": true
+      },
+      "cancelled": {
+        "type": "boolean"
+      },
+      "contactId": {
+        "type": "number"
+      },
+      "deviceKind": {
+        "type": "number"
       }
     }
   }
@@ -3778,25 +3937,26 @@ extern "C" void pdg_LibContainerDoIdle() {
 {
   "name": "SpriteTouchNotification",
   "value": {
-    "kind": "record",
-    "fields": {
-      "emitter": {
-        "type": "object EventEmitter"
-      },
-      "eventType": {
-        "type": "number"
-      },
-      "touchType": {
-        "type": "number"
-      },
-      "touchedSprite": {
-        "type": "object Sprite"
-      },
-      "inLayer": {
-        "type": "object SpriteLayer"
-      }
+    "kind": "alias",
+    "value": {
+      "variants": [
+        {
+          "runtimes": [
+            "native",
+            "browser",
+            "ios"
+          ],
+          "schema": "SpriteTouchEvent"
+        },
+        {
+          "runtimes": [
+            "node"
+          ],
+          "schema": "SpriteTouchNotificationSummary"
+        }
+      ]
     },
-    "description": "Touch convenience handlers expose the touched sprite, layer and touch type."
+    "description": "Convenience handlers expose full pointer data in graphical runtimes and the Sprite/layer identity summary in headless Node."
   }
 }
 */
@@ -3825,3 +3985,5 @@ extern "C" void pdg_LibContainerDoIdle() {
 // @pdg-member {"name":"GraphicsManager.getNthSupportedScreenMode","native_binding":{"adapter":"browser.emscriptenGraphicsGetNthSupportedScreenMode"}}
 
 // @pdg-member {"name":"ResourceManager.getSound","native_binding":{"browser":{"guard":"!PDG_NO_SOUND"},"adapter":"browser.emscriptenResourceGetSound","allow_raw_pointers":true,"binding_name":"_getSound"}}
+
+// @pdg-schema {"name":"SpriteTouchNotificationSummary","value":{"kind":"record","fields":{"emitter":{"type":"object EventEmitter"},"eventType":{"type":"number"},"touchType":{"type":"number"},"touchedSprite":{"type":"object Sprite"},"inLayer":{"type":"object SpriteLayer"}}}}

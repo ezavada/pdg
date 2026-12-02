@@ -41,7 +41,7 @@ function plantFeet(pdg,sprite) {
         const foot=bones.find(b=>b.name===side+'_foot');
         const h=thigh.reference,k=shin.reference,a=foot.reference;
         const cross=(a.x-h.x)*(k.y-h.y)-(a.y-h.y)*(k.x-h.x);
-        return {side,thigh,shin,foot,bendDirection:cross>0?1:-1,target:{...a}};
+        return {side,thigh,shin,foot,thighPart:sprite.findPart(thigh.name),shinPart:sprite.findPart(shin.name),footPart:sprite.findPart(foot.name),bendDirection:cross>0?1:-1,target:{...a}};
     });
     const ground={angle:0,legs,modifierIds:[],enabled:false};
     const install=()=> {
@@ -50,9 +50,9 @@ function plantFeet(pdg,sprite) {
             // pelvis only as far as necessary for the downhill leg to reach.
             let drop=0;
             for(const leg of legs) {
-                const hip=view.getTransform(leg.thigh.name,pdg.animationSpace_Rig);
-                const knee=view.getLocalTransform(leg.shin.name);
-                const ankle=view.getLocalTransform(leg.foot.name);
+                const hip=view.getTransform(leg.thighPart,pdg.animationSpace_Rig);
+                const knee=view.getLocalTransform(leg.shinPart);
+                const ankle=view.getLocalTransform(leg.footPart);
                 const reach=Math.hypot(knee.x,knee.y)+Math.hypot(ankle.x,ankle.y);
                 const dx=leg.target.x-hip.x;
                 const height=Math.sqrt(Math.max(0,reach*reach-dx*dx));
@@ -63,19 +63,9 @@ function plantFeet(pdg,sprite) {
             view.setLocalTransform('root',root);
         },pdg.animationStage_PreConstraint));
         for(const leg of legs) {
-            leg.ik=sprite.addAnimationIK({root:leg.thigh.name,middle:leg.shin.name,tip:leg.foot.name,
-                targetX:leg.target.x,targetY:leg.target.y,space:pdg.animationSpace_Rig,
-                bendDirection:leg.bendDirection,stretch:pdg.animationIK_NoStretch});
-            ground.modifierIds.push(leg.ik);
+            leg.ik=sprite.createIK([leg.thighPart,leg.shinPart,leg.footPart],pdg.solverFABRIK,{tolerance:1e-4,maxIterations:128,bendDirection:-leg.bendDirection});
+            leg.footPart.ik.setSpace(pdg.partSpace_Sprite).moveTo(new pdg.Point(leg.target.x,leg.target.y)).rotateTo(leg.foot.reference.angle+ground.angle);
         }
-        ground.modifierIds.push(sprite.addAnimationModifier(view=> {
-            // The target setter updates position only. Align each shoe after the
-            // leg solve, preserving its authored ankle-to-sole offset.
-            for(const leg of legs) {
-                const foot=view.getTransform(leg.foot.name,pdg.animationSpace_Rig);
-                view.rotateLocal(leg.foot.name,leg.foot.reference.angle+ground.angle-foot.rotation);
-            }
-        },pdg.animationStage_PostConstraint));
     };
     ground.setAngle=angle=> {
         ground.angle=angle;
@@ -83,13 +73,13 @@ function plantFeet(pdg,sprite) {
             // Rig (0,0) lies on the soles. Rotating the whole reference ankle
             // offset about it keeps the shoe contact fixed on the platform.
             leg.target=rotate(leg.foot.reference,angle);
-            if(ground.enabled)sprite.setAnimationIKTarget(leg.ik,leg.target.x,leg.target.y,pdg.animationSpace_Rig);
+            if(ground.enabled)leg.footPart.ik.setSpace(pdg.partSpace_Sprite).moveTo(new pdg.Point(leg.target.x,leg.target.y)).rotateTo(leg.foot.reference.angle+ground.angle);
         }
     };
     ground.setEnabled=enabled=> {
         if(ground.enabled===enabled)return;
         if(enabled)install();
-        else {ground.modifierIds.forEach(id=>sprite.removeAnimationModifier(id));ground.modifierIds=[];}
+        else {legs.forEach(leg=>{leg.ik.dispose();leg.ik=null;});ground.modifierIds.forEach(id=>sprite.removeAnimationModifier(id));ground.modifierIds=[];}
         ground.enabled=enabled;
     };
     ground.remove=()=>ground.setEnabled(false);

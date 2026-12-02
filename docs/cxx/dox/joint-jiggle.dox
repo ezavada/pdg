@@ -1,0 +1,201 @@
+/**
+\class pdg::JiggleAttributes
+\brief Configure desired-motion lag, tremor and imprecision on a joint coordinate.
+
+JointAttributes::setJiggle() copies these settings. Pivots use radians and slides
+use world units. Effects modify desired motion after IK and before physical
+driving. Ordinary physical inertia, springs and dampers still belong to physics.
+A joint with no enabled effects allocates no effect history.
+
+\anchor joint_jiggle_settings
+\htmlonly[block]
+<div class="pdg-api-options" style="border: 1px solid #888; padding: 1em; margin: 1em 0;">
+<table class="doxtable">
+<tr><th>Setting</th><th>Behavior and resolved default</th></tr>
+<tr><td>lag</td><td>Exponential pursuit time constant in seconds; 0 responds immediately.</td></tr>
+<tr><td>tremor</td><td>Oscillation amplitude in coordinate units; 0 disables tremor.</td></tr>
+<tr><td>tremorFrequency</td><td>Cycles per second; 8.</td></tr>
+<tr><td>imprecision</td><td>Maximum seeded error in coordinate units; 0 disables it. Desired movement introduces bounded error; stationary error diminishes.</td></tr>
+<tr><td>correctionRate</td><td>Error correction per second; 4. Zero preserves error until further motion or reset.</td></tr>
+<tr><td>seed</td><td>Unsigned 32-bit seed for reproducible history; 1.</td></tr>
+<tr><td>enabled</td><td>False by default. Setting lag, tremor or imprecision enables effects; setEnabled(false) bypasses them.</td></tr>
+</table>
+</div>
+\endhtmlonly
+
+Fresh settings leave fields unspecified, so Joint::updateAttributes() changes
+only supplied values. Joint::resetAttributes() replaces the complete definition.
+Getters return independent values; unspecified fields return undefined in
+JavaScript or an empty optional in C++. Captured settings contain resolved values.
+Use Joint::resetJiggle() to discard history and seed from the next desired motion.
+Settings and history survive portable joint and rig snapshots.
+
+Simulation steps advance effects; pose queries and IKController::solve() do not
+advance time. Updated angular/travel limits bound the effect output. Physical
+connections apply effects to a driven desired pose or an enabled mechanical
+spring's rest target, preserving force/torque budgets. An undriven free body
+continues under physical inertia. Custom response callbacks own their targets.
+
+\note Use a Part's incoming Joint or Bone::getJoint() for rig motion. A root
+without a parent connection has no incoming Joint. Configure physical drive
+budgets before targeting dynamic Parts with IK.
+\code
+Part* forearm = sprite.findPart("forearm");
+forearm->getJoint()->setLag(0.08).setTremor(0.01, 5).setJiggleSeed(42);
+\endcode
+*/
+/**
+\fn JiggleAttributes::JiggleAttributes(const JiggleAttributes& source)
+\brief Copy an independent desired-motion settings value.
+\param source Settings to copy.
+*/
+/**\fn JiggleAttributes::JiggleAttributes()
+\brief Create an empty desired-motion settings patch.
+*/
+/**
+\fn JiggleAttributes::setLag(double seconds)
+\brief Set reaction lag and enable effects.
+\param seconds Finite nonnegative pursuit time constant in seconds.
+\return This settings value, for chaining.
+*/
+/**
+\fn JiggleAttributes::setTremor(double amplitude, double frequency = 8)
+\brief Set oscillation amplitude and frequency and enable effects.
+\param amplitude Finite nonnegative amplitude in coordinate units.
+\param frequency Finite nonnegative cycles per second; defaults to 8.
+\return This settings value, for chaining.
+*/
+/**
+\fn JiggleAttributes::setImprecision(double amplitude, double correctionRate = 4)
+\brief Set seeded movement error and enable effects.
+\param amplitude Finite nonnegative error bound in coordinate units.
+\param correctionRate Finite nonnegative error correction per second; defaults to 4.
+\return This settings value, for chaining.
+*/
+/**
+\fn JiggleAttributes::setCorrectionRate(double perSecond)
+\brief Update error correction without changing enablement.
+\param perSecond Finite nonnegative error correction per second.
+\return This settings value, for chaining.
+*/
+/**
+\fn JiggleAttributes::setSeed(uint32_t value)
+\brief Set the seed used when effect history is initialized.
+\param value Unsigned 32-bit reproducibility seed.
+\return This settings value, for chaining.
+*/
+/**
+\fn JiggleAttributes::setEnabled(bool value)
+\brief Enable or bypass configured effects.
+\param value True enables configured effects; false bypasses them.
+\return This settings value, for chaining.
+*/
+/**
+\fn JiggleAttributes::getLag()
+\brief Return the copied lag setting.
+\return Supplied value, or an empty optional if unspecified; see \ref joint_jiggle_settings.
+*/
+/**
+\fn JiggleAttributes::getTremor()
+\brief Return the copied tremor setting.
+\return Supplied value, or an empty optional if unspecified; see \ref joint_jiggle_settings.
+*/
+/**
+\fn JiggleAttributes::getTremorFrequency()
+\brief Return the copied tremorFrequency setting.
+\return Supplied value, or an empty optional if unspecified; see \ref joint_jiggle_settings.
+*/
+/**
+\fn JiggleAttributes::getImprecision()
+\brief Return the copied imprecision setting.
+\return Supplied value, or an empty optional if unspecified; see \ref joint_jiggle_settings.
+*/
+/**
+\fn JiggleAttributes::getCorrectionRate()
+\brief Return the copied correctionRate setting.
+\return Supplied value, or an empty optional if unspecified; see \ref joint_jiggle_settings.
+*/
+/**
+\fn JiggleAttributes::getSeed()
+\brief Return the copied seed setting.
+\return Supplied value, or an empty optional if unspecified; see \ref joint_jiggle_settings.
+*/
+/**
+\fn JiggleAttributes::getEnabled()
+\brief Return the copied enabled setting.
+\return Supplied value, or an empty optional if unspecified; see \ref joint_jiggle_settings.
+*/
+/**
+\fn JointAttributes::setJiggle(const JiggleAttributes& settings, const std::string& coordinate = "")
+\brief Merge desired-motion settings for the primary or a named joint coordinate.
+\param settings Copied partial settings; see \ref joint_jiggle_settings.
+\param coordinate Optional named movable pivot, slide or endpoint slot. Omission selects the first pivot, or the first movable slide when no pivot exists. Empty patches defer selection until applied to a concrete joint.
+\return This attribute value, for chaining.
+
+Unknown coordinates reject creation or update atomically. Exact Chipmunk
+primitive packets expose native parameters rather than mechanical path coordinates.
+*/
+/**
+\fn JointAttributes::getJiggle(const std::string& coordinate = "")
+\brief Copy desired-motion settings for a coordinate.
+\param coordinate Optional coordinate name; omission selects the primary motion as described in setJiggle().
+\return Independent JiggleAttributes value, or an empty optional if not configured.
+*/
+/**
+\fn Joint::resetJiggle()
+\brief Discard desired-motion effect history without changing settings.
+\return This Joint, for chaining.
+
+The next evaluation seeds from its desired coordinate. Reset does not advance
+simulation time, teleport physical bodies or change their velocities.
+*/
+
+/**
+\fn Joint& Joint::setLag(double seconds)
+\brief Update desired-motion lag on one joint coordinate.
+\param seconds Nonnegative pursuit time constant in seconds; zero responds immediately.
+\return This Joint for chaining.
+\details Selects the first pivot, or the first movable slide when no pivot exists. Use JointAttributes::setJiggle() for a specific coordinate. Changes only lag and enables jiggle. Other jiggle settings, joint limits and physical budgets are preserved. See \ref joint_jiggle_settings.
+*/
+
+/**
+\fn Joint& Joint::setTremor(double amplitude, double frequency = 8)
+\brief Update desired-motion tremor.
+\param amplitude Nonnegative amplitude in radians for pivots or world units for slides.
+\param frequency Nonnegative cycles per second.
+\return This Joint for chaining.
+\details Selects the first pivot, or the first movable slide when no pivot exists. Use JointAttributes::setJiggle() for a specific coordinate. Applies a partial jiggle attribute patch. Unspecified settings and physical budgets are preserved. See \ref joint_jiggle_settings.
+*/
+
+/**
+\fn Joint& Joint::setImprecision(double amplitude, double correctionRate = 4)
+\brief Update desired-motion imprecision.
+\param amplitude Nonnegative bounded error in coordinate units.
+\param correctionRate Nonnegative error correction per second.
+\return This Joint for chaining.
+\details Selects the first pivot, or the first movable slide when no pivot exists. Use JointAttributes::setJiggle() for a specific coordinate. Applies a partial jiggle attribute patch. Unspecified settings and physical budgets are preserved. See \ref joint_jiggle_settings.
+*/
+
+/**
+\fn Joint& Joint::setCorrectionRate(double perSecond)
+\brief Update jiggle error correction.
+\param perSecond Nonnegative correction rate; zero preserves error.
+\return This Joint for chaining.
+\details Selects the first pivot, or the first movable slide when no pivot exists. Use JointAttributes::setJiggle() for a specific coordinate. Applies a partial jiggle attribute patch. Unspecified settings and physical budgets are preserved. See \ref joint_jiggle_settings.
+*/
+
+/**
+\fn Joint& Joint::setJiggleSeed(uint32_t seed)
+\brief Set reproducible jiggle history seed.
+\param seed Unsigned 32-bit seed.
+\return This Joint for chaining.
+\details Selects the first pivot, or the first movable slide when no pivot exists. Use JointAttributes::setJiggle() for a specific coordinate. Applies a partial jiggle attribute patch. Unspecified settings and physical budgets are preserved. See \ref joint_jiggle_settings.
+*/
+
+/**
+\fn Joint& Joint::setJiggleEnabled(bool enabled)
+\brief Enable or bypass desired-motion effects.
+\param enabled Whether effects participate; disabling preserves history.
+\return This Joint for chaining.
+\details Selects the first pivot, or the first movable slide when no pivot exists. Use JointAttributes::setJiggle() for a specific coordinate. Applies a partial jiggle attribute patch. Unspecified settings and physical budgets are preserved. See \ref joint_jiggle_settings.
+*/

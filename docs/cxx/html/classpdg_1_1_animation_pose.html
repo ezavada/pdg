@@ -31,7 +31,7 @@
   <td id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">Pixel Dust Game Engine
-   &#160;<span id="projectnumber">v1.2.0</span>
+   &#160;<span id="projectnumber">v1.3.0</span>
    </div>
   </td>
  </tr>
@@ -117,10 +117,10 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a191ec6abf2a888d0344cd0a7382d8659" id="r_a191ec6abf2a888d0344cd0a7382d8659"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a191ec6abf2a888d0344cd0a7382d8659">AnimationPose</a> (std::shared_ptr&lt; const <a class="el" href="classpdg_1_1_animation_rig.html">AnimationRig</a> &gt; rig)</td></tr>
-<tr class="memdesc:a191ec6abf2a888d0344cd0a7382d8659"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create an owned reference pose.  <br /></td></tr>
-<tr class="memitem:af3547c50ae20649a594a64a5d7f6bef5" id="r_af3547c50ae20649a594a64a5d7f6bef5"><td class="memItemLeft">const std::shared_ptr&lt; const <a class="el" href="classpdg_1_1_animation_rig.html">AnimationRig</a> &gt; &amp;&#160;</td><td class="memItemRight"><a class="el" href="#af3547c50ae20649a594a64a5d7f6bef5">getRig</a> () const</td></tr>
-<tr class="memdesc:af3547c50ae20649a594a64a5d7f6bef5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the shared immutable schema.  <br /></td></tr>
+<tr class="memitem:ab5c22252991087adfc7ea7aff78b720c" id="r_ab5c22252991087adfc7ea7aff78b720c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab5c22252991087adfc7ea7aff78b720c">AnimationPose</a> (std::shared_ptr&lt; const <a class="el" href="classpdg_1_1_animation_rig_definition.html">AnimationRigDefinition</a> &gt; rig)</td></tr>
+<tr class="memdesc:ab5c22252991087adfc7ea7aff78b720c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create an owned reference pose.  <br /></td></tr>
+<tr class="memitem:a70c8148f4de5b2cc9f8a138f6eedf7ed" id="r_a70c8148f4de5b2cc9f8a138f6eedf7ed"><td class="memItemLeft">const std::shared_ptr&lt; const <a class="el" href="classpdg_1_1_animation_rig_definition.html">AnimationRigDefinition</a> &gt; &amp;&#160;</td><td class="memItemRight"><a class="el" href="#a70c8148f4de5b2cc9f8a138f6eedf7ed">getRig</a> () const</td></tr>
+<tr class="memdesc:a70c8148f4de5b2cc9f8a138f6eedf7ed"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the shared immutable schema.  <br /></td></tr>
 <tr class="memitem:aa4b4da7d1a7a7130e3db90c3e86690ca" id="r_aa4b4da7d1a7a7130e3db90c3e86690ca"><td class="memItemLeft"><a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa4b4da7d1a7a7130e3db90c3e86690ca">getLocalTransform</a> (<a class="el" href="group___animation_poses.html#gac38765b035611b24e9d12d438006b29d">AnimationBoneId</a> id) const</td></tr>
 <tr class="memdesc:aa4b4da7d1a7a7130e3db90c3e86690ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy a bone transform in parent-local coordinates.  <br /></td></tr>
 <tr class="memitem:a26f2705b8459a42e5b6c5eeab1d04df4" id="r_a26f2705b8459a42e5b6c5eeab1d04df4"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a26f2705b8459a42e5b6c5eeab1d04df4">setLocalTransform</a> (<a class="el" href="group___animation_poses.html#gac38765b035611b24e9d12d438006b29d">AnimationBoneId</a> id, const <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> &amp;transform)</td></tr>
@@ -137,33 +137,33 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a2474153d12e6bc87c44cd7c799f7ee21"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy a socket transform in rig coordinates.  <br /></td></tr>
 <tr class="memitem:ae1d8fd64dbac06a660bb02b0b40e26ea" id="r_ae1d8fd64dbac06a660bb02b0b40e26ea"><td class="memItemLeft"><a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae1d8fd64dbac06a660bb02b0b40e26ea">getWorldSocketTransform</a> (<a class="el" href="group___animation_poses.html#ga1b857cb3fc89d40ccb3a07f9766b5818">AnimationSocketId</a> id, const <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> &amp;root) const</td></tr>
 <tr class="memdesc:ae1d8fd64dbac06a660bb02b0b40e26ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy a socket transform in owning-layer coordinates.  <br /></td></tr>
-<tr class="memitem:a679101bed977e522aa810db92f016cc6" id="r_a679101bed977e522aa810db92f016cc6"><td class="memItemLeft"><a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a>&#160;</td><td class="memItemRight"><a class="el" href="#a679101bed977e522aa810db92f016cc6">getBindingLocalTransform</a> (<a class="el" href="group___animation_poses.html#gafae99d99d16995ad38012154e152f4ff">AnimationBindingId</a> id) const</td></tr>
-<tr class="memdesc:a679101bed977e522aa810db92f016cc6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy a binding transform in parent-local coordinates.  <br /></td></tr>
-<tr class="memitem:a49101c5701d613013eab5158678d960e" id="r_a49101c5701d613013eab5158678d960e"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a49101c5701d613013eab5158678d960e">setBindingLocalTransform</a> (<a class="el" href="group___animation_poses.html#gafae99d99d16995ad38012154e152f4ff">AnimationBindingId</a> id, const <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> &amp;transform)</td></tr>
-<tr class="memdesc:a49101c5701d613013eab5158678d960e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace a binding local transform.  <br /></td></tr>
-<tr class="memitem:a6593822b800d232a6aff46b3e4aa439d" id="r_a6593822b800d232a6aff46b3e4aa439d"><td class="memItemLeft"><a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6593822b800d232a6aff46b3e4aa439d">getBindingTransform</a> (<a class="el" href="group___animation_poses.html#gafae99d99d16995ad38012154e152f4ff">AnimationBindingId</a> id) const</td></tr>
-<tr class="memdesc:a6593822b800d232a6aff46b3e4aa439d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy a binding transform in rig coordinates.  <br /></td></tr>
-<tr class="memitem:a39fcf6945dcc7548f94c0054f08015bb" id="r_a39fcf6945dcc7548f94c0054f08015bb"><td class="memItemLeft"><a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a>&#160;</td><td class="memItemRight"><a class="el" href="#a39fcf6945dcc7548f94c0054f08015bb">getWorldBindingTransform</a> (<a class="el" href="group___animation_poses.html#gafae99d99d16995ad38012154e152f4ff">AnimationBindingId</a> id, const <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> &amp;root) const</td></tr>
-<tr class="memdesc:a39fcf6945dcc7548f94c0054f08015bb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy a binding transform in owning-layer coordinates.  <br /></td></tr>
+<tr class="memitem:aeec390643360da2c0eb1d592b9cea5c7" id="r_aeec390643360da2c0eb1d592b9cea5c7"><td class="memItemLeft"><a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a>&#160;</td><td class="memItemRight"><a class="el" href="#aeec390643360da2c0eb1d592b9cea5c7">getRigObjectLocalTransform</a> (<a class="el" href="group___animation_poses.html#gadb172dfeadc1bd2ba88d400b4d975d56">RigObjectId</a> id) const</td></tr>
+<tr class="memdesc:aeec390643360da2c0eb1d592b9cea5c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy a rig object transform in parent-local coordinates.  <br /></td></tr>
+<tr class="memitem:aabca9bedbe9a55e3d5f2cab3e23b4acf" id="r_aabca9bedbe9a55e3d5f2cab3e23b4acf"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#aabca9bedbe9a55e3d5f2cab3e23b4acf">setRigObjectLocalTransform</a> (<a class="el" href="group___animation_poses.html#gadb172dfeadc1bd2ba88d400b4d975d56">RigObjectId</a> id, const <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> &amp;transform)</td></tr>
+<tr class="memdesc:aabca9bedbe9a55e3d5f2cab3e23b4acf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace a binding local transform.  <br /></td></tr>
+<tr class="memitem:a350338078e4071a30076ed2e6341adbb" id="r_a350338078e4071a30076ed2e6341adbb"><td class="memItemLeft"><a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a>&#160;</td><td class="memItemRight"><a class="el" href="#a350338078e4071a30076ed2e6341adbb">getRigObjectTransform</a> (<a class="el" href="group___animation_poses.html#gadb172dfeadc1bd2ba88d400b4d975d56">RigObjectId</a> id) const</td></tr>
+<tr class="memdesc:a350338078e4071a30076ed2e6341adbb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy a rig object transform in rig coordinates.  <br /></td></tr>
+<tr class="memitem:ab459d5e8d268fa8391e62b80dd221c77" id="r_ab459d5e8d268fa8391e62b80dd221c77"><td class="memItemLeft"><a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab459d5e8d268fa8391e62b80dd221c77">getWorldRigObjectTransform</a> (<a class="el" href="group___animation_poses.html#gadb172dfeadc1bd2ba88d400b4d975d56">RigObjectId</a> id, const <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> &amp;root) const</td></tr>
+<tr class="memdesc:ab459d5e8d268fa8391e62b80dd221c77"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy a rig object transform in owning-layer coordinates.  <br /></td></tr>
 <tr class="memitem:ae9e4ec996ceafca3c9627573faf5fd6f" id="r_ae9e4ec996ceafca3c9627573faf5fd6f"><td class="memItemLeft">const <a class="el" href="structpdg_1_1_animation_metadata.html">AnimationMetadata</a> &amp;&#160;</td><td class="memItemRight"><a class="el" href="#ae9e4ec996ceafca3c9627573faf5fd6f">getMetadata</a> () const</td></tr>
 <tr class="memdesc:ae9e4ec996ceafca3c9627573faf5fd6f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read sampled variables and tags.  <br /></td></tr>
 <tr class="memitem:a63ec2a9bdfc66be69884a57767d55bc3" id="r_a63ec2a9bdfc66be69884a57767d55bc3"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a63ec2a9bdfc66be69884a57767d55bc3">setMetadata</a> (<a class="el" href="structpdg_1_1_animation_metadata.html">AnimationMetadata</a> metadata)</td></tr>
 <tr class="memdesc:a63ec2a9bdfc66be69884a57767d55bc3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace sampled variables and tags.  <br /></td></tr>
-<tr class="memitem:a07b6d3c8d5bcdb29cfb16713a8ecdab3" id="r_a07b6d3c8d5bcdb29cfb16713a8ecdab3"><td class="memItemLeft"><a class="el" href="#a191ec6abf2a888d0344cd0a7382d8659">AnimationPose</a>&#160;</td><td class="memItemRight"><a class="el" href="#a07b6d3c8d5bcdb29cfb16713a8ecdab3">copy</a> () const</td></tr>
+<tr class="memitem:a07b6d3c8d5bcdb29cfb16713a8ecdab3" id="r_a07b6d3c8d5bcdb29cfb16713a8ecdab3"><td class="memItemLeft"><a class="el" href="#ab5c22252991087adfc7ea7aff78b720c">AnimationPose</a>&#160;</td><td class="memItemRight"><a class="el" href="#a07b6d3c8d5bcdb29cfb16713a8ecdab3">copy</a> () const</td></tr>
 <tr class="memdesc:a07b6d3c8d5bcdb29cfb16713a8ecdab3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy this owned pose.  <br /></td></tr>
 <tr class="memitem:a325d046f5929b3feaed779da87861ded" id="r_a325d046f5929b3feaed779da87861ded"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a325d046f5929b3feaed779da87861ded">resetToReference</a> ()</td></tr>
 <tr class="memdesc:a325d046f5929b3feaed779da87861ded"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restore the rig reference transforms.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-methods" class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:ab0549673b898cf59c05f7c6ca5eae387" id="r_ab0549673b898cf59c05f7c6ca5eae387"><td class="memItemLeft">static <a class="el" href="#a191ec6abf2a888d0344cd0a7382d8659">AnimationPose</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab0549673b898cf59c05f7c6ca5eae387">blend</a> (const <a class="el" href="#a191ec6abf2a888d0344cd0a7382d8659">AnimationPose</a> &amp;from, const <a class="el" href="#a191ec6abf2a888d0344cd0a7382d8659">AnimationPose</a> &amp;to, double influence)</td></tr>
+<tr class="memitem:ab0549673b898cf59c05f7c6ca5eae387" id="r_ab0549673b898cf59c05f7c6ca5eae387"><td class="memItemLeft">static <a class="el" href="#ab5c22252991087adfc7ea7aff78b720c">AnimationPose</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab0549673b898cf59c05f7c6ca5eae387">blend</a> (const <a class="el" href="#ab5c22252991087adfc7ea7aff78b720c">AnimationPose</a> &amp;from, const <a class="el" href="#ab5c22252991087adfc7ea7aff78b720c">AnimationPose</a> &amp;to, double influence)</td></tr>
 <tr class="memdesc:ab0549673b898cf59c05f7c6ca5eae387"><td class="mdescLeft">&#160;</td><td class="mdescRight">Blend two compatible owned poses.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><dl class="section note"><dt>Note</dt><dd><b>API Stability: 2 — Evolving</b>. This API is implemented and supported, but its contract is still settling. Compatibility is preserved where practical; breaking changes are documented in release notes. See <a class="el" href="index.html#api_stability" title="API stability">API stability</a>. </dd></dl>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a191ec6abf2a888d0344cd0a7382d8659" name="a191ec6abf2a888d0344cd0a7382d8659"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a191ec6abf2a888d0344cd0a7382d8659">&#9670;&#160;</a></span>AnimationPose()</h2>
+<a id="ab5c22252991087adfc7ea7aff78b720c" name="ab5c22252991087adfc7ea7aff78b720c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab5c22252991087adfc7ea7aff78b720c">&#9670;&#160;</a></span>AnimationPose()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -174,7 +174,7 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname">AnimationPose </td>
           <td>(</td>
-          <td class="paramtype">std::shared_ptr&lt; const <a class="el" href="classpdg_1_1_animation_rig.html">AnimationRig</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>rig</em></span></td><td>)</td>
+          <td class="paramtype">std::shared_ptr&lt; const <a class="el" href="classpdg_1_1_animation_rig_definition.html">AnimationRigDefinition</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>rig</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -186,7 +186,7 @@ Static Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Create an owned reference pose. </p>
-<p>Copies reference bone and binding transforms and starts with empty sampled metadata. Requires a nonempty rig pointer.</p>
+<p>Copies reference bone and rig object transforms and starts with empty sampled metadata. Requires a nonempty rig pointer.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">rig</td><td>Shared immutable rig retained by this pose.</td></tr>
@@ -210,14 +210,14 @@ Static Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#a191ec6abf2a888d0344cd0a7382d8659">AnimationPose</a> blend </td>
+          <td class="memname"><a class="el" href="#ab5c22252991087adfc7ea7aff78b720c">AnimationPose</a> blend </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="#a191ec6abf2a888d0344cd0a7382d8659">AnimationPose</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>from</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="#ab5c22252991087adfc7ea7aff78b720c">AnimationPose</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>from</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="#a191ec6abf2a888d0344cd0a7382d8659">AnimationPose</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>to</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="#ab5c22252991087adfc7ea7aff78b720c">AnimationPose</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>to</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -233,7 +233,7 @@ Static Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Blend two compatible owned poses. </p>
-<p>Both inputs must share the same rig instance. <a class="el" href="classpdg_1_1_bone.html">Bone</a> and binding transforms interpolate without modifying the inputs; rotation follows the shortest path. Numeric metadata interpolates, integer values truncate, and strings/tags switch at halfway.</p>
+<p>Both inputs must share the same rig instance. <a class="el" href="classpdg_1_1_bone.html">Bone</a> and rig object transforms interpolate without modifying the inputs; rotation follows the shortest path. Numeric metadata interpolates, integer values truncate, and strings/tags switch at halfway.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">from</td><td>Starting pose. </td></tr>
@@ -245,7 +245,7 @@ Static Public Member Functions</h2></td></tr>
 <dl class="section return"><dt>Returns</dt><dd>A new blended pose.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="structpdg_1_1_animation_transform.html#abc08df3cbdbfcfd69a39af11edc575a9" title="Blend two animation transforms.">AnimationTransform::interpolate()</a> </dd></dl>
 
-<p class="reference">References <a class="el" href="#a191ec6abf2a888d0344cd0a7382d8659">AnimationPose()</a>.</p>
+<p class="reference">References <a class="el" href="#ab5c22252991087adfc7ea7aff78b720c">AnimationPose()</a>.</p>
 
 </div>
 </div>
@@ -259,7 +259,7 @@ Static Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#a191ec6abf2a888d0344cd0a7382d8659">AnimationPose</a> copy </td>
+          <td class="memname"><a class="el" href="#ab5c22252991087adfc7ea7aff78b720c">AnimationPose</a> copy </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -275,65 +275,9 @@ Static Public Member Functions</h2></td></tr>
 <p>Copy this owned pose. </p>
 <p>Copies mutable transforms and metadata while sharing the immutable rig.</p>
 <dl class="section return"><dt>Returns</dt><dd>An independent <a class="el" href="classpdg_1_1_animation_pose.html">AnimationPose</a>.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#af3547c50ae20649a594a64a5d7f6bef5" title="Read the shared immutable schema.">getRig()</a> </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a70c8148f4de5b2cc9f8a138f6eedf7ed" title="Read the shared immutable schema.">getRig()</a> </dd></dl>
 
-<p class="reference">References <a class="el" href="#a191ec6abf2a888d0344cd0a7382d8659">AnimationPose()</a>.</p>
-
-</div>
-</div>
-<a id="a679101bed977e522aa810db92f016cc6" name="a679101bed977e522aa810db92f016cc6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a679101bed977e522aa810db92f016cc6">&#9670;&#160;</a></span>getBindingLocalTransform()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> getBindingLocalTransform </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="group___animation_poses.html#gafae99d99d16995ad38012154e152f4ff">AnimationBindingId</a></td>          <td class="paramname"><span class="paramname"><em>id</em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Copy a binding transform in parent-local coordinates. </p>
-<p>Invalid IDs throw.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">id</td><td>Binding ID in this pose's rig.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>An <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> value.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#af3547c50ae20649a594a64a5d7f6bef5" title="Read the shared immutable schema.">getRig()</a>, <a class="el" href="#a26f2705b8459a42e5b6c5eeab1d04df4" title="Replace a bone local transform.">setLocalTransform()</a> </dd></dl>
-
-</div>
-</div>
-<a id="a6593822b800d232a6aff46b3e4aa439d" name="a6593822b800d232a6aff46b3e4aa439d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6593822b800d232a6aff46b3e4aa439d">&#9670;&#160;</a></span>getBindingTransform()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> getBindingTransform </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="group___animation_poses.html#gafae99d99d16995ad38012154e152f4ff">AnimationBindingId</a></td>          <td class="paramname"><span class="paramname"><em>id</em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Copy a binding transform in rig coordinates. </p>
-<p>Invalid IDs throw.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">id</td><td>Binding ID in this pose's rig.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>An <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> value.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#af3547c50ae20649a594a64a5d7f6bef5" title="Read the shared immutable schema.">getRig()</a>, <a class="el" href="#a26f2705b8459a42e5b6c5eeab1d04df4" title="Replace a bone local transform.">setLocalTransform()</a> </dd></dl>
+<p class="reference">References <a class="el" href="#ab5c22252991087adfc7ea7aff78b720c">AnimationPose()</a>.</p>
 
 </div>
 </div>
@@ -361,7 +305,7 @@ Static Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>An <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> value.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#af3547c50ae20649a594a64a5d7f6bef5" title="Read the shared immutable schema.">getRig()</a>, <a class="el" href="#a26f2705b8459a42e5b6c5eeab1d04df4" title="Replace a bone local transform.">setLocalTransform()</a> </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a70c8148f4de5b2cc9f8a138f6eedf7ed" title="Read the shared immutable schema.">getRig()</a>, <a class="el" href="#a26f2705b8459a42e5b6c5eeab1d04df4" title="Replace a bone local transform.">setLocalTransform()</a> </dd></dl>
 
 </div>
 </div>
@@ -389,7 +333,7 @@ Static Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>An <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> value.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#af3547c50ae20649a594a64a5d7f6bef5" title="Read the shared immutable schema.">getRig()</a>, <a class="el" href="#a26f2705b8459a42e5b6c5eeab1d04df4" title="Replace a bone local transform.">setLocalTransform()</a> </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a70c8148f4de5b2cc9f8a138f6eedf7ed" title="Read the shared immutable schema.">getRig()</a>, <a class="el" href="#a26f2705b8459a42e5b6c5eeab1d04df4" title="Replace a bone local transform.">setLocalTransform()</a> </dd></dl>
 
 </div>
 </div>
@@ -422,8 +366,8 @@ Static Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="af3547c50ae20649a594a64a5d7f6bef5" name="af3547c50ae20649a594a64a5d7f6bef5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af3547c50ae20649a594a64a5d7f6bef5">&#9670;&#160;</a></span>getRig()</h2>
+<a id="a70c8148f4de5b2cc9f8a138f6eedf7ed" name="a70c8148f4de5b2cc9f8a138f6eedf7ed"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a70c8148f4de5b2cc9f8a138f6eedf7ed">&#9670;&#160;</a></span>getRig()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -432,7 +376,7 @@ Static Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">const std::shared_ptr&lt; const <a class="el" href="classpdg_1_1_animation_rig.html">AnimationRig</a> &gt; &amp; getRig </td>
+          <td class="memname">const std::shared_ptr&lt; const <a class="el" href="classpdg_1_1_animation_rig_definition.html">AnimationRigDefinition</a> &gt; &amp; getRig </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -447,7 +391,63 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Read the shared immutable schema. </p>
 <dl class="section return"><dt>Returns</dt><dd>A const reference to this pose's shared rig pointer. Copy the shared_ptr to retain the rig independently.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="classpdg_1_1_animation_rig.html#a2e226139e7d64a835c97264545749d12" title="Find a bone by name.">AnimationRig::findBone()</a> </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classpdg_1_1_animation_rig_definition.html#a2e226139e7d64a835c97264545749d12" title="Find a bone by name.">AnimationRigDefinition::findBone()</a> </dd></dl>
+
+</div>
+</div>
+<a id="aeec390643360da2c0eb1d592b9cea5c7" name="aeec390643360da2c0eb1d592b9cea5c7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aeec390643360da2c0eb1d592b9cea5c7">&#9670;&#160;</a></span>getRigObjectLocalTransform()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> getRigObjectLocalTransform </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___animation_poses.html#gadb172dfeadc1bd2ba88d400b4d975d56">RigObjectId</a></td>          <td class="paramname"><span class="paramname"><em>id</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Copy a rig object transform in parent-local coordinates. </p>
+<p>Invalid IDs throw.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">id</td><td><a class="el" href="structpdg_1_1_rig_object.html">RigObject</a> ID in this pose's rig.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>An <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> value.</dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a70c8148f4de5b2cc9f8a138f6eedf7ed" title="Read the shared immutable schema.">getRig()</a>, <a class="el" href="#a26f2705b8459a42e5b6c5eeab1d04df4" title="Replace a bone local transform.">setLocalTransform()</a> </dd></dl>
+
+</div>
+</div>
+<a id="a350338078e4071a30076ed2e6341adbb" name="a350338078e4071a30076ed2e6341adbb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a350338078e4071a30076ed2e6341adbb">&#9670;&#160;</a></span>getRigObjectTransform()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> getRigObjectTransform </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___animation_poses.html#gadb172dfeadc1bd2ba88d400b4d975d56">RigObjectId</a></td>          <td class="paramname"><span class="paramname"><em>id</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Copy a rig object transform in rig coordinates. </p>
+<p>Invalid IDs throw.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">id</td><td><a class="el" href="structpdg_1_1_rig_object.html">RigObject</a> ID in this pose's rig.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>An <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> value.</dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a70c8148f4de5b2cc9f8a138f6eedf7ed" title="Read the shared immutable schema.">getRig()</a>, <a class="el" href="#a26f2705b8459a42e5b6c5eeab1d04df4" title="Replace a bone local transform.">setLocalTransform()</a> </dd></dl>
 
 </div>
 </div>
@@ -467,7 +467,7 @@ Static Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Copy a socket transform in rig coordinates. </p>
-<p>Invalid IDs throw. Sockets linked to an animated binding follow its sampled transform.</p>
+<p>Invalid IDs throw. Sockets linked to an animated <a class="el" href="structpdg_1_1_rig_object.html">RigObject</a> follow its sampled transform.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">id</td><td>Socket ID in this pose's rig.</td></tr>
@@ -475,20 +475,20 @@ Static Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>An <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> value.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#af3547c50ae20649a594a64a5d7f6bef5" title="Read the shared immutable schema.">getRig()</a>, <a class="el" href="#a26f2705b8459a42e5b6c5eeab1d04df4" title="Replace a bone local transform.">setLocalTransform()</a> </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a70c8148f4de5b2cc9f8a138f6eedf7ed" title="Read the shared immutable schema.">getRig()</a>, <a class="el" href="#a26f2705b8459a42e5b6c5eeab1d04df4" title="Replace a bone local transform.">setLocalTransform()</a> </dd></dl>
 
 </div>
 </div>
-<a id="a39fcf6945dcc7548f94c0054f08015bb" name="a39fcf6945dcc7548f94c0054f08015bb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a39fcf6945dcc7548f94c0054f08015bb">&#9670;&#160;</a></span>getWorldBindingTransform()</h2>
+<a id="ab459d5e8d268fa8391e62b80dd221c77" name="ab459d5e8d268fa8391e62b80dd221c77"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab459d5e8d268fa8391e62b80dd221c77">&#9670;&#160;</a></span>getWorldRigObjectTransform()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> getWorldBindingTransform </td>
+          <td class="memname"><a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> getWorldRigObjectTransform </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="group___animation_poses.html#gafae99d99d16995ad38012154e152f4ff">AnimationBindingId</a></td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
+          <td class="paramtype"><a class="el" href="group___animation_poses.html#gadb172dfeadc1bd2ba88d400b4d975d56">RigObjectId</a></td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -498,17 +498,17 @@ Static Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Copy a binding transform in owning-layer coordinates. </p>
+<p>Copy a rig object transform in owning-layer coordinates. </p>
 <p>Invalid IDs throw. World evaluation composes the root through each ancestor, preserving Spriter's reflection/nonuniform-scale rules.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">id</td><td>Binding ID in this pose's rig. </td></tr>
+    <tr><td class="paramname">id</td><td><a class="el" href="structpdg_1_1_rig_object.html">RigObject</a> ID in this pose's rig. </td></tr>
     <tr><td class="paramname">root</td><td>Valid Sprite/owner root transform in the owning layer.</td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>An <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> value.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#af3547c50ae20649a594a64a5d7f6bef5" title="Read the shared immutable schema.">getRig()</a>, <a class="el" href="#a26f2705b8459a42e5b6c5eeab1d04df4" title="Replace a bone local transform.">setLocalTransform()</a> </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a70c8148f4de5b2cc9f8a138f6eedf7ed" title="Read the shared immutable schema.">getRig()</a>, <a class="el" href="#a26f2705b8459a42e5b6c5eeab1d04df4" title="Replace a bone local transform.">setLocalTransform()</a> </dd></dl>
 
 </div>
 </div>
@@ -541,7 +541,7 @@ Static Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>An <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> value.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#af3547c50ae20649a594a64a5d7f6bef5" title="Read the shared immutable schema.">getRig()</a>, <a class="el" href="#a26f2705b8459a42e5b6c5eeab1d04df4" title="Replace a bone local transform.">setLocalTransform()</a> </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a70c8148f4de5b2cc9f8a138f6eedf7ed" title="Read the shared immutable schema.">getRig()</a>, <a class="el" href="#a26f2705b8459a42e5b6c5eeab1d04df4" title="Replace a bone local transform.">setLocalTransform()</a> </dd></dl>
 
 </div>
 </div>
@@ -574,7 +574,7 @@ Static Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>An <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> value.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#af3547c50ae20649a594a64a5d7f6bef5" title="Read the shared immutable schema.">getRig()</a>, <a class="el" href="#a26f2705b8459a42e5b6c5eeab1d04df4" title="Replace a bone local transform.">setLocalTransform()</a> </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a70c8148f4de5b2cc9f8a138f6eedf7ed" title="Read the shared immutable schema.">getRig()</a>, <a class="el" href="#a26f2705b8459a42e5b6c5eeab1d04df4" title="Replace a bone local transform.">setLocalTransform()</a> </dd></dl>
 
 </div>
 </div>
@@ -595,7 +595,7 @@ Static Public Member Functions</h2></td></tr>
 
 <p>Restore the rig reference transforms. </p>
 <p>Resets bones and bindings and clears sampled metadata. The immutable rig is retained.</p>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a191ec6abf2a888d0344cd0a7382d8659" title="Create an owned reference pose.">AnimationPose()</a> </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ab5c22252991087adfc7ea7aff78b720c" title="Create an owned reference pose.">AnimationPose()</a> </dd></dl>
 
 </div>
 </div>
@@ -628,38 +628,6 @@ Static Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#aa4b4da7d1a7a7130e3db90c3e86690ca" title="Copy a bone transform in parent-local coordinates.">getLocalTransform()</a>, <a class="el" href="#a26f2705b8459a42e5b6c5eeab1d04df4" title="Replace a bone local transform.">setLocalTransform()</a> </dd></dl>
-
-</div>
-</div>
-<a id="a49101c5701d613013eab5158678d960e" name="a49101c5701d613013eab5158678d960e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a49101c5701d613013eab5158678d960e">&#9670;&#160;</a></span>setBindingLocalTransform()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void setBindingLocalTransform </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="group___animation_poses.html#gafae99d99d16995ad38012154e152f4ff">AnimationBindingId</a></td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>transform</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Replace a binding local transform. </p>
-<p>Validates before mutation. Editing this owned pose does not change the <a class="el" href="classpdg_1_1_sprite.html" title="Animated image frames, Spriter playback, and pose-based animation extensions.">Sprite</a> that supplied it.</p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">id</td><td>Binding ID in this rig. </td></tr>
-    <tr><td class="paramname">transform</td><td>Complete finite parent-local transform with alpha from 0 to 1.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a07b6d3c8d5bcdb29cfb16713a8ecdab3" title="Copy this owned pose.">copy()</a>, <a class="el" href="#aa4b4da7d1a7a7130e3db90c3e86690ca" title="Copy a bone transform in parent-local coordinates.">getLocalTransform()</a> </dd></dl>
 
 </div>
 </div>
@@ -746,6 +714,38 @@ Static Public Member Functions</h2></td></tr>
   </dd>
 </dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#ae9e4ec996ceafca3c9627573faf5fd6f" title="Read sampled variables and tags.">getMetadata()</a>, <a class="el" href="group___animation_targets.html#gae7c938e6ae092a7a9d91b803b0317238" title="Test sampled animation metadata for a tag.">animationHasTag()</a> </dd></dl>
+
+</div>
+</div>
+<a id="aabca9bedbe9a55e3d5f2cab3e23b4acf" name="aabca9bedbe9a55e3d5f2cab3e23b4acf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aabca9bedbe9a55e3d5f2cab3e23b4acf">&#9670;&#160;</a></span>setRigObjectLocalTransform()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void setRigObjectLocalTransform </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___animation_poses.html#gadb172dfeadc1bd2ba88d400b4d975d56">RigObjectId</a></td>          <td class="paramname"><span class="paramname"><em>id</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structpdg_1_1_animation_transform.html">AnimationTransform</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>transform</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Replace a binding local transform. </p>
+<p>Validates before mutation. Editing this owned pose does not change the <a class="el" href="classpdg_1_1_sprite.html" title="Animated image frames, Spriter playback, and pose-based animation extensions.">Sprite</a> that supplied it.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">id</td><td><a class="el" href="structpdg_1_1_rig_object.html">RigObject</a> ID in this rig. </td></tr>
+    <tr><td class="paramname">transform</td><td>Complete finite parent-local transform with alpha from 0 to 1.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a07b6d3c8d5bcdb29cfb16713a8ecdab3" title="Copy this owned pose.">copy()</a>, <a class="el" href="#aa4b4da7d1a7a7130e3db90c3e86690ca" title="Copy a bone transform in parent-local coordinates.">getLocalTransform()</a> </dd></dl>
 
 </div>
 </div>

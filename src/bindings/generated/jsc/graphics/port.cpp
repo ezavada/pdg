@@ -17,6 +17,7 @@
 
 
 #include "pdg_project.h"
+#include <cmath>
 
 #define PDG_COMPILING_SCRIPT_IMPL
 
@@ -74,6 +75,8 @@ namespace pdg
         static JSStaticFunction Port_staticFunctions[] =
         {
             { "getCamera", Port_GetCamera, kJSPropertyAttributeDontDelete },
+            { "getCameraAt", Port_GetCameraAt, kJSPropertyAttributeDontDelete },
+            { "getSpriteAt", Port_GetSpriteAt, kJSPropertyAttributeDontDelete },
             { "get""CameraAnchor", Port_GetCameraAnchor, kJSPropertyAttributeDontDelete },
             { "set""CameraAnchor", Port_SetCameraAnchor, kJSPropertyAttributeDontDelete },
             { "get""CameraDrawingEnabled", Port_GetCameraDrawingEnabled, kJSPropertyAttributeDontDelete },
@@ -118,7 +121,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "Port";
-            definition.staticFunctions = Port_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("Port", Port_staticFunctions);
             definition.staticValues = Port_staticValues;
             definition.callAsConstructor = Port_new;
             jsClass = JSClassCreate(&definition);
@@ -198,6 +201,91 @@ namespace pdg
                 return JSC_ThrowArgTypeException(ctx, exception, 1, "Point", arguments[1 -1]);
             };
             auto result=self->worldToPort(point); return JSC_PointToValue(ctx, result, exception);
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef Port_GetCameraAt(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Port* self = static_cast<Port*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            pdg::Point point;
+            auto point_isPoint = JSC_ValueIsPoint(ctx, arguments[1 -1], point, exception);
+            if (!point_isPoint.has_value()) { return JSValueMakeNull(ctx); }
+            if (!*point_isPoint)
+            {
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "Point", arguments[1 -1]);
+            }; if (argumentCount >= 2 && !JSValueIsNumber(ctx, arguments[2 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""index"")");
+            double index = (argumentCount<2) ? 0 : JSValueToNumber(ctx, arguments[2 -1], exception); if (!std::isfinite(index) || index<0 || index>4294967295.0 || std::floor(index)!=index)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected unsigned integer camera index" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+            } auto* camera=self->getCameraAt(point,static_cast<uint32>(index)); if (!camera) return JSValueMakeNull(ctx);
+            if (!camera->mCameraScriptObj)
+            {
+                return Camera_newFromCpp(ctx, camera);
+            }
+            else
+            {
+                return camera->mCameraScriptObj;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef Port_GetSpriteAt(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Port* self = static_cast<Port*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            pdg::Point point;
+            auto point_isPoint = JSC_ValueIsPoint(ctx, arguments[1 -1], point, exception);
+            if (!point_isPoint.has_value()) { return JSValueMakeNull(ctx); }
+            if (!*point_isPoint)
+            {
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "Point", arguments[1 -1]);
+            }; Camera* camera = 0;
+            if (JSValueIsObject(ctx, arguments[2 -1]))
+            {
+                JSObjectRef camera_ = JSValueToObject(ctx, arguments[2 -1], exception);
+                camera = Camera_getCppObject(camera_);
+            }
+            if (!camera)
+                return JSC_ThrowArgTypeException(ctx, exception, 2, "an object of type ""Camera"" (""camera"")"); if (argumentCount >= 3 && !JSValueIsNumber(ctx, arguments[3 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""index"")");
+            double index = (argumentCount<3) ? 0 : JSValueToNumber(ctx, arguments[3 -1], exception);
+            if(!std::isfinite(index) || index<0 || index>4294967295.0 || std::floor(index)!=index)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected unsigned integer Sprite index" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }
+            auto* sprite=self->getSpriteAt(point,camera,static_cast<uint32>(index));if (!sprite) return JSValueMakeNull(ctx);
+            if (!sprite->mSpriteScriptObj)
+            {
+                return Sprite_newFromCpp(ctx, sprite);
+            }
+            else
+            {
+                return sprite->mSpriteScriptObj;
+            };
         }
         catch(const std::exception& error)
         {

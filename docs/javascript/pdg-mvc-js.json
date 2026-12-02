@@ -487,7 +487,7 @@
 							"type": "function"
 						},
 						{
-							"name": "setAttributes",
+							"name": "resetAttributes",
 							"signature_status": "unresolved",
 							"static": false,
 							"type": "function"
@@ -530,6 +530,12 @@
 						},
 						{
 							"name": "showToolTip",
+							"signature_status": "unresolved",
+							"static": false,
+							"type": "function"
+						},
+						{
+							"name": "updateAttributes",
 							"signature_status": "unresolved",
 							"static": false,
 							"type": "function"
@@ -719,7 +725,7 @@
 							"type": "function"
 						},
 						{
-							"name": "setAttributes",
+							"name": "resetAttributes",
 							"signature_status": "unresolved",
 							"static": false,
 							"type": "function"
@@ -756,6 +762,12 @@
 						},
 						{
 							"name": "toggle",
+							"signature_status": "unresolved",
+							"static": false,
+							"type": "function"
+						},
+						{
+							"name": "updateAttributes",
 							"signature_status": "unresolved",
 							"static": false,
 							"type": "function"
@@ -1871,6 +1883,18 @@
 					],
 					"interface": [
 						{
+							"name": "adjacentPosition",
+							"signature_status": "unresolved",
+							"static": false,
+							"type": "function"
+						},
+						{
+							"name": "animate",
+							"signature_status": "unresolved",
+							"static": false,
+							"type": "function"
+						},
+						{
 							"name": "calcClickableAreas",
 							"signature_status": "unresolved",
 							"static": false,
@@ -2052,6 +2076,24 @@
 						},
 						{
 							"name": "loadString",
+							"signature_status": "unresolved",
+							"static": false,
+							"type": "function"
+						},
+						{
+							"name": "moveCaret",
+							"signature_status": "unresolved",
+							"static": false,
+							"type": "function"
+						},
+						{
+							"name": "positions",
+							"signature_status": "unresolved",
+							"static": false,
+							"type": "function"
+						},
+						{
+							"name": "processKeyPress",
 							"signature_status": "unresolved",
 							"static": false,
 							"type": "function"
@@ -2631,7 +2673,7 @@
 				{
 					"constructor_name": "MessageDialogView",
 					"implements": [
-						"View"
+						"MessageView"
 					],
 					"interface": [
 						{
@@ -2868,6 +2910,18 @@
 						},
 						{
 							"name": "getTextColor",
+							"signature_status": "unresolved",
+							"static": false,
+							"type": "function"
+						},
+						{
+							"name": "getTextHit",
+							"signature_status": "unresolved",
+							"static": false,
+							"type": "function"
+						},
+						{
+							"name": "getTextLayout",
 							"signature_status": "unresolved",
 							"static": false,
 							"type": "function"
@@ -3754,6 +3808,12 @@
 							"type": "function"
 						},
 						{
+							"name": "resetAttributes",
+							"signature_status": "unresolved",
+							"static": false,
+							"type": "function"
+						},
+						{
 							"name": "selectFirst",
 							"signature_status": "unresolved",
 							"static": false,
@@ -3784,12 +3844,6 @@
 							"type": "function"
 						},
 						{
-							"name": "setAttributes",
-							"signature_status": "unresolved",
-							"static": false,
-							"type": "function"
-						},
-						{
 							"name": "setClickSound",
 							"signature_status": "unresolved",
 							"static": false,
@@ -3809,6 +3863,12 @@
 						},
 						{
 							"name": "setTextSize",
+							"signature_status": "unresolved",
+							"static": false,
+							"type": "function"
+						},
+						{
+							"name": "updateAttributes",
 							"signature_status": "unresolved",
 							"static": false,
 							"type": "function"
@@ -4103,6 +4163,12 @@
 							"type": "function"
 						},
 						{
+							"name": "resetAttributes",
+							"signature_status": "unresolved",
+							"static": false,
+							"type": "function"
+						},
+						{
 							"name": "scrollDown",
 							"signature_status": "unresolved",
 							"static": false,
@@ -4163,12 +4229,6 @@
 							"type": "function"
 						},
 						{
-							"name": "setAttributes",
-							"signature_status": "unresolved",
-							"static": false,
-							"type": "function"
-						},
-						{
 							"name": "setCurrentPosition",
 							"signature_status": "unresolved",
 							"static": false,
@@ -4212,6 +4272,12 @@
 						},
 						{
 							"name": "trackScrollSlider",
+							"signature_status": "unresolved",
+							"static": false,
+							"type": "function"
+						},
+						{
+							"name": "updateAttributes",
 							"signature_status": "unresolved",
 							"static": false,
 							"type": "function"
@@ -5548,6 +5614,18 @@
 					"type": "function"
 				},
 				{
+					"name": "getTextHit",
+					"signature_status": "unresolved",
+					"static": false,
+					"type": "function"
+				},
+				{
+					"name": "getTextLayout",
+					"signature_status": "unresolved",
+					"static": false,
+					"type": "function"
+				},
+				{
 					"name": "getTextSize",
 					"signature_status": "unresolved",
 					"static": false,
@@ -5781,6 +5859,6 @@
 	"source": "src/js/mvc-app/index.js",
 	"stability": "Evolving",
 	"type": "module",
-	"vers": "1.2.0",
-	"when": "2026-10-07"
+	"vers": "1.3.0",
+	"when": "2026-12-01"
 }

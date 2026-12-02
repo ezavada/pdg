@@ -19,6 +19,37 @@ $PdgBuildRoot = "build\win32\$PdgArch"
 $PdgMainBuildDir = "$PdgBuildRoot\pdg"
 $PdgNodeOutDir = "$PdgBuildRoot\node\out"
 
+if (-not $Help -and $Target -notin @('clean','superclean') -and (Test-Path (Join-Path $PSScriptRoot '.pdg-config-failed'))) {
+    Get-Content (Join-Path $PSScriptRoot '.pdg-config-failed') | Write-Host
+    Write-Host 'Rerun .\configure.ps1 and resolve the reported dependencies.'
+    exit 1
+}
+$featureFile = Join-Path $PSScriptRoot '.pdg-features.json'
+$script:PDGFeatures = $null
+if (Test-Path $featureFile) { $script:PDGFeatures = Get-Content -Raw $featureFile | ConvertFrom-Json }
+function Test-PDGFeature([string]$Name) {
+    return (-not $script:PDGFeatures) -or $script:PDGFeatures.$Name.Enabled
+}
+$requirements = @{
+    'node' = @('Node'); 'pdg-node' = @('Node'); 'pdg' = @('Node')
+    'pdg-libs' = @('Node'); 'pdg-tests' = @('Graphics','Node')
+    'libjpeg-turbo' = @('Node'); 'chipmunk' = @('Chipmunk'); 'glfw' = @('Glfw'); 'bcpp' = @('Bcpp')
+    'js-interfaces' = @('BindingsGen'); 'docs' = @('DocsGen'); 'pdg-ios' = @('Ios')
+    'pdg-js' = @('PureJs'); 'jsc' = @('Jsc')
+}
+if (-not $Help -and $requirements.ContainsKey($Target.ToLower())) {
+    foreach ($feature in $requirements[$Target.ToLower()]) {
+        if (-not (Test-PDGFeature $feature)) {
+            $state = $script:PDGFeatures.$feature
+            Write-Host "$feature unavailable: $($state.Reason)"
+            Write-Host "Enable: .\configure.ps1 -$feature ON"
+            if ($state.Url) { Write-Host "Dependencies: $($state.Url)" }
+            if ($state.Install) { Write-Host "Install: $($state.Install)" }
+            exit 1
+        }
+    }
+}
+
 # Note: Removed global MSBuild environment variable overrides to allow GLFW to use default settings
 
 # Function to display help
@@ -127,7 +158,7 @@ function Find-NodePython {
         if ($VersionOutput -match "Python\s+(\d+)\.(\d+)") {
             $major = [int]$Matches[1]
             $minor = [int]$Matches[2]
-            return ($major -eq 3 -and $minor -ge 9 -and $minor -lt 15)
+            return ($major -eq 3 -and $minor -ge 10 -and $minor -lt 16)
         }
         return $false
     }
@@ -136,12 +167,12 @@ function Find-NodePython {
         "python",
         "python3",
         "py",
+        "C:\Users\$env:USERNAME\AppData\Local\Programs\Python\Python315\python.exe",
         "C:\Users\$env:USERNAME\AppData\Local\Programs\Python\Python314\python.exe",
         "C:\Users\$env:USERNAME\AppData\Local\Programs\Python\Python313\python.exe",
         "C:\Users\$env:USERNAME\AppData\Local\Programs\Python\Python312\python.exe",
         "C:\Users\$env:USERNAME\AppData\Local\Programs\Python\Python311\python.exe",
-        "C:\Users\$env:USERNAME\AppData\Local\Programs\Python\Python310\python.exe",
-        "C:\Users\$env:USERNAME\AppData\Local\Programs\Python\Python39\python.exe"
+        "C:\Users\$env:USERNAME\AppData\Local\Programs\Python\Python310\python.exe"
     )
 
     foreach ($candidate in $candidates) {
@@ -206,6 +237,18 @@ function Test-PDGHeadlessConfigured {
 }
 
 function Update-PDGCMakeConfiguration {
+    # Configure can enable regeneration from the bundled bcpp source archive
+    # before the formatter has been compiled. Build that prerequisite first.
+    $cachePath = Join-Path $PSScriptRoot "$PdgMainBuildDir\CMakeCache.txt"
+    if ((Test-Path $cachePath) -and
+        (Select-String -Path $cachePath -Pattern '^CAN_BUILD_INTERFACES:[^=]+=ON$' -Quiet)) {
+        $CMAKE_PATH = 'cmake'
+        . (Join-Path $PSScriptRoot 'tools\build-bcpp.ps1')
+        if (-not (Build-BcppIfNeeded -RepoRoot $PSScriptRoot -VsGenerator 'Visual Studio 17 2022')) {
+            Write-Error-Status "bcpp is required by the configured binding regeneration."
+            return 1
+        }
+    }
     Write-Status "Refreshing PDG CMake configuration for architecture-scoped Node libraries..." "Cyan"
     & cmake -S . -B $PdgMainBuildDir "-DPDG_NODE_OUT_DIR=$((Resolve-Path $PdgNodeOutDir).Path)" | Out-Host
     $cmakeStatus = $LASTEXITCODE
@@ -488,15 +531,32 @@ function Build-Node {
         '(?m)^#define NODE_(?:MAJOR|MINOR|PATCH)_VERSION (\d+)')
     $nodeExpectedVersion = 'v' + (($nodeVersionParts | ForEach-Object { $_.Groups[1].Value }) -join '.')
 
-    # Require the executable, both core libraries, and matching version metadata.
-    $nodeLibExists = (Test-Path $nodeLibPath) -and (Test-Path $nodeBaseLibPath)
+    # Require the executable, complete static link inputs, and matching version metadata.
+    $nodeFfiLibPath = "$PdgNodeOutDir\$Config\lib\libffi.lib"
+    $nodeRustLibPath = "$PdgNodeOutDir\$Config\lib\node_crates.lib"
+    $nodeLiefLibPath = "$PdgNodeOutDir\$Config\lib\liblief.lib"
+    $nodeLibExists = (Test-Path $nodeLibPath) -and (Test-Path $nodeBaseLibPath) -and
+        (Test-Path $nodeFfiLibPath) -and (Test-Path $nodeRustLibPath) -and (Test-Path $nodeLiefLibPath)
     $nodeExeExists = Test-Path $nodeExePath
     $nodeVersionMatches = (Test-Path $nodeVersionStamp) -and
         ((Get-PDGSha256 $nodeVersionHeader) -eq (Get-PDGSha256 $nodeVersionStamp))
     $nodeVersionMatches = $nodeVersionMatches -and $nodeExeExists -and
         ((& $nodeExePath --version) -eq $nodeExpectedVersion)
 
+    if ($nodeVersionMatches) {
+        # Single quotes in JavaScript survive Windows PowerShell's native argument passing.
+        & $nodeExePath -e "if (typeof Temporal !== 'object') throw Error('Temporal support is required');"
+        $nodeVersionMatches = $LASTEXITCODE -eq 0
+    }
     if (-not $nodeLibExists -or -not $nodeExeExists -or -not $nodeVersionMatches) {
+        $nodeTimeoutMinutes = 60
+        if ($env:PDG_NODE_BUILD_TIMEOUT_MINUTES) {
+            if (-not [int]::TryParse($env:PDG_NODE_BUILD_TIMEOUT_MINUTES, [ref]$nodeTimeoutMinutes) -or
+                $nodeTimeoutMinutes -lt 1 -or $nodeTimeoutMinutes -gt 300) {
+                Write-Error-Status "PDG_NODE_BUILD_TIMEOUT_MINUTES must be an integer between 1 and 300."
+                return 1
+            }
+        }
         Write-Status "Building Node.js as a library..." "Yellow"
         Remove-Item $nodeVersionStamp -Force -ErrorAction SilentlyContinue
         $pythonPath = Find-NodePython
@@ -504,18 +564,18 @@ function Build-Node {
             Add-NodePythonPath -PythonPath $pythonPath
         }
         else {
-            Write-Warning-Status "Could not find Python 3.9-3.14 before running Node.js vcbuild.bat"
+            Write-Warning-Status "Could not find Python 3.10-3.15 before running Node.js vcbuild.bat"
         }
         
         Push-Location "deps\node"
         try {
             # Keep the build single-threaded, but let vcbuild regenerate project files when needed.
-            Write-Status "Running: cmd /c vcbuild.bat nosign" "Gray"
+            Write-Status "Running: cmd /c vcbuild.bat nosign v8temporal" "Gray"
             Write-Status "Using single-threaded build to prevent MSBuild hanging issues" "Yellow"
             $originalProcessors = $env:NUMBER_OF_PROCESSORS
             $env:NUMBER_OF_PROCESSORS = "1"
-            $process = Start-Process -FilePath "cmd" -ArgumentList @("/c", "vcbuild.bat", "nosign") -PassThru -NoNewWindow
-            $timeout = 60 * 60 * 1000  # 60 minutes timeout for single-threaded Node.js build
+            $process = Start-Process -FilePath "cmd" -ArgumentList @("/c", "vcbuild.bat", "nosign", "v8temporal") -PassThru -NoNewWindow
+            $timeout = $nodeTimeoutMinutes * 60 * 1000
             # Open the process handle before a timed wait so ExitCode remains available
             # in Windows PowerShell after the process exits.
             $null = $process.Handle
@@ -523,7 +583,7 @@ function Build-Node {
             if ($process.WaitForExit($timeout)) {
                 $BUILD_STATUS = $process.ExitCode
             } else {
-                Write-Error-Status "Node.js build timed out after 60 minutes. Terminating process..."
+                Write-Error-Status "Node.js build timed out after $nodeTimeoutMinutes minutes. Terminating process..."
                 $process.Kill()
                 $process.WaitForExit(10000)  # Wait up to 10 seconds for graceful termination
                 if (!$process.HasExited) {
@@ -537,6 +597,12 @@ function Build-Node {
             $env:NUMBER_OF_PROCESSORS = $originalProcessors
             
             if ($BUILD_STATUS -eq 0) {
+                # Cargo's archive lives in the generated-source tree, outside lib/.
+                $rustArchive = Get-ChildItem -Path "out\$Config\obj" -Filter node_crates.lib -Recurse |
+                    Select-Object -First 1
+                if (-not $rustArchive) { throw "Node.js Temporal archive node_crates.lib was not produced." }
+                New-Item -ItemType Directory -Path "out\$Config\lib" -Force | Out-Null
+                Copy-Item $rustArchive.FullName "out\$Config\lib\node_crates.lib" -Force
                 # Copy library files
                 if (Test-Path "$Config\lib\*.lib") {
                     Copy-Item "$Config\lib\*.lib" "out\$Config\" -Force
@@ -554,6 +620,9 @@ function Build-Node {
         $requiredFiles = @(
             "$PdgNodeOutDir\$Config\lib\libnode.lib",
             "$PdgNodeOutDir\$Config\lib\node_base.lib",
+            $nodeFfiLibPath,
+            $nodeLiefLibPath,
+            $nodeRustLibPath,
             "$PdgNodeOutDir\$Config\node.exe"
         )
         
@@ -569,6 +638,10 @@ function Build-Node {
             $buildActuallySucceeded = $false
         }
         
+        if ($buildActuallySucceeded) {
+            & $nodeExePath -e "if (typeof Temporal !== 'object') throw Error('Temporal support is required');"
+            if ($LASTEXITCODE -ne 0) { $buildActuallySucceeded = $false }
+        }
         if ($buildActuallySucceeded) {
             Write-Success-Status "Node.js build verification passed - all required files present"
             Copy-Item $nodeVersionHeader $nodeVersionStamp -Force
@@ -608,7 +681,8 @@ function Build-PDG-Node {
     Write-Host ""
     Write-Status "Building PDG Node.js module..." "Cyan"
 
-    $status = Build-Node -Config $Config -MSBUILD_PATH $MSBUILD_PATH -Verbose:$Verbose
+
+    $status = Build-Node -Config Release -MSBUILD_PATH $MSBUILD_PATH -Verbose:$Verbose
     if ($status -ne 0) { return $status }
 
     $moduleScript = Join-Path $PDG_ROOT "tools\make-node-module.ps1"
@@ -641,6 +715,8 @@ function Build-GLFW {
         [string]$MSBUILD_PATH,
         [switch]$Verbose
     )
+    if (-not (Test-PDGFeature Glfw)) { return 0 }
+
 
     if ($script:PDG_HEADLESS_BUILD) {
         Write-Status "Skipping GLFW build because the current PDG configuration is headless." "Yellow"
@@ -692,6 +768,8 @@ function Build-Chipmunk {
         [string]$MSBUILD_PATH,
         [switch]$Verbose
     )
+    if (-not (Test-PDGFeature Chipmunk)) { return 0 }
+
     
     Write-Status "Building Chipmunk Library..." "Yellow"
     Push-Location "$PdgBuildRoot\chipmunk"
@@ -766,7 +844,7 @@ function Build-PDG {
         [string]$Config,
         [string]$MSBUILD_PATH,
         [switch]$Verbose,
-        [string]$MSBuildTarget = "Build"
+        [string]$MSBuildTarget = "pdg"
     )
     
     $pdgExeName = if ($Config -eq "Debug") { "pdg-debug.exe" } else { "pdg.exe" }
@@ -839,7 +917,7 @@ function Build-PDG-Tests {
     $status = Build-LibjpegTurbo -Config $Config -MSBUILD_PATH $MSBUILD_PATH -Verbose:$Verbose
     if ($status -ne 0) { return $status }
     
-    $status = Build-Node -Config $Config -MSBUILD_PATH $MSBUILD_PATH -Verbose:$Verbose
+    $status = Build-Node -Config Release -MSBUILD_PATH $MSBUILD_PATH -Verbose:$Verbose
     if ($status -ne 0) { return $status }
     
     # Build the bunnymark and pdgmark targets
@@ -931,7 +1009,7 @@ function Build-PDG-Libs {
     $status = Build-LibjpegTurbo -Config $Config -MSBUILD_PATH $MSBUILD_PATH -Verbose:$Verbose
     if ($status -ne 0) { return $status }
     
-    $status = Build-Node -Config $Config -MSBUILD_PATH $MSBUILD_PATH -Verbose:$Verbose
+    $status = Build-Node -Config Release -MSBUILD_PATH $MSBUILD_PATH -Verbose:$Verbose
     if ($status -ne 0) { return $status }
     
     # Build the pdg-libs target
@@ -974,6 +1052,18 @@ if ($Clean) {
     Invoke-Clean
 }
 
+if ($Target -ieq "release") {
+    $releaseArguments = @()
+    if (-not [string]::IsNullOrWhiteSpace($Tag)) {
+        $releaseArguments += @("-Tag", $Tag)
+    }
+    $releaseScript = Join-Path $PDG_ROOT "tools\release-windows.ps1"
+    Write-Status "Running Windows release build, tests, and packaging..." "Cyan"
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $releaseScript @releaseArguments
+    exit $LASTEXITCODE
+}
+
+if ($Target -notin @('docs','clean','superclean')) {
 # Find MSBuild
 Write-Status "Looking for MSBuild..." "Cyan"
 $MSBUILD_PATH = Find-MSBuild
@@ -988,6 +1078,8 @@ Write-Status "Found MSBuild at: $MSBUILD_PATH" "Green"
 # Clean up any stuck MSBuild processes before starting
 Stop-StuckMSBuildProcesses
 
+}
+
 $script:PDG_HEADLESS_BUILD = Test-PDGHeadlessConfigured
 if ($script:PDG_HEADLESS_BUILD) {
     Write-Status "Detected headless PDG configuration (PDG_HEADLESS=ON)." "Cyan"
@@ -995,37 +1087,45 @@ if ($script:PDG_HEADLESS_BUILD) {
 
 # Handle different targets
 switch ($Target.ToLower()) {
-    "release" {
-        $releaseArguments = @()
-        if (-not [string]::IsNullOrWhiteSpace($Tag)) {
-            $releaseArguments += @("-Tag", $Tag)
-        }
-        $releaseScript = Join-Path $PDG_ROOT "tools\release-windows.ps1"
-        & $releaseScript @releaseArguments
+    "bcpp" {
+        $CMAKE_PATH = 'cmake'
+        $pdgBuildRoot = $PdgBuildRoot
+        . (Join-Path $PSScriptRoot 'tools\build-bcpp.ps1')
+        if (-not (Build-BcppIfNeeded -RepoRoot $PSScriptRoot -VsGenerator 'Visual Studio 17 2022')) { exit 1 }
+    }
+    "js-interfaces" {
+        & (Join-Path $PSScriptRoot 'make.ps1') -Target bcpp
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+        & cmake --build $PdgMainBuildDir --config $Config --target pdg_js2native pdg_common_interfaces pdg_v8_interfaces
         if ($LASTEXITCODE -ne 0) { exit 1 }
     }
-
+    "docs" {
+        & bash (Join-Path $PSScriptRoot 'tools\build-docs.sh')
+        if ($LASTEXITCODE -ne 0) { exit 1 }
+    }
+    "superclean" {
+        Invoke-Clean
+        Remove-Item (Join-Path $PSScriptRoot 'build') -Recurse -Force
+    }
     "pdg" {
-        # Build all dependencies and PDG
-        $status = Build-Node -Config $Config -MSBUILD_PATH $MSBUILD_PATH -Verbose:$Verbose
+        # The embedded Node executable uses Release dependencies in every
+        # configuration (see src/CMakeLists.txt), including a Debug PDG build.
+        $status = Build-Node -Config Release -MSBUILD_PATH $MSBUILD_PATH -Verbose:$Verbose
         if ($status -ne 0) { exit 1 }
 
         $status = Update-PDGCMakeConfiguration
         if ($status -ne 0) { exit 1 }
         
-        $status = Build-GLFW -Config $Config -MSBUILD_PATH $MSBUILD_PATH -Verbose:$Verbose
+        $status = Build-GLFW -Config Release -MSBUILD_PATH $MSBUILD_PATH -Verbose:$Verbose
         if ($status -ne 0) { exit 1 }
         
-        $status = Build-Chipmunk -Config $Config -MSBUILD_PATH $MSBUILD_PATH -Verbose:$Verbose
+        $status = Build-Chipmunk -Config Release -MSBUILD_PATH $MSBUILD_PATH -Verbose:$Verbose
         if ($status -ne 0) { exit 1 }
         
-        $status = Build-LibjpegTurbo -Config $Config -MSBUILD_PATH $MSBUILD_PATH -Verbose:$Verbose
+        $status = Build-LibjpegTurbo -Config Release -MSBUILD_PATH $MSBUILD_PATH -Verbose:$Verbose
         if ($status -ne 0) { exit 1 }
         
         $status = Build-PDG -Config $Config -MSBUILD_PATH $MSBUILD_PATH -Verbose:$Verbose
-        if ($status -ne 0) { exit 1 }
-        
-        $status = Build-PDG-Node -Config $Config -MSBUILD_PATH $MSBUILD_PATH -Verbose:$Verbose
         if ($status -ne 0) { exit 1 }
         
         # Final cleanup to ensure all processes are terminated

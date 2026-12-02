@@ -1,3 +1,5 @@
+#include "rig-profile.h"
+#include "joint-solver-budget.h"
 // -----------------------------------------------
 // spritemanager.cpp
 //
@@ -29,9 +31,13 @@
 
 
 #include "pdg_project.h"
+#include "pdg/sys/layergroup.h"
 #include "pdg/sys/animationcontroller.h"
 #include <stdexcept>
 #include <map>
+#include <set>
+#include <tuple>
+#include <memory>
 #include <cmath>
 #include <algorithm>
 #include "pdg/sys/animationphysics.h"
@@ -40,6 +46,9 @@
 #include "pdg/sys/spritelayer.h"
 #include "pdg/sys/camera.h"
 #include "pdg/sys/particle.h"
+#ifndef PDG_NO_SOUND
+#include "pdg/sys/sound.h"
+#endif
 #include "pdg/sys/tilelayer.h"
 #include "pdg/sys/os.h"
 
@@ -109,47 +118,71 @@ void SpriteManager::finishLayerTraversal() {
 namespace { std::map<cpBody*,Sprite*> rootBodyOwners; }
 void SpriteManager::registerBody(cpBody* body,Sprite* sprite){if(sprite)rootBodyOwners[body]=sprite;else rootBodyOwners.erase(body);}
 Sprite* SpriteManager::bodyOwner(cpBody* body){
-    if(auto* rig=AnimationPhysicsRig::find(body))return static_cast<Sprite*>(rig->owner);
+    if(auto* rig=RigPhysicsRig::find(body))return static_cast<Sprite*>(rig->owner);
     auto found=rootBodyOwners.find(body);return found==rootBodyOwners.end()?nullptr:found->second;
 }
-void SpriteManager::stepAnimationPhysics(double elapsed) {
+void SpriteManager::stepRigPhysics(double elapsed) {
     LayerTraversalScope traversal(*this);
+#ifdef PDG_USE_CHIPMUNK_PHYSICS
+    const auto hasDynamicJoinedBodies=[](const Sprite* sprite) {
+        bool rig=false;
 #ifdef PDG_SPRITER_SUPPORT
-    const auto hasDynamicRigBodies=[](const Sprite* sprite) {
-        if(!sprite->mAnimationPhysics)return false;
-        // Assembly queries intentionally exclude removed limbs and accessories.
-        // Those bodies still share this physics world and need the same stable
-        // steps/iterations after the animated skeleton returns to Kinematic.
-        return std::any_of(sprite->mParts.begin(),sprite->mParts.end(),[](const Part* part) {
-            return part->physics.getMode()==physicsBody_Dynamic;
+        rig=bool(sprite->mRigPhysics);
+#endif
+        const auto joined=[](const PhysicsBody& body){return body.getMode()==physicsBody_Dynamic &&
+            (body.getJointCount()>0 || body.getConstraintCount()>0);};
+        if(joined(sprite->physics))return true;
+        return std::any_of(sprite->mParts.begin(),sprite->mParts.end(),[&](const Part* part) {
+            return part->physics.getMode()==physicsBody_Dynamic && (rig || joined(part->physics));
         });
     };
-    // Articulated drives and contacts need small steps, including when the
-    // animation timer is late. Advance the whole shared space together with the
-    // sampled animation targets; subdividing only the solver would hold stale
-    // drive forces and kinematic targets throughout the catch-up interval.
+    // All articulated bodies share stable steps, whether authored directly or
+    // activated from a rig. Controlled rigs resample targets on fine substeps;
+    // free ragdolls bound impact sampling and correct remaining error later.
     ms_delta maxRigStep=SPRITE_TIMER_INTERVAL_MS;
     bool articulated=false;
     if(elapsed>1) {
         for(auto* layer=mFirstLayer;layer;layer=layer->mNextLayer)
             if(layer->mUseChipmunkPhysics)
                 for(auto* sprite=layer->mFirstSprite;sprite;sprite=sprite->mNextSprite)
-                    if(hasDynamicRigBodies(sprite)) {
+                    if(hasDynamicJoinedBodies(sprite)) {
                         articulated=true;
-                        if(sprite->mAnimationPhysics->definition().bodies.size()>8)maxRigStep=std::min(maxRigStep,ms_delta(5));
-                        // A fast chain can rotate through a large angle even
-                        // in 5 ms. Keep angular travel near one degree per solve
-                        // so curved pivot paths do not pull the links apart.
-                        for(auto* part:sprite->mParts)if(part->physics.isPresent()) {
-                            const double speed=std::abs(part->physics.getAngularVelocity());
+                        const auto count=std::count_if(sprite->mParts.begin(),sprite->mParts.end(),[](const Part* part){return part->physics.isPresent();});
+                        bool freeRig=false;
+#ifdef PDG_SPRITER_SUPPORT
+                        freeRig=sprite->mRigPhysics && sprite->getRigPhysicsMode()==rigPhysics_Dynamic;
+#endif
+                        if(freeRig) {
+                            maxRigStep=std::min(maxRigStep,ms_delta(5));
+                            continue; // Avoid the former 1 ms high-speed resampling.
+                        }
+                        if(count>8)maxRigStep=std::min(maxRigStep,ms_delta(5));
+                        const auto angularStep=[&](const PhysicsBody& body) {
+                            const double speed=std::abs(body.getAngularVelocity());
                             if(speed>0)maxRigStep=std::min(maxRigStep,
                                 ms_delta(std::max(1.0,std::min(double(maxRigStep),std::floor(20.0/speed)))));
-                        }
+                        };
+                        if(sprite->physics.isPresent())angularStep(sprite->physics);
+                        for(auto* part:sprite->mParts)if(part->physics.isPresent())angularStep(part->physics);
                     }
     }
     if(articulated && elapsed>maxRigStep) {
+#ifdef PDG_SPRITER_SUPPORT
+        // Free bodies do not track the desired pose. Evaluate that pose once
+        // with the full frame delta, then reuse it during collision substeps.
+        RetainedFrame<Sprite> freeSprites;
+        for(auto* layer=mFirstLayer;layer;layer=layer->mNextLayer)
+            if(layer->mUseChipmunkPhysics && layer->mAnimating)
+                for(auto* sprite=layer->mFirstSprite;sprite;sprite=sprite->mNextSprite)
+                    if(sprite->mRigPhysics && sprite->getRigPhysicsMode()==rigPhysics_Dynamic && !sprite->mAnimationPrepared)
+                        freeSprites.add(sprite);
+        for(auto* sprite:freeSprites.items)if(sprite->mLayer && !sprite->mAnimationPrepared) {
+            sprite->advanceAnimation(elapsed);
+            sprite->mAnimationPrepared=sprite->mLayer!=nullptr;
+        }
+#endif
         const unsigned count=unsigned(std::ceil(elapsed/maxRigStep));
-        for(unsigned n=0;n<count;++n)stepAnimationPhysics(elapsed/count);
+        for(unsigned n=0;n<count;++n)stepRigPhysics(elapsed/count);
         return;
     }
 #endif
@@ -166,7 +199,7 @@ void SpriteManager::stepAnimationPhysics(double elapsed) {
                 body.beginKinematicStep();
             };
             capture(sprite->physics);
-            for (auto* part : sprite->mParts) { part->syncPhysicsSolver(); if (!part->mAnimationPhysicsBody) capture(part->physics); }
+            for (auto* part : sprite->mParts) { part->syncPhysicsSolver(); if (!part->mRigPhysicsBody) capture(part->physics); }
         }
     }
     for (auto* layer=mFirstLayer; layer; layer=layer->mNextLayer) {
@@ -181,21 +214,22 @@ void SpriteManager::stepAnimationPhysics(double elapsed) {
         if (layer->mUseChipmunkPhysics) layer->advanceParticles(seconds);
     for (auto* sprite : sprites.items) {
         if (!sprite->mLayer) continue;
-        if (sprite->mLayer->mAnimating) {
+        bool preparedFree=false;
+        preparedFree=sprite->mAnimationPrepared && sprite->mRigPhysics && sprite->getRigPhysicsMode()==rigPhysics_Dynamic;
+        if (sprite->mLayer->mAnimating && !preparedFree) {
             sprite->advanceAnimation(elapsed);
             sprite->mAnimationPrepared=sprite->mLayer != nullptr;
         }
-#if defined(PDG_SPRITER_SUPPORT)
-        try { sprite->prepareAnimationPhysics(elapsed); }
-        catch (const std::exception& error) { sprite->mAnimationRigError=error.what(); sprite->releaseAnimationPhysics(); }
-#endif
+        try { sprite->prepareRigPhysics(elapsed); }
+        catch (const std::exception& error) { sprite->mAnimationRigError=error.what(); sprite->releaseRigPhysics(); }
     }
     // Resolve all mounts after independent clips, before collecting world targets.
     for (auto* sprite : sprites.items)
-        if (sprite->mLayer && !sprite->mAttachmentPart) sprite->updatePartAttachments();
+        if (sprite->mLayer && !sprite->mAttachmentPart) {detail::RigProfile::Scope profile(detail::RigProfile::Attachments);sprite->updatePartAttachments();}
     for (auto* body : bodies.items) body->prepareKinematicStep(seconds);
     if (seconds>0) {
         std::vector<PhysicsBody*> constraintBodies;
+        {detail::RigProfile::Scope bodyProfile(detail::RigProfile::BodyPrepare);
         for (auto* layer=mFirstLayer; layer; layer=layer->mNextLayer)
             for (auto* sprite=layer->mFirstSprite; sprite; sprite=sprite->mNextSprite) {
                 if (sprite->physics != PhysicsBody::NoPhysics) {
@@ -214,21 +248,37 @@ void SpriteManager::stepAnimationPhysics(double elapsed) {
             particle->physics->prepareWorldStep(seconds);
             constraintBodies.push_back(particle->physics.operator->());
         }
-        for(auto* layer=mFirstLayer;layer;layer=layer->mNextLayer)
+        }
+        for(auto* layer=mFirstLayer;layer;layer=layer->mNextLayer) {
+            detail::RigProfile::Scope profile(detail::RigProfile::Colliders);
             layer->prepareColliders(layer->mUseChipmunkPhysics ? mSpace : nullptr);
+        }
+        RetainedFrame<PhysicsBody> constraintLease;for(auto* body:constraintBodies)constraintLease.add(body);
         PhysicsBody::prepareConstraints(constraintBodies);
         const int savedIterations=cpSpaceGetIterations(mSpace);
-#ifdef PDG_SPRITER_SUPPORT
-        // Long articulated chains need enough solver passes to propagate the
-        // contact and motor impulses through their pivots in the same step.
+#ifdef PDG_USE_CHIPMUNK_PHYSICS
+        // Driven chains propagate target impulses within the step. Free
+        // ragdolls use the normal world passes and carry residual error onward.
         int iterations=savedIterations;
         for(auto* sprite:sprites.items)
-            if(sprite->mLayer && hasDynamicRigBodies(sprite))
-                iterations=std::max(iterations,std::min(64,8+2*int(sprite->mAnimationPhysics->definition().bodies.size())));
+            if(sprite->mLayer && hasDynamicJoinedBodies(sprite)
+            ) {
+                int required=std::min(64,8+2*int(std::count_if(sprite->mParts.begin(),sprite->mParts.end(),[](const Part* part){return part->physics.isPresent();})));
+#ifdef PDG_SPRITER_SUPPORT
+                if(sprite->mRigPhysics && sprite->getRigPhysicsMode()==rigPhysics_Dynamic)required=32;
+#endif
+                iterations=std::max(iterations,required);
+            }
         cpSpaceSetIterations(mSpace,iterations);
 #endif
-        cpSpaceStep(mSpace,seconds);
+        {detail::RigProfile::Scope profile(detail::RigProfile::World);
+            detail::RigProfile::add(detail::RigProfile::Substeps);
+            detail::RigProfile::maximum(detail::RigProfile::MaxSubstepUs,std::uint64_t(seconds*1e6));
+            detail::RigProfile::add(detail::RigProfile::WorldPasses,cpSpaceGetIterations(mSpace));
+            if(detail::RigProfile::enabled())cpSpaceEachConstraint(mSpace,[](cpConstraint*,void*){detail::RigProfile::add(detail::RigProfile::Constraints);},nullptr);
+            detail::JointSolverStep solverStep;cpSpaceStep(mSpace,seconds);}
         cpSpaceSetIterations(mSpace,savedIterations);
+        {detail::RigProfile::Scope profile(detail::RigProfile::FinishJoints);PhysicsBody::finishNativeJoints(constraintBodies,seconds);}
     }
     // Observe solved velocities before restoring temporary kinematic sweep rates.
     // Break callbacks run outside cpSpaceStep, where topology edits are safe.
@@ -252,17 +302,13 @@ void SpriteManager::stepAnimationPhysics(double elapsed) {
     for (auto* sprite : sprites.items) {
         if (!sprite->mLayer) continue;
         if (sprite->physics != PhysicsBody::NoPhysics) sprite->physics->publishWorldStep();
-#if defined(PDG_SPRITER_SUPPORT)
-        try { sprite->publishAnimationPhysics(); }
-        catch (const std::exception& error) { sprite->mAnimationRigError=error.what(); sprite->releaseAnimationPhysics(); }
-#endif
+        try { sprite->publishRigPhysics(); }
+        catch (const std::exception& error) { sprite->mAnimationRigError=error.what(); sprite->releaseRigPhysics(); }
         sprite->refreshPartPhysics();
-#if defined(PDG_SPRITER_SUPPORT)
-        sprite->finishAnimationPhysics();
-#endif
+        sprite->finishRigPhysics();
     }
     for (auto* sprite : sprites.items)
-        if (sprite->mLayer && !sprite->mAttachmentPart) sprite->updatePartAttachments();
+        if (sprite->mLayer && !sprite->mAttachmentPart) {detail::RigProfile::Scope profile(detail::RigProfile::Attachments);sprite->updatePartAttachments();}
 }
 
 cpBool
@@ -341,8 +387,8 @@ SpriteManager::ChipmunkSpriteCollisionPostSolveFunc(cpArbiter *arb, cpSpace *spa
 	CHIPMUNK_DEBUG_ONLY(OS::_DOUT("SpriteManager::ChipmunkSpriteCollisionPostSolveFunc calling notifyCollisionAction sprite"));
     s1->mLayer->notifyCollisionAction(Sprite::action_CollideSprite, s1, normal, impulse, force, kineticEnergy, arb,
 		#ifdef PDG_SPRITER_SUPPORT
-            AnimationPhysicsRig::find(sprite1) && s1->getAnimationRig() ? s1->getAnimationRig()->getBone(AnimationPhysicsRig::find(sprite1)->definition().bodies[AnimationPhysicsRig::find(sprite1)->bodyIndex(sprite1)].bone).name.c_str() : nullptr,
-            AnimationPhysicsRig::find(sprite2) && s2->getAnimationRig() ? s2->getAnimationRig()->getBone(AnimationPhysicsRig::find(sprite2)->definition().bodies[AnimationPhysicsRig::find(sprite2)->bodyIndex(sprite2)].bone).name.c_str() : nullptr,
+            RigPhysicsRig::find(sprite1) && s1->getAnimationRig() ? s1->getAnimationRig()->getBone(RigPhysicsRig::find(sprite1)->definition().bodies[RigPhysicsRig::find(sprite1)->bodyIndex(sprite1)].bone).name.c_str() : nullptr,
+            RigPhysicsRig::find(sprite2) && s2->getAnimationRig() ? s2->getAnimationRig()->getBone(RigPhysicsRig::find(sprite2)->definition().bodies[RigPhysicsRig::find(sprite2)->bodyIndex(sprite2)].bone).name.c_str() : nullptr,
 			cpArbiterIsFirstContact(arb),
 		#endif // PDG_SPRITER_SUPPORT
 		s2);
@@ -468,6 +514,8 @@ SpriteManager::SpriteManager(EventManager* eventMgr, TimerManager* timerMgr, Sce
 	eventMgr->addHandler(this, eventType_MouseDown);
 	eventMgr->addHandler(this, eventType_MouseUp);
 	eventMgr->addHandler(this, eventType_MouseMove);
+    eventMgr->addHandler(this, eventType_MouseEnter);
+    eventMgr->addHandler(this, eventType_MouseLeave);
 
 	timerMgr->startTimer(SPRITE_LAYER_TIMER_ID, SPRITE_TIMER_INTERVAL_MS,
 						 timer_Repeating, UserData::makeUserDataFromPointer(this, data_DoNothing) );
@@ -499,6 +547,8 @@ SpriteManager::~SpriteManager() {
 }
 
 void SpriteManager::advance(double elapsedMs) {
+    detail::RigProfile::Scope updateProfile(detail::RigProfile::Update);
+    detail::RigProfile::add(detail::RigProfile::SimulatedUs,std::uint64_t(elapsedMs*1000));
     if (!mFirstLayer) return;
 			SpriteLayerInfo evntInfo;
 			// Animate all the layers to their position at the next draw loop
@@ -514,7 +564,7 @@ void SpriteManager::advance(double elapsedMs) {
             for (auto* preparing=mFirstLayer; preparing && (!mScene || !mScene->isDisposed()); preparing=preparing->mNextLayer) {
                 SpriteLayerInfo pre;
                 pre.actingLayer=preparing; pre.action=SpriteLayer::action_PreAnimateLayer;
-                preparing->postEvent(eventType_SpriteLayer, &pre);
+                {detail::RigProfile::Scope profile(detail::RigProfile::PreEvents);preparing->postEvent(eventType_SpriteLayer, &pre);}
             }
 
           #ifdef PDG_USE_CHIPMUNK_PHYSICS
@@ -523,27 +573,231 @@ void SpriteManager::advance(double elapsedMs) {
             // to the time it actually took, we get erratic movement. Instead we
             // try to do a lot of simulations with a small step decoupled from the
             // drawing loop and that seems to work well
-            if (!mScene || !mScene->isDisposed()) stepAnimationPhysics(elapsedMs);
+            if (!mScene || !mScene->isDisposed()) stepRigPhysics(elapsedMs);
           #endif
 
 			layer=mFirstLayer;
 			while (layer && (!mScene || !mScene->isDisposed())) {
-				layer->animateLayer(elapsedMs);
+				{detail::RigProfile::Scope profile(detail::RigProfile::LayerAnimation);layer->animateLayer(elapsedMs);}
 				SpriteLayerInfo evntInfo3;
 				evntInfo3.actingLayer = layer;
 				evntInfo3.action = SpriteLayer::action_PostAnimateLayer;
-				layer->postEvent(eventType_SpriteLayer, &evntInfo3);
+				{detail::RigProfile::Scope profile(detail::RigProfile::PostEvents);layer->postEvent(eventType_SpriteLayer, &evntInfo3);}
 				layer = layer->mNextLayer;
 			}
 			SpriteLayerInfo evntInfo4;
 			evntInfo4.actingLayer = mLastLayer;
 			evntInfo4.action = SpriteLayer::action_AnimationComplete;
             if(mLastLayer && (!mScene || !mScene->isDisposed()))mLastLayer->postEvent(eventType_SpriteLayer, &evntInfo4);
+#ifndef PDG_NO_SOUND
+            if(!mScene)SoundManager::advanceOwnerAudio(elapsedMs/1000);
+#endif
 
 }
 
 // return true if completely handled
+#ifndef PDG_NO_GUI
+namespace {
+template<class T> T* pointerObject(const std::weak_ptr<EventEmitter*>& weak) {
+    auto life=weak.lock();return life && *life ? dynamic_cast<T*>(*life) : nullptr;
+}
+Port* pointerPort(const std::weak_ptr<Port*>& weak) {auto life=weak.lock();return life?*life:nullptr;}
+struct PointerTarget {
+    std::weak_ptr<EventEmitter*> sprite,layer,camera;
+    SpriteTouchInfo info{};
+    bool consumed=false;
+    bool same(const PointerTarget& other) const {
+        auto* s=pointerObject<Sprite>(sprite);
+        return s && s==pointerObject<Sprite>(other.sprite) &&
+            pointerObject<SpriteLayer>(layer)==pointerObject<SpriteLayer>(other.layer) &&
+            pointerObject<Camera>(camera)==pointerObject<Camera>(other.camera);
+    }
+};
+struct SpritePointerState {
+    std::weak_ptr<Port*> port;
+    MouseInfo last{};
+    std::vector<PointerTarget> hover;
+    std::map<int,std::vector<PointerTarget>> down;
+    uint64 revision=0;
+};
+using SpritePointerKey=std::tuple<Port*,int,uint64>;
+std::map<SpritePointerKey,std::shared_ptr<SpritePointerState>>& spritePointers() {
+    static std::map<SpritePointerKey,std::shared_ptr<SpritePointerState>> states;return states;
+}
+}
+bool SpriteManager::dispatchPointer(EventEmitter* emitter,long type,void* data,bool scenesOnly,bool refresh) {
+    if(!data)return false;
+    if((type==eventType_MouseEnter || type==eventType_MouseLeave) &&
+       static_cast<MouseTrackingInfo*>(data)->trackingRef!=0)return false;
+    const auto mouse=*static_cast<MouseInfo*>(data);
+    if(!std::isfinite(mouse.mousePos.x)||!std::isfinite(mouse.mousePos.y))return false;
+    auto* port=mouse.port;
+    if(!port)port=GraphicsManager::instance().getMainPort();
+    if(!port)return false;
+    auto& states=spritePointers();
+    for(auto it=states.begin();it!=states.end();) {
+        if(!pointerPort(it->second->port))it=states.erase(it);else ++it;
+    }
+    const SpritePointerKey key{port,int(mouse.deviceKind),mouse.deviceKind?mouse.contactId:0};
+    auto& entry=states[key];if(!entry){entry=std::make_shared<SpritePointerState>();entry->port=port->mPointerLifetime;}
+    auto state=entry;const auto revision=++state->revision;state->last=mouse;state->last.port=port;
+    state->last.camera=nullptr; // Never persist borrowed raw camera pointers.
+
+    auto layers=Scene::layersInDrawOrder();
+    if(!scenesOnly) {
+        std::vector<SpriteLayer*> legacy;
+        for(auto* l=instance().mFirstLayer;l;l=l->mNextLayer)legacy.push_back(l);
+        legacy.insert(legacy.end(),layers.begin(),layers.end());layers=std::move(legacy);
+    }
+    // Callback removal/disposal must not destroy traversed managers or layers.
+    struct Traversal {
+        SpriteManager* manager;Scene* scene;bool retained;
+        explicit Traversal(SpriteManager* m):manager(m),scene(m->mScene),retained(scene && scene->refs>0) {
+            if(retained)scene->addRef();++manager->mLayerUpdateDepth;
+        }
+        ~Traversal(){manager->finishLayerTraversal();if(scene){scene->finishDisposal();if(retained)scene->release();}}
+    };
+    std::vector<std::unique_ptr<Traversal>> guards;std::set<SpriteManager*> guarded;
+    auto guard=[&](SpriteLayer* l){if(l && l->mManager && guarded.insert(l->mManager).second)guards.emplace_back(new Traversal(l->mManager));};
+    for(auto* l:layers)guard(l);
+    for(const auto& old:state->hover)guard(pointerObject<SpriteLayer>(old.layer));
+    for(const auto& [button,targets]:state->down)for(const auto& old:targets)guard(pointerObject<SpriteLayer>(old.layer));
+
+    auto deliver=[&](const PointerTarget& target,long touchType,bool cancelled=false) {
+        auto* sprite=pointerObject<Sprite>(target.sprite);auto* layer=pointerObject<SpriteLayer>(target.layer);
+        auto* camera=pointerObject<Camera>(target.camera);
+        if(!sprite || !layer || !camera || sprite->getLayer()!=layer)return false;
+        RetainedFrame<Sprite> spriteLease;spriteLease.add(sprite);
+        RetainedFrame<Camera> cameraLease;cameraLease.add(camera);
+        auto info=target.info;
+        if(touchType==Sprite::touch_MouseLeave) {
+            static_cast<MouseInfo&>(info)=mouse;
+            info.cameraPos=camera->viewToWorld(mouse.mousePos);
+            if(layer->getEffectiveCamera()==camera)info.layerPos=layer->portToLayer(mouse.mousePos);
+        }
+        info.touchType=touchType;info.cancelled=cancelled;
+        info.touchedSprite=sprite;info.inLayer=layer;info.camera=camera;info.port=port;
+        auto* scene=(layer->mManager ? layer->mManager->mScene : nullptr);
+        if((scene && scene->isDisposed()) || (layer->mManager &&
+           std::find(layer->mManager->mDeferredLayerCleanup.begin(),layer->mManager->mDeferredLayerCleanup.end(),layer)!=layer->mManager->mDeferredLayerCleanup.end()))return false;
+        bool handled=sprite->emitEvent(sprite,eventType_SpriteTouch,&info);
+        if(!handled && pointerPort(state->port) && sprite->getLayer()==layer && (!scene || !scene->isDisposed()))
+            handled=layer->emitEvent(sprite,eventType_SpriteTouch,&info);
+        if(!handled && pointerPort(state->port) && scene && !scene->isDisposed())handled=scene->postEvent(eventType_SpriteTouch,&info,sprite);
+        if(!handled && pointerPort(state->port) && sprite->getLayer()==layer && (!scene || !scene->isDisposed()))
+            handled=EventManager::instance().postEvent(eventType_SpriteTouch,&info,sprite);
+        return handled;
+    };
+    auto eligible=[&](const PointerTarget& target,bool hover) {
+        auto* sprite=pointerObject<Sprite>(target.sprite);auto* layer=pointerObject<SpriteLayer>(target.layer);auto* camera=pointerObject<Camera>(target.camera);
+        if(!sprite || !layer || !camera || sprite->getLayer()!=layer || layer->mPort!=port || layer->isHidden() ||
+           layer->getEffectiveCamera()!=camera || !camera->canPick())return false;
+        if(layer->mManager && std::find(layer->mManager->mDeferredLayerCleanup.begin(),layer->mManager->mDeferredLayerCleanup.end(),layer)!=layer->mManager->mDeferredLayerCleanup.end())return false;
+        if(layer->mLayerGroup && !layer->mLayerGroup->isInputEnabled())return false;
+        if(auto* scene=(layer->mManager ? layer->mManager->mScene : nullptr);scene && (!scene->isInputEnabled() || (hover && !scene->getHoverEnabled())))return false;
+        return hover ? layer->getHoverEnabled() && sprite->wantsMouseOver : sprite->wantsClicks;
+    };
+    auto oldHover=state->hover;
+    const bool leaving=type==eventType_MouseLeave || mouse.cancelled;
+    if(leaving) {
+        auto oldDown=std::move(state->down);state->down.clear();state->hover.clear();
+        for(const auto& [button,targets]:oldDown)for(const auto& old:targets) {
+            deliver(old,Sprite::touch_MouseUp,true);if(state->revision!=revision)return false;
+        }
+        for(const auto& old:oldHover){deliver(old,Sprite::touch_MouseLeave,mouse.cancelled);if(state->revision!=revision)break;}
+        if(state->revision==revision)states.erase(key);
+        return false;
+    }
+    std::vector<PointerTarget> interrupted;
+    for(auto& [button,targets]:state->down) {
+        for(const auto& target:targets)if(!eligible(target,false))interrupted.push_back(target);
+        std::erase_if(targets,[&](const auto& target){return !eligible(target,false);});
+    }
+    for(const auto& target:interrupted){deliver(target,Sprite::touch_MouseUp,true);if(state->revision!=revision)return false;}
+    const bool hovering=mouse.deviceKind==0 && (type==eventType_MouseMove || type==eventType_MouseEnter || refresh);
+    if(!hovering && type!=eventType_MouseDown && type!=eventType_MouseUp)return false;
+    std::vector<PointerTarget> hits;
+    for(auto li=layers.rbegin();li!=layers.rend();++li) {
+        auto* layer=*li;if(layer->mPort!=port)continue;
+        auto* scene=(layer->mManager ? layer->mManager->mScene : nullptr);
+        if(hovering && (!layer->getHoverEnabled() || (scene && !scene->getHoverEnabled())))continue;
+        auto* camera=layer->getEffectiveCamera();if(!camera)continue;
+        for(auto* sprite=layer->mLastSprite;sprite;sprite=sprite->mPrevSprite) {
+            if(!(hovering?sprite->wantsMouseOver:sprite->wantsClicks) || !sprite->hitTestInCamera(mouse.mousePos,camera))continue;
+            PointerTarget target;target.sprite=sprite->eventLifetime();target.layer=layer->eventLifetime();target.camera=camera->eventLifetime();
+            static_cast<MouseInfo&>(target.info)=mouse;
+            target.info.camera=camera;target.info.cameraPos=camera->viewToWorld(mouse.mousePos);
+            target.info.layerPos=layer->portToLayer(mouse.mousePos);hits.push_back(target);
+        }
+    }
+    auto contains=[](const std::vector<PointerTarget>& list,const PointerTarget& target) {
+        return std::find_if(list.begin(),list.end(),[&](const auto& item){return item.same(target);})!=list.end();
+    };
+    bool handled=false;
+    if(hovering) {
+        state->hover.clear();
+        // Geometric exits precede entry into a new target.
+        for(const auto& old:oldHover)if(!contains(hits,old)) {
+            deliver(old,Sprite::touch_MouseLeave);
+            if(state->revision!=revision)return false;
+        }
+        for(auto& hit:hits) {
+            if(!eligible(hit,true))continue;
+            auto previous=std::find_if(oldHover.begin(),oldHover.end(),[&](const auto& old){return old.same(hit);});
+            state->hover.push_back(hit);
+            bool consumed=false;
+            if(previous==oldHover.end())consumed=deliver(hit,Sprite::touch_MouseEnter);
+            if(state->revision!=revision)return consumed;
+            if(!refresh && eligible(hit,true)){bool moved=deliver(hit,Sprite::touch_MouseMove);consumed|=moved;}
+            else if(previous!=oldHover.end())consumed=previous->consumed;
+            if(state->revision!=revision)return consumed;
+            state->hover.back().consumed=consumed;
+            if(consumed){handled=true;break;}
+        }
+        for(const auto& old:oldHover)if(contains(hits,old) && !contains(state->hover,old)) {
+            deliver(old,Sprite::touch_MouseLeave);
+            if(state->revision!=revision)return handled;
+        }
+    } else {
+        auto pressed=state->down[mouse.buttonNumber];state->down.erase(mouse.buttonNumber);
+        for(const auto& hit:hits) {
+            if(!eligible(hit,false))continue;
+            if(type==eventType_MouseDown)state->down[mouse.buttonNumber].push_back(hit);
+            bool consumed=deliver(hit,type==eventType_MouseDown?Sprite::touch_MouseDown:Sprite::touch_MouseUp);
+            if(state->revision!=revision)return consumed;
+            if(type==eventType_MouseUp && contains(pressed,hit)) {
+                bool clicked=deliver(hit,Sprite::touch_MouseClick);consumed|=clicked;
+                if(state->revision!=revision)return consumed;
+            }
+            if(consumed){handled=true;break;}
+        }
+    }
+    if(mouse.deviceKind && type==eventType_MouseUp && state->revision==revision)states.erase(key);
+    return handled;
+}
+void SpriteManager::refreshPointerHover(Port* port) {
+    std::vector<std::shared_ptr<SpritePointerState>> snapshot;
+    for(const auto& [key,state]:spritePointers())if(pointerPort(state->port)==port && std::get<1>(key)==0)snapshot.push_back(state);
+    for(const auto& state:snapshot){auto mouse=state->last;dispatchPointer(nullptr,eventType_MouseMove,&mouse,false,true);}
+}
+void SpriteManager::cancelPointerInput() {
+    auto snapshot=spritePointers();
+    for(const auto& [key,state]:snapshot)if(auto life=state->port.lock();life && *life) {
+        auto mouse=state->last;mouse.cancelled=true;dispatchPointer(nullptr,eventType_MouseMove,&mouse);
+    }
+}
+#endif
+
 bool SpriteManager::handleEvent(EventEmitter* inEmitter, long inEventType, void* inEventData) noexcept {
+#ifndef PDG_NO_GUI
+    if (inEventType==eventType_MouseDown || inEventType==eventType_MouseUp || inEventType==eventType_MouseMove ||
+        inEventType==eventType_MouseEnter || inEventType==eventType_MouseLeave) {
+        try { return dispatchPointer(inEmitter,inEventType,inEventData); }
+        catch(const std::exception& error) { DEBUG_PRINT("Pointer dispatch failed: %s",error.what());return false; }
+    }
+    if (!mScene && inEventType==eventType_PortDraw && inEventData)
+        refreshPointerHover(static_cast<PortDrawInfo*>(inEventData)->port);
+#endif
     struct DispatchScenes { bool active; EventEmitter* emitter;long type;void* data;
         ~DispatchScenes(){if(active)Scene::dispatch(emitter,type,data);}
     } dispatch{!mScene && inEventType!=eventType_Timer,inEmitter,inEventType,inEventData};
@@ -624,12 +878,14 @@ bool SpriteManager::handleEvent(EventEmitter* inEmitter, long inEventType, void*
                         if (infoP->port->mLayerDrawingCamera && infoP->port->mLayerDrawingCamera->isHidden()) {
                             layer=layer->mNextLayer;continue;
                         }
-                        layer->drawLayer();
+                        try { layer->drawLayer(); }
+                        catch (const std::exception& error) { DEBUG_PRINT("Layer drawing failed: %s",error.what()); }
+                        catch (...) { DEBUG_PRINT("Layer drawing callback failed"); }
                     }
 					SpriteLayerInfo evntInfo3;
 					evntInfo3.actingLayer = layer;
 					evntInfo3.action = SpriteLayer::action_PostDrawLayer;
-					layer->postEvent(eventType_SpriteLayer, &evntInfo3);
+					{detail::RigProfile::Scope profile(detail::RigProfile::PostEvents);layer->postEvent(eventType_SpriteLayer, &evntInfo3);}
 				}
 				layer = layer->mNextLayer;
 			}
@@ -642,62 +898,7 @@ bool SpriteManager::handleEvent(EventEmitter* inEmitter, long inEventType, void*
 	}
 #endif // !PDG_NO_GUI
 
-	if ( (inEventType == eventType_MouseDown) || (inEventType == eventType_MouseUp)) {
-		Sprite* hitSprite = nullptr;
-		MouseInfo* mi = static_cast<MouseInfo*>(inEventData);
- 		SpriteLayer* layer = mLastLayer;
-		while (layer) {
-			if (!layer->mHidden && layer->mWantsClicks) {
-				Sprite* sprite = layer->mLastSprite;
-			  #ifndef PDG_NO_GUI
-                auto* camera=layer->getEffectiveCamera();
-                if (camera && (!camera->canPick() || mi->mousePos.x<camera->getViewport().left || mi->mousePos.x>=camera->getViewport().right || mi->mousePos.y<camera->getViewport().top || mi->mousePos.y>=camera->getViewport().bottom)) {layer=layer->mPrevLayer;continue;}
-                Point clickPt = layer->portToLayer(mi->mousePos);
-			  #else
-                Point clickPt = mi->mousePos;
-			  #endif
-				while (sprite) {
-					if (sprite->wantsClicks) {
-                        bool didCollide = sprite->hitTest(clickPt);
-						if (didCollide) {
-							hitSprite = sprite;
-							break;
-						}
-					}
-					sprite = sprite->mPrevSprite;
-				}
-				if (hitSprite) {
-					break;
-				}
-			}
-			layer = layer->mPrevLayer;
-		}
-		if (hitSprite) {
-			static Sprite* sLastHitSprite = nullptr;
-			SpriteTouchInfo* sti = new SpriteTouchInfo();
-			std::memcpy((void*)sti, mi, sizeof(MouseInfo)); // copy the mouse info to the sprite touch info
-			if (inEventType == eventType_MouseDown) {
-				sti->touchType = Sprite::touch_MouseDown;
-				sLastHitSprite = hitSprite;
-			} else {
-				sti->touchType = Sprite::touch_MouseUp;
-			}
-			sti->touchedSprite = hitSprite;
-			sti->inLayer = layer;
-			hitSprite->postEvent(eventType_SpriteTouch, sti);
-			delete sti; // Clean up the allocated memory
-			if ((inEventType == eventType_MouseUp) && (hitSprite == sLastHitSprite)) {
-				SpriteTouchInfo* sti2 = new SpriteTouchInfo();
-				std::memcpy((void*)sti2, mi, sizeof(MouseInfo)); // copy the mouse info to the sprite touch info
-				sti2->touchType = Sprite::touch_MouseClick;
-				sti2->touchedSprite = hitSprite;
-				sti2->inLayer = layer;
-				hitSprite->postEvent(eventType_SpriteTouch, sti2);
-				delete sti2; // Clean up the allocated memory
-			}
-			return true;
-		}
-	}
+
 	return false;
 }
 

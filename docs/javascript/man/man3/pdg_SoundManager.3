@@ -1,4 +1,4 @@
-.TH "SoundManager" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "SoundManager" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -12,6 +12,37 @@ SoundManager \- used for application wide sound settings and options (\fIGUI Onl
 .SS "Public Member Functions"
 
 .in +1c
+.ti -1c
+.RI "\fBSoundGroup\fP \fBcreateGroup\fP (string name, \fBSoundGroup\fP parent=null)"
+.br
+.ti -1c
+.RI "string \fBexportSettings\fP ()"
+.br
+.ti -1c
+.RI "string \fBgetDeviceState\fP ()"
+.br
+.RI "Query device readiness separately from compiled sound support\&. "
+.ti -1c
+.RI "\fBSoundGroup\fP \fBgetGroup\fP (string name)"
+.br
+.ti -1c
+.RI "number \fBgetLiveVoiceCount\fP ()"
+.br
+.ti -1c
+.RI "\fBSoundGroup\fP \fBgetMasterGroup\fP ()"
+.br
+.ti -1c
+.RI "number \fBgetVoiceLimit\fP ()"
+.br
+.ti -1c
+.RI "number \fBgetVolume\fP ()"
+.br
+.ti -1c
+.RI "\fBimportSettings\fP (string json)"
+.br
+.ti -1c
+.RI "boolean \fBisMuted\fP ()"
+.br
 .ti -1c
 .RI "\fBIEventHandler\fP \fBon\fP (int eventCode, function func)"
 .br
@@ -29,13 +60,26 @@ SoundManager \- used for application wide sound settings and options (\fIGUI Onl
 .br
 .RI "Register a callback function to be called when a sound loops\&. "
 .ti -1c
+.RI "\fBremoveGroup\fP (\fBSoundGroup\fP group)"
+.br
+.ti -1c
+.RI "\fBresumeAudioDevice\fP ()"
+.br
+.RI "Resume browser audio from a user gesture\&. Call from a click or pointer handler\&. Native devices need no gesture and accept this call\&. A compiled sound backend alone does not guarantee an available device\&. "
+.ti -1c
 .RI "\fBsetMute\fP (boolean muted)"
 .br
 .RI "mutes all sounds from the game "
 .ti -1c
+.RI "\fBsetVoiceLimit\fP (uint limit)"
+.br
+.ti -1c
 .RI "\fBsetVolume\fP (number level)"
 .br
 .RI "sets the overall volume level "
+.ti -1c
+.RI "\fBstopAllSounds\fP ()"
+.br
 .in -1c
 .SS "Related Symbols"
 (Note that these are not member symbols\&.) 
@@ -64,6 +108,35 @@ used for application wide sound settings and options
 
 .SH "Member Function Documentation"
 .PP 
+.SS "\fBSoundGroup\fP createGroup (string name, \fBSoundGroup\fP parent = \fRnull\fP)"
+
+.SS "string exportSettings ()"
+
+.SS "string getDeviceState ()"
+
+.PP
+Query device readiness separately from compiled sound support\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Native uninitialized, ready, or failed; browser uninitialized, unavailable, running, suspended, or closed\&. Playback failures expose getPlaybackError()\&. 
+.RE
+.PP
+
+.SS "\fBSoundGroup\fP getGroup (string name)"
+
+.SS "number getLiveVoiceCount ()"
+
+.SS "\fBSoundGroup\fP getMasterGroup ()"
+
+.SS "number getVoiceLimit ()"
+
+.SS "number getVolume ()"
+
+.SS "importSettings (string json)"
+
+.SS "boolean isMuted ()"
+
 .SS "\fBIEventHandler\fP on (int eventCode, function func)"
 
 .PP
@@ -108,6 +181,19 @@ Parameter \fRfunc:\fP \fBSoundEventCallback\fP\&.
 .RE
 .PP
 
+.SS "removeGroup (\fBSoundGroup\fP group)"
+
+.SS "resumeAudioDevice ()"
+
+.PP
+Resume browser audio from a user gesture\&. Call from a click or pointer handler\&. Native devices need no gesture and accept this call\&. A compiled sound backend alone does not guarantee an available device\&. 
+.PP
+\fBReturns\fP
+.RS 4
+No value\&. 
+.RE
+.PP
+
 .SS "setMute (boolean muted)"
 
 .PP
@@ -120,6 +206,8 @@ mutes all sounds from the game When muted, sounds will all play at volume level 
 .RE
 .PP
 
+.SS "setVoiceLimit (uint limit)"
+
 .SS "setVolume (number level)"
 
 .PP
@@ -131,6 +219,8 @@ sets the overall volume level
 .RE
 .PP
 Sets the max volume level for all sounds\&. Individual sounds can still be played at separate volume levels, but they are scaled to be within the level set by the \fBSound\fP Manager
+.SS "stopAllSounds ()"
+
 .SH "Friends And Related Symbol Documentation"
 .PP 
 .SS "getSoundManager\fR [related]\fP"

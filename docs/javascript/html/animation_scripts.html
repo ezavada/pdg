@@ -26,7 +26,7 @@
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
    <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -102,13 +102,32 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="line">    .lineThickness(3).endSeries().endScript();</div>
 <div class="line">const appearance = new pdg.AnimatedAttributes();</div>
 <div class="line">appearance.playScript(&#39;highlight&#39;);</div>
-<div class="line">appearance.animate(0.15); // halfway through the opacity change</div>
-</div><!-- fragment --><p>Each target has one update owner. animate() takes seconds; playing a script does not create another clock. Attached cameras and engine-managed sprites already receive updates. Native snapshots preserve definitions, selected operands, cursors, baselines, delays, repeats and controls. Evaluators and custom easing callbacks are runtime resources and explicitly reject portable snapshots, even in unvisited branches. Full snapshots preserve saved marks, custom event steps and Troupe membership/collective playback through shared object references. Event handlers remain runtime resources and reject portable snapshots.</p>
-<dl class="section user"><dt>Example</dt><dd><div class="fragment"><div class="line">pdg.Animated.defineScript(&#39;vibrate&#39;)</div>
+<div class="line">scene.addAnimated(appearance); scene.advance(0.15); // halfway through the opacity change</div>
+</div><!-- fragment --><p>Each target has one update owner. Scene::advance() takes seconds; playing a script does not create another clock. Register standalone targets with Scene::addAnimated(), or add them to a layer-owned Troupe. Attached cameras and engine-managed sprites already receive updates. Native snapshots preserve definitions, selected operands, cursors, baselines, delays, repeats and controls. Evaluators and custom easing callbacks are runtime resources and explicitly reject portable snapshots, even in unvisited branches. Full snapshots preserve saved marks, custom event steps and Troupe membership/collective playback through shared object references. Event handlers remain runtime resources and reject portable snapshots.</p>
+<h1 class="doxsection"><a class="anchor" id="animated_values"></a>
+Named numeric properties</h1>
+<p>registerAnimatedValue(name, object, property) binds a numeric application property to an Animated owner. The alternative registerAnimatedValue(name, getter, setter) retains synchronous accessors: getter() returns a finite number representable as a native float, and setter(value) returns undefined or null. Accessor exceptions fail playback. Bindings hold their objects and callbacks until removal or owner destruction. Names must be nonempty and unique on that owner.</p>
+<p>animateValueTo(name, value, seconds, easing) and animateValueBy(name, delta, seconds, easing) use the existing schedule. Values participate in sequences, batches, conditions, yoyo, repeat, marks, lifecycle handlers and playback controls. Names in reusable definitions resolve on the playback owner. Troupe members each resolve the name against their own bindings and sample their own starting value. Missing properties throw when the command starts. The default value easing is easeInOutQuad.</p>
+<p>Change registrations only with an empty schedule; call cancelSchedule() first when removing a binding used by pending work. Property accessors must not reenter animation or mutate their owner's schedule. Bindings and owners containing them are runtime resources and reject copying and portable snapshots until the bindings are unregistered. Definitions containing names and builtin easing remain portable under the existing definition rules.</p>
+<div class="fragment"><div class="line">const state = {heat: 0};</div>
+<div class="line">const control = new pdg.Animated();</div>
+<div class="line">control.registerAnimatedValue(&#39;heat&#39;, state, &#39;heat&#39;);</div>
+<div class="line">pdg.Animated.defineScript(&#39;warm&#39;)</div>
+<div class="line">    .animateValueTo(&#39;heat&#39;, 1, 0.5).andThen()</div>
+<div class="line">    .animateValueBy(&#39;heat&#39;, -0.25, 0.2).endScript();</div>
+<div class="line">control.playScript(&#39;warm&#39;);</div>
+<div class="line">scene.addAnimated(control);</div>
+</div><!-- fragment --><h1 class="doxsection"><a class="anchor" id="animated_grid_stagger"></a>
+Grid and eased stagger</h1>
+<p>stagger(intervalSeconds, options) offsets the selected whole operation, batch or script for each Troupe member. The scalar stagger(intervalSeconds) keeps member-index timing. Options rows and columns are nonnegative integers; zero or omission infers that dimension. With neither dimension supplied, members form one row. An explicit grid must hold every member. Members occupy cells in Troupe order, from left to right then top to bottom; positions in the scene do not affect the layout.</p>
+<p>origin is 'first' (default), 'last', 'center', or a zero-based member index. Delay is Euclidean distance from that cell or geometric grid center, with the minimum occupied distance subtracted so the nearest members start immediately. easing is a builtin easing constant, default linearTween. It remaps normalized distance, clamped to [0,1], before multiplication by the total delay span. intervalSeconds remains seconds per grid-distance unit. A singleton starts immediately. A successor placed with andThen() waits for the final member; until() also cancels pending starts. Single live owners ignore stagger delays. Configurations with builtin easing and pending or active collective schedules support snapshots.</p>
+<div class="fragment"><div class="line">troupe.moveBy(0, 30, 0.4)</div>
+<div class="line">    .stagger(0.08, {rows: 3, columns: 4, origin: &#39;center&#39;, easing: pdg.easeInQuad});</div>
+</div><!-- fragment --><dl class="section user"><dt>Example</dt><dd><div class="fragment"><div class="line">pdg.Animated.defineScript(&#39;vibrate&#39;)</div>
 <div class="line">    .moveBy(6, 0, 0.05).yoyo().repeat(5).diminish(0, 0.6).endScript();</div>
 <div class="line">var target = new pdg.Animated();</div>
 <div class="line">target.setLocation(100, 200).playScript(&#39;vibrate&#39;);</div>
-<div class="line">target.animate(0.6); // back at (100, 200)</div>
+<div class="line">scene.addAnimated(target); scene.advance(0.2); scene.advance(0.2); scene.advance(0.2); // back at (100, 200)</div>
 </div><!-- fragment --> </dd></dl>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

@@ -1,6 +1,6 @@
 // -----------------------------------------------
 // sound-macosx.cpp
-// 
+//
 // implementation of simple sound functionality
 // using Mac OS X /iPhone Core Audio APIs
 //
@@ -30,6 +30,7 @@
 
 
 #include "pdg_project.h"
+#ifndef PDG_NO_SOUND
 #include <format>
 
 #include "pdg/msvcfix.h" // fixes GCC too
@@ -37,6 +38,7 @@
 #include "sound-macosx.h"
 #include "sound-mgr-macosx.h"
 #include "audio_cleanup_manager.h"
+#include "../sound-portable.h"
 #include "pdg/sys/core.h"
 #include "pdg/sys/events.h"
 #include "pdg/sys/os.h"
@@ -52,7 +54,7 @@
 //#define PDG_USE_AUDIO_TOOLBOX_INTERNAL_THREAD   // do this if the RunLoop isn't available
 
 #ifndef PDG_DEBUG_SOUND
-  // if the sound layer is not being debugged, we ignore all 
+  // if the sound layer is not being debugged, we ignore all
   #define SOUND_DEBUG_ONLY(_expression)
 #else
   #define SOUND_DEBUG_ONLY DEBUG_ONLY
@@ -77,7 +79,7 @@ do {																	\
 namespace pdg {
 
 	// private from os module
-	
+
 	static const int kNumberSoundBuffers = 3;
 
 	struct snd_MacAudioData {
@@ -90,6 +92,10 @@ namespace pdg {
 		UInt32							mNumPacketsToRead;
 		AudioStreamPacketDescription *	mPacketDescs;
 		bool							mDone;
+        bool mInputEnded = false;
+        bool mPitchReady = false;
+        SInt64 mEndPacket = 0;
+        SInt64 mTotalPackets = 0;
 		pdg::SoundMac*					mSoundObj;
 		UInt32							mBufferByteSize;
 		OSStatus						mError;
@@ -105,42 +111,53 @@ namespace pdg {
 			mSoundObj = 0;
 					mBufferByteSize = 0;
 		mError = 0;
+        mDone = false;
 		mNeedsStart = false;
 		mStartTime = 0;
 			for (int i = 0; i<kNumberSoundBuffers; i++) { mBuffers[i] = 0; }
 		}
 	};
-	
+
 	bool	snd_IsFormatVBR(const AudioStreamBasicDescription& au);
 	void    snd_CalculateBytesForTime (AudioStreamBasicDescription& inDesc, UInt32 inMaxPacketSize, Float64 inSeconds, UInt32 *outBufferSize, UInt32 *outNumPackets);
 	void    snd_CopyFilePropertyIntoQueue(AudioFileID inAudioFile, AudioQueueRef inAudioQueue, AudioFilePropertyID inFilePropertyID,  AudioQueuePropertyID inQueuePropertyID);
 
-	
+
 	static void snd_BufferCallback(void* inUserData, AudioQueueRef inAQ, AudioQueueBufferRef inCompleteAQBuffer);
 	static void snd_AudioQueueRunningListenerCallback(void* inUserData, AudioQueueRef inAQ, AudioQueuePropertyID inID);
 
 
 	static void snd_BufferCallback(void* inUserData, AudioQueueRef inAQ, AudioQueueBufferRef inCompleteAQBuffer) {
 		snd_MacAudioData * myInfo = (snd_MacAudioData*)inUserData;
-		if (myInfo->mDone) return;
+		if (myInfo->mDone || myInfo->mInputEnded) return;
 		myInfo->mError = noErr;
-		
+
 		UInt32 numBytes = inCompleteAQBuffer->mAudioDataBytesCapacity;
-		UInt32 nPackets = myInfo->mNumPacketsToRead;
-		OSStatus err = AudioFileReadPacketData(myInfo->mAudioFile, false, &numBytes, myInfo->mPacketDescs, myInfo->mCurrentPacket, &nPackets, 
+		UInt32 nPackets = static_cast<UInt32>(std::min<SInt64>(myInfo->mNumPacketsToRead,std::max<SInt64>(0,myInfo->mEndPacket-myInfo->mCurrentPacket)));
+        if(!nPackets) {
+            myInfo->mInputEnded=true;
+            if(!myInfo->mNeedsStart)AudioQueueStop(myInfo->mQueue,false);
+            return;
+        }
+		OSStatus err = AudioFileReadPacketData(myInfo->mAudioFile, false, &numBytes, myInfo->mPacketDescs, myInfo->mCurrentPacket, &nPackets,
 											inCompleteAQBuffer->mAudioData);
 		if (err) { // if an error happens, stop trying to play the sound. the idle() method will detect this and post the error to the application layer
         	DEBUG_PRINT("AudioFileReadPacketData failed Mac OS X Error: %d - %s", err, os_getPlatformErrorMessage(err));
-			myInfo->mDone = true; 
-			myInfo->mError = err; 
-			return; 
+			myInfo->mDone = true;
+			myInfo->mError = err;
+			return;
 		}
-		
+
 		if (nPackets > 0) {
 			SOUND_DEBUG_ONLY( OS::_DOUT("snd_BufferCallback: %ld packets %ld bytes", nPackets, numBytes); )
-			inCompleteAQBuffer->mAudioDataByteSize = numBytes;		
-			AudioQueueEnqueueBuffer(inAQ, inCompleteAQBuffer, (myInfo->mPacketDescs ? nPackets : 0), myInfo->mPacketDescs);
+			inCompleteAQBuffer->mAudioDataByteSize = numBytes;
+            const auto enqueueError=AudioQueueEnqueueBuffer(inAQ, inCompleteAQBuffer, (myInfo->mPacketDescs ? nPackets : 0), myInfo->mPacketDescs);
+            if(enqueueError){myInfo->mError=enqueueError;myInfo->mDone=true;return;}
 			myInfo->mCurrentPacket += nPackets;
+            if(myInfo->mCurrentPacket>=myInfo->mEndPacket) {
+                myInfo->mInputEnded=true;
+                if(!myInfo->mNeedsStart)AudioQueueStop(myInfo->mQueue,false);
+            }
 		} else {
 			// reading nPackets == 0 is our EOF condition
 			SOUND_DEBUG_ONLY( OS::_DOUT("snd_BufferCallback nPackets == 0"); )
@@ -148,35 +165,35 @@ namespace pdg {
 			if (!myInfo->mNeedsStart) {
 				AudioQueueStop(myInfo->mQueue, false);
 			}
-			myInfo->mDone = true;
+			myInfo->mInputEnded = true;
 		}
 	}
-	
+
 	static void snd_AudioQueueRunningListenerCallback(void* inUserData, AudioQueueRef inAQ, AudioQueuePropertyID inID) {
 		snd_MacAudioData * myInfo = (snd_MacAudioData*)inUserData;
 		UInt32 isRunning = 0;
 		UInt32 size = sizeof(isRunning);
 		OSStatus err = AudioQueueGetProperty(inAQ, kAudioQueueProperty_IsRunning, &isRunning, &size);
-		if (err) { 
+		if (err) {
         	DEBUG_PRINT("AudioQueueGetProperty failed Mac OS X Error: %d - %s", err, os_getPlatformErrorMessage(err));
 			myInfo->mError = err;
 		}
 		SOUND_DEBUG_ONLY( OS::_DOUT("snd_AudioQueueRunningListenerCallback %ld", isRunning); )
 		SoundMac* theSound = myInfo->mSoundObj;
-		if (!err && theSound && theSound->isPlaying() && !isRunning && !myInfo->mNeedsStart) {
+		if (!err && theSound && theSound->isPlaying() && !isRunning && !myInfo->mNeedsStart && myInfo->mInputEnded) {
 			// Keep playback ownership until idle() handles completion and its event.
 			SOUND_DEBUG_ONLY( OS::_DOUT("snd_AudioQueueRunningListenerCallback: sound [%p] stopped running, scheduling completion", theSound); )
 			myInfo->mDone = true;
 		}
 	}
-	
+
 	// we only use time here as a guideline
 	// we're really trying to get somewhere between 16K and 64K buffers, but not allocate too much if we don't need it
 	void snd_CalculateBytesForTime (AudioStreamBasicDescription& inDesc, UInt32 inMaxPacketSize, Float64 inSeconds, UInt32 *outBufferSize, UInt32 *outNumPackets)
 	{
 		static const UInt32 maxBufferSize = 0x10000; // limit size to 64K
 		static const UInt32 minBufferSize = 0x4000; // limit size to 16K
-		
+
 		if (inDesc.mFramesPerPacket) {
 			Float64 numPacketsForTime = inDesc.mSampleRate / inDesc.mFramesPerPacket * inSeconds;
 			*outBufferSize = numPacketsForTime * inMaxPacketSize;
@@ -186,7 +203,7 @@ namespace pdg {
 			// we'll just return a default buffer size
 			*outBufferSize = maxBufferSize > inMaxPacketSize ? maxBufferSize : inMaxPacketSize;
 		}
-		
+
 		// we're going to limit our size to our default
 		if (*outBufferSize > maxBufferSize && *outBufferSize > inMaxPacketSize)
 			*outBufferSize = maxBufferSize;
@@ -203,7 +220,7 @@ namespace pdg {
 		UInt32 size = sizeof(UInt32);
 		OSStatus result = AudioFileGetPropertyInfo (inAudioFile, inFilePropertyID, &size, NULL);
 		if (result == noErr && size > 0) {
-			void* data = std::malloc(size);		
+			void* data = std::malloc(size);
 			if ((result = AudioFileGetProperty(inAudioFile, inFilePropertyID, &size, data)) == noErr) {
 				CheckError (AudioQueueSetProperty(inAudioQueue, inQueuePropertyID, data, size), "set property on queue", {});
 			} else {
@@ -212,7 +229,7 @@ namespace pdg {
 			std::free(data);
 		}
     }
-	
+
 	// -----------------------------------------------------------------------------------
 	// Sound Mac
 	// A simple sound that can be played over your speakers
@@ -230,7 +247,8 @@ namespace pdg {
 		mSkipToMs(0),
 		mDieAt(0)
 	{
-		gSoundStats.cxxObjsAllocated++;
+		bindSoundManager(mSndMgr);
+        gSoundStats.cxxObjsAllocated++;
 		SOUND_DEBUG_ONLY( OS::_DOUT("Sound::ct [%p], sound extension [%s]", this, extension); )
 	}
 
@@ -246,9 +264,11 @@ namespace pdg {
 		mSkipToMs(0),
 		mDieAt(0)
 	{
-		gSoundStats.cxxObjsAllocated++;
+		bindSoundManager(mSndMgr);
+        gSoundStats.cxxObjsAllocated++;
 		snd_MacAudioData* srcSndData = static_cast<snd_MacAudioData*>(snd->mMacDataRef);
-		createFromFileUrl(srcSndData->mFileRef);
+		if (srcSndData) createFromFileUrl(srcSndData->mFileRef);
+        copySoundConfiguration(*snd);
 	}
 
 	SoundMac::~SoundMac()
@@ -259,7 +279,7 @@ namespace pdg {
 		if (sndData) {
 			stop();
 			SOUND_DEBUG_ONLY( OS::_DOUT("  SoundMac::dt [%p] cleaning up data ref", this); )
-			
+
 			// Clean up audio resources immediately but non-blocking
 			// AudioQueueDispose will automatically free all associated buffers
 			if (sndData->mQueue) {
@@ -274,13 +294,13 @@ namespace pdg {
 				CFRelease(sndData->mFileRef);
 				gSoundStats.osEntitiesFreed++;
 			}
-			
+
 			// Clean up non-audio resources immediately
 			if (sndData->mPacketDescs) {
 				delete [] sndData->mPacketDescs;
 				gSoundStats.blocksFreed++;
 			}
-			
+
 			// Clear the data reference and delete the structure
 			mMacDataRef = 0;
 			delete sndData;
@@ -303,19 +323,30 @@ namespace pdg {
 		}
 	}
 
-	void SoundMac::play(float vol, int32 offsetX, float pitch, ms_time fromMs, ms_delta lenMs)
+	Sound& SoundMac::play(float vol, int32 offsetX, float pitch, double fromSeconds, double lengthSeconds)
 	{
-		DEBUG_ONLY( 
+        soundSecondsToMilliseconds(fromSeconds, false);
+        validateSoundSeconds(lengthSeconds, true);
+        if (lengthSeconds >= 0) soundSecondsToMilliseconds(lengthSeconds, false);
+
+		DEBUG_ONLY(
 			ms_time start = OS::getMilliseconds();
-			SOUND_DEBUG_ONLY( OS::_DOUT("%s", std::format("Sound::play [{}] @ {} fromMs={} lenMs={}", static_cast<const void*>(this), start, fromMs, lenMs).c_str()); )
+			SOUND_DEBUG_ONLY( OS::_DOUT("%s", std::format("Sound::play [{}] @ {} fromMs={} lenMs={}", static_cast<const void*>(this), start, fromSeconds, lengthSeconds).c_str()); )
 		)
-		SoundMac* snd = new SoundMac(this);
-		snd->setVolume(vol).setOffsetX(offsetX).setPitch(pitch).skipTo(fromMs);
-		ms_time dieTime = (lenMs > 0) ? OS::getMilliseconds() + lenMs : -1;
+		if (lengthSeconds == 0) return *this;
+        if (!audioManager()) throw std::logic_error("audio manager is disposed");
+        SoundMac* snd = new SoundMac(this);
+        snd->addRef();
+        std::shared_ptr<SoundMac> owned(snd,[](SoundMac* s){s->release();});
+        snd->setLooping(mLoopSound);
+		snd->setVolume(vol).setOffsetX(offsetX).setPitch(pitch).skipTo(fromSeconds);
+		snd->mRangeStartSeconds=fromSeconds;
+        snd->mRangeLengthSeconds=lengthSeconds;
+        const ms_time dieTime = -1;
 		SOUND_DEBUG_ONLY( OS::_DOUT("%s", std::format("Sound::play [{}] setting dieAt to {} (now={})", static_cast<const void*>(snd), dieTime, OS::getMilliseconds()).c_str()); )
 		snd->dieAt(dieTime);
 		snd->start();
-		DEBUG_ONLY( 
+		DEBUG_ONLY(
 			ms_time end = OS::getMilliseconds();
 			ms_delta duration = end - start;
 			if (duration > 10) {
@@ -324,10 +355,20 @@ namespace pdg {
 				SOUND_DEBUG_ONLY( OS::_DOUT("%s", std::format("Sound::play() took {} ms", duration).c_str()); )
 			}
 		)
-	}
 
-	void SoundMac::start()
+        return *this;
+}
+
+    Sound& SoundMac::setPlaybackRange(double from,double length) {
+        validateSoundSeconds(from);validateSoundSeconds(length,true);
+        if(length<0 && length!=-1)throw std::invalid_argument("sound length must be nonnegative or -1");
+        if(mVoiceActive)throw std::logic_error("stop playback before changing its range");
+        mRangeStartSeconds=mSeekSeconds=from;mRangeLengthSeconds=length;return *this;
+    }
+	Sound& SoundMac::start()
 	{
+        if (!beginVoice(mDieAt==0)) { if (mDieAt!=0 && mOrigin) mOrigin->notifySoundEvent(soundEvent_FailedToPlay); return *this; }
+        mPaused=false;
 		SOUND_DEBUG_ONLY( OS::_DOUT("Sound::start [%p]", this); )
 		snd_MacAudioData* sndData = static_cast<snd_MacAudioData*>(mMacDataRef);
 		if (!mPlaying) {
@@ -335,78 +376,87 @@ namespace pdg {
 			mSndMgr->soundPlaying(this);  // make sure the sound manager knows we are active so it can idle us
 		} else if (sndData) {
 			SOUND_DEBUG_ONLY( OS::_DOUT("Sound::play [%p] already playing, not registering with Sound Mgr", this); )
-			CheckError(AudioQueueStop(sndData->mQueue, false), "AudioQueueStop failed", {});
+			CheckError(AudioQueueStop(sndData->mQueue, true), "AudioQueueStop failed", {});
 		}
 		if (sndData) {
+            AudioQueueStop(sndData->mQueue,true);
+            AudioQueueReset(sndData->mQueue);
 			ms_time start = OS::getMilliseconds();
 			mStartedPlayingAtMs = start - mSkipToMs;
-			
+
 			// prime the queue with some data before starting
             sndData->mNeedsStart = true;
 			sndData->mDone = false;
-			if (mSkipToMs) {
-				sndData->mCurrentPacket = ((float)mSkipToMs/1000.0f) * (sndData->mDataFormat.mSampleRate / sndData->mDataFormat.mFramesPerPacket);
-				mSkipToMs = 0;
-			} else {
-				sndData->mCurrentPacket = 0;
-			}
-			
-			// Allocate buffers (this is fast and safe to do synchronously)
+            sndData->mInputEnded=false;
+            const double packetsPerSecond=sndData->mDataFormat.mSampleRate/sndData->mDataFormat.mFramesPerPacket;
+            const double resourceSeconds=sndData->mTotalPackets/packetsPerSecond;
+            const double begin=std::clamp(mSeekSeconds,std::min(mRangeStartSeconds,resourceSeconds),resourceSeconds);
+            const double end=mRangeLengthSeconds<0?resourceSeconds:std::min(resourceSeconds,mRangeStartSeconds+mRangeLengthSeconds);
+            sndData->mCurrentPacket=static_cast<SInt64>(begin*packetsPerSecond);
+            sndData->mEndPacket=static_cast<SInt64>(end*packetsPerSecond);
+            mPlaybackStartSeconds=begin;
+            if (sndData->mEndPacket<=sndData->mCurrentPacket) { sndData->mNeedsStart=false; sndData->mDone=true; return *this; }
+
+            // Allocate buffers (this is fast and safe to do synchronously)
 			for (int i = 0; i < kNumberSoundBuffers; ++i) {
 				if (sndData->mBuffers[i] == NULL) {
-					CheckError(AudioQueueAllocateBuffer(sndData->mQueue, sndData->mBufferByteSize, &sndData->mBuffers[i]), 
-							   "AudioQueueAllocateBuffer failed", sndData->mError = __err; return);
+					CheckError(AudioQueueAllocateBuffer(sndData->mQueue, sndData->mBufferByteSize, &sndData->mBuffers[i]),
+							   "AudioQueueAllocateBuffer failed", sndData->mError = __err; return *this);
 					gSoundStats.osEntitiesAllocated++;
 				}
 				snd_BufferCallback (sndData, sndData->mQueue, sndData->mBuffers[i]);
-				
-				if (sndData->mDone) break;
+
+				if (sndData->mDone || sndData->mInputEnded) break;
 			}
-			
-			ms_delta bufferTime = OS::getMilliseconds() - start;
-			SOUND_DEBUG_ONLY(OS::_DOUT("%s", std::format("Sound buffer allocation took {} ms", bufferTime).c_str()));
-			
-			// Set properties (this is also fast)
-		  #if ( __IPHONE_OS_VERSION_MIN_REQUIRED >= 70000 ) || ( __MAC_OS_X_VERSION_MIN_REQUIRED >= 1060 )
-			UInt32 propValue = 1;      
-			CheckError (AudioQueueSetProperty(sndData->mQueue, kAudioQueueProperty_EnableTimePitch, &propValue, 
-        		sizeof(propValue)), "enable time/pitch processor", {} );
-          #endif
-			
-			// Schedule the actual AudioQueueStart for the idle loop (non-blocking)
+
+			SOUND_DEBUG_ONLY(
+				ms_delta bufferTime = OS::getMilliseconds() - start;
+				OS::_DOUT("%s", std::format("Sound buffer allocation took {} ms", bufferTime).c_str());
+			)
+
+            if (sndData->mPitchReady) {setPitch(mPitchOffset);applyPlaybackRate(getEffectivePlaybackRate()>0?getEffectivePlaybackRate():mPlaybackRate);}
+            // Schedule the actual AudioQueueStart for the idle loop (non-blocking)
 			sndData->mNeedsStart = true;
 			sndData->mStartTime = OS::getMilliseconds();
 			SOUND_DEBUG_ONLY(OS::_DOUT("Sound::start [%p] scheduled for async start", this));
 		}
-	}
+
+        reconcileVoicePause();
+        refreshSoundOutput();
+        return *this;
+}
 
 	// this does not send a soundEvent_DonePlaying
-	void SoundMac::stop()
+	Sound& SoundMac::stop()
 	{
-		DEBUG_ONLY( 
+        cancelSoundControls();
+		DEBUG_ONLY(
 			ms_time start = OS::getMilliseconds();
 			SOUND_DEBUG_ONLY( OS::_DOUT("%s", std::format("Sound::stop [{}] @ {} mPlaying={} mDone={}", static_cast<const void*>(this), start, mPlaying, (mMacDataRef ? static_cast<snd_MacAudioData*>(mMacDataRef)->mDone : -1)).c_str()); )
 		)
 		snd_MacAudioData* sndData = static_cast<snd_MacAudioData*>(mMacDataRef);
-		if (mPlaying) {
+		if (mPlaying || mPaused) {
 			mPlaying = false;
-			if (sndData) {
-				
+			if (sndData && !sndData->mDone) {
+
 				// Check if we're shutting down - if so, do a clean flush+stop to prevent pops/clicks
 				// During normal runtime, use async stop to avoid hitches
 				SoundManagerMac* sndMgr = static_cast<SoundManagerMac*>(mSndMgr);
-				if (sndMgr && sndMgr->isShuttingDown()) {
+				if (audioManager() && sndMgr->isShuttingDown()) {
 					// Shutdown mode: Flush buffers and stop immediately to prevent audio artifacts
 					CheckError(AudioQueueFlush(sndData->mQueue), "AudioQueueFlush failed", {});
 					CheckError(AudioQueueStop(sndData->mQueue, true), "AudioQueueStop failed", {});
 				} else {
 					// Normal runtime: Async stop to avoid hitches during gameplay
-					CheckError(AudioQueueStop(sndData->mQueue, false), "AudioQueueStop failed", {});
+					CheckError(AudioQueueStop(sndData->mQueue, true), "AudioQueueStop failed", {});
 				}
 			}
 		}
-		mSndMgr->soundStopped(this);
-		DEBUG_ONLY( 
+		mPaused=false;
+        if (sndData) { sndData->mNeedsStart=false; sndData->mDone=false; }
+        endVoice();
+        if (audioManager()) mSndMgr->soundStopped(this);
+		DEBUG_ONLY(
 			ms_time end = OS::getMilliseconds();
 			ms_delta duration = end - start;
 			if (duration > 10) {
@@ -415,10 +465,13 @@ namespace pdg {
 				SOUND_DEBUG_ONLY( OS::_DOUT("%s", std::format("Sound::stop() took {} ms", duration).c_str()); )
 			}
 		)
-	}
 
-	void SoundMac::pause()
+        return *this;
+}
+
+	Sound& SoundMac::pause()
 	{
+        if (!mUpdatingPause) { if (!mVoiceActive) return *this; mCallerPaused=true; reconcileVoicePause(); return *this; }
 		SOUND_DEBUG_ONLY( OS::_DOUT("Sound::pause [%p]", this); )
 		snd_MacAudioData* sndData = static_cast<snd_MacAudioData*>(mMacDataRef);
 		if (mPlaying) {
@@ -429,124 +482,151 @@ namespace pdg {
 			}
 		}
 		mPausedAtMs = OS::getMilliseconds();
-	}
 
-	void SoundMac::resume()
+        return *this;
+}
+
+	Sound& SoundMac::resume()
 	{
+        if (!mUpdatingPause) { if (!mVoiceActive) return *this; mCallerPaused=false; reconcileVoicePause(); return *this; }
 		SOUND_DEBUG_ONLY( OS::_DOUT("Sound::resume [%p]", this); )
 		snd_MacAudioData* sndData = static_cast<snd_MacAudioData*>(mMacDataRef);
-		if (!mPlaying) {
+		if (mPaused) {
 			mPlaying = true;
 			mPaused = false;
 			if (sndData) {
-				CheckError (AudioQueueStart(sndData->mQueue, NULL), "AudioQueueStart", sndData->mDone = true; sndData->mError = __err);
+				if (!sndData->mNeedsStart) { CheckError (AudioQueueStart(sndData->mQueue, NULL), "AudioQueueStart", sndData->mDone = true; sndData->mError = __err);
+                if (sndData->mInputEnded) AudioQueueStop(sndData->mQueue,false); }
 			}
 		}
 		mStartedPlayingAtMs += (OS::getMilliseconds() - mPausedAtMs);  // offset for time we have been paused
-	}
 
+        return *this;
+}
+
+    unsigned SoundMac::getChannelCount() const {const auto* data=static_cast<snd_MacAudioData*>(mMacDataRef);return data?data->mDataFormat.mChannelsPerFrame:0;}
+    Sound* SoundMac::createSpatialVoiceCopy() {
+        if(getChannelCount()!=1)throw std::invalid_argument("world sound emitters require mono sources");
+        return createPcmSoundFromFile(audioManager(),mFilename,this);
+    }
+    Sound* SoundMac::createVoiceCopy() {
+        const auto* data=static_cast<snd_MacAudioData*>(mMacDataRef);
+        if(data && !data->mPitchReady)return createPcmSoundFromFile(audioManager(),mFilename,this);
+        return new SoundMac(this);
+    }
+    bool SoundMac::supportsPitch(float octaves) const {
+        const auto* data=static_cast<snd_MacAudioData*>(mMacDataRef);
+        return std::isfinite(octaves) && std::abs(octaves)<=2 && (octaves==0 || !data || data->mPitchReady);
+    }
 	// set pitch for this sound only
 	// returns this sound for chaining calls
 	// +1.0 = one octave higher, -1.0 = one octave lower
+    void SoundMac::applyPlaybackRate(float rate) {
+        auto* data=static_cast<snd_MacAudioData*>(mMacDataRef);
+        if(!data || !data->mQueue)return;
+        if(!data->mPitchReady || rate<.5f || rate>2)throw std::out_of_range("legacy Apple queue rate is limited to [0.5,2]; use portable PCM Sound resources");
+        if(AudioQueueSetParameter(data->mQueue,kAudioQueueParam_PlayRate,rate))throw std::runtime_error("AudioQueue playback-rate processing failed");
+    }
 	Sound& SoundMac::setPitch(float pitchOffset) {
-	  #if ( __IPHONE_OS_VERSION_MIN_REQUIRED >= 70000 ) || ( __MAC_OS_X_VERSION_MIN_REQUIRED >= 1060 )
-		SOUND_DEBUG_ONLY( OS::_DOUT("Sound::setPitch [%p] pitchOffset [%f]", this, pitchOffset); )
-		float pitch = pitchOffset * 1200;
-		snd_MacAudioData* sndData = static_cast<snd_MacAudioData*>(mMacDataRef);
-        // only if we enabled pitch do we actually set it
-		CheckError (AudioQueueSetParameter(sndData->mQueue, kAudioQueueParam_Pitch, pitch), "set pitch", {});
-	  #endif
-		return *this;
+        if (!supportsPitch(pitchOffset)) throw std::out_of_range("Apple native pitch range is [-2, 2] octaves");
+        auto* data=static_cast<snd_MacAudioData*>(mMacDataRef);
+        if (data && data->mQueue && data->mPitchReady) {
+            OSStatus err=AudioQueueSetParameter(data->mQueue,kAudioQueueParam_Pitch,pitchOffset*1200);
+            if (err) throw std::runtime_error("AudioQueue pitch processing failed");
+        }
+        soundPitchEdited(pitchOffset);
+        return *this;
 	}
 
 	// change the pitch level over time
 	// +1.0 = one octave higher, -1.0 = one octave lower
-	void SoundMac::changePitch(float targetOffset, ms_delta msDuration, EasingFunc easing) {
+	Sound& SoundMac::changePitch(float targetOffset, double durationSeconds, EasingFunc easing) {
+        return scheduleSoundPitch(targetOffset, durationSeconds, easing);
 	}
 
 	// set the X offset from the center of the screen for this sound only
 	// returns this sound for chaining calls
 	Sound& SoundMac::setOffsetX(int32 offsetX) {
-	  #ifndef MAC_OS_X_VERSION_10_7 
-	  	#define kAudioQueueParam_Pan 13
-	  #endif
-		SOUND_DEBUG_ONLY( OS::_DOUT("Sound::setOffsetX [%p] offsetX [%ld]", this, offsetX); )
-		long width = 1000;
-	  #ifndef PDG_NO_GUI
-		Port* port = GraphicsManager::instance().getMainPort();
-		if (port) {
-			width = port->getDrawingArea().width();
-		}
-	  #endif
-		float pan = (float)offsetX/(float)width;
-		if (pan < -1.0) pan = -1.0;
-		if (pan > 1.0) pan = 1.0;
-		SOUND_DEBUG_ONLY( OS::_DOUT("Sound::setOffsetX [%p] [%ld] setting pan to [%0.2f]", this, offsetX, pan) );
-		snd_MacAudioData* sndData = static_cast<snd_MacAudioData*>(mMacDataRef);
-		CheckError (AudioQueueSetParameter(sndData->mQueue, kAudioQueueParam_Pan, pan), "set pan", {});
-		return *this;
+        return setPan(offsetToPan(offsetX));
 	}
+
+    Sound& SoundMac::setPan(float pan) {
+        soundPanEdited(pan);
+        auto* data=static_cast<snd_MacAudioData*>(mMacDataRef);
+        if (data && data->mQueue) AudioQueueSetParameter(data->mQueue,kAudioQueueParam_Pan,mPan);
+        return *this;
+    }
 
 	// change the X offset from the center of the screen over time
-	void SoundMac::changeOffsetX(int32 targetOffset, ms_delta msDuration, EasingFunc easing) {
+	Sound& SoundMac::changeOffsetX(int32 targetOffset, double durationSeconds, EasingFunc easing) {
+        return changePan(offsetToPan(targetOffset), durationSeconds, easing);
 	}
 
-    // Fade to zero volume and stop over the course of fadeMs milliseconds
-	void SoundMac::fadeOut(ms_delta fadeMs, EasingFunc easing) {
-		if (mPlaying || mPaused) {
-			changeVolume(0.0f, fadeMs, easing);
-		} else {
-			setVolume(0.0f);
-		}
+    // Fade to zero volume and stop over durationSeconds seconds
+	Sound& SoundMac::fadeOut(double durationSeconds, EasingFunc easing) {
+        validateSoundSeconds(durationSeconds);
+        return scheduleSoundVolume(0, durationSeconds, easing, true);
 	}
 
 	// Fade in to full volume over fadeMs milliseconds. If the sound was not already playing, start it.
-	void SoundMac::fadeIn(ms_delta fadeMs, EasingFunc easing) {
-		setVolume(0.0f);
-		changeVolume(1.0f, fadeMs, easing);
+	Sound& SoundMac::fadeIn(double durationSeconds, EasingFunc easing) {
+        validateSoundSeconds(durationSeconds);
+        if(!easing)throw std::invalid_argument("invalid sound easing");
+        const float target=1.0f;
+        setVolume(0);mConfiguredVolume=target;
+        return changeVolume(target, durationSeconds, easing);
 	}
-	
+
 	// Fade up or down to reach a new volume level over fadeMs milliseconds. If the sound was not already playing, start it.
-	void SoundMac::changeVolume(float level, ms_delta fadeMs, EasingFunc easing) {
-		mTargetVolume = level;
-		mStartingVolume = mCurrentVolume;
-		mDeltaVolumePerMs = (mTargetVolume - mCurrentVolume) / (float)fadeMs;
-		mStartedFadeMs = OS::getMilliseconds();
-		if (!mPlaying && !mPaused) {
-			start();
-		}
+	Sound& SoundMac::changeVolume(float level, double durationSeconds, EasingFunc easing) {
+        validateSoundSeconds(durationSeconds);
+        if (!std::isfinite(level) || !easing) throw std::invalid_argument("invalid sound fade");
+        if (!mPlaying && !mPaused) start();
+        return scheduleSoundVolume(level, durationSeconds, easing);
 	}
-	
+
 	// skip forward (positive value) or backward (negative value) by skipMilliseconds
-	Sound&   SoundMac::skip(ms_delta skipMilleconds) {
-		ms_time currentTime = OS::getMilliseconds() - mStartedPlayingAtMs;
-		ms_time newTime = currentTime + skipMilleconds;
-		skipTo(newTime);
-		return *this;
+	Sound&   SoundMac::skip(double deltaSeconds) {
+        validateSoundSeconds(deltaSeconds,true);
+        double position=mSeekSeconds;
+        auto* data=static_cast<snd_MacAudioData*>(mMacDataRef);
+        if (data && (mPlaying || mPaused)) {
+            AudioTimeStamp stamp{};
+            if (AudioQueueGetCurrentTime(data->mQueue,nullptr,&stamp,nullptr)==noErr)
+                position=mPlaybackStartSeconds+stamp.mSampleTime/data->mDataFormat.mSampleRate;
+        }
+        return skipTo(position+deltaSeconds);
 	}
-	
-    // skip to a specific point in the sound
-	Sound&   SoundMac::skipTo(ms_time timeMs) {
-		mSkipToMs = timeMs;
-		if (mPlaying) {
-			// if we are already playing, jump immediately to the new location
-			stop();
-			start();
-		}
-		return *this;
-	}
-	
+
+    Sound& SoundMac::skipTo(double positionSeconds) {
+        validateSoundSeconds(positionSeconds,true);
+        mSeekSeconds=std::max(0.0,positionSeconds);
+        auto* data=static_cast<snd_MacAudioData*>(mMacDataRef);
+        if (data) {
+            const double end=data->mTotalPackets*double(data->mDataFormat.mFramesPerPacket)/data->mDataFormat.mSampleRate;
+            mSeekSeconds=std::clamp(mSeekSeconds,std::min(mRangeStartSeconds,end),mRangeLengthSeconds<0?end:std::min(end,mRangeStartSeconds+mRangeLengthSeconds));
+        }
+        mSkipToMs=soundSecondsToMilliseconds(mSeekSeconds);
+        if (mPlaying || mPaused) {
+            const bool paused=mPaused;
+            mPaused=false;
+            start();
+            if (paused) pause();
+        }
+        return *this;
+    }
+
 	bool SoundMac::createFromData(char* soundData, long soundDataLen)
 	{
 		SOUND_DEBUG_ONLY( OS::_DOUT("Sound::createFromData [%p] data [%p] len [%d]", this, soundData, soundDataLen); )
-		
+
 		if (mExtension == "ref") {
 			// Handle .ref files - they contain a relative path to an external sound
 			snd_MacAudioData* sndData = new snd_MacAudioData();
 			mMacDataRef = sndData;
 			sndData->mSoundObj = this;
 			sndData->mError = noErr;
-			
+
 			std::string realFilename(soundData, soundDataLen -1);
 #ifdef PLATFORM_IOS
 			// for iOS, we can't have sounds stored in subdirectories, so just extract the filename
@@ -563,18 +643,18 @@ namespace pdg {
 			// Create a temporary file and write the data to it
 			FILE* fp;
 			SOUND_DEBUG_ONLY( OS::_DOUT("Sound::createFromData [%p] creating temp file for extension [%s]", this, mExtension.c_str()); )
-			
+
 			// Create a temporary filename using mkstemp
 			char tempTemplate[256];
 			snprintf(tempTemplate, sizeof(tempTemplate), "%s/pdgSndXXXXXX", P_tmpdir);
-			
+
 			int fd = mkstemp(tempTemplate);
 			if (fd == -1) {
 				DEBUG_ONLY( OS::_DOUT("SOUND Error: Cannot create temporary file"); )
 				return false;
 			}
 			close(fd);  // Close the file descriptor, we'll use fopen
-			
+
 			// Add the extension to the filename
 			int bufferSize = strlen(tempTemplate) + mExtension.length() + 2;
 			mTempFilename = (char*) std::malloc(bufferSize);
@@ -584,9 +664,9 @@ namespace pdg {
 				unlink(tempTemplate);  // Clean up the temp file
 				return false;
 			}
-			
+
 			snprintf(mTempFilename, bufferSize, "%s.%s", tempTemplate, mExtension.c_str());
-			
+
 			// Rename the temp file to include the extension
 			if (rename(tempTemplate, mTempFilename) != 0) {
 				DEBUG_ONLY( OS::_DOUT("SOUND Error: Cannot rename temporary file"); )
@@ -595,7 +675,7 @@ namespace pdg {
 				unlink(tempTemplate);
 				return false;
 			}
-			
+
 			if(!(fp = fopen(mTempFilename, "wb")))
 			{
 				DEBUG_ONLY( OS::_DOUT("SOUND Error: Could not write SOUND file: [%s]", mTempFilename); )
@@ -608,7 +688,7 @@ namespace pdg {
 			fwrite(soundData, soundDataLen, 1, fp);
 			fclose(fp);
 			SOUND_DEBUG_ONLY( OS::_DOUT("SOUND: Successfully wrote file: [%s]", mTempFilename); )
-			
+
 			return createFromFile(mTempFilename);
 		}
 	}
@@ -620,12 +700,14 @@ namespace pdg {
 		std::string realPath = OS::makeCanonicalPath(filename);  // assumes relative to application if relative path
 		mFilename = realPath;
 		CFURLRef fileRef = CFURLCreateFromFileSystemRepresentation (NULL, (const UInt8 *)realPath.c_str(), realPath.length(), false);
-		return createFromFileUrl(fileRef);
+		const bool loaded=createFromFileUrl(fileRef);
+        if (fileRef) CFRelease(fileRef);
+        return loaded;
 	}
- 
-	bool SoundMac::createFromFileUrl(CFURLRef fileRef) 
+
+	bool SoundMac::createFromFileUrl(CFURLRef fileRef)
 	{
-		DEBUG_ONLY( 
+		DEBUG_ONLY(
 			ms_time start = OS::getMilliseconds();
 			SOUND_DEBUG_ONLY( OS::_DOUT("%s", std::format("Sound::createFromFileUrl(CFURLRef) [{}] file [{}] @ {}", static_cast<const void*>(this), mFilename.c_str(), start).c_str()); )
 		)
@@ -643,20 +725,24 @@ namespace pdg {
                 DEBUG_ONLY( pdg::OS::_DOUT("Error %s Mac OS X Error %ld - %s", "AudioFileOpen", __err, os_getPlatformErrorMessage(__err)); )
                 sndData->mError = __err;
                 DEBUG_ONLY( OS::_DOUT("Failed to open file [%s]", mFilename.c_str()); )
-                return false; 
-            } 
+                return false;
+            }
         } while (0);
 
 
 		UInt32 size = sizeof(sndData->mDataFormat);
-		CheckError(AudioFileGetProperty(sndData->mAudioFile, kAudioFilePropertyDataFormat, &size, 
+		CheckError(AudioFileGetProperty(sndData->mAudioFile, kAudioFilePropertyDataFormat, &size,
 										&sndData->mDataFormat), "couldn't get file's data format", sndData->mError = __err; return false);
-		
+        if (!sndData->mDataFormat.mFramesPerPacket || !(sndData->mDataFormat.mSampleRate>0)) return false;
+        size=sizeof(sndData->mTotalPackets);
+        CheckError(AudioFileGetProperty(sndData->mAudioFile,kAudioFilePropertyAudioDataPacketCount,&size,&sndData->mTotalPackets),"get media packet count",sndData->mError=__err; return false);
+        sndData->mEndPacket=sndData->mTotalPackets;
+
 #ifdef PDG_USE_AUDIO_TOOLBOX_INTERNAL_THREAD
-		CheckError(AudioQueueNewOutput(&sndData->mDataFormat, snd_BufferCallback, sndData, NULL, 
+		CheckError(AudioQueueNewOutput(&sndData->mDataFormat, snd_BufferCallback, sndData, NULL,
 									   0, 0, &sndData->mQueue), "AudioQueueNew failed", sndData->mError = __err; return false);
 #else
-		CheckError(AudioQueueNewOutput(&sndData->mDataFormat, snd_BufferCallback, sndData, CFRunLoopGetCurrent(), 
+		CheckError(AudioQueueNewOutput(&sndData->mDataFormat, snd_BufferCallback, sndData, CFRunLoopGetCurrent(),
 									   kCFRunLoopCommonModes, 0, &sndData->mQueue), "AudioQueueNew failed", sndData->mError = __err; return false);
 #endif
 		// we need to calculate how many packets we read at a time, and how big a buffer we need
@@ -666,23 +752,29 @@ namespace pdg {
 		// than our allocation default size, that needs to become larger
 		UInt32 maxPacketSize;
 		size = sizeof(maxPacketSize);
-		CheckError(AudioFileGetProperty(sndData->mAudioFile, kAudioFilePropertyPacketSizeUpperBound, 
+		CheckError(AudioFileGetProperty(sndData->mAudioFile, kAudioFilePropertyPacketSizeUpperBound,
 										&size, &maxPacketSize), "AudioFileGetProperty couldn't get file's max packet size", sndData->mError = __err; return false);
 		// adjust buffer size to represent about a half second of audio based on this format
 		snd_CalculateBytesForTime(sndData->mDataFormat, maxPacketSize, 0.5/*seconds*/, &sndData->mBufferByteSize, &sndData->mNumPacketsToRead);
 		 // we don't provide packet descriptions for constant bit rate formats (like linear PCM)
 		sndData->mPacketDescs = (isFormatVBR) ? new AudioStreamPacketDescription [sndData->mNumPacketsToRead] : NULL;
-		
+
 		// If the file has a cookie and/or channel layout, we should get them and set them on the AQ
 		snd_CopyFilePropertyIntoQueue(sndData->mAudioFile, sndData->mQueue, kAudioFilePropertyMagicCookieData, kAudioQueueProperty_MagicCookie);
 		snd_CopyFilePropertyIntoQueue(sndData->mAudioFile, sndData->mQueue, kAudioFilePropertyChannelLayout, kAudioQueueProperty_ChannelLayout);
-		
+
+        UInt32 enabled=1,algorithm=kAudioQueueTimePitchAlgorithm_Spectral,bypass=0;
+        const OSStatus enableError=AudioQueueSetProperty(sndData->mQueue,kAudioQueueProperty_EnableTimePitch,&enabled,sizeof(enabled));
+        const OSStatus algorithmError=AudioQueueSetProperty(sndData->mQueue,kAudioQueueProperty_TimePitchAlgorithm,&algorithm,sizeof(algorithm));
+        const OSStatus bypassError=AudioQueueSetProperty(sndData->mQueue,kAudioQueueProperty_TimePitchBypass,&bypass,sizeof(bypass));
+        sndData->mPitchReady=!enableError && !algorithmError && !bypassError;
+        if (!sndData->mPitchReady) { enabled=0; AudioQueueSetProperty(sndData->mQueue,kAudioQueueProperty_EnableTimePitch,&enabled,sizeof(enabled)); }
 		// set the volume of the queue
 		CheckError (AudioQueueSetParameter(sndData->mQueue, kAudioQueueParam_Volume, 1.0f), "set queue volume", {});
 		// add the listener that watches for the sound to complete
-		CheckError (AudioQueueAddPropertyListener (sndData->mQueue, kAudioQueueProperty_IsRunning, snd_AudioQueueRunningListenerCallback, sndData), "add listener", {});	
+		CheckError (AudioQueueAddPropertyListener (sndData->mQueue, kAudioQueueProperty_IsRunning, snd_AudioQueueRunningListenerCallback, sndData), "add listener", {});
 		mCurrentVolume = 1.0f;
-		DEBUG_ONLY( 
+		DEBUG_ONLY(
 			ms_time end = OS::getMilliseconds();
 			ms_delta duration = end - start;
 			if (duration > 10) {
@@ -694,73 +786,47 @@ namespace pdg {
 		return true;
 	}
 
-	Sound& SoundMac::setVolume(float level)
-	{
-		SOUND_DEBUG_ONLY( OS::_DOUT("Sound::setVolume [%p] level [%f]", this, level); )
-		snd_MacAudioData* sndData = static_cast<snd_MacAudioData*>(mMacDataRef);
-		CheckError (AudioQueueSetParameter(sndData->mQueue, kAudioQueueParam_Volume, level), "set queue volume", {});
-		mCurrentVolume = level;
-		return *this;
-	}
+    Sound& SoundMac::setVolume(float level) {
+        soundVolumeEdited(level); refreshSoundOutput(); return *this;
+    }
+    void SoundMac::applyOutputGain(float gain) {
+        auto* data=static_cast<snd_MacAudioData*>(mMacDataRef);
+        if (data && data->mQueue) AudioQueueSetParameter(data->mQueue,kAudioQueueParam_Volume,gain);
+    }
 
-	void SoundMac::idle() 
+	void SoundMac::idle()
 	{
+        advanceSoundControls();
 		snd_MacAudioData* sndData = static_cast<snd_MacAudioData*>(mMacDataRef);
 		if (mPlaying) {
 			// Handle asynchronous sound starting
 			if (sndData && sndData->mNeedsStart) {
-				ms_time startTime = OS::getMilliseconds();
+				SOUND_DEBUG_ONLY(ms_time startTime = OS::getMilliseconds();)
 				SOUND_DEBUG_ONLY(OS::_DOUT("Sound::idle [%p] starting audio queue asynchronously", this));
-				
-				// If we hit EOF during initial buffering, we need to handle it specially
-				// because the sound hasn't actually played yet
-				if (sndData->mDone) {
-					if (mLoopSound) {
-						SOUND_DEBUG_ONLY(OS::_DOUT("Sound::idle [%p] resetting mDone for looping sound that reached EOF during buffering", this));
-						sndData->mDone = false;
-						sndData->mCurrentPacket = 0; // Reset to beginning for looping
-					} else {
-						SOUND_DEBUG_ONLY(OS::_DOUT("Sound::idle [%p] clearing mDone - sound reached EOF during buffering but hasn't played yet", this));
-						// For non-looping sounds, clear mDone so the sound can play through
-						// The buffer callback will set it again when actual playback completes
-						sndData->mDone = false;
-					}
-				}
-				
+
 				// Start the audio queue (this is the blocking operation moved to idle)
                 sndData->mNeedsStart = false;
 				OSStatus err = AudioQueueStart(sndData->mQueue, NULL);
 				if (err == noErr) {
-					ms_delta duration = OS::getMilliseconds() - startTime;
-					SOUND_DEBUG_ONLY(OS::_DOUT("%s", std::format("Sound::idle [{}] audio queue started in {} ms", static_cast<const void*>(this), duration).c_str()));
+                    if(audioManager())audioManager()->reportDeviceState("ready");
+                    if (sndData->mInputEnded) AudioQueueStop(sndData->mQueue,false);
+					SOUND_DEBUG_ONLY(
+						ms_delta duration = OS::getMilliseconds() - startTime;
+						OS::_DOUT("%s", std::format("Sound::idle [{}] audio queue started in {} ms", static_cast<const void*>(this), duration).c_str());
+					)
 				} else {
 					SOUND_DEBUG_ONLY(OS::_DOUT("Sound::idle [%p] AudioQueueStart failed with error %d", this, err));
 					sndData->mError = err;
 					sndData->mDone = true;
 				}
 			}
-			
+
 			// do volume fading if needed
 			ms_time t = OS::getMilliseconds();
 			if (mDieAt > 0 && t > mDieAt) {
 				SOUND_DEBUG_ONLY( OS::_DOUT("%s", std::format("Sound::idle [{}] mDieAt triggered: now={} mDieAt={}", static_cast<const void*>(this), t, mDieAt).c_str()); )
 				stop();
                 return;
-			}
-			if (mStartedFadeMs) {
-				ms_delta msElapsed = t - mStartedFadeMs;
-				float newVolume = mStartingVolume + ((float)msElapsed * mDeltaVolumePerMs);
-				if ( ((mDeltaVolumePerMs < 0.0f) && (newVolume < mTargetVolume)) 
-				  || ((mDeltaVolumePerMs > 0.0f) && (newVolume > mTargetVolume)) ) {
-					newVolume = mTargetVolume;
-					mStartedFadeMs = 0;  // done fading
-				}
-				if (newVolume > 1.0f) {
-					newVolume = 1.0f;
-				} else if (newVolume < 0.0f) {
-					newVolume = 0.0f;
-				}
-				setVolume(newVolume);
 			}
 			// Only process mDone if the audio queue has actually started
 			// (mNeedsStart is false). This prevents a race condition where
@@ -772,8 +838,8 @@ namespace pdg {
                 if (sndData->mError != noErr) {
                     stop();
                     soundInfo.eventCode = soundEvent_FailedToPlay;
-                } else if (mLoopSound && mDieAt == 0) {
-                    stop();
+                } else if (mLoopSound) {
+                    mSeekSeconds=mRangeStartSeconds;
                     start();
                     soundInfo.eventCode = soundEvent_Looping;
                 } else {
@@ -784,19 +850,21 @@ namespace pdg {
                     soundInfo.eventCode = soundEvent_DonePlaying;
                 }
                 // SoundManagerMac's idle snapshot retains us through event delivery.
-                postEvent(eventType_SoundEvent, &soundInfo);
+                if (mDieAt!=0 && soundInfo.eventCode==soundEvent_FailedToPlay && mOrigin) mOrigin->notifySoundEvent(soundInfo.eventCode);
+                else if (mDieAt==0) notifySoundEvent(soundInfo.eventCode);
             }
 		}
 	}
-		
+
 
 	bool snd_IsFormatVBR(const AudioStreamBasicDescription& au) // variable bit rate
 	{
 	    return (au.mBytesPerPacket == 0 || au.mFramesPerPacket == 0);
 	}
 
-    Sound* 
+    Sound*
     Sound::createSoundFromData(const char* soundName, char* soundData, long soundDataLen) {
+        if(!soundName || !soundData || soundDataLen<=0 || soundDataLen>256*1024*1024)return nullptr;
 		// Find extension of filename
 		std::string filename(soundName);
 		// first convert filename to all lowercase
@@ -805,7 +873,7 @@ namespace pdg {
 				 filename[i] = tolower(filename[i]);
 			 }
 		 }
-	 
+
 		std::string::size_type pos = filename.rfind(".");
 		if(pos == std::string::npos)
 		{
@@ -813,7 +881,11 @@ namespace pdg {
 			return 0;
 		}
 		std::string extension = filename.substr(pos+1, filename.length());
-		
+
+        if(extension!="ref") {
+            try {auto* sound=createPcmSoundFromData(SoundManager::getSingletonInstance(),std::make_shared<const std::vector<uint8_t>>(soundData,soundData+soundDataLen));sound->setResourceKey(soundName);return sound;}
+            catch(...){return nullptr;}
+        }
 		// Mac sound player handles all sound formats through Core Audio
 		// For .ref files, the data contains a path to the actual sound file
 		// For other formats (wav, mp3, etc.), we write data to a temp file and load it
@@ -822,18 +894,20 @@ namespace pdg {
 		    delete sndMac;
 		    sndMac = 0;
 		}
+        if(sndMac)sndMac->setResourceKey(soundName);
+        if(sndMac) {
+            try {return createPcmSoundFromFile(SoundManager::getSingletonInstance(),sndMac->pcmSourcePath(),sndMac);}
+            catch (...) {delete sndMac;return nullptr;}
+        }
 		return sndMac;
     }
 
-    Sound* 
+    Sound*
     Sound::createSoundFromFile(const char* soundFileName) {
-		// Load sound directly from file using .ref extension
-		SoundMac* sndMac = new SoundMac(SoundManager::getSingletonInstance(), "ref");
-		if (sndMac && !sndMac->createFromFile(soundFileName)) {
-		    delete sndMac;
-		    sndMac = 0;
-		}
-		return sndMac;
+
+        try{return createPcmSoundFromFile(SoundManager::getSingletonInstance(),soundFileName);}
+        catch(...){return nullptr;}
+
     }
 
 #ifdef PDG_COMPILING_FOR_SCRIPT_BINDINGS
@@ -844,3 +918,4 @@ namespace pdg {
 
 } // end namespace pdg
 
+#endif // PDG_NO_SOUND

@@ -123,6 +123,7 @@ async function test() {
     const embedded = makefile.split('RUNTIME_JS_FILES=')[1].split('# UI scripts')[0];
     assert(embedded.includes('/netclient.js@')); assert(embedded.includes('/netconnection.js@'));
     assert(!embedded.includes('netserver')); assert(!embedded.includes('net_websocket_server')); assert(!embedded.includes('net_ws_bundle'));
+    await require('./raw_network.test')();
     console.log('Network transport checks passed (framing, limits, WSS, origins, listener rollback, browser packaging)');
 }
 test().catch(err=>{console.error(err);process.exit(1);});

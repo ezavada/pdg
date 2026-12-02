@@ -116,6 +116,8 @@ class NetConnection {
 			this._errorCallback = false;
 			this._handshakeComplete = false;
             this._remoteDatagramAllowed = false;
+            this._noHandshake = false;
+            this._noFraming = false;
 			this._dgramSock = false;
 			this._dgramAlive = false;
 			this._dgramStartsSent = 0;
@@ -203,6 +205,8 @@ class NetConnection {
 // protected - you shouldn't need to call these directly
 
 	_serverInit(server) {
+        this._noHandshake = server._noHandshake;
+        this._noFraming = server._noFraming;
 		this._server = server;
 		this._errorCallback = this._server._errorCallback;
 		this._alive = true;
@@ -210,13 +214,21 @@ class NetConnection {
 		this._handshakeComplete = false;
 		this._dgramSock = this.transport === 'native' ? server._dgramSock : false;
 		this._dgramStartsSent = 0;
+        if (this._noHandshake) this._finishedHandshake();
 	}
 
 	_clientInit(client, clientKey) {
+        this._noHandshake = client._noHandshake;
+        this._noFraming = client._noFraming;
 		this._client = client;
 		this._errorCallback = this._client._errorCallback;
 		this._alive = true;
 		this._requireKey = false;
+        if (this._noHandshake) {
+            if (clientKey) throw new TypeError('Client keys require the PDG handshake');
+            this._finishedHandshake();
+            return;
+        }
 		if (clientKey && (clientKey != '') && this._alive) {
 			// we were given a client key, so send it
 			var buf = this._frameTcpCommand('K', clientKey);
@@ -228,6 +240,12 @@ class NetConnection {
 	}
 
 	_serializeMessage(message) {
+        if (this._noFraming) {
+            if (pdg.MemBlock && message instanceof pdg.MemBlock) message = message.getData();
+            if (!(message instanceof Uint8Array) && !(message instanceof ArrayBuffer))
+                throw new TypeError('Raw networking requires binary bytes');
+            return new Uint8Array(netBytes.bytes(message)); // own queued output, as typed sends do
+        }
 		var dataType = '';
 		var ser = new pdg.Serializer();
 		if (typeof message == 'string') {
@@ -291,6 +309,7 @@ class NetConnection {
 		// save the packet type and number of bytes in the message
 		var payloadSize = payload.byteLength;
         if (payloadSize > this.maxFrameSize) throw Object.assign(new Error('Reliable frame exceeds size limit'), {code:'ERR_FRAME_TOO_LARGE'});
+        if (this._noFraming) return payload;
 		var bufSize = payloadSize + 5;
 		var cmd = 'A';
 		var outBuf = netBytes.alloc(bufSize);
@@ -408,6 +427,23 @@ class NetConnection {
 			// data should always be a buffer
 			if (data instanceof Uint8Array || data instanceof ArrayBuffer) {
                 data = netBytes.bytes(data);
+                if (this._noFraming) {
+                    if (!this._handshakeComplete || !this._alive || this._closed) return;
+                    if (data.length > this.maxPendingBytes || (this.transport === 'websocket' && data.length > this.maxFrameSize)) {
+                        this.close(true);
+                        throw Object.assign(new Error('Raw input exceeds byte limit'), {code:'ERR_FRAME_TOO_LARGE'});
+                    }
+                    // TCP/WebTransport are streams; their delivery chunks are not messages.
+                    // WebSocket data events already contain one assembled binary message.
+                    if (this.transport === 'websocket') {
+                        if (this._messageCallback) this._messageCallback(data, this, 'tcp');
+                    } else {
+                        for (var offset = 0; offset < data.length && this._alive && !this._closed; offset += this.maxFrameSize) {
+                            if (this._messageCallback) this._messageCallback(data.subarray(offset, offset + this.maxFrameSize), this, 'tcp');
+                        }
+                    }
+                    return;
+                }
                 var retained = this._pendingData === false ? netBytes.alloc(0) : this._pendingData.subarray(this._pendingDataOffset);
                 if (retained.length + data.length > this.maxPendingBytes) {
                     this.close(true);
@@ -539,6 +575,11 @@ class NetConnection {
 
 	// for internal use by the protocol
 	_handleTcpCommand(cmd, cmdDataStr) {
+        if (this._noHandshake) {
+            this.close(true);
+            this._handleError({code:'ERR_REMOTE_BAD_DATA', message:'PDG negotiation is disabled on this connection'});
+            return;
+        }
         if (cmd === 'D' && this.transport === 'webtransport' && !this._handshakeComplete && (cmdDataStr === '0' || cmdDataStr === '1')) {
             this._remoteDatagramAllowed = cmdDataStr === '1';
         } else if (cmd == 'K') {
@@ -759,10 +800,25 @@ if(!(typeof exports === 'undefined')) {
 {
   "name": "NetworkSocket",
   "value": {
-    "kind": "external",
-    "module": "node:net",
-    "export": "Socket",
-    "types_package": "node"
+    "kind": "alias",
+    "value": {
+      "variants": [
+        {
+          "runtimes": [
+            "native",
+            "node"
+          ],
+          "schema": "NodeNetworkSocket"
+        },
+        {
+          "runtimes": [
+            "browser",
+            "ios"
+          ],
+          "schema": "NetworkByteTransport"
+        }
+      ]
+    }
   }
 }
 */
@@ -1029,6 +1085,132 @@ if(!(typeof exports === 'undefined')) {
           "type": "object ISerializable"
         }
       ]
+    }
+  }
+}
+*/
+
+/* @pdg-schema
+{
+  "name": "NodeNetworkSocket",
+  "value": {
+    "kind": "external",
+    "module": "node:net",
+    "export": "Socket",
+    "types_package": "node"
+  }
+}
+*/
+
+/* @pdg-schema
+{
+  "name": "TransportEventCallback",
+  "value": {
+    "kind": "callback",
+    "params": [
+      {
+        "name": "value",
+        "builtin": "unknown",
+        "optional": true
+      }
+    ],
+    "returns": {
+      "type": "void"
+    }
+  }
+}
+*/
+
+/* @pdg-schema
+{
+  "name": "TransportAddress",
+  "value": {
+    "kind": "record",
+    "fields": {
+      "address": {
+        "type": "string"
+      },
+      "port": {
+        "type": "number"
+      }
+    }
+  }
+}
+*/
+
+/* @pdg-schema
+{
+  "name": "NetworkByteTransport",
+  "value": {
+    "kind": "record",
+    "fields": {
+      "remoteAddress": {
+        "type": "string"
+      },
+      "remotePort": {
+        "type": "number"
+      },
+      "destroyed": {
+        "type": "boolean"
+      }
+    },
+    "methods": {
+      "on": {
+        "params": [
+          {
+            "name": "event",
+            "type": "string"
+          },
+          {
+            "name": "callback",
+            "schema": "TransportEventCallback"
+          }
+        ],
+        "returns": {
+          "schema": "NetworkByteTransport"
+        }
+      },
+      "write": {
+        "params": [
+          {
+            "name": "bytes",
+            "builtin": "Uint8Array"
+          }
+        ],
+        "returns": {
+          "type": "boolean"
+        }
+      },
+      "end": {
+        "params": [],
+        "returns": {
+          "type": "void"
+        }
+      },
+      "destroy": {
+        "params": [],
+        "returns": {
+          "type": "void"
+        }
+      },
+      "setKeepAlive": {
+        "params": [
+          {
+            "name": "enabled",
+            "type": "boolean",
+            "optional": true
+          }
+        ],
+        "returns": {
+          "type": "void"
+        }
+      },
+      "address": {
+        "params": [],
+        "returns": {
+          "schema": "TransportAddress"
+        }
+      }
     }
   }
 }

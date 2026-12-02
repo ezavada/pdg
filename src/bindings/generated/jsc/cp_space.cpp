@@ -22,7 +22,6 @@
 
 #include "pdg_script_impl.h"
 #include "pdg_script_interface.h"
-#include "physics_bindings.h"
 
 #include "internals.h"
 #include "pdg-lib.h"
@@ -37,13 +36,15 @@ namespace pdg
     JSObjectRef cpSpace_newFromCpp(JSContextRef ctx, cpSpace* cppObj)
     {
         JSObjectRef obj = JSObjectMake(ctx, cpSpace_class(), cppObj);
+        JSC_SetObjectClassConstructor(ctx, obj, cpSpace_class());
         ;
         return obj;
     }
 
     JSObjectRef cpSpace_new(JSContextRef ctx, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
     {
-        cpSpace* cppObj = New_cpSpace(argumentCount, arguments);
+        cpSpace* cppObj = New_cpSpace(argumentCount, arguments, exception);
+        if (exception && *exception) return nullptr;
         if (s_HaveSavedError)
         {
             s_HaveSavedError = false;
@@ -58,6 +59,7 @@ namespace pdg
             return 0;
         }
         JSObjectRef obj = JSObjectMake(ctx, cpSpace_class(), cppObj);
+        JSC_SetObjectClassConstructor(ctx, obj, cpSpace_class());
         ;
         return obj;
     }
@@ -90,7 +92,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "CpSpace";
-            definition.staticFunctions = cpSpace_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("CpSpace", cpSpace_staticFunctions);
             definition.staticValues = cpSpace_staticValues;
             definition.callAsConstructor = cpSpace_new;
             jsClass = JSClassCreate(&definition);
@@ -104,12 +106,12 @@ namespace pdg
         ;
         if (argumentCount != 2)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 2);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""dim"")");
         double dim = JSValueToNumber(ctx, arguments[1 -1], exception);
         if (!JSValueIsNumber(ctx, arguments[2 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""count"")");
-        int32 count = (int32)floor(JSValueToNumber(ctx, arguments[2 -1], exception));
+        int32 count = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[2 -1], exception));
         cpSpaceUseSpatialHash(self, dim, count);
         return JSValueMakeUndefined(ctx);
     }
@@ -128,7 +130,7 @@ namespace pdg
         ;
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""dt"")");
         double dt = JSValueToNumber(ctx, arguments[1 -1], exception);
         cpSpaceStep(self, dt);
@@ -149,7 +151,7 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theIdleSpeedThreshold"")");
         double theIdleSpeedThreshold = JSValueToNumber(ctx, arguments[1 -1], exception);
         cpSpaceSetIdleSpeedThreshold(self, theIdleSpeedThreshold);
@@ -170,7 +172,7 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theSleepTimeThreshold"")");
         double theSleepTimeThreshold = JSValueToNumber(ctx, arguments[1 -1], exception);
         cpSpaceSetSleepTimeThreshold(self, theSleepTimeThreshold);
@@ -191,7 +193,7 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theCollisionSlop"")");
         double theCollisionSlop = JSValueToNumber(ctx, arguments[1 -1], exception);
         cpSpaceSetCollisionSlop(self, theCollisionSlop);
@@ -212,7 +214,7 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theCollisionBias"")");
         double theCollisionBias = JSValueToNumber(ctx, arguments[1 -1], exception);
         cpSpaceSetCollisionBias(self, theCollisionBias);
@@ -233,20 +235,19 @@ namespace pdg
 
         if (argumentCount != 1)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
+        if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""theCollisionPersistence"")");
         double theCollisionPersistence = JSValueToNumber(ctx, arguments[1 -1], exception);
         cpSpaceSetCollisionPersistence(self, theCollisionPersistence);
         return thisObject;
     }
 
-    CPP_UNMANAGED_CONSTRUCTOR_IMPL(cpSpace, cppPtr_ = nullptr;
-        )
+    cpSpace* New_cpSpace(size_t argumentCount, const JSValueRef arguments[], JSValueRef* constructorException)
+    {
         s_SavedError.str(""); s_SavedError.clear();
-    s_SavedError << "CpSpace cannot be created directly, it is only returned from certain Sprite calls.";
-    s_HaveSavedError = true;
-    return 0;
-}
-
+        s_SavedError << "CpSpace cannot be created directly, it is only returned from certain Sprite calls.";
+        s_HaveSavedError = true;
+        return 0;
+    }
 
 }

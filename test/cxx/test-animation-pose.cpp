@@ -30,7 +30,7 @@ pdg::AnimationTransform translated(double x, double y = 0) {
 
 void pipelineAndIK() {
     using namespace pdg;
-    auto rig = AnimationRig::create({{"upper",animation_NoBone,{},5}, {"lower",0,translated(5),3}, {"tip",1,translated(3),0}});
+    auto rig = AnimationRigDefinition::create({{"upper",animation_NoBone,{},5}, {"lower",0,translated(5),3}, {"tip",1,translated(3),0}});
     AnimationPose base(rig);
     AnimationPipeline pipeline;
     std::optional<AnimationPoseView> retained;
@@ -103,7 +103,7 @@ void pipelineAndIK() {
     solveAnimationTwoBoneIK(pose,config);near(pose.getGlobalTransform(2).rotation,0.7,"optional tip orientation");
     config.targetX=0;config.targetY=0;pose=base.copy();result=solveAnimationTwoBoneIK(pose,config);
     expect(result.clamped && std::isfinite(result.reachError),"coincident target folds unequal chain without NaN");
-    auto equalRig=AnimationRig::create({{"a",animation_NoBone,{},3},{"b",0,translated(3),3},{"c",1,translated(3),0}});
+    auto equalRig=AnimationRigDefinition::create({{"a",animation_NoBone,{},3},{"b",0,translated(3),3},{"c",1,translated(3),0}});
     AnimationPose equal(equalRig);result=solveAnimationTwoBoneIK(equal,config);expect(result.reachable,"coincident equal-length chain reaches root");
     auto saved=pose.getLocalTransform(0);AnimationTransform singular;singular.scaleX=0;
     rejects([&]{solveAnimationTwoBoneIK(pose,config,singular);},"singular roots rejected atomically");near(pose.getLocalTransform(0).rotation,saved.rotation,"invalid IK preserves input");
@@ -126,7 +126,7 @@ void authoredOffsetIK() {
         auto lower = translated(5, .7); lower.rotation = .6;
         lower.scaleX = .7; lower.scaleY = 1.2;
         auto tip = translated(3, -.5);
-        auto rig = AnimationRig::create({{"parent", animation_NoBone, parent, 0},
+        auto rig = AnimationRigDefinition::create({{"parent", animation_NoBone, parent, 0},
             {"upper", 0, upper, 0}, {"lower", 1, lower, 0}, {"tip", 2, tip, 0}});
         AnimationTransform world; world.x = 10; world.y = -7; world.rotation = .2;
         world.scaleX = 2; world.scaleY = 3;
@@ -183,7 +183,7 @@ void proceduralTests() {
     using namespace pdg;
     std::vector<AnimationBone> bones;
     for(int i=0;i<7;++i)bones.push_back({"joint"+std::to_string(i),i?AnimationBoneId(i-1):animation_NoBone,translated(i?10:0),10});
-    auto rig=AnimationRig::create(bones);AnimationPose pose(rig);
+    auto rig=AnimationRigDefinition::create(bones);AnimationPose pose(rig);
     AnimationFABRIK c;c.chain={0,1,2,3,4,5,6};c.targetX=23;c.targetY=17;c.maxIterations=128;c.tolerance=1e-5;
     auto result=solveAnimationFABRIK(pose,c);
     expect(result.reached,"FABRIK reaches a six-link target");
@@ -202,13 +202,13 @@ void proceduralTests() {
     // Off-axis links and reflections must use the actual imported axes.
     for(int flip:{-1,1}){
         auto skewBones=bones;for(size_t i=1;i<skewBones.size();++i){skewBones[i].reference.y=3;skewBones[i].reference.scaleX=i%2?-1:1;}
-        AnimationPose shaped(AnimationRig::create(skewBones));AnimationTransform frame;frame.x=80;frame.y=20;frame.rotation=.35;frame.scaleX=flip*1.3;frame.scaleY=.8;
+        AnimationPose shaped(AnimationRigDefinition::create(skewBones));AnimationTransform frame;frame.x=80;frame.y=20;frame.rotation=.35;frame.scaleX=flip*1.3;frame.scaleY=.8;
         for(unsigned i=0;i<6;++i){auto l=shaped.getLocalTransform(i);l.rotation=.18*(i%2?-1:1);shaped.setLocalTransform(i,l);}
         auto target=shaped.getWorldTransform(6,frame);shaped.resetToReference();auto f=c;f.minimum.clear();f.maximum.clear();f.space=animationSpace_World;f.targetX=target.x;f.targetY=target.y;f.maxIterations=256;f.tolerance=.001;
         auto solved=solveAnimationFABRIK(shaped,f,frame);expect(solved.reached,"FABRIK reaches with imported axes and reflected nonuniform root");
     }
     std::vector<AnimationBone> longBones;for(unsigned i=0;i<33;++i)longBones.push_back({"long"+std::to_string(i),i?i-1:animation_NoBone,translated(i?10:0),10});
-    AnimationPose longPose(AnimationRig::create(longBones));AnimationFABRIK longConfig;for(unsigned i=0;i<33;++i)longConfig.chain.push_back(i);longConfig.targetX=100;longConfig.targetY=90;longConfig.maxIterations=128;
+    AnimationPose longPose(AnimationRigDefinition::create(longBones));AnimationFABRIK longConfig;for(unsigned i=0;i<33;++i)longConfig.chain.push_back(i);longConfig.targetX=100;longConfig.targetY=90;longConfig.maxIterations=128;
     expect(solveAnimationFABRIK(longPose,longConfig).reached,"FABRIK reaches on a 32-link chain");
     for(unsigned i=1;i<33;++i){auto a=longPose.getGlobalTransform(i-1),b=longPose.getGlobalTransform(i);near(std::hypot(b.x-a.x,b.y-a.y),10,"long FABRIK segment remains rigid");}
     AnimationJiggle j;j.mode=jiggleMode_IKTarget;j.maxDistance=1000;JiggleState state;
@@ -242,7 +242,7 @@ int main() {
         {"grip", 0, translated(3)},
         {"root_socket", animation_NoBone, translated(-4)}
     };
-    auto rig = AnimationRig::create(bones, sockets, 17);
+    auto rig = AnimationRigDefinition::create(bones, sockets, 17);
     expect(rig->getRevision() == 17 && rig->getBoneCount() == 4, "immutable rig metadata");
     expect(rig->findBone("hand") == 0 && rig->findSocket("grip") == 0, "stable IDs");
     expect(rig->findBone("missing") == animation_NoBone && rig->findSocket("missing") == animation_NoSocket, "missing name sentinels");
@@ -304,43 +304,43 @@ int main() {
     near(from.getLocalTransform(1).x, 2, "blend leaves source unchanged");
     rejects([&] { AnimationPose::blend(from, to, -0.1); }, "negative influence rejected");
     rejects([&] { AnimationPose::blend(from, to, std::numeric_limits<double>::quiet_NaN()); }, "NaN influence rejected");
-    AnimationPose different(AnimationRig::create(bones, sockets, 18));
+    AnimationPose different(AnimationRigDefinition::create(bones, sockets, 18));
     rejects([&] { AnimationPose::blend(from, different, 0.5); }, "different revision rejected");
-    AnimationPose unrelated(AnimationRig::create(bones, sockets, 17));
+    AnimationPose unrelated(AnimationRigDefinition::create(bones, sockets, 17));
     rejects([&] { AnimationPose::blend(from, unrelated, 0.5); }, "same revision number does not imply same rig");
 
-    rejects([&] { AnimationRig::create(bones, sockets, 0); }, "revision zero rejected");
+    rejects([&] { AnimationRigDefinition::create(bones, sockets, 0); }, "revision zero rejected");
     auto badBones = bones; badBones[1].parent = 0;
-    rejects([&] { AnimationRig::create(badBones); }, "parent cycle rejected");
+    rejects([&] { AnimationRigDefinition::create(badBones); }, "parent cycle rejected");
     badBones = bones; badBones[0].parent = 0;
-    rejects([&] { AnimationRig::create(badBones); }, "self parent rejected");
+    rejects([&] { AnimationRigDefinition::create(badBones); }, "self parent rejected");
     badBones = bones; badBones[0].parent = 200;
-    rejects([&] { AnimationRig::create(badBones); }, "missing parent rejected");
+    rejects([&] { AnimationRigDefinition::create(badBones); }, "missing parent rejected");
     badBones = bones; badBones[0].name = "shoulder";
-    rejects([&] { AnimationRig::create(badBones); }, "duplicate name rejected");
+    rejects([&] { AnimationRigDefinition::create(badBones); }, "duplicate name rejected");
     badBones = bones; badBones[0].length = -1;
-    rejects([&] { AnimationRig::create(badBones); }, "negative length rejected");
+    rejects([&] { AnimationRigDefinition::create(badBones); }, "negative length rejected");
     auto badSockets = sockets; badSockets[0].bone = 200;
-    rejects([&] { AnimationRig::create(bones, badSockets); }, "invalid socket parent rejected");
+    rejects([&] { AnimationRigDefinition::create(bones, badSockets); }, "invalid socket parent rejected");
     badSockets = sockets; badSockets[0].name = badSockets[1].name;
-    rejects([&] { AnimationRig::create(bones, badSockets); }, "duplicate socket rejected");
-    AnimationPose empty(AnimationRig::create({}, {{"origin", animation_NoBone, {}}}));
+    rejects([&] { AnimationRigDefinition::create(bones, badSockets); }, "duplicate socket rejected");
+    AnimationPose empty(AnimationRigDefinition::create({}, {{"origin", animation_NoBone, {}}}));
     near(empty.getSocketTransform(0).x, 0, "empty rig supports root socket");
     world.scaleX = 0;
     expect(pose.getWorldTransform(0, world).isValid(), "singular forward transform remains defined");
-    auto bindingRig = AnimationRig::create(bones, {{"grip", 0, translated(3), 0}}, 19,
-        {{"grip", 0, animationBinding_Point, translated(3)},
-         {"art", 2, animationBinding_Image, translated(1)}});
+    auto bindingRig = AnimationRigDefinition::create(bones, {{"grip", 0, translated(3), 0}}, 19,
+        {{"grip", 0, rigObject_Point, translated(3)},
+         {"art", 2, rigObject_Image, translated(1)}});
     AnimationPose bound(bindingRig);
-    bound.setBindingLocalTransform(0, translated(4));
+    bound.setRigObjectLocalTransform(0, translated(4));
     near(bound.getSocketTransform(0).x, 21, "socket reads animated binding local pose");
     bound.rotateLocal(1, pi / 2);
     near(bound.getSocketTransform(0).y, 22, "animated socket follows edited hierarchy");
-    near(bound.getBindingTransform(1).y, 14, "artwork binding follows edited hierarchy");
-    auto boundCopy = bound.copy(); bound.setBindingLocalTransform(0, translated(9));
+    near(bound.getRigObjectTransform(1).y, 14, "artwork binding follows edited hierarchy");
+    auto boundCopy = bound.copy(); bound.setRigObjectLocalTransform(0, translated(9));
     near(boundCopy.getSocketTransform(0).y, 22, "binding snapshots are independent");
-    rejects([&] { bound.setBindingLocalTransform(0, invalid); }, "nonfinite binding edit rejected");
-    rejects([&] { AnimationRig::create(bones, {{"bad", 0, {}, 5}}, 1, {}); }, "invalid socket binding rejected");
+    rejects([&] { bound.setRigObjectLocalTransform(0, invalid); }, "nonfinite binding edit rejected");
+    rejects([&] { AnimationRigDefinition::create(bones, {{"bad", 0, {}, 5}}, 1, {}); }, "invalid socket binding rejected");
     AnimationMetadata firstMetadata{{{"", "speed", 2.0}, {"hand", "count", 0}, {"", "mode", std::string("idle")}}, {{"hand", {"contact"}}}};
     AnimationMetadata secondMetadata{{{"", "speed", 6.0}, {"hand", "count", 7}, {"", "mode", std::string("reach")}}, {{"hand", {}}}};
     from.setMetadata(firstMetadata); to.setMetadata(secondMetadata);

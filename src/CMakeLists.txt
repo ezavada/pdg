@@ -1,12 +1,41 @@
 # CMake v4
 
+if(MSVC AND USE_CHIPMUNK)
+    # Upstream Chipmunk's MSVC CMake targets compile .c files as C++. Its
+    # private functions therefore have C++ linkage, unlike node-gyp's C build.
+    set_property(SOURCE sys/physicsbody.cpp APPEND PROPERTY
+        COMPILE_DEFINITIONS PDG_CHIPMUNK_PRIVATE_CPP_LINKAGE=1)
+endif()
+
 SET( PDG_SOURCES  
 	sys/animated.cpp
+	sys/sound-controls.cpp
+	sys/sound-groups.cpp
+	sys/sound-settings.cpp
+	sys/sound-emitter.cpp
+	sys/sound-spatial.cpp
+	sys/sound-definition.cpp
+	sys/drawing-audio.cpp
+	sys/sound-portable.cpp
+	sys/sound-output.cpp
+	sys/sound-output-openal.cpp
+	sys/sound-output-xaudio2.cpp
+	sys/sound-wave.cpp
+	sys/sound-pitch.cpp
+	sys/sound-decoders.cpp
+	sys/sound-decoders-windows.cpp
+	sys/sound-decoders-ffmpeg.cpp
+	sys/sound-pcm-stream.cpp
 	sys/bone.cpp
 	sys/scene.cpp
 	sys/camera.cpp
+	sys/inputmanager.cpp
 	sys/particle.cpp
 	sys/physicsbody.cpp
+	sys/physics-script.cpp
+	sys/jointattributes.cpp
+	sys/gear.cpp
+	sys/ik.cpp
 	sys/collider.cpp
 	sys/animationpose.cpp
 	sys/animationcontroller.cpp
@@ -44,6 +73,8 @@ SET( PDG_SOURCES
 	sys/spritemanager.cpp
 	sys/textcache-opengl.cpp
 	sys/tilelayer.cpp
+	sys/tilegrid.cpp
+	sys/layergroup.cpp
 	sys/timermanager.cpp
 	sys/userdata.cpp
 )
@@ -62,17 +93,46 @@ SET(PDG_HEADLESS_GUI_SOURCES
 )
 
 SET(PDG_WITH_GLFW OFF)
+IF(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    SET_SOURCE_FILES_PROPERTIES(sys/sound-pitch.cpp sys/sound-decoders.cpp PROPERTIES COMPILE_OPTIONS -O2)
+ENDIF()
 
 IF(PDG_HEADLESS)
 	ADD_DEFINITIONS(-DPDG_NO_GUI)
 	LIST(REMOVE_ITEM PDG_SOURCES ${PDG_HEADLESS_GUI_SOURCES})
 ENDIF()
 
-IF(PDG_HEADLESS AND NOT MACOSX AND NOT WIN32)
-	ADD_DEFINITIONS(-DPDG_NO_SOUND)
+SET(PDG_SOUND "AUTO" CACHE STRING "Audio support: AUTO, ON, OFF")
+SET_PROPERTY(CACHE PDG_SOUND PROPERTY STRINGS AUTO ON OFF)
+IF(NOT PDG_SOUND MATCHES "^(AUTO|ON|OFF)$")
+    MESSAGE(FATAL_ERROR "PDG_SOUND must be AUTO, ON or OFF")
+ENDIF()
+IF(PDG_SOUND STREQUAL "OFF")
+    ADD_DEFINITIONS(-DPDG_NO_SOUND)
+ELSEIF(NOT APPLE AND NOT WIN32 AND NOT EMSCRIPTEN)
+    IF(PDG_SOUND STREQUAL "ON" OR NOT PDG_HEADLESS)
+        FIND_PACKAGE(OpenAL QUIET)
+        FIND_PACKAGE(PkgConfig QUIET)
+        IF(PkgConfig_FOUND)
+            PKG_CHECK_MODULES(PDG_FFMPEG QUIET IMPORTED_TARGET libavformat>=59 libavcodec>=59 libavutil>=57 libswresample>=4)
+        ENDIF()
+        IF(OPENAL_FOUND AND PDG_FFMPEG_FOUND)
+            ADD_DEFINITIONS(-DPDG_USE_OPENAL -DPDG_USE_FFMPEG)
+            INCLUDE_DIRECTORIES(${OPENAL_INCLUDE_DIR})
+            SET(PDG_OPENAL_LIBRARY ${OPENAL_LIBRARY})
+        ELSEIF(PDG_SOUND STREQUAL "ON")
+            MESSAGE(FATAL_ERROR "PDG_SOUND=ON requires OpenAL and FFmpeg development files (libavformat>=59, libavcodec>=59, libavutil>=57, libswresample>=4)")
+        ELSE()
+            MESSAGE(STATUS "OpenAL or FFmpeg not found: sound disabled (use PDG_SOUND=ON to require it)")
+            ADD_DEFINITIONS(-DPDG_NO_SOUND)
+        ENDIF()
+    ELSE()
+        ADD_DEFINITIONS(-DPDG_NO_SOUND)
+    ENDIF()
 ENDIF()
 
 SET( PDG_INCLUDE_DIRECTORIES 
+    ${PDG_SOURCE_DIR}/deps
 	${PDG_SOURCE_DIR}/src/inc 
 	${PDG_SOURCE_DIR}/src/sys
 )
@@ -87,7 +147,7 @@ SET (PDG_JAVASCRIPT_BINDINGS_SOURCES
 	bindings/generated/v8/physics/cp_space.cpp
 	bindings/generated/v8/physics/collider.cpp
 	bindings/generated/v8/physics/physics_body.cpp
-	bindings/generated/v8/physics/physics_constraint.cpp
+	bindings/generated/v8/physics/joint.cpp
 	bindings/generated/v8/core/config_manager.cpp
 	bindings/generated/v8/core/log_manager.cpp
 	bindings/generated/v8/core/event_manager.cpp
@@ -125,6 +185,13 @@ SET (PDG_JAVASCRIPT_BINDINGS_SOURCES
 	bindings/generated/v8/audio/sound.cpp
 	bindings/node/pdg_node.cpp
 )
+
+IF(NOT USE_CHIPMUNK)
+    LIST(REMOVE_ITEM PDG_JAVASCRIPT_BINDINGS_SOURCES
+        bindings/generated/v8/physics/cp_arbiter.cpp
+        bindings/generated/v8/physics/cp_constraint.cpp
+        bindings/generated/v8/physics/cp_space.cpp)
+ENDIF()
 
 # These checked-in generated files intentionally discard V8 Maybe<bool>
 # setters; keep that legacy pattern isolated from project-owned sources.
@@ -184,9 +251,8 @@ IF( USE_SPRITER )
 	INCLUDE_DIRECTORIES(SYSTEM
 		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus
 		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/tinyxml2
-		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/pugixml
 		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/example
-		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/nlohmann-json
+		${PDG_SOURCE_DIR}/deps
 	)
 	
 	# Get all SpriterPlusPlus source files
@@ -194,11 +260,10 @@ IF( USE_SPRITER )
 		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/spriterengine/*.cpp
 	)
 	
-	# Add TinyXML2 and PugiXML sources
+	# Add TinyXML2 and its Spriter adapters
 	SET( SPRITERPLUSPLUS_SOURCES
 		${SPRITERPLUSPLUS_SOURCES}
 		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/tinyxml2/tinyxml2.cpp
-		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/pugixml/pugixml.cpp
 		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/example/override/tinyxmlspriterfiledocumentwrapper.cpp
 		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/example/override/tinyxmlspriterfileelementwrapper.cpp
 		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/example/override/tinyxmlspriterfileattributewrapper.cpp
@@ -278,7 +343,7 @@ IF( MACOSX )
 		ADD_DEFINITIONS ( -DGL_SILENCE_DEPRECATION )
 	ELSE()
 		SET( PLATFORM_LIBS
-			${COREFOUND} ${AUDIOTOOLBOX} ${IOKIT}
+			${APPKIT} ${COREFOUND} ${AUDIOTOOLBOX} ${IOKIT}
 		)
 	ENDIF()
 ENDIF( MACOSX )
@@ -340,6 +405,7 @@ IF( NOT MACOSX AND NOT WIN32 )
 		sys/pdg-lib.cpp
 		sys/unix/os-unix.cpp
 		sys/unix/config-unix.cpp
+		sys/unix/sound-unix.cpp
 		sys/unix/platform-unix.cpp
 		sys/image-png.cpp
 		sys/image-jpeg.cpp
@@ -355,7 +421,7 @@ IF( NOT MACOSX AND NOT WIN32 )
 			sys/glfw/platform-events-glfw.cpp
 			sys/unix/graphics-unix-opengl.cpp
 		)
-		ADD_DEFINITIONS ( -DPDG_USE_GLFW -DPDG_USE_LIBPNG -DPDG_NO_SOUND )
+		ADD_DEFINITIONS ( -DPDG_USE_GLFW -DPDG_USE_LIBPNG )
 	ENDIF()
 ENDIF( NOT MACOSX AND NOT WIN32 )
 
@@ -422,6 +488,9 @@ ENDIF()
 SET(PDG_NODE_NONWIN_LIB_CANDIDATES
 	${PDG_NODE_RELEASE_DIR}/libnode.a
 	${PDG_NODE_RELEASE_DIR}/libnode_base.a
+	${PDG_NODE_RELEASE_DIR}/libffi.a
+	${PDG_NODE_RELEASE_DIR}/liblief.a
+	${PDG_NODE_RELEASE_DIR}/libnode_crates.a
 	${PDG_NODE_RELEASE_DIR}/libuv.a
 	${PDG_NODE_RELEASE_DIR}/libuvwasi.a
 	${PDG_NODE_RELEASE_DIR}/libicui18n.a
@@ -450,7 +519,6 @@ SET(PDG_NODE_NONWIN_LIB_CANDIDATES
 	${PDG_NODE_RELEASE_DIR}/libv8_base_without_compiler.a
 	${PDG_NODE_RELEASE_DIR}/libv8_compiler.a
 	${PDG_NODE_RELEASE_DIR}/libv8_initializers.a
-	${PDG_NODE_RELEASE_DIR}/libv8_initializers_slow.a
 	${PDG_NODE_RELEASE_DIR}/libv8_libbase.a
 	${PDG_NODE_RELEASE_DIR}/libv8_libplatform.a
 	${PDG_NODE_RELEASE_DIR}/libv8_snapshot.a
@@ -639,8 +707,7 @@ IF( USE_SPRITER )
 	TARGET_INCLUDE_DIRECTORIES(pdg PRIVATE
 		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/spriterengine
 		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/tinyxml2
-		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/pugixml
-		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/nlohmann-json
+		${PDG_SOURCE_DIR}/deps
 	)
 ENDIF( USE_SPRITER )
 
@@ -679,10 +746,9 @@ TARGET_COMPILE_DEFINITIONS(pdg-lib PRIVATE
 	NDEBUG  # No debug code for performance testing
 )
 
-# Force Release build optimizations for pdg-lib used by performance tests.
+# Optimize pdg-lib for performance tests while preserving Debug runtime checks.
 IF(MSVC)
-	# MSVC: Maximum optimization, inline expansion, favor speed
-	TARGET_COMPILE_OPTIONS(pdg-lib PRIVATE /O2 /Oi /Ot /GL)
+	TARGET_COMPILE_OPTIONS(pdg-lib PRIVATE "$<$<NOT:$<CONFIG:Debug>>:/O2;/Oi;/Ot;/GL>")
 ELSE()
 	# Keep IEEE NaN/infinity semantics: PDG and Chipmunk use both intentionally.
 	TARGET_COMPILE_OPTIONS(pdg-lib PRIVATE -O3 -g0 -funroll-loops)
@@ -730,8 +796,7 @@ IF( USE_SPRITER )
 	TARGET_INCLUDE_DIRECTORIES(pdg-lib PRIVATE
 		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/spriterengine
 		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/tinyxml2
-		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/pugixml
-		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/nlohmann-json
+		${PDG_SOURCE_DIR}/deps
 	)
 ENDIF( USE_SPRITER )
 
@@ -767,6 +832,7 @@ IF( MACOSX )
 
 IF( WIN32 )
 	SET_PROPERTY(TARGET pdg-lib PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+	TARGET_COMPILE_DEFINITIONS(pdg-lib INTERFACE _ITERATOR_DEBUG_LEVEL=0)
 	IF(PDG_WITH_GLFW)
 		TARGET_LINK_LIBRARIES ( pdg-lib PUBLIC glfw3 )
 	ENDIF()
@@ -854,8 +920,7 @@ IF( USE_SPRITER )
 	TARGET_INCLUDE_DIRECTORIES(pdg-lib-debug PRIVATE
 		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/spriterengine
 		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/tinyxml2
-		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/pugixml
-		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/nlohmann-json
+		${PDG_SOURCE_DIR}/deps
 	)
 ENDIF( USE_SPRITER )
 
@@ -891,6 +956,7 @@ IF( MACOSX )
 
 IF( WIN32 )
 	SET_PROPERTY(TARGET pdg-lib-debug PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+	TARGET_COMPILE_DEFINITIONS(pdg-lib-debug INTERFACE _ITERATOR_DEBUG_LEVEL=0)
 	IF(PDG_WITH_GLFW)
 		TARGET_LINK_LIBRARIES ( pdg-lib-debug PUBLIC glfw3 )
 	ENDIF()
@@ -939,8 +1005,10 @@ IF( MACOSX )
 		)
 	ELSE()
 		TARGET_LINK_LIBRARIES ( pdg
+			"-framework AppKit"
 			"-framework AudioToolbox"
 			"-framework CoreFoundation"
+			"-framework Security"
 			"-framework IOKit"
 		)
 	ENDIF()
@@ -982,13 +1050,17 @@ IF( USE_CHIPMUNK )
 	ENDIF()
 ENDIF( USE_CHIPMUNK )
 
-# Node 24.21 separates the core implementation (node_base) from libnode's snapshot.
+# Node separates the core implementation (node_base) from libnode's snapshot.
 # Match upstream's whole-archive flags so builtin registrations survive linking.
 IF( WIN32 )
 	# Link Node.js library and its dependencies (built under out/Release/lib/)
 	TARGET_LINK_LIBRARIES ( pdg
 		${PDG_NODE_RELEASE_DIR}/lib/libnode.lib
 		${PDG_NODE_RELEASE_DIR}/lib/node_base.lib
+		${PDG_NODE_RELEASE_DIR}/lib/libffi.lib
+		${PDG_NODE_RELEASE_DIR}/lib/liblief.lib
+		${PDG_NODE_RELEASE_DIR}/lib/node_crates.lib
+		ntdll
 		${PDG_NODE_RELEASE_DIR}/lib/libuv.lib
 		${PDG_NODE_RELEASE_DIR}/lib/uvwasi.lib
 		${PDG_NODE_RELEASE_DIR}/lib/icui18n.lib
@@ -1019,7 +1091,6 @@ IF( WIN32 )
 		${PDG_NODE_RELEASE_DIR}/lib/v8_base_without_compiler.lib
 		${PDG_NODE_RELEASE_DIR}/lib/v8_compiler.lib
 		${PDG_NODE_RELEASE_DIR}/lib/v8_initializers.lib
-		${PDG_NODE_RELEASE_DIR}/lib/v8_initializers_slow.lib
 		${PDG_NODE_RELEASE_DIR}/lib/v8_libbase.lib
 		${PDG_NODE_RELEASE_DIR}/lib/v8_libplatform.lib
 		${PDG_NODE_RELEASE_DIR}/lib/v8_snapshot.lib
@@ -1055,6 +1126,10 @@ ELSE (WIN32)
 			libtess2_static
 		)
 	ENDIF()
+	# Node/V8 uses libatomic on Linux.
+	IF(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+		TARGET_LINK_LIBRARIES(pdg atomic)
+	ENDIF()
 	# Add libjpeg-turbo for Unix/Linux platforms
 	IF( NOT MACOSX )
 		TARGET_LINK_LIBRARIES ( pdg ${PDG_SYSTEM_JPEG_LIBRARY} )
@@ -1088,6 +1163,7 @@ IF(CAN_BUILD_INTERFACES)
 			"${PDG_SOURCE_DIR}/tools/build-interface-metadata.js"
 			"${PDG_SOURCE_DIR}/tools/animation-recorder.js"
 			"${PDG_SOURCE_DIR}/tools/animation-operations-inventory.json"
+            "${PDG_SOURCE_DIR}/tools/troupe-actions.json"
 			"${PDG_SOURCE_DIR}/tools/interface-metadata-source.js"
 			"${PDG_SOURCE_DIR}/tools/interface-metadata-macros.h"
 			"${PDG_SOURCE_DIR}/tools/api-contracts.js"
@@ -1104,54 +1180,7 @@ IF(CAN_BUILD_INTERFACES)
         DEPENDS ${PDG_WS_SOURCES} "${CMAKE_CURRENT_SOURCE_DIR}/js/vendor/ws/index.js"
             "${CMAKE_CURRENT_SOURCE_DIR}/js/vendor/ws/LICENSE" "${PDG_SOURCE_DIR}/tools/bundle-websocket.js"
     )
-	SET( JS_FILES
-		"${CMAKE_CURRENT_SOURCE_DIR}/js/net_bytes.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/js/net_transport.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/js/net_websocket_client.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/js/net_websocket_server.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/js/net_transport_selector.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/js/net_webtransport_client.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/js/net_webtransport_native.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/js/net_webtransport_server.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/js/net_ws_bundle.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/js/interface_metadata.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/js/interface_metadata_data.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/js/coordinates.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/js/color.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/js/netclient.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/js/netconnection.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/js/netserver.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/js/dump.js"
-	) 
-
-    # iOS is a client-only TCP/UDP runtime; omit Node server/WebSocket modules.
-    SET(JS_JSC_SHARED_FILES ${JS_FILES})
-    LIST(FILTER JS_JSC_SHARED_FILES EXCLUDE REGEX "/(netserver|net_websocket_client|net_websocket_server|net_webtransport_server|net_ws_bundle)\\.js$")
-	SET( JS_JSC_IOS_FILES
-        "${CMAKE_CURRENT_SOURCE_DIR}/bindings/jsc-ios/net_ios_transport.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/javascript/pdg.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/jsc-ios/linkedlist.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/jsc-ios/assert.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/jsc-ios/child_process.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/jsc-ios/console.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/jsc-ios/events.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/jsc-ios/fs.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/jsc-ios/module.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/jsc-ios/os.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/jsc-ios/path.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/../deps/node/lib/punycode.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/jsc-ios/timers.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/../deps/node/lib/url.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/jsc-ios/util.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/jsc-ios/vm.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/jsc-ios/pdg_main.js"
-	)
-
-	SET( JS_NODE_FILES
-		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/javascript/pdg.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/node/pdg_main_v24.js"
-		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/node/pdg_bootstrap.js"
-	)
+	INCLUDE("${PDG_SOURCE_DIR}/cmake/JavaScriptSources.cmake")
 
 	SET( JS_NATIVE_FILES
 		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/node/pdg_natives.h"
@@ -1166,13 +1195,13 @@ IF(CAN_BUILD_INTERFACES)
 	# (Node and jsc-ios must be separate OUTPUT rules — each COMMAND only writes one file.)
 	ADD_CUSTOM_COMMAND(OUTPUT "${CMAKE_CURRENT_SOURCE_DIR}/bindings/node/pdg_natives.h"
 		COMMAND ${PDG_PYTHON3} "${PDG_SOURCE_DIR}/tools/js2c.py" "${CMAKE_CURRENT_SOURCE_DIR}/bindings/node/pdg_natives.h" ${JS_FILES} ${JS_NODE_FILES}
-		DEPENDS ${JS_FILES} ${JS_NODE_FILES}
+		DEPENDS ${JS_FILES} ${JS_NODE_FILES} "${PDG_SOURCE_DIR}/tools/js2c.py" "${PDG_SOURCE_DIR}/cmake/JavaScriptSources.cmake"
 	)
 
 	IF(CAN_BUILD_JSC_INTERFACES)
 		ADD_CUSTOM_COMMAND(OUTPUT "${CMAKE_CURRENT_SOURCE_DIR}/bindings/jsc-ios/pdg_natives.h"
 			COMMAND ${PDG_PYTHON3} "${PDG_SOURCE_DIR}/tools/js2c.py" "${CMAKE_CURRENT_SOURCE_DIR}/bindings/jsc-ios/pdg_natives.h" ${JS_JSC_SHARED_FILES} ${JS_JSC_IOS_FILES}
-			DEPENDS ${JS_JSC_SHARED_FILES} ${JS_JSC_IOS_FILES}
+			DEPENDS ${JS_JSC_SHARED_FILES} ${JS_JSC_IOS_FILES} "${PDG_SOURCE_DIR}/tools/js2c.py" "${PDG_SOURCE_DIR}/cmake/JavaScriptSources.cmake"
 		)
 	ENDIF(CAN_BUILD_JSC_INTERFACES)
 	ADD_CUSTOM_TARGET(pdg_js2native ALL DEPENDS ${JS_NATIVE_FILES}) 
@@ -1187,7 +1216,7 @@ IF(CAN_BUILD_INTERFACES)
 		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/common/physics/cp_space.cpp"
 		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/common/physics/collider.cpp"
 		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/common/physics/physics_body.cpp"
-		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/common/physics/physics_constraint.cpp"
+		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/common/physics/joint.cpp"
 		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/common/core/core_bindings.h"
 		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/common/core/config_manager.cpp"
 		"${CMAKE_CURRENT_SOURCE_DIR}/bindings/common/core/log_manager.cpp"
@@ -1300,6 +1329,11 @@ IF(CAN_BUILD_INTERFACES)
 			SET( macro_deps ${SCRIPT_IMPL_MACRO_DEPS} )
 		ELSEIF( "${filename}" STREQUAL "image.cpp" )
 			SET( macro_deps "${CMAKE_CURRENT_SOURCE_DIR}/bindings/common/graphics/graphics_impl_macros.h" )
+        ELSEIF( "${parentdir}" STREQUAL "audio" )
+            SET( macro_deps
+                "${CMAKE_CURRENT_SOURCE_DIR}/bindings/common/animation/animation_macros.h"
+                "${CMAKE_CURRENT_SOURCE_DIR}/bindings/common/animation/animation_impl_macros.h"
+            )
         ELSEIF( "${parentdir}" STREQUAL "graphics" )
             SET( macro_deps
                 "${CMAKE_CURRENT_SOURCE_DIR}/bindings/common/graphics/graphics_macros.h"
@@ -1425,14 +1459,6 @@ IF( USE_CHIPMUNK )
 ENDIF( USE_CHIPMUNK )
 
 IF(NOT PDG_HEADLESS)
-# Keep the older bundled JSON reader isolated from the C++20 engine headers.
-IF(MSVC)
-	SET_SOURCE_FILES_PROPERTIES(../test/perf_tests/quick.cpp PROPERTIES
-		COMPILE_OPTIONS "/std:c++17")
-ELSE()
-	SET_SOURCE_FILES_PROPERTIES(../test/perf_tests/quick.cpp PROPERTIES
-		COMPILE_OPTIONS "-std=c++17")
-ENDIF()
 # ============================================================================
 # PDG Bunnymark Performance Test Executable
 # ============================================================================
@@ -1444,9 +1470,9 @@ ADD_EXECUTABLE(bunnymark WIN32 MACOSX_BUNDLE
 	sys/unix/main-unix.cpp
 )
 
-# The benchmark JSON reader is needed even when Spriter support is disabled.
+# The shared JSON header is needed even when Spriter support is disabled.
 TARGET_INCLUDE_DIRECTORIES(bunnymark SYSTEM PRIVATE
-	${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/nlohmann-json
+	${PDG_SOURCE_DIR}/deps
 )
 
 # Bunnymark uses the pure C++ pdg-lib (no JavaScript bindings)
@@ -1459,7 +1485,7 @@ TARGET_COMPILE_DEFINITIONS(bunnymark PRIVATE
 # Force Release build optimizations for performance tests.
 IF(MSVC)
 	# MSVC: Maximum optimization, inline expansion, favor speed
-	TARGET_COMPILE_OPTIONS(bunnymark PRIVATE /O2 /Oi /Ot /GL)
+	TARGET_COMPILE_OPTIONS(bunnymark PRIVATE "$<$<NOT:$<CONFIG:Debug>>:/O2;/Oi;/Ot;/GL>")
 	TARGET_LINK_OPTIONS(bunnymark PRIVATE /LTCG /DEBUG:NONE)  # Link-time code generation
 ELSE()
 	# GCC/Clang: Maximum optimization, no debug symbols, aggressive optimizations
@@ -1500,8 +1526,7 @@ IF( USE_SPRITER )
 	TARGET_INCLUDE_DIRECTORIES(bunnymark PRIVATE
 		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/spriterengine
 		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/tinyxml2
-		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/pugixml
-		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/nlohmann-json
+		${PDG_SOURCE_DIR}/deps
 	)
 ENDIF( USE_SPRITER )
 
@@ -1535,7 +1560,7 @@ ENDIF( MACOSX )
 
 IF( WIN32 )
 	SET_PROPERTY(TARGET bunnymark PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-	TARGET_LINK_LIBRARIES ( bunnymark pdg-lib imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv msvcrt ${OPENGL_LIBRARIES})
+	TARGET_LINK_LIBRARIES ( bunnymark pdg-lib imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv ${OPENGL_LIBRARIES})
 ENDIF( WIN32 )
 
 IF( NOT MACOSX AND NOT WIN32 )
@@ -1554,7 +1579,7 @@ ADD_EXECUTABLE(pdgmark WIN32 MACOSX_BUNDLE
 )
 
 TARGET_INCLUDE_DIRECTORIES(pdgmark SYSTEM PRIVATE
-	${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/nlohmann-json
+	${PDG_SOURCE_DIR}/deps
 )
 
 # PDGMark uses the pure C++ pdg-lib (no JavaScript bindings)
@@ -1567,7 +1592,7 @@ TARGET_COMPILE_DEFINITIONS(pdgmark PRIVATE
 # Force Release build optimizations for performance tests.
 IF(MSVC)
 	# MSVC: Maximum optimization, inline expansion, favor speed
-	TARGET_COMPILE_OPTIONS(pdgmark PRIVATE /O2 /Oi /Ot /GL)
+	TARGET_COMPILE_OPTIONS(pdgmark PRIVATE "$<$<NOT:$<CONFIG:Debug>>:/O2;/Oi;/Ot;/GL>")
 	TARGET_LINK_OPTIONS(pdgmark PRIVATE /LTCG /DEBUG:NONE)  # Link-time code generation
 ELSE()
 	# GCC/Clang: Maximum optimization, no debug symbols, aggressive optimizations
@@ -1608,8 +1633,7 @@ IF( USE_SPRITER )
 	TARGET_INCLUDE_DIRECTORIES(pdgmark PRIVATE
 		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/spriterengine
 		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/tinyxml2
-		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/pugixml
-		${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/nlohmann-json
+		${PDG_SOURCE_DIR}/deps
 	)
 ENDIF( USE_SPRITER )
 
@@ -1643,7 +1667,7 @@ ENDIF( MACOSX )
 
 IF( WIN32 )
 	SET_PROPERTY(TARGET pdgmark PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-	TARGET_LINK_LIBRARIES ( pdgmark pdg-lib imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv msvcrt ${OPENGL_LIBRARIES})
+	TARGET_LINK_LIBRARIES ( pdgmark pdg-lib imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv ${OPENGL_LIBRARIES})
 ENDIF( WIN32 ) 
 
 IF( NOT MACOSX AND NOT WIN32 )
@@ -1730,7 +1754,7 @@ IF(BUILD_TESTING)
 			${PDG_SOURCE_DIR}/deps/glfw/include
 		)
 		TARGET_LINK_LIBRARIES(pdg-app-control-gallery pdg-lib-debug
-			imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv msvcrt
+			imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv
 			${OPENGL_LIBRARIES})
 	ELSE()
 		TARGET_LINK_LIBRARIES(pdg-app-control-gallery pdg-lib-debug
@@ -1762,12 +1786,12 @@ IF(BUILD_TESTING AND USE_SPRITER)
         ENDIF()
     ELSEIF(WIN32)
         TARGET_LINK_LIBRARIES(pdg-spriter-playback-tests PRIVATE
-            imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv msvcrt
+            imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv
             ${OPENGL_LIBRARIES})
     ELSE()
         TARGET_LINK_LIBRARIES(pdg-spriter-playback-tests PRIVATE ${OPENGL_LIBRARIES} dl pthread)
     ENDIF()
-    ADD_TEST(NAME pdg-spriter-playback COMMAND pdg-spriter-playback-tests
+    PDG_ADD_TEST(NAME pdg-spriter-playback COMMAND pdg-spriter-playback-tests
         ${PDG_SOURCE_DIR}/test/data/spriter-regression/playback.scml)
 ENDIF()
 
@@ -1793,12 +1817,12 @@ IF(BUILD_TESTING)
         ENDIF()
     ELSEIF(WIN32)
         TARGET_LINK_LIBRARIES(pdg-physics-owners-tests PRIVATE
-            imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv msvcrt
+            imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv
             ${OPENGL_LIBRARIES})
     ELSE()
         TARGET_LINK_LIBRARIES(pdg-physics-owners-tests PRIVATE ${OPENGL_LIBRARIES} dl pthread)
     ENDIF()
-    ADD_TEST(NAME pdg-physics-owners COMMAND pdg-physics-owners-tests)
+    PDG_ADD_TEST(NAME pdg-physics-owners COMMAND pdg-physics-owners-tests)
 ENDIF()
 
 # Standard-library replacements retain engine and binary format behavior.
@@ -1824,22 +1848,83 @@ IF(BUILD_TESTING)
         ENDIF()
     ELSEIF(WIN32)
         TARGET_LINK_LIBRARIES(pdg-standard-library-tests PRIVATE
-            imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv msvcrt
+            imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv
             ${OPENGL_LIBRARIES})
     ELSE()
         TARGET_LINK_LIBRARIES(pdg-standard-library-tests PRIVATE ${OPENGL_LIBRARIES} dl pthread)
     ENDIF()
-    ADD_TEST(NAME pdg-standard-library COMMAND pdg-standard-library-tests)
+    PDG_ADD_TEST(NAME pdg-standard-library COMMAND pdg-standard-library-tests)
     SET_TESTS_PROPERTIES(pdg-standard-library PROPERTIES TIMEOUT 30)
 ENDIF()
 
+IF(WIN32)
+    TARGET_LINK_LIBRARIES(pdg-lib PUBLIC xaudio2 mfplat mfreadwrite mfuuid ole32 propsys)
+    TARGET_LINK_LIBRARIES(pdg-lib-debug PUBLIC xaudio2 mfplat mfreadwrite mfuuid ole32 propsys)
+    IF(TARGET pdg)
+        TARGET_LINK_LIBRARIES(pdg xaudio2 mfplat mfreadwrite mfuuid ole32 propsys)
+    ENDIF()
+ENDIF()
+
+IF(PDG_OPENAL_LIBRARY)
+    TARGET_LINK_LIBRARIES(pdg-lib PUBLIC PkgConfig::PDG_FFMPEG)
+    TARGET_LINK_LIBRARIES(pdg-lib-debug PUBLIC PkgConfig::PDG_FFMPEG)
+    IF(TARGET pdg)
+        TARGET_LINK_LIBRARIES(pdg PkgConfig::PDG_FFMPEG)
+    ENDIF()
+    TARGET_LINK_LIBRARIES(pdg-lib PUBLIC ${PDG_OPENAL_LIBRARY})
+    TARGET_LINK_LIBRARIES(pdg-lib-debug PUBLIC ${PDG_OPENAL_LIBRARY})
+    IF(TARGET pdg)
+        TARGET_LINK_LIBRARIES(pdg ${PDG_OPENAL_LIBRARY})
+    ENDIF()
+ENDIF()
+
+IF(BUILD_TESTING AND (PDG_OPENAL_LIBRARY OR WIN32))
+    ADD_EXECUTABLE(pdg-sound-codec-tests ${PDG_SOURCE_DIR}/test/cxx/test-sound-codecs.cpp
+        sys/sound-decoders.cpp sys/sound-decoders-ffmpeg.cpp sys/sound-decoders-windows.cpp sys/sound-pcm-stream.cpp sys/sound-pitch.cpp)
+    TARGET_INCLUDE_DIRECTORIES(pdg-sound-codec-tests PRIVATE ${PDG_INCLUDE_DIRECTORIES} ${PDG_SOURCE_DIR}/deps)
+    IF(WIN32)
+        TARGET_LINK_LIBRARIES(pdg-sound-codec-tests PRIVATE mfplat mfreadwrite mfuuid ole32 propsys)
+    ELSE()
+        TARGET_LINK_LIBRARIES(pdg-sound-codec-tests PRIVATE PkgConfig::PDG_FFMPEG)
+    ENDIF()
+    PDG_ADD_TEST(NAME pdg-sound-codecs COMMAND pdg-sound-codec-tests
+        ${PDG_SOURCE_DIR}/test/data/sound-tests/tone-mono.wav)
+    SET_TESTS_PROPERTIES(pdg-sound-codecs PROPERTIES TIMEOUT 30)
+ENDIF()
+IF(BUILD_TESTING AND PDG_OPENAL_LIBRARY)
+    ADD_EXECUTABLE(pdg-sound-output-tests ${PDG_SOURCE_DIR}/test/cxx/test-sound-output.cpp sys/sound-output-openal.cpp)
+    TARGET_INCLUDE_DIRECTORIES(pdg-sound-output-tests PRIVATE ${PDG_INCLUDE_DIRECTORIES} ${OPENAL_INCLUDE_DIR})
+    TARGET_LINK_LIBRARIES(pdg-sound-output-tests PRIVATE ${PDG_OPENAL_LIBRARY})
+    PDG_ADD_TEST(NAME pdg-sound-output COMMAND pdg-sound-output-tests)
+    SET_TESTS_PROPERTIES(pdg-sound-output PROPERTIES TIMEOUT 30)
+ENDIF()
+
 # macOS/iOS sound completion must tolerate removal and replay during idle.
+IF(BUILD_TESTING)
+    ADD_EXECUTABLE(pdg-sound-pcm-tests
+        ${PDG_SOURCE_DIR}/test/cxx/test-sound-pcm.cpp sys/sound-wave.cpp sys/sound-pitch.cpp sys/sound-decoders.cpp sys/sound-decoders-ffmpeg.cpp sys/sound-decoders-windows.cpp sys/sound-pcm-stream.cpp)
+    TARGET_INCLUDE_DIRECTORIES(pdg-sound-pcm-tests PRIVATE ${PDG_INCLUDE_DIRECTORIES} ${PDG_SOURCE_DIR}/deps)
+    IF(PDG_OPENAL_LIBRARY)
+        TARGET_LINK_LIBRARIES(pdg-sound-pcm-tests PRIVATE PkgConfig::PDG_FFMPEG)
+    ENDIF()
+    IF(APPLE)
+        TARGET_LINK_LIBRARIES(pdg-sound-pcm-tests PRIVATE "-framework AudioToolbox" "-framework CoreFoundation")
+    ENDIF()
+    IF(WIN32)
+        TARGET_LINK_LIBRARIES(pdg-sound-pcm-tests PRIVATE mfplat mfreadwrite mfuuid ole32 propsys)
+    ENDIF()
+    IF(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        TARGET_COMPILE_OPTIONS(pdg-sound-pcm-tests PRIVATE -O2)
+    ENDIF()
+    PDG_ADD_TEST(NAME pdg-sound-pcm COMMAND pdg-sound-pcm-tests)
+    SET_TESTS_PROPERTIES(pdg-sound-pcm PROPERTIES TIMEOUT 30)
+ENDIF()
 IF(BUILD_TESTING AND MACOSX)
     ADD_EXECUTABLE(pdg-sound-lifecycle-tests
         ${PDG_SOURCE_DIR}/test/cxx/test-sound-lifecycle.cpp)
     TARGET_COMPILE_DEFINITIONS(pdg-sound-lifecycle-tests PRIVATE
         PDG_INTERNAL_LIB=1 PDG_PROJECT=PDG_PROJECT_C_ONLY_APP)
-    TARGET_INCLUDE_DIRECTORIES(pdg-sound-lifecycle-tests PRIVATE ${PDG_INCLUDE_DIRECTORIES})
+    TARGET_INCLUDE_DIRECTORIES(pdg-sound-lifecycle-tests PRIVATE ${PDG_INCLUDE_DIRECTORIES} ${PDG_SOURCE_DIR}/deps/chipmunk/include)
     TARGET_LINK_DIRECTORIES(pdg-sound-lifecycle-tests PRIVATE
         ${PDG_SOURCE_DIR}/build/${BUILD_SUBDIR}/glfw/src)
     TARGET_LINK_LIBRARIES(pdg-sound-lifecycle-tests PRIVATE pdg-lib-debug
@@ -1849,7 +1934,7 @@ IF(BUILD_TESTING AND MACOSX)
         TARGET_LINK_LIBRARIES(pdg-sound-lifecycle-tests PRIVATE
             "-framework OpenGL" "-framework GLUT" ${OPENGL_LIBRARIES})
     ENDIF()
-    ADD_TEST(NAME pdg-sound-lifecycle COMMAND pdg-sound-lifecycle-tests)
+    PDG_ADD_TEST(NAME pdg-sound-lifecycle COMMAND pdg-sound-lifecycle-tests)
     SET_TESTS_PROPERTIES(pdg-sound-lifecycle PROPERTIES TIMEOUT 30)
 ENDIF()
 
@@ -1880,14 +1965,14 @@ IF(BUILD_TESTING)
             ENDIF()
         ELSEIF(WIN32)
             TARGET_LINK_LIBRARIES(pdg-${benchmark}-perf PRIVATE
-                imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv msvcrt
+                imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv
                 ${OPENGL_LIBRARIES})
         ELSE()
             TARGET_LINK_LIBRARIES(pdg-${benchmark}-perf PRIVATE ${OPENGL_LIBRARIES} dl pthread)
         ENDIF()
 
         IF(MSVC)
-            TARGET_COMPILE_OPTIONS(pdg-${benchmark}-perf PRIVATE /O2)
+            TARGET_COMPILE_OPTIONS(pdg-${benchmark}-perf PRIVATE "$<$<NOT:$<CONFIG:Debug>>:/O2>")
         ELSE()
             TARGET_COMPILE_OPTIONS(pdg-${benchmark}-perf PRIVATE -O3 -g0)
         ENDIF()
@@ -1900,7 +1985,7 @@ IF(BUILD_TESTING)
     ADD_EXECUTABLE(pdg-semaphore-tests ${PDG_SOURCE_DIR}/test/cxx/test-semaphore.cpp)
     TARGET_INCLUDE_DIRECTORIES(pdg-semaphore-tests PRIVATE ${PDG_SOURCE_DIR}/src/inc)
     TARGET_LINK_LIBRARIES(pdg-semaphore-tests PRIVATE Threads::Threads)
-    ADD_TEST(NAME pdg-semaphore COMMAND pdg-semaphore-tests)
+    PDG_ADD_TEST(NAME pdg-semaphore COMMAND pdg-semaphore-tests)
     SET_TESTS_PROPERTIES(pdg-semaphore PROPERTIES TIMEOUT 30)
 ENDIF()
 
@@ -1908,22 +1993,23 @@ ENDIF()
 IF(BUILD_TESTING)
     ADD_EXECUTABLE(pdg-animation-pose-tests
         ${PDG_SOURCE_DIR}/test/cxx/test-animation-pose.cpp sys/animationpose.cpp sys/animationcontroller.cpp sys/animationtargets.cpp)
+    TARGET_COMPILE_DEFINITIONS(pdg-animation-pose-tests PRIVATE PDG_INTERNAL_LIB=1)
     TARGET_INCLUDE_DIRECTORIES(pdg-animation-pose-tests PRIVATE ${PDG_SOURCE_DIR}/src/inc)
-    ADD_TEST(NAME pdg-animation-pose COMMAND pdg-animation-pose-tests)
+    PDG_ADD_TEST(NAME pdg-animation-pose COMMAND pdg-animation-pose-tests)
 ENDIF()
 
 # Programmed transforms must work without rendering, Spriter or a physics engine.
 IF(BUILD_TESTING)
     ADD_EXECUTABLE(pdg-animated-contract-tests
         ${PDG_SOURCE_DIR}/test/cxx/test-animated-contract.cpp sys/animated.cpp)
-    TARGET_COMPILE_DEFINITIONS(pdg-animated-contract-tests PRIVATE PDG_INTERNAL_LIB=1)
+    TARGET_COMPILE_DEFINITIONS(pdg-animated-contract-tests PRIVATE PDG_INTERNAL_LIB=1 PDG_NO_SOUND=1)
     TARGET_INCLUDE_DIRECTORIES(pdg-animated-contract-tests PRIVATE ${PDG_SOURCE_DIR}/src/inc)
-    ADD_TEST(NAME pdg-animated-contract COMMAND pdg-animated-contract-tests)
+    PDG_ADD_TEST(NAME pdg-animated-contract COMMAND pdg-animated-contract-tests)
     ADD_EXECUTABLE(pdg-animation-script-tests
         ${PDG_SOURCE_DIR}/test/cxx/test-animation-scripts.cpp sys/animated.cpp)
-    TARGET_COMPILE_DEFINITIONS(pdg-animation-script-tests PRIVATE PDG_INTERNAL_LIB=1)
+    TARGET_COMPILE_DEFINITIONS(pdg-animation-script-tests PRIVATE PDG_INTERNAL_LIB=1 PDG_NO_SOUND=1)
     TARGET_INCLUDE_DIRECTORIES(pdg-animation-script-tests PRIVATE ${PDG_SOURCE_DIR}/src/inc)
-    ADD_TEST(NAME pdg-animation-scripts COMMAND pdg-animation-script-tests)
+    PDG_ADD_TEST(NAME pdg-animation-scripts COMMAND pdg-animation-script-tests)
 ENDIF()
 
 # The basic physical integrator must work without Spriter, Chipmunk or rendering.
@@ -1931,7 +2017,42 @@ IF(BUILD_TESTING)
     ADD_EXECUTABLE(pdg-physicsbody-tests
         ${PDG_SOURCE_DIR}/test/cxx/test-physicsbody.cpp sys/physicsbody.cpp)
     TARGET_INCLUDE_DIRECTORIES(pdg-physicsbody-tests PRIVATE ${PDG_SOURCE_DIR}/src/inc)
-    ADD_TEST(NAME pdg-physicsbody COMMAND pdg-physicsbody-tests)
+    TARGET_SOURCES(pdg-physicsbody-tests PRIVATE sys/jointattributes.cpp)
+    PDG_ADD_TEST(NAME pdg-physicsbody COMMAND pdg-physicsbody-tests)
+    ADD_EXECUTABLE(pdg-joint-attributes-tests ${PDG_SOURCE_DIR}/test/cxx/test-joint-attributes.cpp sys/jointattributes.cpp)
+    TARGET_INCLUDE_DIRECTORIES(pdg-joint-attributes-tests PRIVATE ${PDG_SOURCE_DIR}/src/inc)
+    PDG_ADD_TEST(NAME pdg-joint-attributes COMMAND pdg-joint-attributes-tests)
+    ADD_EXECUTABLE(pdg-mechanical-joints-tests ${PDG_SOURCE_DIR}/test/cxx/test-mechanical-joints.cpp sys/physicsbody.cpp sys/jointattributes.cpp)
+    TARGET_COMPILE_DEFINITIONS(pdg-mechanical-joints-tests PRIVATE PDG_INTERNAL_LIB=1)
+    TARGET_INCLUDE_DIRECTORIES(pdg-mechanical-joints-tests PRIVATE ${PDG_SOURCE_DIR}/src/inc)
+    SET_PROPERTY(TARGET pdg-mechanical-joints-tests PROPERTY PDG_DISABLE_CHIPMUNK_PHYSICS ON)
+    PDG_ADD_TEST(NAME pdg-mechanical-joints COMMAND pdg-mechanical-joints-tests)
+    IF(USE_CHIPMUNK)
+        ADD_EXECUTABLE(pdg-mechanical-joints-chipmunk-tests ${PDG_SOURCE_DIR}/test/cxx/test-mechanical-joints.cpp sys/physicsbody.cpp sys/jointattributes.cpp)
+        TARGET_INCLUDE_DIRECTORIES(pdg-mechanical-joints-chipmunk-tests PRIVATE ${PDG_SOURCE_DIR}/src/inc ${PDG_SOURCE_DIR}/deps/chipmunk/include)
+        TARGET_COMPILE_DEFINITIONS(pdg-mechanical-joints-chipmunk-tests PRIVATE PDG_USE_CHIPMUNK_PHYSICS=1 PDG_INTERNAL_LIB=1)
+        IF(WIN32)
+            TARGET_LINK_LIBRARIES(pdg-mechanical-joints-chipmunk-tests PRIVATE ${CHIPMUNK_LINK_DIRS}/Release/chipmunk.lib)
+        ELSE()
+            TARGET_LINK_LIBRARIES(pdg-mechanical-joints-chipmunk-tests PRIVATE ${PDG_SOURCE_DIR}/build/${BUILD_SUBDIR}/chipmunk/src/libchipmunk.a)
+        ENDIF()
+        PDG_ADD_TEST(NAME pdg-mechanical-joints-chipmunk COMMAND pdg-mechanical-joints-chipmunk-tests)
+        # Standalone optimized comparison; intentionally not a timing pass/fail test.
+        ADD_EXECUTABLE(pdg-joint-solver-perf
+            ${PDG_SOURCE_DIR}/test/perf_tests/cpp-joint-solver/joint-solver.cpp
+            sys/physicsbody.cpp sys/jointattributes.cpp)
+        TARGET_INCLUDE_DIRECTORIES(pdg-joint-solver-perf PRIVATE
+            ${PDG_SOURCE_DIR}/src/inc ${PDG_SOURCE_DIR}/deps/chipmunk/include)
+        TARGET_COMPILE_DEFINITIONS(pdg-joint-solver-perf PRIVATE
+            PDG_USE_CHIPMUNK_PHYSICS=1 PDG_INTERNAL_LIB=1 NDEBUG)
+        GET_TARGET_PROPERTY(PDG_JOINT_PERF_LIBRARIES pdg-mechanical-joints-chipmunk-tests LINK_LIBRARIES)
+        TARGET_LINK_LIBRARIES(pdg-joint-solver-perf PRIVATE ${PDG_JOINT_PERF_LIBRARIES})
+        IF(MSVC)
+            TARGET_COMPILE_OPTIONS(pdg-joint-solver-perf PRIVATE "$<$<NOT:$<CONFIG:Debug>>:/O2>")
+        ELSE()
+            TARGET_COMPILE_OPTIONS(pdg-joint-solver-perf PRIVATE -O3)
+        ENDIF()
+    ENDIF()
     # Exercise both null-object diagnostic policies in every build configuration.
     FOREACH(mode debug release)
         SET(target pdg-nophysics-${mode}-tests)
@@ -1949,12 +2070,15 @@ IF(BUILD_TESTING)
             TARGET_COMPILE_DEFINITIONS(${target} PRIVATE NDEBUG)
             SET(expect_debug OFF)
         ENDIF()
-        ADD_TEST(NAME pdg-nophysics-${mode} COMMAND ${CMAKE_COMMAND}
+        PDG_ADD_TEST(NAME pdg-nophysics-${mode} TARGET ${target} COMMAND ${CMAKE_COMMAND}
             -DTEST_PROGRAM=$<TARGET_FILE:${target}> -DEXPECT_DEBUG=${expect_debug}
             -P ${PDG_SOURCE_DIR}/test/cxx/check-nophysics-diagnostics.cmake)
     ENDFOREACH()
     # These standalone contracts deliberately do not link Chipmunk.
     FOREACH(target pdg-physicsbody-tests pdg-nophysics-debug-tests pdg-nophysics-release-tests)
+        IF(NOT target STREQUAL "pdg-physicsbody-tests")
+            TARGET_SOURCES(${target} PRIVATE sys/jointattributes.cpp)
+        ENDIF()
         SET_PROPERTY(TARGET ${target} PROPERTY PDG_DISABLE_CHIPMUNK_PHYSICS ON)
     ENDFOREACH()
 ENDIF()
@@ -1982,15 +2106,12 @@ IF(BUILD_TESTING)
     ELSEIF(NOT MACOSX AND PDG_NODE_STATIC_ZLIB_LIBS)
         # Node splits zlib across archives, including ARM64 SIMD implementations.
         TARGET_LINK_LIBRARIES(pdg-png-decoder-tests PRIVATE ${PDG_NODE_STATIC_ZLIB_LIBS})
-    ELSEIF(NOT MACOSX AND PDG_NODE_STATIC_ZLIB_LIBS)
-        # Node splits zlib across archives, including ARM64 SIMD implementations.
-        TARGET_LINK_LIBRARIES(pdg-png-decoder-tests PRIVATE ${PDG_NODE_STATIC_ZLIB_LIBS})
     ELSE()
         FIND_PACKAGE(ZLIB REQUIRED)
         TARGET_LINK_LIBRARIES(pdg-png-decoder-tests PRIVATE ZLIB::ZLIB)
     ENDIF()
     SET_PROPERTY(TARGET pdg-png-decoder-tests PROPERTY PDG_DISABLE_LIBJPEG ON)
-    ADD_TEST(NAME pdg-png-decoder COMMAND pdg-png-decoder-tests)
+    PDG_ADD_TEST(NAME pdg-png-decoder COMMAND pdg-png-decoder-tests)
 ENDIF()
 
 IF(BUILD_TESTING AND NOT PDG_HEADLESS)
@@ -2006,7 +2127,7 @@ IF(BUILD_TESTING AND NOT PDG_HEADLESS)
         SET_PROPERTY(TARGET pdg-polygon-tessellation-tests PROPERTY
             MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
     ENDIF()
-    ADD_TEST(NAME pdg-polygon-tessellation COMMAND pdg-polygon-tessellation-tests)
+    PDG_ADD_TEST(NAME pdg-polygon-tessellation COMMAND pdg-polygon-tessellation-tests)
 
     ADD_EXECUTABLE(pdg-view-animation-tests
         ${PDG_SOURCE_DIR}/test/cxx/test-view-animation.cpp
@@ -2029,12 +2150,67 @@ IF(BUILD_TESTING AND NOT PDG_HEADLESS)
         ENDIF()
     ELSEIF(WIN32)
         TARGET_LINK_LIBRARIES(pdg-view-animation-tests PRIVATE
-            imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv msvcrt
+            imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv
             ${OPENGL_LIBRARIES})
     ELSE()
         TARGET_LINK_LIBRARIES(pdg-view-animation-tests PRIVATE ${OPENGL_LIBRARIES} dl pthread)
     ENDIF()
-    ADD_TEST(NAME pdg-view-animation COMMAND pdg-view-animation-tests)
+    PDG_ADD_TEST(NAME pdg-view-animation COMMAND pdg-view-animation-tests)
+    IF(WIN32 OR (MACOSX AND USE_GLFW_MAC) OR (UNIX AND NOT APPLE AND NOT EMSCRIPTEN))
+        ADD_EXECUTABLE(pdg-application-focus-tests ${PDG_SOURCE_DIR}/test/cxx/test-application-focus.cpp)
+        TARGET_COMPILE_DEFINITIONS(pdg-application-focus-tests PRIVATE
+            PDG_INTERNAL_LIB=1 PDG_PROJECT=PDG_PROJECT_C_ONLY_APP)
+        TARGET_INCLUDE_DIRECTORIES(pdg-application-focus-tests PRIVATE
+            ${PDG_INCLUDE_DIRECTORIES} ${PDG_SOURCE_DIR}/src/sys ${PDG_SOURCE_DIR}/deps
+            ${PDG_SOURCE_DIR}/deps/glfw/include)
+        TARGET_LINK_DIRECTORIES(pdg-application-focus-tests PRIVATE
+            ${PDG_SOURCE_DIR}/build/${BUILD_SUBDIR}/glfw/src)
+        TARGET_LINK_LIBRARIES(pdg-application-focus-tests PRIVATE pdg-lib-debug)
+        IF(MACOSX)
+            TARGET_LINK_LIBRARIES(pdg-application-focus-tests PRIVATE
+                "-framework AppKit" "-framework CoreGraphics" "-framework AudioToolbox"
+                "-framework CoreFoundation" "-framework Security" "-framework IOKit"
+                "-framework OpenGL" "-framework GLUT" ${OPENGL_LIBRARIES})
+        ELSEIF(WIN32)
+            TARGET_COMPILE_DEFINITIONS(pdg-application-focus-tests PRIVATE NOMINMAX)
+            TARGET_LINK_LIBRARIES(pdg-application-focus-tests PRIVATE
+                imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv ${OPENGL_LIBRARIES})
+        ELSE()
+            TARGET_LINK_LIBRARIES(pdg-application-focus-tests PRIVATE ${OPENGL_LIBRARIES} dl pthread)
+        ENDIF()
+        PDG_ADD_TEST(NAME pdg-application-focus COMMAND pdg-application-focus-tests)
+        SET_TESTS_PROPERTIES(pdg-application-focus PROPERTIES TIMEOUT 15 SKIP_RETURN_CODE 77)
+    ENDIF()
+    IF(WIN32 OR (MACOSX AND USE_GLFW_MAC) OR (UNIX AND NOT APPLE AND NOT EMSCRIPTEN))
+        ADD_EXECUTABLE(pdg-quit-request-tests ${PDG_SOURCE_DIR}/test/cxx/test-quit-request.cpp)
+        TARGET_COMPILE_DEFINITIONS(pdg-quit-request-tests PRIVATE
+            PDG_INTERNAL_LIB=1 PDG_PROJECT=PDG_PROJECT_C_ONLY_APP)
+        TARGET_INCLUDE_DIRECTORIES(pdg-quit-request-tests PRIVATE
+            ${PDG_INCLUDE_DIRECTORIES} ${PDG_SOURCE_DIR}/src/sys ${PDG_SOURCE_DIR}/deps
+            ${PDG_SOURCE_DIR}/deps/glfw/include ${PDG_SOURCE_DIR}/deps/chipmunk/include)
+        TARGET_LINK_DIRECTORIES(pdg-quit-request-tests PRIVATE
+            ${PDG_SOURCE_DIR}/build/${BUILD_SUBDIR}/glfw/src)
+        TARGET_LINK_LIBRARIES(pdg-quit-request-tests PRIVATE pdg-lib-debug)
+        IF(MACOSX)
+            TARGET_LINK_LIBRARIES(pdg-quit-request-tests PRIVATE
+                "-framework AppKit" "-framework CoreGraphics" "-framework AudioToolbox"
+                "-framework CoreFoundation" "-framework Security" "-framework IOKit"
+                "-framework OpenGL" "-framework GLUT" ${OPENGL_LIBRARIES})
+        ELSEIF(WIN32)
+            TARGET_COMPILE_DEFINITIONS(pdg-quit-request-tests PRIVATE NOMINMAX)
+            TARGET_LINK_LIBRARIES(pdg-quit-request-tests PRIVATE
+                imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv ${OPENGL_LIBRARIES})
+        ELSE()
+            FIND_PACKAGE(X11 REQUIRED)
+            TARGET_LINK_LIBRARIES(pdg-quit-request-tests PRIVATE ${OPENGL_LIBRARIES} dl pthread X11::X11)
+        ENDIF()
+        PDG_ADD_TEST(NAME pdg-quit-request COMMAND pdg-quit-request-tests)
+        PDG_ADD_TEST(NAME pdg-quit-request-explicit COMMAND pdg-quit-request-tests explicit)
+        PDG_ADD_TEST(NAME pdg-quit-request-handler COMMAND pdg-quit-request-tests inside-handler)
+        PDG_ADD_TEST(NAME pdg-quit-window COMMAND pdg-quit-request-tests window)
+        SET_TESTS_PROPERTIES(pdg-quit-window PROPERTIES TIMEOUT 15 SKIP_RETURN_CODE 77)
+        SET_TESTS_PROPERTIES(pdg-quit-request pdg-quit-request-explicit pdg-quit-request-handler PROPERTIES TIMEOUT 15)
+    ENDIF()
     IF(MACOSX AND USE_GLFW_MAC)
         ADD_EXECUTABLE(pdg-retina-placement-tests ${PDG_SOURCE_DIR}/test/cxx/test-retina-placement.mm)
         TARGET_COMPILE_DEFINITIONS(pdg-retina-placement-tests PRIVATE
@@ -2048,7 +2224,7 @@ IF(BUILD_TESTING AND NOT PDG_HEADLESS)
             "-framework AppKit" "-framework CoreGraphics" "-framework AudioToolbox"
             "-framework CoreFoundation" "-framework Security" "-framework IOKit"
             "-framework OpenGL" "-framework GLUT" ${OPENGL_LIBRARIES})
-        ADD_TEST(NAME pdg-retina-placement COMMAND pdg-retina-placement-tests)
+        PDG_ADD_TEST(NAME pdg-retina-placement COMMAND pdg-retina-placement-tests)
         SET_TESTS_PROPERTIES(pdg-retina-placement PROPERTIES TIMEOUT 30)
     ENDIF()
 ENDIF()
@@ -2058,17 +2234,17 @@ IF(BUILD_TESTING)
     ADD_EXECUTABLE(pdg-animated-attributes-tests
         ${PDG_SOURCE_DIR}/test/cxx/test-animated-attributes.cpp
         sys/animated.cpp sys/attributes.cpp sys/animatedattributes.cpp)
-    TARGET_COMPILE_DEFINITIONS(pdg-animated-attributes-tests PRIVATE PDG_INTERNAL_LIB=1 PDG_NO_GUI=1)
+    TARGET_COMPILE_DEFINITIONS(pdg-animated-attributes-tests PRIVATE PDG_INTERNAL_LIB=1 PDG_NO_GUI=1 PDG_NO_SOUND=1)
     TARGET_INCLUDE_DIRECTORIES(pdg-animated-attributes-tests PRIVATE
         ${PDG_SOURCE_DIR}/src/inc ${PDG_SOURCE_DIR}/deps)
-    ADD_TEST(NAME pdg-animated-attributes COMMAND pdg-animated-attributes-tests)
+    PDG_ADD_TEST(NAME pdg-animated-attributes COMMAND pdg-animated-attributes-tests)
 ENDIF()
 
 IF(BUILD_TESTING)
-    ADD_EXECUTABLE(pdg-camera-tests ${PDG_SOURCE_DIR}/test/cxx/test-camera.cpp sys/camera.cpp sys/animated.cpp sys/eventemitter.cpp sys/eventmanager.cpp sys/userdata.cpp)
-    TARGET_COMPILE_DEFINITIONS(pdg-camera-tests PRIVATE PDG_INTERNAL_LIB=1 PDG_NO_GUI=1)
+    ADD_EXECUTABLE(pdg-camera-tests ${PDG_SOURCE_DIR}/test/cxx/test-camera.cpp sys/camera.cpp sys/inputmanager.cpp sys/animated.cpp sys/eventemitter.cpp sys/eventmanager.cpp sys/userdata.cpp)
+    TARGET_COMPILE_DEFINITIONS(pdg-camera-tests PRIVATE PDG_INTERNAL_LIB=1 PDG_NO_GUI=1 PDG_NO_SOUND=1)
     TARGET_INCLUDE_DIRECTORIES(pdg-camera-tests PRIVATE ${PDG_SOURCE_DIR}/src/inc ${PDG_SOURCE_DIR}/src/sys ${PDG_SOURCE_DIR}/deps/chipmunk/include)
-    ADD_TEST(NAME pdg-camera COMMAND pdg-camera-tests)
+    PDG_ADD_TEST(NAME pdg-camera COMMAND pdg-camera-tests)
 ENDIF()
 
 # Scene behavior is verified natively, including headless-compatible updates.
@@ -2093,12 +2269,34 @@ IF(BUILD_TESTING)
         ENDIF()
     ELSEIF(WIN32)
         TARGET_LINK_LIBRARIES(pdg-scene-tests PRIVATE
-            imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv msvcrt
+            imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv
             ${OPENGL_LIBRARIES})
     ELSE()
         TARGET_LINK_LIBRARIES(pdg-scene-tests PRIVATE ${OPENGL_LIBRARIES} dl pthread)
     ENDIF()
-    ADD_TEST(NAME pdg-scene COMMAND pdg-scene-tests)
+    PDG_ADD_TEST(NAME pdg-scene COMMAND pdg-scene-tests)
+ENDIF()
+
+OPTION(PDG_BUILD_DRAWING_CONVERTER "Build the local polygon-to-Drawing stream encoder" OFF)
+IF(PDG_BUILD_DRAWING_CONVERTER)
+    ADD_EXECUTABLE(pdg-encode-drawing ${PDG_SOURCE_DIR}/tools/pose-converter/encode-drawing.cpp)
+    TARGET_COMPILE_DEFINITIONS(pdg-encode-drawing PRIVATE PDG_INTERNAL_LIB=1)
+    TARGET_INCLUDE_DIRECTORIES(pdg-encode-drawing PRIVATE ${PDG_INCLUDE_DIRECTORIES} ${PDG_SOURCE_DIR}/deps)
+    TARGET_LINK_DIRECTORIES(pdg-encode-drawing PRIVATE ${PDG_SOURCE_DIR}/build/${BUILD_SUBDIR}/glfw/src)
+    TARGET_LINK_LIBRARIES(pdg-encode-drawing PRIVATE pdg-lib)
+    IF(MACOSX)
+        TARGET_LINK_LIBRARIES(pdg-encode-drawing PRIVATE
+            "-framework AppKit" "-framework CoreGraphics" "-framework AudioToolbox"
+            "-framework CoreFoundation" "-framework Security" "-framework IOKit")
+        IF(NOT PDG_HEADLESS)
+            TARGET_LINK_LIBRARIES(pdg-encode-drawing PRIVATE "-framework OpenGL" "-framework GLUT" ${OPENGL_LIBRARIES})
+        ENDIF()
+    ELSEIF(WIN32)
+        TARGET_LINK_LIBRARIES(pdg-encode-drawing PRIVATE
+            imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv ${OPENGL_LIBRARIES})
+    ELSE()
+        TARGET_LINK_LIBRARIES(pdg-encode-drawing PRIVATE ${OPENGL_LIBRARIES} dl pthread)
+    ENDIF()
 ENDIF()
 
 OPTION(PDG_BUILD_NATIVE_NETWORK "Build the optional C++ network API and its unit tests" OFF)
@@ -2117,7 +2315,7 @@ IF(BUILD_TESTING AND NOT MACOSX AND NOT WIN32)
     TARGET_INCLUDE_DIRECTORIES(pdg-jpeg-decoder-tests PRIVATE
         ${PDG_SOURCE_DIR}/src/inc ${PDG_SOURCE_DIR}/src/sys ${PDG_SOURCE_DIR}/deps)
     TARGET_LINK_LIBRARIES(pdg-jpeg-decoder-tests PRIVATE JPEG::JPEG)
-    ADD_TEST(NAME pdg-jpeg-decoder COMMAND pdg-jpeg-decoder-tests
+    PDG_ADD_TEST(NAME pdg-jpeg-decoder COMMAND pdg-jpeg-decoder-tests
         ${PDG_SOURCE_DIR}/test/data/earthmap.jpg
         ${PDG_SOURCE_DIR}/test/data/jupitermap2.jpg
         ${PDG_SOURCE_DIR}/test/data/moonmap2.jpg)
@@ -2130,7 +2328,13 @@ IF(BUILD_TESTING AND NOT MACOSX AND NOT WIN32)
         TARGET_COMPILE_OPTIONS(pdg-unix-font-tests PRIVATE -ffunction-sections -fdata-sections)
         TARGET_LINK_OPTIONS(pdg-unix-font-tests PRIVATE -Wl,--gc-sections)
         TARGET_LINK_LIBRARIES(pdg-unix-font-tests PRIVATE Freetype::Freetype Fontconfig::Fontconfig)
-        ADD_TEST(NAME pdg-unix-font COMMAND pdg-unix-font-tests)
+        PDG_ADD_TEST(NAME pdg-unix-font COMMAND pdg-unix-font-tests)
         SET_TESTS_PROPERTIES(pdg-unix-font PROPERTIES SKIP_RETURN_CODE 77)
     ENDIF()
 ENDIF()
+
+if(BUILD_TESTING)
+    ADD_EXECUTABLE(pdg-input-tests ${PDG_SOURCE_DIR}/test/cxx/test-input.cpp sys/inputmanager.cpp)
+    TARGET_INCLUDE_DIRECTORIES(pdg-input-tests PRIVATE ${PDG_SOURCE_DIR}/src/inc)
+    PDG_ADD_TEST(NAME pdg-input COMMAND pdg-input-tests)
+endif()

@@ -68,9 +68,11 @@ void   main_setTargetFPS(float fps);
 bool   main_isPerformanceUncapped();
 
 void main_handleKeyPress(utf16char keyChar, bool repeat, bool shift, bool control, bool alt, bool cmd);
-void main_handleKeyDown(int keyCode, utf16char keyChar);
-void main_handleKeyUp(int keyCode, utf16char keyChar);
-void main_handleMouse(int action, float x, float y, int button, bool shift, bool control, bool alt, bool cmd);
+void main_handleKeyDown(int keyCode, utf16char keyChar, const char* physicalCode = nullptr, unsigned modifiers = 0, const char* displayLabel = nullptr);
+void main_handleKeyUp(int keyCode, utf16char keyChar, const char* physicalCode = nullptr, unsigned modifiers = 0, const char* displayLabel = nullptr);
+void main_handleMouse(int action, float x, float y, int button, bool shift, bool control, bool alt, bool cmd, uint64 contactId = 0, bool touch = false, bool cancelled = false);
+void main_cancelPointerInput();
+void main_handlePointerLeave();
 void main_handleScrollWheel(int horizDelta, int vertDelta, bool shift, bool control, bool alt, bool cmd);
 void main_handleScreenUpdate(int screenPos);
 void main_setInitialScreenState(int screenPos, bool fullscreen);
@@ -89,6 +91,8 @@ void main_initKeyStates();
 int main_init(int argc, const char* argv[], bool isInitialized);
 void main_run();
 int main_cleanup(bool* dontExit = NULL);
+// Main event thread only. Returns true if quitting; handled requests may defer exit.
+bool main_requestQuit();
 
 // Global exit flags
 extern bool gExit;

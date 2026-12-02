@@ -1,49 +1,67 @@
 <map id="AnimatedBase" name="AnimatedBase">
-<area shape="rect" id="Node000001" title=" " alt="" coords="305,228,411,254"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="305,301,411,327"/>
 <area shape="rect" id="Node000004" href="$classpdg_1_1_animated.html" title=" " alt="" coords="459,5,651,31"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="363,212,374,174,393,127,421,80,458,40,479,30,475,33,461,44,425,83,398,129,380,176,368,215"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="359,285,366,233,383,167,395,132,412,99,432,68,458,40,477,30,473,34,461,44,437,71,416,101,400,135,388,169,371,234,364,287"/>
 <area shape="rect" id="Node000006" href="$classpdg_1_1_animated.html" title=" " alt="" coords="490,55,620,80"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="368,212,402,150,427,117,458,89,492,75,487,79,461,94,431,121,406,153,373,215"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="362,285,372,242,390,189,418,135,436,111,458,89,491,74,488,77,461,94,440,114,422,138,395,191,377,244,366,287"/>
 <area shape="rect" id="Node000008" href="$classpdg_1_1_animated.html" title=" " alt="" coords="482,104,628,130"/>
-<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="376,214,411,175,434,155,458,139,485,129,481,132,461,143,437,159,415,179,380,217"/>
-<area shape="rect" id="Node000010" href="$classpdg_1_1_animated.html" title=" " alt="" coords="493,153,617,179"/>
-<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="394,218,458,188,495,178,490,181,460,193,397,222"/>
-<area shape="rect" id="Node000012" href="$classpdg_1_1_animated.html" title=" " alt="" coords="483,203,627,228"/>
-<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="425,230,485,224,480,226,427,235"/>
-<area shape="rect" id="Node000014" href="$classpdg_1_1_animated.html" title=" " alt="" coords="462,252,648,278"/>
-<area shape="poly" id="edge13_Node000001_Node000014" title=" " alt="" coords="426,247,464,253,459,254,427,252"/>
-<area shape="rect" id="Node000016" href="$classpdg_1_1_animated.html" title=" " alt="" coords="488,301,622,327"/>
-<area shape="poly" id="edge15_Node000001_Node000016" title=" " alt="" coords="396,259,460,288,496,300,491,301,458,293,396,264"/>
-<area shape="rect" id="Node000018" href="$classpdg_1_1_animated.html" title=" " alt="" coords="485,351,625,376"/>
-<area shape="poly" id="edge17_Node000001_Node000018" title=" " alt="" coords="379,264,415,302,461,337,487,350,482,351,458,342,412,306,378,269"/>
-<area shape="rect" id="Node000020" href="$classpdg_1_1_animated.html" title="Programmed transforms, constant rates and scheduled animation." alt="" coords="483,400,627,426"/>
-<area shape="poly" id="edge19_Node000001_Node000020" title=" " alt="" coords="372,266,407,328,431,360,461,387,485,401,480,401,458,391,427,364,402,331,370,271"/>
-<area shape="rect" id="Node000021" href="$classpdg_1_1_animated_attributes_base.html" title=" " alt="" coords="474,449,636,475"/>
-<area shape="poly" id="edge20_Node000001_Node000021" title=" " alt="" coords="367,266,380,306,398,352,425,398,461,436,479,449,474,448,458,440,421,401,394,354,375,308,365,271"/>
-<area shape="rect" id="Node000002" href="$classpdg_1_1_i_serializable.html" title="Represents an object which can be serialized." alt="" coords="165,228,257,254"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="272,238,307,240,302,242,274,243"/>
-<area shape="rect" id="Node000003" href="$classpdg_1_1_ref_counted_obj.html" title=" " alt="" coords="5,228,117,254"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="131,239,166,239,162,242,134,243"/>
-<area shape="rect" id="Node000005" href="$classpdg_1_1_animation_script.html" title="Library&#45;owned recorder for reusable native animation commands." alt="" coords="761,5,874,31"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="666,16,763,17,758,19,667,21"/>
-<area shape="rect" id="Node000007" href="$classpdg_1_1_bone.html" title=" " alt="" coords="792,55,843,80"/>
-<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="635,65,794,66,789,69,636,70"/>
-<area shape="rect" id="Node000009" href="$classpdg_1_1_camera.html" title="Animated view owned by a Port or shared by layers.Each Port owns its camera. A layer uses its retaine..." alt="" coords="784,104,851,130"/>
-<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="643,114,786,116,781,118,644,119"/>
-<area shape="rect" id="Node000011" href="$classpdg_1_1_part.html" title="Independently animated Sprite subsection, artwork holder, or mounting frame." alt="" coords="795,153,840,179"/>
-<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="632,164,797,165,792,167,633,169"/>
-<area shape="rect" id="Node000013" href="$classpdg_1_1_particle.html" title=" " alt="" coords="785,203,850,228"/>
-<area shape="poly" id="edge12_Node000012_Node000013" title=" " alt="" coords="642,213,787,215,782,216,643,218"/>
-<area shape="rect" id="Node000015" href="$classpdg_1_1_particle_emitter.html" title=" " alt="" coords="764,252,871,278"/>
-<area shape="poly" id="edge14_Node000014_Node000015" title=" " alt="" coords="663,262,766,264,761,266,664,267"/>
-<area shape="rect" id="Node000017" href="$classpdg_1_1_sprite.html" title="Animated image frames, Spriter playback, and pose&#45;based animation extensions." alt="" coords="790,301,845,327"/>
-<area shape="poly" id="edge16_Node000016_Node000017" title=" " alt="" coords="638,312,792,314,787,315,638,317"/>
-<area shape="rect" id="Node000019" href="$classpdg_1_1_troupe.html" title="Animate a collection of targets with one script clock." alt="" coords="787,351,848,376"/>
-<area shape="poly" id="edge18_Node000018_Node000019" title=" " alt="" coords="640,361,789,363,784,364,641,366"/>
-<area shape="rect" id="Node000022" href="$classpdg_1_1_animated.html" title=" " alt="" coords="715,414,920,484"/>
-<area shape="poly" id="edge21_Node000021_Node000022" title=" " alt="" coords="652,455,717,454,712,454,652,460"/>
-<area shape="rect" id="Node000023" href="$classpdg_1_1_animated.html" title=" " alt="" coords="699,508,936,579"/>
-<area shape="poly" id="edge22_Node000021_Node000023" title=" " alt="" coords="614,477,704,508,699,507,613,483"/>
-<area shape="rect" id="Node000024" href="$classpdg_1_1_animated_attributes.html" title="Drawing attributes with programmed movement and appearance animation." alt="" coords="984,531,1148,556"/>
-<area shape="poly" id="edge23_Node000023_Node000024" title=" " alt="" coords="952,541,986,543,981,544,952,546"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="365,285,378,252,398,212,424,172,458,139,483,127,479,131,461,143,428,176,402,215,383,254,370,288"/>
+<area shape="rect" id="Node000010" href="$classpdg_1_1_animated.html" title=" " alt="" coords="480,153,630,179"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="372,286,406,236,430,210,458,188,483,178,479,181,461,192,434,214,411,239,376,289"/>
+<area shape="rect" id="Node000012" href="$classpdg_1_1_animated.html" title=" " alt="" coords="493,203,617,228"/>
+<area shape="poly" id="edge11_Node000001_Node000012" title=" " alt="" coords="383,289,417,262,458,237,495,226,490,229,460,242,420,266,386,293"/>
+<area shape="rect" id="Node000014" href="$classpdg_1_1_animated.html" title=" " alt="" coords="483,252,627,278"/>
+<area shape="poly" id="edge13_Node000001_Node000014" title=" " alt="" coords="425,295,503,277,499,280,428,300"/>
+<area shape="rect" id="Node000016" href="$classpdg_1_1_animated.html" title=" " alt="" coords="462,301,648,327"/>
+<area shape="poly" id="edge15_Node000001_Node000016" title=" " alt="" coords="426,312,464,313,459,315,428,317"/>
+<area shape="rect" id="Node000018" href="$classpdg_1_1_animated.html" title=" " alt="" coords="465,351,645,376"/>
+<area shape="poly" id="edge17_Node000001_Node000018" title=" " alt="" coords="426,329,503,349,498,351,427,334"/>
+<area shape="rect" id="Node000020" href="$classpdg_1_1_animated.html" title=" " alt="" coords="469,400,641,426"/>
+<area shape="poly" id="edge19_Node000001_Node000020" title=" " alt="" coords="384,335,420,362,461,386,490,399,484,400,458,391,417,366,385,340"/>
+<area shape="rect" id="Node000022" href="$classpdg_1_1_animated.html" title=" " alt="" coords="488,449,622,475"/>
+<area shape="poly" id="edge21_Node000001_Node000022" title=" " alt="" coords="374,338,411,389,434,415,461,436,490,451,485,452,458,440,430,418,406,392,373,343"/>
+<area shape="rect" id="Node000024" href="$classpdg_1_1_animated.html" title=" " alt="" coords="485,499,625,524"/>
+<area shape="poly" id="edge23_Node000001_Node000024" title=" " alt="" coords="368,339,383,375,402,414,428,453,461,485,487,501,482,501,458,490,424,456,398,416,378,377,367,345"/>
+<area shape="rect" id="Node000026" href="$classpdg_1_1_animated.html" title="Programmed transforms, constant rates and scheduled animation." alt="" coords="483,548,627,574"/>
+<area shape="poly" id="edge25_Node000001_Node000026" title=" " alt="" coords="365,340,377,385,395,437,422,490,440,514,461,535,485,550,480,550,458,539,436,517,418,493,390,439,372,386,363,345"/>
+<area shape="rect" id="Node000027" href="$classpdg_1_1_animated_attributes_base.html" title=" " alt="" coords="474,631,636,656"/>
+<area shape="poly" id="edge26_Node000001_Node000027" title=" " alt="" coords="364,340,376,392,394,455,422,523,440,555,461,584,490,610,523,630,518,630,487,614,457,588,436,558,417,525,389,457,371,393,363,345"/>
+<area shape="rect" id="Node000002" href="$classpdg_1_1_i_serializable.html" title="Represents an object which can be serialized." alt="" coords="165,301,257,327"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="271,312,307,313,302,316,274,317"/>
+<area shape="rect" id="Node000003" href="$classpdg_1_1_ref_counted_obj.html" title=" " alt="" coords="5,301,117,327"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="131,312,166,312,162,316,134,316"/>
+<area shape="rect" id="Node000005" href="$classpdg_1_1_animation_script.html" title="Library&#45;owned recorder for reusable native animation commands." alt="" coords="801,5,914,31"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="665,16,803,17,798,19,667,21"/>
+<area shape="rect" id="Node000007" href="$classpdg_1_1_bone.html" title=" " alt="" coords="832,55,883,80"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="635,65,834,66,829,69,637,70"/>
+<area shape="rect" id="Node000009" href="$classpdg_1_1_camera.html" title="Animated view owned by a Port or shared by layers.Each Port owns its camera. A layer uses its retaine..." alt="" coords="824,104,891,130"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="643,114,825,116,821,118,645,119"/>
+<area shape="rect" id="Node000011" href="$classpdg_1_1_i_k_target.html" title="Animate a registered IK endpoint&#39;s desired position and orientation. Obtain through Part::ik...." alt="" coords="822,153,892,179"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="644,164,824,165,819,167,646,169"/>
+<area shape="rect" id="Node000013" href="$classpdg_1_1_part.html" title="Independently animated Sprite subsection, artwork holder, or mounting frame." alt="" coords="835,203,880,228"/>
+<area shape="poly" id="edge12_Node000012_Node000013" title=" " alt="" coords="632,213,837,214,832,217,634,218"/>
+<area shape="rect" id="Node000015" href="$classpdg_1_1_particle.html" title=" " alt="" coords="825,252,890,278"/>
+<area shape="poly" id="edge14_Node000014_Node000015" title=" " alt="" coords="642,262,826,264,822,266,643,267"/>
+<area shape="rect" id="Node000017" href="$classpdg_1_1_particle_emitter.html" title=" " alt="" coords="804,301,911,327"/>
+<area shape="poly" id="edge16_Node000016_Node000017" title=" " alt="" coords="663,312,806,313,801,315,664,317"/>
+<area shape="rect" id="Node000019" href="$classpdg_1_1_sound_emitter.html" title=" " alt="" coords="807,351,908,376"/>
+<area shape="poly" id="edge18_Node000018_Node000019" title=" " alt="" coords="660,361,809,363,804,364,661,366"/>
+<area shape="rect" id="Node000021" href="$classpdg_1_1_sound_group.html" title=" " alt="" coords="811,400,904,426"/>
+<area shape="poly" id="edge20_Node000020_Node000021" title=" " alt="" coords="656,410,813,412,808,414,657,415"/>
+<area shape="rect" id="Node000023" href="$classpdg_1_1_sprite.html" title="Animated image frames, Spriter playback, and pose&#45;based animation extensions." alt="" coords="830,449,885,475"/>
+<area shape="poly" id="edge22_Node000022_Node000023" title=" " alt="" coords="637,460,832,461,827,463,638,465"/>
+<area shape="rect" id="Node000025" href="$classpdg_1_1_troupe.html" title="Animate a collection of targets with one script clock." alt="" coords="827,499,888,524"/>
+<area shape="poly" id="edge24_Node000024_Node000025" title=" " alt="" coords="640,509,829,511,824,512,641,514"/>
+<area shape="rect" id="Node000028" href="$classpdg_1_1_animated.html" title=" " alt="" coords="755,548,960,619"/>
+<area shape="poly" id="edge27_Node000027_Node000028" title=" " alt="" coords="638,624,757,603,752,605,639,630"/>
+<area shape="rect" id="Node000029" href="$classpdg_1_1_animated.html" title=" " alt="" coords="739,643,976,714"/>
+<area shape="poly" id="edge28_Node000027_Node000029" title=" " alt="" coords="652,652,741,664,736,665,652,657"/>
+<area shape="rect" id="Node000031" href="$classpdg_1_1_animated.html" title=" " alt="" coords="699,738,1016,808"/>
+<area shape="poly" id="edge30_Node000027_Node000031" title=" " alt="" coords="589,662,640,694,700,724,729,737,723,737,698,729,638,698,588,668"/>
+<area shape="rect" id="Node000030" href="$classpdg_1_1_animated_attributes.html" title="Drawing attributes with programmed movement and appearance animation." alt="" coords="1064,665,1228,691"/>
+<area shape="poly" id="edge29_Node000029_Node000030" title=" " alt="" coords="991,676,1066,678,1061,678,992,681"/>
+<area shape="rect" id="Node000032" href="$classpdg_1_1_animated_attributes.html" title=" " alt="" coords="1072,752,1221,793"/>
+<area shape="poly" id="edge31_Node000031_Node000032" title=" " alt="" coords="1031,770,1074,773,1068,773,1032,775"/>
+<area shape="rect" id="Node000033" href="$classpdg_1_1_element_controller.html" title=" " alt="" coords="1276,760,1402,786"/>
+<area shape="poly" id="edge32_Node000032_Node000033" title=" " alt="" coords="1236,770,1279,773,1273,773,1236,775"/>
 </map>

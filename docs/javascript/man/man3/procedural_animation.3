@@ -1,0 +1,13 @@
+.TH "procedural_animation" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+procedural_animation \- Procedural pose control 
+.PP
+Use Sprite::createIK() to register an ordered Part chain with a built-in or custom solver\&. Set a target on the tip or an intermediate Part\&. Shared Joint attributes supply the limits read by IK and enforced by physical connections\&.
+
+.PP
+Configure desired-motion effects with JiggleAttributes through JointAttributes::setJiggle()\&. Lag, tremor, imprecision and correction rate run after IK and before physical drive execution\&. Settings and history belong to the joint and survive portable snapshots\&. See \fBjoint_jiggle_settings\fP\&.
+
+.PP
+Animation modifiers remain available for other custom pose transformations; registered chains use the same desired-pose pipeline\&. See \fBik_controller_contract\fP\&. 

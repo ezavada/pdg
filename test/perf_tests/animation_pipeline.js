@@ -44,11 +44,12 @@ try {
         sprite.seekAnimation('reach', (i % 100) / 100);
     });
     if (callbacks < iterations) throw new Error('Benchmark did not evaluate modifiers');
-    sprite.addAnimationIK({root: 'shoulder', middle: 'forearm', tip: 'hand',
-        rootLength: 10, middleLength: 5, targetX: 10, targetY: 10});
+    var ik=sprite.createIK(['shoulder','forearm','hand']);
+    ik.setTarget(new pdg.Point(10,10),pdg.partSpace_Sprite);
     measure('seek and publication with modifier and IK', iterations, function(i) {
         sprite.seekAnimation('reach', (i % 100) / 100);
     });
+    ik.dispose();
     sprite.clearAnimationModifiers();
     measure('independent transition selection/interruption', iterations, function(i) {
         sprite.transitionToAnimation(i % 2 ? 'reach' : 'reference', 0.25, 0.2);
@@ -57,7 +58,7 @@ try {
 } finally {
     pdg.cleanupLayer(layer);
 }
-var report = {fixture: 'arm.scml (3 bones, 5 bindings)',
+var report = {fixture: 'arm.scml (3 bones, 5 rig objects)',
     runtime: process.version, platform: process.platform, architecture: process.arch,
     note: 'API microbenchmark including bindings and allocations. No physics throughput, sustained transition stepping, or frame-budget claim.',
     results: results};

@@ -1,3 +1,4 @@
+#include "test-clock.h"
 #include "pdg/sys/physicsbody.h"
 #include <cstdlib>
 #include <iostream>
@@ -38,10 +39,10 @@ int main(int argc, char* argv[]) {
             expect(&second.applyAngularImpulse(2) == &first, "No-op angular impulse remains shared");
             expect(first.applyTorque(1, .25) == physicsForce_None, "No-op loads have no handle");
         }
-        first.step(1);
+        pdg_test::PhysicsClock::advance(first, 1);
         checkQueries();
         PhysicsBody body;
-        body.step(1);
+        pdg_test::PhysicsClock::advance(body, 1);
         expect(body.getSpeed() == 0 && body.getAngularVelocity() == 0,
             "A real body must not inherit ignored singleton commands");
         std::cout << "NoPhysics diagnostics contract passed\n";

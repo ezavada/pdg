@@ -1,0 +1,29 @@
+{
+  "blocks": {
+    "backgroundWindow": 51,
+    "blurSigma": 1,
+    "inkThreshold": 175,
+    "seedSpacing": 11,
+    "seedRadius": 2.2,
+    "minArea": 35,
+    "maxArea": 3500,
+    "minSide": 3.5,
+    "maxAspect": 7,
+    "inset": 0.4,
+    "polygonTolerance": 2,
+    "maxPolygonVertices": 6,
+    "maxPolygonFraction": 0.04,
+    "overlapPasses": 3
+  },
+  "roads": {
+    "enabled": true,
+    "maxUrbanDensity": 45,
+    "votes": 22,
+    "minLength": 32,
+    "maxGap": 6,
+    "angleTolerance": 3,
+    "minWidth": 3,
+    "maxWidth": 11,
+    "minInteriorBrightness": 185
+  }
+}

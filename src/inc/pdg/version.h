@@ -31,7 +31,7 @@
 #define PDG_VERSION_H_INCLUDED
 
 #ifndef PDG_VERSION
-#define PDG_VERSION "1.2.0"
+#define PDG_VERSION "1.3.0"
 #endif
 
 #endif

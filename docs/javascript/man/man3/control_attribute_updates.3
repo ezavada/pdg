@@ -1,0 +1,13 @@
+.TH "control_attribute_updates" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+control_attribute_updates \- Updating and replacing control attributes 
+.PP
+Button, Checkbox, RadioButton and Scrollbar expose the same attribute operations:
+
+.PP
+Method  Behavior  \fRupdateAttributes(attributes)\fP  Copy and merge supplied ControlAttributes fields; unspecified fields retain their values\&.  \fRresetAttributes(attributes)\fP  Replace overrides starting from built-in control defaults; previous local overrides and theme settings are discarded\&.  \fRgetAttributes()\fP  Read the control's current attributes\&.  
+
+.PP
+Both update/reset methods accept ControlAttributes\&. Native methods return void\&. JavaScript resetAttributes returns the control; updateAttributes returns undefined\&. Neither method changes the control identity, position, selection or text\&. Drawing elements separately support resetAttributes only; they do not merge patches\&. 

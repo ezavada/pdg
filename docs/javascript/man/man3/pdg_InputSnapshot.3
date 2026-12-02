@@ -1,0 +1,96 @@
+.TH "InputSnapshot" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+InputSnapshot \- Query an independent action snapshot without consuming state\&. state, pressed, held, released, axis and vector accept names or numeric action handles\&. advance is the only update boundary; polling never clears edges\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "number \fBaxis\fP (object action)"
+.br
+.ti -1c
+.RI "boolean \fBheld\fP (object action)"
+.br
+.ti -1c
+.RI "boolean \fBpressed\fP (object action)"
+.br
+.ti -1c
+.RI "boolean \fBreleased\fP (object action)"
+.br
+.ti -1c
+.RI "\fBInputActionState\fP \fBstate\fP (object action)"
+.br
+.ti -1c
+.RI "\fBInputVector\fP \fBvector\fP (object action)"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+Query an independent action snapshot without consuming state\&. state, pressed, held, released, axis and vector accept names or numeric action handles\&. advance is the only update boundary; polling never clears edges\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "number axis (object action)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRaction:\fP \fRstring\fP or \fRnumber\fP\&. 
+.RE
+.PP
+
+.SS "boolean held (object action)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRaction:\fP \fRstring\fP or \fRnumber\fP\&. 
+.RE
+.PP
+
+.SS "boolean pressed (object action)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRaction:\fP \fRstring\fP or \fRnumber\fP\&. 
+.RE
+.PP
+
+.SS "boolean released (object action)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRaction:\fP \fRstring\fP or \fRnumber\fP\&. 
+.RE
+.PP
+
+.SS "\fBInputActionState\fP state (object action)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRaction:\fP \fRstring\fP or \fRnumber\fP\&. 
+.RE
+.PP
+
+.SS "\fBInputVector\fP vector (object action)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRaction:\fP \fRstring\fP or \fRnumber\fP\&. 
+.RE
+.PP
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

@@ -79,6 +79,20 @@ EOF
 
 # npm puts out too many warnings that have nothing to do with us
 export npm_config_loglevel=error
+# Reuse sources approved by configure; installation does no CMake work.
+if [ -n "$PDG_WEBTRANSPORT_CACHE" ]; then
+    source_links="$NODE_MODULE_BUILD_ROOT/webtransport-sources"
+    mkdir -p "$source_links"
+    for dependency in picoquic picotls mbedtls; do
+        ln -sfn "$PDG_WEBTRANSPORT_CACHE/$dependency${PDG_WEBTRANSPORT_CACHE_SUFFIX:-}" "$source_links/$dependency"
+    done
+    export PDG_WEBTRANSPORT_SOURCES="$source_links"
+fi
+for feature in SOUND CHIPMUNK SPRITER WEBTRANSPORT; do
+    value_var="PDG_${feature}_ENABLED"
+    if [ "${!value_var}" = yes ]; then export "PDG_GYP_$feature=1";
+    elif [ "${!value_var}" = no ]; then export "PDG_GYP_$feature=0"; fi
+done
 export npm_config_nodedir="$PDG_ROOT/deps/node"
 export npm_config_build_from_source=true
 rm -rf "$CACHE_DIR"

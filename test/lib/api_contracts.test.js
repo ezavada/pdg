@@ -2,7 +2,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const {enrich, inventoryModule, memberDocumentation, memberResultComment, schemaDocumentation, moduleDocumentation} = require('../../tools/api-contracts');
+const {enrich, inventoryModule, memberDocumentation, memberResultComment, parameterDocumentationType, schemaDocumentation, moduleDocumentation} = require('../../tools/api-contracts');
 const contracts = require('../../tools/interface-metadata-source').readContracts();
 const fresh = () => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../docs/javascript/pdg-js.json'), 'utf8'));
 const api = enrich(fresh());
@@ -72,6 +72,36 @@ for (const signature of [
     'setState (AnimationSpringState state)',
     'serialize_ref (object obj)', 'sizeof_ref (object val)'
 ]) assert(coreHeader.includes(signature), signature);
+// Optional primitive values keep their useful type in the documentation;
+// comments and TypeScript retain the absence alternative.
+for (const type of ['number', 'boolean', 'string']) {
+    const contract = {one_of:[{type}, {type:'undefined'}]};
+    assert.strictEqual(parameterDocumentationType({type:'object', contract}, {}), type + ' or undefined');
+    assert(memberDocumentation({name:'optionalValue', type:'object', value_contract:contract}).includes('undefined'));
+    const shape = schemaDocumentation({OptionalValue:{kind:'record', fields:{value:contract}}});
+    assert(shape.includes(type + ' value;'));
+    assert(shape.includes('undefined'));
+}
+for (const signature of [
+    'Point getAnchorA (); // can return undefined',
+    'Point getAnchorB (); // can return undefined',
+    'JointSegmentDefinition[] getSegments ();',
+    'JointSlotDefinition getSlotA (); // can return undefined',
+    'JointSlotDefinition getSlotB (); // can return undefined'
+]) assert(coreHeader.includes(signature), signature);
+const jointMotionHeader = coreHeader.split('class JointMotionAttributes')[1].split('    };')[0];
+assert(jointMotionHeader.includes('number getDamping (); // can return undefined'));
+assert(!jointMotionHeader.includes('object getDamping ('));
+assert(!member('JointMotionAttributes','damping'));
+assert.deepStrictEqual(member('JointMotionAttributes','getDamping').returns_contract.one_of, [{type:'number'},{type:'undefined'}]);
+const boneAttributesHeader = coreHeader.split('class BoneJointAttributes')[1].split('    };')[0];
+const jointAttributesHeader = coreHeader.split('class JointAttributes')[1].split('    };')[0];
+assert(jointAttributesHeader.includes('boolean getAngleLimitsEnabled (); // can return undefined'));
+assert(boneAttributesHeader.includes('boolean getTwistLimitsEnabled (); // can return undefined'));
+assert.strictEqual(member('BoneJointAttributes','getAngleLimitsEnabled').inherited_from, 'JointAttributes');
+assert.deepStrictEqual(member('JointAttributes','setAngleLimits').params.map(param => param.name), ['minimum','maximum']);
+for (const name of ['clearAngleLimits','getMinimumAngle','getMaximumAngle','getAngleLimitsEnabled'])
+    assert.deepStrictEqual(member('JointAttributes',name).params, []);
 const mvcHeader = fs.readFileSync(path.resolve(__dirname, '../../docs/javascript/pdg-mvc-js.h'), 'utf8');
 assert(!coreHeader.includes('javascript_mvc_inventory'));
 assert(mvcHeader.includes('javascript_mvc_inventory'));
@@ -224,7 +254,7 @@ assert.strictEqual(memberResultComment(member('Rect', 'add')), ' // returns self
 assert.strictEqual(memberResultComment(member('Rect', 'plus')), '');
 assert(!coreHeader.includes('// returns new '));
 assert.strictEqual(memberResultComment(member('Part', 'getTransform')), ' // returns a new copy');
-assert(coreHeader.includes('AffineTransform getTransform (int space = partSpace_Local); // returns a new copy\n'));
+assert(/AffineTransform getTransform \(int space = partSpace_Local\); \/\/ returns a new copy\r?\n/.test(coreHeader));
 
 
 assert(!memberDocumentation(member('Rect', 'add')).includes('JavaScript result'));
@@ -264,3 +294,6 @@ const selective = enrich({name:'pdg',interface:[{name:'send',type:'function',par
 }});
 assert(!selective.interface[0].params[0][0].contract);
 assert.equal(selective.interface[0].params[1][0].contract.schema,'Message');
+
+assert.strictEqual(memberResultComment({returns:'object',returns_contract:{promise:{items:{schema:'NetworkListenerAddress'}}}},contracts),
+    ' // returns Promise of Array of NetworkListenerAddress');

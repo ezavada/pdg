@@ -4,7 +4,7 @@
 
 Releases its callback and diagnostic. Unknown IDs are harmless. A removal requested during evaluation is applied after the current evaluation.
 
-\param id ID returned by addAnimationModifier() or addAnimationIK().
+\param id ID returned by addAnimationModifier().
 
 \return No value.
 

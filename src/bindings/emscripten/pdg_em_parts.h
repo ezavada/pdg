@@ -27,6 +27,31 @@ template<class Owner> emscripten::val browserProcedural(Owner& owner,int operati
         auto output=owner.proceduralControl(operation,values);auto result=emscripten::val::array();for(unsigned i=0;i<output.size();++i)result.set(i,output[i]);return result;
     });
 }
+// @pdg-adapter {"name":"Troupe.getNthMember","value":{"symbol":"pdg::browserTroupeMember","header":"src/bindings/emscripten/pdg_em_parts.h"}}
+inline emscripten::val browserTroupeMember(const Troupe& troupe,int index) {
+    return browserPartCall([&]{
+        auto* member=troupe.getNthMember(index);if(!member)return emscripten::val::null();
+        if(auto* value=dynamic_cast<Troupe*>(member))return emscripten::val(browserRetain(value));
+        if(auto* value=dynamic_cast<Sprite*>(member))return emscripten::val(browserRetain(value));
+        if(auto* value=dynamic_cast<Part*>(member))return emscripten::val(browserRetain(value));
+        if(auto* value=dynamic_cast<Particle*>(member))return emscripten::val(browserRetain(value));
+        if(auto* value=dynamic_cast<ParticleEmitter*>(member))return emscripten::val(browserRetain(value));
+        if(auto* value=dynamic_cast<Camera*>(member))return emscripten::val(browserRetain(value));
+        if(auto* value=dynamic_cast<IKTarget*>(member))return emscripten::val(browserRetain(value));
+        if(auto* value=dynamic_cast<ElementController*>(member))return emscripten::val(browserRetain(value));
+        if(auto* value=dynamic_cast<AnimatedAttributesBase*>(member))return emscripten::val(browserRetain(value));
+        if(auto* value=dynamic_cast<Bone*>(member))return emscripten::val(browserRetain(value));
+#ifndef PDG_NO_SOUND
+        if(auto* value=dynamic_cast<SoundGroup*>(member))return emscripten::val(browserRetain(value));
+#endif
+#ifndef PDG_NO_SOUND
+        if(auto* value=dynamic_cast<SoundEmitter*>(member))return emscripten::val(browserRetain(value));
+#endif
+        return emscripten::val(browserRetain(member));
+    });
+}
+// @pdg-adapter {"name":"SpriteLayer.createTroupe","value":{"symbol":"pdg::browserCreateTroupe","header":"src/bindings/emscripten/pdg_em_parts.h"}}
+inline std::shared_ptr<Troupe> browserCreateTroupe(SpriteLayer& layer) {return browserPartCall([&]{return browserRetain(layer.createTroupe());});}
 // @pdg-adapter {"name":"Scene.createSpriteLayer","value":{"symbol":"pdg::browserSceneCreateSpriteLayer","header":"src/bindings/emscripten/pdg_em_parts.h"}}
 inline SpriteLayer* browserSceneCreateSpriteLayer(Scene& scene) { return browserPartCall([&]{return scene.createSpriteLayer();}); }
 // @pdg-adapter {"name":"Scene.startTimer","value":{"symbol":"pdg::browserSceneStartTimer","header":"src/bindings/emscripten/pdg_em_parts.h"}}
@@ -102,13 +127,11 @@ EMSCRIPTEN_BINDINGS(pdg_parts) {
     constant("constraint_Ratchet", static_cast<uint32_t>(constraint_Ratchet));
     constant("constraint_Gear", static_cast<uint32_t>(constraint_Gear));
     constant("constraint_Motor", static_cast<uint32_t>(constraint_Motor));
-    constant("action_AnimationPhysicsRecoveryComplete", static_cast<int>(Sprite::action_AnimationPhysicsRecoveryComplete));
-#ifdef PDG_SPRITER_SUPPORT
-    constant("animationPhysics_Kinematic", static_cast<int>(animationPhysics_Kinematic));
-    constant("animationPhysics_Dynamic", static_cast<int>(animationPhysics_Dynamic));
-    constant("animationPhysics_Driven", static_cast<int>(animationPhysics_Driven));
-    constant("animationPhysics_Mixed", static_cast<int>(animationPhysics_Mixed));
-#endif
+    constant("action_RigPhysicsRecoveryComplete", static_cast<int>(Sprite::action_RigPhysicsRecoveryComplete));
+    constant("rigPhysics_Kinematic", static_cast<int>(rigPhysics_Kinematic));
+    constant("rigPhysics_Dynamic", static_cast<int>(rigPhysics_Dynamic));
+    constant("rigPhysics_Driven", static_cast<int>(rigPhysics_Driven));
+    constant("rigPhysics_Mixed", static_cast<int>(rigPhysics_Mixed));
     constant("action_BodyBreak", static_cast<int>(Sprite::action_BodyBreak));
     constant("physicsBreak_Force", static_cast<int>(physicsBreak_Force));
     constant("physicsBreak_AngularSpeed", static_cast<int>(physicsBreak_AngularSpeed));

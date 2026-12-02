@@ -27,7 +27,7 @@ namespace pdg {
 #ifndef PDG_NO_GUI
 
 WRAPPER_INITIALIZER_IMPL_CUSTOM(Polygon,
-    OBJECT_SAVE(cppObj->mPolygonScriptObj, obj)
+    OBJECT_SAVE_WEAK(cppObj->mPolygonScriptObj, obj)
 )
     EXPORT_CLASS_SYMBOLS("Polygon", Polygon, , ,
         // method section

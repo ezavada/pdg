@@ -115,6 +115,8 @@ namespace pdg
             { "switchToFullScreenMode", GraphicsManager_SwitchToFullScreenMode, kJSPropertyAttributeDontDelete },
             { "switchToWindowMode", GraphicsManager_SwitchToWindowMode, kJSPropertyAttributeDontDelete },
             { "inFullScreenMode", GraphicsManager_InFullScreenMode, kJSPropertyAttributeDontDelete },
+            { "isApplicationFocused", GraphicsManager_IsApplicationFocused, kJSPropertyAttributeDontDelete },
+            { "requestWindowFocus", GraphicsManager_RequestWindowFocus, kJSPropertyAttributeDontDelete },
             { 0, 0, 0 }
         };
         static JSClassRef jsClass = 0;
@@ -122,7 +124,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "GraphicsManager";
-            definition.staticFunctions = GraphicsManager_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("GraphicsManager", GraphicsManager_staticFunctions);
             definition.staticValues = GraphicsManager_staticValues;
             definition.callAsConstructor = GraphicsManager_new;
             jsClass = JSClassCreate(&definition);
@@ -472,6 +474,16 @@ namespace pdg
         bool result = self->switchToWindowMode(port, windName);
         return JSValueMakeBoolean(ctx, result);
     }
+    JSValueRef GraphicsManager_IsApplicationFocused(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        GraphicsManager* self = static_cast<GraphicsManager*>(JSObjectGetPrivate(thisObject));
+        ;
+        if (argumentCount != 0)
+            return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
+        bool focused = self->isApplicationFocused();
+        return JSValueMakeBoolean(ctx, focused);
+    }
+
     JSValueRef GraphicsManager_InFullScreenMode(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
     {
         GraphicsManager* self = static_cast<GraphicsManager*>(JSObjectGetPrivate(thisObject));
@@ -481,6 +493,27 @@ namespace pdg
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
         bool fullscreen = self->inFullScreenMode();
         return JSValueMakeBoolean(ctx, fullscreen);
+    }
+
+    JSValueRef GraphicsManager_RequestWindowFocus(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        GraphicsManager* self = static_cast<GraphicsManager*>(JSObjectGetPrivate(thisObject));
+        ;
+        Port* port = 0;
+        if (argumentCount >= 1)
+        {
+            if (!JSValueIsObjectOfClass(ctx, arguments[1 -1], Port_class()))
+            {
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""Port"" (""port"")");
+            }
+            else
+            {
+                JSObjectRef port_ = JSValueToObject(ctx, arguments[1 -1], exception);
+                port = Port_getCppObject(port_);
+            }
+        };
+        bool requested = self->requestWindowFocus(port);
+        return JSValueMakeBoolean(ctx, requested);
     }
 
     JSValueRef GraphicsManager_GetScreenBounds(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)

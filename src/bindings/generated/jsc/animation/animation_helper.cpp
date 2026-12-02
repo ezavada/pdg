@@ -100,7 +100,7 @@ namespace pdg
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.finalize = IAnimationHelper_finalize;
             definition.className = "IAnimationHelper";
-            definition.staticFunctions = IAnimationHelper_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("IAnimationHelper", IAnimationHelper_staticFunctions);
             definition.staticValues = IAnimationHelper_staticValues;
             definition.callAsConstructor = IAnimationHelper_new;
             jsClass = JSClassCreate(&definition);

@@ -6,6 +6,8 @@
     var port = pdg.gfx.createWindowPort(new pdg.Rect(960, 640), 'PDG Camera Transitions');
     if (!port) throw Error('Could not create the camera test window');
     var layers = [], cameras = [], movers = [];
+    var animationClock=new pdg.Scene();animationClock.setManual(true);
+    function advanceCamera(camera,seconds){animationClock.addAnimated(camera);let remaining=seconds;do{const step=Math.min(.25,remaining);animationClock.advance(step);remaining-=step;}while(remaining>1e-12);}
     // A full-range cloud mask avoids frozen silhouettes and flat-color plateaus.
     var lumaMask = new pdg.Image('./data/camera-luma-mask.png');
     var duration = 2.4, whipDuration = .325, hold = 1.2, active = 0, transitioning = false, finished = false, handoffs = 0;
@@ -239,11 +241,11 @@
         window.pdgCameraVisualTest={setProgress:function(progress) {
             if(sampledProgress<0) {
                 cameras[active].lumaFadeTo(cameras[1-active],duration,lumaMask,.2,false,pdg.linearTween);
-                cameras[active].animate(0);cameras[active].pauseSchedule();transitioning=true;styleIndex=5;
+                advanceCamera(cameras[active],0);cameras[active].pauseSchedule();transitioning=true;styleIndex=5;
                 sampledProgress=0;
             }
             if(!Number.isFinite(progress) || progress<sampledProgress || progress>1)throw Error('Capture progress must increase in [0,1]');
-            cameras[active].resumeSchedule().animate((progress-sampledProgress)*duration);cameras[active].pauseSchedule();sampledProgress=progress;
+            advanceCamera(cameras[active].resumeSchedule(),(progress-sampledProgress)*duration);cameras[active].pauseSchedule();sampledProgress=progress;
         }};
     }
     pdg.run();

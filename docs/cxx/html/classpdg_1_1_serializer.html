@@ -31,7 +31,7 @@
   <td id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">Pixel Dust Game Engine
-   &#160;<span id="projectnumber">v1.2.0</span>
+   &#160;<span id="projectnumber">v1.3.0</span>
    </div>
   </td>
  </tr>
@@ -165,6 +165,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a3a524259123929a912d163d0f5036900"><td class="mdescLeft">&#160;</td><td class="mdescRight">Serialize an arbitrary block of memory.  <br /></td></tr>
 <tr class="memitem:a7311ce06980c5697b14fa068ed9c3edb" id="r_a7311ce06980c5697b14fa068ed9c3edb"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a7311ce06980c5697b14fa068ed9c3edb">serialize_obj</a> (const <a class="el" href="classpdg_1_1_i_serializable.html">ISerializable</a> *obj) override</td></tr>
 <tr class="memdesc:a7311ce06980c5697b14fa068ed9c3edb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Serialize a serializable object.  <br /></td></tr>
+<tr class="memitem:a3c32cb40108242af3597de7eb133682f" id="r_a3c32cb40108242af3597de7eb133682f"><td class="memItemLeft">void&#160;</td><td class="memItemRight"><a class="el" href="#a3c32cb40108242af3597de7eb133682f">serializeDrawing</a> (const <a class="el" href="classpdg_1_1_drawing.html">Drawing</a> *drawing)</td></tr>
 <tr class="memitem:a2c984e1dd2ccd36168d3010382e379b5" id="r_a2c984e1dd2ccd36168d3010382e379b5"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#a2c984e1dd2ccd36168d3010382e379b5">serialize_color</a> (const <a class="el" href="structpdg_1_1_color.html">Color</a> &amp;c) override</td></tr>
 <tr class="memdesc:a2c984e1dd2ccd36168d3010382e379b5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Serialize a <a class="el" href="structpdg_1_1_color.html">pdg::Color</a>.  <br /></td></tr>
 <tr class="memitem:ae273624464a3c78910a593d694ff8fc2" id="r_ae273624464a3c78910a593d694ff8fc2"><td class="memItemLeft">virtual void&#160;</td><td class="memItemRight"><a class="el" href="#ae273624464a3c78910a593d694ff8fc2">serialize_offset</a> (const <a class="el" href="group___graphics.html#ga8c476a930ec85cdf9a5e7d7e6c405255">Offset</a> &amp;o) override</td></tr>
@@ -1013,6 +1014,29 @@ Additional Inherited Members</h2></td></tr>
 </dl>
 
 <p>Implements <a class="el" href="classpdg_1_1_i_serializer.html#a75c1c417126997f7f0dca9ece07e7a4d">ISerializer</a>.</p>
+
+</div>
+</div>
+<a id="a3c32cb40108242af3597de7eb133682f" name="a3c32cb40108242af3597de7eb133682f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3c32cb40108242af3597de7eb133682f">&#9670;&#160;</a></span>serializeDrawing()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void serializeDrawing </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classpdg_1_1_drawing.html">Drawing</a> *</td>          <td class="paramname"><span class="paramname"><em>drawing</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Serialize retained drawing geometry, text, images and nested drawings. <a class="el" href="classpdg_1_1_image.html" title="Appearance setters return this image by reference for chaining.">Image</a> resources follow <a class="el" href="#ad7a82b088a71a9e4709c4f959867c860" title="Choose whether saved image resources are embedded or externally referenced.">setResourceMode()</a>; font files are not embedded. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">drawing</td><td><a class="el" href="classpdg_1_1_drawing.html" title="Editable artwork shared by animation attachments and other drawing users.">Drawing</a> to snapshot; may be null. </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>

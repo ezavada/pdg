@@ -165,7 +165,7 @@ if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
     echo "Node.js and npm are required for the TypeScript reference." >&2
     exit 1
 fi
-npm ci --prefix "$PDG_ROOT/tools/typescript" --ignore-scripts --no-audit --no-fund
+node "$PDG_ROOT/tools/typescript/dependencies.js"
 if [[ $REFRESH_API -eq 1 ]]; then
     node "$PDG_ROOT/tools/typescript/generate.js"
 fi
@@ -239,6 +239,8 @@ if ! find "$SITE_DIR/javascript/man" -type f -print -quit | grep -q .; then
     echo "JavaScript manual pages were not generated." >&2
     exit 1
 fi
+
+"${PDG_DOCS_PYTHON:-python3}" "$PDG_ROOT/tools/typescript/check-doc-links.py" "$SITE_DIR/typescript/html"
 
 if [[ $UPDATE_LOCAL_DOCS -eq 1 ]]; then
     echo "Refreshing the generated documentation under docs/..."

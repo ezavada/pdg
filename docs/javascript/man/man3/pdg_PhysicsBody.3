@@ -1,4 +1,4 @@
-.TH "PhysicsBody" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "PhysicsBody" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -49,45 +49,8 @@ PhysicsBody \- Optional physical motion for a \fBSprite\fP or \fBPart\fP, using 
 .br
 .RI "Remove the active physical drive\&. "
 .ti -1c
-.RI "\fBPhysicsConstraint\fP \fBcreateGear\fP (\fBPhysicsBody\fP other, number ratio, number phase=0)"
+.RI "\fBJoint\fP \fBcreateJoint\fP (\fBPhysicsBody\fP other, \fBJointAttributes\fP attributes)"
 .br
-.RI "Couple rotations at a fixed ratio\&. "
-.ti -1c
-.RI "\fBPhysicsConstraint\fP \fBcreateGrooveJoint\fP (\fBPhysicsBody\fP other, \fBPoint\fP start, \fBPoint\fP end, \fBPoint\fP otherAnchor)"
-.br
-.RI "Slide an anchor along a segment on this body\&. "
-.ti -1c
-.RI "\fBPhysicsConstraint\fP \fBcreateMotor\fP (\fBPhysicsBody\fP other, number radiansPerSecond, number maxTorque)"
-.br
-.RI "Drive a relative angular speed with a torque limit\&. "
-.ti -1c
-.RI "\fBPhysicsConstraint\fP \fBcreatePinJoint\fP (\fBPhysicsBody\fP other, \fBPoint\fP anchor=\fBPoint\fP(0, 0), \fBPoint\fP otherAnchor=\fBPoint\fP(0, 0))"
-.br
-.RI "Preserve the initial distance between two anchors\&. "
-.ti -1c
-.RI "\fBPhysicsConstraint\fP \fBcreatePivotJoint\fP (\fBPhysicsBody\fP other, \fBPoint\fP anchor=\fBPoint\fP(0, 0), \fBPoint\fP otherAnchor=\fBPoint\fP(0, 0))"
-.br
-.RI "Keep two body-local anchors coincident\&. "
-.ti -1c
-.RI "\fBPhysicsConstraint\fP \fBcreateRatchet\fP (\fBPhysicsBody\fP other, number interval, number phase=0)"
-.br
-.RI "Permit rotation through discrete one-way teeth\&. "
-.ti -1c
-.RI "\fBPhysicsConstraint\fP \fBcreateRotaryLimit\fP (\fBPhysicsBody\fP other, number minAngle, number maxAngle)"
-.br
-.RI "Limit the relative angle of two bodies\&. "
-.ti -1c
-.RI "\fBPhysicsConstraint\fP \fBcreateRotarySpring\fP (\fBPhysicsBody\fP other, number restAngle, number stiffness, number damping)"
-.br
-.RI "Join rotations with a damped torsional spring\&. "
-.ti -1c
-.RI "\fBPhysicsConstraint\fP \fBcreateSlideJoint\fP (\fBPhysicsBody\fP other, \fBPoint\fP anchor, \fBPoint\fP otherAnchor, number minDistance, number maxDistance)"
-.br
-.RI "Limit the separation of two anchors\&. "
-.ti -1c
-.RI "\fBPhysicsConstraint\fP \fBcreateSpring\fP (\fBPhysicsBody\fP other, \fBPoint\fP anchor, \fBPoint\fP otherAnchor, number restLength, number stiffness, number damping)"
-.br
-.RI "Join anchors with a damped linear spring\&. "
 .ti -1c
 .RI "\fBPhysicsBody\fP \fBdisconnect\fP (\fBPhysicsBody\fP other=null)"
 .br
@@ -113,14 +76,6 @@ PhysicsBody \- Optional physical motion for a \fBSprite\fP or \fBPart\fP, using 
 .br
 .RI "Read the optional angular-speed reference body\&. "
 .ti -1c
-.RI "\fBPhysicsConstraint\fP \fBgetConstraint\fP (uint index)"
-.br
-.RI "Read a connected constraint by list index\&. "
-.ti -1c
-.RI "number \fBgetConstraintCount\fP ()"
-.br
-.RI "Count connected constraints on this body\&. "
-.ti -1c
 .RI "\fBPhysicsDriveState\fP \fBgetDriveState\fP ()"
 .br
 .RI "Copy the drive target, last actuation and current target error\&. "
@@ -128,6 +83,12 @@ PhysicsBody \- Optional physical motion for a \fBSprite\fP or \fBPart\fP, using 
 .RI "number \fBgetFriction\fP ()"
 .br
 .RI "Read the body's contact friction\&. "
+.ti -1c
+.RI "\fBJoint\fP \fBgetJoint\fP (uint index)"
+.br
+.ti -1c
+.RI "uint \fBgetJointCount\fP ()"
+.br
 .ti -1c
 .RI "number \fBgetLinearDamping\fP ()"
 .br
@@ -244,10 +205,6 @@ PhysicsBody \- Optional physical motion for a \fBSprite\fP or \fBPart\fP, using 
 .RI "\fBPhysicsBody\fP \fBsetVelocityInRadians\fP (number speed, number direction)"
 .br
 .RI "Set velocity from speed and direction\&. "
-.ti -1c
-.RI "\fBstep\fP (number deltaSeconds)"
-.br
-.RI "Advance a detached body with the basic solver\&. "
 .ti -1c
 .RI "\fBPhysicsBody\fP \fBstopAllForces\fP ()"
 .br
@@ -401,7 +358,7 @@ const id = body\&.addContinuousTorque(2);
 .SS "\fBPhysicsBody\fP applyAngularImpulse (number impulse)"
 
 .PP
-Change angular momentum immediately\&. On a \fBSprite\fP using setupPhysicsFromAnimationRig(), routes the impulse to the selected root component and returns the coordinating body for chaining\&. A world application point keeps its lever arm relative to that root\&.
+Change angular momentum immediately\&. On a \fBSprite\fP using setupRigPhysics(), routes the impulse to the selected root component and returns the coordinating body for chaining\&. A world application point keeps its lever arm relative to that root\&.
 
 .PP
 Angular velocity changes by impulse divided by moment of inertia\&. Only dynamic bodies respond\&.
@@ -509,7 +466,7 @@ body\&.applyForce(new pdg\&.Vector(0, 8), 0\&.25, 0\&.1, new pdg\&.Point(110, 50
 .SS "\fBPhysicsBody\fP applyImpulse (\fBVector\fP impulse)"
 
 .PP
-Change momentum immediately\&. On a \fBSprite\fP using setupPhysicsFromAnimationRig(), routes the impulse to the selected root component and returns the coordinating body for chaining\&. A world application point keeps its lever arm relative to that root\&.
+Change momentum immediately\&. On a \fBSprite\fP using setupRigPhysics(), routes the impulse to the selected root component and returns the coordinating body for chaining\&. A world application point keeps its lever arm relative to that root\&.
 
 .PP
 Linear velocity changes by impulse divided by mass\&. The overload with a world point also changes angular velocity using its lever arm\&. Only dynamic bodies respond; static, kinematic, and absent bodies ignore impulses\&.
@@ -546,7 +503,7 @@ body\&.applyImpulse(new pdg\&.Vector(0, 2), new pdg\&.Point(110, 50));
 .SS "\fBPhysicsBody\fP applyImpulse (\fBVector\fP impulse, \fBPoint\fP worldPoint)"
 
 .PP
-Change momentum immediately\&. On a \fBSprite\fP using setupPhysicsFromAnimationRig(), routes the impulse to the selected root component and returns the coordinating body for chaining\&. A world application point keeps its lever arm relative to that root\&.
+Change momentum immediately\&. On a \fBSprite\fP using setupRigPhysics(), routes the impulse to the selected root component and returns the coordinating body for chaining\&. A world application point keeps its lever arm relative to that root\&.
 
 .PP
 Linear velocity changes by impulse divided by mass\&. The overload with a world point also changes angular velocity using its lever arm\&. Only dynamic bodies respond; static, kinematic, and absent bodies ignore impulses\&.
@@ -616,284 +573,12 @@ This \fBPhysicsBody\fP, including NoPhysics\&.
 .RE
 .PP
 
-.SS "\fBPhysicsConstraint\fP createGear (\fBPhysicsBody\fP other, number ratio, number phase = \fR0\fP)"
-
-.PP
-Couple rotations at a fixed ratio\&. Maintains other\&.rotation * ratio - this\&.rotation = phase\&. Requires two distinct instantiated bodies in the same world\&. Anchors are unscaled body-local coordinates, independent of artwork scaling\&. Basic and Chipmunk implement the same relationship with different numerical trajectories\&. Endpoints own the active handle; native callers must retain it explicitly to use it after disconnection\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIother\fP Other instantiated \fBPhysicsBody\fP; may belong to a \fBSprite\fP or \fBPart\fP\&. 
-.br
-\fIratio\fP Finite nonzero signed ratio\&. 
-.br
-\fIphase\fP Finite angular phase in radians; default zero\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-The new \fBPhysicsConstraint\fP handle\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBPhysicsConstraint\fP 
-.RE
-.PP
-
-.SS "\fBPhysicsConstraint\fP createGrooveJoint (\fBPhysicsBody\fP other, \fBPoint\fP start, \fBPoint\fP end, \fBPoint\fP otherAnchor)"
-
-.PP
-Slide an anchor along a segment on this body\&. Motion along the segment remains free; its endpoints limit travel\&. Requires two distinct instantiated bodies in the same world\&. Anchors are unscaled body-local coordinates, independent of artwork scaling\&. Basic and Chipmunk implement the same relationship with different numerical trajectories\&. Endpoints own the active handle; native callers must retain it explicitly to use it after disconnection\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIother\fP Other instantiated \fBPhysicsBody\fP; may belong to a \fBSprite\fP or \fBPart\fP\&. 
-.br
-\fIstart\fP Finite segment start in this body’s local coordinates\&. 
-.br
-\fIend\fP Finite distinct segment end in this body’s local coordinates\&. 
-.br
-\fIotherAnchor\fP Anchor in the other body’s local distance coordinates; default origin where optional\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-The new \fBPhysicsConstraint\fP handle\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBPhysicsConstraint\fP 
-.RE
-.PP
-
-.SS "\fBPhysicsConstraint\fP createMotor (\fBPhysicsBody\fP other, number radiansPerSecond, number maxTorque)"
-
-.PP
-Drive a relative angular speed with a torque limit\&. Positive speed turns B clockwise relative to A\&. Requires two distinct instantiated bodies in the same world\&. Anchors are unscaled body-local coordinates, independent of artwork scaling\&. Basic and Chipmunk implement the same relationship with different numerical trajectories\&. Endpoints own the active handle; native callers must retain it explicitly to use it after disconnection\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIother\fP Other instantiated \fBPhysicsBody\fP; may belong to a \fBSprite\fP or \fBPart\fP\&. 
-.br
-\fIradiansPerSecond\fP Finite target B-minus-A angular speed, in radians/second\&. 
-.br
-\fImaxTorque\fP Finite nonnegative maximum torque\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-The new \fBPhysicsConstraint\fP handle\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBPhysicsConstraint\fP 
-.RE
-.PP
-
-.SS "\fBPhysicsConstraint\fP createPinJoint (\fBPhysicsBody\fP other, \fBPoint\fP anchor = \fR\fBPoint\fP(0,0)\fP, \fBPoint\fP otherAnchor = \fR\fBPoint\fP(0,0)\fP)"
-
-.PP
-Preserve the initial distance between two anchors\&. Captures distance at creation\&. Coincident anchors behave as a pivot\&. Requires two distinct instantiated bodies in the same world\&. Anchors are unscaled body-local coordinates, independent of artwork scaling\&. Basic and Chipmunk implement the same relationship with different numerical trajectories\&. Endpoints own the active handle; native callers must retain it explicitly to use it after disconnection\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIother\fP Other instantiated \fBPhysicsBody\fP; may belong to a \fBSprite\fP or \fBPart\fP\&. 
-.br
-\fIanchor\fP Anchor in this body’s local distance coordinates; default origin where optional\&. 
-.br
-\fIotherAnchor\fP Anchor in the other body’s local distance coordinates; default origin where optional\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-The new \fBPhysicsConstraint\fP handle\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBPhysicsConstraint\fP 
-.RE
-.PP
-
-.SS "\fBPhysicsConstraint\fP createPivotJoint (\fBPhysicsBody\fP other, \fBPoint\fP anchor = \fR\fBPoint\fP(0,0)\fP, \fBPoint\fP otherAnchor = \fR\fBPoint\fP(0,0)\fP)"
-
-.PP
-Keep two body-local anchors coincident\&. The two anchors need not initially coincide\&. Requires two distinct instantiated bodies in the same world\&. Anchors are unscaled body-local coordinates, independent of artwork scaling\&. Basic and Chipmunk implement the same relationship with different numerical trajectories\&. Endpoints own the active handle; native callers must retain it explicitly to use it after disconnection\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIother\fP Other instantiated \fBPhysicsBody\fP; may belong to a \fBSprite\fP or \fBPart\fP\&. 
-.br
-\fIanchor\fP Anchor in this body’s local distance coordinates; default origin where optional\&. 
-.br
-\fIotherAnchor\fP Anchor in the other body’s local distance coordinates; default origin where optional\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-The new \fBPhysicsConstraint\fP handle\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBPhysicsConstraint\fP 
-.RE
-.PP
-
-.SS "\fBPhysicsConstraint\fP createRatchet (\fBPhysicsBody\fP other, number interval, number phase = \fR0\fP)"
-
-.PP
-Permit rotation through discrete one-way teeth\&. Positive interval permits increasing B-minus-A rotation; negative interval reverses the direction\&. Requires two distinct instantiated bodies in the same world\&. Anchors are unscaled body-local coordinates, independent of artwork scaling\&. Basic and Chipmunk implement the same relationship with different numerical trajectories\&. Endpoints own the active handle; native callers must retain it explicitly to use it after disconnection\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIother\fP Other instantiated \fBPhysicsBody\fP; may belong to a \fBSprite\fP or \fBPart\fP\&. 
-.br
-\fIinterval\fP Finite nonzero signed tooth interval in radians\&. 
-.br
-\fIphase\fP Finite angular tooth offset in radians; default zero\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-The new \fBPhysicsConstraint\fP handle\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBPhysicsConstraint\fP 
-.RE
-.PP
-
-.SS "\fBPhysicsConstraint\fP createRotaryLimit (\fBPhysicsBody\fP other, number minAngle, number maxAngle)"
-
-.PP
-Limit the relative angle of two bodies\&. Limits apply to B rotation minus A rotation, in unwrapped radians\&. Requires two distinct instantiated bodies in the same world\&. Anchors are unscaled body-local coordinates, independent of artwork scaling\&. Basic and Chipmunk implement the same relationship with different numerical trajectories\&. Endpoints own the active handle; native callers must retain it explicitly to use it after disconnection\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIother\fP Other instantiated \fBPhysicsBody\fP; may belong to a \fBSprite\fP or \fBPart\fP\&. 
-.br
-\fIminAngle\fP Finite minimum clockwise relative angle\&. 
-.br
-\fImaxAngle\fP Finite maximum angle, at least the minimum\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-The new \fBPhysicsConstraint\fP handle\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBPhysicsConstraint\fP 
-.RE
-.PP
-
-.SS "\fBPhysicsConstraint\fP createRotarySpring (\fBPhysicsBody\fP other, number restAngle, number stiffness, number damping)"
-
-.PP
-Join rotations with a damped torsional spring\&. Rest angle is body B rotation minus body A rotation, clockwise positive\&. Requires two distinct instantiated bodies in the same world\&. Anchors are unscaled body-local coordinates, independent of artwork scaling\&. Basic and Chipmunk implement the same relationship with different numerical trajectories\&. Endpoints own the active handle; native callers must retain it explicitly to use it after disconnection\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIother\fP Other instantiated \fBPhysicsBody\fP; may belong to a \fBSprite\fP or \fBPart\fP\&. 
-.br
-\fIrestAngle\fP Finite rest angle in radians\&. 
-.br
-\fIstiffness\fP Finite nonnegative torque per radian\&. 
-.br
-\fIdamping\fP Finite nonnegative torque per radian/second\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-The new \fBPhysicsConstraint\fP handle\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBPhysicsConstraint\fP 
-.RE
-.PP
-
-.SS "\fBPhysicsConstraint\fP createSlideJoint (\fBPhysicsBody\fP other, \fBPoint\fP anchor, \fBPoint\fP otherAnchor, number minDistance, number maxDistance)"
-
-.PP
-Limit the separation of two anchors\&. The anchors move freely between the limits\&. Requires two distinct instantiated bodies in the same world\&. Anchors are unscaled body-local coordinates, independent of artwork scaling\&. Basic and Chipmunk implement the same relationship with different numerical trajectories\&. Endpoints own the active handle; native callers must retain it explicitly to use it after disconnection\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIother\fP Other instantiated \fBPhysicsBody\fP; may belong to a \fBSprite\fP or \fBPart\fP\&. 
-.br
-\fIanchor\fP Anchor in this body’s local distance coordinates; default origin where optional\&. 
-.br
-\fIotherAnchor\fP Anchor in the other body’s local distance coordinates; default origin where optional\&. 
-.br
-\fIminDistance\fP Finite nonnegative minimum distance\&. 
-.br
-\fImaxDistance\fP Finite maximum distance, at least the minimum\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-The new \fBPhysicsConstraint\fP handle\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBPhysicsConstraint\fP 
-.RE
-.PP
-
-.SS "\fBPhysicsConstraint\fP createSpring (\fBPhysicsBody\fP other, \fBPoint\fP anchor, \fBPoint\fP otherAnchor, number restLength, number stiffness, number damping)"
-
-.PP
-Join anchors with a damped linear spring\&. Pulls or pushes toward the rest length\&. Requires two distinct instantiated bodies in the same world\&. Anchors are unscaled body-local coordinates, independent of artwork scaling\&. Basic and Chipmunk implement the same relationship with different numerical trajectories\&. Endpoints own the active handle; native callers must retain it explicitly to use it after disconnection\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIother\fP Other instantiated \fBPhysicsBody\fP; may belong to a \fBSprite\fP or \fBPart\fP\&. 
-.br
-\fIanchor\fP Anchor in this body’s local distance coordinates; default origin where optional\&. 
-.br
-\fIotherAnchor\fP Anchor in the other body’s local distance coordinates; default origin where optional\&. 
-.br
-\fIrestLength\fP Finite nonnegative rest length\&. 
-.br
-\fIstiffness\fP Finite nonnegative force per distance unit\&. 
-.br
-\fIdamping\fP Finite nonnegative force per unit relative speed\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-The new \fBPhysicsConstraint\fP handle\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBPhysicsConstraint\fP 
-.RE
-.PP
+.SS "\fBJoint\fP createJoint (\fBPhysicsBody\fP other, \fBJointAttributes\fP attributes)"
 
 .SS "\fBPhysicsBody\fP disconnect (\fBPhysicsBody\fP other = \fRnull\fP)"
 
 .PP
-Disconnect this body’s constraints\&. Retained constraint handles remain safe and report NoPhysics endpoints\&.
+Disconnect this body’s constraints\&. Retained constraint handles remain safe and report NoPhysics endpoints\&. Shared rig and \fBPart\fP pose joints release their physical endpoints while preserving the authored logical connection\&. Other mechanical joints become inactive\&. Use \fBJoint::disconnect()\fP to explicitly remove a logical connection as well\&.
 
 .PP
 \fBParameters\fP
@@ -988,35 +673,6 @@ The borrowed reference body, or null for absolute speed or disabled monitoring\&
 .RE
 .PP
 
-.SS "\fBPhysicsConstraint\fP getConstraint (uint index)"
-
-.PP
-Read a connected constraint by list index\&. Indices shift after disconnection\&. Out-of-range indices throw\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIindex\fP Zero-based index into this body’s current connections\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-Borrowed native reference to the shared constraint; JavaScript retains the handle\&. 
-.RE
-.PP
-
-.SS "number getConstraintCount ()"
-
-.PP
-Count connected constraints on this body\&. The same constraint appears on both endpoint bodies\&.
-
-.PP
-\fBReturns\fP
-.RS 4
-Number of active connections; zero for NoPhysics\&. 
-.RE
-.PP
-
 .SS "\fBPhysicsDriveState\fP getDriveState ()"
 
 .PP
@@ -1051,6 +707,10 @@ The current contact friction\&. Returns zero for NoPhysics\&.
 \fBsetFriction()\fP 
 .RE
 .PP
+
+.SS "\fBJoint\fP getJoint (uint index)"
+
+.SS "uint getJointCount ()"
 
 .SS "number getLinearDamping ()"
 
@@ -1162,7 +822,7 @@ Identify the active physics solver\&.
 .PP
 \fBSee also\fP
 .RS 4
-\fBisPresent()\fP, \fBstep()\fP 
+\fBisPresent()\fP, step() 
 .RE
 .PP
 
@@ -1236,7 +896,7 @@ True while associated with a \fBSprite\fP or \fBPart\fP\&. False after removal; 
 .PP
 \fBSee also\fP
 .RS 4
-\fBstep()\fP 
+step() 
 .RE
 .PP
 
@@ -1372,7 +1032,7 @@ This \fBPhysicsBody\fP, for chaining\&.
 Notify when a body exceeds an angular-speed threshold\&. The threshold is a notification condition, not a speed clamp\&. It does not apply braking, disconnect constraints, or split artwork\&. Existing motor and force-break behavior is unchanged\&. Both basic and Chipmunk solvers support it, including kinematic bodies and bodies without a collider or joint\&.
 
 .PP
-A positive-duration physics step compares the magnitude of the solved angular velocity against the threshold\&. Equality does not trigger an event\&. One event is sent per excursion above the limit; a later sampled speed at or below the limit rearms it\&. Sampling occurs after each world step (before restoring temporary Chipmunk kinematic sweep velocities), or after \fBstep()\fP for a detached basic body\&. It does not detect peaks between those samples\&. Setters and zero-duration steps never dispatch events synchronously\&.
+A positive-duration physics step compares the magnitude of the solved angular velocity against the threshold\&. Equality does not trigger an event\&. One event is sent per excursion above the limit; a later sampled speed at or below the limit rearms it\&. Sampling occurs after each world step (before restoring temporary Chipmunk kinematic sweep velocities), or after step() for a detached basic body\&. It does not detect peaks between those samples\&. Setters and zero-duration steps never dispatch events synchronously\&.
 
 .PP
 Changing the threshold or reference rearms monitoring\&. Repeating the same settings preserves the notification state\&. Invalid edits throw without changing settings or rearming\&. Zero disables monitoring and clears the reference\&. NoPhysics ignores this operation and always reports zero\&.
@@ -1474,7 +1134,7 @@ const remaining = body\&.getDriveState()\&.positionError;
 .PP
 \fBNote\fP
 .RS 4
-Rig tracking and \fBPart\fP IK controllers reserve their participating drives\&. Release rig tracking with Sprite::setAnimationPhysicsMode(animationPhysics_Dynamic)\&. Call \fBPart::clearIKTarget()\fP to release a \fBPart\fP IK chain before replacing or clearing such a drive, stopping all forces, or changing away from dynamic mode\&. Independent impulses and forces remain available\&.
+Rig tracking and \fBPart\fP IK controllers reserve their participating drives\&. Release rig tracking with Sprite::setRigPhysicsMode(rigPhysics_Dynamic)\&. Call Part::clearIKTarget() to release a \fBPart\fP IK chain before replacing or clearing such a drive, stopping all forces, or changing away from dynamic mode\&. Independent impulses and forces remain available\&.
 .RE
 .PP
 \fBSee also\fP
@@ -1560,7 +1220,7 @@ This object, for chaining\&.
 Set the body's simulation mode\&. For ordinary bodies, switching out of dynamic mode clears forces\&. Static mode also clears linear and angular velocity\&. The absence value physicsBody_None cannot be assigned; remove the body from its owner instead\&. Invalid values throw on a present body\&. NoPhysics ignores the operation\&. Switching an owned body to dynamic mode cancels competing programmed movement/rotation tracks and rates while retaining size/appearance animation\&. A mounted \fBSprite\fP body must remain kinematic until detached\&.
 
 .PP
-Mapped animation bodies instead route through \fBSprite::setAnimationPhysicsMode()\fP: Dynamic releases rig tracking, Kinematic begins default 0\&.5-second recovery, and Static is rejected\&. Recovery reports a dynamic body until it reaches its target\&. This path preserves independent scheduled loads and rejects conflicting manual or \fBPart\fP IK drives until explicitly released\&.
+Mapped animation bodies instead route through \fBSprite::setRigPhysicsMode()\fP: Dynamic releases rig tracking, Kinematic begins default 0\&.5-second recovery, and Static is rejected\&. Recovery reports a dynamic body until it reaches its target\&. This path preserves independent scheduled loads and rejects conflicting manual or \fBPart\fP IK drives until explicitly released\&.
 
 .PP
 \fBParameters\fP
@@ -1729,33 +1389,6 @@ This object, for chaining\&.
 \fBSee also\fP
 .RS 4
 \fBgetMovementDirectionInRadians()\fP, \fBsetVelocity()\fP 
-.RE
-.PP
-
-.SS "step (number deltaSeconds)"
-
-.PP
-Advance a detached body with the basic solver\&. Integrates motion and load lifetimes\&. Throws if a Chipmunk solver owns the body or the time is invalid\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIdeltaSeconds\fP Finite nonnegative elapsed time in seconds\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-No value\&.
-.RE
-.PP
-\fBNote\fP
-.RS 4
-\fBSprite\fP and \fBPart\fP owners advance attached bodies automatically\&. Call \fBstep()\fP yourself only after detaching a retained basic body\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBisAttached()\fP, \fBgetSolver()\fP 
 .RE
 .PP
 

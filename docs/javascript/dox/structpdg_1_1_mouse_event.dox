@@ -35,6 +35,11 @@ Location and time since the last mouseDown event are provided to make it easier 
 
 \note A SpriteLayer has the ability to automatically handle these mouse events and generate #pdg.eventType_SpriteTouch for any Sprite that was clicked on, or pass these on as mouse events if no Sprite was hit.
 
+The original `mousePos` remains in port coordinates. `camera` identifies the
+frontmost eligible camera at that position on the main Port, or null when none
+matches. `cameraPos` converts that position through the camera without layer
+parallax; with no camera it equals `mousePos`.
+
 \see pdg.eventType_MouseDown
 \see pdg.eventType_MouseUp
 \see pdg.eventType_MouseMove

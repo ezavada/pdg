@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['ik_0',['Explicit Part-chain IK',['../classpdg_1_1_part.html#part_ik',1,'']]],
+  ['ik_0',['IK',['../ik_ccd_solver.html',1,'Cyclic coordinate descent IK'],['../mechanical_joints.html',1,'Mechanical joint attributes and IK'],['../classpdg_1_1_part.html#part_ik',1,'Registered Part-chain IK']]],
   ['importing_20the_20framework_1',['Importing the framework',['../javascript_mvc_guide.html#mvc_imports',1,'']]],
   ['in_20a_20window_2',['Running in a Window',['../classpdg_1_1_graphics_manager.html#autotoc_md3',1,'']]],
   ['independent_20sprite_3',['Attaching an independent Sprite',['../classpdg_1_1_part.html#part_mounting',1,'']]],

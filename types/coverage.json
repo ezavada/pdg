@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "runtimeProfile": {
     "capabilities": {
       "graphics": true,
@@ -7,12 +7,12 @@
       "sound": true
     },
     "runtime": "native",
-    "scope": "Root exports and build capabilities of the runtime generating this inventory; instance members are declared contracts."
+    "scope": "Captured root exports, build capabilities and prototype descriptors; signatures are source-owned contracts."
   },
   "typePackages": [
     "node"
   ],
-  "emittedSignaturesAndProperties": 3586,
+  "emittedSignaturesAndProperties": 4829,
   "nonConstructible": [
     {
       "symbol": "AnimationScript",
@@ -22,6 +22,21 @@
     {
       "symbol": "Bone",
       "factory": "Sprite.getBone",
+      "kind": "factory"
+    },
+    {
+      "symbol": "ChipmunkConstraint",
+      "factory": "pdg.chipmunk.getConstraints",
+      "kind": "factory"
+    },
+    {
+      "symbol": "ChipmunkFactories",
+      "access": "pdg.chipmunk",
+      "kind": "singleton"
+    },
+    {
+      "symbol": "ChipmunkSpace",
+      "factory": "pdg.chipmunk.getSpace",
       "kind": "factory"
     },
     {
@@ -52,6 +67,11 @@
       "kind": "factory"
     },
     {
+      "symbol": "ElementController",
+      "factory": "ElementRef.animator",
+      "kind": "factory"
+    },
+    {
       "symbol": "ElementRef",
       "factory": "Drawing.addLine and other element factories",
       "kind": "factory"
@@ -72,9 +92,49 @@
       "kind": "factory"
     },
     {
+      "symbol": "Gear",
+      "access": "pdg.gear",
+      "kind": "factory"
+    },
+    {
       "symbol": "GraphicsManager",
       "access": "pdg.gfx",
       "kind": "singleton"
+    },
+    {
+      "symbol": "IKController",
+      "access": "Sprite.createIK",
+      "kind": "factory"
+    },
+    {
+      "symbol": "IKTarget",
+      "factory": "Part.ik",
+      "kind": "factory"
+    },
+    {
+      "symbol": "InputContext",
+      "access": "InputManager.createContext",
+      "kind": "factory"
+    },
+    {
+      "symbol": "InputManager",
+      "access": "pdg.getInputManager",
+      "kind": "singleton"
+    },
+    {
+      "symbol": "InputSnapshot",
+      "access": "InputManager.advance",
+      "kind": "factory"
+    },
+    {
+      "symbol": "Joint",
+      "factory": "PhysicsBody.createJoint",
+      "kind": "factory"
+    },
+    {
+      "symbol": "JointSolvers",
+      "factory": "Joint.solvers",
+      "kind": "factory"
     },
     {
       "symbol": "LogManager",
@@ -92,8 +152,8 @@
       "kind": "factory"
     },
     {
-      "symbol": "PhysicsConstraint",
-      "factory": "PhysicsBody.createPinJoint and other constraint factories",
+      "symbol": "PhysicsScript",
+      "factory": "AnimationScript.physics",
       "kind": "factory"
     },
     {
@@ -105,6 +165,11 @@
       "symbol": "ResourceManager",
       "access": "pdg.res",
       "kind": "singleton"
+    },
+    {
+      "symbol": "SoundGroup",
+      "factory": "SoundManager.createGroup",
+      "kind": "factory"
     },
     {
       "symbol": "SoundManager",
@@ -125,30 +190,14 @@
       "symbol": "TimerManager",
       "access": "pdg.tm",
       "kind": "singleton"
+    },
+    {
+      "symbol": "Troupe",
+      "access": "SpriteLayer.createTroupe",
+      "kind": "factory"
     }
   ],
-  "deferred": [
-    {
-      "symbol": "NetServer.NetServer",
-      "reason": "Unresolved schema NetServerOptions"
-    },
-    {
-      "symbol": "NetServer.listeners",
-      "reason": "Unresolved type \"object\" at NetServer.listeners"
-    },
-    {
-      "symbol": "NetServer.ready",
-      "reason": "Unresolved type \"object\" at NetServer.ready return"
-    },
-    {
-      "symbol": "NetServer.serverInfo",
-      "reason": "Unresolved schema NetServerOptions"
-    },
-    {
-      "symbol": "NetServerOptions",
-      "reason": "Unresolved type \"object\" at NetServerOptions.tls"
-    }
-  ],
+  "deferred": [],
   "input": "docs/javascript/pdg-js.json",
-  "sha256": "422aca6348dba23f418bb987a37f8e3eb596066c2b569775a1add72b81c6923f"
+  "sha256": "dd2ad583962d22ee51134f9c19ced27235a1ade0d7114ab56e5f5facfdd05acd"
 }

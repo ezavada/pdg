@@ -178,6 +178,7 @@ JSValueRef open(JSContextRef ctx, JSObjectRef, JSObjectRef, size_t count, const 
             return JSValueMakeUndefined(ctx);
         }
     }
+    const bool rawWebSocket = count > 6 && JSValueToBoolean(ctx, args[6]);
     NetworkHandle c = std::make_shared<Connection>();
     c->websocket = url != nil;
     c->callback = callback; c->limit = static_cast<size_t>(limit);
@@ -194,7 +195,7 @@ JSValueRef open(JSContextRef ctx, JSObjectRef, JSObjectRef, size_t count, const 
         });
         if (c->websocket) {
             nw_protocol_options_t ws = nw_ws_create_options(nw_ws_version_13);
-            nw_ws_options_add_subprotocol(ws, "pdg-net-v1");
+            if (!rawWebSocket) nw_ws_options_add_subprotocol(ws, "pdg-net-v1");
             nw_ws_options_set_auto_reply_ping(ws, true);
             nw_ws_options_set_maximum_message_size(ws, c->limit);
             nw_protocol_stack_prepend_application_protocol(nw_parameters_copy_default_protocol_stack(parameters), ws);
@@ -209,7 +210,7 @@ JSValueRef open(JSContextRef ctx, JSObjectRef, JSObjectRef, size_t count, const 
                     nw_protocol_metadata_t metadata = nw_connection_copy_protocol_metadata(c->tcp, nw_protocol_copy_ws_definition());
                     nw_ws_response_t response = metadata ? nw_ws_metadata_copy_server_response(metadata) : nil;
                     const char *protocol = response ? nw_ws_response_get_selected_subprotocol(response) : nullptr;
-                    if (!protocol || strcmp(protocol, "pdg-net-v1")) {
+                    if ((!rawWebSocket && (!protocol || strcmp(protocol, "pdg-net-v1"))) || (rawWebSocket && protocol && *protocol)) {
                         Event event = errorEvent("error", "ERR_WEBSOCKET_PROTOCOL", "PDG WebSocket subprotocol required"); finish(c, &event); return;
                     }
                 }

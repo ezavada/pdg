@@ -7,6 +7,12 @@ The option defaults to OFF. This library is independent of script bindings and
 is excluded from Node packages and Web builds. It reuses PDG's pinned native
 WebTransport dependencies; see `src/sys/webtransport/THIRD_PARTY_NOTICES.txt`.
 
+`PDG_NATIVE_NETWORK_CRYPTO` selects the shared WSS/WebTransport crypto provider.
+Its default, `AUTO`, uses an existing OpenSSL 1.1.1 or newer on desktop and Mbed
+TLS on iOS or when OpenSSL is unavailable. Set `OPENSSL` or `MBEDTLS` explicitly
+to require that provider. OpenSSL builds link the existing dependency and do
+not compile Mbed TLS.
+
 \section native_network_usage Runtime and callbacks
 
 Construct a pdg::NetRuntime on your application thread and call poll() regularly
@@ -126,7 +132,7 @@ For an iOS native SDK, configure `src/sys/net` separately with
 `-DCMAKE_SYSTEM_NAME=iOS`, the required SDK/architecture, and a deployment target.
 Link libpdg_net.a, webtransport/libpdg_webtransport_all.a, the matching native
 PDG core, Security, and CoreFoundation. All dependencies are static C/C++.
-FETCHCONTENT_SOURCE_DIR_PICOQUIC, PICOTLS, MBEDTLS, and CJSON overrides support
+FETCHCONTENT_SOURCE_DIR_PICOQUIC, PICOTLS, and MBEDTLS overrides support
 using an existing source cache without downloading dependencies.
 
 Run `pdg-native-network-tests --selftest` or CTest's native-network test.

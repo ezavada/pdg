@@ -1165,6 +1165,7 @@ Port::Port() : mClipChanged(false)
 
 Port::~Port()
 {
+    *mPointerLifetime = nullptr;
     while (!mLayers.empty()) mLayers.back()->setSpritePort(nullptr);
     for (auto* camera:mFrameCameras) camera->release();
     mFrameCameras.clear();

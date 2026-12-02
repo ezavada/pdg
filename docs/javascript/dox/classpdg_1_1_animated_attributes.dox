@@ -6,7 +6,7 @@ namespace pdg { /**
 
 AnimatedAttributes combines Animated and Attributes. Construct it without a Drawing
 or ElementRef; an optional Attributes argument seeds a snapshot of the initial values.
-Animation tracks are not copied. Call animate(deltaSeconds) once per update; MVC controllers already
+Animation tracks are not copied. Use Scene::addAnimated() for standalone sources; MVC controllers already
 advance their Views. All durations, waits and update steps are floating-point seconds.
 It has no physics body and does not animate stored geometry.
 
@@ -58,7 +58,7 @@ independent x/y scale. moveBy(), rotateBy(), resizeBy(), grow() and stretch() ma
 relative changes. Their timed overloads use easeInOutQuad by default; pass
 linearTween explicitly for constant interpolation. setLocation(), setRotation(),
 setSize() and setScale() apply immediate changes. Programmed movement, spin and
-growth update the same matrix on each animate() step. These changes are visible
+growth update the same matrix on each Scene update. These changes are visible
 through getTransform() and in Attributes snapshots passed to Drawing.
 A component request interrupts a whole-matrix tween at its current sample.
 changeSkew() postmultiplies a shear onto the current matrix and interpolates to
@@ -105,13 +105,13 @@ const style = new pdg.AnimatedAttributes();
 style.fillColor(new pdg.Color(1, 0, 0));
 style.changeFillColor(new pdg.Color(0, 0, 1), 0.5, pdg.easeInOutQuad);
 style.changeFillOpacity(0.25, 0.5);
-style.animate(0.25);
+scene.addAnimated(style); scene.advance(0.25);
 // This Drawing element captures the current sample; it is not a live association.
 const drawing = pdg.createDrawing();
 const element = drawing.addRect(new pdg.Rect(0, 0, 100, 40), style);
 // Explicitly applying a later sample remains possible:
-style.animate(0.25);
-element.setAttributes(style);
+scene.addAnimated(style); scene.advance(0.25);
+element.resetAttributes(style);
 \endcode
 
 **/ }

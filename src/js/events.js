@@ -61,7 +61,8 @@ var eventType_Startup       = 1,        // application startup, data = startup i
 	eventType_MouseLeave	= 23,		// the mouse left a tracking area
 	eventType_PortDraw		= 24,		// a port wants to be redrawn
 
-    eventType_last = eventType_PortDraw;
+    eventType_QuitRequest = 29,        // handled user exit request; no extra payload
+    eventType_last = eventType_QuitRequest;
 
 // ================
 // Special keycodes 

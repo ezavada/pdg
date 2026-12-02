@@ -1,3 +1,5 @@
+#include "rig-profile.h"
+#include "joint-solver-budget.h"
 #include "snapshot-codec.h"
 #include "pdg/sys/physicsbody.h"
 #include "physics-snapshot-scope.h"
@@ -638,4 +640,5 @@ void PhysicsBody::deserialize(IDeserializer* des, int mode) {
 }
 }
 
+#include "joint.inc"
 #include "physicsconstraint.inc"

@@ -8,7 +8,7 @@
 
 namespace pdg {
 
-/** AnimatedBase drawing attributes. Durations, waits and animate() steps are seconds.
+/** AnimatedBase drawing attributes. Durations, waits and Scene steps are seconds.
  * @ingroup Animation Graphics
  * Each object starts with a logical 1 x 1 size: width/height give the reference size,
  * independent of drawing geometry. The matrix is translation * pivot * rotation
@@ -16,7 +16,7 @@ namespace pdg {
  * into the same AnimatedBase state. Copying to Attributes captures a sample only.
  * Inherited AnimatedBase position, rotation, size and scale methods update this matrix.
  * No physics, geometry morphing or texture crossfades. ElementRef::setLiveAttributes()
- * follows values without automatically advancing this object.
+ * follows values; attaching its Drawing to a Part supplies that Part's Scene clock.
  */
 class AnimatedAttributesBase : public AnimatedBase, public Attributes {
 public:
@@ -29,7 +29,13 @@ public:
     /// @cond INTERNAL
     void setDrawingLayout(bool enabled) { mDrawingLayoutSample = enabled; }
     /// @endcond
+#ifndef PDG_INTERNAL_LIB
+protected:
+#endif
+    /// @cond INTERNAL
     bool animate(double seconds) override;
+    /// @endcond
+public:
     AnimatedAttributesBase& changeLineColor(const Color& target, double seconds, EasingFunc easing = linearTween);
     AnimatedAttributesBase& changeLineThickness(float target, double seconds, EasingFunc easing = linearTween);
     AnimatedAttributesBase& changeLineOpacity(float target, double seconds, EasingFunc easing = linearTween);
@@ -77,6 +83,7 @@ protected:
     void flipChanged(bool, bool) override;
 
 private:
+    friend class ElementController;
     struct Value { float* field; float target; };
     void tween(std::initializer_list<Value> values, double seconds, EasingFunc easing, bool replacesFill = false);
     void switchFill(GradientType mode, double delay, bool chained);

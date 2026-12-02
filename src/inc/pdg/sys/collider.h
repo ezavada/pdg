@@ -12,7 +12,7 @@
 
 namespace pdg {
 class Image;
-class AnimationRig;
+class AnimationRigDefinition;
 class Collider;
 class CollisionWorld;
 using CollisionShapeId = uint32_t;
@@ -194,7 +194,7 @@ class Collider : public RefCountedObj {
     int mGeometrySource = colliderSource_Explicit;
     int mFrameMode = frameCollider_AlphaMask, mAlphaThreshold = 128;
     std::string mAnimationBox;
-    std::weak_ptr<const AnimationRig> mAnimationSourceRig;
+    std::weak_ptr<const AnimationRigDefinition> mAnimationSourceRig;
     SpatialTransform mSourceLocal;
     void stopGeometrySource();
     const Shape &findShape(CollisionShapeId id) const;

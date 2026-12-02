@@ -1,5 +1,5 @@
-# Bunnymark binary is a symlink from the CMake build, keep it
-!bunnymark
+# Ignore the generated benchmark executable or launch symlink.
+/bunnymark
 
 # Ignore test results
 bunnymark_results.json

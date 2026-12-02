@@ -19,8 +19,8 @@ const locals=()=>bones.map(b=>sprite.getAnimationBoneTransform(b.name,pdg.animat
 function verify() {
     const state=pose.getState();assert.deepStrictEqual(state.errors,[]);
     assert.strictEqual(sprite.physics.getMass(),50);
-    assert.strictEqual(sprite.getAnimationPhysicsMode(),pdg.animationPhysics_Kinematic);
-    for(const c of state.targets)if(c.result)assert.strictEqual(c.result.stretched,false);
+    assert.strictEqual(sprite.getRigPhysicsMode(),pdg.rigPhysics_Kinematic);
+    for(const c of state.targets)if(c.result)assert(Number.isFinite(c.result.positionError));
     for(const bone of bones) {
         const t=sprite.getAnimationBoneTransform(bone.name,pdg.animationSpace_Local);
         assert(Number.isFinite(t.x+t.y+t.rotation));

@@ -52,13 +52,15 @@ The node plugin version is aimed at game servers, so it leaves out the graphics
 and sound systems. However, it still includes all the Sprite and Physics capabilities
 for server side simulation.
 
-On macOS, the native WebTransport build uses Node 24's macOS 13.5 deployment
+On macOS, the native WebTransport build uses Node 26's macOS 13.5 deployment
 target. If you build the addon for a different minimum macOS version, set
 `MACOSX_DEPLOYMENT_TARGET` to that same version for the WebTransport build.
 
-WebTransport's CMake configure step patches cJSON's policy-version declaration
-in a build-local source copy. Downloaded dependency sources and source overrides
-are preserved; the patch runs automatically for runtime and addon builds.
+WebTransport uses PDG's shared nlohmann JSON header in `deps/nlohmann`.
+Its dependency preparation downloads Picoquic and Picotls. WebTransport reuses
+Node's OpenSSL headers and exported symbols without linking a second OpenSSL.
+Set `PDG_WEBTRANSPORT_CRYPTO=mbedtls` to download and compile the Mbed TLS
+fallback instead; the same choice controls source preparation and node-gyp.
 
 
 Documentation

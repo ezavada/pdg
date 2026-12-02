@@ -1,0 +1,115 @@
+/**
+\fn Camera& pdg::Camera::setInputEnabled(bool enabled)
+\brief Set this camera's input preference.
+
+\param enabled Whether visible views through this camera may receive pointer input.
+\return This camera for chaining.
+
+New cameras enable input. Hidden cameras always reject input, even when this
+preference is true. Showing a camera restores eligibility according to the stored
+preference. Disabling input leaves rendering and simulation running, useful for a
+spectator view, decorative minimap or gameplay view behind a pause menu.
+
+This is an immediate runtime setting; it is not scheduled or saved in camera
+snapshots. Scene and layer-group input switches also gate their layers. Active
+transition destinations remain ineligible until the existing transition handoff.
+The switch controls Sprite picking and camera-under-pointer queries. Global raw
+pointer events and InputManager action contexts remain independent.
+
+\code{.cpp}
+pdg::Camera* camera = scene.getCamera();
+camera->setInputEnabled(false);
+camera->hide().setInputEnabled(true); // Hidden cameras still reject input.
+camera->show();
+\endcode
+\see getInputEnabled(), isInputEnabled(), hide(), Port.getCameraAt()
+*/
+
+/**
+\fn bool pdg::Camera::getInputEnabled() const
+\brief Read the stored input preference.
+\return The preference, including while hidden.
+\see setInputEnabled(), isInputEnabled()
+*/
+
+/**
+\fn bool pdg::Camera::isInputEnabled() const
+\brief Test the camera's input preference and visibility.
+\return True when enabled and not hidden. Scene, layer-group and transition
+eligibility must also hold for pointer delivery.
+\see getInputEnabled(), Port.getCameraAt()
+*/
+
+/**
+\fn Camera* pdg::Port::getCameraAt(const Point& point, uint32 index = 0) const
+\brief Find a camera under a port-coordinate point.
+\param point Finite pointer position in this Port's coordinates.
+\param index Zero-based index among unique matching cameras, from front to back.
+\return A borrowed Camera pointer, or nullptr outside the Port or when the index is exhausted.
+
+Scene layers are considered in reverse drawing order, then legacy layers, with
+the Port's built-in camera as the final fallback. Shared cameras occur only once.
+Hidden layers, disabled scenes or layer groups, hidden or input-disabled cameras,
+and ineligible transition destinations are skipped. No Sprite hit or click-event
+subscription is required. Viewport left/top edges are included; right/bottom edges
+are excluded. Camera opacity and Port camera-drawing enable do not alter eligibility.
+Nonfinite positions throw std::invalid_argument. Native indices are unsigned integers.
+
+\note Requires graphics. Use the Port which supplied the pointer coordinates.
+
+\code{.cpp}
+for (uint32 index = 0; auto* camera = port.getCameraAt(pointer, index); ++index) {
+    const pdg::Point worldPosition = camera->viewToWorld(pointer);
+    // Use worldPosition to update a world-space cursor for this view.
+}
+\endcode
+\see Camera.viewToWorld(), SpriteLayer.portToLayer()
+*/
+
+/**
+\fn bool pdg::Sprite::hitTestInCamera(const Point& point, Camera* camera)
+\brief Test authoritative Sprite geometry through one explicit camera.
+\param point Finite position in the owning Port's coordinates.
+\param camera Required effective camera of the Sprite's layer; nullptr throws.
+\return True for a geometric hit in an eligible scene/layer/view. False for
+another camera, detached Sprite, disabled input or points outside Port/viewport.
+
+Uses setMouseDetectMode geometry and layer camera/parallax transforms. Event
+subscriptions, opacity and hover preferences do not filter explicit queries.
+\see Port::getSpriteAt
+*/
+/**
+\fn pdg::Sprite* pdg::Port::getSpriteAt(const Point& point, Camera* camera, uint32 index) const
+\brief Enumerate eligible Sprite hits through a camera, front to back.
+\param point Finite Port coordinates.
+\param camera Explicit camera. Only layers with this effective camera participate.
+\param index Zero-based hit index, default zero.
+\return Borrowed Sprite pointer, or nullptr outside the view/when exhausted.
+
+Scenes are visited in reverse drawing order, then legacy layers. Queries do not
+emit events, require subscriptions or change hover state. Native callers retain
+returned Sprites with addRef/release when holding them across removal.
+\see Sprite::hitTestInCamera
+*/
+/**
+\fn void pdg::SpriteLayer::setHoverEnabled(bool enabled)
+\brief Explicitly enable hover on a layer; new layers default to disabled.
+\param enabled Stored layer preference, default true when omitted.
+
+The scene-wide gate defaults enabled. Scene::setHoverEnabled(false) suppresses
+all owned layers without changing their preferences; re-enable restores each
+layer's setting. A Sprite must also setWantsMouseOverEvents(true). Preferences
+are runtime settings. Click delivery and explicit queries remain independent.
+
+SpriteTouch delivery visits hits front to back, bubbling through Sprite, layer,
+Scene and global EventManager handlers until a handler returns true. That result
+consumes the raw pointer route and prevents lower hits. InputManager receives its
+normalized samples before raw dispatch. Hover enter/move/leave uses the complete
+SpriteTouchInfo payload; stationary hover is reconciled at draw boundaries.
+Cleanup leaves cannot stop remaining cleanup. Enter/move and up/click pairs
+complete for the current recipient before consumption blocks lower hits.
+Matching clicks track source Port, device/contact, button, Sprite, layer and
+camera; cancellation clears presses and cannot click. Callbacks may remove
+Sprites or dispose scenes without leaving queued dangling targets.
+\see Scene::setHoverEnabled, Sprite::touch_MouseMove
+*/

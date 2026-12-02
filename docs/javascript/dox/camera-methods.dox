@@ -20,8 +20,8 @@ for a legacy layer. Every Port owns its camera.
 Attachments retain cameras; getCamera()/getEffectiveCamera() preserve shared
 JavaScript identity. Attached cameras advance once per runtime tick regardless
 of attachment count or whether a layer is paused or hidden. Scene-owned cameras
-advance on scene time and stop when their scene pauses. animate(seconds)
-additionally advances state, and is intended for manual/detached animation.
+advance on Scene time and stop when their Scene pauses. Standalone cameras
+can be registered with Scene::addAnimated().
 
 Direct Port Renderer drawing applies the camera once outside local Attributes
 transforms, including nested Drawings. Layers project sprites, Parts, particles

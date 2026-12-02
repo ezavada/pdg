@@ -1,0 +1,352 @@
+.TH "ChipmunkFactories" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+ChipmunkFactories \- Factories for exact Chipmunk constraints\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBJointAttributes\fP \fBgear\fP (number ratio, number phase=undefined)"
+.br
+.RI "Uses Chipmunk’s native angle equation ratio × B − A = phase; ratio is nonzero\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. "
+.ti -1c
+.RI "array \fBgetConstraints\fP (\fBJoint\fP joint)"
+.br
+.RI "Access a \fBJoint\fP's currently allocated Chipmunk constraints\&. "
+.ti -1c
+.RI "\fBChipmunkSpace\fP \fBgetSpace\fP (\fBSpriteLayer\fP layer)"
+.br
+.RI "Access the current Chipmunk space used by a \fBSpriteLayer\fP or \fBTileLayer\fP\&. "
+.ti -1c
+.RI "\fBJointAttributes\fP \fBgrooveJoint\fP (\fBPoint\fP start, \fBPoint\fP end, \fBPoint\fP anchorB)"
+.br
+.RI "Moves body B’s anchor along the nondegenerate body A track\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. "
+.ti -1c
+.RI "\fBJointAttributes\fP \fBmotor\fP (number speed, number maxTorque)"
+.br
+.RI "Drives B’s angular velocity relative to A toward speed with the torque budget\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. "
+.ti -1c
+.RI "\fBJointAttributes\fP \fBpinJoint\fP (\fBPoint\fP anchorA, \fBPoint\fP anchorB)"
+.br
+.RI "Keeps the anchor distance captured when createJoint is called\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. "
+.ti -1c
+.RI "\fBJointAttributes\fP \fBpivotJoint\fP (\fBPoint\fP anchorA, \fBPoint\fP anchorB)"
+.br
+.RI "Keeps the two anchors coincident\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. "
+.ti -1c
+.RI "\fBJointAttributes\fP \fBratchet\fP (number interval, number phase=undefined)"
+.br
+.RI "Allows angular steps in the signed nonzero interval direction\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. "
+.ti -1c
+.RI "\fBJointAttributes\fP \fBrotaryLimit\fP (number minimum, number maximum)"
+.br
+.RI "Constrains B’s angle relative to A to ordered limits\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. "
+.ti -1c
+.RI "\fBJointAttributes\fP \fBrotarySpring\fP (number restAngle, number stiffness, number damping)"
+.br
+.RI "Applies a damped angular spring; responses are nonnegative\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. "
+.ti -1c
+.RI "\fBJointAttributes\fP \fBslideJoint\fP (\fBPoint\fP anchorA, \fBPoint\fP anchorB, number minimum, number maximum)"
+.br
+.RI "Keeps the anchor distance within nonnegative ordered limits\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. "
+.ti -1c
+.RI "\fBJointAttributes\fP \fBspringJoint\fP (\fBPoint\fP anchorA, \fBPoint\fP anchorB, number restLength, number stiffness, number damping)"
+.br
+.RI "Applies a damped linear spring; rest length and responses are nonnegative\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+Factories for exact Chipmunk constraints\&. 
+
+Access this factory object through \fR\fBpdg\&.chipmunk\fP\fP\&. The property is undefined when Chipmunk is not compiled in\&. Factory calls return independent \fBJointAttributes\fP values; createJoint installs exactly one requested native constraint\&.
+
+.PP
+Anchors and groove endpoints are unscaled body-local points\&. Distances use world units; angles and phases use clockwise radians, speeds radians/second, and damping/stiffness use the engine’s mass units\&. Numeric arguments are finite except that a maximum torque budget may be infinity\&. Factory values can be cloned, saved and passed to \fBJoint\&.resetAttributes()\fP\&. Common collision and break/effort caps come from \fBJointAttributes\fP\&.
+
+.PP
+These exact primitives do not expose the standard mechanical path for IK\&. Mechanical IK queries reject them\&. Use the standard hinge, arm and swivel presets for portable joint geometry and IK\&. Exact requests reject Basic bodies rather than substitute another solver\&.
+
+.PP
+.PP
+.nf
+if (pdg\&.chipmunk) {
+    const attrs = pdg\&.chipmunk\&.grooveJoint(
+        new pdg\&.Point(\-20, 0), new pdg\&.Point(20, 0), new pdg\&.Point(0, 0));
+    attrs\&.setMaxForce(500)\&.setCollideBodies(false);
+    const joint = bodyA\&.createJoint(bodyB, attrs);
+}
+.fi
+.PP
+
+.PP
+ 
+.SS "Native factory arguments"
+
+.PP
+ CallEffect\fR\fBpinJoint(Point anchorA, Point anchorB)\fP\fPKeeps the anchor distance captured when createJoint is called\&.\fRslideJoint(Point anchorA, Point anchorB, double minimum, double maximum)\fPKeeps the anchor distance within nonnegative ordered limits\&.\fR\fBpivotJoint(Point anchorA, Point anchorB)\fP\fPKeeps the two anchors coincident\&.\fR\fBgrooveJoint(Point start, Point end, Point anchorB)\fP\fPMoves body B’s anchor along the nondegenerate body A track\&.\fRspringJoint(Point anchorA, Point anchorB, double restLength, double stiffness, double damping)\fPApplies a damped linear spring; rest length and responses are nonnegative\&.\fRrotarySpring(double restAngle, double stiffness, double damping)\fPApplies a damped angular spring; responses are nonnegative\&.\fRrotaryLimit(double minimum, double maximum)\fPConstrains B’s angle relative to A to ordered limits\&.\fRratchet(double interval, double phase = 0)\fPAllows angular steps in the signed nonzero interval direction\&.\fRgear(double ratio, double phase = 0)\fPUses Chipmunk’s native angle equation ratio × B − A = phase; ratio is nonzero\&.\fRmotor(double speed, double maxTorque)\fPDrives B’s angular velocity relative to A toward speed with the torque budget\&.
+
+.PP
+\fBSee also\fP
+.RS 4
+\fBJoint\fP, \fBJointAttributes\fP 
+.RE
+.PP
+
+.SH "Member Function Documentation"
+.PP 
+.SS "\fBJointAttributes\fP gear (number ratio, number phase = \fRundefined\fP)"
+
+.PP
+Uses Chipmunk’s native angle equation ratio × B − A = phase; ratio is nonzero\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIratio\fP ratio setting, as described in the factory table\&. 
+.br
+\fIphase\fP Phase in radians; defaults to zero\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Independent attributes for createJoint()\&. 
+.RE
+.PP
+
+.SS "array getConstraints (\fBJoint\fP joint)"
+
+.PP
+Access a \fBJoint\fP's currently allocated Chipmunk constraints\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIjoint\fP A retained mechanical or exact primitive \fBJoint\fP\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Independent array of checked \fBChipmunkConstraint\fP access objects\&. One entry per currently allocated component; empty for pose-only, Basic, disconnected or not-yet-prepared connections\&.
+.RE
+.PP
+Native allocation is lazy\&. Advance the owning \fBScene\fP normally before querying a new physical \fBJoint\fP\&. Component order follows the internal composition\&. Access objects follow the logical \fBJoint\fP and component index across native rebuilds; a removed component throws until that index exists again; calling them while no allocation exists throws\&. See \fBChipmunkConstraint\fP for primitive-specific methods and attribute ownership\&.
+
+.PP
+\fBNote\fP
+.RS 4
+Requires \fBpdg\&.chipmunk\fP and a layer using Chipmunk physics\&. 
+.PP
+.nf
+const joint = bodyA\&.createJoint(bodyB,
+    pdg\&.chipmunk\&.rotaryLimit(\-0\&.5, 0\&.5));
+// After the owning Scene's next update:
+const [constraint] = pdg\&.chipmunk\&.getConstraints(joint);
+if (constraint) constraint\&.setErrorBias(0\&.1);
+
+.fi
+.PP
+ 
+.RE
+.PP
+
+.SS "\fBChipmunkSpace\fP getSpace (\fBSpriteLayer\fP layer)"
+
+.PP
+Access the current Chipmunk space used by a \fBSpriteLayer\fP or \fBTileLayer\fP\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIlayer\fP Live layer whose backend is to be accessed\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Checked \fBChipmunkSpace\fP access object, or null when Chipmunk is disabled for the layer\&.
+.RE
+.PP
+Layers in one \fBScene\fP generally share a space\&. Access follows the layer when its space changes; operations throw while its backend is disabled or after cleanup\&. Use \fBScene::advance()\fP for ordinary manual simulation; \fBChipmunkSpace::step()\fP is reserved for integrations that deliberately manage the backend clock themselves\&. 
+.SS "\fBJointAttributes\fP grooveJoint (\fBPoint\fP start, \fBPoint\fP end, \fBPoint\fP anchorB)"
+
+.PP
+Moves body B’s anchor along the nondegenerate body A track\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIstart\fP Start of the body A track\&. 
+.br
+\fIend\fP End of the body A track\&. 
+.br
+\fIanchorB\fP Attachment on body B\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Independent attributes for createJoint()\&. 
+.RE
+.PP
+
+.SS "\fBJointAttributes\fP motor (number speed, number maxTorque)"
+
+.PP
+Drives B’s angular velocity relative to A toward speed with the torque budget\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIspeed\fP speed setting, as described in the factory table\&. 
+.br
+\fImaxTorque\fP Maximum torque budget; nonnegative, infinity allowed\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Independent attributes for createJoint()\&. 
+.RE
+.PP
+
+.SS "\fBJointAttributes\fP pinJoint (\fBPoint\fP anchorA, \fBPoint\fP anchorB)"
+
+.PP
+Keeps the anchor distance captured when createJoint is called\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIanchorA\fP Attachment on body A\&. 
+.br
+\fIanchorB\fP Attachment on body B\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Independent attributes for createJoint()\&. 
+.RE
+.PP
+
+.SS "\fBJointAttributes\fP pivotJoint (\fBPoint\fP anchorA, \fBPoint\fP anchorB)"
+
+.PP
+Keeps the two anchors coincident\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIanchorA\fP Attachment on body A\&. 
+.br
+\fIanchorB\fP Attachment on body B\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Independent attributes for createJoint()\&. 
+.RE
+.PP
+
+.SS "\fBJointAttributes\fP ratchet (number interval, number phase = \fRundefined\fP)"
+
+.PP
+Allows angular steps in the signed nonzero interval direction\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIinterval\fP interval setting, as described in the factory table\&. 
+.br
+\fIphase\fP Phase in radians; defaults to zero\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Independent attributes for createJoint()\&. 
+.RE
+.PP
+
+.SS "\fBJointAttributes\fP rotaryLimit (number minimum, number maximum)"
+
+.PP
+Constrains B’s angle relative to A to ordered limits\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIminimum\fP minimum setting, as described in the factory table\&. 
+.br
+\fImaximum\fP maximum setting, as described in the factory table\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Independent attributes for createJoint()\&. 
+.RE
+.PP
+
+.SS "\fBJointAttributes\fP rotarySpring (number restAngle, number stiffness, number damping)"
+
+.PP
+Applies a damped angular spring; responses are nonnegative\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIrestAngle\fP restAngle setting, as described in the factory table\&. 
+.br
+\fIstiffness\fP stiffness setting, as described in the factory table\&. 
+.br
+\fIdamping\fP damping setting, as described in the factory table\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Independent attributes for createJoint()\&. 
+.RE
+.PP
+
+.SS "\fBJointAttributes\fP slideJoint (\fBPoint\fP anchorA, \fBPoint\fP anchorB, number minimum, number maximum)"
+
+.PP
+Keeps the anchor distance within nonnegative ordered limits\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIanchorA\fP Attachment on body A\&. 
+.br
+\fIanchorB\fP Attachment on body B\&. 
+.br
+\fIminimum\fP minimum setting, as described in the factory table\&. 
+.br
+\fImaximum\fP maximum setting, as described in the factory table\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Independent attributes for createJoint()\&. 
+.RE
+.PP
+
+.SS "\fBJointAttributes\fP springJoint (\fBPoint\fP anchorA, \fBPoint\fP anchorB, number restLength, number stiffness, number damping)"
+
+.PP
+Applies a damped linear spring; rest length and responses are nonnegative\&. See \fBchipmunk_factory_methods\fP for units and prerequisites\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIanchorA\fP Attachment on body A\&. 
+.br
+\fIanchorB\fP Attachment on body B\&. 
+.br
+\fIrestLength\fP restLength setting, as described in the factory table\&. 
+.br
+\fIstiffness\fP stiffness setting, as described in the factory table\&. 
+.br
+\fIdamping\fP damping setting, as described in the factory table\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Independent attributes for createJoint()\&. 
+.RE
+.PP
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

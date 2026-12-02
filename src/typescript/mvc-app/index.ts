@@ -33,3 +33,4 @@ export { ScrollbarClickIDs, ScrollbarImages, ScrollbarOrientation } from './Scro
 export { ScrollingViewBindType } from './ScrollingView';
 export { FLICK_DECAY_FACTOR, FLICK_FRAME_RATE, FLICK_MAX_MOUSE_UNMOVED_MS } from './TouchController';
 export { ClickablePartsIDs, ViewBinding } from './View';
+export type { MessageTextLayout, TextLayoutLine, TextHit } from './TextLayout';

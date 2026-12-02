@@ -8,6 +8,30 @@ namespace { const bool animationOperations_Part=[] {
     }, [](const AnimationArguments& args) -> double {
         return 0;
     });
+    registerAnimationOperation("bindToBone", [](AnimatedBase& target,const AnimationArguments& args) {
+        auto* receiver=dynamic_cast<Part*>(&target); if(!receiver) return false;
+        if(args.size()<1 || args.size()>1) return false;
+        try { receiver->bindToBone(animationArgument<Bone*>(args.at(0))); return true; }
+        catch(const std::bad_any_cast&) { return false; }
+    }, [](const AnimationArguments& args) -> double {
+        return 0;
+    });
+    registerAnimationOperation("bindToBone", [](AnimatedBase& target,const AnimationArguments& args) {
+        auto* receiver=dynamic_cast<Part*>(&target); if(!receiver) return false;
+        if(args.size()<1 || args.size()>1) return false;
+        try { receiver->bindToBone(animationArgument<Part*>(args.at(0))); return true; }
+        catch(const std::bad_any_cast&) { return false; }
+    }, [](const AnimationArguments& args) -> double {
+        return 0;
+    });
+    registerAnimationOperation("bindToBone", [](AnimatedBase& target,const AnimationArguments& args) {
+        auto* receiver=dynamic_cast<Part*>(&target); if(!receiver) return false;
+        if(args.size()<1 || args.size()>1) return false;
+        try { receiver->bindToBone(animationArgument<int>(args.at(0))); return true; }
+        catch(const std::bad_any_cast&) { return false; }
+    }, [](const AnimationArguments& args) -> double {
+        return 0;
+    });
     registerAnimationOperation("unbindFromBone", [](AnimatedBase& target,const AnimationArguments& args) {
         auto* receiver=dynamic_cast<Part*>(&target); if(!receiver) return false;
         if(args.size()>0) return false;
@@ -16,18 +40,18 @@ namespace { const bool animationOperations_Part=[] {
     }, [](const AnimationArguments& args) -> double {
         return 0;
     });
-    registerAnimationOperation("bindToAnimationBinding", [](AnimatedBase& target,const AnimationArguments& args) {
+    registerAnimationOperation("bindToRigObject", [](AnimatedBase& target,const AnimationArguments& args) {
         auto* receiver=dynamic_cast<Part*>(&target); if(!receiver) return false;
         if(args.size()<1 || args.size()>1) return false;
-        try { receiver->bindToAnimationBinding(animationArgument<const std::string&>(args.at(0))); return true; }
+        try { receiver->bindToRigObject(animationArgument<const std::string&>(args.at(0))); return true; }
         catch(const std::bad_any_cast&) { return false; }
     }, [](const AnimationArguments& args) -> double {
         return 0;
     });
-    registerAnimationOperation("bindToAnimationSocket", [](AnimatedBase& target,const AnimationArguments& args) {
+    registerAnimationOperation("bindToSocket", [](AnimatedBase& target,const AnimationArguments& args) {
         auto* receiver=dynamic_cast<Part*>(&target); if(!receiver) return false;
         if(args.size()<1 || args.size()>1) return false;
-        try { receiver->bindToAnimationSocket(animationArgument<const std::string&>(args.at(0))); return true; }
+        try { receiver->bindToSocket(animationArgument<const std::string&>(args.at(0))); return true; }
         catch(const std::bad_any_cast&) { return false; }
     }, [](const AnimationArguments& args) -> double {
         return 0;
@@ -52,54 +76,6 @@ namespace { const bool animationOperations_Part=[] {
         auto* receiver=dynamic_cast<Part*>(&target); if(!receiver) return false;
         if(args.size()>0) return false;
         try { receiver->clearContent(); return true; }
-        catch(const std::bad_any_cast&) { return false; }
-    }, [](const AnimationArguments& args) -> double {
-        return 0;
-    });
-    registerAnimationOperation("setIKTarget", [](AnimatedBase& target,const AnimationArguments& args) {
-        auto* receiver=dynamic_cast<Part*>(&target); if(!receiver) return false;
-        if(args.size()<3 || args.size()>6) return false;
-        try { receiver->setIKTarget(animationArgument<Part*>(args.at(0)), animationArgument<Part*>(args.at(1)), animationArgument<const Point&>(args.at(2)), (args.size()>3 ? animationArgument<int>(args.at(3)) : partSpace_World), (args.size()>4 ? animationArgument<int>(args.at(4)) : 1), (args.size()>5 ? animationArgument<double>(args.at(5)) : 1)); return true; }
-        catch(const std::bad_any_cast&) { return false; }
-    }, [](const AnimationArguments& args) -> double {
-        return 0;
-    });
-    registerAnimationOperation("clearIKTarget", [](AnimatedBase& target,const AnimationArguments& args) {
-        auto* receiver=dynamic_cast<Part*>(&target); if(!receiver) return false;
-        if(args.size()>0) return false;
-        try { receiver->clearIKTarget(); return true; }
-        catch(const std::bad_any_cast&) { return false; }
-    }, [](const AnimationArguments& args) -> double {
-        return 0;
-    });
-    registerAnimationOperation("setIKLimits", [](AnimatedBase& target,const AnimationArguments& args) {
-        auto* receiver=dynamic_cast<Part*>(&target); if(!receiver) return false;
-        if(args.size()<2 || args.size()>2) return false;
-        try { receiver->setIKLimits(animationArgument<double>(args.at(0)), animationArgument<double>(args.at(1))); return true; }
-        catch(const std::bad_any_cast&) { return false; }
-    }, [](const AnimationArguments& args) -> double {
-        return 0;
-    });
-    registerAnimationOperation("setIKLimits", [](AnimatedBase& target,const AnimationArguments& args) {
-        auto* receiver=dynamic_cast<Part*>(&target); if(!receiver) return false;
-        if(args.size()<1 || args.size()>1) return false;
-        try { receiver->setIKLimits(animationArgument<PhysicsConstraint&>(args.at(0))); return true; }
-        catch(const std::bad_any_cast&) { return false; }
-    }, [](const AnimationArguments& args) -> double {
-        return 0;
-    });
-    registerAnimationOperation("clearIKLimits", [](AnimatedBase& target,const AnimationArguments& args) {
-        auto* receiver=dynamic_cast<Part*>(&target); if(!receiver) return false;
-        if(args.size()>0) return false;
-        try { receiver->clearIKLimits(); return true; }
-        catch(const std::bad_any_cast&) { return false; }
-    }, [](const AnimationArguments& args) -> double {
-        return 0;
-    });
-    registerAnimationOperation("setIKDriveTarget", [](AnimatedBase& target,const AnimationArguments& args) {
-        auto* receiver=dynamic_cast<Part*>(&target); if(!receiver) return false;
-        if(args.size()<5 || args.size()>10) return false;
-        try { receiver->setIKDriveTarget(animationArgument<Part*>(args.at(0)), animationArgument<Part*>(args.at(1)), animationArgument<const Point&>(args.at(2)), animationArgument<double>(args.at(3)), animationArgument<double>(args.at(4)), (args.size()>5 ? animationArgument<int>(args.at(5)) : partSpace_World), (args.size()>6 ? animationArgument<int>(args.at(6)) : 1), (args.size()>7 ? animationArgument<double>(args.at(7)) : 1), (args.size()>8 ? animationArgument<double>(args.at(8)) : 4), (args.size()>9 ? animationArgument<double>(args.at(9)) : 1)); return true; }
         catch(const std::bad_any_cast&) { return false; }
     }, [](const AnimationArguments& args) -> double {
         return 0;

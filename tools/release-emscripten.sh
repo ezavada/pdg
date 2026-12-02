@@ -114,6 +114,8 @@ done
 mkdir -p "$OUTPUT_DIR"
 OUTPUT_DIR="$(cd "$OUTPUT_DIR" && pwd)"
 
+node "$PDG_ROOT/tools/typescript/build.js"
+
 package_runtime() {
     local RUNTIME_DIR="$1"
     local ASSET_BASENAME="$2"
@@ -128,12 +130,17 @@ package_runtime() {
             cmake -E copy "$RUNTIME_DIR/$output" "$STAGE_DIR/$output"
         fi
     done
+    node "$PDG_ROOT/tools/typescript/stage.js" browser "$STAGE_DIR"
     cmake -E copy "$PDG_ROOT/LICENSE" "$STAGE_DIR/LICENSE"
     cmake -E copy "$PDG_ROOT/README.md" "$STAGE_DIR/README.md"
     cmake -E copy "$PDG_ROOT/VERSION" "$STAGE_DIR/VERSION"
 
     local NOTICES_DIR="$STAGE_DIR/THIRD_PARTY_LICENSES"
     cmake -E make_directory "$NOTICES_DIR"
+    cmake -E copy "$PDG_ROOT/deps/signalsmith-stretch/LICENSE.txt" "$NOTICES_DIR/signalsmith-stretch.txt"
+    cmake -E copy "$PDG_ROOT/deps/signalsmith-linear/LICENSE.txt" "$NOTICES_DIR/signalsmith-linear.txt"
+    cmake -E copy "$PDG_ROOT/deps/dr-libs/LICENSE" "$NOTICES_DIR/dr-libs.txt"
+    cmake -E copy "$PDG_ROOT/deps/nlohmann/LICENSE.MIT" "$NOTICES_DIR/nlohmann-json.txt"
     cmake -E copy "$PDG_ROOT/deps/chipmunk/LICENSE.txt" "$NOTICES_DIR/chipmunk.txt"
     cmake -E copy "$PDG_ROOT/deps/glm/copying.txt" "$NOTICES_DIR/glm.txt"
     cmake -E copy "$PDG_ROOT/deps/libjpeg-turbo/LICENSE.md" "$NOTICES_DIR/libjpeg-turbo.txt"
@@ -162,3 +169,10 @@ package_runtime() {
 
 package_runtime "$WASM_RELEASE_OUTPUT_DIR" "pdg-v${PDG_VERSION}-emscripten-${WASM_ARCH}"
 package_runtime "$WASM_DEBUG_OUTPUT_DIR" "pdg-debug-v${PDG_VERSION}-emscripten-${WASM_ARCH}"
+
+if [[ $SKIP_TESTS -eq 0 ]]; then
+    node "$PDG_ROOT/test/emscripten/release_smoke.js" \
+        "$OUTPUT_DIR/stage/pdg-v${PDG_VERSION}-emscripten-${WASM_ARCH}" \
+        "$OUTPUT_DIR/stage/pdg-debug-v${PDG_VERSION}-emscripten-${WASM_ARCH}" \
+        "$OUTPUT_DIR/reports"
+fi

@@ -1,13 +1,26 @@
 #include "pdg_webtransport.h"
 #include "pdg_webtransport_native.h"
+// Select the C++ compatibility header before nested Picotls headers include
+// their source-relative copy. Both copies share the picotls_h include guard.
+#include <picotls.h>
 #include <picoquic.h>
 #include <picoquic_utils.h>
 #include <pico_webtransport.h>
 #include <tls_api.h>
+#ifdef PDG_WEBTRANSPORT_OPENSSL
+#include <picotls/openssl.h>
+#include <openssl/x509.h>
+#include <openssl/x509_vfy.h>
+#if OPENSSL_VERSION_NUMBER < 0x10101000L
+#error "WebTransport requires OpenSSL 1.1.1 or newer"
+#endif
+#else
 #include <ptls_mbedtls.h>
 #include <mbedtls/x509_crt.h>
 #include <mbedtls/sha256.h>
-#include <cJSON.h>
+#endif
+#include <nlohmann/json.hpp>
+#include <cstdlib>
 #include <atomic>
 #include <algorithm>
 #include <ctime>
@@ -25,9 +38,11 @@
 #include <thread>
 #include <vector>
 // Exported by the pinned backend, but omitted from its public header.
+#ifndef PDG_WEBTRANSPORT_OPENSSL
 extern "C" ptls_mbedtls_verify_certificate_t* ptls_mbedssl_init_verify_certificate_complete(
     mbedtls_x509_crt*, mbedtls_x509_crl*,
     int (*)(void*, mbedtls_x509_crt*, int, uint32_t*), void*);
+#endif
 #ifdef _WIN32
 #include <winsock2.h>
 #include <ws2tcpip.h>
@@ -48,20 +63,27 @@ static void closeSocket(Socket fd) { close(fd); }
 #include <Security/Security.h>
 #endif
 namespace {
-using Json = std::unique_ptr<cJSON, decltype(&cJSON_Delete)>;
-Json object() { return Json(cJSON_CreateObject(), cJSON_Delete); }
-std::string text(cJSON* j, const char* key, const char* fallback = "") {
-    auto* value = cJSON_GetObjectItemCaseSensitive(j, key);
-    return cJSON_IsString(value) ? value->valuestring : fallback;
+using Json = nlohmann::json;
+Json object() { return Json::object(); }
+const Json& member(const Json& value, const char* key) {
+    if (value.is_object()) {auto found=value.find(key);if(found!=value.end())return *found;}
+    static const Json missing;return missing;
 }
-double number(cJSON* j, const char* key, double fallback) {
-    auto* value = cJSON_GetObjectItemCaseSensitive(j, key);
-    return cJSON_IsNumber(value) ? value->valuedouble : fallback;
+std::string text(const Json& j, const char* key, const char* fallback = "") {
+    const auto& value=member(j,key);return value.is_string()?value.get<std::string>():fallback;
 }
-void string(cJSON* j, const char* key, const std::string& value) { cJSON_AddStringToObject(j, key, value.c_str()); }
-std::string encode(cJSON* j) { char* raw=cJSON_PrintUnformatted(j); std::string out=raw?raw:"null"; cJSON_free(raw); return out; }
+double number(const Json& j, const char* key, double fallback) {
+    const auto& value=member(j,key);return value.is_number()?value.get<double>():fallback;
+}
+bool boolean(const Json& j,const char* key) {const auto& value=member(j,key);return value.is_boolean() && value.get<bool>();}
+void string(Json& j, const char* key, const std::string& value) { j[key]=value; }
+std::string encode(const Json& j) { return j.dump(); }
 Json error(const char* code, const std::string& message) {
-    auto j=object();string(j.get(),"code",code);string(j.get(),"message",message);string(j.get(),"transport","webtransport");return j;
+    return {{"code",code},{"message",message},{"transport","webtransport"}};
+}
+char* exportJson(const Json& value) {
+    const auto encoded=value.dump();auto* result=static_cast<char*>(std::malloc(encoded.size()+1));
+    if(result)std::memcpy(result,encoded.c_str(),encoded.size()+1);return result;
 }
 uint64_t now() { return picoquic_current_time(); }
 struct Endpoint { std::string host; uint16_t port=0; };
@@ -71,8 +93,8 @@ Endpoint endpoint(const sockaddr* address) {
         return {host,static_cast<uint16_t>(std::stoi(port))};
     return {};
 }
-void addEndpoint(cJSON* j,const char* key,Endpoint value) {
-    auto ep=object();string(ep.get(),"address",value.host);cJSON_AddNumberToObject(ep.get(),"port",value.port);cJSON_AddItemToObject(j,key,ep.release());
+void addEndpoint(Json& j,const char* key,Endpoint value) {
+    j[key]={{"address",value.host},{"port",value.port}};
 }
 struct Event { std::string type, json; std::vector<uint8_t> bytes; };
 struct Engine;
@@ -146,7 +168,7 @@ void enqueue(std::function<void()> fn) {
 void finish(State* s,const char* code=nullptr,const std::string& message={}) {
     auto& m=manager();std::lock_guard<std::mutex> lock(m.mutex);
     if(s->closed)return;s->closed=true;s->stopping=true;
-    if(code){auto j=error(code,message);s->events.push_back({"error",encode(j.get()),{}});}
+    if(code){auto j=error(code,message);s->events.push_back({"error",encode(j),{}});}
     s->events.push_back({"close","null",{}});
 }
 void push(State* s,Event event) {
@@ -160,25 +182,30 @@ void push(State* s,Event event) {
 }
 Json info(State* s) {
     auto j=object();sockaddr* address=nullptr;
-    picoquic_get_peer_addr(s->connection,&address);addEndpoint(j.get(),"remote",endpoint(address));
+    picoquic_get_peer_addr(s->connection,&address);addEndpoint(j,"remote",endpoint(address));
     picoquic_get_local_addr(s->connection,&address);auto local=endpoint(address);
     if(!local.port)local=endpoint(reinterpret_cast<sockaddr*>(&s->engine->local));
-    addEndpoint(j.get(),"local",local);
+    addEndpoint(j,"local",local);
     // Conservative QUIC payload budget; oversized PDG payloads use the stream.
     const auto* peer=picoquic_get_transport_parameters(s->connection,0);
-    cJSON_AddNumberToObject(j.get(),"maxDatagramSize",peer && peer->max_datagram_frame_size>12 ? std::min<uint64_t>(1100,peer->max_datagram_frame_size-12) : 0);
+    j["maxDatagramSize"]=peer && peer->max_datagram_frame_size>12 ? std::min<uint64_t>(1100,peer->max_datagram_frame_size-12) : 0;
     return j;
 }
 void announce(State* s) {
     if(s->announced)return;s->announced=true;s->ready=true;s->deadline=0;
     auto j=info(s);
-    if(s->engine->options.server){cJSON_AddNumberToObject(j.get(),"id",s->id);push(s->engine->owner.get(),{"accept",encode(j.get()),{}});}
-    else push(s,{"ready",encode(j.get()),{}});
+    if(s->engine->options.server){j["id"]=s->id;push(s->engine->owner.get(),{"accept",encode(j),{}});}
+    else push(s,{"ready",encode(j),{}});
 }
 // Chain trust is checked before the TLS CertificateVerify signature. The latter
-// always uses Mbed TLS; a pin never bypasses proof of possession of the key.
+// always uses the selected provider; a pin never bypasses proof of possession of the key.
 struct Verifier { ptls_verify_certificate_t super={};ptls_verify_certificate_t* signatures=nullptr;Options options;State* owner=nullptr; };
+#ifdef PDG_WEBTRANSPORT_OPENSSL
+struct OpenSslVerifier { ptls_openssl_verify_certificate_t verifier;ptls_openssl_override_verify_certificate_t override; };
+int verifiedChain(ptls_openssl_override_verify_certificate_t*,ptls_t*,int,int,X509*,STACK_OF(X509)*) {return 0;}
+#else
 int verifiedFlags(void*,mbedtls_x509_crt*,int,uint32_t* flags) { *flags=0;return 0; }
+#endif
 bool platformTrust(ptls_iovec_t* certs,size_t count,const char* hostname) {
 #ifdef __APPLE__
     CFMutableArrayRef chain=CFArrayCreateMutable(nullptr,0,&kCFTypeArrayCallBacks);
@@ -200,7 +227,7 @@ bool platformTrust(ptls_iovec_t* certs,size_t count,const char* hostname) {
     ok=ok && CertVerifyCertificateChainPolicy(CERT_CHAIN_POLICY_SSL,chain,&policy,&status) && !status.dwError;
     if(chain)CertFreeCertificateChain(chain);if(leaf)CertFreeCertificateContext(leaf);CertCloseStore(store,0);return ok;
 #else
-    (void)certs;(void)count;(void)hostname;return false; // Linux uses the Mbed TLS CA verifier below.
+    (void)certs;(void)count;(void)hostname;return false; // Linux uses the selected provider's CA verifier below.
 #endif
 }
 int verify(ptls_verify_certificate_t* base,ptls_t* tls,const char* hostname,
@@ -208,6 +235,24 @@ int verify(ptls_verify_certificate_t* base,ptls_t* tls,const char* hostname,
     auto* v=reinterpret_cast<Verifier*>(base);if(!count)return PTLS_ALERT_BAD_CERTIFICATE;
     bool trusted=false;
     if(!v->options.hashes.empty()){
+#ifdef PDG_WEBTRANSPORT_OPENSSL
+        uint8_t hash[32];unsigned length=0;char hex[65];
+        if(EVP_Digest(certs[0].base,certs[0].len,hash,&length,EVP_sha256(),nullptr)!=1 || length!=32)return PTLS_ALERT_BAD_CERTIFICATE;
+        for(size_t i=0;i<32;i++)snprintf(hex+2*i,3,"%02x",hash[i]);
+        const unsigned char* cursor=certs[0].base;
+        X509* leaf=d2i_X509(nullptr,&cursor,static_cast<long>(certs[0].len));
+        if(leaf && cursor==certs[0].base+certs[0].len){
+            int days=0,seconds=0;
+            EVP_PKEY* key=X509_get_pubkey(leaf);
+            const auto* start=X509_get0_notBefore(leaf);const auto* end=X509_get0_notAfter(leaf);
+            bool valid=ASN1_TIME_diff(&days,&seconds,start,end)==1;
+            auto validity=static_cast<int64_t>(days)*86400+seconds;
+            trusted=valid && validity>0 && validity<=14*24*3600 && X509_cmp_current_time(end)>0 && X509_cmp_current_time(start)<0
+                && key && EVP_PKEY_base_id(key)==EVP_PKEY_EC && std::find(v->options.hashes.begin(),v->options.hashes.end(),hex)!=v->options.hashes.end();
+            EVP_PKEY_free(key);
+        }
+        X509_free(leaf);
+#else
         uint8_t hash[32];mbedtls_sha256(certs[0].base,certs[0].len,hash,0);char hex[65];
         for(size_t i=0;i<32;i++)snprintf(hex+2*i,3,"%02x",hash[i]);
         mbedtls_x509_crt leaf;mbedtls_x509_crt_init(&leaf);
@@ -225,10 +270,11 @@ int verify(ptls_verify_certificate_t* base,ptls_t* tls,const char* hostname,
                 && mbedtls_pk_can_do(&leaf.pk,MBEDTLS_PK_ECKEY) && std::find(v->options.hashes.begin(),v->options.hashes.end(),hex)!=v->options.hashes.end();
         }
         mbedtls_x509_crt_free(&leaf);
+#endif
     } else if(!v->options.ca.empty()) trusted=true; // The signature verifier also validates this CA chain and hostname.
     else trusted=platformTrust(certs,count,hostname);
 #if !defined(__APPLE__) && !defined(_WIN32)
-    if(v->options.hashes.empty())trusted=true; // Mbed TLS loads the system CA file.
+    if(v->options.hashes.empty())trusted=true; // The selected provider checks the system or explicit CA store.
 #endif
     if(!trusted){v->owner->certificateFailed=true;return PTLS_ALERT_BAD_CERTIFICATE;}
     int result=v->signatures->cb(v->signatures,tls,hostname,signature,context,certs,count);
@@ -236,20 +282,46 @@ int verify(ptls_verify_certificate_t* base,ptls_t* tls,const char* hostname,
     return result;
 }
 void disposeVerifier(ptls_verify_certificate_t* base) {
-    auto* v=reinterpret_cast<Verifier*>(base);ptls_mbedtls_dispose_verify_certificate(v->signatures);delete v;
+    auto* v=reinterpret_cast<Verifier*>(base);
+#ifdef PDG_WEBTRANSPORT_OPENSSL
+    auto* signatures=reinterpret_cast<OpenSslVerifier*>(v->signatures);
+    ptls_openssl_dispose_verify_certificate(&signatures->verifier);delete signatures;
+#else
+    ptls_mbedtls_dispose_verify_certificate(v->signatures);
+#endif
+    delete v;
 }
 bool installVerifier(Engine* e) {
     auto* v=new Verifier;v->options=e->options;v->owner=e->owner.get();
     std::string ca=e->options.ca;
-#if !defined(__APPLE__) && !defined(_WIN32)
+#if !defined(PDG_WEBTRANSPORT_OPENSSL) && !defined(__APPLE__) && !defined(_WIN32)
     if(ca.empty() && e->options.hashes.empty()){
         for(const char* candidate:{"/etc/ssl/certs/ca-certificates.crt","/etc/pki/tls/certs/ca-bundle.crt","/etc/ssl/ca-bundle.pem","/etc/ssl/cert.pem"})
             if(access(candidate,R_OK)==0){ca=candidate;break;}
         if(ca.empty()){delete v;return false;}
     }
 #endif
+#ifdef PDG_WEBTRANSPORT_OPENSSL
+    auto* signatures=new OpenSslVerifier{};
+    X509_STORE* store=nullptr;
+    if(!ca.empty()){
+        store=X509_STORE_new();
+        if(!store || X509_STORE_load_locations(store,ca.c_str(),nullptr)!=1){X509_STORE_free(store);delete signatures;delete v;return false;}
+    }
+    int result=ptls_openssl_init_verify_certificate(&signatures->verifier,store);X509_STORE_free(store);
+    if(result){delete signatures;delete v;return false;}
+    // Platform trust or a validated pin replaces chain trust only. Picotls
+    // still extracts the peer key and verifies the CertificateVerify signature.
+    bool overrideChain=!v->options.hashes.empty();
+#if defined(__APPLE__) || defined(_WIN32)
+    overrideChain=overrideChain || ca.empty();
+#endif
+    if(overrideChain){signatures->override.cb=verifiedChain;signatures->verifier.override_callback=&signatures->override;}
+    v->signatures=&signatures->verifier.super;
+#else
     if(!ca.empty()) {unsigned nonempty=0;v->signatures=ptls_mbedtls_get_certificate_verifier(ca.c_str(),&nonempty);}
     else {auto* signatures=ptls_mbedssl_init_verify_certificate_complete(nullptr,nullptr,verifiedFlags,nullptr);v->signatures=signatures?&signatures->super:nullptr;}
+#endif
     if(!v->signatures){delete v;return false;}
     v->super.cb=verify;v->super.algos=v->signatures->algos;
     picoquic_set_verify_certificate_callback(e->quic,&v->super,disposeVerifier);return true;
@@ -372,7 +444,7 @@ void openEngine(std::shared_ptr<State> owner,Options options,sockaddr_storage ta
         e->path.path=e->options.path.c_str();e->path.path_length=e->options.path.size();e->path.path_callback=serverCallback;e->path.path_app_ctx=e;
         e->path.connect_protocol="webtransport";e->path.connect_protocol_length=12;e->path.origin_validator=originValidator;e->path.origin_validator_ctx=e;
         e->http.path_table=&e->path;e->http.path_table_nb=1;
-        auto j=object();auto address=endpoint(reinterpret_cast<sockaddr*>(&e->local));string(j.get(),"address",address.host);cJSON_AddNumberToObject(j.get(),"port",address.port);string(j.get(),"transport","webtransport");cJSON_AddBoolToObject(j.get(),"secure",true);push(owner.get(),{"ready",encode(j.get()),{}});owner->ready=true;
+        auto j=object();auto address=endpoint(reinterpret_cast<sockaddr*>(&e->local));string(j,"address",address.host);j["port"]=address.port;string(j,"transport","webtransport");j["secure"]=true;push(owner.get(),{"ready",encode(j),{}});owner->ready=true;
     }else{
         if(!installVerifier(e)){finish(owner.get(),"ERR_TLS_CONFIG","Unable to initialize certificate trust");return;}
         auto* s=owner.get();
@@ -431,7 +503,7 @@ Manager::Manager():thread([this]{
     for(;;){std::function<void()> lookup;{std::unique_lock<std::mutex> lock(mutex);wake.wait(lock,[this]{return stop || !lookups.empty();});if(stop)break;lookup=std::move(lookups.front());lookups.pop_front();}lookup();}
 }){}
 Manager::~Manager(){{std::lock_guard<std::mutex> lock(mutex);stop=true;}wake.notify_all();thread.join();resolver.join();}
-std::vector<std::string> strings(cJSON* j,const char* key){std::vector<std::string> values;auto* array=cJSON_GetObjectItemCaseSensitive(j,key);cJSON* value=nullptr;cJSON_ArrayForEach(value,array)if(cJSON_IsString(value))values.emplace_back(value->valuestring);return values;}
+std::vector<std::string> strings(const Json& j,const char* key){std::vector<std::string> values;const auto& array=member(j,key);if(array.is_array())for(const auto& value:array)if(value.is_string())values.push_back(value.get<std::string>());return values;}
 bool writeOwned(std::shared_ptr<State> s,std::vector<uint8_t> bytes,bool datagram){
     if(!s || bytes.size()>s->limit || (datagram && bytes.size()>1100))return false;
         {auto& m=manager();std::lock_guard<std::mutex> lock(m.mutex);if(s->closed || s->stopping || !s->ready)return false;
@@ -440,24 +512,24 @@ bool writeOwned(std::shared_ptr<State> s,std::vector<uint8_t> bytes,bool datagra
         enqueue([s,bytes=std::move(bytes),datagram]()mutable{if(s->closed)return;if(datagram){s->datagrams.push_back(std::move(bytes));h3zero_set_datagram_ready(s->connection,s->control->stream_id);}else{s->reliableWrites.push_back(std::move(bytes));auto* stream=h3zero_find_stream(s->h3,s->reliable);if(stream)picoquic_mark_active_stream(s->connection,s->reliable,1,stream);}});
     return true;
 }
-Json command(cJSON* request){
+Json command(const Json& request){
     std::string action=text(request,"action");
     if(action=="open"){
 #ifdef PDG_WEBTRANSPORT_CLIENT_ONLY
-        if(cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(request,"server")))return error("ERR_TRANSPORT_UNAVAILABLE","This platform supports WebTransport clients only");
+        if(boolean(request,"server"))return error("ERR_TRANSPORT_UNAVAILABLE","This platform supports WebTransport clients only");
 #endif
         for(const char* name:{"port","maxPendingBytes","timeout","idleTimeout"}){
-            auto* item=cJSON_GetObjectItemCaseSensitive(request,name);
-            if(item && !cJSON_IsNumber(item))return error("ERR_TRANSPORT_CONFIG","WebTransport endpoint limits must be numbers");
+            const auto& item=member(request,name);
+            if(request.contains(name) && !item.is_number())return error("ERR_TRANSPORT_CONFIG","WebTransport endpoint limits must be numbers");
         }
-        Options o;o.server=cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(request,"server"));o.host=text(request,"host","localhost");o.path=text(request,"path","/pdg");o.cert=text(request,"certFile");o.key=text(request,"keyFile");o.ca=text(request,"caFile");
+        Options o;o.server=boolean(request,"server");o.host=text(request,"host","localhost");o.path=text(request,"path","/pdg");o.cert=text(request,"certFile");o.key=text(request,"keyFile");o.ca=text(request,"caFile");
         auto integer=[](double value,double low,double high){return std::isfinite(value) && value>=low && value<=high && std::floor(value)==value;};
         double port=number(request,"port",5443),limit=number(request,"maxPendingBytes",4*1024*1024),timeout=number(request,"timeout",5000),idle=number(request,"idleTimeout",30000);
         if(!integer(port,o.server?0:1,65535) || !integer(limit,1024,64*1024*1024) || !integer(timeout,1,0xffffffff) || !integer(idle,1,0xffffffff) || o.host.empty() || o.path.empty() || o.path[0]!='/')return error("ERR_TRANSPORT_CONFIG","Invalid WebTransport endpoint or limit");
         o.port=static_cast<uint16_t>(port);o.limit=static_cast<size_t>(limit);o.timeout=static_cast<uint64_t>(timeout)*1000;o.idle=static_cast<uint64_t>(idle)*1000;
         for(const char* name:{"maxConnections","maxConnectionsPerIP","maxConnectionsPerOrigin","maxConnectionsPerMinute"}){
-            auto* item=cJSON_GetObjectItemCaseSensitive(request,name);
-            if(item && (!cJSON_IsNumber(item) || !integer(item->valuedouble,1,4096)))return error("ERR_TRANSPORT_CONFIG","Invalid WebTransport admission limit");
+            const auto& item=member(request,name);
+            if(request.contains(name) && (!item.is_number() || !integer(item.get<double>(),1,4096)))return error("ERR_TRANSPORT_CONFIG","Invalid WebTransport admission limit");
         }
         o.maxConnections=static_cast<size_t>(number(request,"maxConnections",1024));o.maxPerIP=static_cast<size_t>(number(request,"maxConnectionsPerIP",32));o.maxPerOrigin=static_cast<size_t>(number(request,"maxConnectionsPerOrigin",1024));o.maxPerMinute=static_cast<size_t>(number(request,"maxConnectionsPerMinute",120));
         o.origins=strings(request,"allowedOrigins");o.hashes=strings(request,"certificateHashes");
@@ -472,17 +544,17 @@ Json command(cJSON* request){
             memcpy(&target,addresses->ai_addr,addresses->ai_addrlen);freeaddrinfo(addresses);
             enqueue([s,o,target]{openEngine(s,o,target);});
         });m.wake.notify_all();}
-        auto j=object();cJSON_AddNumberToObject(j.get(),"id",s->id);return j;
+        auto j=object();j["id"]=s->id;return j;
     }
     double handle=number(request,"id",0);if(!std::isfinite(handle) || handle<0 || handle>0xffffffff || std::floor(handle)!=handle)return error("ERR_TRANSPORT_CONFIG","Invalid WebTransport handle");
     unsigned id=static_cast<unsigned>(handle);auto s=find(id);
     if(action=="poll"){
-        auto array=Json(cJSON_CreateArray(),cJSON_Delete);if(!s)return array;
+        auto array=Json::array();if(!s)return array;
         auto& m=manager();std::lock_guard<std::mutex> lock(m.mutex);
-        for(unsigned i=0;i<64 && !s->events.empty();i++){auto event=std::move(s->events.front());s->events.pop_front();s->incoming-=event.bytes.size();auto j=object();string(j.get(),"type",event.type);
-            if(!event.json.empty())cJSON_AddItemToObject(j.get(),"value",cJSON_Parse(event.json.c_str()));
-            else{auto data=Json(cJSON_CreateArray(),cJSON_Delete);for(uint8_t byte:event.bytes)cJSON_AddItemToArray(data.get(),cJSON_CreateNumber(byte));cJSON_AddItemToObject(j.get(),"value",data.release());}
-            cJSON_AddItemToArray(array.get(),j.release());
+        for(unsigned i=0;i<64 && !s->events.empty();i++){auto event=std::move(s->events.front());s->events.pop_front();s->incoming-=event.bytes.size();auto j=object();string(j,"type",event.type);
+            if(!event.json.empty())j["value"]=Json::parse(event.json);
+            else j["value"]=event.bytes;
+            array.push_back(std::move(j));
         }
         if(s->closed && s->events.empty())m.states.erase(id);return array;
     }
@@ -490,18 +562,19 @@ Json command(cJSON* request){
         if(s)enqueue([s]{if(s->closed)return;if(!s->ready || !s->engine || !s->engine->options.server)finish(s.get());else s->engine->accepting=false;});return object();
     }
     if(action=="close"){
-        bool force=cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(request,"force"));
+        bool force=boolean(request,"force");
         if(s && force && !s->killQueued.exchange(true)){s->stopping=true;enqueue([s]{if(s->connection)picoquic_close(s->connection,0);finish(s.get());});}
         else if(s && !s->stopping.exchange(true))enqueue([s]{if(!s->ready || !s->connection)finish(s.get());else s->endDeadline=now()+2000000;});
         return object();
     }
     if(action=="write"){
-        auto j=object();cJSON_AddBoolToObject(j.get(),"accepted",false);if(!s)return j;
-        bool datagram=cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(request,"datagram"));auto* data=cJSON_GetObjectItemCaseSensitive(request,"data");int n=cJSON_GetArraySize(data);
-        if(!cJSON_IsArray(data) || n<0 || static_cast<size_t>(n)>s->limit || (datagram && n>1100))return j;
-        std::vector<uint8_t> bytes;bytes.reserve(n);cJSON* value=nullptr;cJSON_ArrayForEach(value,data){if(!cJSON_IsNumber(value) || value->valuedouble<0 || value->valuedouble>255 || value->valuedouble!=value->valueint)return j;bytes.push_back(static_cast<uint8_t>(value->valueint));}
+        auto j=object();j["accepted"]=false;if(!s)return j;
+        bool datagram=boolean(request,"datagram");const auto& data=member(request,"data");
+        if(!data.is_array() || data.size()>s->limit || (datagram && data.size()>1100))return j;
+        std::vector<uint8_t> bytes;bytes.reserve(data.size());
+        for(const auto& value:data){if(!value.is_number())return j;const double byte=value.get<double>();if(!std::isfinite(byte) || byte<0 || byte>255 || std::floor(byte)!=byte)return j;bytes.push_back(static_cast<uint8_t>(byte));}
         if(!writeOwned(s,std::move(bytes),datagram))return j;
-        cJSON_ReplaceItemInObject(j.get(),"accepted",cJSON_CreateBool(true));return j;
+        j["accepted"]=true;return j;
     }
     return error("ERR_TRANSPORT_CONFIG","Unknown WebTransport bridge command");
 }
@@ -509,25 +582,21 @@ Json command(cJSON* request){
 extern "C" char* pdg_wt_command(const char* request){
     if(!request || strlen(request)>128*1024*1024)return nullptr;
     try{
-        Json parsed(cJSON_ParseWithOpts(request,nullptr,1),cJSON_Delete);auto result=parsed?command(parsed.get()):error("ERR_TRANSPORT_CONFIG","Invalid bridge request");return cJSON_PrintUnformatted(result.get());
-    }catch(const std::exception& exception){auto result=error("ERR_NETWORK_NATIVE",exception.what());return cJSON_PrintUnformatted(result.get());}
+        Json parsed;
+        try{parsed=Json::parse(request,nullptr,false);}catch(const Json::exception&){return exportJson(error("ERR_TRANSPORT_CONFIG","Invalid bridge request"));}
+        return exportJson(parsed.is_discarded()?error("ERR_TRANSPORT_CONFIG","Invalid bridge request"):command(parsed));
+    }catch(const std::exception& exception){return exportJson(error("ERR_NETWORK_NATIVE",exception.what()));}
 }
-extern "C" void pdg_wt_free(char* result){cJSON_free(result);}
+extern "C" void pdg_wt_free(char* result){std::free(result);}
 namespace pdg::wt {
 Result open(const Options& o) {
-    auto j=object();string(j.get(),"action","open");cJSON_AddBoolToObject(j.get(),"server",o.server);
-    string(j.get(),"host",o.host);string(j.get(),"path",o.path);string(j.get(),"certFile",o.certFile);
-    string(j.get(),"keyFile",o.keyFile);string(j.get(),"caFile",o.caFile);
-    const std::pair<const char*,double> numbers[]={{"port",double(o.port)},{"maxPendingBytes",double(o.maxPendingBytes)},
-        {"maxConnections",double(o.maxConnections)},{"maxConnectionsPerIP",double(o.maxConnectionsPerIP)},
-        {"maxConnectionsPerOrigin",double(o.maxConnectionsPerOrigin)},{"maxConnectionsPerMinute",double(o.maxConnectionsPerMinute)},
-        {"timeout",double(o.timeout)},{"idleTimeout",double(o.idleTimeout)}};
-    for(auto entry:numbers)cJSON_AddNumberToObject(j.get(),entry.first,entry.second);
-    for(auto entry:{std::make_pair("allowedOrigins",&o.allowedOrigins),std::make_pair("certificateHashes",&o.certificateHashes)}){
-        auto* array=cJSON_AddArrayToObject(j.get(),entry.first);
-        for(const auto& value:*entry.second)cJSON_AddItemToArray(array,cJSON_CreateString(value.c_str()));
-    }
-    auto result=command(j.get());return {static_cast<unsigned>(number(result.get(),"id",0)),text(result.get(),"code"),text(result.get(),"message")};
+    Json j={{"action","open"},{"server",o.server},{"host",o.host},{"path",o.path},
+        {"certFile",o.certFile},{"keyFile",o.keyFile},{"caFile",o.caFile},{"port",o.port},
+        {"maxPendingBytes",o.maxPendingBytes},{"maxConnections",o.maxConnections},
+        {"maxConnectionsPerIP",o.maxConnectionsPerIP},{"maxConnectionsPerOrigin",o.maxConnectionsPerOrigin},
+        {"maxConnectionsPerMinute",o.maxConnectionsPerMinute},{"timeout",o.timeout},{"idleTimeout",o.idleTimeout},
+        {"allowedOrigins",o.allowedOrigins},{"certificateHashes",o.certificateHashes}};
+    auto result=command(j);return {static_cast<unsigned>(number(result,"id",0)),text(result,"code"),text(result,"message")};
 }
 std::vector<Event> poll(unsigned id) {
     std::vector<Event> result;auto s=find(id);if(!s)return result;
@@ -548,20 +617,20 @@ std::vector<Event> poll(unsigned id) {
         else e.type=Event::Close;
         e.bytes=std::move(value.bytes);
         if(!value.json.empty()){
-            Json j(cJSON_Parse(value.json.c_str()),cJSON_Delete);
-            auto endpoint=[](cJSON* value){return Endpoint{text(value,"address"),static_cast<uint16_t>(number(value,"port",0))};};
-            e.id=static_cast<unsigned>(number(j.get(),"id",0));e.maxDatagramSize=static_cast<size_t>(number(j.get(),"maxDatagramSize",0));
-            e.local=endpoint(cJSON_GetObjectItemCaseSensitive(j.get(),"local"));
-            if(e.local.address.empty())e.local=endpoint(j.get());
-            e.remote=endpoint(cJSON_GetObjectItemCaseSensitive(j.get(),"remote"));e.code=text(j.get(),"code");e.message=text(j.get(),"message");
+            auto j=Json::parse(value.json);
+            auto endpoint=[](const Json& value){return Endpoint{text(value,"address"),static_cast<uint16_t>(number(value,"port",0))};};
+            e.id=static_cast<unsigned>(number(j,"id",0));e.maxDatagramSize=static_cast<size_t>(number(j,"maxDatagramSize",0));
+            e.local=endpoint(member(j,"local"));
+            if(e.local.address.empty())e.local=endpoint(j);
+            e.remote=endpoint(member(j,"remote"));e.code=text(j,"code");e.message=text(j,"message");
         }
         result.push_back(std::move(e));
     }
     return result;
 }
 bool write(unsigned id,std::vector<uint8_t> bytes,bool datagram){return writeOwned(find(id),std::move(bytes),datagram);}
-void close(unsigned id,bool force){auto j=object();string(j.get(),"action","close");cJSON_AddNumberToObject(j.get(),"id",id);cJSON_AddBoolToObject(j.get(),"force",force);command(j.get());}
-void stop(unsigned id){auto j=object();string(j.get(),"action","stop");cJSON_AddNumberToObject(j.get(),"id",id);command(j.get());}
+void close(unsigned id,bool force){auto j=object();string(j,"action","close");j["id"]=id;j["force"]=force;command(j);}
+void stop(unsigned id){auto j=object();string(j,"action","stop");j["id"]=id;command(j);}
 void release(unsigned id){
     // Accept events own handles that a stopped native listener may never consume.
     // Retain their states for worker cancellation before discarding those handles.
@@ -569,7 +638,7 @@ void release(unsigned id){
     auto& m=manager();
     {std::lock_guard<std::mutex> lock(m.mutex);auto it=m.states.find(id);if(it==m.states.end())return;
         for(const auto& event:it->second->events)if(event.type=="accept"){
-            Json value(cJSON_Parse(event.json.c_str()),cJSON_Delete);auto child=m.states.find(static_cast<unsigned>(number(value.get(),"id",0)));
+            auto value=Json::parse(event.json);auto child=m.states.find(static_cast<unsigned>(number(value,"id",0)));
             if(child!=m.states.end()){abandoned.push_back(child->second);m.states.erase(child);}
         }
         m.states.erase(it);

@@ -1,0 +1,8 @@
+/**
+\fn pdg::Sprite::hasRigPhysics()
+\brief Test whether this Sprite has a physical rig assembly.
+
+\return True while a physical rig is attached, including in Kinematic mode and during recovery before removal. The Sprite's own physics body may be present without a physical rig.
+
+\see setupRigPhysics(), removeRigPhysics()
+*/

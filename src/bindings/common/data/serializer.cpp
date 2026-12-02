@@ -58,6 +58,13 @@ BINDING_INITIALIZER_IMPL(Serializer)
  		HAS_METHOD(Serializer, "serialize_quad", Serialize_quad)
 		HAS_METHOD(Serializer, "serialize_str", Serialize_str)
 		HAS_METHOD(Serializer, "serialize_mem", Serialize_mem)
+CR
+%#ifndef PDG_NO_GUI
+CR
+        HAS_METHOD(Serializer, "serializeDrawing", SerializeDrawing)
+CR
+%#endif
+CR
 		HAS_METHOD(Serializer, "serialize_obj", Serialize_obj)
 		HAS_METHOD(Serializer, "serialize_ref", Serialize_ref)
 //		HAS_METHOD(Serializer, "serializedSize", SerializedSize)
@@ -451,3 +458,16 @@ CPP_MANAGED_CONSTRUCTOR_IMPL(Serializer)
 // 64-bit inputs still require number-to-native conversion in the browser.
 // @pdg-member {"name":"Serializer.sizeof_8","native_binding":{"browser":{"generate":false}}}
 // @pdg-member {"name":"Serializer.sizeof_8u","native_binding":{"browser":{"generate":false}}}
+
+%#ifndef PDG_NO_GUI
+namespace pdg {
+METHOD_IMPL(Serializer, SerializeDrawing)
+    METHOD_SIGNATURE("Serialize a retained drawing including text and images.", undefined, 1, ([object Drawing const*] drawing));
+    REQUIRE_ARG_COUNT(1); REQUIRE_CPP_OBJECT_ARG(1, drawing, Drawing);
+    try { self->serializeDrawing(drawing); }
+    catch (const std::exception& error) { THROW_ERR(error.what()); }
+    NO_RETURN;
+END
+}
+%#endif
+// @pdg-member {"name":"Serializer.serializeDrawing","native_binding":{"allow_raw_pointers":true,"browser":{"exceptions":"javascript"}}}

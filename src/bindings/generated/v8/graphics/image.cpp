@@ -82,7 +82,7 @@ namespace pdg
             return v8::Local<v8::Object>();
         }
         v8::Local<v8::Object> instance = maybeInstance.ToLocalChecked();
-        v8::Persistent<v8::Object> obj(isolate, instance);
+        v8::Global<v8::Object> obj(isolate, instance);
         ImageWrap* objWrapper = jswrap::ObjectWrap::Unwrap<ImageWrap>(instance);
         {
             [[maybe_unused]] v8::Local<v8::Object> obj = instance;
@@ -823,7 +823,7 @@ namespace pdg
             return v8::Local<v8::Object>();
         }
         v8::Local<v8::Object> instance = maybeInstance.ToLocalChecked();
-        v8::Persistent<v8::Object> obj(isolate, instance);
+        v8::Global<v8::Object> obj(isolate, instance);
         ImageStripWrap* objWrapper = jswrap::ObjectWrap::Unwrap<ImageStripWrap>(instance);
         {
             [[maybe_unused]] v8::Local<v8::Object> obj = instance;

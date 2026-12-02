@@ -8,58 +8,66 @@ module.exports=function(pdg,mode){
     const clock=layer.createSprite(),P=(x,y)=>new pdg.Point(x,y),fill=c=>new pdg.Attributes().fillColor(c);
     const stroke=(c,w)=>new pdg.Attributes().lineColor(c).lineThickness(w);
     const rigs=[],palette=['#63eed3','#f6adca','#a99cff'];
-    let age=0,frames=0,paused=false,enabled=true,mouse=null,jointDots=false,showTrails=false,finished=false,checks=0,reachBlend=0;
+    let pulse=0,age=0,frames=0,paused=false,enabled=true,mouse=null,jointDots=false,showTrails=false,finished=false,checks=0,reachBlend=0;
     let pointerInsideCanvas=true,pointerFocused=true;
-    function chain(sprite,name,count,length,x,y,angle){const parts=[];for(let i=0;i<count;++i){const p=sprite.createPart(name+i);if(i)p.setParentPart(parts[i-1]).setLocation(length,0);else p.setLocation(x,y).setRotation(angle);parts.push(p);}return parts;}
+    function chain(sprite,name,count,length,x,y,angle){const parts=[];for(let i=0;i<count;++i){const p=sprite.createPart(name+i);if(i)p.setLocation(length,0).setParentPart(parts[i-1]);else p.setLocation(x,y).setRotation(angle);parts.push(p);}return parts;}
     function world(p){const t=p.getTransform(pdg.partSpace_World);return P(t.tx,t.ty);}
     for(let row=0;row<3;++row){const sprite=layer.createSprite(),color=palette[row],arms=[];
         sprite.setLocation(230+row*320,245);
         const count=mode==='jiggle'?8:11,restLengths=[134,199,252,185,143];
         for(let a=0;a<5;++a){const length=restLengths[a]*(1+(row-1)*.035)/(count-1),parts=chain(sprite,'a'+a+'_',count,length,(a-2)*22,25,Math.PI/2);
             const root=parts[0];
-            // Strong, restrained roots give way to softer, less damped tips.
-            const tuning=parts.map((part,index)=>{const t=index/(count-1);return {part,
-                frequency:3.2-2.35*t,dampingRatio:[.16,.5,1][row]*(1-.45*t),
-                inertia:.12+.7*t,maxAngle:.3+1.05*t};});
-            if(mode==='jiggle')root.setJiggle({mode:pdg.jiggleMode_Chain,chain:parts.slice(1),length:length,gravityY:180,teleportDistance:250,joints:tuning});
-            arms.push({parts,root,length,target:P(0,0),goal:null,trail:[],tuning});
+            const tuning=parts.slice(1).map((part,index)=> {
+                const t=(index+1)/(count-1),joint=part.getJoint();
+                if(mode==='jiggle')joint.setLag([.18,.09,.03][row]*(.4+t))
+                        .setTremor(.005+.025*t,3+row).setImprecision(.02*t)
+                        .setCorrectionRate(2+row*2).setJiggleSeed(row*100+a*10+index);
+                return joint;
+            });
+            const ik=mode==='fabrik'?sprite.createIK(parts,pdg.solverFABRIK,{maxIterations:48,tolerance:.08}):null;
+            arms.push({parts,root,ik,length,target:P(0,0),goal:null,trail:[],tuning});
         }
         rigs.push({sprite,color,arms,row});
     }
     // A two-link instrument shows target filtering alongside angular chain jiggle.
     const armSprite=layer.createSprite();armSprite.setLocation(85,610);
     const arm=chain(armSprite,'instrument',3,55,0,0,-.6);
-    if(mode==='jiggle'){arm[0].setIKTarget(arm[1],arm[2],P(90,-35),pdg.partSpace_Sprite);arm[0].setJiggle({mode:pdg.jiggleMode_IKTarget,frequency:2,dampingRatio:.25,maxDistance:100,teleportDistance:300});}
+    const instrument=armSprite.createIK(arm);
+    if(mode==='jiggle')arm.slice(1).forEach(p=>p.getJoint().setLag(.15).setTremor(.02,4));
+    let instrumentTarget=P(90,-35);
+    arm[2].ik.setSpace(pdg.partSpace_Sprite).moveTo(instrumentTarget);
     const sceneBounds={left:24,top:118,right:1076,bottom:590};
     function restPose(a){a.root.setRotation(Math.PI/2);a.parts.slice(1).forEach(p=>p.setRotation(0));}
-    function restTentacle(a){if(a.root.hasIKTarget())a.root.clearIKTarget();restPose(a);a.goal=null;}
+    function restTentacle(a){if(a.parts[a.parts.length-1].ik.hasTarget())a.parts[a.parts.length-1].ik.clearTarget();restPose(a);a.goal=null;}
     function setPointer(point){
         if(mode!=='fabrik')return;
         mouse=point&&point.x>=sceneBounds.left&&point.x<sceneBounds.right&&point.y>=sceneBounds.top&&point.y<sceneBounds.bottom?P(point.x,point.y):null;
     }
-    function reset(){reachBlend=0;rigs.forEach(r=>r.arms.forEach(a=>{if(mode==='jiggle')a.root.resetJiggle();else restTentacle(a);a.trail=[];}));if(mode==='jiggle')arm[0].resetJiggle();}
-
-    function kick(){if(mode==='jiggle'&&enabled)rigs.forEach(r=>r.arms.forEach((a,i)=>a.root.kickJiggle({angularVelocity:(i-2)*2+3,joint:a.parts[2]})));}
+    function reset(){reachBlend=0;pulse=0;rigs.forEach(r=>r.arms.forEach(a=>{a.tuning.forEach(j=>j.resetJiggle());restTentacle(a);a.trail=[];}));arm.slice(1).forEach(p=>p.getJoint().resetJiggle());}
+    function kick(){if(mode==='jiggle'&&enabled)pulse+=1.5;}
     clock.addAnimationHelper(new pdg.IAnimationHelper((owner,dt)=>{
-        if(paused)return true;age+=dt;
+        if(paused)return true;age+=dt;pulse*=Math.exp(-dt*3);
         // Bound catch-up after stalls; ease a reversible half-second fade.
         const step=Math.min(dt,.05),desiredBlend=mouse?1:0;
         reachBlend+=Math.sign(desiredBlend-reachBlend)*Math.min(Math.abs(desiredBlend-reachBlend),step/.55);
         const influence=reachBlend*reachBlend*(3-2*reachBlend);
         rigs.forEach(r=>{const x=230+r.row*320+(mode==='jiggle'?18*Math.sin(age*1.5+r.row):0),y=245+(mode==='jiggle'?12*Math.cos(age*1.9+r.row):0);
             r.sprite.setLocation(x,y);
-            r.arms.forEach((a,i)=>{if(mode==='jiggle')a.root.setRotation(Math.PI/2);
+            r.arms.forEach((a,i)=>{if(mode==='jiggle') {
+                    a.root.setRotation(Math.PI/2+.12*Math.sin(age*1.5+r.row));
+                    a.parts.slice(1).forEach((p,j)=>p.setRotation(.15*Math.sin(age*2-j*.5+i)+pulse*Math.sin(j*.7+i)));
+                }
                 else if(reachBlend>0){
                     if(mouse){const desired=P(mouse.x-x+(i-2)*18,mouse.y-y),follow=1-Math.exp(-step/.12);
                         if(!a.goal)a.goal=desired;else{a.goal.x+=(desired.x-a.goal.x)*follow;a.goal.y+=(desired.y-a.goal.y)*follow;}}
                     // Always blend from the authored pose, rather than accumulating
                     // partial IK on top of last frame's procedural rotations.
                     restPose(a);a.target=P(x+a.goal.x,y+a.goal.y);
-                    a.root.setFABRIKTarget(a.parts.slice(1),a.goal,{space:pdg.partSpace_Sprite,influence,maxIterations:48,tolerance:.08});
+                    a.ik.setInfluence(influence).setTarget(a.goal,pdg.partSpace_Sprite);
                 }else restTentacle(a);
             });
         });
-        if(mode==='jiggle')arm[0].setIKTarget(arm[1],arm[2],P(68+25*Math.sin(age*2.7),-38+30*Math.cos(age*2.1)),pdg.partSpace_Sprite);
+        if(mode==='jiggle'){instrumentTarget=P(68+25*Math.sin(age*2.7),-38+30*Math.cos(age*2.1));arm[2].ik.setSpace(pdg.partSpace_Sprite).moveTo(instrumentTarget);}
         return true;
     }));
     function text(s,x,y,size=16,c='#bfd4de'){port.drawText(s,P(x,y),fill(c).textSize(size));}
@@ -96,15 +104,15 @@ module.exports=function(pdg,mode){
             poly([[x-65,y+16],[x-54,y-5],[x-28,y-31],[x,y-40],[x+28,y-31],[x+54,y-5],[x+65,y+16]],r.color);
             for(let i=-2;i<=2;++i)port.drawLine(P(x+i*20,y+18),P(x+i*10,y-30),stroke('#c5fff0',1));
             port.drawCircle(P(x-18,y-2),7,fill('#071521'));port.drawCircle(P(x+18,y-2),7,fill('#071521'));port.drawCircle(P(x-16,y-4),2,fill('#ffffff'));port.drawCircle(P(x+20,y-4),2,fill('#ffffff'));
-            text(mode==='jiggle'?['Bouncy / damping 0.16','Fluid / damping 0.50','Settled / damping 1.00'][r.row]:['Longer inner tentacles','Varied resting lengths','Pointer-driven reaching'][r.row],x-110,175,17,r.color);
-            if(mode==='fabrik'){if(reachBlend>0){const results=r.arms.map(a=>a.root.getFABRIKResult());text('Error '+Math.max.apply(null,results.map(v=>v.reachError)).toFixed(2)+' px  |  '+Math.max.apply(null,results.map(v=>v.iterations))+' passes',x-110,576,15);}else text('Resting — no IK solve',x-110,576,15);}
+            text(mode==='jiggle'?['Slow reaction / lag 0.18 s','Fluid reaction / lag 0.09 s','Quick reaction / lag 0.03 s'][r.row]:['Longer inner tentacles','Varied resting lengths','Pointer-driven reaching'][r.row],x-110,175,17,r.color);
+            if(mode==='fabrik'){if(reachBlend>0){const results=r.arms.map(a=>a.ik.getResult());text('Error '+Math.max.apply(null,results.map(v=>v.positionError)).toFixed(2)+' px  |  '+Math.max.apply(null,results.map(v=>v.iterations))+' passes',x-110,576,15);}else text('Resting — no IK solve',x-110,576,15);}
         });
         text(mode==='jiggle'?'SPRING TIDE':'ABYSSAL REACH',38,57,32,'#effcf8');
-        text(mode==='jiggle'?'Secondary motion: independent angular springs + spring-filtered IK targets':'Fifteen varied chains rest downward and reach toward the pointer',40,89,18);
-        if(mode==='jiggle'){const a={parts:arm,length:55,trail:[]};drawChain(a,'#ffce79');const r=arm[0].getJiggleResult();port.drawCircle(P(r.desiredTarget.x,r.desiredTarget.y),7,stroke('#ffce79',1));port.drawCircle(P(r.effectiveTarget.x,r.effectiveTarget.y),4,fill('#ffffff'));text('IK instrument: desired ring / filtered white tip',220,616,17,'#ffce79');text('Target lag '+r.lagDistance.toFixed(1)+' px',220,642,15);}
+        text(mode==='jiggle'?'Joint reaction lag, tremor and imprecision on authored and IK motion':'Fifteen varied chains rest downward and reach toward the pointer',40,89,18);
+        if(mode==='jiggle'){const a={parts:arm,length:55,trail:[]};drawChain(a,'#ffce79');const origin=armSprite.getLocation();port.drawCircle(P(origin.x+instrumentTarget.x,origin.y+instrumentTarget.y),7,stroke('#ffce79',1));port.drawCircle(world(arm[2]),4,fill('#ffffff'));text('IK instrument: desired ring / resulting white tip',220,616,17,'#ffce79');text('Actual error '+instrument.getResult().actualError.toFixed(1)+' px',220,642,15);}
         else{text(mouse?'Following pointer — move it beyond reach to inspect bounded error':'Move the pointer into the scene to reach; leave to hang straight down',42,616,18,'#ffce79');text('Long inner tentacles and shorter outer ones preserve their individual link lengths.',42,646,16);}
         text('Tip-motion trails: '+(showTrails?'on':'off')+'  |  T: show/hide trails',40,674,15,'#91b8c8');
-        text('K: impulse   R: reset   B: joints   E: jiggle on/off   Space: pause   Esc: close',40,706,16);
+        text('K: pose pulse   R: reset   B: joints   E: jiggle on/off   Space: pause   Esc: close',40,706,16);
         if(session)session.draw(port);
         const checkingInput=typeof window!=='undefined'&&window.pdgProceduralDemo&&window.pdgProceduralDemo.checkingInput;
         if(!interactive&&age>8&&!checkingInput){finished=true;console.log(mode+' demo: '+frames+' rendered frames; '+checks+' segment checks passed');setTimeout(()=>{pdg.cleanupLayer(layer);pdg.gfx.closeGraphicsPort(port);pdg.quit();},0);}
@@ -126,9 +134,9 @@ module.exports=function(pdg,mode){
         window.addEventListener('blur',()=>{pointerFocused=false;setPointer(null);});
         window.addEventListener('focus',()=>{pointerFocused=true;});
         window.pdgProceduralDemo={checkingInput:false,getState:()=>({mode,frames,reaching:!!mouse,blend:reachBlend,showTrails,sceneBounds,
-            tentacles:rigs.flatMap(r=>r.arms.map(a=>({length:a.length*(a.parts.length-1),active:a.root.hasIKTarget(),points:a.parts.map(world)})))})};
+            tentacles:rigs.flatMap(r=>r.arms.map(a=>({length:a.length*(a.parts.length-1),active:a.parts[a.parts.length-1].ik.hasTarget(),points:a.parts.map(world)})))})};
     }
 
-    pdg.onKeyPress(event=>{const key=event.unicode;if(key===107)kick();else if(key===114)reset();else if(key===98)jointDots=!jointDots;else if(key===116)showTrails=!showTrails;else if(key===101&&mode==='jiggle'){enabled=!enabled;rigs.forEach(r=>r.arms.forEach(a=>a.root.setJiggleEnabled(enabled)));arm[0].setJiggleEnabled(enabled);}else if(key===32&&!session){paused=!paused;if(paused)layer.stopAnimations();else layer.startAnimations();}else if(key===pdg.key_Escape){pdg.cleanupLayer(layer);pdg.gfx.closeGraphicsPort(port);pdg.quit();}else return false;return true;});
+    pdg.onKeyPress(event=>{const key=event.unicode;if(key===107)kick();else if(key===114)reset();else if(key===98)jointDots=!jointDots;else if(key===116)showTrails=!showTrails;else if(key===101&&mode==='jiggle'){enabled=!enabled;rigs.forEach(r=>r.arms.forEach(a=>a.tuning.forEach(j=>j.setJiggleEnabled(enabled))));arm.slice(1).forEach(p=>p.getJoint().setJiggleEnabled(enabled));}else if(key===32&&!session){paused=!paused;if(paused)layer.stopAnimations();else layer.startAnimations();}else if(key===pdg.key_Escape){pdg.cleanupLayer(layer);pdg.gfx.closeGraphicsPort(port);pdg.quit();}else return false;return true;});
     pdg.run();
 };

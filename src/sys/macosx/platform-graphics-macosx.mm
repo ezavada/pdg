@@ -496,6 +496,21 @@ void platform_setWindowPosition(void* windRef, long xPos, long yPos) {
     [window setFrameOrigin:frame.origin];
 }
 
+bool platform_isWindowFocused(void* windRef) {
+    if (!windRef) return false;
+    PDGOpenGLView* view = (PDGOpenGLView*)windRef;
+    return [NSApp isActive] && [[view window] isKeyWindow];
+}
+
+bool platform_requestWindowFocus(void* windRef) {
+    if (!windRef) return false;
+    NSWindow* window = [(PDGOpenGLView*)windRef window];
+    if (!window) return false;
+    [NSApp activateIgnoringOtherApps:YES];
+    [window makeKeyAndOrderFront:nil];
+    return true;
+}
+
 bool platform_isFullScreen(void* windRef) {
     PDGOpenGLView* myView = (PDGOpenGLView*)windRef;
     return (myView->isFullscreen == TRUE);

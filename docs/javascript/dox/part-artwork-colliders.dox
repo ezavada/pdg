@@ -19,7 +19,7 @@ those Drawings. Replacing content later with an unsupported alpha source also
 causes source queries to throw until corrected or another source is selected.
 
 Without owned content, an explicitly bound animation image (from
-bindToAnimationBinding()) supplies its current frame and pivot. A bone or socket
+bindToRigObject()) supplies its current frame and pivot. A bone or socket
 binding alone does not select artwork. No artwork produces no source shapes;
 logical Part width/height do not invent a frame. Part transforms, including
 reflection, apply normally. Artwork changes do not change body mass or inertia.
@@ -34,7 +34,7 @@ layer or body. Invalid setup preserves the previous collider/source.
 \par Example
 The enabled pose on hero contains an image binding named hand_art.
 \code{.js}
-const grip = hero.createPart('gripArt').bindToAnimationBinding('hand_art');
+const grip = hero.createPart('gripArt').bindToRigObject('hand_art');
 const collider = grip.setupFrameCollider(pdg.frameCollider_AlphaMask);
 collider.setSensor(true);
 \endcode

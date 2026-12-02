@@ -13,9 +13,9 @@ Collider& Part::setupFrameCollider(int mode, int threshold) {
                 throw std::logic_error("AlphaMask Part colliders require single-image artwork; use Bounds for Drawings");
         } else {
 #ifdef PDG_SPRITER_SUPPORT
-            if(!hasCurrentRig() || mBinding==animation_NoBinding)return true;
-            const auto& binding=mRig->getBinding(mBinding);
-            if(binding.kind!=animationBinding_Image)throw std::logic_error("Frame collider requires an image binding");
+            if(!hasCurrentRig() || mBinding==rigObject_None)return true;
+            const auto& binding=mRig->getRigObject(mBinding);
+            if(binding.kind!=rigObject_Image)throw std::logic_error("Frame collider requires an image binding");
 #ifndef PDG_NO_GUI
             mSprite->refreshSpriterPose();
             auto* object=mSprite->mEntityInstance->objectIfExistsOnCurrentFrame(binding.name);
@@ -63,8 +63,8 @@ Collider& Part::setupAnimationCollider(const std::string& name) {
     throw std::logic_error("Animation collider sources require Spriter support");
 #else
     const auto rig=mSprite?mSprite->getAnimationRig():nullptr;
-    const auto id=rig?rig->findBinding(name):animation_NoBinding;
-    if(id==animation_NoBinding || rig->getBinding(id).kind!=animationBinding_Box)
+    const auto id=rig?rig->findRigObject(name):rigObject_None;
+    if(id==rigObject_None || rig->getRigObject(id).kind!=rigObject_Box)
         throw std::invalid_argument("Expected a named collision box in the owner's enabled animation pose");
     const auto local=getTransform(partSpace_Local).inverse();
     auto* owner=mSprite;

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Launch the native PDG drawing viewer from any working directory.
+set -eu
+POSE_TOOL_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+POSE_REPO_ROOT="$(CDPATH= cd -- "$POSE_TOOL_DIR/../.." && pwd)"
+POSE_RUNTIME="${PDG_RUNTIME:-$POSE_REPO_ROOT/pdg}"
+if [ ! -x "$POSE_RUNTIME" ]; then
+    echo "PDG runtime not found: $POSE_RUNTIME" >&2
+    echo "Build PDG or set PDG_RUNTIME to a GUI-enabled PDG executable." >&2
+    exit 1
+fi
+exec "$POSE_RUNTIME" "$POSE_TOOL_DIR/viewer.js" --default-dir "$POSE_REPO_ROOT/build/pose-converter/v5" "$@"

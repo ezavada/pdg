@@ -1,5 +1,25 @@
 var searchData=
 [
-  ['kickanimationjiggle_0',['kickAnimationJiggle',['../classpdg_1_1_sprite.html#a6d6e9879c623846867913672db60809e',1,'pdg::Sprite']]],
-  ['kickjiggle_1',['kickJiggle',['../classpdg_1_1_part.html#a7400a35720ff4e5a1bd789d89ac6cf2d',1,'pdg::Part']]]
+  ['layergroup_0',['LayerGroup',['../classpdg_1_1_layer_group.html#aa548b7243351d08cbee1619d822e6825',1,'pdg::LayerGroup']]],
+  ['layertoportoffset_1',['layerToPortOffset',['../classpdg_1_1_sprite_layer.html#a73387b6c15551c4cb161dd75e7b9a296',1,'pdg::SpriteLayer']]],
+  ['layertoportpoint_2',['layerToPortPoint',['../classpdg_1_1_sprite_layer.html#acb72b998bcfa9486e2acc5ff1c45e9db',1,'pdg::SpriteLayer']]],
+  ['layertoportquad_3',['layerToPortQuad',['../classpdg_1_1_sprite_layer.html#aa7ceddbaf877266dd1e8663320490488',1,'pdg::SpriteLayer']]],
+  ['layertoportrect_4',['layerToPortRect',['../classpdg_1_1_sprite_layer.html#a7f30628bbb63eb08e99834a9cb85d5f0',1,'pdg::SpriteLayer']]],
+  ['layertoportvector_5',['layerToPortVector',['../classpdg_1_1_sprite_layer.html#a070ad2a22de86b5dd20a8ef2b757b1aa',1,'pdg::SpriteLayer']]],
+  ['leftbottom_6',['leftBottom',['../classpdg_1_1_rect.html#ac0986a15d0c012809f33b36c8c5528af',1,'pdg::Rect']]],
+  ['lefttop_7',['leftTop',['../classpdg_1_1_rect.html#a2e3abb2fd042c1515741f57c5dec3a0c',1,'pdg::Rect']]],
+  ['lightoffset_8',['lightOffset',['../classpdg_1_1_animation_script.html#a600d74135d3a7d9fe99fb8fcb05b86bb',1,'pdg::AnimationScript::lightOffset()'],['../classpdg_1_1_attributes.html#ae33a2042d7ec72d454edbd589a316dd8',1,'pdg::Attributes::lightOffset()'],['../classpdg_1_1_troupe.html#a748a04db58f589c34e34eb1f1377199f',1,'pdg::Troupe::lightOffset()']]],
+  ['linecolor_9',['lineColor',['../classpdg_1_1_animation_script.html#a76a9940b8d6019d63fe6583529ef17cb',1,'pdg::AnimationScript::lineColor(Color color)'],['../classpdg_1_1_animation_script.html#af519f645403a0b2baa59e463752c5f6e',1,'pdg::AnimationScript::lineColor(string colorName)'],['../classpdg_1_1_animation_script.html#aa573ee32fe98c28dff5504f5adcc6373',1,'pdg::AnimationScript::lineColor(number colorRGBA)'],['../classpdg_1_1_attributes.html#ad3472eb23da24d4d50e8a3ab9e616dd6',1,'pdg::Attributes::lineColor(Color color)'],['../classpdg_1_1_attributes.html#a0827819fb5c0c2b71ba7e6e927f24ca6',1,'pdg::Attributes::lineColor(string colorName)'],['../classpdg_1_1_attributes.html#a66b18635dfbb25e6c2edcf1c7053bfde',1,'pdg::Attributes::lineColor(number rgba)'],['../classpdg_1_1_troupe.html#a3f5611c3e242d3805c3d4a88a0a47925',1,'pdg::Troupe::lineColor(Color color)'],['../classpdg_1_1_troupe.html#a717914c90506b2d4ab76d6729ecf3c2f',1,'pdg::Troupe::lineColor(string colorName)'],['../classpdg_1_1_troupe.html#add663b926c634e05e1881819640c7ecf',1,'pdg::Troupe::lineColor(number colorRGBA)']]],
+  ['lineopacity_10',['lineOpacity',['../classpdg_1_1_animation_script.html#a669ec87e22771a16a857f7f0201f4251',1,'pdg::AnimationScript::lineOpacity()'],['../classpdg_1_1_attributes.html#a0f41591fec422f4e54d7f219a90a2cc8',1,'pdg::Attributes::lineOpacity()'],['../classpdg_1_1_troupe.html#aac6bcd623d6b53829ec8b2f6a0e19c04',1,'pdg::Troupe::lineOpacity()']]],
+  ['linestyle_11',['lineStyle',['../classpdg_1_1_animation_script.html#af07e97f1d73490ae1a942e4559699edf',1,'pdg::AnimationScript::lineStyle()'],['../classpdg_1_1_attributes.html#aafa63c30b3a4fff7ed26ddb1a9def3a4',1,'pdg::Attributes::lineStyle()'],['../classpdg_1_1_troupe.html#abff0fa5335e3b2708006b494460f0c60',1,'pdg::Troupe::lineStyle()']]],
+  ['linethickness_12',['lineThickness',['../classpdg_1_1_animation_script.html#a509921770ebf3614e1ae55a0ae0f7ba5',1,'pdg::AnimationScript::lineThickness()'],['../classpdg_1_1_attributes.html#a58d68cf0d0650d5f14df8fa4df851107',1,'pdg::Attributes::lineThickness()'],['../classpdg_1_1_troupe.html#a20d5436ad10b1cd069ef4bf134d59958',1,'pdg::Troupe::lineThickness()']]],
+  ['list_13',['list',['../classpdg_1_1_joint_solvers.html#ad31ccbcb03c12bb9d5967fcfc6e94b00',1,'pdg::JointSolvers']]],
+  ['listen_14',['listen',['../classpdg_1_1_net_server.html#a4378c06703827c05a16f21204dc3fec0',1,'pdg::NetServer']]],
+  ['loadgridchunk_15',['loadGridChunk',['../classpdg_1_1_sprite_layer.html#a3a77542d4bdc3ad0391c498b82fbaeab',1,'pdg::SpriteLayer']]],
+  ['loadgridregion_16',['loadGridRegion',['../classpdg_1_1_sprite_layer.html#ac924a87efe67c758b512f06599ac74a4',1,'pdg::SpriteLayer']]],
+  ['loadmapdata_17',['loadMapData',['../classpdg_1_1_tile_layer.html#a4d3dde6ca219f9b942317f9068676f41',1,'pdg::TileLayer::loadMapData(Uint8Array data, int mapWidth=0, int mapHeight=0, int dstX=0, int dstY=0)'],['../classpdg_1_1_tile_layer.html#a2c3fa50ab7dec4099480829e43eebad9',1,'pdg::TileLayer::loadMapData(MemBlock data, int mapWidth=0, int mapHeight=0, int dstX=0, int dstY=0)']]],
+  ['lockplatform_18',['lockPlatform',['../classpdg_1_1_animation_contact_target.html#abb72744b2ee95ba79b1403becdd1f64a',1,'pdg::AnimationContactTarget']]],
+  ['lockworld_19',['lockWorld',['../classpdg_1_1_animation_contact_target.html#a20e1ff4ceb6912c2741ea14d49d5e582',1,'pdg::AnimationContactTarget']]],
+  ['log_20',['log',['../namespacepdg.html#afd3e4c6c2f0fad10f1c28c534744e9e4',1,'pdg']]],
+  ['lumafadeto_21',['lumaFadeTo',['../classpdg_1_1_animation_script.html#ac48cfd3974d3e7b0ca5536eaa6692574',1,'pdg::AnimationScript::lumaFadeTo()'],['../classpdg_1_1_camera.html#a77fa6e3029d1043ba38ec14ea687302d',1,'pdg::Camera::lumaFadeTo()']]]
 ];

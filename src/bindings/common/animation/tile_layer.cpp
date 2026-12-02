@@ -76,6 +76,7 @@ SPRITE_LAYER_CHIPMUNK_IMPL(TileLayer)
 %#endif
 METHOD_IMPL(TileLayer, SetWorldSize)
 	METHOD_SIGNATURE("", undefined, 4, ([number int] width, [number int] height, boolean repeatingX = false, boolean repeatingY = false));
+    try {
     REQUIRE_ARG_MIN_COUNT(2);
     REQUIRE_INT32_ARG(1, width);
     REQUIRE_INT32_ARG(2, height);
@@ -83,6 +84,8 @@ METHOD_IMPL(TileLayer, SetWorldSize)
     OPTIONAL_BOOL_ARG(4, repeatingY, false);
 	self->setWorldSize(width, height, repeatingX, repeatingY);
 	NO_RETURN;
+    } catch(const std::exception& error){THROW_ERR(error.what());}
+
 	END
 METHOD_IMPL(TileLayer, GetWorldSize)
 	METHOD_SIGNATURE("", [object Rect], 0, ());
@@ -92,15 +95,19 @@ METHOD_IMPL(TileLayer, GetWorldSize)
 	END
 METHOD_IMPL(TileLayer, GetTileTypeAt)
 	METHOD_SIGNATURE("", number, 0, ([number int] x, [number int] y));
+    try {
     REQUIRE_ARG_MIN_COUNT(2);
     REQUIRE_INT32_ARG(1, x);
     REQUIRE_INT32_ARG(2, y);
     uint8 tileType;
 	tileType = self->getTileTypeAt(x, y);
    	RETURN_UNSIGNED(tileType);
+    } catch(const std::exception& error){THROW_ERR(error.what());}
+
 	END
 METHOD_IMPL(TileLayer, GetTileTypeAndFacingAt)
 	METHOD_SIGNATURE("", object, 0, ([number int] x, [number int] y));
+    try {
     REQUIRE_ARG_MIN_COUNT(2);
     REQUIRE_INT32_ARG(1, x);
     REQUIRE_INT32_ARG(2, y);
@@ -118,9 +125,12 @@ METHOD_IMPL(TileLayer, GetTileTypeAndFacingAt)
 	OBJECT_SET_PROPERTY_VALUE(tileInfo, SYMBOL(tileType), UINT2VAL(tileType));
 	OBJECT_SET_PROPERTY_VALUE(tileInfo, SYMBOL(facing), UINT2VAL(facing));
 	RETURN_OBJECT(tileInfo);		
+    } catch(const std::exception& error){THROW_ERR(error.what());}
+
 	END
 METHOD_IMPL(TileLayer, DefineTileSet)
 	METHOD_SIGNATURE("", undefined, 5, ([number int] tileWidth, [number int] tileHeight, [object Image*] tiles, boolean hasTransparency = true, boolean flipTiles = false));
+    try {
     REQUIRE_ARG_MIN_COUNT(3);
     REQUIRE_INT32_ARG(1, tileWidth);
     REQUIRE_INT32_ARG(2, tileHeight);
@@ -129,14 +139,19 @@ METHOD_IMPL(TileLayer, DefineTileSet)
     OPTIONAL_BOOL_ARG(5, flipTiles, false);
 	self->defineTileSet(tileWidth, tileHeight, tiles, hasTransparency, flipTiles);
 	NO_RETURN;
+    } catch(const std::exception& error){THROW_ERR(error.what());}
+
 	END
 METHOD_IMPL(TileLayer, LoadMapData)
 	METHOD_SIGNATURE("", undefined, 5, ({[object ByteArray]|[object MemBlock]} data, [number int] mapWidth = 0, [number int] mapHeight = 0, [number int] dstX = 0, [number int] dstY = 0));
+    try {
     REQUIRE_ARG_MIN_COUNT(1);
     OPTIONAL_INT32_ARG(2, mapWidth, 0);
     OPTIONAL_INT32_ARG(3, mapHeight, 0);
     OPTIONAL_INT32_ARG(4, dstX, 0);
     OPTIONAL_INT32_ARG(5, dstY, 0);
+    if(mapWidth==0)mapWidth=self->mWorldWidth-dstX;
+    if(mapHeight==0)mapHeight=self->mWorldHeight-dstY;
     if (mapWidth < 0 || mapHeight < 0 || dstX < 0 || dstY < 0) { THROW_RANGE_ERR("negative tile map dimensions"); RETURN_NULL; }
     if (mapWidth > self->mWorldWidth) {
         THROW_RANGE_ERR("argument 2 (mapWidth) is larger than world width"); RETURN_NULL;
@@ -174,31 +189,22 @@ METHOD_IMPL(TileLayer, LoadMapData)
 		self->loadMapData((uint8*)memBlock->ptr, mapWidth, mapHeight, dstX, dstY);
     }
 	NO_RETURN;
+    } catch(const std::exception& error){THROW_ERR(error.what());}
+
 	END
 METHOD_IMPL(TileLayer, GetMapData)
 	METHOD_SIGNATURE("", [object MemBlock], 4, ([number int] mapWidth = worldWidth, [number int] mapHeight = worldHeight, [number int] srcX = 0, [number int] srcY = 0));
+    try {
     OPTIONAL_INT32_ARG(1, mapWidth, self->mWorldWidth);
     OPTIONAL_INT32_ARG(2, mapHeight, self->mWorldHeight);
     OPTIONAL_INT32_ARG(3, srcX, 0);
     OPTIONAL_INT32_ARG(4, srcY, 0);
-    if (mapWidth > self->mWorldWidth) {
-   		THROW_RANGE_ERR("argument 1 (mapWidth) is larger than world width");
-    }
-    if ((mapWidth + srcX) > self->mWorldWidth) {
-   		THROW_RANGE_ERR("mapWidth + srcX is larger than world width");
-    }
-    if (mapHeight > self->mWorldHeight) {
-   		THROW_RANGE_ERR("argument 2 (mapHeight) is larger than world height");
-    }
-    if ((mapHeight + srcY) > self->mWorldHeight) {
-   		THROW_RANGE_ERR("mapHeight + srcY is larger than world height");
-    }
-	const uint8* dataPtr = self->getMapData(mapWidth, mapHeight, srcX, srcY);
-	size_t bufferSize = mapWidth * mapHeight;
-	uint8* ptr = (uint8*) std::malloc(bufferSize);
-	std::memcpy(ptr, dataPtr, bufferSize);
- 	MemBlock* memBlock = new MemBlock((char*)ptr, bufferSize, true);
+    if(mapWidth==0)mapWidth=self->mWorldWidth-srcX;if(mapHeight==0)mapHeight=self->mWorldHeight-srcY;
+    uint8* dataPtr=self->getMapData(mapWidth,mapHeight,srcX,srcY);
+    MemBlock* memBlock=new MemBlock(reinterpret_cast<char*>(dataPtr),size_t(mapWidth)*mapHeight,true);
 	RETURN_CPP_OBJECT(memBlock, MemBlock);
+    } catch(const std::exception& error){THROW_ERR(error.what());}
+
 	END
 METHOD_IMPL(TileLayer, GetTileSetImage)
 	METHOD_SIGNATURE("", [object Image*], 0, ());
@@ -214,6 +220,7 @@ METHOD_IMPL(TileLayer, GetTileSize)
 	END
 METHOD_IMPL(TileLayer, SetTileTypeAt)
 	METHOD_SIGNATURE("", undefined, 0, ([number int] x, [number int] y, [number uint] t, [number uint] facing = facing_Ignore));
+    try {
     REQUIRE_ARG_MIN_COUNT(3);
     REQUIRE_INT32_ARG(1, x);
     REQUIRE_INT32_ARG(2, y);
@@ -221,6 +228,8 @@ METHOD_IMPL(TileLayer, SetTileTypeAt)
     OPTIONAL_UINT32_ARG(4, facing, (uint32) TileLayer::facing_Ignore);
 	self->setTileTypeAt(x, y, t, (TileLayer::TFacing) facing);
 	NO_RETURN;
+    } catch(const std::exception& error){THROW_ERR(error.what());}
+
 	END
 METHOD_IMPL(TileLayer, CheckCollision)
 	METHOD_SIGNATURE("", number, 0, ([object Sprite*] movingSprite, [number uint] alphaThreshold = 128, boolean shortCircuit = true));
@@ -353,6 +362,11 @@ METHOD_IMPL(TileLayer, OnFadeOutComplete)
 	RETURN_CPP_OBJECT(handler, IEventHandler);
 	END
 
+METHOD_IMPL(TileLayer, OnMouseMove)
+    METHOD_SIGNATURE("Observe Sprite hover movement bubbling through this layer.", [object IEventHandler*], 1, (function func));
+    REQUIRE_ARG_COUNT(1);REQUIRE_FUNCTION_ARG(1,func);
+    auto* handler=new ScriptTouchEventHandler(func,pdg::Sprite::touch_MouseMove);
+    self->addHandler(handler,pdg::eventType_SpriteTouch);RETURN_CPP_OBJECT(handler,IEventHandler);END
 METHOD_IMPL(TileLayer, OnMouseEnter)
 	METHOD_SIGNATURE("", [object IEventHandler*], 1, (function func));
 	REQUIRE_ARG_COUNT(1);
@@ -560,3 +574,5 @@ CPP_MANAGED_CONSTRUCTOR_IMPL(TileLayer)
 // @pdg-member {"name":"TileLayer.checkCollision","native_binding":{"browser":{"generate":false}}}
 
 // @pdg-member {"name":"TileLayer.getMapData","native_binding":{"browser":{"generate":false}}}
+
+// @pdg-contract {"name":"TileLayer.onMouseMove","value":{"params":{"func":{"schema":"SpriteTouchNotificationCallback"}}}}

@@ -31,7 +31,7 @@
   <td id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">Pixel Dust Game Engine
-   &#160;<span id="projectnumber">v1.2.0</span>
+   &#160;<span id="projectnumber">v1.3.0</span>
    </div>
   </td>
  </tr>
@@ -151,17 +151,18 @@ document.addEventListener('DOMContentLoaded', codefold.init);
   <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#ae3e8208c36c0f6d09bc6058e2b377bd3">Polygon</a>(const Polygon &amp;)=delete</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#aa502b594a737a49ef3dfcd93538c9a49">Port</a> class</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"><span class="mlabel">friend</span></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#aa051ca685529fb08153807db71d957f6">removePoint</a>(size_t index)</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#abb580ae38102e06fcaa2ca79a0d51727">rotate</a>(float radians)</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#a725579ee451d88dc35857377ada940fb">rotate</a>(float radians, const Point &amp;centerOffset)</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#aa7acfa269c28e4b39e0a2c085d6bc88b">rotateAround</a>(float radians, const Point &amp;centerPoint)</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#aae5435bdf36691119d6521faa48a97e0">scale</a>(float factor)</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#a56228c1a06544df889eaaf71b86c0984">scaleAround</a>(float factor, const Point &amp;centerPoint)</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#a454fb4e230a797520995611ad5b59b1f">setPoint</a>(size_t index, const Point &amp;p)</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#a95d274c50b68d917c4f4bdfd93abfe5d">tessellate</a>() const</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#a6441377a11680bca5ce0b9acab17446b">triangulate</a>() const</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#a13e5ad9191fe725e97cab1538cc0dc03">unionWith</a>(const Polygon &amp;other) const</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#a0c0bb0e16c051ba5fd22c6479f0dbe1b">vertScale</a>(float factor)</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#a36bec66f3482afd4c69ca840a949f1f8">~Polygon</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"><span class="mlabel">inline</span></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#a5600b45b30fdda84b6ba824237af1af4">replacePoints</a>(const std::vector&lt; Point &gt; &amp;points)</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#abb580ae38102e06fcaa2ca79a0d51727">rotate</a>(float radians)</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#a725579ee451d88dc35857377ada940fb">rotate</a>(float radians, const Point &amp;centerOffset)</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#aa7acfa269c28e4b39e0a2c085d6bc88b">rotateAround</a>(float radians, const Point &amp;centerPoint)</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#aae5435bdf36691119d6521faa48a97e0">scale</a>(float factor)</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#a56228c1a06544df889eaaf71b86c0984">scaleAround</a>(float factor, const Point &amp;centerPoint)</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#a454fb4e230a797520995611ad5b59b1f">setPoint</a>(size_t index, const Point &amp;p)</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#a95d274c50b68d917c4f4bdfd93abfe5d">tessellate</a>() const</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#a6441377a11680bca5ce0b9acab17446b">triangulate</a>() const</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#a13e5ad9191fe725e97cab1538cc0dc03">unionWith</a>(const Polygon &amp;other) const</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#a0c0bb0e16c051ba5fd22c6479f0dbe1b">vertScale</a>(float factor)</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_polygon.html#a36bec66f3482afd4c69ca840a949f1f8">~Polygon</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_polygon.html">Polygon</a></td><td class="entry"><span class="mlabel">inline</span></td></tr>
 </table></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

@@ -5,12 +5,100 @@
 var own = Object.prototype.hasOwnProperty;
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
 
+// Project source contracts onto a captured runtime. Unavailable classes cannot
+// leak through optional arguments or event payloads into a headless consumer.
+function project(api) {
+    var classes = Object.create(null);
+    api.interface.forEach(function(item) { if (item.type === 'class') classes[item.name] = true; });
+    var schemas = api.schemas || {}, invalid = Object.create(null), unavailable = [];
+    function supported(value) {
+        if (!value || typeof value !== 'object') return true;
+        if (value.variants) {
+            var variant = value.variants.filter(function(item) { return item.runtimes.indexOf(api.runtime_profile.runtime) >= 0; })[0];
+            return !!variant && supported(variant);
+        }
+        if (value.schema && invalid[value.schema]) return false;
+        if (invalid[value.type] || invalid[value.returns]) return false;
+        function typed(contract) {
+            return contract && ['schema','type','builtin','items','values','one_of','variants','promise','literal'].some(function(key) { return own.call(contract,key); });
+        }
+        var match = /^object (\w+)$/.exec(value.type || '');
+        if (match && !typed(value.contract || value.value_contract) && (!classes[match[1]] && !schemas[match[1]] || invalid[match[1]])) return false;
+        match = /^object (\w+)$/.exec(value.returns || '');
+        if (match && !typed(value.returns_contract) && (!classes[match[1]] && !schemas[match[1]] || invalid[match[1]])) return false;
+        return Object.keys(value).every(function(key) {
+            return key === 'variants' || supported(value[key]);
+        });
+    }
+    var changed;
+    do {
+        changed = false;
+        Object.keys(schemas).forEach(function(name) {
+            if (invalid[name] || schemas[name].kind === 'event_map') return;
+            if (!supported(schemas[name])) { invalid[name] = true; changed = true; }
+        });
+    } while (changed);
+    Object.keys(schemas).forEach(function(name) {
+        if (schemas[name].kind !== 'event_map') return;
+        Object.keys(schemas[name].entries).forEach(function(key) {
+            if (!supported(schemas[name].entries[key])) delete schemas[name].entries[key];
+        });
+    });
+    function members(items, owner) {
+        return items.filter(function(item) {
+            if (item.interface) { item.interface = members(item.interface, item.name); return true; }
+            if (item.params) {
+                var overloaded = Array.isArray(item.params[0]);
+                var variants = overloaded ? item.params : [item.params];
+                variants = variants.map(function(params) {
+                    params = params.slice();
+                    while (params.length && params[params.length - 1].optional && !supported(params[params.length - 1])) params.pop();
+                    return params;
+                }).filter(supported);
+                if (variants.length) item.params = overloaded ? variants : variants[0];
+                else { unavailable.push(owner + '.' + item.name); return false; }
+            }
+            if (!supported(item)) { unavailable.push(owner + '.' + item.name); return false; }
+            return true;
+        });
+    }
+    api.interface = members(api.interface, api.name);
+    // Only reachable schemas impose dependencies (in particular @types/node).
+    var used = Object.create(null);
+    function visit(value) {
+        if (!value || typeof value !== 'object') return;
+        if (value.variants) {
+            value.variants.filter(function(v) { return v.runtimes.indexOf(api.runtime_profile.runtime) >= 0; }).forEach(visit);
+            return;
+        }
+        var names = [];
+        if (value.schema) names.push(value.schema);
+        if (schemas[value.type]) names.push(value.type);
+        if (schemas[value.returns]) names.push(value.returns);
+        [value.type, value.returns].forEach(function(type) {
+            var match = /^object (\w+)$/.exec(type || '');
+            if (match && schemas[match[1]]) names.push(match[1]);
+        });
+        if (value.extends) names = names.concat(value.extends);
+        names.forEach(function(name) {
+            if (!schemas[name] || used[name]) return;
+            used[name] = true; visit(schemas[name]);
+        });
+        Object.keys(value).forEach(function(key) { visit(value[key]); });
+    }
+    visit(api.interface);
+    Object.keys(schemas).forEach(function(name) { if (!used[name]) delete schemas[name]; });
+    api.unavailable_members = unavailable.sort();
+    return api;
+}
+
 function install(exports, declarations, runtimeProfile) {
     function inventory() {
         var api = clone(declarations);
         if (runtimeProfile) api.runtime_profile = clone(runtimeProfile);
         api.interface = api.interface.filter(function(member) {
-            return !member.internal && own.call(exports, member.name);
+            return !member.internal && own.call(exports, member.name) &&
+                (!member.runtimes || !runtimeProfile || member.runtimes.indexOf(runtimeProfile.runtime) >= 0);
         });
         if (api.contract_coverage) {
             var applied = [], unavailable = api.contract_coverage.unavailable.slice();
@@ -21,7 +109,23 @@ function install(exports, declarations, runtimeProfile) {
             api.contract_coverage.unavailable = unavailable;
         }
         api.interface.forEach(function(member) {
-            if (member.interface) member.interface = member.interface.filter(function(item) { return !item.internal; });
+            if (member.interface) member.interface = member.interface.filter(function(item) {
+                if (item.internal) return false;
+                // Native members are installed on prototypes (including inherited
+                // descriptors), or on the constructor for static members. Never
+                // read a property value: native getters may require a live owner.
+                if (item.type === 'constructor') return true;
+                var exported = Object.getOwnPropertyDescriptor(exports, member.name);
+                var constructor = exported && exported.value;
+                var prototype = constructor && Object.getOwnPropertyDescriptor(constructor, 'prototype');
+                var target = item.static ? constructor : prototype && prototype.value;
+                if ((!member.native || item.native === false) && (item.type !== 'function' || item.instance)) return true; // source-owned JS instance fields/closures
+                while (target) {
+                    if (Object.getOwnPropertyDescriptor(target, item.name)) return true;
+                    target = Object.getPrototypeOf(target);
+                }
+                return false;
+            });
             if (member.type === 'class' || member.type === 'function') return;
             var descriptor = Object.getOwnPropertyDescriptor(exports, member.name);
             // Constants can vary with the build. Accessors remain unevaluated.
@@ -30,7 +134,7 @@ function install(exports, declarations, runtimeProfile) {
                 member.value = descriptor.value;
             else delete member.value;
         });
-        return api;
+        return runtimeProfile ? project(api) : api;
     }
 /* @pdg-member
 {
@@ -112,6 +216,7 @@ function install(exports, declarations, runtimeProfile) {
 }
 
 exports.install = install;
+exports.project = project;
 
 /* @pdg-schema
 {

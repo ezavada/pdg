@@ -1,3 +1,5 @@
+These historical measurements used the former explicit wheel fixture. The current benchmark uses the generated three-Part arm fixture; its results must be measured separately.
+
 # Articulated rig measurements — 2026-09-25
 
 Local native run on Apple M5 Max, macOS 26.7 (25G229), using the optimized

@@ -304,12 +304,15 @@ describe("MVC Application Framework", function() {
 
       const button = new Button(controller, new pdg.Rect(0, 0, 100, 30), 7,
         -1, -1, null, 42);
-      button.setAttributes(new ControlAttributes()
+      button.updateAttributes(new ControlAttributes()
         .stateForeground(ControlState.Pressed, localColor));
 
       expect(controller.requestedControls[0]).toEqual({ type: ControlType.Button, styleId: 42 });
       expect(button.getAttributes().state(ControlState.Normal).foreground).toBe(themedColor);
       expect(button.getAttributes().state(ControlState.Pressed).foreground).toBe(localColor);
+      button.resetAttributes(new ControlAttributes().stateForeground(ControlState.Normal,localColor));
+      expect(button.getAttributes().state(ControlState.Normal).foreground).toBe(localColor);
+      expect(button.getAttributes().state(ControlState.Pressed).foreground).not.toBe(localColor);
     });
 
     it("should run ControlAttributes click behavior", function() {
@@ -317,7 +320,7 @@ describe("MVC Application Framework", function() {
       const controller = new TestController(app, app.graphicsMgr.getMainPort());
       let clicks = 0;
       const button = new Button(controller, new pdg.Rect(0, 0, 100, 30), 7);
-      button.setAttributes(new ControlAttributes().clickRoutine(() => { clicks++; }));
+      button.updateAttributes(new ControlAttributes().clickRoutine(() => { clicks++; }));
 
       button.doLeftClick({}, 7, 7);
 
@@ -590,7 +593,7 @@ describe("MVC Application Framework", function() {
       const app = new TestApplication(), controller = new TestController(app,app.graphicsMgr.getMainPort());
       const radio = new RadioButton(controller,new pdg.Rect(10,10,310,50),-1,3);
       let clicks=0;
-      radio.setAttributes(new ControlAttributes().clickRoutine(()=>++clicks));
+      radio.updateAttributes(new ControlAttributes().clickRoutine(()=>++clicks));
       radio.setEnabled(false);
       const info={mousePos:new pdg.Point(150,30),lastClickElapsed:1000};
       controller.onMouseDown(info);controller.onMouseUp(info);
@@ -746,6 +749,33 @@ describe("MVC Application Framework", function() {
   });
 
   describe("EditText", function() {
+
+    function editorForInput(text) {
+      // Keyboard editing has no dependency on a graphics window.
+      const editor=Object.create(EditText.prototype);
+      Object.assign(editor,{text:'',maxChars:256,allowedKeys:'',blockedKeys:'',mbHasFocus:true});
+      editor.setText(text);return editor;
+    }
+    it('uses PDG Unicode arrow events and inserts at the caret',function() {
+      const editor=editorForInput('AB');
+      editor.doKeyPress({unicode:28});editor.doKeyPress({unicode:88});
+      expect(editor.getText()).toEqual('AXB');
+      editor.doKeyPress({unicode:28,shift:true});editor.doKeyPress({unicode:127});
+      expect(editor.getText()).toEqual('AB');
+    });
+    it('moves and deletes whole Unicode graphemes',function() {
+      const editor=editorForInput('e\u0301👩‍💻');
+      editor.doKeyPress({unicode:8});expect(editor.getText()).toEqual('e\u0301');
+      editor.doKeyPress({unicode:2});editor.doKeyPress({unicode:127});expect(editor.getText()).toEqual('');
+    });
+    it('selects, replaces, undoes, and redoes text with PDG modifier events',function() {
+      const editor=editorForInput('Before');
+      editor.doKeyPress({unicode:65,meta:true});editor.doKeyPress({unicode:88});
+      expect(editor.getText()).toEqual('X');
+      editor.doKeyPress({unicode:90,meta:true});expect(editor.getText()).toEqual('Before');
+      editor.doKeyPress({unicode:90,meta:true,shift:true});expect(editor.getText()).toEqual('X');
+    });
+
 
     it("should create and manage EditText properties", function() {
       console.log('* Testing EditText...');
@@ -1068,6 +1098,167 @@ describe("MVC Application Framework", function() {
   });
 
   describe("MessageView", function() {
+
+    function textFixture(message, width = 60, height = 50) {
+      const app = new TestApplication(), port = app.graphicsMgr.getMainPort();
+      const controller = new TestController(app, port);
+      const font = { getFontHeight: size => size, getFontLeading: () => 0, getFontAscent: size => size * .75 };
+      port.getCurrentFont = () => font;
+      let measurements = 0;
+      port.getTextWidth = text => { ++measurements; return Array.from(text).length * 10; };
+      const draws = [];
+      port.drawText = (text, point, attrs) => draws.push({text, point, attrs});
+      const view = new MessageView(controller, new pdg.Rect(100, 50, 100 + width, 50 + height), message);
+      view.setMargins({left: 5, right: 5, top: 5, bottom: 5});
+      return {view, port, draws, measurements: () => measurements};
+    }
+
+    it('retains measurements across queries, drawing, scrolling and movement', function() {
+      const fixture = textFixture('alpha beta gamma'), view = fixture.view;
+      expect(view.getWrappedLines()).toEqual(['alpha', 'beta', 'gamma']);
+      const count = fixture.measurements();
+      view.getTextLayout(); view.drawMessageText(); view.getLineCount();
+      view.setScrollOffset(2); view.getTextHit(view.localToGlobal(new pdg.Point(15, 7)));
+      view.moveBy(10, 20); view.getTextLayout();
+      expect(fixture.measurements()).toBe(count);
+      expect(fixture.draws.length).toBe(3);
+      expect(fixture.draws[0].attrs.getTextStyle() & 48).toBe(0);
+      expect(fixture.port.getClipRect().equals(fixture.port.getDrawingArea())).toBe(true);
+      const snapshot = view.getTextLayout(); snapshot.lines[0].advances[0] = 999;
+      expect(view.getTextLayout().lines[0].advances[0]).toBe(0);
+    });
+
+    it('reflows text, width, margins and inherited appearance before drawing', function() {
+      const fixture = textFixture('alpha beta'), view = fixture.view;
+      expect(view.getLineCount()).toBe(2);
+      view.setViewArea(new pdg.Rect(100, 50, 210, 100));
+      expect(view.getWrappedLines()).toEqual(['alpha beta']);
+      view.message = 'one two three';
+      expect(view.getWrappedLines()).toEqual(['one two', 'three']);
+      view.margins.right = 55;
+      expect(view.getWrappedLines()).toEqual(['one', 'two', 'three']);
+      let count = fixture.measurements(); view.textStyle(pdg.textStyle_Bold); view.getTextLayout();
+      expect(fixture.measurements() > count).toBe(true);
+      count = fixture.measurements(); view.textSize(20); view.getTextLayout();
+      expect(fixture.measurements() > count).toBe(true);
+      count = fixture.measurements(); view.setTextColor(new pdg.Color(1,0,0)); view.getTextLayout();
+      expect(fixture.measurements()).toBe(count);
+    });
+
+    it('preserves explicit empty lines and splits long words at code point boundaries', function() {
+      const view = textFixture('ab\r\n\n😀😀😀\n', 30).view;
+      expect(view.getWrappedLines()).toEqual(['ab', '', '😀😀', '😀', '']);
+      const lines = view.getTextLayout().lines;
+      expect(lines[2].start).toBe(5); expect(lines[2].end).toBe(9);
+      expect(lines[2].offsets).toEqual([5,7,9]);
+      view.setWordWrap(false);
+      expect(view.getWrappedLines()).toEqual(['ab', '', '😀😀😀', '']);
+      view.setWordWrap(true); view.setViewArea(new pdg.Rect(100,50,105,100));
+      expect(view.getWrappedLines()).toEqual(['a','b','','😀','😀','😀','']);
+      view.clear(); expect(view.getLineCount()).toBe(0);
+    });
+
+    it('uses retained per-line alignment for drawing and transformed text hits', function() {
+      const fixture = textFixture('ab\ncd', 110), view = fixture.view;
+      view.setTextAlignment('textStyle_Centered');
+      expect(view.getTextLayout().lines[0].x).toBe(45);
+      view.setTextAlignment(pdg.textStyle_RightJustified);
+      expect(view.getTextLayout().lines[0].x).toBe(85);
+      view.drawMessageText();
+      expect(fixture.draws[0].point.x).toBe(185);
+      view.setRotation(.4); view.setFlipX(true);
+      const count = fixture.measurements();
+      const hit = view.getTextHit(view.localToGlobal(new pdg.Point(96,20)));
+      expect(hit.lineIndex).toBe(1); expect(hit.characterIndex).toBe(4);
+      expect(view.getTextHit(view.localToGlobal(new pdg.Point(10,20)))).toBe(null);
+      expect(fixture.measurements()).toBe(count);
+    });
+
+    it('updates scroll limits and maxLines without a draw', function() {
+      const view = textFixture('a\nb\nc\nd', 60, 30).view;
+      expect(view.isScrollingNeeded()).toBe(true);
+      view.setScrollPercentage(1);
+      const layout = view.getTextLayout();
+      expect(view.getScrollOffset()).toBe(layout.contentHeight - layout.height);
+      view.setMaxLines(1);
+      expect(view.getTextLayout().lines.length).toBe(1);
+      expect(view.isScrollingNeeded()).toBe(false);
+      expect(view.getScrollOffset()).toBe(0);
+      view.setMaxLines(0); view.setMessage('');
+      expect(view.getTextLayout().contentHeight).toBe(0);
+    });
+
+    it('restores text clipping when drawing fails', function() {
+      const fixture = textFixture('one two');
+      const saved = fixture.port.getClipRect();
+      fixture.port.drawText = function() { throw Error('drawing failed'); };
+      expect(function() { fixture.view.drawMessageText(); }).toThrow();
+      expect(fixture.port.getClipRect().equals(saved)).toBe(true);
+    });
+
+    it('reuses font measurements for aliased browser Font handles', function() {
+      const fixture = textFixture('one two');
+      fixture.port.getCurrentFont = function() {
+        return {id: 7, isAliasOf: other => other.id === 7,
+          getFontHeight: size => size, getFontLeading: () => 0, getFontAscent: size => size};
+      };
+      fixture.view.getTextLayout(); const count = fixture.measurements();
+      fixture.view.getTextLayout();
+      expect(fixture.measurements()).toBe(count);
+    });
+
+    it('reflows message dialog text through the retained MessageView', function() {
+      const fixture = textFixture('unused');
+      const DialogView = framework.MessageDialog.MessageDialogView;
+      const view = new DialogView(fixture.view.controller, new pdg.Rect(100,50,170,110), 'one two three');
+      expect(view.getWrappedLines()).toEqual(['one','two','three']);
+      expect(view.getTextAlignment()).toBe(pdg.textStyle_Centered);
+      view.setViewArea(new pdg.Rect(100,50,260,110));
+      expect(view.getLineCount()).toBe(1);
+      view.setMessage('one\ntwo');
+      expect(view.getLineCount()).toBe(2);
+    });
+
+    if (pdg.hasGraphics) {
+      it('retains real Font measurements and matches drawing and hit coordinates', function() {
+        const app = new TestApplication(), port = pdg.gfx.createOffscreenPort(new pdg.Rect(320,200));
+        const controller = new TestController(app, port);
+        const view = new MessageView(controller, new pdg.Rect(30,20,230,120), 'Retained text\nSecond line');
+        const originalMeasure = port.getTextWidth, originalDraw = port.drawText;
+        let measurements = 0, draws = [];
+        port.getTextWidth = function() { ++measurements; return originalMeasure.apply(this, arguments); };
+        port.drawText = function(text, point, attrs) {
+          draws.push({text,point,attrs}); return originalDraw.call(this,text,point,attrs);
+        };
+        try {
+          view.setTextAlignment(pdg.textStyle_Centered);
+          const layout = view.getTextLayout(), count = measurements;
+          expect(layout.lines.length).toBe(2);
+          view.drawMessageText(); view.getTextLayout();
+          expect(measurements).toBe(count);
+          expect(draws[0].point.x).toBe(30 + layout.lines[0].x);
+          expect(draws[0].point.y).toBe(20 + layout.lines[0].baseline);
+          expect(draws[0].attrs.getTextStyle() & 48).toBe(0);
+          const local = new pdg.Point(layout.lines[1].x + layout.lines[1].width / 2,
+            layout.lines[1].y + 1);
+          view.setRotation(.35); view.setFlipY(true);
+          expect(view.getTextHit(view.localToGlobal(local)).lineIndex).toBe(1);
+          expect(measurements).toBe(count);
+          view.textSize(20); view.getTextLayout();
+          expect(measurements > count).toBe(true);
+          const themedCount = measurements, savedFont = port.getCurrentFont();
+          view.font(pdg.gfx.createFont('Times'));
+          view.getTextLayout();
+          expect(measurements > themedCount).toBe(true);
+          expect(port.getCurrentFont()).toBe(savedFont);
+          const fontCount = measurements; view.getTextLayout();
+          expect(measurements).toBe(fontCount);
+        } finally {
+          port.getTextWidth = originalMeasure; port.drawText = originalDraw;
+          view.destroy(); controller.destroy();
+        }
+      });
+    }
 
     it("should create and manage message view", function() {
       console.log('* Testing MessageView...');

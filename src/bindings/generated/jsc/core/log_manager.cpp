@@ -109,7 +109,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "LogManager";
-            definition.staticFunctions = LogManager_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("LogManager", LogManager_staticFunctions);
             definition.staticValues = LogManager_staticValues;
             definition.callAsConstructor = LogManager_new;
             jsClass = JSClassCreate(&definition);

@@ -1,9 +1,14 @@
 // Regression coverage for the standard-library replacements in the engine.
 #include "pdg/sys/os.h"
 #include "pdg/sys/serializer.h"
+#include "pdg/sys/serializable.h"
 #include "pdg/sys/deserializer.h"
 #include "pdg/sys/timermanager.h"
 #include "pdg/sys/initializer.h"
+#ifndef PDG_NO_GUI
+#include "pdg/sys/drawing.h"
+#include "pdg/sys/sounddefinition.h"
+#endif
 #include "internals.h"
 #include "memblock.h"
 #include "color-utils.h"
@@ -24,6 +29,21 @@
 #include <vector>
 
 namespace {
+class StartupValue : public pdg::Serializable<StartupValue> {
+public:
+    uint32 value = 0;
+    uint32 getMyClassTag() const override { return 0x13571357; }
+    uint32 getSerializedSize(pdg::ISerializer* writer) const override { return writer->sizeof_uint(value); }
+    void serialize(pdg::ISerializer* writer) const override { writer->serialize_uint(value); }
+    void deserialize(pdg::IDeserializer* reader) override { value = reader->deserialize_uint(); }
+};
+// This executable's initializers can run before the engine library's. The
+// registered factory must remain available after every initializer has run.
+const bool registeredBeforeMain = [] {
+    pdg::IDeserializer::registerClass<StartupValue>();
+    return true;
+}();
+
 int assertions = 0;
 void expect(bool ok, const char* message) {
     ++assertions;
@@ -57,6 +77,24 @@ void cssColors() {
     expect(!pdg::parseCssColor(std::string_view("#abc\0junk", 9), color), "embedded null does not truncate input");
 }
 
+void drawingAudioDefinitions() {
+#ifndef PDG_NO_GUI
+    auto drawing=std::unique_ptr<pdg::Drawing>(pdg::Drawing::create());
+    pdg::SoundEmitterDefinition definition;definition.name="inert-audio";
+    definition.resource="intentionally-unavailable-sound.wav";definition.group="unavailable-group";
+    definition.x=25.5;definition.y=-40;definition.from=.125;definition.length=.25;
+    definition.looping=true;definition.startOnActivation=true;definition.spatialMode=1;
+    auto element=std::unique_ptr<pdg::ElementRef>(drawing->addSoundEmitter(definition));
+    pdg::Serializer writer;writer.serializeDrawing(drawing.get());auto input=reader(writer);
+    auto restored=std::unique_ptr<pdg::Drawing>(input->deserializeDrawing());
+    expect(restored->getElementCount()==1,"sound definitions deserialize without resolving resources or groups");
+    auto copy=std::unique_ptr<pdg::ElementRef>(restored->getElement(0));
+    expect(copy->getSoundEmitterDefinition()==definition,"all inert sound configuration survives deserialization");
+    pdg::Serializer second;second.serializeDrawing(restored.get());
+    expect(second.getDataSize()==writer.getDataSize() && !std::memcmp(second.getDataPtr(),writer.getDataPtr(),writer.getDataSize()),"inert sound definitions reserialize without loss");
+#endif
+}
+
 void randomNumbers() {
     // This must be the first RNG call: the old implementation deadlocked here.
     expect(pdg::OS::gameCriticalRandom() == 3499211612u, "unseeded RNG uses the historical default seed");
@@ -83,6 +121,16 @@ void buffers() {
 }
 
 void serialization() {
+    {
+        pdg::Serializer writer;
+        writer.serialize_4u(0x12345678);
+        pdg::Deserializer copied;
+        copied.setDataCopy(writer.getDataPtr(), writer.getDataSize());
+        writer.getDataPtr()[0] ^= 0xff;
+        expect(copied.deserialize_4u() == 0x12345678, "copied reader owns independent bytes");
+        // Destruction must release the copied vector once, without free() on
+        // the same vector allocation. Native drawing imports use this path.
+    }
     const std::array<uint32, 5> floats = {0, 0x80000000u, 0x3f800000u, 0x7f800000u, 0x7fc12345u};
     const std::array<uint64, 5> doubles = {0, 0x8000000000000000ull, 0x3ff0000000000000ull,
         0x7ff0000000000000ull, 0x7ff8123456789abcull};
@@ -211,7 +259,13 @@ bool Initializer::getGraphicsEnvironmentDimensions(Rect, Rect, long& width, long
 }
 int main() {
     try {
-        randomNumbers(); buffers(); serialization(); timing(); filesystem(); cssColors();
+        expect(registeredBeforeMain, "class registration runs before main");
+        StartupValue source;source.value=42;pdg::Serializer writer;writer.serialize_obj(&source);
+        auto input=reader(writer);auto* restored=input->deserialize_obj();
+        expect(dynamic_cast<StartupValue*>(restored) && static_cast<StartupValue*>(restored)->value==42,
+            "startup class factory survives later translation-unit initialization");
+        restored->release();
+        randomNumbers(); buffers(); serialization(); timing(); filesystem(); cssColors(); drawingAudioDefinitions();
         std::cout << "Standard library: " << assertions << " assertions passed\n";
         return EXIT_SUCCESS;
     } catch (const std::exception& error) {

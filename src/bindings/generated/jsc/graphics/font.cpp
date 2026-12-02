@@ -89,7 +89,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "Font";
-            definition.staticFunctions = Font_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("Font", Font_staticFunctions);
             definition.staticValues = Font_staticValues;
             definition.callAsConstructor = Font_new;
             jsClass = JSClassCreate(&definition);

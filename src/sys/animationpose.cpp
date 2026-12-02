@@ -65,15 +65,15 @@ AnimationTransform AnimationTransform::interpolate(const AnimationTransform& fro
     return result;
 }
 
-std::shared_ptr<const AnimationRig> AnimationRig::create(std::vector<AnimationBone> bones,
-        std::vector<AnimationSocket> sockets, uint64_t revision, std::vector<AnimationBinding> bindings) {
-    return std::shared_ptr<const AnimationRig>(new AnimationRig(std::move(bones), std::move(sockets), revision, std::move(bindings)));
+std::shared_ptr<const AnimationRigDefinition> AnimationRigDefinition::create(std::vector<AnimationBone> bones,
+        std::vector<AnimationSocket> sockets, uint64_t revision, std::vector<RigObject> bindings) {
+    return std::shared_ptr<const AnimationRigDefinition>(new AnimationRigDefinition(std::move(bones), std::move(sockets), revision, std::move(bindings)));
 }
 
-AnimationRig::AnimationRig(std::vector<AnimationBone> bones, std::vector<AnimationSocket> sockets, uint64_t revision,
-        std::vector<AnimationBinding> bindings)
+AnimationRigDefinition::AnimationRigDefinition(std::vector<AnimationBone> bones, std::vector<AnimationSocket> sockets, uint64_t revision,
+        std::vector<RigObject> bindings)
     : mRevision(revision), mBones(std::move(bones)), mSockets(std::move(sockets)), mBindings(std::move(bindings)) {
-    if (revision == 0 || mBones.size() >= animation_NoBone || mSockets.size() >= animation_NoSocket || mBindings.size() >= animation_NoBinding)
+    if (revision == 0 || mBones.size() >= animation_NoBone || mSockets.size() >= animation_NoSocket || mBindings.size() >= rigObject_None)
         throw std::invalid_argument("Invalid animation rig revision or size");
     std::vector<std::vector<AnimationBoneId>> children(mBones.size());
     mEvaluationOrder.reserve(mBones.size());
@@ -97,7 +97,7 @@ AnimationRig::AnimationRig(std::vector<AnimationBone> bones, std::vector<Animati
         for (AnimationBoneId child : next) mEvaluationOrder.push_back(child);
     }
     if (mEvaluationOrder.size() != mBones.size()) throw std::invalid_argument("Animation rig contains a parent cycle");
-    for (AnimationBindingId id = 0; id < mBindings.size(); ++id) {
+    for (RigObjectId id = 0; id < mBindings.size(); ++id) {
         const auto& binding = mBindings[id];
         validate(binding.reference);
         if (binding.hasImageBounds && (!std::isfinite(binding.imageWidth) || !std::isfinite(binding.imageHeight)
@@ -107,8 +107,8 @@ AnimationRig::AnimationRig(std::vector<AnimationBone> bones, std::vector<Animati
             throw std::invalid_argument("Animation binding names must be nonempty and unique");
         if (binding.bone != animation_NoBone && binding.bone >= mBones.size())
             throw std::invalid_argument("Invalid animation binding parent");
-        if (binding.kind != animationBinding_Image && binding.kind != animationBinding_Point
-            && binding.kind != animationBinding_Box) throw std::invalid_argument("Invalid animation binding kind");
+        if (binding.kind != rigObject_Image && binding.kind != rigObject_Point
+            && binding.kind != rigObject_Box) throw std::invalid_argument("Invalid animation binding kind");
     }
     for (AnimationSocketId id = 0; id < mSockets.size(); ++id) {
         const auto& socket = mSockets[id];
@@ -117,30 +117,30 @@ AnimationRig::AnimationRig(std::vector<AnimationBone> bones, std::vector<Animati
             throw std::invalid_argument("Animation socket names must be nonempty and unique");
         if (socket.bone != animation_NoBone && socket.bone >= mBones.size())
             throw std::invalid_argument("Invalid animation socket parent");
-        if (socket.binding != animation_NoBinding && (socket.binding >= mBindings.size()
-            || mBindings[socket.binding].kind != animationBinding_Point
-            || mBindings[socket.binding].bone != socket.bone))
+        if (socket.rigObject != rigObject_None && (socket.rigObject >= mBindings.size()
+            || mBindings[socket.rigObject].kind != rigObject_Point
+            || mBindings[socket.rigObject].bone != socket.bone))
             throw std::invalid_argument("Invalid animated socket binding");
     }
 }
 
-AnimationBindingId AnimationRig::findBinding(const std::string& name) const {
+RigObjectId AnimationRigDefinition::findRigObject(const std::string& name) const {
     const auto found = mBindingNames.find(name);
-    return found == mBindingNames.end() ? animation_NoBinding : found->second;
+    return found == mBindingNames.end() ? rigObject_None : found->second;
 }
-const AnimationBinding& AnimationRig::getBinding(AnimationBindingId id) const { return mBindings.at(id); }
-AnimationBoneId AnimationRig::findBone(const std::string& name) const {
+const RigObject& AnimationRigDefinition::getRigObject(RigObjectId id) const { return mBindings.at(id); }
+AnimationBoneId AnimationRigDefinition::findBone(const std::string& name) const {
     const auto found = mBoneNames.find(name);
     return found == mBoneNames.end() ? animation_NoBone : found->second;
 }
-AnimationSocketId AnimationRig::findSocket(const std::string& name) const {
+AnimationSocketId AnimationRigDefinition::findSocket(const std::string& name) const {
     const auto found = mSocketNames.find(name);
     return found == mSocketNames.end() ? animation_NoSocket : found->second;
 }
-const AnimationBone& AnimationRig::getBone(AnimationBoneId id) const { return mBones.at(id); }
-const AnimationSocket& AnimationRig::getSocket(AnimationSocketId id) const { return mSockets.at(id); }
+const AnimationBone& AnimationRigDefinition::getBone(AnimationBoneId id) const { return mBones.at(id); }
+const AnimationSocket& AnimationRigDefinition::getSocket(AnimationSocketId id) const { return mSockets.at(id); }
 
-AnimationPose::AnimationPose(std::shared_ptr<const AnimationRig> rig) : mRig(std::move(rig)) {
+AnimationPose::AnimationPose(std::shared_ptr<const AnimationRigDefinition> rig) : mRig(std::move(rig)) {
     if (!mRig) throw std::invalid_argument("Animation pose requires a rig");
     mGlobal.resize(mRig->getBoneCount());
     mDirty.resize(mRig->getBoneCount(), true);
@@ -205,27 +205,27 @@ AnimationTransform AnimationPose::getWorldTransform(AnimationBoneId id, const An
 }
 AnimationTransform AnimationPose::getSocketTransform(AnimationSocketId id) const {
     const auto& socket = mRig->getSocket(id);
-    if (socket.binding != animation_NoBinding) return getBindingTransform(socket.binding);
+    if (socket.rigObject != rigObject_None) return getRigObjectTransform(socket.rigObject);
     return socket.bone == animation_NoBone ? socket.local : AnimationTransform::compose(getGlobalTransform(socket.bone), socket.local);
 }
 AnimationTransform AnimationPose::getWorldSocketTransform(AnimationSocketId id, const AnimationTransform& root) const {
     const auto& socket = mRig->getSocket(id);
-    if (socket.binding != animation_NoBinding) return getWorldBindingTransform(socket.binding, root);
+    if (socket.rigObject != rigObject_None) return getWorldRigObjectTransform(socket.rigObject, root);
     return AnimationTransform::compose(socket.bone == animation_NoBone ? root
         : getWorldTransform(socket.bone, root), socket.local);
 }
-AnimationTransform AnimationPose::getBindingLocalTransform(AnimationBindingId id) const { return mBindingLocal.at(id); }
-void AnimationPose::setBindingLocalTransform(AnimationBindingId id, const AnimationTransform& transform) {
+AnimationTransform AnimationPose::getRigObjectLocalTransform(RigObjectId id) const { return mBindingLocal.at(id); }
+void AnimationPose::setRigObjectLocalTransform(RigObjectId id, const AnimationTransform& transform) {
     validate(transform);
     mBindingLocal.at(id) = transform;
 }
-AnimationTransform AnimationPose::getBindingTransform(AnimationBindingId id) const {
-    const auto& binding = mRig->getBinding(id);
+AnimationTransform AnimationPose::getRigObjectTransform(RigObjectId id) const {
+    const auto& binding = mRig->getRigObject(id);
     return binding.bone == animation_NoBone ? mBindingLocal[id]
         : AnimationTransform::compose(getGlobalTransform(binding.bone), mBindingLocal[id]);
 }
-AnimationTransform AnimationPose::getWorldBindingTransform(AnimationBindingId id, const AnimationTransform& root) const {
-    const auto& binding = mRig->getBinding(id);
+AnimationTransform AnimationPose::getWorldRigObjectTransform(RigObjectId id, const AnimationTransform& root) const {
+    const auto& binding = mRig->getRigObject(id);
     return AnimationTransform::compose(binding.bone == animation_NoBone ? root
         : getWorldTransform(binding.bone, root), mBindingLocal[id]);
 }

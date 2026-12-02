@@ -1,0 +1,64 @@
+.TH "InputContext" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+InputContext \- Own action definitions and stable binding slots for an input context\&. Create through InputManager\&.createContext(name)\&. defineAction returns a numeric handle; bind, overrideBinding, updateBounds and resetOverrides return this\&. Context names must be unique; duplicate action or binding IDs throw TypeError\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBInputContext\fP \fBbind\fP (string action, \fBInputBinding\fP binding)"
+.br
+.ti -1c
+.RI "number \fBdefineAction\fP (string name, \fBInputActionOptions\fP options)"
+.br
+.ti -1c
+.RI "\fBInputContext\fP \fBoverrideBinding\fP (string action, string slot, \fBInputBinding\fP binding)"
+.br
+.ti -1c
+.RI "\fBInputContext\fP \fBresetOverrides\fP (string action=undefined)"
+.br
+.ti -1c
+.RI "\fBInputContext\fP \fBupdateBounds\fP (string action, string slot, \fBInputBounds\fP bounds)"
+.br
+.in -1c
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "string \fBname\fP"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+Own action definitions and stable binding slots for an input context\&. Create through InputManager\&.createContext(name)\&. defineAction returns a numeric handle; bind, overrideBinding, updateBounds and resetOverrides return this\&. Context names must be unique; duplicate action or binding IDs throw TypeError\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "\fBInputContext\fP bind (string action, \fBInputBinding\fP binding)"
+
+.SS "number defineAction (string name, \fBInputActionOptions\fP options)"
+
+.PP
+References \fBname\fP\&.
+.SS "\fBInputContext\fP overrideBinding (string action, string slot, \fBInputBinding\fP binding)"
+
+.SS "\fBInputContext\fP resetOverrides (string action = \fRundefined\fP)"
+
+.SS "\fBInputContext\fP updateBounds (string action, string slot, \fBInputBounds\fP bounds)"
+
+.SH "Member Data Documentation"
+.PP 
+.SS "string name"
+Read-only property\&. 
+.PP
+Referenced by \fBdefineAction()\fP\&.
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

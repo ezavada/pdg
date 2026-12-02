@@ -49,7 +49,7 @@ jswrap::ObjectWrap* safe_unwrap_object_wrap(v8::Local<v8::Object> handle) {
     if (handle.IsEmpty() || (handle->InternalFieldCount() <= 0)) {
         return 0;
     }
-    void* ptr = handle->GetAlignedPointerFromInternalField(0);
+    void* ptr = handle->GetAlignedPointerFromInternalField(0, v8::kEmbedderDataTypeTagDefault);
     if (!ptr) {
         return 0;
     }
@@ -112,14 +112,16 @@ v8::Persistent<v8::Object> gNetConnectionPrototype;
 
 const char* v8_GetFunctionName(v8::Local<v8::Function> func) {
     static std::string result_;
-    v8::String::Utf8Value funcNameStr(func->GetIsolate(), func->GetName()->ToString(func->GetIsolate()->GetCurrentContext()).ToLocalChecked());
+    v8::Isolate* isolate = v8::Isolate::GetCurrent();
+    v8::String::Utf8Value funcNameStr(isolate, func->GetName()->ToString(isolate->GetCurrentContext()).ToLocalChecked());
     result_ = *funcNameStr;
     return result_.c_str();
 }
 
 const char* v8_GetFunctionFileAndLine(v8::Local<v8::Function> func) {
     static std::string result_;
-    v8::String::Utf8Value resNameStr(func->GetIsolate(), func->GetScriptOrigin().ResourceName()->ToString(func->GetIsolate()->GetCurrentContext()).ToLocalChecked());
+    v8::Isolate* isolate = v8::Isolate::GetCurrent();
+    v8::String::Utf8Value resNameStr(isolate, func->GetScriptOrigin().ResourceName()->ToString(isolate->GetCurrentContext()).ToLocalChecked());
     result_ = *resNameStr;
     
     // Add line number if available
@@ -134,7 +136,8 @@ const char* v8_GetFunctionFileAndLine(v8::Local<v8::Function> func) {
 
 const char* v8_GetObjectClassName(v8::Local<v8::Object> obj) {
     static std::string result_;
-    v8::String::Utf8Value nameStr(obj->GetIsolate(), obj->GetConstructorName());
+    v8::Isolate* isolate = v8::Isolate::GetCurrent();
+    v8::String::Utf8Value nameStr(isolate, obj->GetConstructorName());
     result_ = *nameStr;
     return result_.c_str();
 }
@@ -600,7 +603,7 @@ v8_ValueToSpline(v8::Isolate* isolate, v8::Local<v8::Value> val) {
 	if (!val->IsObject()) return nullptr;
 	v8::Local<v8::Object> obj = val->ToObject(isolate->GetCurrentContext()).ToLocalChecked();
 	if (obj->InternalFieldCount() > 0) {
-		return static_cast<pdg::Spline*>(obj->GetAlignedPointerFromInternalField(0));
+		return static_cast<pdg::Spline*>(obj->GetAlignedPointerFromInternalField(0, v8::kEmbedderDataTypeTagDefault));
 	}
 	return nullptr;
 }
@@ -613,7 +616,7 @@ v8::Local<v8::Object> v8_ObjectCreateEmpty(v8::Isolate* isolate, void* privateDa
         t->SetInternalFieldCount(1);
         obj = t->NewInstance(isolate->GetCurrentContext()).ToLocalChecked();
         assert(obj->InternalFieldCount() > 0);
-  		obj->SetAlignedPointerInInternalField(0, privateDataPtr);
+        obj->SetAlignedPointerInInternalField(0, privateDataPtr, v8::kEmbedderDataTypeTagDefault);
   	} else {
   		obj = v8::Object::New(isolate);
   	}

@@ -1,0 +1,17 @@
+<map id="TileDrawContext" name="TileDrawContext">
+<area shape="rect" id="Node000001" title=" " alt="" coords="127,289,246,314"/>
+<area shape="rect" id="Node000002" href="$structpdg_1_1_hex_coord.html" title=" " alt="" coords="5,184,86,210"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="67,219,116,262,160,288,155,289,113,267,65,224"/>
+<area shape="rect" id="Node000003" href="$classpdg_1_1_port.html" title="Drawing and setter operations return this port by reference for chaining." alt="" coords="110,184,155,210"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="143,223,162,263,179,289,174,288,157,266,140,227"/>
+<area shape="rect" id="Node000004" href="$classpdg_1_1_renderer.html" title="Drawing operations return the renderer by reference for chaining." alt="" coords="94,80,168,106"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="133,119,135,185,129,183,130,124"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="180,177,309,218"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="228,230,195,290,192,286,223,233"/>
+<area shape="rect" id="Node000006" href="$classpdg_1_1_point_t.html" title=" " alt="" coords="193,80,301,106"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="248,119,247,178,242,176,245,124"/>
+<area shape="rect" id="Node000007" href="$classpdg_1_1_offset_t.html" title=" " alt="" coords="190,5,304,31"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="248,44,249,81,244,79,246,49"/>
+<area shape="rect" id="Node000008" href="$structpdg_1_1_spatial_transform.html" title=" " alt="" coords="333,184,454,210"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="364,217,276,267,220,291,219,286,274,262,358,219"/>
+</map>

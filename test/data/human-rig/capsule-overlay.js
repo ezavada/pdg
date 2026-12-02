@@ -23,7 +23,7 @@ function createCapsuleOverlay(pdg,sprite,bones) {
                 radius:collider.getCapsuleRadius(id)});
         }
         return {name:bone.name,label:bone.label.replace('left ','L ').replace('right ','R '),
-            mass:body.getMass(),attached:sprite.isAnimationPhysicsPartAttached(part),center:P(state.x,state.y),capsules};
+            mass:body.getMass(),attached:sprite.isRigPhysicsPartAttached(part),center:P(state.x,state.y),capsules};
     });
     const draw=port=> {
         const entries=read();

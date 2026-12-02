@@ -16,12 +16,12 @@ namespace {
 void expect(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
-void checkWindow(NSPoint position, bool retina) {
+void checkWindow(NSPoint position, int scale) {
     using namespace pdg;
     auto& manager = GraphicsManager::instance();
     auto* port = static_cast<pdg::PortImpl*>(manager.createWindowPort(pdg::Rect(64, 48), "PDG placement test"));
     platform_destroyWindow(port->mPlatformWindowRef);
-    glfwWindowHint(GLFW_COCOA_RETINA_FRAMEBUFFER, retina ? GLFW_TRUE : GLFW_FALSE);
+    glfwWindowHint(GLFW_COCOA_RETINA_FRAMEBUFFER, GLFW_TRUE);
     auto* window = glfwCreateWindow(64, 48, "PDG placement test", nullptr, nullptr);
     expect(window != nullptr, "native window created");
     port->mPlatformWindowRef = window;
@@ -38,7 +38,6 @@ void checkWindow(NSPoint position, bool retina) {
     graphics_startDrawing(port);
     GLint viewport[4]; glGetIntegerv(GL_VIEWPORT, viewport);
     expect(viewport[2] == drawableWidth && viewport[3] == drawableHeight, "viewport covers entire drawable");
-    const int scale = retina ? 2 : 1;
     expect(drawableWidth == width * scale && drawableHeight == height * scale, "expected display backing scale exercised");
     auto pixels = [&] {
         graphics_flushText();
@@ -188,16 +187,20 @@ bool Initializer::getGraphicsEnvironmentDimensions(Rect, Rect, long& width, long
 int main() { @autoreleasepool {
     try {
         expect(pdg::main_initManagers() == 0, "managers initialized");
-        bool testedRetina = false;
+        bool testedRegular = false, testedRetina = false;
         const CGFloat desktopTop = NSMaxY([[NSScreen screens] firstObject].frame);
         for (NSScreen* screen in [NSScreen screens]) {
-            if (screen.backingScaleFactor == 2) {
-                checkWindow(NSMakePoint(screen.frame.origin.x + 50, desktopTop - NSMaxY(screen.frame) + 100), true);
-                testedRetina = true;
-                break;
-            }
+            const int scale = screen.backingScaleFactor;
+            if ((scale == 1 && testedRegular) || (scale == 2 && testedRetina)) continue;
+            expect(scale == 1 || scale == 2, "supported native display backing scale");
+            // A low-resolution OpenGL hint does not turn a Retina display into
+            // a 1x display: GLFW still reports its native backing dimensions.
+            checkWindow(NSMakePoint(screen.frame.origin.x + 50, desktopTop - NSMaxY(screen.frame) + 100), scale);
+            if (scale == 1) testedRegular = true;
+            else testedRetina = true;
         }
-        checkWindow(NSMakePoint(50, 100), false);
+        expect(testedRegular || testedRetina, "at least one display checked");
+        if (!testedRegular) std::cout << "No 1x display attached; 2x placement checked only\n";
         if (!testedRetina) std::cout << "No 2x Retina display attached; 1x placement checked only\n";
         return 0;
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }

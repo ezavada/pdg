@@ -9,11 +9,11 @@
     "missing": "No browser registration or JS implementation found in reviewed sources.",
     "placeholder": "Public JS method exists but returns a fixed placeholder."
   },
-  "count": 72,
+  "count": 68,
   "status_counts": {
-    "implemented": 50,
-    "conditional": 4,
-    "missing": 14,
+    "implemented": 48,
+    "missing": 13,
+    "conditional": 3,
     "placeholder": 4
   },
   "groups": [
@@ -79,10 +79,6 @@
           "status": "implemented"
         },
         {
-          "name": "Part.solveIK",
-          "status": "implemented"
-        },
-        {
           "name": "ParticleEmitter.emit",
           "status": "implemented"
         },
@@ -93,14 +89,9 @@
         {
           "name": "PhysicsBody.removeForce",
           "status": "implemented"
-        },
-        {
-          "name": "PhysicsBody.step",
-          "status": "implemented",
-          "note": "Native adapter rejects attached bodies before calling step; preserve this binding-specific precondition."
         }
       ],
-      "count": 17
+      "count": 15
     },
     {
       "id": "signature-dispatch",
@@ -123,11 +114,6 @@
           "note": "No-argument/native mutable Point& overloads; shared point adapter exists, public optional/null dispatch remains manual."
         },
         {
-          "name": "Part.setIKLimits",
-          "status": "implemented",
-          "note": "One PhysicsConstraint or two angles select different native overloads."
-        },
-        {
           "name": "ParticleEmitter.setParticleSpeed",
           "status": "implemented",
           "note": "One speed means min=max; selects the two-argument native overload."
@@ -148,17 +134,12 @@
           "note": "Optional application point selects overloads; applyForce reorders arguments; velocity accepts vector or x/y."
         },
         {
-          "name": "Sprite.supportsAnimationPhysics",
-          "status": "conditional",
-          "note": "Static native capability query exposed as an instance method under PDG_SPRITER_SUPPORT."
-        },
-        {
           "name": "TileLayer.checkCollision",
           "status": "missing",
           "note": "No browser registration or JS wrapper found. Native signature includes an extra optional float* output parameter omitted by the script API."
         }
       ],
-      "count": 8
+      "count": 6
     },
     {
       "id": "records-arrays",
@@ -495,14 +476,16 @@
         },
         {
           "name": "CpConstraint.getType",
-          "status": "missing",
-          "note": "Read joint type string from cpConstraint user data."
+          "status": "implemented",
+          "note": "Native predicates identify each primitive and the custom mechanical constraint without dereferencing user data."
         }
       ],
       "count": 3
     }
   ],
-  "inventory_sha256": "0de8145d084b26816f427c709448b983a9e7412648766d1d0733c1dc74f4195f",
+  "inventory_sha256": "43a57129977019492ec222d2fe9eca322c7ec8f8130987394228c14efcd24bc2",
   "reviewed_base_commit": "beea4af5b",
-  "reviewed_state": "Working tree after native signature audit and follow-through migrations; shared policies replace 29 more manual registrations. Remaining entries need additional ABI, conversion, validation or platform work."
+  "reviewed_state": "Working tree after native signature audit and follow-through migrations; shared policies replace 29 more manual registrations. Remaining entries need additional ABI, conversion, validation or platform work.",
+  "event_policy_review": "The hover-move event extends the enclosing Sprite event family; the eight affected manual method signatures/mappings are unchanged and their fingerprints were verified with that event-policy addition removed.",
+  "ownership_review": "Animated now uses the retained browser constructor policy; animation helper add/remove still borrow the same target and retain callback state through the helper adapter."
 }

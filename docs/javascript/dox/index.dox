@@ -89,8 +89,8 @@ physical animation rigs and recovery to authored animation.
 
 Start with Sprite::enableAnimationPose() and check its result before using the
 pose-based extensions: their rig contract is narrower than ordinary Spriter
-playback. Sprite::addAnimationIK() registers a two-bone constraint;
-Sprite::setAnimationIKTarget() updates its target. See
+playback. Sprite::createIK() registers an ordered chain; Part::setIKTarget() targets its
+receiving endpoint through the shortest registered prefix. See
 \ref animation_target_adapters for spring/contact helpers and
 \ref animation_trigger_event for authored trigger notifications.
 
@@ -119,7 +119,7 @@ JavaScriptCore; browser/Wasm body bindings remain pending.
   blend weights are dimensionless.
 - TimerManager delays and event timestamps retain their documented millisecond
   units. Convert an elapsed millisecond interval with `/ 1000` before passing
-  it to `animate(deltaSeconds)`. For authored triggers, use `timeSeconds` and
+  it to `Scene.advance(deltaSeconds)` for a manual Scene. For authored triggers, use `timeSeconds` and
   `offsetSeconds`; `frameTime` is a compatibility millisecond field.
 - Some objects are created through factories. Follow the class's construction
   instructions. Copy a borrowed pose view if you need it after its callback;
@@ -135,7 +135,7 @@ targets, particularly for newly added interfaces.
 
 Headless builds omit windowing and graphics; audio depends on the target.
 Spriter animation and Chipmunk physics are optional build capabilities. Query
-Sprite::supportsAnimationPhysics() and Sprite::isAnimationDrawingSupported()
+pdg.chipmunk availability and Sprite::isAnimationDrawingSupported()
 where applicable. Seeing an API in this reference does not enable an omitted
 runtime feature.
 

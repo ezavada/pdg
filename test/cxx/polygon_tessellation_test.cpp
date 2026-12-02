@@ -191,6 +191,9 @@ int main() {
         check(star,"crossing pentagram with same-sign turns");
         check({{0,0},{50,0},{100,0},{100,100},{0,100}},"collinear edge");
         check({{0,0},{100,0},{100,100},{0,100},{0,0}},"repeated endpoint");
+        check({{0,0},{100,0},{100,100},{0,100},{0,0},
+               {25,25},{25,75},{75,75},{75,25},{25,25},{0,0}},
+              "pose converter transparent hole with doubled bridge");
         if(!pdg::Polygon().tessellate().empty()) throw std::runtime_error("Empty polygon produced triangles");
         checkCache();
         std::cout<<"PASS: lazy cache, point invalidation, moves,  convex, concave, crossing, collinear and reversed polygon coverage\n";

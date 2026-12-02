@@ -173,7 +173,7 @@ namespace pdg
             return;
         };
         REQUIRE_OBJECT_ARG(1, jsFindData);
-        FindDataT* ioFindDataPtr = static_cast<FindDataT*>(jsFindData->GetAlignedPointerFromInternalField(0));
+        FindDataT* ioFindDataPtr = static_cast<FindDataT*>(jsFindData->GetAlignedPointerFromInternalField(0, v8::kEmbedderDataTypeTagDefault));
         if (!ioFindDataPtr)
         {
             std::ostringstream excpt_;
@@ -202,7 +202,7 @@ namespace pdg
             return;
         };
         REQUIRE_OBJECT_ARG(1, jsFindData);
-        FindDataT* ioFindDataPtr = static_cast<FindDataT*>(jsFindData->GetAlignedPointerFromInternalField(0));
+        FindDataT* ioFindDataPtr = static_cast<FindDataT*>(jsFindData->GetAlignedPointerFromInternalField(0, v8::kEmbedderDataTypeTagDefault));
         if (!ioFindDataPtr)
         {
             std::ostringstream excpt_;

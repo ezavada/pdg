@@ -15,4 +15,6 @@ Set the apparent left/right positioning of the sound to make the sound appear to
 \sa changeOffsetX
 \sa GraphicsManager.getMainPort
 
+\return this Sound for chaining
+
 **/ }

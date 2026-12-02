@@ -172,6 +172,25 @@ struct DrawingSnapshot {
         }
         return points;
     }
+    static uint32 sound(const SoundEmitterDefinition& definition,ISerializer* writer,bool writing){
+        definition.validate();SnapshotWriter out(writer,writing);out.byte(2);
+        out.text(definition.name);out.text(definition.resource);out.text(definition.group);out.text(definition.script);
+        for(double value:{definition.x,definition.y,definition.volume,definition.pitch,definition.pan,definition.from,definition.length})out.real(value);
+        out.byte(definition.pausePolicy);out.byte(definition.spatialMode);
+        for(bool value:{definition.looping,definition.startOnActivation,definition.distanceGain,definition.automaticPan,definition.doppler,definition.finishOneShot})out.flag(value);
+        out.real(definition.playbackRate);out.flag(definition.followAnimClock);
+        return out.size();
+    }
+    static SoundEmitterDefinition readSound(IDeserializer* reader){
+        const auto version=reader->deserialize_1u();if(version!=1 && version!=2)throw std::runtime_error("unsupported Drawing sound definition version");
+        SnapshotReader in(reader);SoundEmitterDefinition definition;
+        definition.name=in.text(1024);definition.resource=in.text();definition.group=in.text(1024);definition.script=in.text(1024);
+        for(double* value:{&definition.x,&definition.y,&definition.volume,&definition.pitch,&definition.pan,&definition.from,&definition.length})*value=in.real();
+        definition.pausePolicy=reader->deserialize_1u();definition.spatialMode=reader->deserialize_1u();
+        for(bool* value:{&definition.looping,&definition.startOnActivation,&definition.distanceGain,&definition.automaticPan,&definition.doppler,&definition.finishOneShot})*value=in.flag();
+        if(version>=2){definition.playbackRate=in.real();definition.followAnimClock=in.flag();}
+        definition.validate();return definition;
+    }
     static uint32 splineSize(const Spline& spline, ISerializer* writer) { return 1+writer->sizeof_bool(spline.mLooping); }
     static void writeSpline(const Spline& spline, ISerializer* writer) {
         writer->serialize_1u(spline.mType); writer->serialize_bool(spline.mLooping);
@@ -194,6 +213,7 @@ uint32 DrawingImpl::Storage::getSerializedSize(ISerializer* writer) const {
         size += DrawingSnapshot::pointsSize(element->controlPoints, writer);
         switch (type) {
         case type_Line: case type_Rect: case type_Quad: case type_Polygon: break;
+        case type_SoundEmitter: size+=DrawingSnapshot::sound(static_cast<const SoundElement*>(element)->definition,writer,false);break;
         case type_Spline: size += DrawingSnapshot::splineSize(static_cast<const SplineElement*>(element)->spline,writer); break;
         case type_Arc: {
             const auto* arc = static_cast<const ArcElement*>(element);
@@ -217,7 +237,7 @@ uint32 DrawingImpl::Storage::getSerializedSize(ISerializer* writer) const {
     return size;
 }
 void DrawingImpl::Storage::serialize(ISerializer* writer) const {
-    writer->serialize_1u(5); writer->serialize_uint(elements.size());
+    writer->serialize_1u(6); writer->serialize_uint(elements.size());
     for (const auto& item : elements) {
         const auto type = item.first; const auto* element = item.second;
         writer->serialize_1u(type);
@@ -225,6 +245,7 @@ void DrawingImpl::Storage::serialize(ISerializer* writer) const {
         DrawingSnapshot::writePoints(element->controlPoints, writer);
         switch (type) {
         case type_Line: case type_Rect: case type_Quad: case type_Polygon: break;
+        case type_SoundEmitter: DrawingSnapshot::sound(static_cast<const SoundElement*>(element)->definition,writer,true);break;
         case type_Spline: DrawingSnapshot::writeSpline(static_cast<const SplineElement*>(element)->spline, writer); break;
         case type_Arc: {
             const auto* arc = static_cast<const ArcElement*>(element);
@@ -253,7 +274,7 @@ void DrawingImpl::Storage::serialize(ISerializer* writer) const {
 }
 void DrawingImpl::Storage::deserialize(IDeserializer* reader) {
     const uint8 version=reader->deserialize_1u();
-    if (version!=4 && version!=5) throw std::runtime_error("Unsupported Drawing record");
+    if (version!=4 && version!=5 && version!=6) throw std::runtime_error("Unsupported Drawing record");
     const auto count = reader->deserialize_uint();
     if (count > 1000000) throw std::runtime_error("Too many Drawing elements");
     struct Loading {
@@ -271,6 +292,12 @@ void DrawingImpl::Storage::deserialize(IDeserializer* reader) {
         auto number = [&] { float value = reader->deserialize_f(); DrawingSnapshot::finite(value); return value; };
         std::unique_ptr<Element> element;
         switch (type) {
+        case type_SoundEmitter: {
+            if(version<6)throw std::runtime_error("sound elements require Drawing record version 6");
+            require(1);auto definition=DrawingSnapshot::readSound(reader);definition.x=points[0].x;definition.y=points[0].y;definition.validate();
+            for(const auto& [existingType,existing]:staged.elements)if(existingType==type_SoundEmitter && static_cast<const SoundElement*>(existing)->definition.name==definition.name)throw std::runtime_error("duplicate Drawing sound name");
+            element.reset(new SoundElement(definition));element->attrs=attrs;break;
+        }
         case type_Line: require(2); element.reset(new LineElement(points[0], points[1], attrs)); break;
         case type_Rect: case type_Quad: {
             require(4); Quad quad; for (int p = 0; p < 4; ++p) quad.points[p] = points[p];

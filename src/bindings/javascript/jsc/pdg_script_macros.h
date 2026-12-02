@@ -667,7 +667,7 @@ klass* New_##klass(SCRIPT_ARGS) { return klass::getSingletonInstance(); }
     if (!jsClass) {                                                 CR \
         JSClassDefinition definition = kJSClassDefinitionEmpty;     CR \
         definition.className = name;							    CR \
-        definition.staticFunctions = klass##_staticFunctions;       CR \
+        definition.staticFunctions = JSC_PublicClassFunctions(name, klass##_staticFunctions); CR \
         definition.staticValues = klass##_staticValues;       		CR \
         definition.callAsConstructor = klass##_new;					CR \
         jsClass = JSClassCreate(&definition);                       CR \
@@ -689,7 +689,7 @@ klass* New_##klass(SCRIPT_ARGS) { return klass::getSingletonInstance(); }
         JSClassDefinition definition = kJSClassDefinitionEmpty;     CR \
         definition.finalize = finalizer; CR \
         definition.className = name;							    CR \
-        definition.staticFunctions = klass##_staticFunctions;       CR \
+        definition.staticFunctions = JSC_PublicClassFunctions(name, klass##_staticFunctions); CR \
         definition.staticValues = klass##_staticValues;       		CR \
         definition.callAsConstructor = klass##_new;					CR \
         jsClass = JSClassCreate(&definition);                       CR \
@@ -712,7 +712,7 @@ klass* New_##klass(SCRIPT_ARGS) { return klass::getSingletonInstance(); }
         definition.parentClass = base##_class(); CR \
         definition.finalize = finalizer; CR \
         definition.className = name;							    CR \
-        definition.staticFunctions = klass##_staticFunctions;       CR \
+        definition.staticFunctions = JSC_PublicClassFunctions(name, klass##_staticFunctions); CR \
         definition.staticValues = klass##_staticValues;       		CR \
         definition.callAsConstructor = klass##_new;					CR \
         jsClass = JSClassCreate(&definition);                       CR \
@@ -1294,6 +1294,7 @@ klass* New_##klass(SCRIPT_ARGS) { return klass::getSingletonInstance(); }
 	return klass##_newFromCpp(ctx, what);
 
 #define RETURN_UNDEFINED       return JSValueMakeUndefined(ctx)
+#define RETURN_UNDEFINED_NOW   return JSValueMakeUndefined(ctx)
 #define NO_RETURN              RETURN_UNDEFINED
 
 // ========================================================================================

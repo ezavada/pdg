@@ -354,15 +354,19 @@ namespace pdg
     {
         auto* wrapper=v8script::safe_unwrap_object_wrap_or_prototype(isolate,value);
         if(auto* target=dynamic_cast<TroupeWrap*>(wrapper)) return target->getCppObject();
-#ifdef PDG_SPRITER_SUPPORT
         if(auto* target=dynamic_cast<BoneWrap*>(wrapper)) return target->getCppObject();
-#endif
+        if(auto* target=dynamic_cast<IKTargetWrap*>(wrapper)) return target->getCppObject();
         if(auto* target=dynamic_cast<PartWrap*>(wrapper)) return target->getCppObject();
         if(auto* target=dynamic_cast<SpriteWrap*>(wrapper)) return target->getCppObject();
+        if(auto* target=dynamic_cast<ElementControllerWrap*>(wrapper)) return target->getCppObject();
         if(auto* target=dynamic_cast<AnimatedAttributesBaseWrap*>(wrapper)) return target->getCppObject();
         if(auto* target=dynamic_cast<CameraWrap*>(wrapper)) return target->getCppObject();
         if(auto* target=dynamic_cast<ParticleWrap*>(wrapper)) return target->getCppObject();
         if(auto* target=dynamic_cast<ParticleEmitterWrap*>(wrapper)) return target->getCppObject();
+#ifndef PDG_NO_SOUND
+        if(auto* target=dynamic_cast<SoundEmitterWrap*>(wrapper))return target->getCppObject();
+        if(auto* target=dynamic_cast<SoundGroupWrap*>(wrapper))return target->getCppObject();
+#endif
         if(auto* target=dynamic_cast<AnimatedBaseWrap*>(wrapper)) return target->getCppObject();
         return nullptr;
     }
@@ -370,11 +374,16 @@ namespace pdg
     ISerializable* V8_GetSerializable(v8::Isolate* isolate, v8::Local<v8::Value> value)
     {
         auto* wrapper = v8script::safe_unwrap_object_wrap_or_prototype(isolate, value);
+        if(auto* rig=dynamic_cast<AnimationRigWrap*>(wrapper))return rig->getCppObject();
 
         if (auto* image = dynamic_cast<ImageStripWrap*>(wrapper)) return image->getCppObject();
         if (auto* image = dynamic_cast<ImageWrap*>(wrapper)) return image->getCppObject();
         if (auto* camera = dynamic_cast<CameraWrap*>(wrapper)) return camera->getCppObject();
         if (auto* troupe = dynamic_cast<TroupeWrap*>(wrapper)) return troupe->getCppObject();
+#ifndef PDG_NO_SOUND
+        if(auto* emitter=dynamic_cast<SoundEmitterWrap*>(wrapper))return emitter->getCppObject();
+#endif
+        if (auto* element = dynamic_cast<ElementControllerWrap*>(wrapper)) return element->getCppObject();
         if (auto* animated = dynamic_cast<AnimatedBaseWrap*>(wrapper)) return animated->getCppObject();
         if (auto* sprite = dynamic_cast<SpriteWrap*>(wrapper)) return sprite->getCppObject();
         if (auto* layer = dynamic_cast<TileLayerWrap*>(wrapper)) return static_cast<Serializable<SpriteLayer>*>(layer->getCppObject());
@@ -416,11 +425,11 @@ namespace pdg
         }
         SCRIPT_DEBUG_ONLY( if (args[0].IsEmpty())
         {
-            std::cerr << __func__<<":"<< 297 << " - NIL JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<")\n";
+            std::cerr << __func__<<":"<< 306 << " - NIL JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<")\n";
         }
         else if (!args[0]->IsObject())
         {
-            std::cerr << __func__<<":"<< 297 << " - NOT JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<") : " << (args[0].IsEmpty() ? "empty" : args[0]->IsArray() ? "array" : args[0]->IsFunction() ? "function" : args[0]->IsStringObject() ? "string (object)" : args[0]->IsString() ? "string" : args[0]->IsNull() ? "null" : args[0]->IsUndefined() ? "undefined" : args[0]->IsNumberObject() ? "number (object)" : args[0]->IsNumber() ? "number" : args[0]->IsBoolean() ? "boolean" : args[0]->IsDate() ? "date" : args[0]->IsRegExp() ? "regexp" : args[0]->IsNativeError() ? "error" : args[0]->IsObject() ? "object" : "unknown") << "\n";
+            std::cerr << __func__<<":"<< 306 << " - NOT JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<") : " << (args[0].IsEmpty() ? "empty" : args[0]->IsArray() ? "array" : args[0]->IsFunction() ? "function" : args[0]->IsStringObject() ? "string (object)" : args[0]->IsString() ? "string" : args[0]->IsNull() ? "null" : args[0]->IsUndefined() ? "undefined" : args[0]->IsNumberObject() ? "number (object)" : args[0]->IsNumber() ? "number" : args[0]->IsBoolean() ? "boolean" : args[0]->IsDate() ? "date" : args[0]->IsRegExp() ? "regexp" : args[0]->IsNativeError() ? "error" : args[0]->IsObject() ? "object" : "unknown") << "\n";
         }
         else
         {
@@ -438,17 +447,17 @@ namespace pdg
                 }
                 if (obj__)
                 {
-                    std::cout << __func__<<":"<< 297 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - is a subclass of C++ ""ISerializable""\n";
+                    std::cout << __func__<<":"<< 306 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - is a subclass of C++ ""ISerializable""\n";
                 }
                 else
                 {
-                    std::cout << __func__<<":"<< 297 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - does not wrap ""ISerializable""\n";
+                    std::cout << __func__<<":"<< 306 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - does not wrap ""ISerializable""\n";
                 }
             }
             else
             {
                 ISerializable* obj = dynamic_cast<ISerializable*>(obj__->getCppObject());
-                    std::cout << __func__<<":"<< 297 << " - JS Object (""args[0]""|" << *((void**)&(args[0])) << "): " << objName<<" - wraps C++ ""ISerializable"" ("<<(void*)obj<<")\n";
+                    std::cout << __func__<<":"<< 306 << " - JS Object (""args[0]""|" << *((void**)&(args[0])) << "): " << objName<<" - wraps C++ ""ISerializable"" ("<<(void*)obj<<")\n";
             }
         } );
         try { self->serialize_obj(obj); }
@@ -558,11 +567,11 @@ namespace pdg
                 {
                     SCRIPT_DEBUG_ONLY( if (self->mSerializerScriptObj.IsEmpty())
                     {
-                        std::cerr << __func__<<":"<< 350 << " - NIL JS Object (" "self->mSerializerScriptObj" "|"<<*((void**)&(self->mSerializerScriptObj))<<")\n";
+                        std::cerr << __func__<<":"<< 359 << " - NIL JS Object (" "self->mSerializerScriptObj" "|"<<*((void**)&(self->mSerializerScriptObj))<<")\n";
                     }
                     else if (!self->mSerializerScriptObj->IsObject())
                     {
-                        std::cerr << __func__<<":"<< 350 << " - NOT JS Object (" "self->mSerializerScriptObj" "|"<<*((void**)&(self->mSerializerScriptObj))<<") : " << (self->mSerializerScriptObj.IsEmpty() ? "empty" : self->mSerializerScriptObj->IsArray() ? "array" : self->mSerializerScriptObj->IsFunction() ? "function" : self->mSerializerScriptObj->IsStringObject() ? "string (object)" : self->mSerializerScriptObj->IsString() ? "string" : self->mSerializerScriptObj->IsNull() ? "null" : self->mSerializerScriptObj->IsUndefined() ? "undefined" : self->mSerializerScriptObj->IsNumberObject() ? "number (object)" : self->mSerializerScriptObj->IsNumber() ? "number" : self->mSerializerScriptObj->IsBoolean() ? "boolean" : self->mSerializerScriptObj->IsDate() ? "date" : self->mSerializerScriptObj->IsRegExp() ? "regexp" : self->mSerializerScriptObj->IsNativeError() ? "error" : self->mSerializerScriptObj->IsObject() ? "object" : "unknown") << "\n";
+                        std::cerr << __func__<<":"<< 359 << " - NOT JS Object (" "self->mSerializerScriptObj" "|"<<*((void**)&(self->mSerializerScriptObj))<<") : " << (self->mSerializerScriptObj.IsEmpty() ? "empty" : self->mSerializerScriptObj->IsArray() ? "array" : self->mSerializerScriptObj->IsFunction() ? "function" : self->mSerializerScriptObj->IsStringObject() ? "string (object)" : self->mSerializerScriptObj->IsString() ? "string" : self->mSerializerScriptObj->IsNull() ? "null" : self->mSerializerScriptObj->IsUndefined() ? "undefined" : self->mSerializerScriptObj->IsNumberObject() ? "number (object)" : self->mSerializerScriptObj->IsNumber() ? "number" : self->mSerializerScriptObj->IsBoolean() ? "boolean" : self->mSerializerScriptObj->IsDate() ? "date" : self->mSerializerScriptObj->IsRegExp() ? "regexp" : self->mSerializerScriptObj->IsNativeError() ? "error" : self->mSerializerScriptObj->IsObject() ? "object" : "unknown") << "\n";
                     }
                     else
                     {
@@ -580,26 +589,26 @@ namespace pdg
                             }
                             if (obj__)
                             {
-                                std::cout << __func__<<":"<< 350 << " - JS Object (""self->mSerializerScriptObj""|"<<*((void**)&(self->mSerializerScriptObj))<<"): " << objName << " - is a subclass of C++ ""Serializer""\n";
+                                std::cout << __func__<<":"<< 359 << " - JS Object (""self->mSerializerScriptObj""|"<<*((void**)&(self->mSerializerScriptObj))<<"): " << objName << " - is a subclass of C++ ""Serializer""\n";
                             }
                             else
                             {
-                                std::cout << __func__<<":"<< 350 << " - JS Object (""self->mSerializerScriptObj""|"<<*((void**)&(self->mSerializerScriptObj))<<"): " << objName << " - does not wrap ""Serializer""\n";
+                                std::cout << __func__<<":"<< 359 << " - JS Object (""self->mSerializerScriptObj""|"<<*((void**)&(self->mSerializerScriptObj))<<"): " << objName << " - does not wrap ""Serializer""\n";
                             }
                         }
                         else
                         {
                             Serializer* obj = dynamic_cast<Serializer*>(obj__->getCppObject());
-                                std::cout << __func__<<":"<< 350 << " - JS Object (""self->mSerializerScriptObj""|" << *((void**)&(self->mSerializerScriptObj)) << "): " << objName<<" - wraps C++ ""Serializer"" ("<<(void*)obj<<")\n";
+                                std::cout << __func__<<":"<< 359 << " - JS Object (""self->mSerializerScriptObj""|" << *((void**)&(self->mSerializerScriptObj)) << "): " << objName<<" - wraps C++ ""Serializer"" ("<<(void*)obj<<")\n";
                         }
                     } )
                         SCRIPT_DEBUG_ONLY( if (serializable->mISerializableScriptObj.IsEmpty())
                     {
-                        std::cerr << __func__<<":"<< 351 << " - NIL JS Object (" "serializable->mISerializableScriptObj" "|"<<*((void**)&(serializable->mISerializableScriptObj))<<")\n";
+                        std::cerr << __func__<<":"<< 360 << " - NIL JS Object (" "serializable->mISerializableScriptObj" "|"<<*((void**)&(serializable->mISerializableScriptObj))<<")\n";
                     }
                     else if (!serializable->mISerializableScriptObj->IsObject())
                     {
-                        std::cerr << __func__<<":"<< 351 << " - NOT JS Object (" "serializable->mISerializableScriptObj" "|"<<*((void**)&(serializable->mISerializableScriptObj))<<") : " << (serializable->mISerializableScriptObj.IsEmpty() ? "empty" : serializable->mISerializableScriptObj->IsArray() ? "array" : serializable->mISerializableScriptObj->IsFunction() ? "function" : serializable->mISerializableScriptObj->IsStringObject() ? "string (object)" : serializable->mISerializableScriptObj->IsString() ? "string" : serializable->mISerializableScriptObj->IsNull() ? "null" : serializable->mISerializableScriptObj->IsUndefined() ? "undefined" : serializable->mISerializableScriptObj->IsNumberObject() ? "number (object)" : serializable->mISerializableScriptObj->IsNumber() ? "number" : serializable->mISerializableScriptObj->IsBoolean() ? "boolean" : serializable->mISerializableScriptObj->IsDate() ? "date" : serializable->mISerializableScriptObj->IsRegExp() ? "regexp" : serializable->mISerializableScriptObj->IsNativeError() ? "error" : serializable->mISerializableScriptObj->IsObject() ? "object" : "unknown") << "\n";
+                        std::cerr << __func__<<":"<< 360 << " - NOT JS Object (" "serializable->mISerializableScriptObj" "|"<<*((void**)&(serializable->mISerializableScriptObj))<<") : " << (serializable->mISerializableScriptObj.IsEmpty() ? "empty" : serializable->mISerializableScriptObj->IsArray() ? "array" : serializable->mISerializableScriptObj->IsFunction() ? "function" : serializable->mISerializableScriptObj->IsStringObject() ? "string (object)" : serializable->mISerializableScriptObj->IsString() ? "string" : serializable->mISerializableScriptObj->IsNull() ? "null" : serializable->mISerializableScriptObj->IsUndefined() ? "undefined" : serializable->mISerializableScriptObj->IsNumberObject() ? "number (object)" : serializable->mISerializableScriptObj->IsNumber() ? "number" : serializable->mISerializableScriptObj->IsBoolean() ? "boolean" : serializable->mISerializableScriptObj->IsDate() ? "date" : serializable->mISerializableScriptObj->IsRegExp() ? "regexp" : serializable->mISerializableScriptObj->IsNativeError() ? "error" : serializable->mISerializableScriptObj->IsObject() ? "object" : "unknown") << "\n";
                     }
                     else
                     {
@@ -617,17 +626,17 @@ namespace pdg
                             }
                             if (obj__)
                             {
-                                std::cout << __func__<<":"<< 351 << " - JS Object (""serializable->mISerializableScriptObj""|"<<*((void**)&(serializable->mISerializableScriptObj))<<"): " << objName << " - is a subclass of C++ ""ISerializable""\n";
+                                std::cout << __func__<<":"<< 360 << " - JS Object (""serializable->mISerializableScriptObj""|"<<*((void**)&(serializable->mISerializableScriptObj))<<"): " << objName << " - is a subclass of C++ ""ISerializable""\n";
                             }
                             else
                             {
-                                std::cout << __func__<<":"<< 351 << " - JS Object (""serializable->mISerializableScriptObj""|"<<*((void**)&(serializable->mISerializableScriptObj))<<"): " << objName << " - does not wrap ""ISerializable""\n";
+                                std::cout << __func__<<":"<< 360 << " - JS Object (""serializable->mISerializableScriptObj""|"<<*((void**)&(serializable->mISerializableScriptObj))<<"): " << objName << " - does not wrap ""ISerializable""\n";
                             }
                         }
                         else
                         {
                             ISerializable* obj = dynamic_cast<ISerializable*>(obj__->getCppObject());
-                                std::cout << __func__<<":"<< 351 << " - JS Object (""serializable->mISerializableScriptObj""|" << *((void**)&(serializable->mISerializableScriptObj)) << "): " << objName<<" - wraps C++ ""ISerializable"" ("<<(void*)obj<<")\n";
+                                std::cout << __func__<<":"<< 360 << " - JS Object (""serializable->mISerializableScriptObj""|" << *((void**)&(serializable->mISerializableScriptObj)) << "): " << objName<<" - wraps C++ ""ISerializable"" ("<<(void*)obj<<")\n";
                         }
                     } )
                         dataSize = self->sizeof_obj(serializable);
@@ -1160,10 +1169,24 @@ namespace pdg
         SpriteLayerInfo* sli = static_cast<SpriteLayerInfo*>(inEventData);
         (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "emitter").ToLocalChecked(), emitter_).ToChecked();
         (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "eventType").ToLocalChecked(), v8::Integer::New(isolate, inEventType)).ToChecked();
+#ifndef PDG_NO_GUI
+        if (inEventData && (inEventType==eventType_MouseDown || inEventType==eventType_MouseUp || inEventType==eventType_MouseMove || inEventType==eventType_SpriteTouch || inEventType==eventType_MouseEnter || inEventType==eventType_MouseLeave))
+        {
+            auto* info=static_cast<MouseInfo*>(inEventData);
+            auto* port=info->port;
+            (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "port").ToLocalChecked(), (port ? (port->mPortScriptObj.IsEmpty() ? PortWrap::NewFromCpp(isolate,port) : v8::Local<v8::Object>::New(isolate,port->mPortScriptObj)).As<v8::Value>() : v8::Null(isolate).As<v8::Value>())).ToChecked();
+            auto* camera=info->camera;
+            (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "camera").ToLocalChecked(), (camera ? (camera->mCameraScriptObj.IsEmpty() ? CameraWrap::NewFromCpp(isolate,camera) : v8::Local<v8::Object>::New(isolate,camera->mCameraScriptObj)).As<v8::Value>() : v8::Null(isolate).As<v8::Value>())).ToChecked();
+            (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "cameraPos").ToLocalChecked(), v8_MakeJavascriptPoint(isolate, info->cameraPos)).ToChecked();
+        }
+#endif
         switch (inEventType)
         {
             case pdg::eventType_Startup:
                 (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "startupReason").ToLocalChecked(), v8::Integer::New(isolate, static_cast<StartupInfo*>(inEventData)->startupReason)).ToChecked();
+
+                break;
+            case pdg::eventType_QuitRequest:
 
                 break;
             case pdg::eventType_Shutdown:
@@ -1185,6 +1208,9 @@ namespace pdg
             case pdg::eventType_KeyDown:
             case pdg::eventType_KeyUp:
                 (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "keyCode").ToLocalChecked(), v8::Integer::New(isolate, static_cast<KeyInfo*>(inEventData)->keyCode)).ToChecked();
+                (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "physicalCode").ToLocalChecked(), v8::String::NewFromUtf8(isolate, static_cast<KeyInfo*>(inEventData)->physicalCode ? static_cast<KeyInfo*>(inEventData)->physicalCode : "").ToLocalChecked()).ToChecked();
+                (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "displayLabel").ToLocalChecked(), v8::String::NewFromUtf8(isolate, static_cast<KeyInfo*>(inEventData)->displayLabel ? static_cast<KeyInfo*>(inEventData)->displayLabel : "").ToLocalChecked()).ToChecked();
+                (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "modifiers").ToLocalChecked(), v8::Integer::NewFromUnsigned(isolate, static_cast<KeyInfo*>(inEventData)->modifiers)).ToChecked();
                 break;
             case pdg::eventType_KeyPress:
                 (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "shift").ToLocalChecked(), v8::Boolean::New(isolate, static_cast<KeyPressInfo*>(inEventData)->shift)).ToChecked();
@@ -1195,6 +1221,7 @@ namespace pdg
                 (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "isRepeating").ToLocalChecked(), v8::Boolean::New(isolate, static_cast<KeyPressInfo*>(inEventData)->isRepeating)).ToChecked();
                 break;
             case pdg::eventType_SpriteTouch:
+                (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "layerPos").ToLocalChecked(), v8_MakeJavascriptPoint(isolate, static_cast<SpriteTouchInfo*>(inEventData)->layerPos)).ToChecked();
                 obj1_ = v8::Local<v8::Object>::New(isolate, static_cast<SpriteTouchInfo*>(inEventData)->touchedSprite->mSpriteScriptObj);
                 obj2_ = v8::Local<v8::Object>::New(isolate, static_cast<SpriteTouchInfo*>(inEventData)->inLayer->mSpriteLayerScriptObj);
                 (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "touchType").ToLocalChecked(), v8::Integer::New(isolate, static_cast<SpriteTouchInfo*>(inEventData)->touchType)).ToChecked();
@@ -1212,6 +1239,9 @@ namespace pdg
                 (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "leftButton").ToLocalChecked(), v8::Boolean::New(isolate, static_cast<MouseInfo*>(inEventData)->leftButton)).ToChecked();
                 (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "rightButton").ToLocalChecked(), v8::Boolean::New(isolate, static_cast<MouseInfo*>(inEventData)->rightButton)).ToChecked();
                 (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "buttonNumber").ToLocalChecked(), v8::Integer::NewFromUnsigned(isolate, static_cast<MouseInfo*>(inEventData)->buttonNumber)).ToChecked();
+                (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "deviceKind").ToLocalChecked(), v8::Integer::NewFromUnsigned(isolate, static_cast<MouseInfo*>(inEventData)->deviceKind)).ToChecked();
+                (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "contactId").ToLocalChecked(), v8::Number::New(isolate, static_cast<double>(static_cast<MouseInfo*>(inEventData)->contactId))).ToChecked();
+                (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "cancelled").ToLocalChecked(), v8::Boolean::New(isolate, static_cast<MouseInfo*>(inEventData)->cancelled)).ToChecked();
                 (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "lastClickPos").ToLocalChecked(), v8_MakeJavascriptPoint(isolate, static_cast<MouseInfo*>(inEventData)->lastClickPos)).ToChecked();
                 (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "lastClickElapsed").ToLocalChecked(), v8::Integer::NewFromUnsigned(isolate, static_cast<MouseInfo*>(inEventData)->lastClickElapsed)).ToChecked();
                 break;
@@ -1404,9 +1434,18 @@ namespace pdg
                 }
                 (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "action").ToLocalChecked(), v8::Integer::New(isolate, sai->action)).ToChecked();
 
-                if (inEventType==pdg::eventType_SpriteAnimate && static_cast<SpriteAnimateInfo*>(inEventData)->action==Sprite::action_AnimationPhysicsRecoveryComplete)
+                if(static_cast<SpriteAnimateInfo*>(inEventData)->action==Sprite::action_IKTargetReached || static_cast<SpriteAnimateInfo*>(inEventData)->action==Sprite::action_IKTargetObstructed)
                 {
-                    const auto* recovery=static_cast<SpriteAnimationPhysicsRecoveryInfo*>(inEventData);
+                    const auto* ik=static_cast<SpriteIKTargetInfo*>(inEventData);
+                    (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "partId").ToLocalChecked(), v8::Integer::NewFromUnsigned(isolate, ik->partId)).ToChecked();
+                    (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "targetX").ToLocalChecked(), v8::Number::New(isolate, ik->targetX)).ToChecked();
+                    (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "targetY").ToLocalChecked(), v8::Number::New(isolate, ik->targetY)).ToChecked();
+                    (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "positionError").ToLocalChecked(), v8::Number::New(isolate, ik->positionError)).ToChecked();
+                    (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "reason").ToLocalChecked(), v8::Integer::New(isolate, ik->reason)).ToChecked();
+                }
+                if (inEventType==pdg::eventType_SpriteAnimate && static_cast<SpriteAnimateInfo*>(inEventData)->action==Sprite::action_RigPhysicsRecoveryComplete)
+                {
+                    const auto* recovery=static_cast<SpriteRigPhysicsRecoveryInfo*>(inEventData);
                     (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "id").ToLocalChecked(), v8::Number::New(isolate, recovery->id)).ToChecked();
                     (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "bone").ToLocalChecked(), v8::Integer::NewFromUnsigned(isolate, recovery->bone)).ToChecked();
                     (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "wholeRig").ToLocalChecked(), v8::Boolean::New(isolate, recovery->wholeRig)).ToChecked();
@@ -1457,11 +1496,11 @@ namespace pdg
 
         SCRIPT_DEBUG_ONLY( if (this->mIEventHandlerScriptObj.IsEmpty())
         {
-            std::cerr << __func__<<":"<< 979 << " - NIL JS Object (" "this->mIEventHandlerScriptObj" "|"<<*((void**)&(this->mIEventHandlerScriptObj))<<")\n";
+            std::cerr << __func__<<":"<< 1016 << " - NIL JS Object (" "this->mIEventHandlerScriptObj" "|"<<*((void**)&(this->mIEventHandlerScriptObj))<<")\n";
         }
         else if (!this->mIEventHandlerScriptObj->IsObject())
         {
-            std::cerr << __func__<<":"<< 979 << " - NOT JS Object (" "this->mIEventHandlerScriptObj" "|"<<*((void**)&(this->mIEventHandlerScriptObj))<<") : " << (this->mIEventHandlerScriptObj.IsEmpty() ? "empty" : this->mIEventHandlerScriptObj->IsArray() ? "array" : this->mIEventHandlerScriptObj->IsFunction() ? "function" : this->mIEventHandlerScriptObj->IsStringObject() ? "string (object)" : this->mIEventHandlerScriptObj->IsString() ? "string" : this->mIEventHandlerScriptObj->IsNull() ? "null" : this->mIEventHandlerScriptObj->IsUndefined() ? "undefined" : this->mIEventHandlerScriptObj->IsNumberObject() ? "number (object)" : this->mIEventHandlerScriptObj->IsNumber() ? "number" : this->mIEventHandlerScriptObj->IsBoolean() ? "boolean" : this->mIEventHandlerScriptObj->IsDate() ? "date" : this->mIEventHandlerScriptObj->IsRegExp() ? "regexp" : this->mIEventHandlerScriptObj->IsNativeError() ? "error" : this->mIEventHandlerScriptObj->IsObject() ? "object" : "unknown") << "\n";
+            std::cerr << __func__<<":"<< 1016 << " - NOT JS Object (" "this->mIEventHandlerScriptObj" "|"<<*((void**)&(this->mIEventHandlerScriptObj))<<") : " << (this->mIEventHandlerScriptObj.IsEmpty() ? "empty" : this->mIEventHandlerScriptObj->IsArray() ? "array" : this->mIEventHandlerScriptObj->IsFunction() ? "function" : this->mIEventHandlerScriptObj->IsStringObject() ? "string (object)" : this->mIEventHandlerScriptObj->IsString() ? "string" : this->mIEventHandlerScriptObj->IsNull() ? "null" : this->mIEventHandlerScriptObj->IsUndefined() ? "undefined" : this->mIEventHandlerScriptObj->IsNumberObject() ? "number (object)" : this->mIEventHandlerScriptObj->IsNumber() ? "number" : this->mIEventHandlerScriptObj->IsBoolean() ? "boolean" : this->mIEventHandlerScriptObj->IsDate() ? "date" : this->mIEventHandlerScriptObj->IsRegExp() ? "regexp" : this->mIEventHandlerScriptObj->IsNativeError() ? "error" : this->mIEventHandlerScriptObj->IsObject() ? "object" : "unknown") << "\n";
         }
         else
         {
@@ -1479,17 +1518,17 @@ namespace pdg
                 }
                 if (obj__)
                 {
-                    std::cout << __func__<<":"<< 979 << " - JS Object (""this->mIEventHandlerScriptObj""|"<<*((void**)&(this->mIEventHandlerScriptObj))<<"): " << objName << " - is a subclass of C++ ""IEventHandler""\n";
+                    std::cout << __func__<<":"<< 1016 << " - JS Object (""this->mIEventHandlerScriptObj""|"<<*((void**)&(this->mIEventHandlerScriptObj))<<"): " << objName << " - is a subclass of C++ ""IEventHandler""\n";
                 }
                 else
                 {
-                    std::cout << __func__<<":"<< 979 << " - JS Object (""this->mIEventHandlerScriptObj""|"<<*((void**)&(this->mIEventHandlerScriptObj))<<"): " << objName << " - does not wrap ""IEventHandler""\n";
+                    std::cout << __func__<<":"<< 1016 << " - JS Object (""this->mIEventHandlerScriptObj""|"<<*((void**)&(this->mIEventHandlerScriptObj))<<"): " << objName << " - does not wrap ""IEventHandler""\n";
                 }
             }
             else
             {
                 IEventHandler* obj = dynamic_cast<IEventHandler*>(obj__->getCppObject());
-                    std::cout << __func__<<":"<< 979 << " - JS Object (""this->mIEventHandlerScriptObj""|" << *((void**)&(this->mIEventHandlerScriptObj)) << "): " << objName<<" - wraps C++ ""IEventHandler"" ("<<(void*)obj<<")\n";
+                    std::cout << __func__<<":"<< 1016 << " - JS Object (""this->mIEventHandlerScriptObj""|" << *((void**)&(this->mIEventHandlerScriptObj)) << "): " << objName<<" - wraps C++ ""IEventHandler"" ("<<(void*)obj<<")\n";
             }
         } );
 
@@ -1589,9 +1628,18 @@ namespace pdg
         (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "emitter").ToLocalChecked(), v8::Local<v8::Object>::New(isolate, emitter->mEventEmitterScriptObj)).ToChecked();
         (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "eventType").ToLocalChecked(), v8::Integer::New(isolate, inEventType)).ToChecked();
         (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "action").ToLocalChecked(), v8::Integer::New(isolate, animateInfo->action)).ToChecked();
-        if(animateInfo->action==Sprite::action_AnimationPhysicsRecoveryComplete)
+        if(animateInfo->action==Sprite::action_IKTargetReached || animateInfo->action==Sprite::action_IKTargetObstructed)
         {
-            const auto* recovery=static_cast<SpriteAnimationPhysicsRecoveryInfo*>(inEventData);
+            const auto* ik=static_cast<SpriteIKTargetInfo*>(inEventData);
+            (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "partId").ToLocalChecked(), v8::Integer::NewFromUnsigned(isolate, ik->partId)).ToChecked();
+            (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "targetX").ToLocalChecked(), v8::Number::New(isolate, ik->targetX)).ToChecked();
+            (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "targetY").ToLocalChecked(), v8::Number::New(isolate, ik->targetY)).ToChecked();
+            (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "positionError").ToLocalChecked(), v8::Number::New(isolate, ik->positionError)).ToChecked();
+            (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "reason").ToLocalChecked(), v8::Integer::New(isolate, ik->reason)).ToChecked();
+        }
+        if(animateInfo->action==Sprite::action_RigPhysicsRecoveryComplete)
+        {
+            const auto* recovery=static_cast<SpriteRigPhysicsRecoveryInfo*>(inEventData);
             (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "id").ToLocalChecked(), v8::Number::New(isolate, recovery->id)).ToChecked();
             (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "bone").ToLocalChecked(), v8::Integer::NewFromUnsigned(isolate, recovery->bone)).ToChecked();
             (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "wholeRig").ToLocalChecked(), v8::Boolean::New(isolate, recovery->wholeRig)).ToChecked();
@@ -1626,11 +1674,11 @@ namespace pdg
 
         SCRIPT_DEBUG_ONLY( if (this->mIEventHandlerScriptObj.IsEmpty())
         {
-            std::cerr << __func__<<":"<< 1094 << " - NIL JS Object (" "this->mIEventHandlerScriptObj" "|"<<*((void**)&(this->mIEventHandlerScriptObj))<<")\n";
+            std::cerr << __func__<<":"<< 1139 << " - NIL JS Object (" "this->mIEventHandlerScriptObj" "|"<<*((void**)&(this->mIEventHandlerScriptObj))<<")\n";
         }
         else if (!this->mIEventHandlerScriptObj->IsObject())
         {
-            std::cerr << __func__<<":"<< 1094 << " - NOT JS Object (" "this->mIEventHandlerScriptObj" "|"<<*((void**)&(this->mIEventHandlerScriptObj))<<") : " << (this->mIEventHandlerScriptObj.IsEmpty() ? "empty" : this->mIEventHandlerScriptObj->IsArray() ? "array" : this->mIEventHandlerScriptObj->IsFunction() ? "function" : this->mIEventHandlerScriptObj->IsStringObject() ? "string (object)" : this->mIEventHandlerScriptObj->IsString() ? "string" : this->mIEventHandlerScriptObj->IsNull() ? "null" : this->mIEventHandlerScriptObj->IsUndefined() ? "undefined" : this->mIEventHandlerScriptObj->IsNumberObject() ? "number (object)" : this->mIEventHandlerScriptObj->IsNumber() ? "number" : this->mIEventHandlerScriptObj->IsBoolean() ? "boolean" : this->mIEventHandlerScriptObj->IsDate() ? "date" : this->mIEventHandlerScriptObj->IsRegExp() ? "regexp" : this->mIEventHandlerScriptObj->IsNativeError() ? "error" : this->mIEventHandlerScriptObj->IsObject() ? "object" : "unknown") << "\n";
+            std::cerr << __func__<<":"<< 1139 << " - NOT JS Object (" "this->mIEventHandlerScriptObj" "|"<<*((void**)&(this->mIEventHandlerScriptObj))<<") : " << (this->mIEventHandlerScriptObj.IsEmpty() ? "empty" : this->mIEventHandlerScriptObj->IsArray() ? "array" : this->mIEventHandlerScriptObj->IsFunction() ? "function" : this->mIEventHandlerScriptObj->IsStringObject() ? "string (object)" : this->mIEventHandlerScriptObj->IsString() ? "string" : this->mIEventHandlerScriptObj->IsNull() ? "null" : this->mIEventHandlerScriptObj->IsUndefined() ? "undefined" : this->mIEventHandlerScriptObj->IsNumberObject() ? "number (object)" : this->mIEventHandlerScriptObj->IsNumber() ? "number" : this->mIEventHandlerScriptObj->IsBoolean() ? "boolean" : this->mIEventHandlerScriptObj->IsDate() ? "date" : this->mIEventHandlerScriptObj->IsRegExp() ? "regexp" : this->mIEventHandlerScriptObj->IsNativeError() ? "error" : this->mIEventHandlerScriptObj->IsObject() ? "object" : "unknown") << "\n";
         }
         else
         {
@@ -1648,17 +1696,17 @@ namespace pdg
                 }
                 if (obj__)
                 {
-                    std::cout << __func__<<":"<< 1094 << " - JS Object (""this->mIEventHandlerScriptObj""|"<<*((void**)&(this->mIEventHandlerScriptObj))<<"): " << objName << " - is a subclass of C++ ""IEventHandler""\n";
+                    std::cout << __func__<<":"<< 1139 << " - JS Object (""this->mIEventHandlerScriptObj""|"<<*((void**)&(this->mIEventHandlerScriptObj))<<"): " << objName << " - is a subclass of C++ ""IEventHandler""\n";
                 }
                 else
                 {
-                    std::cout << __func__<<":"<< 1094 << " - JS Object (""this->mIEventHandlerScriptObj""|"<<*((void**)&(this->mIEventHandlerScriptObj))<<"): " << objName << " - does not wrap ""IEventHandler""\n";
+                    std::cout << __func__<<":"<< 1139 << " - JS Object (""this->mIEventHandlerScriptObj""|"<<*((void**)&(this->mIEventHandlerScriptObj))<<"): " << objName << " - does not wrap ""IEventHandler""\n";
                 }
             }
             else
             {
                 IEventHandler* obj = dynamic_cast<IEventHandler*>(obj__->getCppObject());
-                    std::cout << __func__<<":"<< 1094 << " - JS Object (""this->mIEventHandlerScriptObj""|" << *((void**)&(this->mIEventHandlerScriptObj)) << "): " << objName<<" - wraps C++ ""IEventHandler"" ("<<(void*)obj<<")\n";
+                    std::cout << __func__<<":"<< 1139 << " - JS Object (""this->mIEventHandlerScriptObj""|" << *((void**)&(this->mIEventHandlerScriptObj)) << "): " << objName<<" - wraps C++ ""IEventHandler"" ("<<(void*)obj<<")\n";
             }
         } );
 
@@ -1756,16 +1804,38 @@ namespace pdg
         (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "touchedSprite").ToLocalChecked(), obj1_).ToChecked();
         (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "inLayer").ToLocalChecked(), obj2_).ToChecked();
 
+#ifndef PDG_NO_GUI
+        (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "shift").ToLocalChecked(), v8::Boolean::New(isolate, touchInfo->shift)).ToChecked();
+        (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "ctrl").ToLocalChecked(), v8::Boolean::New(isolate, touchInfo->ctrl)).ToChecked();
+        (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "alt").ToLocalChecked(), v8::Boolean::New(isolate, touchInfo->alt)).ToChecked();
+        (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "meta").ToLocalChecked(), v8::Boolean::New(isolate, touchInfo->meta)).ToChecked();
+        (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "mousePos").ToLocalChecked(), v8_MakeJavascriptPoint(isolate, touchInfo->mousePos)).ToChecked();
+        (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "leftButton").ToLocalChecked(), v8::Boolean::New(isolate, touchInfo->leftButton)).ToChecked();
+        (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "rightButton").ToLocalChecked(), v8::Boolean::New(isolate, touchInfo->rightButton)).ToChecked();
+        (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "buttonNumber").ToLocalChecked(), v8::Integer::NewFromUnsigned(isolate, touchInfo->buttonNumber)).ToChecked();
+        (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "deviceKind").ToLocalChecked(), v8::Integer::NewFromUnsigned(isolate, touchInfo->deviceKind)).ToChecked();
+        (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "contactId").ToLocalChecked(), v8::Number::New(isolate, static_cast<double>(touchInfo->contactId))).ToChecked();
+        (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "cancelled").ToLocalChecked(), v8::Boolean::New(isolate, touchInfo->cancelled)).ToChecked();
+        (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "lastClickPos").ToLocalChecked(), v8_MakeJavascriptPoint(isolate, touchInfo->lastClickPos)).ToChecked();
+        (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "lastClickElapsed").ToLocalChecked(), v8::Integer::NewFromUnsigned(isolate, touchInfo->lastClickElapsed)).ToChecked();
+        auto* port=touchInfo->port;
+        (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "port").ToLocalChecked(), (port ? (port->mPortScriptObj.IsEmpty() ? PortWrap::NewFromCpp(isolate,port) : v8::Local<v8::Object>::New(isolate,port->mPortScriptObj)).As<v8::Value>() : v8::Null(isolate).As<v8::Value>())).ToChecked();
+        auto* camera=touchInfo->camera;
+        (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "camera").ToLocalChecked(), (camera ? (camera->mCameraScriptObj.IsEmpty() ? CameraWrap::NewFromCpp(isolate,camera) : v8::Local<v8::Object>::New(isolate,camera->mCameraScriptObj)).As<v8::Value>() : v8::Null(isolate).As<v8::Value>())).ToChecked();
+        (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "cameraPos").ToLocalChecked(), v8_MakeJavascriptPoint(isolate, touchInfo->cameraPos)).ToChecked();
+        (void)jsEvent->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "layerPos").ToLocalChecked(), v8_MakeJavascriptPoint(isolate, touchInfo->layerPos)).ToChecked();
+#endif
+
         v8::Local<v8::Value> argv[1];
         argv[0] = v8::Local<v8::Value>::New(isolate, jsEvent);
 
         SCRIPT_DEBUG_ONLY( if (this->mIEventHandlerScriptObj.IsEmpty())
         {
-            std::cerr << __func__<<":"<< 1176 << " - NIL JS Object (" "this->mIEventHandlerScriptObj" "|"<<*((void**)&(this->mIEventHandlerScriptObj))<<")\n";
+            std::cerr << __func__<<":"<< 1243 << " - NIL JS Object (" "this->mIEventHandlerScriptObj" "|"<<*((void**)&(this->mIEventHandlerScriptObj))<<")\n";
         }
         else if (!this->mIEventHandlerScriptObj->IsObject())
         {
-            std::cerr << __func__<<":"<< 1176 << " - NOT JS Object (" "this->mIEventHandlerScriptObj" "|"<<*((void**)&(this->mIEventHandlerScriptObj))<<") : " << (this->mIEventHandlerScriptObj.IsEmpty() ? "empty" : this->mIEventHandlerScriptObj->IsArray() ? "array" : this->mIEventHandlerScriptObj->IsFunction() ? "function" : this->mIEventHandlerScriptObj->IsStringObject() ? "string (object)" : this->mIEventHandlerScriptObj->IsString() ? "string" : this->mIEventHandlerScriptObj->IsNull() ? "null" : this->mIEventHandlerScriptObj->IsUndefined() ? "undefined" : this->mIEventHandlerScriptObj->IsNumberObject() ? "number (object)" : this->mIEventHandlerScriptObj->IsNumber() ? "number" : this->mIEventHandlerScriptObj->IsBoolean() ? "boolean" : this->mIEventHandlerScriptObj->IsDate() ? "date" : this->mIEventHandlerScriptObj->IsRegExp() ? "regexp" : this->mIEventHandlerScriptObj->IsNativeError() ? "error" : this->mIEventHandlerScriptObj->IsObject() ? "object" : "unknown") << "\n";
+            std::cerr << __func__<<":"<< 1243 << " - NOT JS Object (" "this->mIEventHandlerScriptObj" "|"<<*((void**)&(this->mIEventHandlerScriptObj))<<") : " << (this->mIEventHandlerScriptObj.IsEmpty() ? "empty" : this->mIEventHandlerScriptObj->IsArray() ? "array" : this->mIEventHandlerScriptObj->IsFunction() ? "function" : this->mIEventHandlerScriptObj->IsStringObject() ? "string (object)" : this->mIEventHandlerScriptObj->IsString() ? "string" : this->mIEventHandlerScriptObj->IsNull() ? "null" : this->mIEventHandlerScriptObj->IsUndefined() ? "undefined" : this->mIEventHandlerScriptObj->IsNumberObject() ? "number (object)" : this->mIEventHandlerScriptObj->IsNumber() ? "number" : this->mIEventHandlerScriptObj->IsBoolean() ? "boolean" : this->mIEventHandlerScriptObj->IsDate() ? "date" : this->mIEventHandlerScriptObj->IsRegExp() ? "regexp" : this->mIEventHandlerScriptObj->IsNativeError() ? "error" : this->mIEventHandlerScriptObj->IsObject() ? "object" : "unknown") << "\n";
         }
         else
         {
@@ -1783,17 +1853,17 @@ namespace pdg
                 }
                 if (obj__)
                 {
-                    std::cout << __func__<<":"<< 1176 << " - JS Object (""this->mIEventHandlerScriptObj""|"<<*((void**)&(this->mIEventHandlerScriptObj))<<"): " << objName << " - is a subclass of C++ ""IEventHandler""\n";
+                    std::cout << __func__<<":"<< 1243 << " - JS Object (""this->mIEventHandlerScriptObj""|"<<*((void**)&(this->mIEventHandlerScriptObj))<<"): " << objName << " - is a subclass of C++ ""IEventHandler""\n";
                 }
                 else
                 {
-                    std::cout << __func__<<":"<< 1176 << " - JS Object (""this->mIEventHandlerScriptObj""|"<<*((void**)&(this->mIEventHandlerScriptObj))<<"): " << objName << " - does not wrap ""IEventHandler""\n";
+                    std::cout << __func__<<":"<< 1243 << " - JS Object (""this->mIEventHandlerScriptObj""|"<<*((void**)&(this->mIEventHandlerScriptObj))<<"): " << objName << " - does not wrap ""IEventHandler""\n";
                 }
             }
             else
             {
                 IEventHandler* obj = dynamic_cast<IEventHandler*>(obj__->getCppObject());
-                    std::cout << __func__<<":"<< 1176 << " - JS Object (""this->mIEventHandlerScriptObj""|" << *((void**)&(this->mIEventHandlerScriptObj)) << "): " << objName<<" - wraps C++ ""IEventHandler"" ("<<(void*)obj<<")\n";
+                    std::cout << __func__<<":"<< 1243 << " - JS Object (""this->mIEventHandlerScriptObj""|" << *((void**)&(this->mIEventHandlerScriptObj)) << "): " << objName<<" - wraps C++ ""IEventHandler"" ("<<(void*)obj<<")\n";
             }
         } );
 
@@ -1895,11 +1965,11 @@ namespace pdg
 
         SCRIPT_DEBUG_ONLY( if (this->mIEventHandlerScriptObj.IsEmpty())
         {
-            std::cerr << __func__<<":"<< 1257 << " - NIL JS Object (" "this->mIEventHandlerScriptObj" "|"<<*((void**)&(this->mIEventHandlerScriptObj))<<")\n";
+            std::cerr << __func__<<":"<< 1324 << " - NIL JS Object (" "this->mIEventHandlerScriptObj" "|"<<*((void**)&(this->mIEventHandlerScriptObj))<<")\n";
         }
         else if (!this->mIEventHandlerScriptObj->IsObject())
         {
-            std::cerr << __func__<<":"<< 1257 << " - NOT JS Object (" "this->mIEventHandlerScriptObj" "|"<<*((void**)&(this->mIEventHandlerScriptObj))<<") : " << (this->mIEventHandlerScriptObj.IsEmpty() ? "empty" : this->mIEventHandlerScriptObj->IsArray() ? "array" : this->mIEventHandlerScriptObj->IsFunction() ? "function" : this->mIEventHandlerScriptObj->IsStringObject() ? "string (object)" : this->mIEventHandlerScriptObj->IsString() ? "string" : this->mIEventHandlerScriptObj->IsNull() ? "null" : this->mIEventHandlerScriptObj->IsUndefined() ? "undefined" : this->mIEventHandlerScriptObj->IsNumberObject() ? "number (object)" : this->mIEventHandlerScriptObj->IsNumber() ? "number" : this->mIEventHandlerScriptObj->IsBoolean() ? "boolean" : this->mIEventHandlerScriptObj->IsDate() ? "date" : this->mIEventHandlerScriptObj->IsRegExp() ? "regexp" : this->mIEventHandlerScriptObj->IsNativeError() ? "error" : this->mIEventHandlerScriptObj->IsObject() ? "object" : "unknown") << "\n";
+            std::cerr << __func__<<":"<< 1324 << " - NOT JS Object (" "this->mIEventHandlerScriptObj" "|"<<*((void**)&(this->mIEventHandlerScriptObj))<<") : " << (this->mIEventHandlerScriptObj.IsEmpty() ? "empty" : this->mIEventHandlerScriptObj->IsArray() ? "array" : this->mIEventHandlerScriptObj->IsFunction() ? "function" : this->mIEventHandlerScriptObj->IsStringObject() ? "string (object)" : this->mIEventHandlerScriptObj->IsString() ? "string" : this->mIEventHandlerScriptObj->IsNull() ? "null" : this->mIEventHandlerScriptObj->IsUndefined() ? "undefined" : this->mIEventHandlerScriptObj->IsNumberObject() ? "number (object)" : this->mIEventHandlerScriptObj->IsNumber() ? "number" : this->mIEventHandlerScriptObj->IsBoolean() ? "boolean" : this->mIEventHandlerScriptObj->IsDate() ? "date" : this->mIEventHandlerScriptObj->IsRegExp() ? "regexp" : this->mIEventHandlerScriptObj->IsNativeError() ? "error" : this->mIEventHandlerScriptObj->IsObject() ? "object" : "unknown") << "\n";
         }
         else
         {
@@ -1917,17 +1987,17 @@ namespace pdg
                 }
                 if (obj__)
                 {
-                    std::cout << __func__<<":"<< 1257 << " - JS Object (""this->mIEventHandlerScriptObj""|"<<*((void**)&(this->mIEventHandlerScriptObj))<<"): " << objName << " - is a subclass of C++ ""IEventHandler""\n";
+                    std::cout << __func__<<":"<< 1324 << " - JS Object (""this->mIEventHandlerScriptObj""|"<<*((void**)&(this->mIEventHandlerScriptObj))<<"): " << objName << " - is a subclass of C++ ""IEventHandler""\n";
                 }
                 else
                 {
-                    std::cout << __func__<<":"<< 1257 << " - JS Object (""this->mIEventHandlerScriptObj""|"<<*((void**)&(this->mIEventHandlerScriptObj))<<"): " << objName << " - does not wrap ""IEventHandler""\n";
+                    std::cout << __func__<<":"<< 1324 << " - JS Object (""this->mIEventHandlerScriptObj""|"<<*((void**)&(this->mIEventHandlerScriptObj))<<"): " << objName << " - does not wrap ""IEventHandler""\n";
                 }
             }
             else
             {
                 IEventHandler* obj = dynamic_cast<IEventHandler*>(obj__->getCppObject());
-                    std::cout << __func__<<":"<< 1257 << " - JS Object (""this->mIEventHandlerScriptObj""|" << *((void**)&(this->mIEventHandlerScriptObj)) << "): " << objName<<" - wraps C++ ""IEventHandler"" ("<<(void*)obj<<")\n";
+                    std::cout << __func__<<":"<< 1324 << " - JS Object (""this->mIEventHandlerScriptObj""|" << *((void**)&(this->mIEventHandlerScriptObj)) << "): " << objName<<" - wraps C++ ""IEventHandler"" ("<<(void*)obj<<")\n";
             }
         } );
 
@@ -2036,11 +2106,11 @@ namespace pdg
 
         SCRIPT_DEBUG_ONLY( if (what->mAnimatedScriptObj.IsEmpty())
         {
-            std::cerr << __func__<<":"<< 1341 << " - NIL JS Object (" "what->mAnimatedScriptObj" "|"<<*((void**)&(what->mAnimatedScriptObj))<<")\n";
+            std::cerr << __func__<<":"<< 1408 << " - NIL JS Object (" "what->mAnimatedScriptObj" "|"<<*((void**)&(what->mAnimatedScriptObj))<<")\n";
         }
         else if (!what->mAnimatedScriptObj->IsObject())
         {
-            std::cerr << __func__<<":"<< 1341 << " - NOT JS Object (" "what->mAnimatedScriptObj" "|"<<*((void**)&(what->mAnimatedScriptObj))<<") : " << (what->mAnimatedScriptObj.IsEmpty() ? "empty" : what->mAnimatedScriptObj->IsArray() ? "array" : what->mAnimatedScriptObj->IsFunction() ? "function" : what->mAnimatedScriptObj->IsStringObject() ? "string (object)" : what->mAnimatedScriptObj->IsString() ? "string" : what->mAnimatedScriptObj->IsNull() ? "null" : what->mAnimatedScriptObj->IsUndefined() ? "undefined" : what->mAnimatedScriptObj->IsNumberObject() ? "number (object)" : what->mAnimatedScriptObj->IsNumber() ? "number" : what->mAnimatedScriptObj->IsBoolean() ? "boolean" : what->mAnimatedScriptObj->IsDate() ? "date" : what->mAnimatedScriptObj->IsRegExp() ? "regexp" : what->mAnimatedScriptObj->IsNativeError() ? "error" : what->mAnimatedScriptObj->IsObject() ? "object" : "unknown") << "\n";
+            std::cerr << __func__<<":"<< 1408 << " - NOT JS Object (" "what->mAnimatedScriptObj" "|"<<*((void**)&(what->mAnimatedScriptObj))<<") : " << (what->mAnimatedScriptObj.IsEmpty() ? "empty" : what->mAnimatedScriptObj->IsArray() ? "array" : what->mAnimatedScriptObj->IsFunction() ? "function" : what->mAnimatedScriptObj->IsStringObject() ? "string (object)" : what->mAnimatedScriptObj->IsString() ? "string" : what->mAnimatedScriptObj->IsNull() ? "null" : what->mAnimatedScriptObj->IsUndefined() ? "undefined" : what->mAnimatedScriptObj->IsNumberObject() ? "number (object)" : what->mAnimatedScriptObj->IsNumber() ? "number" : what->mAnimatedScriptObj->IsBoolean() ? "boolean" : what->mAnimatedScriptObj->IsDate() ? "date" : what->mAnimatedScriptObj->IsRegExp() ? "regexp" : what->mAnimatedScriptObj->IsNativeError() ? "error" : what->mAnimatedScriptObj->IsObject() ? "object" : "unknown") << "\n";
         }
         else
         {
@@ -2058,26 +2128,26 @@ namespace pdg
                 }
                 if (obj__)
                 {
-                    std::cout << __func__<<":"<< 1341 << " - JS Object (""what->mAnimatedScriptObj""|"<<*((void**)&(what->mAnimatedScriptObj))<<"): " << objName << " - is a subclass of C++ ""AnimatedBase""\n";
+                    std::cout << __func__<<":"<< 1408 << " - JS Object (""what->mAnimatedScriptObj""|"<<*((void**)&(what->mAnimatedScriptObj))<<"): " << objName << " - is a subclass of C++ ""AnimatedBase""\n";
                 }
                 else
                 {
-                    std::cout << __func__<<":"<< 1341 << " - JS Object (""what->mAnimatedScriptObj""|"<<*((void**)&(what->mAnimatedScriptObj))<<"): " << objName << " - does not wrap ""AnimatedBase""\n";
+                    std::cout << __func__<<":"<< 1408 << " - JS Object (""what->mAnimatedScriptObj""|"<<*((void**)&(what->mAnimatedScriptObj))<<"): " << objName << " - does not wrap ""AnimatedBase""\n";
                 }
             }
             else
             {
                 AnimatedBase* obj = dynamic_cast<AnimatedBase*>(obj__->getCppObject());
-                    std::cout << __func__<<":"<< 1341 << " - JS Object (""what->mAnimatedScriptObj""|" << *((void**)&(what->mAnimatedScriptObj)) << "): " << objName<<" - wraps C++ ""AnimatedBase"" ("<<(void*)obj<<")\n";
+                    std::cout << __func__<<":"<< 1408 << " - JS Object (""what->mAnimatedScriptObj""|" << *((void**)&(what->mAnimatedScriptObj)) << "): " << objName<<" - wraps C++ ""AnimatedBase"" ("<<(void*)obj<<")\n";
             }
         } );
         SCRIPT_DEBUG_ONLY( if (this->mIAnimationHelperScriptObj.IsEmpty())
         {
-            std::cerr << __func__<<":"<< 1342 << " - NIL JS Object (" "this->mIAnimationHelperScriptObj" "|"<<*((void**)&(this->mIAnimationHelperScriptObj))<<")\n";
+            std::cerr << __func__<<":"<< 1409 << " - NIL JS Object (" "this->mIAnimationHelperScriptObj" "|"<<*((void**)&(this->mIAnimationHelperScriptObj))<<")\n";
         }
         else if (!this->mIAnimationHelperScriptObj->IsObject())
         {
-            std::cerr << __func__<<":"<< 1342 << " - NOT JS Object (" "this->mIAnimationHelperScriptObj" "|"<<*((void**)&(this->mIAnimationHelperScriptObj))<<") : " << (this->mIAnimationHelperScriptObj.IsEmpty() ? "empty" : this->mIAnimationHelperScriptObj->IsArray() ? "array" : this->mIAnimationHelperScriptObj->IsFunction() ? "function" : this->mIAnimationHelperScriptObj->IsStringObject() ? "string (object)" : this->mIAnimationHelperScriptObj->IsString() ? "string" : this->mIAnimationHelperScriptObj->IsNull() ? "null" : this->mIAnimationHelperScriptObj->IsUndefined() ? "undefined" : this->mIAnimationHelperScriptObj->IsNumberObject() ? "number (object)" : this->mIAnimationHelperScriptObj->IsNumber() ? "number" : this->mIAnimationHelperScriptObj->IsBoolean() ? "boolean" : this->mIAnimationHelperScriptObj->IsDate() ? "date" : this->mIAnimationHelperScriptObj->IsRegExp() ? "regexp" : this->mIAnimationHelperScriptObj->IsNativeError() ? "error" : this->mIAnimationHelperScriptObj->IsObject() ? "object" : "unknown") << "\n";
+            std::cerr << __func__<<":"<< 1409 << " - NOT JS Object (" "this->mIAnimationHelperScriptObj" "|"<<*((void**)&(this->mIAnimationHelperScriptObj))<<") : " << (this->mIAnimationHelperScriptObj.IsEmpty() ? "empty" : this->mIAnimationHelperScriptObj->IsArray() ? "array" : this->mIAnimationHelperScriptObj->IsFunction() ? "function" : this->mIAnimationHelperScriptObj->IsStringObject() ? "string (object)" : this->mIAnimationHelperScriptObj->IsString() ? "string" : this->mIAnimationHelperScriptObj->IsNull() ? "null" : this->mIAnimationHelperScriptObj->IsUndefined() ? "undefined" : this->mIAnimationHelperScriptObj->IsNumberObject() ? "number (object)" : this->mIAnimationHelperScriptObj->IsNumber() ? "number" : this->mIAnimationHelperScriptObj->IsBoolean() ? "boolean" : this->mIAnimationHelperScriptObj->IsDate() ? "date" : this->mIAnimationHelperScriptObj->IsRegExp() ? "regexp" : this->mIAnimationHelperScriptObj->IsNativeError() ? "error" : this->mIAnimationHelperScriptObj->IsObject() ? "object" : "unknown") << "\n";
         }
         else
         {
@@ -2095,17 +2165,17 @@ namespace pdg
                 }
                 if (obj__)
                 {
-                    std::cout << __func__<<":"<< 1342 << " - JS Object (""this->mIAnimationHelperScriptObj""|"<<*((void**)&(this->mIAnimationHelperScriptObj))<<"): " << objName << " - is a subclass of C++ ""IAnimationHelper""\n";
+                    std::cout << __func__<<":"<< 1409 << " - JS Object (""this->mIAnimationHelperScriptObj""|"<<*((void**)&(this->mIAnimationHelperScriptObj))<<"): " << objName << " - is a subclass of C++ ""IAnimationHelper""\n";
                 }
                 else
                 {
-                    std::cout << __func__<<":"<< 1342 << " - JS Object (""this->mIAnimationHelperScriptObj""|"<<*((void**)&(this->mIAnimationHelperScriptObj))<<"): " << objName << " - does not wrap ""IAnimationHelper""\n";
+                    std::cout << __func__<<":"<< 1409 << " - JS Object (""this->mIAnimationHelperScriptObj""|"<<*((void**)&(this->mIAnimationHelperScriptObj))<<"): " << objName << " - does not wrap ""IAnimationHelper""\n";
                 }
             }
             else
             {
                 IAnimationHelper* obj = dynamic_cast<IAnimationHelper*>(obj__->getCppObject());
-                    std::cout << __func__<<":"<< 1342 << " - JS Object (""this->mIAnimationHelperScriptObj""|" << *((void**)&(this->mIAnimationHelperScriptObj)) << "): " << objName<<" - wraps C++ ""IAnimationHelper"" ("<<(void*)obj<<")\n";
+                    std::cout << __func__<<":"<< 1409 << " - JS Object (""this->mIAnimationHelperScriptObj""|" << *((void**)&(this->mIAnimationHelperScriptObj)) << "): " << objName<<" - wraps C++ ""IAnimationHelper"" ("<<(void*)obj<<")\n";
             }
         } );
 
@@ -2181,11 +2251,11 @@ namespace pdg
 
         SCRIPT_DEBUG_ONLY( if (sprite->mSpriteScriptObj.IsEmpty())
         {
-            std::cerr << __func__<<":"<< 1400 << " - NIL JS Object (" "sprite->mSpriteScriptObj" "|"<<*((void**)&(sprite->mSpriteScriptObj))<<")\n";
+            std::cerr << __func__<<":"<< 1467 << " - NIL JS Object (" "sprite->mSpriteScriptObj" "|"<<*((void**)&(sprite->mSpriteScriptObj))<<")\n";
         }
         else if (!sprite->mSpriteScriptObj->IsObject())
         {
-            std::cerr << __func__<<":"<< 1400 << " - NOT JS Object (" "sprite->mSpriteScriptObj" "|"<<*((void**)&(sprite->mSpriteScriptObj))<<") : " << (sprite->mSpriteScriptObj.IsEmpty() ? "empty" : sprite->mSpriteScriptObj->IsArray() ? "array" : sprite->mSpriteScriptObj->IsFunction() ? "function" : sprite->mSpriteScriptObj->IsStringObject() ? "string (object)" : sprite->mSpriteScriptObj->IsString() ? "string" : sprite->mSpriteScriptObj->IsNull() ? "null" : sprite->mSpriteScriptObj->IsUndefined() ? "undefined" : sprite->mSpriteScriptObj->IsNumberObject() ? "number (object)" : sprite->mSpriteScriptObj->IsNumber() ? "number" : sprite->mSpriteScriptObj->IsBoolean() ? "boolean" : sprite->mSpriteScriptObj->IsDate() ? "date" : sprite->mSpriteScriptObj->IsRegExp() ? "regexp" : sprite->mSpriteScriptObj->IsNativeError() ? "error" : sprite->mSpriteScriptObj->IsObject() ? "object" : "unknown") << "\n";
+            std::cerr << __func__<<":"<< 1467 << " - NOT JS Object (" "sprite->mSpriteScriptObj" "|"<<*((void**)&(sprite->mSpriteScriptObj))<<") : " << (sprite->mSpriteScriptObj.IsEmpty() ? "empty" : sprite->mSpriteScriptObj->IsArray() ? "array" : sprite->mSpriteScriptObj->IsFunction() ? "function" : sprite->mSpriteScriptObj->IsStringObject() ? "string (object)" : sprite->mSpriteScriptObj->IsString() ? "string" : sprite->mSpriteScriptObj->IsNull() ? "null" : sprite->mSpriteScriptObj->IsUndefined() ? "undefined" : sprite->mSpriteScriptObj->IsNumberObject() ? "number (object)" : sprite->mSpriteScriptObj->IsNumber() ? "number" : sprite->mSpriteScriptObj->IsBoolean() ? "boolean" : sprite->mSpriteScriptObj->IsDate() ? "date" : sprite->mSpriteScriptObj->IsRegExp() ? "regexp" : sprite->mSpriteScriptObj->IsNativeError() ? "error" : sprite->mSpriteScriptObj->IsObject() ? "object" : "unknown") << "\n";
         }
         else
         {
@@ -2203,26 +2273,26 @@ namespace pdg
                 }
                 if (obj__)
                 {
-                    std::cout << __func__<<":"<< 1400 << " - JS Object (""sprite->mSpriteScriptObj""|"<<*((void**)&(sprite->mSpriteScriptObj))<<"): " << objName << " - is a subclass of C++ ""Sprite""\n";
+                    std::cout << __func__<<":"<< 1467 << " - JS Object (""sprite->mSpriteScriptObj""|"<<*((void**)&(sprite->mSpriteScriptObj))<<"): " << objName << " - is a subclass of C++ ""Sprite""\n";
                 }
                 else
                 {
-                    std::cout << __func__<<":"<< 1400 << " - JS Object (""sprite->mSpriteScriptObj""|"<<*((void**)&(sprite->mSpriteScriptObj))<<"): " << objName << " - does not wrap ""Sprite""\n";
+                    std::cout << __func__<<":"<< 1467 << " - JS Object (""sprite->mSpriteScriptObj""|"<<*((void**)&(sprite->mSpriteScriptObj))<<"): " << objName << " - does not wrap ""Sprite""\n";
                 }
             }
             else
             {
                 Sprite* obj = dynamic_cast<Sprite*>(obj__->getCppObject());
-                    std::cout << __func__<<":"<< 1400 << " - JS Object (""sprite->mSpriteScriptObj""|" << *((void**)&(sprite->mSpriteScriptObj)) << "): " << objName<<" - wraps C++ ""Sprite"" ("<<(void*)obj<<")\n";
+                    std::cout << __func__<<":"<< 1467 << " - JS Object (""sprite->mSpriteScriptObj""|" << *((void**)&(sprite->mSpriteScriptObj)) << "): " << objName<<" - wraps C++ ""Sprite"" ("<<(void*)obj<<")\n";
             }
         } );
         SCRIPT_DEBUG_ONLY( if (port->mPortScriptObj.IsEmpty())
         {
-            std::cerr << __func__<<":"<< 1401 << " - NIL JS Object (" "port->mPortScriptObj" "|"<<*((void**)&(port->mPortScriptObj))<<")\n";
+            std::cerr << __func__<<":"<< 1468 << " - NIL JS Object (" "port->mPortScriptObj" "|"<<*((void**)&(port->mPortScriptObj))<<")\n";
         }
         else if (!port->mPortScriptObj->IsObject())
         {
-            std::cerr << __func__<<":"<< 1401 << " - NOT JS Object (" "port->mPortScriptObj" "|"<<*((void**)&(port->mPortScriptObj))<<") : " << (port->mPortScriptObj.IsEmpty() ? "empty" : port->mPortScriptObj->IsArray() ? "array" : port->mPortScriptObj->IsFunction() ? "function" : port->mPortScriptObj->IsStringObject() ? "string (object)" : port->mPortScriptObj->IsString() ? "string" : port->mPortScriptObj->IsNull() ? "null" : port->mPortScriptObj->IsUndefined() ? "undefined" : port->mPortScriptObj->IsNumberObject() ? "number (object)" : port->mPortScriptObj->IsNumber() ? "number" : port->mPortScriptObj->IsBoolean() ? "boolean" : port->mPortScriptObj->IsDate() ? "date" : port->mPortScriptObj->IsRegExp() ? "regexp" : port->mPortScriptObj->IsNativeError() ? "error" : port->mPortScriptObj->IsObject() ? "object" : "unknown") << "\n";
+            std::cerr << __func__<<":"<< 1468 << " - NOT JS Object (" "port->mPortScriptObj" "|"<<*((void**)&(port->mPortScriptObj))<<") : " << (port->mPortScriptObj.IsEmpty() ? "empty" : port->mPortScriptObj->IsArray() ? "array" : port->mPortScriptObj->IsFunction() ? "function" : port->mPortScriptObj->IsStringObject() ? "string (object)" : port->mPortScriptObj->IsString() ? "string" : port->mPortScriptObj->IsNull() ? "null" : port->mPortScriptObj->IsUndefined() ? "undefined" : port->mPortScriptObj->IsNumberObject() ? "number (object)" : port->mPortScriptObj->IsNumber() ? "number" : port->mPortScriptObj->IsBoolean() ? "boolean" : port->mPortScriptObj->IsDate() ? "date" : port->mPortScriptObj->IsRegExp() ? "regexp" : port->mPortScriptObj->IsNativeError() ? "error" : port->mPortScriptObj->IsObject() ? "object" : "unknown") << "\n";
         }
         else
         {
@@ -2240,26 +2310,26 @@ namespace pdg
                 }
                 if (obj__)
                 {
-                    std::cout << __func__<<":"<< 1401 << " - JS Object (""port->mPortScriptObj""|"<<*((void**)&(port->mPortScriptObj))<<"): " << objName << " - is a subclass of C++ ""Port""\n";
+                    std::cout << __func__<<":"<< 1468 << " - JS Object (""port->mPortScriptObj""|"<<*((void**)&(port->mPortScriptObj))<<"): " << objName << " - is a subclass of C++ ""Port""\n";
                 }
                 else
                 {
-                    std::cout << __func__<<":"<< 1401 << " - JS Object (""port->mPortScriptObj""|"<<*((void**)&(port->mPortScriptObj))<<"): " << objName << " - does not wrap ""Port""\n";
+                    std::cout << __func__<<":"<< 1468 << " - JS Object (""port->mPortScriptObj""|"<<*((void**)&(port->mPortScriptObj))<<"): " << objName << " - does not wrap ""Port""\n";
                 }
             }
             else
             {
                 Port* obj = dynamic_cast<Port*>(obj__->getCppObject());
-                    std::cout << __func__<<":"<< 1401 << " - JS Object (""port->mPortScriptObj""|" << *((void**)&(port->mPortScriptObj)) << "): " << objName<<" - wraps C++ ""Port"" ("<<(void*)obj<<")\n";
+                    std::cout << __func__<<":"<< 1468 << " - JS Object (""port->mPortScriptObj""|" << *((void**)&(port->mPortScriptObj)) << "): " << objName<<" - wraps C++ ""Port"" ("<<(void*)obj<<")\n";
             }
         } );
         SCRIPT_DEBUG_ONLY( if (this->mISpriteDrawHelperScriptObj.IsEmpty())
         {
-            std::cerr << __func__<<":"<< 1402 << " - NIL JS Object (" "this->mISpriteDrawHelperScriptObj" "|"<<*((void**)&(this->mISpriteDrawHelperScriptObj))<<")\n";
+            std::cerr << __func__<<":"<< 1469 << " - NIL JS Object (" "this->mISpriteDrawHelperScriptObj" "|"<<*((void**)&(this->mISpriteDrawHelperScriptObj))<<")\n";
         }
         else if (!this->mISpriteDrawHelperScriptObj->IsObject())
         {
-            std::cerr << __func__<<":"<< 1402 << " - NOT JS Object (" "this->mISpriteDrawHelperScriptObj" "|"<<*((void**)&(this->mISpriteDrawHelperScriptObj))<<") : " << (this->mISpriteDrawHelperScriptObj.IsEmpty() ? "empty" : this->mISpriteDrawHelperScriptObj->IsArray() ? "array" : this->mISpriteDrawHelperScriptObj->IsFunction() ? "function" : this->mISpriteDrawHelperScriptObj->IsStringObject() ? "string (object)" : this->mISpriteDrawHelperScriptObj->IsString() ? "string" : this->mISpriteDrawHelperScriptObj->IsNull() ? "null" : this->mISpriteDrawHelperScriptObj->IsUndefined() ? "undefined" : this->mISpriteDrawHelperScriptObj->IsNumberObject() ? "number (object)" : this->mISpriteDrawHelperScriptObj->IsNumber() ? "number" : this->mISpriteDrawHelperScriptObj->IsBoolean() ? "boolean" : this->mISpriteDrawHelperScriptObj->IsDate() ? "date" : this->mISpriteDrawHelperScriptObj->IsRegExp() ? "regexp" : this->mISpriteDrawHelperScriptObj->IsNativeError() ? "error" : this->mISpriteDrawHelperScriptObj->IsObject() ? "object" : "unknown") << "\n";
+            std::cerr << __func__<<":"<< 1469 << " - NOT JS Object (" "this->mISpriteDrawHelperScriptObj" "|"<<*((void**)&(this->mISpriteDrawHelperScriptObj))<<") : " << (this->mISpriteDrawHelperScriptObj.IsEmpty() ? "empty" : this->mISpriteDrawHelperScriptObj->IsArray() ? "array" : this->mISpriteDrawHelperScriptObj->IsFunction() ? "function" : this->mISpriteDrawHelperScriptObj->IsStringObject() ? "string (object)" : this->mISpriteDrawHelperScriptObj->IsString() ? "string" : this->mISpriteDrawHelperScriptObj->IsNull() ? "null" : this->mISpriteDrawHelperScriptObj->IsUndefined() ? "undefined" : this->mISpriteDrawHelperScriptObj->IsNumberObject() ? "number (object)" : this->mISpriteDrawHelperScriptObj->IsNumber() ? "number" : this->mISpriteDrawHelperScriptObj->IsBoolean() ? "boolean" : this->mISpriteDrawHelperScriptObj->IsDate() ? "date" : this->mISpriteDrawHelperScriptObj->IsRegExp() ? "regexp" : this->mISpriteDrawHelperScriptObj->IsNativeError() ? "error" : this->mISpriteDrawHelperScriptObj->IsObject() ? "object" : "unknown") << "\n";
         }
         else
         {
@@ -2277,17 +2347,17 @@ namespace pdg
                 }
                 if (obj__)
                 {
-                    std::cout << __func__<<":"<< 1402 << " - JS Object (""this->mISpriteDrawHelperScriptObj""|"<<*((void**)&(this->mISpriteDrawHelperScriptObj))<<"): " << objName << " - is a subclass of C++ ""ISpriteDrawHelper""\n";
+                    std::cout << __func__<<":"<< 1469 << " - JS Object (""this->mISpriteDrawHelperScriptObj""|"<<*((void**)&(this->mISpriteDrawHelperScriptObj))<<"): " << objName << " - is a subclass of C++ ""ISpriteDrawHelper""\n";
                 }
                 else
                 {
-                    std::cout << __func__<<":"<< 1402 << " - JS Object (""this->mISpriteDrawHelperScriptObj""|"<<*((void**)&(this->mISpriteDrawHelperScriptObj))<<"): " << objName << " - does not wrap ""ISpriteDrawHelper""\n";
+                    std::cout << __func__<<":"<< 1469 << " - JS Object (""this->mISpriteDrawHelperScriptObj""|"<<*((void**)&(this->mISpriteDrawHelperScriptObj))<<"): " << objName << " - does not wrap ""ISpriteDrawHelper""\n";
                 }
             }
             else
             {
                 ISpriteDrawHelper* obj = dynamic_cast<ISpriteDrawHelper*>(obj__->getCppObject());
-                    std::cout << __func__<<":"<< 1402 << " - JS Object (""this->mISpriteDrawHelperScriptObj""|" << *((void**)&(this->mISpriteDrawHelperScriptObj)) << "): " << objName<<" - wraps C++ ""ISpriteDrawHelper"" ("<<(void*)obj<<")\n";
+                    std::cout << __func__<<":"<< 1469 << " - JS Object (""this->mISpriteDrawHelperScriptObj""|" << *((void**)&(this->mISpriteDrawHelperScriptObj)) << "): " << objName<<" - wraps C++ ""ISpriteDrawHelper"" ("<<(void*)obj<<")\n";
             }
         } );
 
@@ -2598,17 +2668,20 @@ namespace pdg
         AnimationScriptWrap::Init(isolate, target);;
         TroupeWrap::Init(isolate, target);;
         PartWrap::Init(isolate, target);;
-#ifdef PDG_SPRITER_SUPPORT
+        AnimationRigWrap::Init(isolate, target);;
         BoneWrap::Init(isolate, target);;
-#endif
         CollisionQueryBufferWrap::Init(isolate, target);;
         SceneWrap::Init(isolate, target);;
+        LayerGroupWrap::Init(isolate, target);;
         CameraWrap::Init(isolate, target);;
         ParticleWrap::Init(isolate, target);;
         ParticleEmitterWrap::Init(isolate, target);;
         PhysicsBodyWrap::Init(isolate, target);;
         ColliderWrap::Init(isolate, target);;
-        PhysicsConstraintWrap::Init(isolate, target);;
+        JointWrap::Init(isolate, target);;
+        GearWrap::Init(isolate, target);;
+        IKControllerWrap::Init(isolate, target);;
+        IKTargetWrap::Init(isolate, target);;
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
         cpArbiterWrap::Init(isolate, target);;
         cpConstraintWrap::Init(isolate, target);;
@@ -2626,8 +2699,10 @@ namespace pdg
         PolygonWrap::Init(isolate, target);;
         AttributesWrap::Init(isolate, target);;
         AnimatedAttributesBaseWrap::Init(isolate, target);;
+        ElementControllerWrap::Init(isolate, target);;
         ElementRefWrap::Init(isolate, target);;
         DrawingWrap::Init(isolate, target);;
+        target->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "_prepareMorph").ToLocalChecked(), v8::FunctionTemplate::New(isolate, PrepareMorph)->GetFunction(isolate->GetCurrentContext()).ToLocalChecked()).ToChecked();;
 #ifndef PDG_NO_GUI
         FontWrap::Init(isolate, target);;
         PortWrap::Init(isolate, target);;
@@ -2635,6 +2710,8 @@ namespace pdg
 #endif
 #ifndef PDG_NO_SOUND
         SoundWrap::Init(isolate, target);;
+        SoundGroupWrap::Init(isolate, target);;
+        SoundEmitterWrap::Init(isolate, target);;
         SoundManagerWrap::Init(isolate, target);;
 #endif
 
@@ -2674,11 +2751,16 @@ namespace pdg
 #endif
         target->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "cleanupLayer").ToLocalChecked(), v8::FunctionTemplate::New(isolate, CleanupLayer)->GetFunction(isolate->GetCurrentContext()).ToLocalChecked()).ToChecked();;
         target->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "createTileLayer").ToLocalChecked(), v8::FunctionTemplate::New(isolate, CreateTileLayer)->GetFunction(isolate->GetCurrentContext()).ToLocalChecked()).ToChecked();;
+        target->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "createHexLayer").ToLocalChecked(), v8::FunctionTemplate::New(isolate, CreateHexLayer)->GetFunction(isolate->GetCurrentContext()).ToLocalChecked()).ToChecked();;
         target->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "createDrawing").ToLocalChecked(), v8::FunctionTemplate::New(isolate, CreateDrawing)->GetFunction(isolate->GetCurrentContext()).ToLocalChecked()).ToChecked();;
+        target->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "_createGear").ToLocalChecked(), v8::FunctionTemplate::New(isolate, CreateGear)->GetFunction(isolate->GetCurrentContext()).ToLocalChecked()).ToChecked();;
+        target->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "_solverFABRIK").ToLocalChecked(), v8::FunctionTemplate::New(isolate, SolveIKBuiltin)->GetFunction(isolate->GetCurrentContext()).ToLocalChecked()).ToChecked();;
+        target->Set(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "_solverCCDIK").ToLocalChecked(), v8::FunctionTemplate::New(isolate, SolveCCDIKBuiltin)->GetFunction(isolate->GetCurrentContext()).ToLocalChecked()).ToChecked();;
 
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "all_events").ToLocalChecked(), v8::Integer::New(isolate, all_events), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
 
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "eventType_Shutdown").ToLocalChecked(), v8::Integer::New(isolate, eventType_Shutdown), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "eventType_QuitRequest").ToLocalChecked(), v8::Integer::New(isolate, eventType_QuitRequest), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "eventType_Timer").ToLocalChecked(), v8::Integer::New(isolate, eventType_Timer), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "eventType_KeyDown").ToLocalChecked(), v8::Integer::New(isolate, eventType_KeyDown), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "eventType_KeyUp").ToLocalChecked(), v8::Integer::New(isolate, eventType_KeyUp), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
@@ -2725,6 +2807,21 @@ namespace pdg
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "eventType_PortDraw").ToLocalChecked(), v8::Integer::New(isolate, eventType_PortDraw), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
 
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "soundEvent_DonePlaying").ToLocalChecked(), v8::Integer::New(isolate, soundEvent_DonePlaying), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+#ifndef PDG_NO_SOUND
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "soundPause_Automatic").ToLocalChecked(), v8::Integer::New(isolate, soundPause_Automatic), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "soundPause_ContinuePlayback").ToLocalChecked(), v8::Integer::New(isolate, soundPause_ContinuePlayback), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "soundPause_WithScene").ToLocalChecked(), v8::Integer::New(isolate, soundPause_WithScene), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "soundState_Stopped").ToLocalChecked(), v8::Integer::New(isolate, soundState_Stopped), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "soundState_Starting").ToLocalChecked(), v8::Integer::New(isolate, soundState_Starting), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "soundState_Playing").ToLocalChecked(), v8::Integer::New(isolate, soundState_Playing), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "soundState_Paused").ToLocalChecked(), v8::Integer::New(isolate, soundState_Paused), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "soundState_Failed").ToLocalChecked(), v8::Integer::New(isolate, soundState_Failed), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "soundSpatial_Screen").ToLocalChecked(), v8::Integer::New(isolate, soundSpatial_Screen), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "soundSpatial_World").ToLocalChecked(), v8::Integer::New(isolate, soundSpatial_World), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "soundClock_Real").ToLocalChecked(), v8::Integer::New(isolate, soundClock_Real), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "soundClock_Scene").ToLocalChecked(), v8::Integer::New(isolate, soundClock_Scene), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "soundClock_Manual").ToLocalChecked(), v8::Integer::New(isolate, soundClock_Manual), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+#endif
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "soundEvent_Looping").ToLocalChecked(), v8::Integer::New(isolate, soundEvent_Looping), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "soundEvent_FailedToPlay").ToLocalChecked(), v8::Integer::New(isolate, soundEvent_FailedToPlay), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
 
@@ -2818,6 +2915,7 @@ namespace pdg
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "type_ImageStrip").ToLocalChecked(), v8::Integer::New(isolate, type_ImageStrip), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "type_Drawing").ToLocalChecked(), v8::Integer::New(isolate, type_Drawing), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "type_Text").ToLocalChecked(), v8::Integer::New(isolate, type_Text), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "type_SoundEmitter").ToLocalChecked(), v8::Integer::New(isolate, type_SoundEmitter), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
 
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "gradientType_None").ToLocalChecked(), v8::Integer::New(isolate, gradientType_None), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "gradientType_Linear").ToLocalChecked(), v8::Integer::New(isolate, gradientType_Linear), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
@@ -2850,6 +2948,8 @@ namespace pdg
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "physicsSolver_None").ToLocalChecked(), v8::Integer::NewFromUnsigned(isolate, physicsSolver_None), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "physicsSolver_Basic").ToLocalChecked(), v8::Integer::NewFromUnsigned(isolate, physicsSolver_Basic), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "physicsSolver_Chipmunk").ToLocalChecked(), v8::Integer::NewFromUnsigned(isolate, physicsSolver_Chipmunk), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "_chipmunkIncluded").ToLocalChecked(), v8::Integer::NewFromUnsigned(isolate, chipmunkIncluded), v8::ReadOnly).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "physicsForce_None").ToLocalChecked(), v8::Integer::NewFromUnsigned(isolate, physicsForce_None), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "collisionShape_None").ToLocalChecked(), v8::Integer::NewFromUnsigned(isolate, collisionShape_None), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "collisionShape_Circle").ToLocalChecked(), v8::Integer::NewFromUnsigned(isolate, collisionShape_Circle), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
@@ -2905,19 +3005,20 @@ namespace pdg
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "physicsBreak_Force").ToLocalChecked(), v8::Integer::New(isolate, physicsBreak_Force), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "physicsBreak_AngularSpeed").ToLocalChecked(), v8::Integer::New(isolate, physicsBreak_AngularSpeed), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "action_AnimationBlendComplete").ToLocalChecked(), v8::Integer::New(isolate, Sprite::action_AnimationBlendComplete), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
-        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "action_AnimationPhysicsRecoveryComplete").ToLocalChecked(), v8::Integer::New(isolate, Sprite::action_AnimationPhysicsRecoveryComplete), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
-#ifdef PDG_SPRITER_SUPPORT
-        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationPhysics_Kinematic").ToLocalChecked(), v8::Integer::New(isolate, animationPhysics_Kinematic), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
-        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationPhysics_Dynamic").ToLocalChecked(), v8::Integer::New(isolate, animationPhysics_Dynamic), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
-        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationPhysics_Driven").ToLocalChecked(), v8::Integer::New(isolate, animationPhysics_Driven), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
-        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationPhysics_Mixed").ToLocalChecked(), v8::Integer::New(isolate, animationPhysics_Mixed), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
-#endif
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "action_RigPhysicsRecoveryComplete").ToLocalChecked(), v8::Integer::New(isolate, Sprite::action_RigPhysicsRecoveryComplete), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "action_IKTargetReached").ToLocalChecked(), v8::Integer::New(isolate, Sprite::action_IKTargetReached), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "action_IKTargetObstructed").ToLocalChecked(), v8::Integer::New(isolate, Sprite::action_IKTargetObstructed), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "rigPhysics_Kinematic").ToLocalChecked(), v8::Integer::New(isolate, rigPhysics_Kinematic), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "rigPhysics_Dynamic").ToLocalChecked(), v8::Integer::New(isolate, rigPhysics_Dynamic), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "rigPhysics_Driven").ToLocalChecked(), v8::Integer::New(isolate, rigPhysics_Driven), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "rigPhysics_Mixed").ToLocalChecked(), v8::Integer::New(isolate, rigPhysics_Mixed), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
 
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "touch_MouseEnter").ToLocalChecked(), v8::Integer::New(isolate, Sprite::touch_MouseEnter), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "touch_MouseLeave").ToLocalChecked(), v8::Integer::New(isolate, Sprite::touch_MouseLeave), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "touch_MouseDown").ToLocalChecked(), v8::Integer::New(isolate, Sprite::touch_MouseDown), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "touch_MouseUp").ToLocalChecked(), v8::Integer::New(isolate, Sprite::touch_MouseUp), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "touch_MouseClick").ToLocalChecked(), v8::Integer::New(isolate, Sprite::touch_MouseClick), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "touch_MouseMove").ToLocalChecked(), v8::Integer::New(isolate, Sprite::touch_MouseMove), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
 
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "collide_None").ToLocalChecked(), v8::Integer::New(isolate, Sprite::collide_None), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "collide_Point").ToLocalChecked(), v8::Integer::New(isolate, Sprite::collide_Point), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
@@ -2927,7 +3028,6 @@ namespace pdg
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "collide_SpriterCollisionBox").ToLocalChecked(), v8::Integer::New(isolate, Sprite::collide_SpriterCollisionBox), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "collide_Last").ToLocalChecked(), v8::Integer::New(isolate, Sprite::collide_Last), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
 
-#ifdef PDG_SPRITER_SUPPORT
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationSpace_Local").ToLocalChecked(), v8::Integer::New(isolate, animationSpace_Local), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationSpace_Rig").ToLocalChecked(), v8::Integer::New(isolate, animationSpace_Rig), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationSpace_World").ToLocalChecked(), v8::Integer::New(isolate, animationSpace_World), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
@@ -2936,9 +3036,9 @@ namespace pdg
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationDebug_Sockets").ToLocalChecked(), v8::Integer::New(isolate, animationDebug_Sockets), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationDebug_Boxes").ToLocalChecked(), v8::Integer::New(isolate, animationDebug_Boxes), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationDebug_All").ToLocalChecked(), v8::Integer::New(isolate, animationDebug_All), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
-        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationBinding_Image").ToLocalChecked(), v8::Integer::New(isolate, animationBinding_Image), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
-        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationBinding_Point").ToLocalChecked(), v8::Integer::New(isolate, animationBinding_Point), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
-        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationBinding_Box").ToLocalChecked(), v8::Integer::New(isolate, animationBinding_Box), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "rigObject_Image").ToLocalChecked(), v8::Integer::New(isolate, rigObject_Image), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "rigObject_Point").ToLocalChecked(), v8::Integer::New(isolate, rigObject_Point), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "rigObject_Box").ToLocalChecked(), v8::Integer::New(isolate, rigObject_Box), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationVariable_Float").ToLocalChecked(), v8::Integer::New(isolate, animationVariable_Float), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationVariable_Int").ToLocalChecked(), v8::Integer::New(isolate, animationVariable_Int), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationVariable_String").ToLocalChecked(), v8::Integer::New(isolate, animationVariable_String), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
@@ -2948,10 +3048,10 @@ namespace pdg
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationSource_Clip").ToLocalChecked(), v8::Integer::New(isolate, animationSource_Clip), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationSource_Reference").ToLocalChecked(), v8::Integer::New(isolate, animationSource_Reference), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationSource_Procedural").ToLocalChecked(), v8::Integer::New(isolate, animationSource_Procedural), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
-        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationBody_Dynamic").ToLocalChecked(), v8::Integer::New(isolate, animationBody_Dynamic), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
-        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationBody_Kinematic").ToLocalChecked(), v8::Integer::New(isolate, animationBody_Kinematic), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
-        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationRoot_Fixed").ToLocalChecked(), v8::Integer::New(isolate, animationRoot_Fixed), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
-        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationRoot_Follow").ToLocalChecked(), v8::Integer::New(isolate, animationRoot_Follow), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "rigBody_Dynamic").ToLocalChecked(), v8::Integer::New(isolate, rigBody_Dynamic), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "rigBody_Kinematic").ToLocalChecked(), v8::Integer::New(isolate, rigBody_Kinematic), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "rigRoot_Fixed").ToLocalChecked(), v8::Integer::New(isolate, rigRoot_Fixed), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
+        target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "rigRoot_Follow").ToLocalChecked(), v8::Integer::New(isolate, rigRoot_Follow), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationDraw_BeforeAll").ToLocalChecked(), v8::Integer::New(isolate, animationDraw_BeforeAll), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationDraw_AfterAll").ToLocalChecked(), v8::Integer::New(isolate, animationDraw_AfterAll), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationDraw_BeforeSlot").ToLocalChecked(), v8::Integer::New(isolate, animationDraw_BeforeSlot), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
@@ -2961,7 +3061,6 @@ namespace pdg
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationStroke_Local").ToLocalChecked(), v8::Integer::New(isolate, animationStroke_Local), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationIK_NoStretch").ToLocalChecked(), v8::Integer::New(isolate, animationIK_NoStretch), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "animationIK_Stretch").ToLocalChecked(), v8::Integer::New(isolate, animationIK_Stretch), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
-#endif
 
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "action_ErasePort").ToLocalChecked(), v8::Integer::New(isolate, SpriteLayer::action_ErasePort), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();
         target->DefineOwnProperty(isolate->GetCurrentContext(), v8::String::NewFromUtf8(isolate, "action_PreDrawLayer").ToLocalChecked(), v8::Integer::New(isolate, SpriteLayer::action_PreDrawLayer), static_cast<v8::PropertyAttribute>(v8::ReadOnly | v8::DontDelete)).ToChecked();

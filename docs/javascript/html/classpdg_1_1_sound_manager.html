@@ -26,7 +26,7 @@
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
    <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -114,6 +114,17 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
+<tr class="memitem:a3e548c85e2f8cc644ef62448337d9867" id="r_a3e548c85e2f8cc644ef62448337d9867"><td class="memItemLeft"><a class="el" href="classpdg_1_1_sound_group.html">SoundGroup</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3e548c85e2f8cc644ef62448337d9867">createGroup</a> (string name, <a class="el" href="classpdg_1_1_sound_group.html">SoundGroup</a> parent=null)</td></tr>
+<tr class="memitem:ac0a9d3ac95df6befb34b8df2a9c5386b" id="r_ac0a9d3ac95df6befb34b8df2a9c5386b"><td class="memItemLeft">string&#160;</td><td class="memItemRight"><a class="el" href="#ac0a9d3ac95df6befb34b8df2a9c5386b">exportSettings</a> ()</td></tr>
+<tr class="memitem:a4b5505bf7b36e47aabe58b944d6895f8" id="r_a4b5505bf7b36e47aabe58b944d6895f8"><td class="memItemLeft">string&#160;</td><td class="memItemRight"><a class="el" href="#a4b5505bf7b36e47aabe58b944d6895f8">getDeviceState</a> ()</td></tr>
+<tr class="memdesc:a4b5505bf7b36e47aabe58b944d6895f8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Query device readiness separately from compiled sound support.  <br /></td></tr>
+<tr class="memitem:a6b714638a6a7222ebb33be94146b87fa" id="r_a6b714638a6a7222ebb33be94146b87fa"><td class="memItemLeft"><a class="el" href="classpdg_1_1_sound_group.html">SoundGroup</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6b714638a6a7222ebb33be94146b87fa">getGroup</a> (string name)</td></tr>
+<tr class="memitem:a8a997077eca2b204b2a7b6c129b7d7c6" id="r_a8a997077eca2b204b2a7b6c129b7d7c6"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#a8a997077eca2b204b2a7b6c129b7d7c6">getLiveVoiceCount</a> ()</td></tr>
+<tr class="memitem:a7eed0ea7e5c1a918df2bbbd72b1e139a" id="r_a7eed0ea7e5c1a918df2bbbd72b1e139a"><td class="memItemLeft"><a class="el" href="classpdg_1_1_sound_group.html">SoundGroup</a>&#160;</td><td class="memItemRight"><a class="el" href="#a7eed0ea7e5c1a918df2bbbd72b1e139a">getMasterGroup</a> ()</td></tr>
+<tr class="memitem:a130f7fda75d918b141bee0248be6ff62" id="r_a130f7fda75d918b141bee0248be6ff62"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#a130f7fda75d918b141bee0248be6ff62">getVoiceLimit</a> ()</td></tr>
+<tr class="memitem:aa239c89da04d1edc523720156743c76c" id="r_aa239c89da04d1edc523720156743c76c"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#aa239c89da04d1edc523720156743c76c">getVolume</a> ()</td></tr>
+<tr class="memitem:aa328679243fff4368671c16a804c9617" id="r_aa328679243fff4368671c16a804c9617"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa328679243fff4368671c16a804c9617">importSettings</a> (string json)</td></tr>
+<tr class="memitem:ab67171d139f4fbb66413cb6c42e83945" id="r_ab67171d139f4fbb66413cb6c42e83945"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#ab67171d139f4fbb66413cb6c42e83945">isMuted</a> ()</td></tr>
 <tr class="memitem:aeb4f5f749ac5345f05d4ac007489f821" id="r_aeb4f5f749ac5345f05d4ac007489f821"><td class="memItemLeft"><a class="el" href="classpdg_1_1_i_event_handler.html">IEventHandler</a>&#160;</td><td class="memItemRight"><a class="el" href="#aeb4f5f749ac5345f05d4ac007489f821">on</a> (int eventCode, function func)</td></tr>
 <tr class="memdesc:aeb4f5f749ac5345f05d4ac007489f821"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register an event handler for sound events with the specified event code.  <br /></td></tr>
 <tr class="memitem:a3a22f0df4d0b23d14f1182ad62e8be44" id="r_a3a22f0df4d0b23d14f1182ad62e8be44"><td class="memItemLeft"><a class="el" href="classpdg_1_1_i_event_handler.html">IEventHandler</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3a22f0df4d0b23d14f1182ad62e8be44">onDonePlaying</a> (function func)</td></tr>
@@ -122,10 +133,15 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:aae25c5a62039ed81302b16620a1debc2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register a callback function to be called when a sound fails to play.  <br /></td></tr>
 <tr class="memitem:ac427f72a4353bc0b428c9aae1d316f1b" id="r_ac427f72a4353bc0b428c9aae1d316f1b"><td class="memItemLeft"><a class="el" href="classpdg_1_1_i_event_handler.html">IEventHandler</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac427f72a4353bc0b428c9aae1d316f1b">onLooping</a> (function func)</td></tr>
 <tr class="memdesc:ac427f72a4353bc0b428c9aae1d316f1b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register a callback function to be called when a sound loops.  <br /></td></tr>
+<tr class="memitem:a18618be2147e0ef2cddc63015feec212" id="r_a18618be2147e0ef2cddc63015feec212"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a18618be2147e0ef2cddc63015feec212">removeGroup</a> (<a class="el" href="classpdg_1_1_sound_group.html">SoundGroup</a> group)</td></tr>
+<tr class="memitem:a77696831056a67d31c0018f65c8f135c" id="r_a77696831056a67d31c0018f65c8f135c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a77696831056a67d31c0018f65c8f135c">resumeAudioDevice</a> ()</td></tr>
+<tr class="memdesc:a77696831056a67d31c0018f65c8f135c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Resume browser audio from a user gesture. Call from a click or pointer handler. Native devices need no gesture and accept this call. A compiled sound backend alone does not guarantee an available device.  <br /></td></tr>
 <tr class="memitem:a3051eeeee3bac618fdf64b3e1fa7d18d" id="r_a3051eeeee3bac618fdf64b3e1fa7d18d"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a3051eeeee3bac618fdf64b3e1fa7d18d">setMute</a> (boolean muted)</td></tr>
 <tr class="memdesc:a3051eeeee3bac618fdf64b3e1fa7d18d"><td class="mdescLeft">&#160;</td><td class="mdescRight">mutes all sounds from the game  <br /></td></tr>
+<tr class="memitem:a5bbf97f1141fbc5103eb2036e088d672" id="r_a5bbf97f1141fbc5103eb2036e088d672"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a5bbf97f1141fbc5103eb2036e088d672">setVoiceLimit</a> (uint limit)</td></tr>
 <tr class="memitem:a1c0ef56572d36247e5bfe341e19b9144" id="r_a1c0ef56572d36247e5bfe341e19b9144"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a1c0ef56572d36247e5bfe341e19b9144">setVolume</a> (number level)</td></tr>
 <tr class="memdesc:a1c0ef56572d36247e5bfe341e19b9144"><td class="mdescLeft">&#160;</td><td class="mdescRight">sets the overall volume level  <br /></td></tr>
+<tr class="memitem:a7a67af1ab6669472a9492ca216f53319" id="r_a7a67af1ab6669472a9492ca216f53319"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7a67af1ab6669472a9492ca216f53319">stopAllSounds</a> ()</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-related" class="groupheader"><a id="related" name="related"></a>
 Related Symbols</h2></td></tr>
@@ -141,6 +157,183 @@ Related Symbols</h2></td></tr>
 <p>used for application wide sound settings and options</p>
 <dl class="section note"><dt>Note</dt><dd><b>API Stability: 1 — Experimental</b>. This API is exploratory. Its signatures, behavior, or availability may change without a compatibility period. See <a class="el" href="index.html#api_stability" title="API stability">API stability</a>. </dd></dl>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="a3e548c85e2f8cc644ef62448337d9867" name="a3e548c85e2f8cc644ef62448337d9867"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3e548c85e2f8cc644ef62448337d9867">&#9670;&#160;</a></span>createGroup()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_sound_group.html">SoundGroup</a> createGroup </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>name</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classpdg_1_1_sound_group.html">SoundGroup</a></td>          <td class="paramname"><span class="paramname"><em>parent</em></span><span class="paramdefsep"> = </span><span class="paramdefval">null</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ac0a9d3ac95df6befb34b8df2a9c5386b" name="ac0a9d3ac95df6befb34b8df2a9c5386b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac0a9d3ac95df6befb34b8df2a9c5386b">&#9670;&#160;</a></span>exportSettings()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string exportSettings </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a4b5505bf7b36e47aabe58b944d6895f8" name="a4b5505bf7b36e47aabe58b944d6895f8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4b5505bf7b36e47aabe58b944d6895f8">&#9670;&#160;</a></span>getDeviceState()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">string getDeviceState </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Query device readiness separately from compiled sound support. </p>
+<dl class="section return"><dt>Returns</dt><dd>Native uninitialized, ready, or failed; browser uninitialized, unavailable, running, suspended, or closed. Playback failures expose getPlaybackError(). </dd></dl>
+
+</div>
+</div>
+<a id="a6b714638a6a7222ebb33be94146b87fa" name="a6b714638a6a7222ebb33be94146b87fa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6b714638a6a7222ebb33be94146b87fa">&#9670;&#160;</a></span>getGroup()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_sound_group.html">SoundGroup</a> getGroup </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>name</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a8a997077eca2b204b2a7b6c129b7d7c6" name="a8a997077eca2b204b2a7b6c129b7d7c6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8a997077eca2b204b2a7b6c129b7d7c6">&#9670;&#160;</a></span>getLiveVoiceCount()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">number getLiveVoiceCount </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a7eed0ea7e5c1a918df2bbbd72b1e139a" name="a7eed0ea7e5c1a918df2bbbd72b1e139a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7eed0ea7e5c1a918df2bbbd72b1e139a">&#9670;&#160;</a></span>getMasterGroup()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_sound_group.html">SoundGroup</a> getMasterGroup </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a130f7fda75d918b141bee0248be6ff62" name="a130f7fda75d918b141bee0248be6ff62"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a130f7fda75d918b141bee0248be6ff62">&#9670;&#160;</a></span>getVoiceLimit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">number getVoiceLimit </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa239c89da04d1edc523720156743c76c" name="aa239c89da04d1edc523720156743c76c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa239c89da04d1edc523720156743c76c">&#9670;&#160;</a></span>getVolume()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">number getVolume </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="aa328679243fff4368671c16a804c9617" name="aa328679243fff4368671c16a804c9617"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa328679243fff4368671c16a804c9617">&#9670;&#160;</a></span>importSettings()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">importSettings </td>
+          <td>(</td>
+          <td class="paramtype">string</td>          <td class="paramname"><span class="paramname"><em>json</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab67171d139f4fbb66413cb6c42e83945" name="ab67171d139f4fbb66413cb6c42e83945"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab67171d139f4fbb66413cb6c42e83945">&#9670;&#160;</a></span>isMuted()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">boolean isMuted </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="aeb4f5f749ac5345f05d4ac007489f821" name="aeb4f5f749ac5345f05d4ac007489f821"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aeb4f5f749ac5345f05d4ac007489f821">&#9670;&#160;</a></span>on()</h2>
 
@@ -225,6 +418,43 @@ Related Symbols</h2></td></tr>
 
 </div>
 </div>
+<a id="a18618be2147e0ef2cddc63015feec212" name="a18618be2147e0ef2cddc63015feec212"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a18618be2147e0ef2cddc63015feec212">&#9670;&#160;</a></span>removeGroup()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">removeGroup </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classpdg_1_1_sound_group.html">SoundGroup</a></td>          <td class="paramname"><span class="paramname"><em>group</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a77696831056a67d31c0018f65c8f135c" name="a77696831056a67d31c0018f65c8f135c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a77696831056a67d31c0018f65c8f135c">&#9670;&#160;</a></span>resumeAudioDevice()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">resumeAudioDevice </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Resume browser audio from a user gesture. Call from a click or pointer handler. Native devices need no gesture and accept this call. A compiled sound backend alone does not guarantee an available device. </p>
+<dl class="section return"><dt>Returns</dt><dd>No value. </dd></dl>
+
+</div>
+</div>
 <a id="a3051eeeee3bac618fdf64b3e1fa7d18d" name="a3051eeeee3bac618fdf64b3e1fa7d18d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a3051eeeee3bac618fdf64b3e1fa7d18d">&#9670;&#160;</a></span>setMute()</h2>
 
@@ -248,7 +478,24 @@ Related Symbols</h2></td></tr>
   </table>
   </dd>
 </dl>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000012">Todo</a></b></dt><dd>NOT IMPLEMENTED</dd></dl>
+<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000011">Todo</a></b></dt><dd>NOT IMPLEMENTED</dd></dl>
+
+</div>
+</div>
+<a id="a5bbf97f1141fbc5103eb2036e088d672" name="a5bbf97f1141fbc5103eb2036e088d672"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5bbf97f1141fbc5103eb2036e088d672">&#9670;&#160;</a></span>setVoiceLimit()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">setVoiceLimit </td>
+          <td>(</td>
+          <td class="paramtype">uint</td>          <td class="paramname"><span class="paramname"><em>limit</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -275,7 +522,24 @@ Related Symbols</h2></td></tr>
   </dd>
 </dl>
 <p>Sets the max volume level for all sounds. Individual sounds can still be played at separate volume levels, but they are scaled to be within the level set by the <a class="el" href="classpdg_1_1_sound.html" title="handles both short sounds and music (GUI Only)">Sound</a> Manager</p>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000013">Todo</a></b></dt><dd>NOT IMPLEMENTED</dd></dl>
+<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000012">Todo</a></b></dt><dd>NOT IMPLEMENTED</dd></dl>
+
+</div>
+</div>
+<a id="a7a67af1ab6669472a9492ca216f53319" name="a7a67af1ab6669472a9492ca216f53319"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a67af1ab6669472a9492ca216f53319">&#9670;&#160;</a></span>stopAllSounds()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">stopAllSounds </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>

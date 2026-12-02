@@ -1,3 +1,4 @@
+#include "pdg/sys/inputmanager.h"
 // -----------------------------------------------
 // main-iphone.m
 // 
@@ -172,13 +173,24 @@ void* platform_createOffscreenContext() {
 }
 
 void* platform_createWindow(long width, long height, long x, long y, int bpp, const char* title) {
-    // meaningless on iPhone/iPad (except perhaps on TV out screen)
-    return 0;
+    // Logical ports share the application's screen drawable on iOS. Return an
+    // owned context token so successful creation is distinct from failure.
+    if (!gCurrContext) return 0;
+    [EAGLContext setCurrentContext:gCurrContext];
+    return [gCurrContext retain];
 }
 
 void* platform_createFullscreenWindow(long width, long height, int bpp, int screenNum) {
-    // meaningless on iPhone/iPad (except perhaps on TV out screen)
-    return 0;
+    return platform_createWindow(width, height, 0, 0, bpp, "");
+}
+
+bool platform_isWindowFocused(void* windRef) {
+    return [[UIApplication sharedApplication] applicationState] == UIApplicationStateActive;
+}
+
+bool platform_requestWindowFocus(void*) {
+    // iOS controls application activation; an app cannot foreground itself.
+    return false;
 }
 
 bool platform_isFullScreen(void* windRef) {
@@ -189,7 +201,8 @@ bool platform_isFullScreen(void* windRef) {
 void platform_destroyWindow(void* windRef) {
     if (windRef) {
         EAGLContext* context = (EAGLContext*)windRef;
-        if ([EAGLContext currentContext] == context) [EAGLContext setCurrentContext:nil];
+        if (context != gCurrContext && [EAGLContext currentContext] == context)
+            [EAGLContext setCurrentContext:nil];
         [context release];
     }
 }
@@ -387,6 +400,11 @@ void platform_getDeviceOrientation(float* outRoll, float* outPitch, float* outYa
 // ===================================
 
 @implementation PDGOpenGLView
+- (void)inputDidResignActive:(NSNotification*)notification {
+    pdg::InputManager::getSingletonInstance()->cancel("suspended");
+    pdg::main_cancelPointerInput();
+}
+
 
 - (void)touchesBegan:(NSSet *)touches withEvent:(UIEvent *)event {
 	int btnIndex = 0;
@@ -395,7 +413,7 @@ void platform_getDeviceOrientation(float* outRoll, float* outPitch, float* outYa
     for (UITouch *touch in [event allTouches]) {
         if (touch.phase == UITouchPhaseBegan) {
 			CGPoint location = [touch locationInView:touch.view];
-            pdg::main_handleMouse(pdg::mouseEventType_MouseDown, location.x, location.y, btnIndex, 0, 0, 0, 0);
+            pdg::main_handleMouse(pdg::mouseEventType_MouseDown, location.x, location.y, btnIndex, 0, 0, 0, 0, reinterpret_cast<uintptr_t>(touch), true);
         }
 		btnIndex++;
     }
@@ -406,7 +424,7 @@ void platform_getDeviceOrientation(float* outRoll, float* outPitch, float* outYa
     for (UITouch *touch in [event allTouches]) {
         if (touch.phase == UITouchPhaseMoved) {
 			CGPoint location = [touch locationInView:touch.view];
-            pdg::main_handleMouse(pdg::mouseEventType_MouseMoved, location.x, location.y, btnIndex, 0, 0, 0, 0);
+            pdg::main_handleMouse(pdg::mouseEventType_MouseMoved, location.x, location.y, btnIndex, 0, 0, 0, 0, reinterpret_cast<uintptr_t>(touch), true);
 		}
 		btnIndex++;
     }
@@ -417,7 +435,7 @@ void platform_getDeviceOrientation(float* outRoll, float* outPitch, float* outYa
     for (UITouch *touch in [event allTouches]) {
         if (touch.phase == UITouchPhaseEnded) {
 			CGPoint location = [touch locationInView:touch.view];
-            pdg::main_handleMouse(pdg::mouseEventType_MouseUp, location.x, location.y, btnIndex, 0, 0, 0, 0);
+            pdg::main_handleMouse(pdg::mouseEventType_MouseUp, location.x, location.y, btnIndex, 0, 0, 0, 0, reinterpret_cast<uintptr_t>(touch), true);
 		}
 		btnIndex++;
     }
@@ -429,7 +447,7 @@ void platform_getDeviceOrientation(float* outRoll, float* outPitch, float* outYa
         if (touch.phase == UITouchPhaseCancelled) {
 			// when cancelled, we generate a mouseup that is off the screen, so it should be outside any 
 			// controls or active items we have
-			pdg::main_handleMouse(pdg::mouseEventType_MouseUp, -1, -1, btnIndex, 0, 0, 0, 0);
+			pdg::main_handleMouse(pdg::mouseEventType_MouseUp, -1, -1, btnIndex, 0, 0, 0, 0, reinterpret_cast<uintptr_t>(touch), true, true);
 		}
 		btnIndex++;
     }
@@ -457,7 +475,8 @@ void platform_getDeviceOrientation(float* outRoll, float* outPitch, float* outYa
 {
 	// setup for orientation events
 	[[UIDevice currentDevice] beginGeneratingDeviceOrientationNotifications];
-	[[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(didRotate:) name: UIDeviceOrientationDidChangeNotification object: nil];
+	[[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(inputDidResignActive:) name:UIApplicationWillResignActiveNotification object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(didRotate:) name: UIDeviceOrientationDidChangeNotification object: nil];
 
 	// setup for other accelerometer events
 	[[UIAccelerometer sharedAccelerometer] setUpdateInterval:1.0 / kAccelerometerUpdateFrequency];

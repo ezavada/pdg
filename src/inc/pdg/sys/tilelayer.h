@@ -49,6 +49,11 @@ class Image;
 // Efficiently handles large tile datasets, useful for backgrounds, terrains, etc...
 // -----------------------------------------------------------------------------------
 
+/** Efficient square tile rendering.
+ * \warning The modern 16-bit grid API is experimental and unstable. Its API
+ * and rendering behavior may change without backward compatibility. The
+ * existing byte-based TileLayer API is outside this designation.
+ */
 class TileLayer : public SpriteLayer {
 friend class SpriteManager;
 public:

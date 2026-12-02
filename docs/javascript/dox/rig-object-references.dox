@@ -1,0 +1,190 @@
+/**
+\class pdg::Sprite
+\anchor rig_bone_references
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Bone and Part references
+Bone selectors accept an authored name, a current rig ID where documented, or an
+existing Bone or directly bone-bound Part. Handles must belong to the receiving
+Sprite's current enabled rig. A Part selects its followed bone, including when its
+Part name differs from the bone name. Foreign, removed, stale and unbound handles
+throw before the operation changes state. Plain pose snapshots and other objects
+with a name field are not handles.
+
+createIK() accepts an array mixing Bone handles, Part handles and names. Each Part
+must belong to this Sprite; independent Part chains need no animation rig.
+getPart() and findPart() also accept same-owner Part handles directly, including
+unbound Parts, and return that Part. A Bone selects the Part named for that bone;
+these lookup methods return null when no such Part exists.
+
+Animation drawable options.bone, drawing updater options.bones and pose modifier
+view bone arguments follow the same selection rules. Updater dependencies must be
+unique after resolution: a Bone and a Part following it count as one dependency.
+References resolve when a command or registration is applied. Replacing the rig
+invalidates Bone handles and the existing registration lifetime rules still apply.
+
+\note Enable the pose before obtaining Bone handles. The example assumes an arm
+rig with shoulder, forearm and hand Parts.
+\code{.js}
+const arm = {
+    shoulder: sprite.findPart('shoulder'),
+    forearm: sprite.findPart('forearm'),
+    hand: sprite.findPart('hand')
+};
+sprite.createIK([arm.shoulder, arm.forearm, arm.hand]);
+arm.hand.ik.moveTo(new pdg.Point(12, 8), 0.5);
+const handBone = sprite.getBone(arm.hand);
+const marker = sprite.createPart('hand_marker').bindToBone(handBone);
+const pose = sprite.getAnimationBoneTransform(arm.hand);
+\endcode
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+/**
+\fn pdg::Sprite::getBone(Bone name)
+\copydoc pdg::Sprite::getBone(string)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Sprite::getBone(Part name)
+\copydoc pdg::Sprite::getBone(string)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Sprite::getPart(Bone id)
+\copydoc pdg::Sprite::getPart(uint)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Sprite::getPart(Part id)
+\copydoc pdg::Sprite::getPart(uint)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Sprite::findPart(Bone name)
+\copydoc pdg::Sprite::findPart(string)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Sprite::findPart(Part name)
+\copydoc pdg::Sprite::findPart(string)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Sprite::getAnimationBoneTransform(Bone name, int space)
+\copydoc pdg::Sprite::getAnimationBoneTransform(string,int)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Sprite::getAnimationBoneTransform(Part name, int space)
+\copydoc pdg::Sprite::getAnimationBoneTransform(string,int)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Sprite::setAnimationBoneTransform(Bone name, AnimationTransform transform)
+\copydoc pdg::Sprite::setAnimationBoneTransform(string,AnimationTransform)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Sprite::setAnimationBoneTransform(Part name, AnimationTransform transform)
+\copydoc pdg::Sprite::setAnimationBoneTransform(string,AnimationTransform)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Sprite::setRigPhysicsRoot(Bone bone)
+\copydoc pdg::Sprite::setRigPhysicsRoot(string)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Sprite::setRigPhysicsRoot(Part bone)
+\copydoc pdg::Sprite::setRigPhysicsRoot(string)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Sprite::setRigPhysicsMode(int mode, Bone bone, boolean includeDescendants, number recoveryTime, int direction)
+\copydoc pdg::Sprite::setRigPhysicsMode(int,string,boolean,number,int)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Sprite::setRigPhysicsMode(int mode, Part bone, boolean includeDescendants, number recoveryTime, int direction)
+\copydoc pdg::Sprite::setRigPhysicsMode(int,string,boolean,number,int)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Sprite::getRigPhysicsMode(Bone bone, boolean includeDescendants)
+\copydoc pdg::Sprite::getRigPhysicsMode(string,boolean)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Sprite::getRigPhysicsMode(Part bone, boolean includeDescendants)
+\copydoc pdg::Sprite::getRigPhysicsMode(string,boolean)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Sprite::setRigPhysicsDriveSettings(RigPhysicsDriveOptions settings, Bone bone, boolean includeDescendants)
+\copydoc pdg::Sprite::setRigPhysicsDriveSettings(RigPhysicsDriveOptions,string,boolean)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Sprite::setRigPhysicsDriveSettings(RigPhysicsDriveOptions settings, Part bone, boolean includeDescendants)
+\copydoc pdg::Sprite::setRigPhysicsDriveSettings(RigPhysicsDriveOptions,string,boolean)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Sprite::getRigPhysicsDriveSettings(Bone bone)
+\copydoc pdg::Sprite::getRigPhysicsDriveSettings(string)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Sprite::getRigPhysicsDriveSettings(Part bone)
+\copydoc pdg::Sprite::getRigPhysicsDriveSettings(string)
+\par Handle selection
+See \ref rig_bone_references for ownership and lifetime rules.
+*/
+/**
+\fn pdg::Part::bindToBone(string boneId)
+\copydoc pdg::Part::bindToBone(uint)
+\par Handle selection
+See \ref rig_bone_references.
+*/
+/**
+\fn pdg::Part::bindToBone(Bone boneId)
+\copydoc pdg::Part::bindToBone(uint)
+\par Handle selection
+See \ref rig_bone_references.
+*/
+/**
+\fn pdg::Part::bindToBone(Part boneId)
+\copydoc pdg::Part::bindToBone(uint)
+\par Handle selection
+See \ref rig_bone_references.
+*/
+/**
+\fn pdg::Sprite::getAnimationBoneTransform(uint name, int space)
+\copydoc pdg::Sprite::getAnimationBoneTransform(string,int)
+*/
+/**
+\fn pdg::Sprite::setAnimationBoneTransform(uint name, AnimationTransform transform)
+\copydoc pdg::Sprite::setAnimationBoneTransform(string,AnimationTransform)
+*/

@@ -1,60 +1,40 @@
-describe('Shared Collider and PhysicsConstraint APIs', function() {
-    it('edits copied local anchors atomically without changing body or constraint identity', function() {
+describe('Shared Collider and Joint APIs', function() {
+    it('replaces copied anchors atomically without changing body or joint identity', function() {
         const owner=new pdg.Sprite(),part=owner.createPart('limb');
         const a=owner.setupPhysicsBody(),b=part.setupPhysicsBody(2,3);
         const p=new pdg.Point(1,2),q=new pdg.Point(-3,4);
-        const joints=[a.createPinJoint(b),a.createSlideJoint(b,p,q,1,5),a.createPivotJoint(b),a.createSpring(b,p,q,2,10,1)];
-        for(const joint of joints) {
-            const state=b.getState();
-            expect(joint.setAnchors(p,q)).toBe(joint);
-            expect(joint.getAnchorA() instanceof pdg.Point).toBe(true);
-            expect(joint.getAnchorB() instanceof pdg.Point).toBe(true);
-            joint.getAnchorA().x=999;expect(joint.getAnchorA().x).toBe(1);
-            expect(joint.getAnchorB().y).toBe(4);
-            for(const invalid of [null,{}, {x:0,y:NaN}, {x:Infinity,y:0}, {x:'1',y:0}]) {
-                expect(()=>joint.setAnchors(new pdg.Point(7,8),invalid)).toThrow();
-                expect(()=>joint.setAnchorA(invalid)).toThrow();expect(()=>joint.setAnchorB(invalid)).toThrow();
-                expect(joint.getAnchorA().x).toBe(1);expect(joint.getAnchorB().x).toBe(-3);
-            }
-            expect(()=>joint.setAnchors(p)).toThrow();expect(()=>joint.setAnchorA()).toThrow();
-            const throwsOnRead={get x(){throw new Error('coordinate unavailable');},y:0};
-            expect(()=>joint.setAnchors(new pdg.Point(7,8),throwsOnRead)).toThrow();
-            expect(joint.getAnchorA().x).toBe(1);expect(joint.getAnchorB().x).toBe(-3);
-            expect(joint.setAnchorA(q).setAnchorB(p)).toBe(joint);
-            expect(joint.getAnchorA().x).toBe(-3);expect(joint.getAnchorB().x).toBe(1);
-            expect(b.getState().x).toBe(state.x);expect(b.getMomentOfInertia()).toBe(3);
-            expect(joint.getBodyA()).toBe(a);expect(joint.getBodyB()).toBe(b);
-            expect(()=>joint.getGrooveStart()).toThrow();expect(()=>joint.setGroove(p,q)).toThrow();
+        const joint=a.createJoint(b,pdg.hingeJoint());
+        const state=b.getState();
+        expect(joint.resetAttributes(joint.getAttributes().setAnchorA(p).setAnchorB(q))).toBe(joint);
+        const attrs=joint.getAttributes();expect(attrs.getAnchorA() instanceof pdg.Point).toBe(true);
+        attrs.getAnchorA().x=999;expect(joint.getAttributes().getAnchorA().x).toBe(1);
+        for(const invalid of [null,{}, {x:0,y:NaN}, {x:Infinity,y:0}, {x:'1',y:0}]) {
+            expect(()=>joint.resetAttributes(joint.getAttributes().setAnchorA(new pdg.Point(7,8)).setAnchorB(invalid))).toThrow();
+            expect(joint.getAttributes().getAnchorA().x).toBe(1);
+            expect(joint.getAttributes().getAnchorB().x).toBe(-3);
         }
-        p.x=55;expect(joints[0].getAnchorB().x).toBe(1);
-        a.disconnect();joints[0].setAnchorA(p);
-        expect(joints[0].getAnchorA().x).toBe(55);expect(joints[0].isActive()).toBe(false);
-        const angular=[a.createRotarySpring(b,0,2,1),a.createRotaryLimit(b,-1,1),a.createRatchet(b,.5),a.createGear(b,2),a.createMotor(b,1,2)];
-        for(const joint of angular) {
-            expect(()=>joint.getAnchorA()).toThrow();expect(()=>joint.getAnchorB()).toThrow();
-            expect(()=>joint.setAnchorA(p)).toThrow();expect(()=>joint.setAnchorB(p)).toThrow();
-            expect(()=>joint.setAnchors(p,q)).toThrow();expect(()=>joint.getGrooveEnd()).toThrow();
-        }
-        a.disconnect();
+        expect(b.getState().x).toBe(state.x);expect(b.getMomentOfInertia()).toBe(3);
+        expect(a.getJoint(0)).toBe(joint);expect(b.getJoint(0)).toBe(joint);
+        p.x=55;expect(joint.getAttributes().getAnchorA().x).toBe(1);
+        a.disconnect();expect(joint.isActive()).toBe(false);
+        joint.resetAttributes(joint.getAttributes().setAnchorA(p));
+        expect(joint.getAttributes().getAnchorA().x).toBe(55);expect(joint.isActive()).toBe(false);
     });
-    it('edits groove tracks and saves the current anchor geometry in both resource modes', function() {
+    it('edits track and anchor definitions and snapshots them in both resource modes', function() {
         for(const mode of [pdg.serialization_Complete,pdg.serialization_ExternalReferences]) {
             const source=new pdg.Sprite(),part=source.createPart('slider');
             const a=source.setupPhysicsBody(),b=part.setupPhysicsBody();
-            const groove=a.createGrooveJoint(b,new pdg.Point(0,0),new pdg.Point(1,0),new pdg.Point(0,0));
-            expect(groove.setGroove(new pdg.Point(-2,3),new pdg.Point(4,3)).setAnchorB(new pdg.Point(.5,1))).toBe(groove);
-            expect(()=>groove.getAnchorA()).toThrow();expect(()=>groove.setAnchorA(new pdg.Point())).toThrow();
-            expect(()=>groove.setGroove(new pdg.Point(9,9),new pdg.Point(9,9))).toThrow();
-            expect(()=>groove.setGroove(new pdg.Point(9,9),{x:NaN,y:0})).toThrow();
-            expect(groove.getGrooveStart().x).toBe(-2);expect(groove.getGrooveEnd().x).toBe(4);
-            const pivot=a.createPivotJoint(b);pivot.setAnchors(new pdg.Point(2,1),new pdg.Point(-1,2));
+            const groove=a.createJoint(b,pdg.grooveJoint(new pdg.Point(),new pdg.Vector(1,0),1));
+            groove.resetAttributes(pdg.grooveJoint(new pdg.Point(-2,3),new pdg.Vector(1,0),6,new pdg.Point(.5,1)));
+            const pivot=a.createJoint(b,pdg.hingeJoint(new pdg.Point(2,1),new pdg.Point(-1,2)));
             const writer=new pdg.Serializer();writer.setResourceMode(mode);source.serialize(writer);
             const reader=new pdg.Deserializer();reader.setDataPtr(writer.getDataPtr());const copy=new pdg.Sprite();copy.deserialize(reader);
-            const restored=copy.physics.getConstraint(0),restoredPivot=copy.physics.getConstraint(1);
-            expect(restored.getGrooveStart().x).toBe(-2);expect(restored.getGrooveEnd().y).toBe(3);
-            expect(restored.getAnchorB().x).toBe(.5);expect(restored.getAnchorB().y).toBe(1);
-            expect(restored).toBe(copy.findPart('slider').physics.getConstraint(0));
-            expect(restoredPivot.getAnchorA().x).toBe(2);expect(restoredPivot.getAnchorB().y).toBe(2);
+            const restored=copy.physics.getJoint(0),restoredPivot=copy.physics.getJoint(1);
+            const track=restored.getAttributes();expect(track.getAnchorA().x).toBe(-2);expect(track.getAnchorA().y).toBe(3);
+            expect(track.getSlotA().length).toBe(6);expect(track.getSlotA().direction.x).toBe(1);
+            expect(track.getAnchorB().x).toBe(.5);expect(track.getAnchorB().y).toBe(1);
+            expect(restored).toBe(copy.findPart('slider').physics.getJoint(0));
+            expect(restoredPivot.getAttributes().getAnchorA().x).toBe(2);expect(restoredPivot.getAttributes().getAnchorB().y).toBe(2);
             copy.physics.disconnect();a.disconnect();
         }
     });
@@ -71,7 +51,7 @@ describe('Shared Collider and PhysicsConstraint APIs', function() {
         const rect=drawing.addRect(new pdg.Rect(-2,-3,4,5),new pdg.Attributes());
         part.setDrawing(drawing);const id=collider.getShapeId(0);
         expect(collider.getBounds().left).toBeCloseTo(8,5);
-        rect.setAttributes(new pdg.Attributes().translation(new pdg.Offset(3,0)));
+        rect.resetAttributes(new pdg.Attributes().translation(new pdg.Offset(3,0)));
         expect(collider.getBounds().left).toBeCloseTo(11,5);expect(collider.getShapeId(0)).toBe(id);
         expect(()=>part.setupFrameCollider()).toThrow();expect(part.collider).toBe(collider);
         for(const mode of [pdg.serialization_Complete,pdg.serialization_ExternalReferences]) {
@@ -84,24 +64,7 @@ describe('Shared Collider and PhysicsConstraint APIs', function() {
         }
     });
     function assign(owner, value) { 'use strict'; owner.collider = value; }
-    it('restores shared collider and constraint graphs in both resource modes', function() {
-        for (const mode of [pdg.serialization_Complete,pdg.serialization_ExternalReferences]) {
-            const source=new pdg.Sprite(),root=source.createPart('root'),child=source.createPart('child');
-            child.setParentPart(root).setLocation(8,0);
-            const a=root.setupPhysicsBody().setMode(pdg.physicsBody_Kinematic),b=child.setupPhysicsBody().setMode(pdg.physicsBody_Kinematic);
-            const joint=a.createRotaryLimit(b,-.4,.7);child.setIKLimits(joint);
-            const collider=child.setupCollider().setCircle(2).setPhysicsBody(a).setSensor(true).setGroup(17);
-            const shape=collider.getShapeId(0);
-            const writer=new pdg.Serializer();writer.setResourceMode(mode);source.serialize(writer);
-            const reader=new pdg.Deserializer();reader.setDataPtr(writer.getDataPtr());const copy=new pdg.Sprite();copy.deserialize(reader);
-            const r=copy.findPart('root'),c=copy.findPart('child'),restored=c.collider;
-            expect(restored.getShapeId(0)).toBe(shape);expect(restored.getGroup()).toBe(17);expect(restored.isSensor()).toBe(true);
-            expect(restored.getPhysicsBody()).toBe(r.physics);
-            const link=r.physics.getConstraint(0);expect(link).toBe(c.physics.getConstraint(0));expect(link.getBodyB()).toBe(c.physics);
-            expect(c.getIKMaxAngle()).toBeCloseTo(.7,6);link.setAngleLimits(-.2,.5);expect(c.getIKMaxAngle()).toBe(.5);
-            c.clearIKLimits();r.physics.disconnect();root.clearIKLimits();child.clearIKLimits();a.disconnect();
-        }
-    });
+
     it('creates exact capsules with stable shape IDs and copied local endpoints', function() {
         const sprite=new pdg.Sprite(), c=sprite.setupCollider();
         const start=new pdg.Point(-3,0),end=new pdg.Point(3,0);
@@ -190,32 +153,32 @@ describe('Shared Collider and PhysicsConstraint APIs', function() {
         part.removeCollider();expect(part.collider).toBe(pdg.Collider.NoCollider);
         expect(c.isAttached()).toBe(false);expect(c.contains(new pdg.Point(15.25,20.25))).toBe(true);
     });
-    it('shares body-to-body constraints across owner types and preserves retained handles', function() {
-        const sprite=new pdg.Sprite(), part=sprite.createPart('body');
-        const a=sprite.setupPhysicsBody(), b=part.setupPhysicsBody();
-        const joint=a.createPinJoint(b);
-        expect(joint instanceof pdg.PhysicsConstraint).toBe(true);
-        expect(()=>new pdg.PhysicsConstraint()).toThrow();
+    it('shares Joints across owner types and preserves retained handles', function() {
+        const sprite=new pdg.Sprite(),part=sprite.createPart('body');
+        const a=sprite.setupPhysicsBody(),b=part.setupPhysicsBody();
+        const joint=a.createJoint(b,pdg.hingeJoint());
+        expect(joint instanceof pdg.Joint).toBe(true);
         expect(joint.getBodyA()).toBe(a);expect(joint.getBodyB()).toBe(b);
-        expect(a.getConstraint(0)).toBe(joint);expect(b.getConstraint(0)).toBe(joint);
-        expect(joint.setMaxForce(10).setBreakForce(8).setCollideBodies(true)).toBe(joint);
-        expect(joint.getType()).toBe(pdg.constraint_Pin);expect(joint.getCollideBodies()).toBe(true);
+        expect(a.getJoint(0)).toBe(joint);expect(b.getJoint(0)).toBe(joint);
+        expect(joint.updateAttributes(new pdg.JointAttributes().setMaxForce(10).setBreakForce(8).setCollideBodies(true))).toBe(joint);
+        expect(joint.getAttributes().getCollideBodies()).toBe(true);
         part.removePhysicsBody();expect(joint.isActive()).toBe(false);
         expect(joint.getBodyA()).toBe(pdg.PhysicsBody.NoPhysics);
-        expect(a.getConstraintCount()).toBe(0);joint.disconnect();
-        expect(()=>a.createPinJoint(pdg.PhysicsBody.NoPhysics)).toThrow();
-        expect(()=>a.createPinJoint(a)).toThrow();
+        expect(a.getJointCount()).toBe(0);joint.disconnect();
+        expect(()=>a.createJoint(pdg.PhysicsBody.NoPhysics,pdg.hingeJoint())).toThrow();
+        expect(()=>a.createJoint(a,pdg.hingeJoint())).toThrow();
     });
-    it('creates every constraint family with the same body endpoints', function() {
-        const ownerA=new pdg.Sprite(), ownerB=new pdg.Sprite();
-        const a=ownerA.setupPhysicsBody(), b=ownerB.setupPhysicsBody();
-        const p=new pdg.Point(0,0), q=new pdg.Point(1,0);
-        const joints=[a.createPinJoint(b),a.createPivotJoint(b),a.createSlideJoint(b,p,p,1,2),
-            a.createGrooveJoint(b,p,q,p),a.createSpring(b,p,p,1,2,.5),a.createRotarySpring(b,0,2,.5),
-            a.createRotaryLimit(b,-1,1),a.createRatchet(b,.5),a.createGear(b,2),a.createMotor(b,1,4)];
-        expect(a.getConstraintCount()).toBe(10);
+    it('creates portable mechanical presets through one Joint collection', function() {
+        const ownerA=new pdg.Sprite(),ownerB=new pdg.Sprite();
+        const a=ownerA.setupPhysicsBody(),b=ownerB.setupPhysicsBody();
+        const p=new pdg.Point(),axis=new pdg.Vector(1,0);
+        const definitions=[pdg.fixedJoint(),pdg.hingeJoint(),pdg.armJoint(new pdg.Point(1,0)),
+            pdg.slideJoint(axis),pdg.grooveJoint(p,axis,2),pdg.swivelJoint(2),
+            pdg.slideSwivelJoint(new pdg.SlideAttributes().setLimits(1,2)),pdg.grooveSwivelJoint(1,p,axis,2)];
+        const joints=definitions.map(attrs=>a.createJoint(b,attrs));
+        expect(a.getJointCount()).toBe(definitions.length);
         joints.forEach(joint=>{expect(joint.isActive()).toBe(true);expect(joint.getBodyA()).toBe(a);});
-        a.disconnect(b);expect(a.getConstraintCount()).toBe(0);expect(b.getConstraintCount()).toBe(0);
+        a.disconnect(b);expect(a.getJointCount()).toBe(0);expect(b.getJointCount()).toBe(0);
         joints.forEach(joint=>expect(joint.isActive()).toBe(false));
     });
     it('rejects invalid handles and integer filters without corrupting geometry', function() {
@@ -223,10 +186,10 @@ describe('Shared Collider and PhysicsConstraint APIs', function() {
         for(const value of [-1,.5,4294967296,NaN,Infinity,'1']) {
             expect(()=>c.setCategory(value)).toThrow();expect(()=>c.setCollisionMask(value)).toThrow();
             expect(()=>c.setGroup(value)).toThrow();expect(()=>c.removeShape(value)).toThrow();
-            expect(()=>c.getShapeId(value)).toThrow();expect(()=>body.getConstraint(value)).toThrow();
+            expect(()=>c.getShapeId(value)).toThrow();expect(()=>body.getJoint(value)).toThrow();
         }
         expect(()=>c.overlaps({})).toThrow();expect(()=>c.overlaps(body)).toThrow();expect(()=>c.setPhysicsBody({})).toThrow();
-        expect(()=>body.createPinJoint(null,new pdg.Point(0,0))).toThrow();expect(()=>body.createPinJoint(c)).toThrow();
+        expect(()=>body.createJoint(null,pdg.hingeJoint(new pdg.Point(0,0)))).toThrow();expect(()=>body.createJoint(c,pdg.hingeJoint())).toThrow();
         expect(()=>c.addPolygon([new pdg.Point(0,0),null,new pdg.Point(1,1)])).toThrow();
         expect(c.getShapeCount()).toBe(1);expect(c.getCategory()).toBe(1);
         for(const bad of [-1,.5,256,NaN,Infinity,'128']) {

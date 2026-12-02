@@ -36,7 +36,7 @@ See PhysicsBody.setBreakAngularSpeed() for sampling and reference lifetime rules
 
 Legacy Chipmunk joint-force events retain their existing behavior: returning true
 handles the notification; an unhandled event invokes the existing disconnect path.
-Shared PhysicsConstraint force breaking retains its existing behavior too; this
+Shared Joint force breaking retains its existing behavior too; this
 body feature does not add force events to that separate constraint path.
 
 \see PhysicsBody.setBreakAngularSpeed(), pdg.eventType_SpriteBreak

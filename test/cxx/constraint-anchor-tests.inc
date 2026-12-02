@@ -21,7 +21,7 @@ void editableConstraintAnchors() {
         const auto shape=collider.getShapeId(0);
         auto advance=[&](int ticks) { for(int i=0;i<ticks;++i) {
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-            if(native)SpriteManager::getSingletonInstance()->stepAnimationPhysics(10);
+            if(native)SpriteManager::getSingletonInstance()->stepRigPhysics(10);
 #endif
             layer->animateLayer(10);
         }};

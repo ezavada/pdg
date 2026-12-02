@@ -26,7 +26,7 @@
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
    <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -103,6 +103,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="header">
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pub-attribs">Public Attributes</a> &#124;
 <a href="classpdg_1_1_element_ref-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">ElementRef Class Reference<div class="ingroups"><a class="el" href="group___graphics.html">Graphics</a> &#124; <a class="el" href="group___animation.html">Animation</a></div></div></div>
 </div><!--header-->
@@ -110,6 +111,23 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 
 <p>Reference to a drawing element that allows modification of its properties and control points.  
  <a href="#details">More...</a></p>
+<div class="dynheader">
+Collaboration diagram for ElementRef:</div>
+<div class="dyncontent">
+<div class="center"><img src="classpdg_1_1_element_ref__coll__graph.png" border="0" usemap="#a_element_ref_coll__map" loading="lazy" alt="Collaboration graph"/></div>
+<map name="a_element_ref_coll__map" id="a_element_ref_coll__map">
+<area shape="rect" title="Reference to a drawing element that allows modification of its properties and control points." alt="" coords="78,252,169,278"/>
+<area shape="rect" href="classpdg_1_1_element_controller.html" title=" " alt="" coords="61,155,186,181"/>
+<area shape="poly" title=" " alt="" coords="126,195,126,252,121,250,121,198"/>
+<area shape="rect" href="classpdg_1_1_animated_attributes.html" title="Drawing attributes with programmed movement and appearance animation." alt="" coords="5,80,138,106"/>
+<area shape="poly" title=" " alt="" coords="89,116,118,155,112,156,88,121"/>
+<area shape="rect" href="classpdg_1_1_animated.html" title="something that can be automatically moved, spun or resized over time." alt="" coords="33,5,110,31"/>
+<area shape="poly" title=" " alt="" coords="72,44,74,80,69,80,71,49"/>
+<area shape="rect" href="classpdg_1_1_attributes.html" title="Container for styling and transformation attributes used in drawing operations." alt="" coords="136,5,213,31"/>
+<area shape="poly" title=" " alt="" coords="169,44,153,107,132,156,127,154,148,105,166,48"/>
+<area shape="poly" title=" " alt="" coords="143,42,90,82,87,78,146,38"/>
+</map>
+<center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
@@ -117,12 +135,14 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a2651a0eeafe474147fa9518e219d7cbc"><td class="mdescLeft">&#160;</td><td class="mdescRight">changes the control point at the specified index  <br /></td></tr>
 <tr class="memitem:a011fe020f6206745b43f2b6cfa518955" id="r_a011fe020f6206745b43f2b6cfa518955"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a011fe020f6206745b43f2b6cfa518955">clearLiveAttributes</a> ()</td></tr>
 <tr class="memdesc:a011fe020f6206745b43f2b6cfa518955"><td class="mdescLeft">&#160;</td><td class="mdescRight">Freeze the current attribute sample and release its live association.  <br /></td></tr>
+<tr class="memitem:a4c17dbc784ee4651bf040e02e8916ae4" id="r_a4c17dbc784ee4651bf040e02e8916ae4"><td class="memItemLeft"><a class="el" href="classpdg_1_1_element_controller.html">ElementController</a>&#160;</td><td class="memItemRight"><a class="el" href="#a4c17dbc784ee4651bf040e02e8916ae4">getAnimator</a> ()</td></tr>
 <tr class="memitem:afd6b44beae695b3943c13ec84c978f73" id="r_afd6b44beae695b3943c13ec84c978f73"><td class="memItemLeft"><a class="el" href="classpdg_1_1_attributes.html">Attributes</a>&#160;</td><td class="memItemRight"><a class="el" href="#afd6b44beae695b3943c13ec84c978f73">getAttributes</a> ()</td></tr>
 <tr class="memdesc:afd6b44beae695b3943c13ec84c978f73"><td class="mdescLeft">&#160;</td><td class="mdescRight">returns the attributes of the element  <br /></td></tr>
 <tr class="memitem:af65fa9613424ba3843a8cd142f93cf23" id="r_af65fa9613424ba3843a8cd142f93cf23"><td class="memItemLeft"><a class="el" href="classpdg_1_1_point.html">Point</a>&#160;</td><td class="memItemRight"><a class="el" href="#af65fa9613424ba3843a8cd142f93cf23">getControlPoint</a> (uint controlPointIndex)</td></tr>
 <tr class="memdesc:af65fa9613424ba3843a8cd142f93cf23"><td class="mdescLeft">&#160;</td><td class="mdescRight">returns the control point at the specified index  <br /></td></tr>
 <tr class="memitem:a752f7ce344c6bc9dc8c594d8f31d6a22" id="r_a752f7ce344c6bc9dc8c594d8f31d6a22"><td class="memItemLeft">array&#160;</td><td class="memItemRight"><a class="el" href="#a752f7ce344c6bc9dc8c594d8f31d6a22">getControlPoints</a> ()</td></tr>
 <tr class="memdesc:a752f7ce344c6bc9dc8c594d8f31d6a22"><td class="mdescLeft">&#160;</td><td class="mdescRight">returns all control points of the element  <br /></td></tr>
+<tr class="memitem:a3d20b4ef0173ba67bc3f99e38065b9fa" id="r_a3d20b4ef0173ba67bc3f99e38065b9fa"><td class="memItemLeft"><a class="el" href="group___structured_data_types.html#structpdg_1_1_sound_emitter_definition">SoundEmitterDefinition</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3d20b4ef0173ba67bc3f99e38065b9fa">getSoundEmitterDefinition</a> ()</td></tr>
 <tr class="memitem:a787a8b4145449843adff9e020d9a4ffb" id="r_a787a8b4145449843adff9e020d9a4ffb"><td class="memItemLeft">string&#160;</td><td class="memItemRight"><a class="el" href="#a787a8b4145449843adff9e020d9a4ffb">getText</a> ()</td></tr>
 <tr class="memdesc:a787a8b4145449843adff9e020d9a4ffb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the current text of a text element.  <br /></td></tr>
 <tr class="memitem:a35872c2456e81bbb721e3e83e0486cca" id="r_a35872c2456e81bbb721e3e83e0486cca"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#a35872c2456e81bbb721e3e83e0486cca">hasLiveAttributes</a> ()</td></tr>
@@ -137,14 +157,19 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a6d4aa99d3726209ef1805e85d3b8c680"><td class="mdescLeft">&#160;</td><td class="mdescRight">moves the element to the front of the drawing (top layer)  <br /></td></tr>
 <tr class="memitem:aff9a1fb07dca963c2c9a8ffe66b45ded" id="r_aff9a1fb07dca963c2c9a8ffe66b45ded"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aff9a1fb07dca963c2c9a8ffe66b45ded">remove</a> ()</td></tr>
 <tr class="memdesc:aff9a1fb07dca963c2c9a8ffe66b45ded"><td class="mdescLeft">&#160;</td><td class="mdescRight">removes the element from the drawing  <br /></td></tr>
-<tr class="memitem:a7633700b3a47743376d88cf4af40c5f6" id="r_a7633700b3a47743376d88cf4af40c5f6"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7633700b3a47743376d88cf4af40c5f6">setAttributes</a> (<a class="el" href="classpdg_1_1_attributes.html">Attributes</a> attrs)</td></tr>
-<tr class="memdesc:a7633700b3a47743376d88cf4af40c5f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">sets the attributes of the element  <br /></td></tr>
+<tr class="memitem:a60952ba0768d62613e223d509cda36e1" id="r_a60952ba0768d62613e223d509cda36e1"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a60952ba0768d62613e223d509cda36e1">resetAttributes</a> (<a class="el" href="classpdg_1_1_attributes.html">Attributes</a> attrs)</td></tr>
+<tr class="memdesc:a60952ba0768d62613e223d509cda36e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace the element's copied drawing attributes.  <br /></td></tr>
 <tr class="memitem:ab0e50125721249a91d8d9d652e0f7766" id="r_ab0e50125721249a91d8d9d652e0f7766"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ab0e50125721249a91d8d9d652e0f7766">setLiveAttributes</a> (<a class="el" href="classpdg_1_1_attributes.html">Attributes</a> attrs)</td></tr>
 <tr class="memdesc:ab0e50125721249a91d8d9d652e0f7766"><td class="mdescLeft">&#160;</td><td class="mdescRight">Associate an element with a live <a class="el" href="classpdg_1_1_attributes.html" title="Container for styling and transformation attributes used in drawing operations.">Attributes</a> or <a class="el" href="classpdg_1_1_animated_attributes.html" title="Drawing attributes with programmed movement and appearance animation.">AnimatedAttributes</a> source.  <br /></td></tr>
+<tr class="memitem:a73e37ecd942ca2826ded84da91e5919a" id="r_a73e37ecd942ca2826ded84da91e5919a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a73e37ecd942ca2826ded84da91e5919a">setSoundEmitterDefinition</a> (<a class="el" href="group___structured_data_types.html#structpdg_1_1_sound_emitter_definition">SoundEmitterDefinition</a> definition)</td></tr>
 <tr class="memitem:a6488b77784170bfed41262ac8954ecff" id="r_a6488b77784170bfed41262ac8954ecff"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a6488b77784170bfed41262ac8954ecff">setText</a> (string text)</td></tr>
 <tr class="memdesc:a6488b77784170bfed41262ac8954ecff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace a text element's text while retaining its rectangle and styling.  <br /></td></tr>
 <tr class="memitem:a2efad4dffc86b8e7e835a21b0201c0e5" id="r_a2efad4dffc86b8e7e835a21b0201c0e5"><td class="memItemLeft">uint&#160;</td><td class="memItemRight"><a class="el" href="#a2efad4dffc86b8e7e835a21b0201c0e5">type</a> ()</td></tr>
 <tr class="memdesc:a2efad4dffc86b8e7e835a21b0201c0e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">returns the type of the element  <br /></td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
+Public Attributes</h2></td></tr>
+<tr class="memitem:a645e1640b2920b8b6853b05d3fc7d8fb" id="r_a645e1640b2920b8b6853b05d3fc7d8fb"><td class="memItemLeft"><a class="el" href="classpdg_1_1_element_controller.html">ElementController</a>&#160;</td><td class="memItemRight"><a class="el" href="#a645e1640b2920b8b6853b05d3fc7d8fb">animator</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Reference to a drawing element that allows modification of its properties and control points. </p>
@@ -194,6 +219,23 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a4c17dbc784ee4651bf040e02e8916ae4" name="a4c17dbc784ee4651bf040e02e8916ae4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4c17dbc784ee4651bf040e02e8916ae4">&#9670;&#160;</a></span>getAnimator()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_element_controller.html">ElementController</a> getAnimator </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="afd6b44beae695b3943c13ec84c978f73" name="afd6b44beae695b3943c13ec84c978f73"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#afd6b44beae695b3943c13ec84c978f73">&#9670;&#160;</a></span>getAttributes()</h2>
 
@@ -210,7 +252,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>returns the attributes of the element </p>
-<p>Returns an independent snapshot of the current values, including a live source sample. </p><dl class="section see"><dt>See also</dt><dd><a class="el" href="#ab0e50125721249a91d8d9d652e0f7766" title="Associate an element with a live Attributes or AnimatedAttributes source.">setLiveAttributes()</a>, <a class="el" href="#a7633700b3a47743376d88cf4af40c5f6" title="sets the attributes of the element">setAttributes()</a> </dd></dl>
+<p>Returns an independent snapshot of the current values, including a live source sample. </p><dl class="section see"><dt>See also</dt><dd><a class="el" href="#ab0e50125721249a91d8d9d652e0f7766" title="Associate an element with a live Attributes or AnimatedAttributes source.">setLiveAttributes()</a>, <a class="el" href="#a60952ba0768d62613e223d509cda36e1" title="Replace the element&#39;s copied drawing attributes.">resetAttributes()</a> </dd></dl>
 
 </div>
 </div>
@@ -252,6 +294,23 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a3d20b4ef0173ba67bc3f99e38065b9fa" name="a3d20b4ef0173ba67bc3f99e38065b9fa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3d20b4ef0173ba67bc3f99e38065b9fa">&#9670;&#160;</a></span>getSoundEmitterDefinition()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="group___structured_data_types.html#structpdg_1_1_sound_emitter_definition">SoundEmitterDefinition</a> getSoundEmitterDefinition </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="a787a8b4145449843adff9e020d9a4ffb" name="a787a8b4145449843adff9e020d9a4ffb"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a787a8b4145449843adff9e020d9a4ffb">&#9670;&#160;</a></span>getText()</h2>
 
@@ -289,7 +348,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Test whether this element holds a live sample association. </p>
-<dl class="section return"><dt>Returns</dt><dd>True until <a class="el" href="#a011fe020f6206745b43f2b6cfa518955" title="Freeze the current attribute sample and release its live association.">clearLiveAttributes()</a>, <a class="el" href="#a7633700b3a47743376d88cf4af40c5f6" title="sets the attributes of the element">setAttributes()</a> or removal, including an association holding a frozen sample after source destruction. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>True until <a class="el" href="#a011fe020f6206745b43f2b6cfa518955" title="Freeze the current attribute sample and release its live association.">clearLiveAttributes()</a>, <a class="el" href="#a60952ba0768d62613e223d509cda36e1" title="Replace the element&#39;s copied drawing attributes.">resetAttributes()</a> or removal, including an association holding a frozen sample after source destruction. </dd></dl>
 
 </div>
 </div>
@@ -388,14 +447,14 @@ Public Member Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="a7633700b3a47743376d88cf4af40c5f6" name="a7633700b3a47743376d88cf4af40c5f6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7633700b3a47743376d88cf4af40c5f6">&#9670;&#160;</a></span>setAttributes()</h2>
+<a id="a60952ba0768d62613e223d509cda36e1" name="a60952ba0768d62613e223d509cda36e1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a60952ba0768d62613e223d509cda36e1">&#9670;&#160;</a></span>resetAttributes()</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">setAttributes </td>
+          <td class="memname">resetAttributes </td>
           <td>(</td>
           <td class="paramtype"><a class="el" href="classpdg_1_1_attributes.html">Attributes</a></td>          <td class="paramname"><span class="paramname"><em>attrs</em></span></td><td>)</td>
           <td></td>
@@ -403,8 +462,15 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>sets the attributes of the element </p>
-<p>Copies the current values and clears any live association. Later source changes do not affect this element. </p><dl class="section see"><dt>See also</dt><dd><a class="el" href="#ab0e50125721249a91d8d9d652e0f7766" title="Associate an element with a live Attributes or AnimatedAttributes source.">setLiveAttributes()</a>, <a class="el" href="#a011fe020f6206745b43f2b6cfa518955" title="Freeze the current attribute sample and release its live association.">clearLiveAttributes()</a>, <a class="el" href="#afd6b44beae695b3943c13ec84c978f73" title="returns the attributes of the element">getAttributes()</a> </dd></dl>
+<p>Replace the element's copied drawing attributes. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">attrs</td><td>Current appearance values to copy. Unspecified fields use <a class="el" href="classpdg_1_1_attributes.html" title="Container for styling and transformation attributes used in drawing operations.">Attributes</a> defaults. Copies a sample and clears any live-source association. Later source edits do not change the element. Removed elements throw. Partial attribute updates are not supported. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Undefined. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ab0e50125721249a91d8d9d652e0f7766" title="Associate an element with a live Attributes or AnimatedAttributes source.">setLiveAttributes()</a>, <a class="el" href="#a011fe020f6206745b43f2b6cfa518955" title="Freeze the current attribute sample and release its live association.">clearLiveAttributes()</a>, <a class="el" href="#afd6b44beae695b3943c13ec84c978f73" title="returns the attributes of the element">getAttributes()</a> </dd></dl>
 
 </div>
 </div>
@@ -424,8 +490,8 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Associate an element with a live <a class="el" href="classpdg_1_1_attributes.html" title="Container for styling and transformation attributes used in drawing operations.">Attributes</a> or <a class="el" href="classpdg_1_1_animated_attributes.html" title="Drawing attributes with programmed movement and appearance animation.">AnimatedAttributes</a> source. </p>
-<p>Rendering, bounds queries and hit tests read the source's current values. Multiple elements may share one source. Geometry and control points remain unchanged. The association follows the element when it is reordered; removed references never retarget a different element. Calling <a class="el" href="#a7633700b3a47743376d88cf4af40c5f6" title="sets the attributes of the element">setAttributes()</a> replaces the association with a copy. <a class="el" href="#a011fe020f6206745b43f2b6cfa518955" title="Freeze the current attribute sample and release its live association.">clearLiveAttributes()</a> freezes its current sample.</p>
-<p>The association retains its final values and image/font resources if the source is destroyed or garbage collected. It does not retain or run the source's animation schedule. Advance a standalone <a class="el" href="classpdg_1_1_animated_attributes.html" title="Drawing attributes with programmed movement and appearance animation.">AnimatedAttributes</a> with animate(deltaSeconds), once per update regardless of how many elements share it or how often they are drawn. Keep a reference to the source while you intend to edit or advance it.</p>
+<p>Rendering, bounds queries and hit tests read the source's current values. Multiple elements may share one source. Geometry and control points remain unchanged. The association follows the element when it is reordered; removed references never retarget a different element. Calling <a class="el" href="#a60952ba0768d62613e223d509cda36e1" title="Replace the element&#39;s copied drawing attributes.">resetAttributes()</a> replaces the association with a copy. <a class="el" href="#a011fe020f6206745b43f2b6cfa518955" title="Freeze the current attribute sample and release its live association.">clearLiveAttributes()</a> freezes its current sample.</p>
+<p>The association retains its final values and image/font resources if the source is destroyed or garbage collected. It does not retain or run the source's animation schedule. Assigning the <a class="el" href="classpdg_1_1_drawing.html" title="Container for drawing elements (lines, shapes, images, text) that can be rendered to a Port.">Drawing</a> to a Scene-owned <a class="el" href="classpdg_1_1_part.html" title="An independently animated part owned by a Sprite.">Part</a> automatically registers its live animated attributes with that <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a>. Standalone Drawings can use <a class="el" href="classpdg_1_1_scene.html#a2df3e2f40a0a0ff614dd8a85beede297" title="Advance a standalone animation using this Scene&#39;s clock.">Scene::addAnimated()</a> for each live source. A shared source advances once per <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a> step, regardless of how many elements reference it. Different <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a> clocks require separate animated sources. Keep a reference to the source while you intend to edit or advance it.</p>
 <p><a class="el" href="classpdg_1_1_drawing.html" title="Container for drawing elements (lines, shapes, images, text) that can be rendered to a Port.">Drawing</a> snapshots serialize current values, not the association or its schedule. <a class="el" href="#afd6b44beae695b3943c13ec84c978f73" title="returns the attributes of the element">getAttributes()</a> continues to return an independent value snapshot.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -439,10 +505,27 @@ Public Member Functions</h2></td></tr>
 <div class="line">const element = drawing.addRect(new pdg.Rect(0, 0, 40, 40), style);</div>
 <div class="line">element.setLiveAttributes(style);</div>
 <div class="line">style.moveTo(100, 0, 1, pdg.linearTween);</div>
-<div class="line">// In your update callback, advance style.animate(deltaSeconds) once.</div>
+<div class="line">scene.addAnimated(style); // Needed only while the Drawing has no Scene-owned Part.</div>
 <div class="line">// Every subsequent draw uses the current sample automatically.</div>
 </div><!-- fragment --> </dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a011fe020f6206745b43f2b6cfa518955" title="Freeze the current attribute sample and release its live association.">clearLiveAttributes()</a>, <a class="el" href="#a35872c2456e81bbb721e3e83e0486cca" title="Test whether this element holds a live sample association.">hasLiveAttributes()</a>, <a class="el" href="#a7633700b3a47743376d88cf4af40c5f6" title="sets the attributes of the element">setAttributes()</a>, <a class="el" href="#afd6b44beae695b3943c13ec84c978f73" title="returns the attributes of the element">getAttributes()</a> </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a011fe020f6206745b43f2b6cfa518955" title="Freeze the current attribute sample and release its live association.">clearLiveAttributes()</a>, <a class="el" href="#a35872c2456e81bbb721e3e83e0486cca" title="Test whether this element holds a live sample association.">hasLiveAttributes()</a>, <a class="el" href="#a60952ba0768d62613e223d509cda36e1" title="Replace the element&#39;s copied drawing attributes.">resetAttributes()</a>, <a class="el" href="#afd6b44beae695b3943c13ec84c978f73" title="returns the attributes of the element">getAttributes()</a> </dd></dl>
+
+</div>
+</div>
+<a id="a73e37ecd942ca2826ded84da91e5919a" name="a73e37ecd942ca2826ded84da91e5919a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a73e37ecd942ca2826ded84da91e5919a">&#9670;&#160;</a></span>setSoundEmitterDefinition()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">setSoundEmitterDefinition </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="group___structured_data_types.html#structpdg_1_1_sound_emitter_definition">SoundEmitterDefinition</a></td>          <td class="paramname"><span class="paramname"><em>definition</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -489,6 +572,22 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>returns the type of the element </p>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a645e1640b2920b8b6853b05d3fc7d8fb" name="a645e1640b2920b8b6853b05d3fc7d8fb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a645e1640b2920b8b6853b05d3fc7d8fb">&#9670;&#160;</a></span>animator</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_element_controller.html">ElementController</a> animator</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<p>Read-only property. </p>
 
 </div>
 </div>

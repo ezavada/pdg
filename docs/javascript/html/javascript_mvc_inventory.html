@@ -26,7 +26,7 @@
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
    <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -486,7 +486,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">MessageDialog.MessageDialogBorderView  </td><td class="markdownTableBodyNone">class  </td><td class="markdownTableBodyNone">View  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">MessageDialog.MessageDialogView  </td><td class="markdownTableBodyNone">class  </td><td class="markdownTableBodyNone">View  </td></tr>
+<td class="markdownTableBodyNone">MessageDialog.MessageDialogView  </td><td class="markdownTableBodyNone">class  </td><td class="markdownTableBodyNone">MessageView  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">MessageDialogButtonText  </td><td class="markdownTableBodyNone">object  </td><td class="markdownTableBodyNone"></td></tr>
 <tr class="markdownTableRowEven">
@@ -823,7 +823,7 @@ Button.Button</h1>
 <li><code>isMouseInToolArea</code> (function).</li>
 <li><code>isPressed</code> (function).</li>
 <li><code>loadImages</code> (function).</li>
-<li><code>setAttributes</code> (function).</li>
+<li><code>resetAttributes</code> (function).</li>
 <li><code>setClickSound</code> (function).</li>
 <li><code>setClickState</code> (function).</li>
 <li><code>setText</code> (function).</li>
@@ -831,6 +831,7 @@ Button.Button</h1>
 <li><code>setTextSize</code> (function).</li>
 <li><code>setToolTipText</code> (function).</li>
 <li><code>showToolTip</code> (function).</li>
+<li><code>updateAttributes</code> (function).</li>
 <li><code>updateLayout</code> (function).</li>
 <li><code>viewAreaChanged</code> (function). </li>
 </ul>
@@ -854,13 +855,14 @@ Checkbox.Checkbox</h1>
 <li><code>getTextSize</code> (function).</li>
 <li><code>isChecked</code> (function).</li>
 <li><code>loadImages</code> (function).</li>
-<li><code>setAttributes</code> (function).</li>
+<li><code>resetAttributes</code> (function).</li>
 <li><code>setChecked</code> (function).</li>
 <li><code>setClickSound</code> (function).</li>
 <li><code>setEnabled</code> (function).</li>
 <li><code>setString</code> (function).</li>
 <li><code>setTextSize</code> (function).</li>
-<li><code>toggle</code> (function). </li>
+<li><code>toggle</code> (function).</li>
+<li><code>updateAttributes</code> (function). </li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="mvc_export_ControlAttributes_ControlAttributes"></a>
 ControlAttributes.ControlAttributes</h1>
@@ -978,6 +980,8 @@ Dialog.DialogBackgroundView</h1>
 <h1 class="doxsection"><a class="anchor" id="mvc_export_EditText_EditText"></a>
 EditText.EditText</h1>
 <p>Constructor signatures and instance properties are not inferred by constructing objects.</p><ul>
+<li><code>adjacentPosition</code> (function).</li>
+<li><code>animate</code> (function).</li>
 <li><code>calcClickableAreas</code> (function).</li>
 <li><code>canFitInDisplayArea</code> (function).</li>
 <li><code>clearSelection</code> (function).</li>
@@ -1009,6 +1013,9 @@ EditText.EditText</h1>
 <li><code>isCharAllowed</code> (function).</li>
 <li><code>isPrintableChar</code> (function).</li>
 <li><code>loadString</code> (function).</li>
+<li><code>moveCaret</code> (function).</li>
+<li><code>positions</code> (function).</li>
+<li><code>processKeyPress</code> (function).</li>
 <li><code>replaceSelection</code> (function).</li>
 <li><code>selectAll</code> (function).</li>
 <li><code>setBackgroundColor</code> (function).</li>
@@ -1118,6 +1125,8 @@ MessageView.MessageView</h1>
 <li><code>getScrollPercentage</code> (function).</li>
 <li><code>getTextAlignment</code> (function).</li>
 <li><code>getTextColor</code> (function).</li>
+<li><code>getTextHit</code> (function).</li>
+<li><code>getTextLayout</code> (function).</li>
 <li><code>getTextSize</code> (function).</li>
 <li><code>getTextStyle</code> (function).</li>
 <li><code>getTextX</code> (function).</li>
@@ -1259,16 +1268,17 @@ RadioButton.RadioButton</h1>
 <li><code>loadStrings</code> (function).</li>
 <li><code>moveSelection</code> (function).</li>
 <li><code>removeString</code> (function).</li>
+<li><code>resetAttributes</code> (function).</li>
 <li><code>selectFirst</code> (function).</li>
 <li><code>selectLast</code> (function).</li>
 <li><code>selectNext</code> (function).</li>
 <li><code>selectPrevious</code> (function).</li>
 <li><code>setAllStrings</code> (function).</li>
-<li><code>setAttributes</code> (function).</li>
 <li><code>setClickSound</code> (function).</li>
 <li><code>setSelectedIndex</code> (function).</li>
 <li><code>setString</code> (function).</li>
-<li><code>setTextSize</code> (function). </li>
+<li><code>setTextSize</code> (function).</li>
+<li><code>updateAttributes</code> (function). </li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="mvc_export_Scrollbar_Scrollbar"></a>
 Scrollbar.Scrollbar</h1>
@@ -1301,6 +1311,7 @@ Scrollbar.Scrollbar</h1>
 <li><code>loadImages</code> (function).</li>
 <li><code>notifyObservers</code> (function).</li>
 <li><code>removeObserver</code> (function).</li>
+<li><code>resetAttributes</code> (function).</li>
 <li><code>scrollDown</code> (function).</li>
 <li><code>scrollDownFullWindow</code> (function).</li>
 <li><code>scrollDownPressed</code> (function).</li>
@@ -1311,7 +1322,6 @@ Scrollbar.Scrollbar</h1>
 <li><code>scrollUpFullWindow</code> (function).</li>
 <li><code>scrollUpPressed</code> (function).</li>
 <li><code>scrollUpReleased</code> (function).</li>
-<li><code>setAttributes</code> (function).</li>
 <li><code>setCurrentPosition</code> (function).</li>
 <li><code>setMaxRange</code> (function).</li>
 <li><code>setMinRange</code> (function).</li>
@@ -1320,6 +1330,7 @@ Scrollbar.Scrollbar</h1>
 <li><code>setVisibleAmount</code> (function).</li>
 <li><code>thumbDimensions</code> (function).</li>
 <li><code>trackScrollSlider</code> (function).</li>
+<li><code>updateAttributes</code> (function).</li>
 <li><code>updateSliderPosition</code> (function).</li>
 <li><code>viewAreaChanged</code> (function). </li>
 </ul>
@@ -1503,6 +1514,8 @@ MessageViewStandalone</h1>
 <li><code>getScrollPercentage</code> (function).</li>
 <li><code>getTextAlignment</code> (function).</li>
 <li><code>getTextColor</code> (function).</li>
+<li><code>getTextHit</code> (function).</li>
+<li><code>getTextLayout</code> (function).</li>
 <li><code>getTextSize</code> (function).</li>
 <li><code>getTextStyle</code> (function).</li>
 <li><code>getTextX</code> (function).</li>

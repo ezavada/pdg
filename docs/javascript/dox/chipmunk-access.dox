@@ -1,0 +1,305 @@
+/**
+\class pdg::ChipmunkConstraint
+\ingroup Physics
+\brief Checked access to the current Chipmunk allocation of a Joint.
+Obtain through pdg.chipmunk.getConstraints(). Retains the logical Joint and checks
+its current allocation on each call, including after resetAttributes(). Disconnected
+or unprepared joints throw. No raw pointer escapes. Use getBodyA()/getBodyB() for
+owner-independent endpoint access; Part-backed bodies are supported.
+Primitive-specific getters return undefined for incompatible types; setters throw.
+Mechanical joints expose their constituent stock constraints. An explicitly
+selected application closure reports "MechanicalJoint". Backend
+writes apply to the current allocation. Joint attributes remain authoritative and
+may reapply settings on simulation steps or rebuilds; use attributes for persistent tuning.
+*/
+/**
+\class pdg::ChipmunkSpace
+\ingroup Physics
+\brief Checked access to the current Chipmunk space of a layer.
+Obtain through pdg.chipmunk.getSpace(). Each call resolves the retained layer's
+current space. A disposed layer throws. Layer relocation follows its new space.
+Ordinary Scene/layer updates advance simulation; calling step() also advances it.
+*/
+/**
+\fn pdg::ChipmunkConstraint::activateBodies()
+\copydoc CpConstraint::activateBodies()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getAnchor()
+\copydoc CpConstraint::getAnchor()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getErrorBias()
+\copydoc CpConstraint::getErrorBias()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getGearInitialAngle()
+\copydoc CpConstraint::getGearInitialAngle()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getGearRatio()
+\copydoc CpConstraint::getGearRatio()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getGrooveEnd()
+\copydoc CpConstraint::getGrooveEnd()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getGrooveStart()
+\copydoc CpConstraint::getGrooveStart()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getImpulse()
+\copydoc CpConstraint::getImpulse()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getMaxAngle()
+\copydoc CpConstraint::getMaxAngle()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getMaxBias()
+\copydoc CpConstraint::getMaxBias()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getMaxForce()
+\copydoc CpConstraint::getMaxForce()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getMinAngle()
+\copydoc CpConstraint::getMinAngle()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getMotorSpinRate()
+\copydoc CpConstraint::getMotorSpinRate()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getOtherAnchor()
+\copydoc CpConstraint::getOtherAnchor()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getPinDist()
+\copydoc CpConstraint::getPinDist()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getRatchetAngle()
+\copydoc CpConstraint::getRatchetAngle()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getRatchetInterval()
+\copydoc CpConstraint::getRatchetInterval()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getRatchetPhase()
+\copydoc CpConstraint::getRatchetPhase()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getRotarySpringRestAngle()
+\copydoc CpConstraint::getRotarySpringRestAngle()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getSlideMaxDist()
+\copydoc CpConstraint::getSlideMaxDist()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getSlideMinDist()
+\copydoc CpConstraint::getSlideMinDist()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getSpringDamping()
+\copydoc CpConstraint::getSpringDamping()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getSpringRestLength()
+\copydoc CpConstraint::getSpringRestLength()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getSpringStiffness()
+\copydoc CpConstraint::getSpringStiffness()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getType()
+\copydoc CpConstraint::getType()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setAnchor(Offset inAnchor)
+\copydoc CpConstraint::setAnchor()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setErrorBias(number inErrorBias)
+\copydoc CpConstraint::setErrorBias()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setGearInitialAngle(number inGearInitialAngle)
+\copydoc CpConstraint::setGearInitialAngle()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setGearRatio(number inGearRatio)
+\copydoc CpConstraint::setGearRatio()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setGrooveEnd(Offset inGrooveEnd)
+\copydoc CpConstraint::setGrooveEnd()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setGrooveStart(Offset inGrooveStart)
+\copydoc CpConstraint::setGrooveStart()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setMaxAngle(number inMaxAngle)
+\copydoc CpConstraint::setMaxAngle()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setMaxBias(number inMaxBias)
+\copydoc CpConstraint::setMaxBias()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setMaxForce(number inMaxForce)
+\copydoc CpConstraint::setMaxForce()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setMinAngle(number inMinAngle)
+\copydoc CpConstraint::setMinAngle()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setMotorSpinRate(number inMotorSpinRate)
+\copydoc CpConstraint::setMotorSpinRate()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setOtherAnchor(Offset inOtherAnchor)
+\copydoc CpConstraint::setOtherAnchor()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setPinDist(number inPinDist)
+\copydoc CpConstraint::setPinDist()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setRatchetAngle(number inRatchetAngle)
+\copydoc CpConstraint::setRatchetAngle()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setRatchetInterval(number inRatchetInterval)
+\copydoc CpConstraint::setRatchetInterval()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setRatchetPhase(number inRatchetPhase)
+\copydoc CpConstraint::setRatchetPhase()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setRotarySpringRestAngle(number inRotarySpringRestAngle)
+\copydoc CpConstraint::setRotarySpringRestAngle()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setSlideMaxDist(number inSlideMaxDist)
+\copydoc CpConstraint::setSlideMaxDist()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setSlideMinDist(number inSlideMinDist)
+\copydoc CpConstraint::setSlideMinDist()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setSpringDamping(number inSpringDamping)
+\copydoc CpConstraint::setSpringDamping()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setSpringRestLength(number inSpringRestLength)
+\copydoc CpConstraint::setSpringRestLength()
+*/
+/**
+\fn pdg::ChipmunkConstraint::setSpringStiffness(number inSpringStiffness)
+\copydoc CpConstraint::setSpringStiffness()
+*/
+/**
+\fn pdg::ChipmunkSpace::getCollisionBias()
+\copydoc CpSpace::getCollisionBias()
+*/
+/**
+\fn pdg::ChipmunkSpace::getCollisionPersistence()
+\copydoc CpSpace::getCollisionPersistence()
+*/
+/**
+\fn pdg::ChipmunkSpace::getCollisionSlop()
+\copydoc CpSpace::getCollisionSlop()
+*/
+/**
+\fn pdg::ChipmunkSpace::getIdleSpeedThreshold()
+\copydoc CpSpace::getIdleSpeedThreshold()
+*/
+/**
+\fn pdg::ChipmunkSpace::getSleepTimeThreshold()
+\copydoc CpSpace::getSleepTimeThreshold()
+*/
+/**
+\fn pdg::ChipmunkSpace::reindexStatic()
+\copydoc CpSpace::reindexStatic()
+*/
+/**
+\fn pdg::ChipmunkSpace::setCollisionBias(number inCollisionBias)
+\copydoc CpSpace::setCollisionBias()
+*/
+/**
+\fn pdg::ChipmunkSpace::setCollisionPersistence(number inCollisionPersistence)
+\copydoc CpSpace::setCollisionPersistence()
+*/
+/**
+\fn pdg::ChipmunkSpace::setCollisionSlop(number inCollisionSlop)
+\copydoc CpSpace::setCollisionSlop()
+*/
+/**
+\fn pdg::ChipmunkSpace::setIdleSpeedThreshold(number inIdleSpeedThreshold)
+\copydoc CpSpace::setIdleSpeedThreshold()
+*/
+/**
+\fn pdg::ChipmunkSpace::setSleepTimeThreshold(number inSleepTimeThreshold)
+\copydoc CpSpace::setSleepTimeThreshold()
+*/
+/**
+\fn pdg::ChipmunkSpace::step(number dt)
+\copydoc CpSpace::step()
+*/
+/**
+\fn pdg::ChipmunkSpace::useSpatialHash(number dim, number int count)
+\copydoc CpSpace::useSpatialHash()
+*/
+/**
+\fn pdg::ChipmunkConstraint::getBodyA()
+\brief Read a retained PhysicsBody endpoint after checking native availability.
+\return The Joint's corresponding PhysicsBody.
+*/
+/**
+\fn pdg::ChipmunkConstraint::getBodyB()
+\brief Read a retained PhysicsBody endpoint after checking native availability.
+\return The Joint's corresponding PhysicsBody.
+*/
+/**
+\fn ChipmunkFactories::getConstraints(Joint joint)
+\brief Access a Joint's currently allocated Chipmunk constraints.
+\param joint A retained mechanical or exact primitive Joint.
+\return Independent array of checked ChipmunkConstraint access objects. One entry per currently allocated component; empty for pose-only, Basic, disconnected or not-yet-prepared connections.
+
+Native allocation is lazy. Advance the owning Scene normally before querying a
+new physical Joint. Component order follows the internal composition. Access
+objects follow the logical Joint and component index across native rebuilds;
+a removed component throws until that index exists again;
+calling them while no allocation exists throws. See ChipmunkConstraint for
+primitive-specific methods and attribute ownership.
+
+\note Requires pdg.chipmunk and a layer using Chipmunk physics.
+\code{.js}
+const joint = bodyA.createJoint(bodyB,
+    pdg.chipmunk.rotaryLimit(-0.5, 0.5));
+// After the owning Scene's next update:
+const [constraint] = pdg.chipmunk.getConstraints(joint);
+if (constraint) constraint.setErrorBias(0.1);
+\endcode
+*/
+/**
+\fn ChipmunkFactories::getSpace(SpriteLayer layer)
+\brief Access the current Chipmunk space used by a SpriteLayer or TileLayer.
+\param layer Live layer whose backend is to be accessed.
+\return Checked ChipmunkSpace access object, or null when Chipmunk is disabled for the layer.
+
+Layers in one Scene generally share a space. Access follows the layer when its
+space changes; operations throw while its backend is disabled or after cleanup.
+Use Scene::advance() for ordinary manual simulation; ChipmunkSpace::step() is
+reserved for integrations that deliberately manage the backend clock themselves.
+*/

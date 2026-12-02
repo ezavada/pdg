@@ -1,4 +1,4 @@
-.TH "Bone" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "Bone" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -15,28 +15,39 @@ Inherits \fBAnimated\fP\&.
 
 .in +1c
 .ti -1c
-.RI "boolean \fBanimate\fP (number seconds)"
+.RI "\fBBone\fP \fBapplyTwistTorque\fP (number torque)"
 .br
+.RI "Supply torque to the data-only axial joint\&. "
 .ti -1c
-.RI "\fBBone\fP \fBclearIKLimits\fP ()"
+.RI "\fBBone\fP \fBclearTwistChain\fP ()"
 .br
-.RI "Remove this \fBBone\fP's explicit limit override\&. "
+.RI "Remove this joint's chain assignment\&. Descendant propagation stops before this joint\&. Its local angle request, limits, stiffness, weight, direct torque input and broken state are retained as standalone controls\&. Higher ancestors remain assigned but are unreachable through this gap\&. "
+.ti -1c
+.RI "\fBBone\fP \fBclearTwistLimits\fP ()"
+.br
+.RI "Remove the configured twist limits\&. "
 .ti -1c
 .RI "\fBBone\fP \fBdiminish\fP (number influence, number seconds, int easing=\fBlinearTween\fP)"
 .br
 .RI "Ease scripted bone influence back toward the running animation\&. "
 .ti -1c
+.RI "number \fBgetChainTwist\fP ()"
+.br
+.RI "Sum resolved local twist through assigned parents\&. "
+.ti -1c
+.RI "array \fBgetChildren\fP ()"
+.br
+.RI "Read the immediate skeletal children in rig order\&. "
+.ti -1c
 .RI "uint \fBgetId\fP ()"
-.br
-.ti -1c
-.RI "number \fBgetIKMaxAngle\fP ()"
-.br
-.ti -1c
-.RI "number \fBgetIKMinAngle\fP ()"
 .br
 .ti -1c
 .RI "number \fBgetInfluence\fP ()"
 .br
+.ti -1c
+.RI "\fBJoint\fP \fBgetJoint\fP ()"
+.br
+.RI "Read the connection to this element's parent\&. "
 .ti -1c
 .RI "string \fBgetName\fP ()"
 .br
@@ -44,19 +55,72 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBSprite\fP \fBgetSprite\fP ()"
 .br
 .ti -1c
-.RI "boolean \fBhasIKLimits\fP ()"
+.RI "number \fBgetTwist\fP ()"
 .br
+.RI "Read the resolved local axial twist in radians\&. "
+.ti -1c
+.RI "number \fBgetTwistBreakTorque\fP ()"
+.br
+.RI "Read the configured twist break torque threshold\&. "
+.ti -1c
+.RI "number \fBgetTwistMaxAngle\fP ()"
+.br
+.RI "Read the configured upper twist limit\&. "
+.ti -1c
+.RI "number \fBgetTwistMinAngle\fP ()"
+.br
+.RI "Read the configured lower twist limit\&. "
+.ti -1c
+.RI "number \fBgetTwistStiffness\fP ()"
+.br
+.RI "Read the configured torsional stiffness\&. "
+.ti -1c
+.RI "number \fBgetTwistTorque\fP ()"
+.br
+.RI "Read the torque transmitted through this axial joint\&. "
+.ti -1c
+.RI "number \fBgetTwistWeight\fP ()"
+.br
+.RI "Read the configured relative IK participation weight\&. "
+.ti -1c
+.RI "boolean \fBhasTwistChain\fP ()"
+.br
+.RI "Check whether this joint is assigned to a twist chain\&. "
+.ti -1c
+.RI "boolean \fBhasTwistLimits\fP ()"
+.br
+.RI "Check whether twist limits currently apply\&. "
 .ti -1c
 .RI "boolean \fBisAttached\fP ()"
 .br
 .ti -1c
-.RI "\fBBone\fP \fBsetIKLimits\fP (number minAngle, number maxAngle)"
+.RI "boolean \fBisTwistBroken\fP ()"
 .br
-.RI "Set final local rotation limits\&. "
+.RI "Check the latched twist break state\&. "
 .ti -1c
-.RI "\fBBone\fP \fBsetIKLimits\fP (\fBPhysicsConstraint\fP constraint)"
+.RI "\fBBone\fP \fBresetTwistBreak\fP ()"
 .br
-.RI "Share a live rotary limit with the bone\&. "
+.RI "Repair a broken twist limit\&. Clears the flag and this \fBBone\fP's direct torque input, then limits its requested angle to the restored available travel\&. In an assigned chain this retains the realizable chain request instead of clamping it to this joint's local bounds\&. An active tween continues subject to the restored limits\&. Torque from assigned descendants remains present; \fBresetTwistBreak()\fP does not clear their inputs\&. "
+.ti -1c
+.RI "\fBBone\fP \fBsetTwistBreakTorque\fP (number torque)"
+.br
+.RI "Set the torque threshold for breaking twist limits\&. "
+.ti -1c
+.RI "\fBBone\fP \fBsetTwistChain\fP (number weight=1, number stiffness=1)"
+.br
+.RI "Assign a joint to a weighted, compliant parent twist chain\&. "
+.ti -1c
+.RI "\fBBone\fP \fBsetTwistLimits\fP (number minimum, number maximum)"
+.br
+.RI "Set independent twist angle limits\&. Bounds clamp without wrapping and may span multiple turns\&. Breaking releases these limits while preserving their configuration for \fBresetTwistBreak()\fP\&. "
+.ti -1c
+.RI "\fBBone\fP \fBtwistBy\fP (number radians, number seconds=0, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Add rotation around the bone's longitudinal axis\&. "
+.ti -1c
+.RI "\fBBone\fP \fBtwistTo\fP (number radians, number seconds=0, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Set rotation around the bone's longitudinal axis\&. "
 .in -1c
 
 Public Member Functions inherited from \fBAnimated\fP
@@ -77,9 +141,13 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Start the next timed operation after the most recently scheduled operation finishes\&. "
 .ti -1c
-.RI "boolean \fBanimate\fP (number deltaSeconds)"
+.RI "\fBAnimated\fP \fBanimateValueBy\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
 .br
-.RI "Advance programmed animation by elapsed seconds\&. "
+.RI "Tween a registered property by a relative numeric amount\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBanimateValueTo\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Tween a registered property to an absolute numeric value\&. "
 .ti -1c
 .RI "\fBAnimated\fP \fBbatch\fP ()"
 .br
@@ -192,6 +260,9 @@ Public Member Functions inherited from \fBAnimated\fP
 .RI "\fBOffset\fP \fBgetCenterOffset\fP ()"
 .br
 .RI "Read the rotation-center offset\&. "
+.ti -1c
+.RI "\fBSoundEmitter\fP \fBgetDrawingSoundEmitter\fP (string name, uint occurrence=0)"
+.br
 .ti -1c
 .RI "number \fBgetHeight\fP ()"
 .br
@@ -329,6 +400,14 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Instantiate a named animation script on this target\&. "
 .ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, function getter, function setter)"
+.br
+.RI "Bind a named numeric property to synchronous accessors\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, object object, string property)"
+.br
+.RI "Bind a named numeric property on an application object\&. "
+.ti -1c
 .RI "\fBAnimated\fP \fBremoveAnimationHelper\fP (\fBIAnimationHelper\fP helper)"
 .br
 .RI "Retire a specific animation helper\&. "
@@ -444,7 +523,7 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Increase the preceding block playback rate\&. "
 .ti -1c
-.RI "\fBAnimated\fP \fBstagger\fP (number intervalSeconds)"
+.RI "\fBAnimated\fP \fBstagger\fP (number intervalSeconds, \fBStaggerOptions\fP options=undefined)"
 .br
 .RI "\fBOffset\fP the selected block's start across successive \fBTroupe\fP members\&. "
 .ti -1c
@@ -475,6 +554,10 @@ Public Member Functions inherited from \fBAnimated\fP
 .RI "\fBAnimated\fP \fBtriggerEvent\fP (string name)"
 .br
 .RI "Emit a custom named animation event or record an event step\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBunregisterAnimatedValue\fP (string name)"
+.br
+.RI "Release a runtime property binding while the schedule is empty\&. "
 .ti -1c
 .RI "\fBAnimated\fP \fBuntil\fP (function evaluator)"
 .br
@@ -551,16 +634,50 @@ forearm\&.series()
 
 .SH "Member Function Documentation"
 .PP 
-.SS "boolean animate (number seconds)"
-
-.SS "\fBBone\fP clearIKLimits ()"
+.SS "\fBBone\fP applyTwistTorque (number torque)"
 
 .PP
-Remove this \fBBone\fP's explicit limit override\&. 
+Supply torque to the data-only axial joint\&. This input replaces the last torque supplied directly to this \fBBone\fP\&. In an assigned chain, it is transmitted unchanged through assigned parents, including a locked joint with limits [0,0]\&. Other local and descendant torque inputs add algebraically\&. An unassigned parent stops propagation and is not loaded\&. \fBJoint\fP weights bias IK angle requests; they do not scale transmitted torque\&.
+
+.PP
+Assigned joints deform elastically by transmitted torque / stiffness, added to the resolved animated angle and clamped by unbroken limits\&. This is a static scalar torsion model: repeated inputs and queries do not accumulate angle, and there is no inertia, damping, time integration, or Chipmunk body response\&. For standalone controls, torque retains its original role as a break check and does not deform the angle\&. Call \fBsetTwistChain()\fP to enable elastic deformation\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fItorque\fP Finite signed axial torque, in the same units as the configured threshold\&. 
+.RE
 .PP
 \fBReturns\fP
 .RS 4
-This \fBBone\fP for chaining\&. Existing \fBPart\fP, IK and physical-joint limits still apply\&. 
+This \fBBone\fP for chaining\&. Invalid torque throws without changing state\&. The assigned-chain failure rule uses every joint's available travel before allowing a torque-threshold failure; see \fBsetTwistBreakTorque()\fP\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetTwistBreakTorque()\fP, \fBisTwistBroken()\fP, \fBgetTwistTorque()\fP 
+.RE
+.PP
+
+.SS "\fBBone\fP clearTwistChain ()"
+
+.PP
+Remove this joint's chain assignment\&. Descendant propagation stops before this joint\&. Its local angle request, limits, stiffness, weight, direct torque input and broken state are retained as standalone controls\&. Higher ancestors remain assigned but are unreachable through this gap\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This \fBBone\fP for chaining\&. 
+.RE
+.PP
+
+.SS "\fBBone\fP clearTwistLimits ()"
+
+.PP
+Remove the configured twist limits\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This \fBBone\fP for chaining\&. The broken flag is retained\&. 
 .RE
 .PP
 
@@ -599,67 +716,379 @@ This \fBBone\fP for chaining\&.
 
 .PP
 References \fBpdg::linearTween\fP\&.
+.SS "number getChainTwist ()"
+
+.PP
+Sum resolved local twist through assigned parents\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Total angle in radians, including held torque deformation and other requests sharing those joints\&. An unassigned joint returns only its local twist\&. Queries never advance clocks or alter inputs, angles, or break flags\&. 
+.RE
+.PP
+
+.SS "array getChildren ()"
+
+.PP
+Read the immediate skeletal children in rig order\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Child \fBBone\fP handles, or an empty collection for a terminal bone\&. Native handles are borrowed from the \fBSprite\fP; JavaScript wrappers retain them\&. Invalidated \fBBone\fP handles throw\&. Query outside pose modifier callbacks\&. 
+.RE
+.PP
+
 .SS "uint getId ()"
 
-.SS "number getIKMaxAngle ()"
-
-.SS "number getIKMinAngle ()"
-
 .SS "number getInfluence ()"
+
+.SS "\fBJoint\fP getJoint ()"
+
+.PP
+Read the connection to this element's parent\&. 
+.PP
+\fBReturns\fP
+.RS 4
+The shared \fBJoint\fP, or null for a root or an unconnected \fBPart\fP\&. \fBBone\fP and its corresponding \fBPart\fP return the same connection\&. Native references are borrowed; retain with addRef/release to keep a handle after removal\&. JavaScript wrappers retain their native handle\&. Detached handles never silently reconnect to a replacement rig\&. 
+.RE
+.PP
 
 .SS "string getName ()"
 
 .SS "\fBSprite\fP getSprite ()"
 
-.SS "boolean hasIKLimits ()"
+.SS "number getTwist ()"
+
+.PP
+Read the resolved local axial twist in radians\&. 
+.PP
+\fBReturns\fP
+.RS 4
+The joint's angle after chain allocation, elastic torque deformation and limits\&. Queries never advance clocks\&. \fBgetChainTwist()\fP sums local angles through the chain\&. 
+.RE
+.PP
+
+.SS "number getTwistBreakTorque ()"
+
+.PP
+Read the configured twist break torque threshold\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Torque magnitude; zero disables breaking\&. 
+.RE
+.PP
+
+.SS "number getTwistMaxAngle ()"
+
+.PP
+Read the configured upper twist limit\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Angle in radians, retained after breaking or clearing; initially zero\&. 
+.RE
+.PP
+
+.SS "number getTwistMinAngle ()"
+
+.PP
+Read the configured lower twist limit\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Angle in radians, retained after breaking or clearing; initially zero\&. 
+.RE
+.PP
+
+.SS "number getTwistStiffness ()"
+
+.PP
+Read the configured torsional stiffness\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Positive torque per radian; initially one\&. 
+.RE
+.PP
+
+.SS "number getTwistTorque ()"
+
+.PP
+Read the torque transmitted through this axial joint\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Signed sum of direct and assigned descendant inputs; initially zero\&. \fBresetTwistBreak()\fP clears this \fBBone\fP's direct input; descendant inputs may still load it\&. 
+.RE
+.PP
+
+.SS "number getTwistWeight ()"
+
+.PP
+Read the configured relative IK participation weight\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Nonnegative weight; initially one\&. It does not scale transmitted torque\&. 
+.RE
+.PP
+
+.SS "boolean hasTwistChain ()"
+
+.PP
+Check whether this joint is assigned to a twist chain\&. 
+.PP
+\fBReturns\fP
+.RS 4
+True after \fBsetTwistChain()\fP, false initially or after \fBclearTwistChain()\fP\&. 
+.RE
+.PP
+
+.SS "boolean hasTwistLimits ()"
+
+.PP
+Check whether twist limits currently apply\&. 
+.PP
+\fBReturns\fP
+.RS 4
+True when configured and unbroken\&. 
+.RE
+.PP
 
 .SS "boolean isAttached ()"
 
-.SS "\fBBone\fP setIKLimits (number minimum, number maximum)"
+.SS "boolean isTwistBroken ()"
 
 .PP
-Set final local rotation limits\&. 
+Check the latched twist break state\&. 
+.PP
+\fBReturns\fP
+.RS 4
+True after an allowed torque-threshold failure; initially false\&. 
+.RE
+.PP
+
+.SS "\fBBone\fP resetTwistBreak ()"
+
+.PP
+Repair a broken twist limit\&. Clears the flag and this \fBBone\fP's direct torque input, then limits its requested angle to the restored available travel\&. In an assigned chain this retains the realizable chain request instead of clamping it to this joint's local bounds\&. An active tween continues subject to the restored limits\&. Torque from assigned descendants remains present; \fBresetTwistBreak()\fP does not clear their inputs\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This \fBBone\fP for chaining\&. 
+.RE
+.PP
+
+.SS "\fBBone\fP setTwistBreakTorque (number torque)"
+
+.PP
+Set the torque threshold for breaking twist limits\&. Breaking uses the magnitude of transmitted torque\&. For an assigned chain, \fBapplyTwistTorque()\fP first resolves animated angles, torque deformation and limits\&. Breaking is permitted only when every movable joint has exhausted its angular travel in its own loading direction\&. A locked joint [0,0] is already exhausted and still transmits torque\&. Then each joint whose transmitted torque strictly exceeds its positive threshold latches its broken flag and releases its limits\&.
+
+.PP
+This is an animation rule that deliberately permits a weak joint to exceed its threshold while another joint still has available travel\&. Torque remains a transmitted load; it is not subtracted or consumed by parent joints\&. Zero disables breaking\&. An unbounded or already broken joint can keep yielding and prevents further chain breaks until bounded travel is restored\&.
+
+.PP
+Standalone controls retain the immediate torque-threshold check\&. No physical joint is disconnected and no bone is detached\&.
+
+.PP
+Changing the threshold affects subsequent torque inputs\&. Reducing torque or disabling breaking does not clear an already latched flag\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItorque\fP Finite nonnegative torque magnitude; zero disables breaking (default)\&. Use the same torque units as the simulation supplying the input\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBBone\fP for chaining\&. Invalid thresholds throw\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBapplyTwistTorque()\fP, \fBJointAttributes::setBreakTorque()\fP 
+.RE
+.PP
+
+.SS "\fBBone\fP setTwistChain (number weight = \fR1\fP, number stiffness = \fR1\fP)"
+
+.PP
+Assign a joint to a weighted, compliant parent twist chain\&. The chain includes this \fBBone\fP and consecutively assigned authored parents\&. It stops before the first unassigned parent, even if a higher ancestor is assigned\&. \fBBone\fP handle creation, limits and \fBtwistTo()\fP/twistBy() alone do not assign a chain\&. Assign every participating joint explicitly, including locked intermediate joints\&.
+
+.PP
+An IK angle request distributes according to weight / stiffness\&. When a joint reaches a local bound, the remaining requested angle is redistributed among joints with positive weight and remaining travel\&. Unused angle is discarded when all participating ranges are exhausted\&. Zero weight disables IK allocation at that joint while it continues transmitting torque\&. Use limits [0,0] to prevent elastic twist as well\&.
+
+.PP
+Each \fBBone\fP can retain its own animated request\&. Descendant requests use available travel before ancestor requests; equal-depth requests use stable rig-ID order\&. These requests add to resolved local angles without accumulating across queries\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIweight\fP Finite nonnegative relative IK participation weight; default one\&. 
+.br
+\fIstiffness\fP Finite positive torsional stiffness in torque per radian; default one\&. Higher stiffness means less deformation under a given torque and a smaller IK share at equal weight\&. Invalid values or unrepresentable compliance throw\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBBone\fP for chaining\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+This is scalar axial twist data\&. Planar rig transforms, attachments, artwork and physical bodies are unchanged\&. Enable the \fBSprite\fP's animation pose first\&.
+.RE
+.PP
+\fBExample\fP
+.RS 4
+
+.PP
+.nf
+const deg = Math\&.PI / 180;
+const ankle = sprite\&.getBone('left_foot');
+const knee = sprite\&.getBone('left_shin');
+const hip = sprite\&.getBone('left_thigh');
+ankle\&.setTwistChain(1, 4)\&.setTwistLimits(\-5*deg, 45*deg)\&.setTwistBreakTorque(10);
+knee\&.setTwistChain(0, 4)\&.setTwistLimits(0, 0)\&.setTwistBreakTorque(20);
+hip\&.setTwistChain(1, 4)\&.setTwistLimits(\-10*deg, 45*deg)\&.setTwistBreakTorque(30);
+// Leave the pelvis unassigned\&. A 60\-degree target becomes 30 at ankle and hip\&.
+ankle\&.twistTo(60*deg, 0\&.3);
+// With no animated angle, torque 2 elastically twists each movable joint by 0\&.5 rad\&.
+ankle\&.cancelSchedule()\&.twistTo(0)\&.applyTwistTorque(2);
+
+.fi
+.PP
+ 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBclearTwistChain()\fP, \fBgetChainTwist()\fP, \fBapplyTwistTorque()\fP 
+.RE
+.PP
+
+.SS "\fBBone\fP setTwistLimits (number minimum, number maximum)"
+
+.PP
+Set independent twist angle limits\&. Bounds clamp without wrapping and may span multiple turns\&. Breaking releases these limits while preserving their configuration for \fBresetTwistBreak()\fP\&. 
 .PP
 \fBParameters\fP
 .RS 4
 \fIminimum\fP Finite lower angle in radians\&. 
 .br
-\fImaximum\fP Finite upper angle, no smaller than minimum and at most one turn above it\&. 
+\fImaximum\fP Finite upper angle, no smaller than minimum\&. 
 .RE
 .PP
 \fBReturns\fP
 .RS 4
-This \fBBone\fP for chaining\&. Invalid ranges throw without changing the limits\&. 
+This \fBBone\fP for chaining\&. Invalid ranges throw without changing state\&. 
 .RE
 .PP
-\fBSee also\fP
+
+.SS "\fBBone\fP twistBy (number radians, number seconds = \fR0\fP, int easing = \fR\fBeaseInOutQuad\fP\fP)"
+
+.PP
+Add rotation around the bone's longitudinal axis\&. 
+.PP
+\fBNote\fP
 .RS 4
-\fBclearIKLimits()\fP 
+Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
-
-.SS "\fBBone\fP setIKLimits (\fBPhysicsConstraint\fP constraint)"
+Twist is a data channel starting at zero\&. It preserves full turns and never changes planar rotation, child attachments, physics, or artwork\&. Use \fBgetTwist()\fP to factor it into other animations\&. Only bone debug drawing shows its angle, as a blue dial pointer (red after breaking)\&.
 
 .PP
-Share a live rotary limit with the bone\&. The constraint must join this bone's physical \fBPart\fP and its physical parent\&. Changes to the constraint update limits immediately\&. Disconnecting it releases its limit; \fBclearIKLimits()\fP removes the explicit association without disconnecting physics\&. Automatically discovered physical or IK limits may still apply\&.
+Uses \fBBone\fP scheduling, easing, pause, cancellation, scripts and completion\&. Completed twist persists\&. \fBdiminish()\fP blends twist toward zero; zero influence releases it\&. For standalone controls, new twist requests start at the displayed, limited angle\&. With \fBsetTwistChain()\fP, the requested angle is distributed through assigned parents; new requests start at the portion of the preceding request the chain could realize\&. Held torque adds elastic deformation independently of animation influence\&.
 
 .PP
 \fBParameters\fP
 .RS 4
-\fIconstraint\fP Active rotary limit for this bone's physical joint\&. 
+\fIradians\fP Finite signed angle increment in radians\&. 
+.br
+\fIseconds\fP Finite nonnegative seconds; default zero\&. 
+.br
+\fIeasing\fP Easing function constant; default \fBpdg::easeInOutQuad\fP\&. 
 .RE
 .PP
 \fBReturns\fP
 .RS 4
-This \fBBone\fP for chaining; incompatible constraints throw\&. 
+This \fBBone\fP for chaining\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Obtain the \fBBone\fP from a \fBSprite\fP with an enabled animation pose\&. Edits inside pose callbacks and reads or edits on invalidated handles throw\&. 
 .RE
 .PP
 \fBSee also\fP
 .RS 4
-\fBPhysicsConstraint::setAngleLimits()\fP, \fBclearIKLimits()\fP 
+\fBgetTwist()\fP, \fBsetTwistLimits()\fP, \fBsetTwistBreakTorque()\fP 
 .RE
 .PP
 
+.PP
+References \fBpdg::easeInOutQuad\fP\&.
+.SS "\fBBone\fP twistTo (number radians, number seconds = \fR0\fP, int easing = \fR\fBeaseInOutQuad\fP\fP)"
+
+.PP
+Set rotation around the bone's longitudinal axis\&. 
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&.
+.RE
+.PP
+Twist is a data channel starting at zero\&. It preserves full turns and never changes planar rotation, child attachments, physics, or artwork\&. Use \fBgetTwist()\fP to factor it into other animations\&. Only bone debug drawing shows its angle, as a blue dial pointer (red after breaking)\&.
+
+.PP
+Uses \fBBone\fP scheduling, easing, pause, cancellation, scripts and completion\&. Completed twist persists\&. \fBdiminish()\fP blends twist toward zero; zero influence releases it\&. For standalone controls, new twist requests start at the displayed, limited angle\&. With \fBsetTwistChain()\fP, the requested angle is distributed through assigned parents; new requests start at the portion of the preceding request the chain could realize\&. Held torque adds elastic deformation independently of animation influence\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fIradians\fP Finite absolute angle in radians\&. 
+.br
+\fIseconds\fP Finite nonnegative seconds; default zero\&. 
+.br
+\fIeasing\fP Easing function constant; default \fBpdg::easeInOutQuad\fP\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBBone\fP for chaining\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Obtain the \fBBone\fP from a \fBSprite\fP with an enabled animation pose\&. Edits inside pose callbacks and reads or edits on invalidated handles throw\&.
+.RE
+.PP
+\fBExample\fP
+.RS 4
+
+.PP
+.nf
+const forearm = sprite\&.getBone('forearm');
+forearm\&.setTwistLimits(\-0\&.5, 0\&.5)\&.setTwistBreakTorque(10);
+forearm\&.twistTo(0\&.4, 0\&.3, pdg\&.easeInOutQuad);
+// Supply the loading computed by your simulation, in its torque units\&.
+forearm\&.applyTwistTorque(12);
+if (forearm\&.isTwistBroken()) {
+    forearm\&.twistBy(0\&.2, 0\&.1);
+}
+
+.fi
+.PP
+ 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBgetTwist()\fP, \fBsetTwistLimits()\fP, \fBsetTwistBreakTorque()\fP 
+.RE
+.PP
+
+.PP
+References \fBpdg::easeInOutQuad\fP\&.
 
 .SH "Author"
 .PP 

@@ -3,6 +3,8 @@
 'use strict';
 
 const { spawn } = require('child_process');
+const fs = require('fs');
+const path = require('path');
 const os = require('os');
 
 function availableJobCount() {
@@ -54,26 +56,13 @@ function withoutMakeJobserver(env) {
   return childEnv;
 }
 
+// npm 11 bundles an older node-gyp that cannot run under Python 3.15.
+// Use this package's declared build dependency instead of npm's injected path.
 function resolveNodeGypCommand() {
-  const configuredNodeGyp = process.env.npm_config_node_gyp;
-  if (configuredNodeGyp && /\.(?:[cm]?js)$/i.test(configuredNodeGyp)) {
-    return {
-      command: process.execPath,
-      args: [configuredNodeGyp],
-      useShell: false,
-    };
-  }
-  if (configuredNodeGyp) {
-    return {
-      command: configuredNodeGyp,
-      args: [],
-      useShell: process.platform === 'win32' && /\.(cmd|bat)$/i.test(configuredNodeGyp),
-    };
-  }
   return {
-    command: process.platform === 'win32' ? 'node-gyp.cmd' : 'node-gyp',
-    args: [],
-    useShell: process.platform === 'win32',
+    command: process.execPath,
+    args: [require.resolve('node-gyp/bin/node-gyp.js')],
+    useShell: false,
   };
 }
 
@@ -82,10 +71,25 @@ const configuredJobs = parseJobCount(process.env.PDG_NODE_GYP_JOBS) ||
 const makeJobs = inheritedJobCount();
 const inheritedJobserver = process.platform !== 'win32' && hasInheritedJobserver();
 const jobs = configuredJobs || makeJobs || defaultJobCount();
-try { require('./build-webtransport').build(jobs); }
+try { if (process.env.PDG_GYP_WEBTRANSPORT !== '0') require('./prepare-webtransport').prepare(); }
 catch(error) { console.error('[pdg] '+error.message); process.exit(1); }
 const nodeGyp = resolveNodeGypCommand();
 const args = nodeGyp.args.concat(['rebuild', '--jobs', String(jobs)]);
+// A Node source checkout has no installed-header config.gypi. Explicitly use
+// the running Node's configuration, which node-gyp otherwise falls back to
+// after printing an ENOENT warning. Installed header distributions keep theirs.
+const nodeDir = process.env.npm_config_nodedir;
+if (nodeDir && fs.existsSync(path.join(nodeDir, 'src', 'node_version.h')) &&
+    !fs.existsSync(path.join(nodeDir, 'include', 'node', 'config.gypi'))) {
+  args.push('--force-process-config');
+}
+for (const feature of ['SOUND', 'CHIPMUNK', 'SPRITER', 'WEBTRANSPORT']) {
+  const value = process.env['PDG_GYP_' + feature];
+  if (value !== undefined) {
+    if (!/^[01]$/.test(value)) throw Error('Invalid PDG_GYP_' + feature);
+    args.push('--pdg_' + feature.toLowerCase() + '=' + value);
+  }
+}
 if (process.env.PDG_NODE_BUILD_CONFIG === 'Release') args.push('--release');
 else if (process.env.PDG_NODE_BUILD_CONFIG === 'Debug') args.push('--debug');
 

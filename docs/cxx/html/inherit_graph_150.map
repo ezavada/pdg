@@ -1,0 +1,13 @@
+<map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
+<area shape="rect" id="Node000000" href="$structpdg_1_1_sprite_animate_info.html" title=" " alt="" coords="5,104,131,130"/>
+<area shape="rect" id="Node000001" href="$structpdg_1_1_sprite_collide_info.html" title=" " alt="" coords="220,5,338,31"/>
+<area shape="poly" id="edge97_Node000000_Node000001" title=" " alt="" coords="95,92,133,65,178,40,222,27,218,30,180,45,136,69,99,96"/>
+<area shape="rect" id="Node000002" href="$structpdg_1_1_sprite_i_k_target_info.html" title="IK endpoint transition on eventType_SpriteAnimate. reason: 0 reached, 1 limits, 2 overlap,..." alt="" coords="216,55,342,80"/>
+<area shape="poly" id="edge98_Node000000_Node000002" title=" " alt="" coords="140,97,223,79,219,83,142,102"/>
+<area shape="rect" id="Node000003" href="$structpdg_1_1_sprite_joint_break_info.html" title=" " alt="" coords="209,104,348,130"/>
+<area shape="poly" id="edge99_Node000000_Node000003" title=" " alt="" coords="146,114,211,116,206,118,147,119"/>
+<area shape="rect" id="Node000004" href="$structpdg_1_1_sprite_rig_physics_recovery_info.html" title=" " alt="" coords="179,153,379,179"/>
+<area shape="poly" id="edge100_Node000000_Node000004" title=" " alt="" coords="141,131,223,152,218,154,141,137"/>
+<area shape="rect" id="Node000005" href="$structpdg_1_1_sprite_trigger_event_info.html" title=" " alt="" coords="203,203,354,228"/>
+<area shape="poly" id="edge101_Node000000_Node000005" title=" " alt="" coords="97,137,136,165,180,189,211,202,206,202,178,194,133,169,96,142"/>
+</map>

@@ -173,7 +173,7 @@ namespace pdg
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.finalize = Collider_finalize;
             definition.className = "Collider";
-            definition.staticFunctions = Collider_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("Collider", Collider_staticFunctions);
             definition.staticValues = Collider_staticValues;
             definition.callAsConstructor = Collider_new;
             jsClass = JSClassCreate(&definition);

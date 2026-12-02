@@ -31,7 +31,7 @@
   <td id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">Pixel Dust Game Engine
-   &#160;<span id="projectnumber">v1.2.0</span>
+   &#160;<span id="projectnumber">v1.3.0</span>
    </div>
   </td>
  </tr>
@@ -129,16 +129,16 @@ Classes</h2></td></tr>
 <tr class="memitem:AnimationTagSet" id="r_AnimationTagSet"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structpdg_1_1_animation_tag_set.html">AnimationTagSet</a></td></tr>
 <tr class="memitem:AnimationMetadata" id="r_AnimationMetadata"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structpdg_1_1_animation_metadata.html">AnimationMetadata</a></td></tr>
 <tr class="memitem:AnimationBone" id="r_AnimationBone"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structpdg_1_1_animation_bone.html">AnimationBone</a></td></tr>
-<tr class="memitem:AnimationBinding" id="r_AnimationBinding"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structpdg_1_1_animation_binding.html">AnimationBinding</a></td></tr>
+<tr class="memitem:RigObject" id="r_RigObject"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structpdg_1_1_rig_object.html">RigObject</a></td></tr>
 <tr class="memitem:AnimationSocket" id="r_AnimationSocket"><td class="memItemLeft">struct &#160;</td><td class="memItemRight"><a class="el" href="structpdg_1_1_animation_socket.html">AnimationSocket</a></td></tr>
-<tr class="memitem:AnimationRig" id="r_AnimationRig"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animation_rig.html">AnimationRig</a></td></tr>
+<tr class="memitem:AnimationRigDefinition" id="r_AnimationRigDefinition"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animation_rig_definition.html">AnimationRigDefinition</a></td></tr>
 <tr class="memitem:AnimationPose" id="r_AnimationPose"><td class="memItemLeft">class &#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animation_pose.html">AnimationPose</a></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
 <tr class="memitem:gac38765b035611b24e9d12d438006b29d" id="r_gac38765b035611b24e9d12d438006b29d"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#gac38765b035611b24e9d12d438006b29d">AnimationBoneId</a> = uint32_t</td></tr>
 <tr class="memitem:ga1b857cb3fc89d40ccb3a07f9766b5818" id="r_ga1b857cb3fc89d40ccb3a07f9766b5818"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#ga1b857cb3fc89d40ccb3a07f9766b5818">AnimationSocketId</a> = uint32_t</td></tr>
-<tr class="memitem:gafae99d99d16995ad38012154e152f4ff" id="r_gafae99d99d16995ad38012154e152f4ff"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#gafae99d99d16995ad38012154e152f4ff">AnimationBindingId</a> = uint32_t</td></tr>
+<tr class="memitem:gadb172dfeadc1bd2ba88d400b4d975d56" id="r_gadb172dfeadc1bd2ba88d400b4d975d56"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#gadb172dfeadc1bd2ba88d400b4d975d56">RigObjectId</a> = uint32_t</td></tr>
 <tr class="memitem:gae2ea4e0a094f6845b8918445813141f4" id="r_gae2ea4e0a094f6845b8918445813141f4"><td class="memItemLeft">using&#160;</td><td class="memItemRight"><a class="el" href="#gae2ea4e0a094f6845b8918445813141f4">AnimationVariableValue</a> = std::variant&lt;int, double, std::string&gt;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-enum-members" class="groupheader"><a id="enum-members" name="enum-members"></a>
@@ -163,12 +163,12 @@ Enumerations</h2></td></tr>
 &#160;&#160;<a class="el" href="#gga8f75abb5584bec37bc14f86626d9b12ea414f10e121d78edf0173fb335d145814">animationDebug_All</a> = 7
 <br />
  }</td></tr>
-<tr class="memitem:gab0de4a7fb6d8a548e9830a512d566881" id="r_gab0de4a7fb6d8a548e9830a512d566881"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="#gab0de4a7fb6d8a548e9830a512d566881">AnimationBindingKind</a> : int { <br />
-&#160;&#160;<a class="el" href="#ggab0de4a7fb6d8a548e9830a512d566881af83151c25519e90bcec855a3d265b93a">animationBinding_Image</a> = 0
+<tr class="memitem:gaf6183c726b7bc2ee5d76e74bad25025e" id="r_gaf6183c726b7bc2ee5d76e74bad25025e"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="#gaf6183c726b7bc2ee5d76e74bad25025e">RigObjectKind</a> : int { <br />
+&#160;&#160;<a class="el" href="#ggaf6183c726b7bc2ee5d76e74bad25025ea55fb3ecc2d04aaa824f64f2236c2de6c">rigObject_Image</a> = 0
 , <br />
-&#160;&#160;<a class="el" href="#ggab0de4a7fb6d8a548e9830a512d566881a517ef55d58effca86ee81d9e5e3164a9">animationBinding_Point</a> = 1
+&#160;&#160;<a class="el" href="#ggaf6183c726b7bc2ee5d76e74bad25025eaaa2c89e0275c97f022d227cae783a062">rigObject_Point</a> = 1
 , <br />
-&#160;&#160;<a class="el" href="#ggab0de4a7fb6d8a548e9830a512d566881a720f9b9c6f15e196fcb73d8b083caf59">animationBinding_Box</a> = 2
+&#160;&#160;<a class="el" href="#ggaf6183c726b7bc2ee5d76e74bad25025eaa570c0674eca2091c90d082c8503b120">rigObject_Box</a> = 2
 <br />
  }</td></tr>
 <tr class="memitem:gaa383b843378b3b84bb3c05b31a5727f6" id="r_gaa383b843378b3b84bb3c05b31a5727f6"><td class="memItemLeft">enum &#160;</td><td class="memItemRight"><a class="el" href="#gaa383b843378b3b84bb3c05b31a5727f6">AnimationVariableType</a> : int { <br />
@@ -184,27 +184,13 @@ Enumerations</h2></td></tr>
 Variables</h2></td></tr>
 <tr class="memitem:gaf4101c1700829e796634a81c72bf6839" id="r_gaf4101c1700829e796634a81c72bf6839"><td class="memItemLeft">constexpr <a class="el" href="#gac38765b035611b24e9d12d438006b29d">AnimationBoneId</a>&#160;</td><td class="memItemRight"><a class="el" href="#gaf4101c1700829e796634a81c72bf6839">animation_NoBone</a> = std::numeric_limits&lt;<a class="el" href="#gac38765b035611b24e9d12d438006b29d">AnimationBoneId</a>&gt;::max()</td></tr>
 <tr class="memitem:ga60ce82feed95de9e699a58cda69c6b21" id="r_ga60ce82feed95de9e699a58cda69c6b21"><td class="memItemLeft">constexpr <a class="el" href="#ga1b857cb3fc89d40ccb3a07f9766b5818">AnimationSocketId</a>&#160;</td><td class="memItemRight"><a class="el" href="#ga60ce82feed95de9e699a58cda69c6b21">animation_NoSocket</a> = std::numeric_limits&lt;<a class="el" href="#ga1b857cb3fc89d40ccb3a07f9766b5818">AnimationSocketId</a>&gt;::max()</td></tr>
-<tr class="memitem:ga5ae4692913500bd8c4398c696d395795" id="r_ga5ae4692913500bd8c4398c696d395795"><td class="memItemLeft">constexpr <a class="el" href="#gafae99d99d16995ad38012154e152f4ff">AnimationBindingId</a>&#160;</td><td class="memItemRight"><a class="el" href="#ga5ae4692913500bd8c4398c696d395795">animation_NoBinding</a> = std::numeric_limits&lt;<a class="el" href="#gafae99d99d16995ad38012154e152f4ff">AnimationBindingId</a>&gt;::max()</td></tr>
+<tr class="memitem:gaba835af3fab458fc1cd7dda8ec93e550" id="r_gaba835af3fab458fc1cd7dda8ec93e550"><td class="memItemLeft">constexpr <a class="el" href="#gadb172dfeadc1bd2ba88d400b4d975d56">RigObjectId</a>&#160;</td><td class="memItemRight"><a class="el" href="#gaba835af3fab458fc1cd7dda8ec93e550">rigObject_None</a> = std::numeric_limits&lt;<a class="el" href="#gadb172dfeadc1bd2ba88d400b4d975d56">RigObjectId</a>&gt;::max()</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Rig structure, owned pose snapshots, coordinate spaces, and authored metadata. </p>
-<p><a class="el" href="classpdg_1_1_animation_rig.html">pdg::AnimationRig</a> stores immutable bones, sockets, and bindings. A <a class="el" href="classpdg_1_1_animation_pose.html">pdg::AnimationPose</a> owns its mutable transforms and shares the rig; copying a pose does not share mutable transforms. <a class="el" href="structpdg_1_1_animation_transform.html">pdg::AnimationTransform</a> describes translation, rotation, scale, and opacity. <a class="el" href="#ga80df5f78196cc0830cfbad6fa9c1112a">pdg::AnimationSpace</a> selects local, rig, or world coordinates; world coordinates belong to the <a class="el" href="classpdg_1_1_sprite.html" title="Animated image frames, Spriter playback, and pose-based animation extensions.">Sprite</a>'s owning layer.</p>
-<p><a class="el" href="structpdg_1_1_animation_metadata.html">pdg::AnimationMetadata</a> retains authored variables and tags. <a class="el" href="classpdg_1_1_bone.html">Bone</a>, socket, and binding IDs are scoped to their rig instance and revision.</p>
+<p><a class="el" href="classpdg_1_1_animation_rig_definition.html">pdg::AnimationRigDefinition</a> stores immutable bones, sockets, and bindings. A <a class="el" href="classpdg_1_1_animation_pose.html">pdg::AnimationPose</a> owns its mutable transforms and shares the rig; copying a pose does not share mutable transforms. <a class="el" href="structpdg_1_1_animation_transform.html">pdg::AnimationTransform</a> describes translation, rotation, scale, and opacity. <a class="el" href="#ga80df5f78196cc0830cfbad6fa9c1112a">pdg::AnimationSpace</a> selects local, rig, or world coordinates; world coordinates belong to the <a class="el" href="classpdg_1_1_sprite.html" title="Animated image frames, Spriter playback, and pose-based animation extensions.">Sprite</a>'s owning layer.</p>
+<p><a class="el" href="structpdg_1_1_animation_metadata.html">pdg::AnimationMetadata</a> retains authored variables and tags. <a class="el" href="classpdg_1_1_bone.html">Bone</a>, socket, and <a class="el" href="structpdg_1_1_rig_object.html">RigObject</a> IDs are scoped to their rig instance and revision.</p>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
-<a id="gafae99d99d16995ad38012154e152f4ff" name="gafae99d99d16995ad38012154e152f4ff"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gafae99d99d16995ad38012154e152f4ff">&#9670;&#160;</a></span>AnimationBindingId</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">using <a class="el" href="#gafae99d99d16995ad38012154e152f4ff">AnimationBindingId</a> = uint32_t</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="gac38765b035611b24e9d12d438006b29d" name="gac38765b035611b24e9d12d438006b29d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#gac38765b035611b24e9d12d438006b29d">&#9670;&#160;</a></span>AnimationBoneId</h2>
 
@@ -247,26 +233,21 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
-<a id="gab0de4a7fb6d8a548e9830a512d566881" name="gab0de4a7fb6d8a548e9830a512d566881"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#gab0de4a7fb6d8a548e9830a512d566881">&#9670;&#160;</a></span>AnimationBindingKind</h2>
+<a id="gadb172dfeadc1bd2ba88d400b4d975d56" name="gadb172dfeadc1bd2ba88d400b4d975d56"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gadb172dfeadc1bd2ba88d400b4d975d56">&#9670;&#160;</a></span>RigObjectId</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">enum <a class="el" href="#gab0de4a7fb6d8a548e9830a512d566881">AnimationBindingKind</a> : int</td>
+          <td class="memname">using <a class="el" href="#gadb172dfeadc1bd2ba88d400b4d975d56">RigObjectId</a> = uint32_t</td>
         </tr>
       </table>
 </div><div class="memdoc">
-<table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggab0de4a7fb6d8a548e9830a512d566881af83151c25519e90bcec855a3d265b93a" name="ggab0de4a7fb6d8a548e9830a512d566881af83151c25519e90bcec855a3d265b93a"></a>animationBinding_Image&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="ggab0de4a7fb6d8a548e9830a512d566881a517ef55d58effca86ee81d9e5e3164a9" name="ggab0de4a7fb6d8a548e9830a512d566881a517ef55d58effca86ee81d9e5e3164a9"></a>animationBinding_Point&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="ggab0de4a7fb6d8a548e9830a512d566881a720f9b9c6f15e196fcb73d8b083caf59" name="ggab0de4a7fb6d8a548e9830a512d566881a720f9b9c6f15e196fcb73d8b083caf59"></a>animationBinding_Box&#160;</td><td class="fielddoc"></td></tr>
-</table>
 
 </div>
 </div>
+<a name="doc-enum-members" id="doc-enum-members"></a><h2 id="header-doc-enum-members" class="groupheader">Enumeration Type Documentation</h2>
 <a id="ga8f75abb5584bec37bc14f86626d9b12e" name="ga8f75abb5584bec37bc14f86626d9b12e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ga8f75abb5584bec37bc14f86626d9b12e">&#9670;&#160;</a></span>AnimationDebugDraw</h2>
 
@@ -326,29 +307,26 @@ Variables</h2></td></tr>
 
 </div>
 </div>
-<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
-<a id="ga5ae4692913500bd8c4398c696d395795" name="ga5ae4692913500bd8c4398c696d395795"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ga5ae4692913500bd8c4398c696d395795">&#9670;&#160;</a></span>animation_NoBinding</h2>
+<a id="gaf6183c726b7bc2ee5d76e74bad25025e" name="gaf6183c726b7bc2ee5d76e74bad25025e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaf6183c726b7bc2ee5d76e74bad25025e">&#9670;&#160;</a></span>RigObjectKind</h2>
 
 <div class="memitem">
 <div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#gafae99d99d16995ad38012154e152f4ff">AnimationBindingId</a> animation_NoBinding = std::numeric_limits&lt;<a class="el" href="#gafae99d99d16995ad38012154e152f4ff">AnimationBindingId</a>&gt;::max()</td>
+          <td class="memname">enum <a class="el" href="#gaf6183c726b7bc2ee5d76e74bad25025e">RigObjectKind</a> : int</td>
         </tr>
       </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
-  </tr>
-</table>
 </div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="ggaf6183c726b7bc2ee5d76e74bad25025ea55fb3ecc2d04aaa824f64f2236c2de6c" name="ggaf6183c726b7bc2ee5d76e74bad25025ea55fb3ecc2d04aaa824f64f2236c2de6c"></a>rigObject_Image&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ggaf6183c726b7bc2ee5d76e74bad25025eaaa2c89e0275c97f022d227cae783a062" name="ggaf6183c726b7bc2ee5d76e74bad25025eaaa2c89e0275c97f022d227cae783a062"></a>rigObject_Point&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="ggaf6183c726b7bc2ee5d76e74bad25025eaa570c0674eca2091c90d082c8503b120" name="ggaf6183c726b7bc2ee5d76e74bad25025eaa570c0674eca2091c90d082c8503b120"></a>rigObject_Box&#160;</td><td class="fielddoc"></td></tr>
+</table>
 
 </div>
 </div>
+<a name="doc-var-members" id="doc-var-members"></a><h2 id="header-doc-var-members" class="groupheader">Variable Documentation</h2>
 <a id="gaf4101c1700829e796634a81c72bf6839" name="gaf4101c1700829e796634a81c72bf6839"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#gaf4101c1700829e796634a81c72bf6839">&#9670;&#160;</a></span>animation_NoBone</h2>
 
@@ -369,7 +347,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="reference">Referenced by <a class="el" href="group___animation_physics.html#ga9688618b7334be11b48ce7639f44e4cc">decodeAnimationPhysicsDefinition()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="group___rig_physics.html#gac671e9aecc33cfb947c76cb86a0ef385">decodeRigPhysicsDefinition()</a>.</p>
 
 </div>
 </div>
@@ -384,6 +362,28 @@ Variables</h2></td></tr>
       <table class="memname">
         <tr>
           <td class="memname"><a class="el" href="#ga1b857cb3fc89d40ccb3a07f9766b5818">AnimationSocketId</a> animation_NoSocket = std::numeric_limits&lt;<a class="el" href="#ga1b857cb3fc89d40ccb3a07f9766b5818">AnimationSocketId</a>&gt;::max()</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="gaba835af3fab458fc1cd7dda8ec93e550" name="gaba835af3fab458fc1cd7dda8ec93e550"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#gaba835af3fab458fc1cd7dda8ec93e550">&#9670;&#160;</a></span>rigObject_None</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#gadb172dfeadc1bd2ba88d400b4d975d56">RigObjectId</a> rigObject_None = std::numeric_limits&lt;<a class="el" href="#gadb172dfeadc1bd2ba88d400b4d975d56">RigObjectId</a>&gt;::max()</td>
         </tr>
       </table>
   </td>

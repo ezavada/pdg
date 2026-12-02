@@ -132,7 +132,7 @@ target's build configuration when choosing an API.
 
 CMake options include `PDG_HEADLESS`, `USE_SPRITER`, and `USE_CHIPMUNK`.
 Spriter-specific Sprite APIs require Spriter support; physical rigs additionally
-require Chipmunk. Query pdg::Sprite::supportsAnimationPhysics() and
+require Chipmunk. Check PDG_USE_CHIPMUNK_PHYSICS and query
 pdg::Sprite::isAnimationDrawingSupported() where applicable. The reference
 includes optional interfaces even when a particular build omits them.
 

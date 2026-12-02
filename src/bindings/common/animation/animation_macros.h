@@ -7,6 +7,11 @@
     METHOD(klass, EndSeries) CR \
     METHOD(klass, AndAlso) CR \
     METHOD(klass, Stagger) CR \
+    METHOD(klass, RegisterAnimatedValue) CR \
+    METHOD(klass, UnregisterAnimatedValue) CR \
+    METHOD(klass, AnimateValueTo) CR \
+    METHOD(klass, AnimateValueBy) CR \
+    METHOD(klass, StaggerOptions) CR \
     METHOD(klass, Mark) CR \
     METHOD(klass, JumpToMark) CR \
     METHOD(klass, ScriptOn) CR \
@@ -100,6 +105,25 @@
 
 #define SPRITE_LAYER_METHODS(klass) \
     METHODS_FROM(klass, SpriteLayer, \
+    METHOD(klass, SetDrawTileCallback) CR \
+    METHOD(klass, SetPostDrawTileCallback) CR \
+    METHOD(klass, LoadGridChunk) CR \
+    METHOD(klass, LoadGridRegion) CR \
+    METHOD(klass, SetGridAnimation) CR \
+    METHOD(klass, SetGridIndexShift) CR \
+    METHOD(klass, SetGridCallbackPadding) CR \
+    METHOD(klass, GetGridDrawnCount) CR \
+    METHOD(klass, GetGridCoveredCount) CR \
+    METHOD(klass, ConfigureTileGrid) CR \
+    METHOD(klass, ConfigureHexGrid) CR \
+    METHOD(klass, SetGridOrigin) CR \
+    METHOD(klass, DefineGridSheet) CR \
+    METHOD(klass, SetGridCell) CR \
+    METHOD(klass, GetGridCell) CR \
+    METHOD(klass, ClearGridCell) CR \
+    METHOD(klass, ClearGrid) CR \
+    METHOD(klass, GridToWorld) CR \
+    METHOD(klass, WorldToGrid) CR \
     METHOD(klass, SetQueryBits) CR \
     METHOD(klass, GetQueryBits) CR \
     METHOD(klass, SetCamera) CR \
@@ -161,7 +185,9 @@
 	METHOD(klass, PortToLayerOffset) CR \
 	METHOD(klass, PortToLayerVector) CR \
 	METHOD(klass, PortToLayerRect) CR \
-	METHOD(klass, PortToLayerQuad) \
+	METHOD(klass, PortToLayerQuad) CR \
+    METHOD(klass, GetHoverEnabled) CR \
+    METHOD(klass, SetHoverEnabled) \
     )
 %#endif
 
@@ -188,6 +214,7 @@
     METHOD(klass, OnFadeInComplete) CR \
     METHOD(klass, OnFadeOutComplete) CR \
     METHOD(klass, OnMouseEnter) CR \
+    METHOD(klass, OnMouseMove) CR \
     METHOD(klass, OnMouseLeave) CR \
     METHOD(klass, OnMouseDown) CR \
     METHOD(klass, OnMouseUp) CR \
@@ -203,3 +230,8 @@
     METHOD(klass, OnLayerFadeInComplete) CR \
     METHOD(klass, OnLayerFadeOutComplete) CR \
     )
+
+// @pdg-schema {"name":"TileDrawContext","value":{"kind":"record","fields":{"word":{"type":"number"},"userData":{"type":"number"},"q":{"type":"number"},"r":{"type":"number"},"port":{"type":"object Port"},"corners":{"type":"array","items":{"type":"object Point"}}}}}
+// @pdg-schema {"name":"TileDrawCallback","value":{"kind":"callback","synchronous":true,"params":[{"name":"context","type":"object","schema":"TileDrawContext"}],"returns":{"type":"void"}}}
+// @pdg-contract {"name":"SpriteLayer.setDrawTileCallback","value":{"params":{"callback":{"schema":"TileDrawCallback","nullable":true}}}}
+// @pdg-contract {"name":"SpriteLayer.setPostDrawTileCallback","value":{"params":{"callback":{"schema":"TileDrawCallback","nullable":true}}}}

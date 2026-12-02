@@ -1,13 +1,12 @@
 // Ownership transfer preserves objects; it does not clone or retarget a skeleton.
 Part* Sprite::transferPart(Part* part,bool descendants) {
+    if (AnimationPipeline::isInsideCallback()) throw std::logic_error("Part ownership cannot change inside drawing/pose callbacks");
     if(!part || !part->mSprite)throw std::invalid_argument("Transfer an owned Part");
     auto* source=part->mSprite;
     if(source==this)return part;
     if(source->mLayer!=mLayer)throw std::invalid_argument("Part transfers require the same layer, or both Sprites off-layer");
-#ifdef PDG_SPRITER_SUPPORT
     if(AnimationPipeline::isInsideCallback() || source->mAnimationDrawings.isDrawing() || mAnimationDrawings.isDrawing())
         throw std::logic_error("Transfer Parts outside animation modifiers and drawing callbacks");
-#endif
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
     if(mLayer && mLayer->mUseChipmunkPhysics && cpSpaceIsLocked(mLayer->getSpace()))
         throw std::logic_error("Transfer Parts outside locked physics callbacks");
@@ -19,13 +18,13 @@ Part* Sprite::transferPart(Part* part,bool descendants) {
             added=false;
             for(auto* candidate:source->mParts)if(!selected.count(candidate)) {
                 bool include=candidate->mParent && selected.count(candidate->mParent);
-#if defined(PDG_SPRITER_SUPPORT) && defined(PDG_USE_CHIPMUNK_PHYSICS)
-                const auto member=source->mAnimationPhysicsMembers.find(candidate);
-                include=include || (member!=source->mAnimationPhysicsMembers.end() && selected.count(member->second));
-                if(!include && candidate->mAnimationPhysicsBody) {
+#if defined(PDG_USE_CHIPMUNK_PHYSICS)
+                const auto member=source->mRigPhysicsMembers.find(candidate);
+                include=include || (member!=source->mRigPhysicsMembers.end() && selected.count(member->second));
+                if(!include && candidate->mRigPhysicsBody) {
                     const auto rig=source->getAnimationRig();
                     for(auto bone=rig->getBone(candidate->mBone).parent;bone!=animation_NoBone;bone=rig->getBone(bone).parent)
-                        for(auto* parent:selected)if(parent->mAnimationPhysicsBody && parent->mBone==bone)include=true;
+                        for(auto* parent:selected)if(parent->mRigPhysicsBody && parent->mBone==bone)include=true;
                 }
 #endif
                 if(include){selected.insert(candidate);added=true;}
@@ -71,38 +70,40 @@ Part* Sprite::transferPart(Part* part,bool descendants) {
                              value.location,value.angle,value.scale);
         placements.push_back(value);
     }
-#if defined(PDG_SPRITER_SUPPORT) && defined(PDG_USE_CHIPMUNK_PHYSICS)
-    auto members=source->mAnimationPhysicsMembers;
+#if defined(PDG_USE_CHIPMUNK_PHYSICS)
+    auto members=source->mRigPhysicsMembers;
     std::vector<uint32_t> mapped;
     std::vector<Part*> mappedRemaining;
-    if(source->mAnimationPhysics) {
+    if(source->mRigPhysics) {
         for(auto* p:moved)members.erase(p);
-        for(auto& item:members)while(item.second && !members.count(item.second))item.second=source->mAnimationPhysicsMembers.at(item.second);
+        for(auto& item:members)while(item.second && !members.count(item.second))item.second=source->mRigPhysicsMembers.at(item.second);
         std::vector<bool> attached;
-        for(uint32_t i=0;i<source->mAnimationPhysicsParts.size();++i) {
-            auto* p=source->mAnimationPhysicsParts[i];attached.push_back(members.count(p));
+        for(uint32_t i=0;i<source->mRigPhysicsParts.size();++i) {
+            auto* p=source->mRigPhysicsParts[i];attached.push_back(members.count(p));
             if(selected.count(p))mapped.push_back(i);else mappedRemaining.push_back(p);
         }
-        source->mAnimationPhysics->validateMembershipChange(attached);
-        source->selectAnimationPhysicsMemberRoot(members); // Keep one attached skeletal body.
+        source->mRigPhysics->validateMembershipChange(attached);
+        source->selectRigPhysicsMemberRoot(members); // Keep one attached skeletal body.
     }
 #endif
     auto destination=mParts;destination.insert(destination.end(),moved.begin(),moved.end());
     // All semantic checks precede ownership, mass or topology changes.
-#if defined(PDG_SPRITER_SUPPORT) && defined(PDG_USE_CHIPMUNK_PHYSICS)
-    if(source->mAnimationPhysics) {
-        source->updateAnimationPhysicsMembers(std::move(members),false);
-        source->mAnimationPhysics->removeDetachedBodies(mapped);
-        source->mAnimationPhysicsParts=std::move(mappedRemaining);
+    for(auto* body:bodies)for(uint32_t i=body->getJointCount();i>0;--i){auto& joint=body->getJoint(i-1);auto* other=&joint.getBodyA()==body?&joint.getBodyB():&joint.getBodyA();if(bodies.count(other))joint.freezeBodyMapping();else {if(joint.isPoseConnection())joint.detachBodies();else joint.disconnect();}}
+#if defined(PDG_USE_CHIPMUNK_PHYSICS)
+    if(source->mRigPhysics) {
+        source->updateRigPhysicsMembers(std::move(members),false);
+        source->mRigPhysics->removeDetachedBodies(mapped);
+        source->mRigPhysicsParts=std::move(mappedRemaining);
     }
 #endif
+    for(auto* body:bodies)for(uint32_t i=body->getJointCount();i>0;--i){auto& joint=body->getJoint(i-1);auto* other=&joint.getBodyA()==body?&joint.getBodyB():&joint.getBodyA();if(!bodies.count(other))joint.disconnect();}
     for(auto* body:bodies)for(uint32_t i=body->getConstraintCount();i>0;--i) {
         auto& joint=body->getConstraint(i-1);
         auto* other=&joint.getBodyA()==body?&joint.getBodyB():&joint.getBodyA();
         if(!bodies.count(other))joint.disconnect();
     }
     for(auto* p:moved) {
-        p->mAnimationPhysicsBody=false;p->mBone=boneId_None;p->mRig.reset();
+        p->mRigPhysicsBody=false;p->mBone=boneId_None;p->mRig.reset();
         p->mBinding=p->mSocket=UINT32_MAX;
         p->mSprite=this;p->mId=mNextPartId++;
     }

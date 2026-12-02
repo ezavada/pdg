@@ -1,0 +1,55 @@
+/**
+\fn pdg::createTwistArmDrawing(Sprite sprite, TwistArmDrawingOptions options)
+\brief Create stylized forearm and hand artwork that responds to axial twist.
+
+Creates two independent Parts and two Drawing instances. Each drawing contains
+three retained elements: a forearm silhouette, shading polygon and surface line;
+a hand silhouette, palm crease and nail polygon. Cross-sections define a fixed
+rest shape in bone-local +x coordinates. The forearm interpolates from parent
+chain twist to its distal chain twist. The hand projects an elliptical profile
+and fades palm/back details according to chain twist. This is a stylized
+orthographic approximation, not a 3D anatomical mesh. Original rig artwork
+remains visible beneath the Parts.
+
+\param sprite Owner with enabled pose and named forearm and hand bones.
+\param options Optional record described below.
+\return An object containing forearm and hand Parts, forearmDrawing and handDrawing,
+and dispose(), which removes the created Parts. Drawings remain editable handles.
+
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\par Options
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| forearm, hand | left_forearm, left_hand | Bone names. Configure twist assignment/limits yourself. |
+| namePrefix | twist_arm | Nonempty prefix for two unique Part names; use different prefixes for multiple arms. |
+| forearmLength, handLength | 24, 10 | Positive finite lengths in local drawing units. |
+| forearmRadius, handRadius | 3, 3.5 | Positive finite transverse radii in local units. |
+| restAngle | 0 | Finite rest orientation around the longitudinal axis, radians. |
+| lineWidth | 0.15 | Positive finite stroke width in local units. |
+| skin, outline | #d9a078, #583d32 | Color strings for the silhouette and details. |
+
+\htmlonly[block]
+</div>
+\endhtmlonly
+
+\note Requires a GUI build. Bone-local +x must point toward the limb tip.
+Lengths do not change bone lengths or child connections; match them to your rig.
+The example uses left arm names from the human reference rig. An unassigned
+upper arm stops the configured forearm/hand twist chain.
+
+\par Example
+\code{.js}
+sprite.getBone('left_forearm').setTwistChain(1, 4)
+    .setTwistLimits(-Math.PI, Math.PI);
+sprite.getBone('left_hand').setTwistChain(0, 4).setTwistLimits(0, 0);
+const arm = pdg.createTwistArmDrawing(sprite);
+sprite.getBone('left_hand').twistTo(Math.PI / 2, 0.5);
+// arm.dispose() removes its Parts when no longer needed.
+\endcode
+
+Run ./test/ui twist-drawing --wait for the interactive example.
+\see Part::setDrawingUpdater(), Bone::setTwistChain()
+*/

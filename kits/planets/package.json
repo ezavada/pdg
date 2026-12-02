@@ -1,0 +1,12 @@
+{
+  "name": "pdg-planet-textures",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Seeded unlit planet and spherical moon material maps painted with PDG drawing operations",
+  "main": "src/planet-textures.js",
+  "scripts": {
+    "test": "node tools/test-planet-textures.cjs",
+    "test:pdg": "../../pdg tools/test-planet-textures-pdg.js",
+    "preview": "node tools/preview-planet-textures.cjs"
+  }
+}

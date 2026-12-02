@@ -13,7 +13,7 @@
 
 For ordinary bodies, switching out of dynamic mode clears forces. Static mode also clears linear and angular velocity. The absence value physicsBody_None cannot be assigned; remove the body from its owner instead. Invalid values throw on a present body. NoPhysics ignores the operation. Switching an owned body to dynamic mode cancels competing programmed movement/rotation tracks and rates while retaining size/appearance animation. A mounted Sprite body must remain kinematic until detached.
 
-Mapped animation bodies instead route through Sprite::setAnimationPhysicsMode():
+Mapped animation bodies instead route through Sprite::setRigPhysicsMode():
 Dynamic releases rig tracking, Kinematic begins default 0.5-second recovery, and
 Static is rejected. Recovery reports a dynamic body until it reaches its target.
 This path preserves independent scheduled loads and rejects conflicting manual
@@ -385,7 +385,7 @@ body.teleport(new pdg.Point(100, 50), 0);
 \fn pdg::PhysicsBody::applyImpulse(Vector impulse)
 \brief Change momentum immediately.
 
-On a Sprite using setupPhysicsFromAnimationRig(), routes the impulse to the
+On a Sprite using setupRigPhysics(), routes the impulse to the
 selected root component and returns the coordinating body for chaining. A world
 application point keeps its lever arm relative to that root.
 
@@ -408,7 +408,7 @@ body.applyImpulse(new pdg.Vector(0, 2), new pdg.Point(110, 50));
 \fn pdg::PhysicsBody::applyImpulse(Vector impulse, Point worldPoint)
 \brief Change momentum immediately.
 
-On a Sprite using setupPhysicsFromAnimationRig(), routes the impulse to the
+On a Sprite using setupRigPhysics(), routes the impulse to the
 selected root component and returns the coordinating body for chaining. A world
 application point keeps its lever arm relative to that root.
 
@@ -426,7 +426,7 @@ Linear velocity changes by impulse divided by mass. The overload with a world po
 \fn pdg::PhysicsBody::applyAngularImpulse(number impulse)
 \brief Change angular momentum immediately.
 
-On a Sprite using setupPhysicsFromAnimationRig(), routes the impulse to the
+On a Sprite using setupRigPhysics(), routes the impulse to the
 selected root component and returns the coordinating body for chaining. A world
 application point keeps its lever arm relative to that root.
 
@@ -613,20 +613,7 @@ Does not clear torque; an active torque can accelerate rotation again on the nex
 \see stopAllForces(), setAngularVelocity()
 */
 
-/**
-\fn pdg::PhysicsBody::step(number deltaSeconds)
-\brief Advance a detached body with the basic solver.
 
-Integrates motion and load lifetimes. Throws if a Chipmunk solver owns the body or the time is invalid.
-
-\param deltaSeconds Finite nonnegative elapsed time in seconds.
-
-\return No value.
-
-\note Sprite and Part owners advance attached bodies automatically. Call step() yourself only after detaching a retained basic body.
-
-\see isAttached(), getSolver()
-*/
 
 /**
 \fn pdg::PhysicsBody::setDriveTarget(Point position, number radians, number maxForce, number maxTorque, number frequency = 4, number dampingRatio = 1, int direction = rotationDirection_Shortest)
@@ -663,7 +650,7 @@ body.setDriveTarget(new pdg.Point(120, 80), 0.5, 40, 12, 3, 1,
 const remaining = body.getDriveState().positionError;
 \endcode
 
-\note Rig tracking and Part IK controllers reserve their participating drives. Release rig tracking with Sprite::setAnimationPhysicsMode(animationPhysics_Dynamic). Call Part::clearIKTarget() to release a Part IK chain
+\note Rig tracking and Part IK controllers reserve their participating drives. Release rig tracking with Sprite::setRigPhysicsMode(rigPhysics_Dynamic). Call Part::clearIKTarget() to release a Part IK chain
 before replacing or clearing such a drive, stopping all forces, or changing away
 from dynamic mode. Independent impulses and forces remain available.
 

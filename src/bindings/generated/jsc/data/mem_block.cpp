@@ -83,7 +83,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "MemBlock";
-            definition.staticFunctions = MemBlock_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("MemBlock", MemBlock_staticFunctions);
             definition.staticValues = MemBlock_staticValues;
             definition.callAsConstructor = MemBlock_new;
             jsClass = JSClassCreate(&definition);

@@ -76,23 +76,25 @@ void rigPartTransfers() {
         layer->setUseChipmunkPhysics(true);layer->setGravity(0);layer->setDamping(1);
         auto* source=layer->createSpriteFromSpriterFile(path.c_str());auto* destination=layer->createSpriteFromSpriterFile(path.c_str());
         for(auto* s:{source,destination}){s->pauseAnimation();s->enableAnimationPose("reference");}
-        AnimationPhysicsDefinition def;
-        for(uint32_t i=0;i<3;++i){AnimationPhysicsBody b;b.bone=i;b.mass=10;b.length=i==0?10:i==1?5:2;b.offsetX=b.length/2;def.bodies.push_back(b);}
-        for(uint32_t i=0;i<2;++i){AnimationPhysicsJoint j;j.parent=i;j.child=i+1;j.parentX=def.bodies[i].length/2;j.childX=-def.bodies[i+1].length/2;def.joints.push_back(j);}
-        if(generated)source->setupPhysicsFromAnimationRig(30);else source->setupAnimationPhysics(def);
-        def.bodies.resize(1);def.joints.clear();destination->setupAnimationPhysics(def);
+        RigPhysicsDefinition def;
+        for(uint32_t i=0;i<3;++i){RigPhysicsBody b;b.bone=i;b.mass=10;b.length=i==0?10:i==1?5:2;b.offsetX=b.length/2;def.bodies.push_back(b);}
+        for(uint32_t i=0;i<2;++i){RigPhysicsJoint j;j.parent=i;j.child=i+1;j.parentX=def.bodies[i].length/2;j.childX=-def.bodies[i+1].length/2;def.joints.push_back(j);}
+        if(generated)source->setupRigPhysics(30);else source->setupRigPhysics(def);
+        def.bodies.resize(1);def.joints.clear();destination->setupRigPhysics(def);
         auto* forearm=source->findPart("forearm");auto* hand=source->findPart("hand");
         // A detached descendant still belongs to the source skeleton and must
         // transfer with it, keeping a subsequently authored internal joint/drive.
         if(subtree) {
-            source->detachAnimationPhysicsPart(hand);
+            source->detachRigPhysicsPart(hand);
             forearm->physics.createPivotJoint(hand->physics);
             const auto state=hand->physics.getState();
             hand->physics.setDriveTarget(pdg::Point(state.x,state.y),state.rotation,20,10);
         }
-        auto& elbow=forearm->physics.getConstraint(0);elbow.addRef();
-        source->setAnimationPhysicsRoot("forearm");
-        source->setAnimationPhysicsMode(animationPhysics_Kinematic,0.0);
+        auto* elbow=generated?nullptr:&forearm->physics.getConstraint(0);
+        auto* mechanicalElbow=generated?&forearm->physics.getJoint(0):nullptr;
+        if(elbow)elbow->addRef();else mechanicalElbow->addRef();
+        source->setRigPhysicsRoot("forearm");
+        source->setRigPhysicsMode(rigPhysics_Kinematic,0.0);
         auto* body=forearm->physics.operator->();auto* collider=forearm->collider.operator->();
         const auto frame=forearm->getTransform(partSpace_World);const double mass=forearm->physics.getMass()+(subtree?hand->physics.getMass():0);
         bool rejected=false;try{destination->transferPart(source->findPart("shoulder"));}catch(const std::exception&){rejected=true;}
@@ -101,32 +103,36 @@ void rigPartTransfers() {
         try{empty->transferPart(source->findPart("shoulder"));}catch(const std::logic_error&){rejected=true;}
         expect(rejected && empty->getPartCount()==0 && source->getPartCount()==3,"last skeletal body cannot leave an active rig");
         layer->removeSprite(empty);
+        // Enabled rigs now own pose-only Parts for every bone. Explicitly remove
+        // the destination placeholders before transferring equally named Parts.
+        destination->removePart(destination->findPart("forearm")->getId());
+        if(subtree)destination->removePart(destination->findPart("hand")->getId());
         expect(destination->transferPart(forearm,subtree)==forearm,"mapped Part moves through general transfer API");
         expect(forearm->getBoneId()==boneId_None && forearm->physics.operator->()==body && forearm->collider.operator->()==collider,"mapped transfer releases binding and retains editable components");
-        expect(forearm->physics.getMode()==physicsBody_Dynamic && !elbow.isActive(),"mapped transfer releases animation drive and disconnects boundary joint");
-        expect(source->getAnimationPhysicsRoot()==0,"moving selected root chooses remaining skeletal root");
+        expect(forearm->physics.getMode()==physicsBody_Dynamic && (elbow?!elbow->isActive():mechanicalElbow->isActive() && mechanicalElbow->getBodyA()==PhysicsBody::NoPhysics),"mapped transfer releases animation drive and disconnects boundary joint");
+        expect(source->getRigPhysicsRoot()==0,"moving selected root chooses remaining skeletal root");
         expect(hand->getSprite()==(subtree?destination:source),"mapped subtree option follows bone descendants");
         if(subtree)expect(hand->physics.isDriveEnabled(),"detached mapped body's manual drive survives transfer");
         near(source->physics.getMass(),30-mass,"source total loses transferred masses without redistribution");
         near(forearm->getTransform(partSpace_World).tx,frame.tx,"mapped capsule frame is preserved");
-        destination->attachAnimationPhysicsPart(forearm,destination->findPart("shoulder"));
-        if(subtree)destination->attachAnimationPhysicsPart(hand,forearm);
+        destination->attachRigPhysicsPart(forearm,destination->findPart("shoulder"));
+        if(subtree)destination->attachRigPhysicsPart(hand,forearm);
         near(destination->physics.getMass(),10+mass,"explicit attachment adds transferred component masses");
-        const auto joints=forearm->physics.getConstraintCount();
+        const auto joints=forearm->physics.getConstraintCount()+forearm->physics.getJointCount();
         expect(subtree?joints>0:joints==0,"transferred internal joints remain only for selected subtree");
         for(int mode:{serialization_Complete,serialization_ExternalReferences}) {
             Serializer writer;writer.setResourceMode(mode);layer->serialize(&writer);auto reader=snapshotReader(writer);restored->deserialize(reader.get());
             auto* a=restored->getNthSprite(0);auto* b=restored->getNthSprite(1);
-            expect(!a->findPart("forearm") && b->isAnimationPhysicsPartAttached(b->findPart("forearm")),"both rigs restore transferred ownership and membership");
+            expect(!a->findPart("forearm") && b->isRigPhysicsPartAttached(b->findPart("forearm")),"both rigs restore transferred ownership and membership");
             near(a->physics.getMass(),30-mass,"compacted source rig snapshots total");near(b->physics.getMass(),10+mass,"destination snapshots aggregate");
-            expect(b->findPart("forearm")->physics.getConstraintCount()==joints,"transferred joint graph snapshots");
-            SpriteManager::getSingletonInstance()->stepAnimationPhysics(5);restored->animateLayer(5);
+            expect(b->findPart("forearm")->physics.getConstraintCount()+b->findPart("forearm")->physics.getJointCount()==joints,"transferred joint graph snapshots");
+            SpriteManager::getSingletonInstance()->stepRigPhysics(5);restored->animateLayer(5);
         }
-        source->disableAnimationPhysics(0);
+        source->removeRigPhysics(0);
         expect(forearm->physics.isAttached() && forearm->physics.getSolver()==physicsSolver_Chipmunk,"source rig teardown cannot destroy transferred bodies");
-        destination->detachAnimationPhysicsPart(forearm);destination->disableAnimationPhysics(0);
+        destination->detachRigPhysicsPart(forearm);destination->removeRigPhysics(0);
         expect(forearm->physics.isAttached(),"transferred bodies are ordinary accessories during destination teardown");
-        elbow.release();cleanupLayer(restored);cleanupLayer(layer);
+        if(elbow)elbow->release();else mechanicalElbow->release();cleanupLayer(restored);cleanupLayer(layer);
     }
 #endif
 }

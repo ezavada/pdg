@@ -88,7 +88,7 @@ namespace pdg
             return v8::Local<v8::Object>();
         }
         v8::Local<v8::Object> instance = maybeInstance.ToLocalChecked();
-        v8::Persistent<v8::Object> obj(isolate, instance);
+        v8::Global<v8::Object> obj(isolate, instance);
         DeserializerWrap* objWrapper = jswrap::ObjectWrap::Unwrap<DeserializerWrap>(instance);
         {
             [[maybe_unused]] v8::Local<v8::Object> obj = instance;
@@ -210,6 +210,13 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> Deserialize_memGetLen_Tpl =
             v8::FunctionTemplate::New(isolate, Deserialize_memGetLen, v8::Local<v8::Value>(), Deserialize_memGetLen_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "deserialize_memGetLen").ToLocalChecked(), Deserialize_memGetLen_Tpl);
+
+#ifndef PDG_NO_GUI
+        v8::Local<v8::Signature> DeserializeDrawing_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> DeserializeDrawing_Tpl =
+            v8::FunctionTemplate::New(isolate, DeserializeDrawing, v8::Local<v8::Value>(), DeserializeDrawing_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "deserializeDrawing").ToLocalChecked(), DeserializeDrawing_Tpl);
+#endif
         v8::Local<v8::Signature> Deserialize_obj_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> Deserialize_obj_Tpl =
             v8::FunctionTemplate::New(isolate, Deserialize_obj, v8::Local<v8::Value>(), Deserialize_obj_Sig);
@@ -1173,6 +1180,15 @@ namespace pdg
 #endif
                 camera->release(); { args.GetReturnValue().Set( result ); return; };
             }
+            if(auto* rig=dynamic_cast<AnimationRig*>(obj))
+            {
+#ifdef PDG_USING_V8
+                auto result=rig->mAnimationRigScriptObj.IsEmpty()?AnimationRigWrap::NewFromCpp(isolate,rig):v8::Local<v8::Object>::New(isolate,rig->mAnimationRigScriptObj);
+#else
+                auto result=rig->mAnimationRigScriptObj?rig->mAnimationRigScriptObj:AnimationRig_newFromCpp(ctx,rig);
+#endif
+                rig->release();{ args.GetReturnValue().Set( result ); return; };
+            }
             if (auto* sprite = dynamic_cast<Sprite*>(obj))
             {
 #ifdef PDG_USING_V8
@@ -1191,6 +1207,26 @@ namespace pdg
                 auto result = troupe->mAnimatedScriptObj ? troupe->mAnimatedScriptObj : Troupe_newFromCpp(ctx,troupe);
 #endif
                 troupe->release(); { args.GetReturnValue().Set( result ); return; };
+            }
+#ifndef PDG_NO_SOUND
+            if(auto* emitter=dynamic_cast<SoundEmitter*>(obj))
+            {
+#ifdef PDG_USING_V8
+                auto result=emitter->mSoundEmitterScriptObj.IsEmpty()?SoundEmitterWrap::NewFromCpp(isolate,emitter):v8::Local<v8::Object>::New(isolate,emitter->mSoundEmitterScriptObj);
+#else
+                auto result=emitter->mSoundEmitterScriptObj?emitter->mSoundEmitterScriptObj:SoundEmitter_newFromCpp(ctx,emitter);
+#endif
+                emitter->release();{ args.GetReturnValue().Set( result ); return; };
+            }
+#endif
+            if(auto* controller=dynamic_cast<ElementController*>(obj))
+            {
+#ifdef PDG_USING_V8
+                auto result=controller->mElementControllerScriptObj.IsEmpty()?ElementControllerWrap::NewFromCpp(isolate,controller):v8::Local<v8::Object>::New(isolate,controller->mElementControllerScriptObj);
+#else
+                auto result=controller->mElementControllerScriptObj?controller->mElementControllerScriptObj:ElementController_newFromCpp(ctx,controller);
+#endif
+                controller->release();{ args.GetReturnValue().Set( result ); return; };
             }
             if (auto* animated = dynamic_cast<AnimatedBase*>(obj))
             {
@@ -1220,11 +1256,11 @@ namespace pdg
             }
             SCRIPT_DEBUG_ONLY( if (obj->mISerializableScriptObj.IsEmpty())
             {
-                std::cerr << __func__<<":"<< 405 << " - NIL JS Object (" "obj->mISerializableScriptObj" "|"<<*((void**)&(obj->mISerializableScriptObj))<<")\n";
+                std::cerr << __func__<<":"<< 438 << " - NIL JS Object (" "obj->mISerializableScriptObj" "|"<<*((void**)&(obj->mISerializableScriptObj))<<")\n";
             }
             else if (!obj->mISerializableScriptObj->IsObject())
             {
-                std::cerr << __func__<<":"<< 405 << " - NOT JS Object (" "obj->mISerializableScriptObj" "|"<<*((void**)&(obj->mISerializableScriptObj))<<") : " << (obj->mISerializableScriptObj.IsEmpty() ? "empty" : obj->mISerializableScriptObj->IsArray() ? "array" : obj->mISerializableScriptObj->IsFunction() ? "function" : obj->mISerializableScriptObj->IsStringObject() ? "string (object)" : obj->mISerializableScriptObj->IsString() ? "string" : obj->mISerializableScriptObj->IsNull() ? "null" : obj->mISerializableScriptObj->IsUndefined() ? "undefined" : obj->mISerializableScriptObj->IsNumberObject() ? "number (object)" : obj->mISerializableScriptObj->IsNumber() ? "number" : obj->mISerializableScriptObj->IsBoolean() ? "boolean" : obj->mISerializableScriptObj->IsDate() ? "date" : obj->mISerializableScriptObj->IsRegExp() ? "regexp" : obj->mISerializableScriptObj->IsNativeError() ? "error" : obj->mISerializableScriptObj->IsObject() ? "object" : "unknown") << "\n";
+                std::cerr << __func__<<":"<< 438 << " - NOT JS Object (" "obj->mISerializableScriptObj" "|"<<*((void**)&(obj->mISerializableScriptObj))<<") : " << (obj->mISerializableScriptObj.IsEmpty() ? "empty" : obj->mISerializableScriptObj->IsArray() ? "array" : obj->mISerializableScriptObj->IsFunction() ? "function" : obj->mISerializableScriptObj->IsStringObject() ? "string (object)" : obj->mISerializableScriptObj->IsString() ? "string" : obj->mISerializableScriptObj->IsNull() ? "null" : obj->mISerializableScriptObj->IsUndefined() ? "undefined" : obj->mISerializableScriptObj->IsNumberObject() ? "number (object)" : obj->mISerializableScriptObj->IsNumber() ? "number" : obj->mISerializableScriptObj->IsBoolean() ? "boolean" : obj->mISerializableScriptObj->IsDate() ? "date" : obj->mISerializableScriptObj->IsRegExp() ? "regexp" : obj->mISerializableScriptObj->IsNativeError() ? "error" : obj->mISerializableScriptObj->IsObject() ? "object" : "unknown") << "\n";
             }
             else
             {
@@ -1242,17 +1278,17 @@ namespace pdg
                     }
                     if (obj__)
                     {
-                        std::cout << __func__<<":"<< 405 << " - JS Object (""obj->mISerializableScriptObj""|"<<*((void**)&(obj->mISerializableScriptObj))<<"): " << objName << " - is a subclass of C++ ""ISerializable""\n";
+                        std::cout << __func__<<":"<< 438 << " - JS Object (""obj->mISerializableScriptObj""|"<<*((void**)&(obj->mISerializableScriptObj))<<"): " << objName << " - is a subclass of C++ ""ISerializable""\n";
                     }
                     else
                     {
-                        std::cout << __func__<<":"<< 405 << " - JS Object (""obj->mISerializableScriptObj""|"<<*((void**)&(obj->mISerializableScriptObj))<<"): " << objName << " - does not wrap ""ISerializable""\n";
+                        std::cout << __func__<<":"<< 438 << " - JS Object (""obj->mISerializableScriptObj""|"<<*((void**)&(obj->mISerializableScriptObj))<<"): " << objName << " - does not wrap ""ISerializable""\n";
                     }
                 }
                 else
                 {
                     ISerializable* obj = dynamic_cast<ISerializable*>(obj__->getCppObject());
-                        std::cout << __func__<<":"<< 405 << " - JS Object (""obj->mISerializableScriptObj""|" << *((void**)&(obj->mISerializableScriptObj)) << "): " << objName<<" - wraps C++ ""ISerializable"" ("<<(void*)obj<<")\n";
+                        std::cout << __func__<<":"<< 438 << " - JS Object (""obj->mISerializableScriptObj""|" << *((void**)&(obj->mISerializableScriptObj)) << "): " << objName<<" - wraps C++ ""ISerializable"" ("<<(void*)obj<<")\n";
                 }
             } )
                 if (!obj) { args.GetReturnValue().SetNull(); return; };
@@ -1431,11 +1467,11 @@ namespace pdg
         }());
         SCRIPT_DEBUG_ONLY( if (obj.IsEmpty())
         {
-            std::cerr << __func__<<":"<< 439 << " - NIL JS Object (" "obj" "|"<<*((void**)&(obj))<<")\n";
+            std::cerr << __func__<<":"<< 472 << " - NIL JS Object (" "obj" "|"<<*((void**)&(obj))<<")\n";
         }
         else if (!obj->IsObject())
         {
-            std::cerr << __func__<<":"<< 439 << " - NOT JS Object (" "obj" "|"<<*((void**)&(obj))<<") : " << (obj.IsEmpty() ? "empty" : obj->IsArray() ? "array" : obj->IsFunction() ? "function" : obj->IsStringObject() ? "string (object)" : obj->IsString() ? "string" : obj->IsNull() ? "null" : obj->IsUndefined() ? "undefined" : obj->IsNumberObject() ? "number (object)" : obj->IsNumber() ? "number" : obj->IsBoolean() ? "boolean" : obj->IsDate() ? "date" : obj->IsRegExp() ? "regexp" : obj->IsNativeError() ? "error" : obj->IsObject() ? "object" : "unknown") << "\n";
+            std::cerr << __func__<<":"<< 472 << " - NOT JS Object (" "obj" "|"<<*((void**)&(obj))<<") : " << (obj.IsEmpty() ? "empty" : obj->IsArray() ? "array" : obj->IsFunction() ? "function" : obj->IsStringObject() ? "string (object)" : obj->IsString() ? "string" : obj->IsNull() ? "null" : obj->IsUndefined() ? "undefined" : obj->IsNumberObject() ? "number (object)" : obj->IsNumber() ? "number" : obj->IsBoolean() ? "boolean" : obj->IsDate() ? "date" : obj->IsRegExp() ? "regexp" : obj->IsNativeError() ? "error" : obj->IsObject() ? "object" : "unknown") << "\n";
         }
         else
         {
@@ -1453,17 +1489,17 @@ namespace pdg
                 }
                 if (obj__)
                 {
-                    std::cout << __func__<<":"<< 439 << " - JS Object (""obj""|"<<*((void**)&(obj))<<"): " << objName << " - is a subclass of C++ ""ISerializable""\n";
+                    std::cout << __func__<<":"<< 472 << " - JS Object (""obj""|"<<*((void**)&(obj))<<"): " << objName << " - is a subclass of C++ ""ISerializable""\n";
                 }
                 else
                 {
-                    std::cout << __func__<<":"<< 439 << " - JS Object (""obj""|"<<*((void**)&(obj))<<"): " << objName << " - does not wrap ""ISerializable""\n";
+                    std::cout << __func__<<":"<< 472 << " - JS Object (""obj""|"<<*((void**)&(obj))<<"): " << objName << " - does not wrap ""ISerializable""\n";
                 }
             }
             else
             {
                 ISerializable* obj = dynamic_cast<ISerializable*>(obj__->getCppObject());
-                    std::cout << __func__<<":"<< 439 << " - JS Object (""obj""|" << *((void**)&(obj)) << "): " << objName<<" - wraps C++ ""ISerializable"" ("<<(void*)obj<<")\n";
+                    std::cout << __func__<<":"<< 472 << " - JS Object (""obj""|" << *((void**)&(obj)) << "): " << objName<<" - wraps C++ ""ISerializable"" ("<<(void*)obj<<")\n";
             }
         } );
         ISerializable* nativeSerializable = 0;
@@ -1573,3 +1609,52 @@ namespace pdg
     }
 
 }
+
+
+#ifndef PDG_NO_GUI
+namespace pdg
+{
+
+    void DeserializerWrap::DeserializeDrawing(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        DeserializerWrap* objWrapper = jswrap::ObjectWrap::Unwrap<DeserializerWrap>(args.This());
+        Deserializer* self = dynamic_cast<Deserializer*>(objWrapper->cppPtr_);
+
+        ;
+        if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        try
+        {
+            auto* drawing = self->deserializeDrawing();
+            if (!drawing)
+            {
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            if (!drawing) { args.GetReturnValue().SetNull(); return; };
+            { args.GetReturnValue().Set( DrawingWrap::NewFromCpp(isolate, drawing) ); return; };
+            ;
+        }
+        catch (const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+    }
+}
+#endif

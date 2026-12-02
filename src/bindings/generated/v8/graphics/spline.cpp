@@ -77,7 +77,7 @@ namespace pdg
             return v8::Local<v8::Object>();
         }
         v8::Local<v8::Object> instance = maybeInstance.ToLocalChecked();
-        v8::Persistent<v8::Object> obj(isolate, instance);
+        v8::Global<v8::Object> obj(isolate, instance);
         SplineWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SplineWrap>(instance);
         {
             [[maybe_unused]] v8::Local<v8::Object> obj = instance;

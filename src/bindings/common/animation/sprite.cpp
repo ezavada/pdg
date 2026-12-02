@@ -51,7 +51,7 @@ static std::vector<double> proceduralBindingValues(PROCEDURAL_PARAMETERS, VALUE 
     return values;
 }
 
-    
+
 // ========================================================================================
 // ========================================================================================
 
@@ -60,7 +60,7 @@ static std::vector<double> proceduralBindingValues(PROCEDURAL_PARAMETERS, VALUE 
 //MARK: ISpriteDrawHelper
 // ========================================================================================
 
-BINDING_INITIALIZER_IMPL(ISpriteDrawHelper) 
+BINDING_INITIALIZER_IMPL(ISpriteDrawHelper)
     EXPORT_CLASS_SYMBOLS("ISpriteDrawHelper", ISpriteDrawHelper, , , );
 	END
 
@@ -74,7 +74,6 @@ CLEANUP_IMPL(ISpriteDrawHelper)
 // ========================================================================================
 
 
-%#ifdef PDG_SPRITER_SUPPORT
 %#ifdef PDG_USING_JAVASCRIPT_CORE
 %#define PDG_POSE_SCRIPT_PARAMETERS JSContextRef ctx, JSValueRef* exception
 %#define PDG_POSE_SCRIPT_ARGUMENTS ctx, exception
@@ -92,7 +91,7 @@ DECLARE_SYMBOL(name);
 DECLARE_SYMBOL(parent);
 DECLARE_SYMBOL(kind);
 DECLARE_SYMBOL(bones);
-DECLARE_SYMBOL(bindings);
+DECLARE_SYMBOL(rigObjects);
 DECLARE_SYMBOL(rigRevision);
 DECLARE_SYMBOL(object);
 DECLARE_SYMBOL(type);
@@ -141,9 +140,9 @@ static OBJECT_REF animationSnapshotValue(PDG_POSE_SCRIPT_PARAMETERS, const Anima
     %#else
     auto bindings = v8::Array::New(isolate);
     %#endif
-    for (uint32_t id = 0; id < pose.getRig()->getBindingCount(); ++id) {
-        const auto& definition = pose.getRig()->getBinding(id);
-        OBJECT_REF item = animationTransformValue(PDG_POSE_SCRIPT_ARGUMENTS, pose.getBindingLocalTransform(id));
+    for (uint32_t id = 0; id < pose.getRig()->getRigObjectCount(); ++id) {
+        const auto& definition = pose.getRig()->getRigObject(id);
+        OBJECT_REF item = animationTransformValue(PDG_POSE_SCRIPT_ARGUMENTS, pose.getRigObjectLocalTransform(id));
         OBJECT_SET_PROPERTY_VALUE(item, SYMBOL(name), STR2VAL(definition.name.c_str()));
         VALUE parentValue = NUM2VAL(definition.bone);
         %#ifdef PDG_USING_JAVASCRIPT_CORE
@@ -159,7 +158,7 @@ static OBJECT_REF animationSnapshotValue(PDG_POSE_SCRIPT_PARAMETERS, const Anima
         (void)bindings->Set(isolate->GetCurrentContext(), id, item).ToChecked();
         %#endif
     }
-    OBJECT_SET_PROPERTY_VALUE(result, SYMBOL(bindings), bindings);
+    OBJECT_SET_PROPERTY_VALUE(result, SYMBOL(rigObjects), bindings);
     %#ifdef PDG_USING_JAVASCRIPT_CORE
     auto variables = JSObjectMakeArray(ctx, 0, nullptr, exception);
     %#else
@@ -214,7 +213,7 @@ static OBJECT_REF animationSnapshotValue(PDG_POSE_SCRIPT_PARAMETERS, const Anima
     return result;
 }
 
-static std::vector<double> animationPhysicsValues(PDG_POSE_SCRIPT_PARAMETERS,VALUE input){
+static std::vector<double> rigPhysicsValues(PDG_POSE_SCRIPT_PARAMETERS,VALUE input){
     std::vector<double> result;
     %#ifdef PDG_USING_JAVASCRIPT_CORE
     if(!JSValueIsArray(ctx,input)) { throw std::invalid_argument("Expected physical rig array"); }
@@ -227,61 +226,6 @@ static std::vector<double> animationPhysicsValues(PDG_POSE_SCRIPT_PARAMETERS,VAL
     auto array=input.As<v8::Array>();if(array->Length()>1500000) { throw std::invalid_argument("Invalid physical rig array length"); }
     for(unsigned i=0;i<array->Length();++i){v8::Local<v8::Value> value;if(!array->Get(isolate->GetCurrentContext(),i).ToLocal(&value)||!value->IsNumber()) { throw std::invalid_argument("Invalid physical rig number"); }result.push_back(value.As<v8::Number>()->Value());}
     %#endif
-    return result;
-}
-
-static AnimationTwoBoneIK animationScriptIKConfig(PDG_POSE_SCRIPT_PARAMETERS, VALUE value) {
-    AnimationTwoBoneIK config;
-    if (!VALUE_IS_OBJECT(value)) { throw std::invalid_argument("Expected IK configuration"); }
-    %#ifdef PDG_USING_JAVASCRIPT_CORE
-    auto object=JSValueToObject(ctx,value,exception);
-    %#else
-    auto object=value.As<v8::Object>();
-    %#endif
-    auto read=[&](const char* name) {
-        %#ifdef PDG_USING_JAVASCRIPT_CORE
-        auto key=JSStringCreateWithUTF8CString(name);auto item=JSObjectGetProperty(ctx,object,key,exception);JSStringRelease(key);
-        if (*exception || !JSValueIsNumber(ctx,item)) { throw std::invalid_argument("Invalid IK configuration field"); }
-        double number=JSValueToNumber(ctx,item,exception);
-        %#else
-        v8::Local<v8::Value> item;
-        if (!object->Get(isolate->GetCurrentContext(),v8::String::NewFromUtf8(isolate,name).ToLocalChecked()).ToLocal(&item) || !item->IsNumber()) { throw std::invalid_argument("Invalid IK configuration field"); }
-        double number=item.As<v8::Number>()->Value();
-        %#endif
-        if (!std::isfinite(number)) { throw std::invalid_argument("Nonfinite IK configuration field"); }
-        return number;
-    };
-    {double n=read("root");if(n<0 || n>=animation_NoBone || n!=std::floor(n)) { throw std::invalid_argument("Invalid IK bone ID"); }config.root=static_cast<AnimationBoneId>(n);}
-    {double n=read("middle");if(n<0 || n>=animation_NoBone || n!=std::floor(n)) { throw std::invalid_argument("Invalid IK bone ID"); }config.middle=static_cast<AnimationBoneId>(n);}
-    {double n=read("tip");if(n<0 || n>=animation_NoBone || n!=std::floor(n)) { throw std::invalid_argument("Invalid IK bone ID"); }config.tip=static_cast<AnimationBoneId>(n);}
-    config.rootLength=read("rootLength");
-    config.middleLength=read("middleLength");
-    config.targetX=read("targetX");
-    config.targetY=read("targetY");
-    config.influence=read("influence");
-    {double n=read("space");if(n<-1 || n>2 || n!=std::floor(n)) { throw std::invalid_argument("Invalid IK enum"); }config.space=static_cast<int>(n);}
-    {double n=read("bendDirection");if(n<-1 || n>2 || n!=std::floor(n)) { throw std::invalid_argument("Invalid IK enum"); }config.bendDirection=static_cast<int>(n);}
-    {double n=read("stretch");if(n<-1 || n>2 || n!=std::floor(n)) { throw std::invalid_argument("Invalid IK enum"); }config.stretch=static_cast<int>(n);}
-    {double n=read("matchOrientation");if(n<-1 || n>2 || n!=std::floor(n)) { throw std::invalid_argument("Invalid IK enum"); }config.matchOrientation=static_cast<int>(n);}
-    config.targetRotation=read("targetRotation");
-    config.rootMin=read("rootMin");
-    config.rootMax=read("rootMax");
-    config.middleMin=read("middleMin");
-    config.middleMax=read("middleMax");
-    return config;
-}
-DECLARE_SYMBOL(reachError);
-DECLARE_SYMBOL(reachable);
-DECLARE_SYMBOL(clamped);
-DECLARE_SYMBOL(limited);
-DECLARE_SYMBOL(stretched);
-static OBJECT_REF animationIKResultValue(PDG_POSE_SCRIPT_PARAMETERS, const AnimationIKResult& value) {
-    OBJECT_REF result=OBJECT_CREATE_EMPTY(0);
-    OBJECT_SET_PROPERTY_VALUE(result,SYMBOL(reachError),NUM2VAL(value.reachError));
-    OBJECT_SET_PROPERTY_VALUE(result,SYMBOL(reachable),BOOL2VAL(value.reachable));
-    OBJECT_SET_PROPERTY_VALUE(result,SYMBOL(clamped),BOOL2VAL(value.clamped));
-    OBJECT_SET_PROPERTY_VALUE(result,SYMBOL(limited),BOOL2VAL(value.limited));
-    OBJECT_SET_PROPERTY_VALUE(result,SYMBOL(stretched),BOOL2VAL(value.stretched));
     return result;
 }
 
@@ -416,7 +360,6 @@ static OBJECT_REF animationDrawingBoundsValue(PDG_POSE_SCRIPT_PARAMETERS,const A
     OBJECT_SET_PROPERTY_VALUE(result,SYMBOL(uncullable),BOOL2VAL(bounds.uncullable));return result;
 }
 
-%#endif
 
 // Each wrapper owns one native reference. Engine/layer/mount references are
 // independent, and identity caches must not keep the wrapper alive indefinitely.
@@ -503,6 +446,12 @@ static void Sprite_finalize(JSObjectRef object) {
           },
           {
             "type": "number int"
+          },
+          {
+            "type": "object Bone"
+          },
+          {
+            "type": "object Part"
           }
         ],
         "description": "Existing bone name or zero-based bone ID."
@@ -742,7 +691,10 @@ WRAPPER_INITIALIZER_IMPL_REFCOUNTED_CUSTOM(Sprite,
     EXPORT_FINALIZED_CLASS_SYMBOLS("Sprite", Sprite, Sprite_finalize, , ,
     	// method section
         HAS_METHOD(Sprite, "getAttachmentPart", GetAttachmentPart)
+        HAS_METHOD(Sprite, "setCameraFacing", SetCameraFacing)
+        HAS_METHOD(Sprite, "getCameraFacing", GetCameraFacing)
         HAS_METHOD(Sprite, "createPart", CreatePart)
+
         HAS_METHOD(Sprite, "transferPart", TransferPart)
         HAS_METHOD(Sprite, "setupFrameCollider", SetupFrameCollider)
         HAS_METHOD(Sprite, "setupAnimationCollider", SetupAnimationCollider)
@@ -751,6 +703,8 @@ WRAPPER_INITIALIZER_IMPL_REFCOUNTED_CUSTOM(Sprite,
         HAS_METHOD(Sprite, "getPart", GetPart)
         HAS_METHOD(Sprite, "findPart", FindPart)
         HAS_METHOD(Sprite, "getPartCount", GetPartCount)
+        HAS_METHOD(Sprite, "_getIKControllerCount", IKControllerCount)
+        HAS_METHOD(Sprite, "_getIKController", IKControllerAt)
         HAS_METHOD(Sprite, "getPartNames", GetPartNames)
         HAS_METHOD(Sprite, "removePart", RemovePart)
         HAS_METHOD(Sprite, "clearParts", ClearParts)
@@ -760,6 +714,14 @@ WRAPPER_INITIALIZER_IMPL_REFCOUNTED_CUSTOM(Sprite,
         HAS_METHOD(Sprite, "setupCollider", SetupCollider)
         HAS_METHOD(Sprite, "removeCollider", RemoveCollider)
         HAS_METHOD(Sprite, "_readPhysics", ReadPhysics)
+        HAS_METHOD(Sprite,"_readRig",ReadRig)
+        HAS_METHOD(Sprite,"setupRig",SetupRig)
+        HAS_METHOD(Sprite,"removeRig",RemoveRig)
+        HAS_METHOD(Sprite, "createRig", CreateRig)
+        HAS_METHOD(Sprite, "hasProceduralRig", HasProceduralRig)
+        HAS_METHOD(Sprite, "_editProceduralBone", EditProceduralBone)
+        HAS_METHOD(Sprite, "removeBone", RemoveBone)
+        HAS_METHOD(Sprite, "createRigAsset", CreateRigAsset)
         HAS_METHOD(Sprite, "setupPhysicsBody", SetupPhysicsBody)
         HAS_METHOD(Sprite, "removePhysicsBody", RemovePhysicsBody)
 
@@ -774,58 +736,59 @@ WRAPPER_INITIALIZER_IMPL_REFCOUNTED_CUSTOM(Sprite,
 		HAS_PROPERTY(Sprite, WantsAnimEndEvents)
 		HAS_PROPERTY(Sprite, WantsCollideWallEvents)
 		HAS_METHOD(Sprite, "addFramesImage", AddFramesImage)
-	%#ifdef PDG_SPRITER_SUPPORT CR
+
+HAS_METHOD(Sprite, "addAnimationDrawable", AddAnimationDrawable)
+HAS_METHOD(Sprite, "addAnimationModifier", AddAnimationModifier)
+HAS_METHOD(Sprite, "attachRigPhysicsPart", AttachRigPhysicsPart)
+HAS_METHOD(Sprite, "clearAnimationBoneTransforms", ClearAnimationBoneTransforms)
+HAS_METHOD(Sprite, "clearAnimationDrawables", ClearAnimationDrawables)
+HAS_METHOD(Sprite, "clearAnimationModifiers", ClearAnimationModifiers)
+HAS_METHOD(Sprite, "clearRigPhysicsRoot", ClearRigPhysicsRoot)
+HAS_METHOD(Sprite, "_createIK", CreateIK)
+HAS_METHOD(Sprite, "detachRigPhysicsPart", DetachRigPhysicsPart)
+HAS_METHOD(Sprite, "disableAnimationPose", DisableAnimationPose)
+HAS_METHOD(Sprite, "getAnimationBoneNames", GetAnimationBoneNames)
+HAS_METHOD(Sprite, "getAnimationBoneTransform", GetAnimationBoneTransform)
+HAS_METHOD(Sprite, "getAnimationDebugDraw", GetAnimationDebugDraw)
+HAS_METHOD(Sprite, "getAnimationDrawBounds", GetAnimationDrawBounds)
+HAS_METHOD(Sprite, "getAnimationDrawableError", GetAnimationDrawableError)
+HAS_METHOD(Sprite, "getAnimationModifierError", GetAnimationModifierError)
+HAS_METHOD(Sprite, "getAnimationPose", GetAnimationPose)
+HAS_METHOD(Sprite, "getAnimationRigError", GetAnimationRigError)
+HAS_METHOD(Sprite, "getAnimationSource", GetAnimationSource)
+HAS_METHOD(Sprite, "getAnimationTransitionProgress", GetAnimationTransitionProgress)
+HAS_METHOD(Sprite, "getBone", GetBone)
+HAS_METHOD(Sprite, "getRigObjectNames", GetRigObjectNames)
+HAS_METHOD(Sprite, "getRigObjectTransform", GetRigObjectTransform)
+HAS_METHOD(Sprite, "getRigPhysicsDriveSettings", GetRigPhysicsDriveSettings)
+HAS_METHOD(Sprite, "getRigPhysicsMode", GetRigPhysicsMode)
+HAS_METHOD(Sprite, "getRigPhysicsRoot", GetRigPhysicsRoot)
+HAS_METHOD(Sprite, "getRigPhysicsSetupWarnings", GetRigPhysicsSetupWarnings)
+HAS_METHOD(Sprite, "hasRigPhysics", HasRigPhysics)
+HAS_METHOD(Sprite, "isAnimationDrawingSupported", IsAnimationDrawingSupported)
+HAS_METHOD(Sprite, "isAnimationPoseEnabled", IsAnimationPoseEnabled)
+HAS_METHOD(Sprite, "isAnimationTransitioning", IsAnimationTransitioning)
+HAS_METHOD(Sprite, "isRigPhysicsPartAttached", IsRigPhysicsPartAttached)
+HAS_METHOD(Sprite, "removeAnimationDrawable", RemoveAnimationDrawable)
+HAS_METHOD(Sprite, "removeAnimationModifier", RemoveAnimationModifier)
+HAS_METHOD(Sprite, "removeRigPhysics", RemoveRigPhysics)
+HAS_METHOD(Sprite, "setAnimationBoneTransform", SetAnimationBoneTransform)
+HAS_METHOD(Sprite, "setAnimationDebugDraw", SetAnimationDebugDraw)
+HAS_METHOD(Sprite, "setAnimationDrawableEnabled", SetAnimationDrawableEnabled)
+HAS_METHOD(Sprite, "setAnimationSource", SetAnimationSource)
+HAS_METHOD(Sprite, "setRigPhysicsDriveSettings", SetRigPhysicsDriveSettings)
+HAS_METHOD(Sprite, "setRigPhysicsMode", SetRigPhysicsMode)
+HAS_METHOD(Sprite, "setRigPhysicsRoot", SetRigPhysicsRoot)
+HAS_METHOD(Sprite, "setupRigPhysics", SetupRigPhysics)
+%#ifdef PDG_SPRITER_SUPPORT CR
         HAS_METHOD(Sprite, "seekAnimation", SeekAnimation)
         HAS_METHOD(Sprite, "transitionToAnimation", TransitionToAnimation)
-        HAS_METHOD(Sprite, "isAnimationTransitioning", IsAnimationTransitioning)
-        HAS_METHOD(Sprite, "getAnimationTransitionProgress", GetAnimationTransitionProgress)
-        HAS_METHOD(Sprite, "supportsAnimationPhysics", SupportsAnimationPhysics)
-        HAS_METHOD(Sprite, "setupAnimationPhysics", SetupAnimationPhysics)
-        HAS_METHOD(Sprite, "setupPhysicsFromAnimationRig", SetupPhysicsFromAnimationRig)
-        HAS_METHOD(Sprite, "attachAnimationPhysicsPart", AttachAnimationPhysicsPart)
-        HAS_METHOD(Sprite, "detachAnimationPhysicsPart", DetachAnimationPhysicsPart)
-        HAS_METHOD(Sprite, "isAnimationPhysicsPartAttached", IsAnimationPhysicsPartAttached)
-        HAS_METHOD(Sprite, "setAnimationPhysicsRoot", SetAnimationPhysicsRoot)
-        HAS_METHOD(Sprite, "getAnimationPhysicsRoot", GetAnimationPhysicsRoot)
-        HAS_METHOD(Sprite, "clearAnimationPhysicsRoot", ClearAnimationPhysicsRoot)
-        HAS_METHOD(Sprite, "getAnimationPhysicsSetupWarnings", GetAnimationPhysicsSetupWarnings)
-        HAS_METHOD(Sprite, "setAnimationPhysicsMode", SetAnimationPhysicsMode)
-        HAS_METHOD(Sprite, "getAnimationPhysicsMode", GetAnimationPhysicsMode)
-        HAS_METHOD(Sprite, "setAnimationPhysicsDriveSettings", SetAnimationPhysicsDriveSettings)
-        HAS_METHOD(Sprite, "getAnimationPhysicsDriveSettings", GetAnimationPhysicsDriveSettings)
-        HAS_METHOD(Sprite, "disableAnimationPhysics", DisableAnimationPhysics)
-        HAS_METHOD(Sprite, "isAnimationPhysicsEnabled", IsAnimationPhysicsEnabled)
-        HAS_METHOD(Sprite, "addAnimationDrawable", AddAnimationDrawable)
-        HAS_METHOD(Sprite, "removeAnimationDrawable", RemoveAnimationDrawable)
-        HAS_METHOD(Sprite, "clearAnimationDrawables", ClearAnimationDrawables)
-        HAS_METHOD(Sprite, "setAnimationDrawableEnabled", SetAnimationDrawableEnabled)
-        HAS_METHOD(Sprite, "getAnimationDrawableError", GetAnimationDrawableError)
-        HAS_METHOD(Sprite, "getAnimationDrawBounds", GetAnimationDrawBounds)
-        HAS_METHOD(Sprite, "_procedural", ProceduralControl)
-        HAS_METHOD(Sprite, "addAnimationIK", AddAnimationIK)
-        HAS_METHOD(Sprite, "setAnimationIKTarget", SetAnimationIKTarget)
-        HAS_METHOD(Sprite, "getAnimationIKResult", GetAnimationIKResult)
-        HAS_METHOD(Sprite, "addAnimationModifier", AddAnimationModifier)
-        HAS_METHOD(Sprite, "removeAnimationModifier", RemoveAnimationModifier)
-        HAS_METHOD(Sprite, "clearAnimationModifiers", ClearAnimationModifiers)
-        HAS_METHOD(Sprite, "getAnimationModifierError", GetAnimationModifierError)
-        HAS_METHOD(Sprite, "setAnimationSource", SetAnimationSource)
-        HAS_METHOD(Sprite, "getAnimationSource", GetAnimationSource)
-        HAS_METHOD(Sprite, "isAnimationDrawingSupported", IsAnimationDrawingSupported)
-        HAS_METHOD(Sprite, "setAnimationDebugDraw", SetAnimationDebugDraw)
-        HAS_METHOD(Sprite, "getAnimationDebugDraw", GetAnimationDebugDraw)
+
+        HAS_METHOD(Sprite,"setRigPhysicsRootMode",SetRigPhysicsRootMode)
+        HAS_METHOD(Sprite,"getRigPhysicsRootMode",GetRigPhysicsRootMode)
+
 		HAS_METHOD(Sprite, "enableAnimationPose", EnableAnimationPose)
-		HAS_METHOD(Sprite, "disableAnimationPose", DisableAnimationPose)
-		HAS_METHOD(Sprite, "isAnimationPoseEnabled", IsAnimationPoseEnabled)
-		HAS_METHOD(Sprite, "getAnimationRigError", GetAnimationRigError)
-		HAS_METHOD(Sprite, "getBone", GetBone)
-		HAS_METHOD(Sprite, "getAnimationBoneNames", GetAnimationBoneNames)
-		HAS_METHOD(Sprite, "getAnimationBindingNames", GetAnimationBindingNames)
-		HAS_METHOD(Sprite, "getAnimationBoneTransform", GetAnimationBoneTransform)
-		HAS_METHOD(Sprite, "getAnimationBindingTransform", GetAnimationBindingTransform)
-		HAS_METHOD(Sprite, "setAnimationBoneTransform", SetAnimationBoneTransform)
-		HAS_METHOD(Sprite, "clearAnimationBoneTransforms", ClearAnimationBoneTransforms)
-		HAS_METHOD(Sprite, "getAnimationPose", GetAnimationPose)
+
 		HAS_METHOD(Sprite, "sampleAnimationPose", SampleAnimationPose)
 		HAS_METHOD(Sprite, "hasAnimation", HasAnimation)
 		HAS_METHOD(Sprite, "startAnimation", StartAnimation)
@@ -873,6 +836,7 @@ WRAPPER_INITIALIZER_IMPL_REFCOUNTED_CUSTOM(Sprite,
 		HAS_METHOD(Sprite, "setDrawHelper", SetDrawHelper)
 		HAS_METHOD(Sprite, "setPostDrawHelper", SetPostDrawHelper)
 		HAS_PROPERTY(Sprite, WantsMouseOverEvents)
+        HAS_METHOD(Sprite, "hitTestInCamera", HitTestInCamera)
 		HAS_PROPERTY(Sprite, WantsClickEvents)
 		HAS_PROPERTY(Sprite, MouseDetectMode)
 		HAS_PROPERTY(Sprite, WantsOffscreenEvents)
@@ -886,12 +850,15 @@ WRAPPER_INITIALIZER_IMPL_REFCOUNTED_CUSTOM(Sprite,
 		HAS_METHOD(Sprite, "onExitLayer", OnExitLayer)
 		HAS_METHOD(Sprite, "onAnimationLoop", OnAnimationLoop)
 		HAS_METHOD(Sprite, "onAnimationEnd", OnAnimationEnd)
-		HAS_METHOD(Sprite, "onAnimationPhysicsRecoveryComplete", OnAnimationPhysicsRecoveryComplete)
+		HAS_METHOD(Sprite, "onRigPhysicsRecoveryComplete", OnRigPhysicsRecoveryComplete)
+        HAS_METHOD(Sprite,"onIKTargetReached",OnIKTargetReached)
+        HAS_METHOD(Sprite,"onIKTargetObstructed",OnIKTargetObstructed)
         HAS_METHOD(Sprite, "onAnimationBlendComplete", OnAnimationBlendComplete)
 		HAS_METHOD(Sprite, "onFadeComplete", OnFadeComplete)
 		HAS_METHOD(Sprite, "onFadeInComplete", OnFadeInComplete)
 		HAS_METHOD(Sprite, "onFadeOutComplete", OnFadeOutComplete)
 		HAS_METHOD(Sprite, "onMouseEnter", OnMouseEnter)
+        HAS_METHOD(Sprite, "onMouseMove", OnMouseMove)
 		HAS_METHOD(Sprite, "onMouseLeave", OnMouseLeave)
 		HAS_METHOD(Sprite, "onMouseDown", OnMouseDown)
 		HAS_METHOD(Sprite, "onMouseUp", OnMouseUp)
@@ -924,14 +891,14 @@ METHOD_IMPL(Sprite, SetFrame)
 	RETURN_THIS;
 	END
 METHOD_IMPL(Sprite, GetCurrentFrame)
-	METHOD_SIGNATURE("which frame of animation the sprite is currently showing", 
+	METHOD_SIGNATURE("which frame of animation the sprite is currently showing",
 		number, 0, ());
     REQUIRE_ARG_COUNT(0);
 	int frame = self->getCurrentFrame();
 	RETURN_INTEGER(frame);
 	END
 METHOD_IMPL(Sprite, GetFrameCount)
-	METHOD_SIGNATURE("total number of frames of animation for this sprite", 
+	METHOD_SIGNATURE("total number of frames of animation for this sprite",
 		number, 0, ());
     REQUIRE_ARG_COUNT(0);
 	int count = self->getFrameCount();
@@ -1043,7 +1010,7 @@ METHOD_IMPL(Sprite, GetAppliedCharacterMaps)
 	%#else
 	v8::Local<v8::Array> arr = v8::Array::New(isolate);
 	for (size_t i = 0; i < maps.size(); i++) {
-		arr->Set(isolate->GetCurrentContext(), v8::Integer::New(isolate, i), 
+		arr->Set(isolate->GetCurrentContext(), v8::Integer::New(isolate, i),
 			v8::String::NewFromUtf8(isolate, maps[i].c_str()).ToLocalChecked()).ToChecked();
 	}
 	%#endif
@@ -1201,7 +1168,7 @@ METHOD_IMPL(Sprite, SetDrawHelper)
 	OBJECT_SAVE(self->mSpriteScriptObj, THIS);
     REQUIRE_ARG_COUNT(1);
     REQUIRE_CPP_OBJECT_OR_SUBCLASS_OR_NULL_ARG(1, helper, ISpriteDrawHelper);
-	DEBUG_DUMP_SCRIPT_OBJECT(ARGV[0], ISpriteDrawHelper)	
+	DEBUG_DUMP_SCRIPT_OBJECT(ARGV[0], ISpriteDrawHelper)
     self->setDrawHelper(helper);
 	NO_RETURN;
 	END
@@ -1210,7 +1177,7 @@ METHOD_IMPL(Sprite, SetPostDrawHelper)
 	OBJECT_SAVE(self->mSpriteScriptObj, THIS);
     REQUIRE_ARG_COUNT(1);
     REQUIRE_CPP_OBJECT_OR_SUBCLASS_OR_NULL_ARG(1, helper, ISpriteDrawHelper);
-	DEBUG_DUMP_SCRIPT_OBJECT(ARGV[0], ISpriteDrawHelper)	
+	DEBUG_DUMP_SCRIPT_OBJECT(ARGV[0], ISpriteDrawHelper)
     self->setPostDrawHelper(helper);
 	NO_RETURN;
 	END
@@ -1241,6 +1208,23 @@ METHOD_IMPL(Sprite, GetFrameCenterOffset)
 	pdg::Offset offset = self->getFrameCenterOffset(image, frameNum);
 	RETURN_OFFSET(offset);
 	END
+DECLARE_SYMBOL(yaw); DECLARE_SYMBOL(pitch);
+METHOD_IMPL(Sprite, SetCameraFacing)
+    METHOD_SIGNATURE("Set the apparent artwork viewpoint in radians.", [this], 1, ([object CameraFacing] facing));
+    REQUIRE_ARG_COUNT(2); REQUIRE_NUMBER_ARG(1, yaw); REQUIRE_NUMBER_ARG(2, pitch);
+    try { self->setCameraFacing(yaw, pitch); RETURN_THIS; }
+    catch (const std::exception& error) { THROW_ERR(error.what()); }
+    END
+METHOD_IMPL(Sprite, GetCameraFacing)
+    METHOD_SIGNATURE("Return the apparent artwork viewpoint in radians.", [object CameraFacing], 0, ());
+    REQUIRE_ARG_COUNT(0);
+    const auto facing = self->getCameraFacing();
+    OBJECT_REF result = OBJECT_CREATE_EMPTY(0);
+    OBJECT_SET_PROPERTY_VALUE(result, SYMBOL(yaw), NUM2VAL(facing.yaw));
+    OBJECT_SET_PROPERTY_VALUE(result, SYMBOL(pitch), NUM2VAL(facing.pitch));
+    RETURN_OBJECT(result);
+    END
+
 METHOD_IMPL(Sprite, SetOpacity)
 	METHOD_SIGNATURE("sets the opacity level for this sprite (0.0 to 1.0)", [this], 1, (number opacity));
     REQUIRE_ARG_COUNT(1);
@@ -1404,7 +1388,7 @@ METHOD_IMPL(Sprite, On)
 	} else {
 		evtCode = pdg::eventType_SpriteTouch;
 	}
-	self->addHandler(handler, evtCode);	
+	self->addHandler(handler, evtCode);
 	RETURN_CPP_OBJECT(handler, IEventHandler);
 	END
 
@@ -1491,11 +1475,11 @@ METHOD_IMPL(Sprite, OnAnimationBlendComplete)
 	self->addHandler(handler, pdg::eventType_SpriteAnimate);
 	RETURN_CPP_OBJECT(handler, IEventHandler);
 	END
-METHOD_IMPL(Sprite, OnAnimationPhysicsRecoveryComplete)
+METHOD_IMPL(Sprite, OnRigPhysicsRecoveryComplete)
 	METHOD_SIGNATURE("", [object IEventHandler*], 1, (function func));
 	REQUIRE_ARG_COUNT(1);
 	REQUIRE_FUNCTION_ARG(1, func);
-	ScriptAnimationEventHandler* handler = new ScriptAnimationEventHandler(func, pdg::Sprite::action_AnimationPhysicsRecoveryComplete);
+	ScriptAnimationEventHandler* handler = new ScriptAnimationEventHandler(func, pdg::Sprite::action_RigPhysicsRecoveryComplete);
 	if (!handler) RETURN_NULL;
 	self->addHandler(handler, pdg::eventType_SpriteAnimate);
 	RETURN_CPP_OBJECT(handler, IEventHandler);
@@ -1530,6 +1514,20 @@ METHOD_IMPL(Sprite, OnFadeOutComplete)
 	self->addHandler(handler, pdg::eventType_SpriteAnimate);
 	RETURN_CPP_OBJECT(handler, IEventHandler);
 	END
+
+%#ifndef PDG_NO_GUI
+METHOD_IMPL(Sprite, HitTestInCamera)
+    METHOD_SIGNATURE("Test a port point through this Sprite's effective camera.", boolean, 2, ([object Point const&] point, [object Camera*] camera));
+    try { REQUIRE_ARG_COUNT(2); REQUIRE_POINT_ARG(1,point); REQUIRE_CPP_OBJECT_ARG(2,camera,Camera); RETURN_BOOL(self->hitTestInCamera(point,camera)); }
+    catch(const std::exception& error){THROW_ERR(error.what());}
+    END
+%#endif
+METHOD_IMPL(Sprite, OnMouseMove)
+    METHOD_SIGNATURE("Observe Sprite hover movement; return true to consume pointer delivery.", [object IEventHandler*], 1, (function func));
+    REQUIRE_ARG_COUNT(1); REQUIRE_FUNCTION_ARG(1,func);
+    auto* handler=new ScriptTouchEventHandler(func,pdg::Sprite::touch_MouseMove);
+    self->addHandler(handler,pdg::eventType_SpriteTouch);RETURN_CPP_OBJECT(handler,IEventHandler);
+    END
 
 METHOD_IMPL(Sprite, OnMouseEnter)
 	METHOD_SIGNATURE("", [object IEventHandler*], 1, (function func));
@@ -1622,18 +1620,6 @@ METHOD_IMPL(Sprite, GetSpriterCollisionBoxName)
 
 
 %#ifdef PDG_SPRITER_SUPPORT
-METHOD_IMPL(Sprite, DisableAnimationPose)
-    METHOD_SIGNATURE("", undefined, 0, ());
-    REQUIRE_ARG_COUNT(0);
-    self->disableAnimationPose();
-    NO_RETURN;
-    END
-METHOD_IMPL(Sprite, ClearAnimationBoneTransforms)
-    METHOD_SIGNATURE("", undefined, 0, ());
-    REQUIRE_ARG_COUNT(0);
-    self->clearAnimationBoneTransforms();
-    NO_RETURN;
-    END
 
 METHOD_IMPL(Sprite, SeekAnimation)
     METHOD_SIGNATURE("select an independent clip time in floating-point seconds", undefined, 2, (string clip, number timeSeconds));
@@ -1648,431 +1634,16 @@ METHOD_IMPL(Sprite, TransitionToAnimation)
     try {self->transitionToAnimation(clip,timeSeconds,durationSeconds);} catch(const std::exception& error) {THROW_ERR(error.what());RETURN_NULL;}
     NO_RETURN;
     END
-METHOD_IMPL(Sprite, IsAnimationTransitioning)
-    METHOD_SIGNATURE("test independently timed crossfade state", boolean, 0, ());
-    REQUIRE_ARG_COUNT(0); RETURN_BOOL(self->isAnimationTransitioning());
-    END
-METHOD_IMPL(Sprite, GetAnimationTransitionProgress)
-    METHOD_SIGNATURE("read normalized independently timed crossfade progress", number, 0, ());
-    REQUIRE_ARG_COUNT(0); RETURN_NUMBER(self->getAnimationTransitionProgress());
-    END
-
-METHOD_IMPL(Sprite, SupportsAnimationPhysics)
-    METHOD_SIGNATURE("test physical animation capability", boolean, 0, ());
-    REQUIRE_ARG_COUNT(0);RETURN_BOOL(self->supportsAnimationPhysics());
-    END
-METHOD_IMPL(Sprite, IsAnimationPhysicsEnabled)
-    METHOD_SIGNATURE("test physical animation state", boolean, 0, ());
-    REQUIRE_ARG_COUNT(0);RETURN_BOOL(self->isAnimationPhysicsEnabled());
-    END
-METHOD_IMPL(Sprite, SetupAnimationPhysics)
-    METHOD_SIGNATURE("create a versioned physical rig", undefined, 1, (object definition));
-    REQUIRE_ARG_COUNT(1);
-    try{self->setupAnimationPhysics(decodeAnimationPhysicsDefinition(animationPhysicsValues(PDG_POSE_SCRIPT_ARGUMENTS,ARGV[0])));}catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;}
-    NO_RETURN;
-    END
-METHOD_IMPL(Sprite, SetupPhysicsFromAnimationRig)
-    METHOD_SIGNATURE("Generate a dynamic physical rig from the reference skeleton.", [this], 1, (number totalMass, number unitsPerMeter = 1));
-    REQUIRE_ARG_MIN_COUNT(1); REQUIRE_NUMBER_ARG(1,mass); OPTIONAL_NUMBER_ARG(2,units,1);
-    try { self->setupPhysicsFromAnimationRig(mass,units); } catch(const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
-    RETURN_THIS;
-    END
-METHOD_IMPL(Sprite, AttachAnimationPhysicsPart)
-    METHOD_SIGNATURE("Register a physical Part in a physical rig's mass assembly.", [this], 1, ([object Part*] part, [object Part*] parent = null));
-    REQUIRE_ARG_MIN_COUNT(1);REQUIRE_CPP_OBJECT_ARG(1,part,Part);
-    Part* parent=nullptr;
-    if(ARGC>1 && !VALUE_IS_NULL(ARGV[1])) { REQUIRE_CPP_OBJECT_ARG(2,value,Part);parent=value; }
-    try { self->attachAnimationPhysicsPart(part,parent); } catch(const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
-    RETURN_THIS;
-    END
-METHOD_IMPL(Sprite, DetachAnimationPhysicsPart)
-    METHOD_SIGNATURE("Release a Part or subtree from the physics assembly.", [this], 1, ([object Part*] part, boolean includeDescendants = true));
-    REQUIRE_ARG_MIN_COUNT(1);REQUIRE_CPP_OBJECT_ARG(1,part,Part);OPTIONAL_BOOL_ARG(2,descendants,true);
-    try { self->detachAnimationPhysicsPart(part,descendants); } catch(const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
-    RETURN_THIS;
-    END
-METHOD_IMPL(Sprite, IsAnimationPhysicsPartAttached)
-    METHOD_SIGNATURE("test whether a Part contributes to this generated rig assembly", boolean, 1, ([object Part const*] part));
-    REQUIRE_ARG_COUNT(1);REQUIRE_CPP_OBJECT_ARG(1,part,Part);RETURN_BOOL(self->isAnimationPhysicsPartAttached(part));
-    END
-METHOD_IMPL(Sprite, SetAnimationPhysicsRoot)
-    METHOD_SIGNATURE("Select the bone receiving whole-Sprite impulses and root follow.", [this], 1, ({number bone | string bone}));
-    REQUIRE_ARG_COUNT(1); REQUIRE_UINT32_ARG(1,bone);
-    try { self->setAnimationPhysicsRoot(bone); } catch(const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
-    RETURN_THIS;
-    END
-METHOD_IMPL(Sprite, GetAnimationPhysicsRoot)
-    METHOD_SIGNATURE("get the selected physical root bone ID", [number uint], 0, ());
-    REQUIRE_ARG_COUNT(0);
-    try { RETURN_NUMBER(self->getAnimationPhysicsRoot()); } catch(const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
-    END
-METHOD_IMPL(Sprite, ClearAnimationPhysicsRoot)
-    METHOD_SIGNATURE("Restore automatic physical root selection.", [this], 0, ());
-    REQUIRE_ARG_COUNT(0);
-    try { self->clearAnimationPhysicsRoot(); } catch(const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
-    RETURN_THIS;
-    END
-METHOD_IMPL(Sprite, GetAnimationPhysicsSetupWarnings)
-    METHOD_SIGNATURE("copy setup geometry diagnostics", [object Array], 0, ());
-    REQUIRE_ARG_COUNT(0);
-    auto names = self->getAnimationPhysicsSetupWarnings();
-    %#ifdef PDG_USING_JAVASCRIPT_CORE
-    auto result = JSObjectMakeArray(ctx, 0, nullptr, exception);
-    for (size_t i = 0; i < names.size(); ++i) JSObjectSetPropertyAtIndex(ctx, result, i, STR2VAL(names[i].c_str()), exception);
-    %#else
-    auto result = v8::Array::New(isolate);
-    for (size_t i = 0; i < names.size(); ++i) (void)result->Set(isolate->GetCurrentContext(), i, STR2VAL(names[i].c_str())).ToChecked();
-    %#endif
-    RETURN_OBJECT(result);
-    END
-METHOD_IMPL(Sprite, SetAnimationPhysicsMode)
-    METHOD_SIGNATURE("Select animation control for a physical rig or its bones.", [this], 1, ([number int] mode, {string bone = undefined | [number uint] bone = undefined}, boolean includeDescendants = false, number recoveryTime = 0.5, [number int] direction = rotationDirection_AsSpecified));
-    REQUIRE_ARG_COUNT(5); REQUIRE_INT32_ARG(1,mode); REQUIRE_NUMBER_ARG(2,bone); REQUIRE_BOOL_ARG(3,descendants); REQUIRE_NUMBER_ARG(4,seconds); REQUIRE_INT32_ARG(5,direction);
-    try { if(bone<0)self->setAnimationPhysicsMode(mode,seconds,direction);else self->setAnimationPhysicsMode(mode,AnimationBoneId(bone),descendants,seconds,direction); }
-    catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;} RETURN_THIS;
-    END
-METHOD_IMPL(Sprite, GetAnimationPhysicsMode)
-    METHOD_SIGNATURE("query actual whole-rig or selected bone control", [number int], 0, ({string bone = undefined | [number uint] bone = undefined}, boolean includeDescendants = false));
-    REQUIRE_ARG_COUNT(2); REQUIRE_NUMBER_ARG(1,bone); REQUIRE_BOOL_ARG(2,descendants);
-    try { RETURN_NUMBER(bone<0?self->getAnimationPhysicsMode():self->getAnimationPhysicsMode(AnimationBoneId(bone),descendants)); }
-    catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;}
-    END
-METHOD_IMPL(Sprite, SetAnimationPhysicsDriveSettings)
-    METHOD_SIGNATURE("Replace drive settings for a skeleton selection.", [this], 1, (object settings, {string bone = undefined | [number uint] bone = undefined}, boolean includeDescendants = false));
-    REQUIRE_ARG_COUNT(7); REQUIRE_NUMBER_ARG(1,force); REQUIRE_NUMBER_ARG(2,torque); REQUIRE_NUMBER_ARG(3,frequency); REQUIRE_NUMBER_ARG(4,damping); REQUIRE_INT32_ARG(5,direction); REQUIRE_NUMBER_ARG(6,bone); REQUIRE_BOOL_ARG(7,descendants);
-    try { AnimationPhysicsDriveSettings settings{force,torque,frequency,damping,int(direction)}; if(bone<0)self->setAnimationPhysicsDriveSettings(settings);else self->setAnimationPhysicsDriveSettings(settings,AnimationBoneId(bone),descendants); }
-    catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;} RETURN_THIS;
-    END
-METHOD_IMPL(Sprite, GetAnimationPhysicsDriveSettings)
-    METHOD_SIGNATURE("copy a bone's configured drive settings or return null", object, 1, ({string bone | [number uint] bone}));
-    REQUIRE_ARG_COUNT(1); REQUIRE_UINT32_ARG(1,bone);
-    try {
-        const auto settings=self->getAnimationPhysicsDriveSettings(bone);
-        if(!settings) RETURN_NULL;
-        const double values[]={settings->maxForce,settings->maxTorque,settings->frequency,settings->dampingRatio,double(settings->direction)};
-        %#ifdef PDG_USING_JAVASCRIPT_CORE
-        auto result=JSObjectMakeArray(ctx,0,nullptr,exception);
-        for(unsigned i=0;i<5;++i)JSObjectSetPropertyAtIndex(ctx,result,i,NUM2VAL(values[i]),exception);
-        %#else
-        auto result=v8::Array::New(isolate);
-        for(unsigned i=0;i<5;++i)(void)result->Set(isolate->GetCurrentContext(),i,NUM2VAL(values[i])).ToChecked();
-        %#endif
-        RETURN_OBJECT(result);
-    } catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;}
-    END
-
-METHOD_IMPL(Sprite, DisableAnimationPhysics)
-    METHOD_SIGNATURE("recover animation control and remove the physical rig", undefined, 0, (number recoveryTime = 0.5, [number int] direction = rotationDirection_AsSpecified));
-    REQUIRE_ARG_MIN_COUNT(0);OPTIONAL_NUMBER_ARG(1,seconds,0.5); OPTIONAL_INT32_ARG(2,direction,rotationDirection_AsSpecified);
-    try{self->disableAnimationPhysics(seconds,direction);}catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;}
-    NO_RETURN;
-    END
-
-METHOD_IMPL(Sprite, AddAnimationDrawable)
-    METHOD_SIGNATURE("attach artwork to an animation bone", [number uint], 2, ({ [object Drawing const&] drawing | [function AnimationDrawableCallback] callback }, [object AnimationDrawableOptions] options));
-    REQUIRE_ARG_MIN_COUNT(3);REQUIRE_STRING_ARG(3,slot);
-    if(!VALUE_IS_FUNCTION(ARGV[0])){
-        EXTRACT_CPP_OBJECT_OR_SUBCLASS_VALUE(ARGV[0],drawing,Drawing);
-        if(!drawing){THROW_TYPE_ERR("Expected a Drawing or callback");RETURN_NULL;}
-        try{auto options=decodeAnimationDrawableOptions(animationPhysicsValues(PDG_POSE_SCRIPT_ARGUMENTS,ARGV[1]),slot);RETURN_NUMBER(self->addAnimationDrawable(options,*drawing));}
-        catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;}
-    }
-    REQUIRE_FUNCTION_ARG(1,callback);
-    %#ifdef PDG_USING_JAVASCRIPT_CORE
-    auto saved=std::make_shared<AnimationScriptDrawing>(ctx,callback);
-    %#else
-    auto saved=std::make_shared<AnimationScriptDrawing>(isolate,callback);
-    %#endif
-    try{auto options=decodeAnimationDrawableOptions(animationPhysicsValues(PDG_POSE_SCRIPT_ARGUMENTS,ARGV[1]),slot);RETURN_NUMBER(self->addAnimationDrawable(options,[saved](auto context){return saved->draw(context);}));}
-    catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;}
-    END
-METHOD_IMPL(Sprite, RemoveAnimationDrawable)
-    METHOD_SIGNATURE("remove a drawing registration at a safe frame boundary", undefined, 1, ([number uint] id));
-    REQUIRE_ARG_COUNT(1);REQUIRE_NUMBER_ARG(1,id);
-    if(!std::isfinite(id)||id<1||id>4294967295.0||id!=std::floor(id)){THROW_RANGE_ERR("Invalid drawable ID");RETURN_NULL;}
-    self->removeAnimationDrawable(static_cast<uint32_t>(id));NO_RETURN;
-    END
-METHOD_IMPL(Sprite, ClearAnimationDrawables)
-    METHOD_SIGNATURE("release all drawing callbacks", undefined, 0, ());
-    REQUIRE_ARG_COUNT(0);self->clearAnimationDrawables();NO_RETURN;
-    END
-METHOD_IMPL(Sprite, SetAnimationDrawableEnabled)
-    METHOD_SIGNATURE("enable or disable a drawing registration", undefined, 2, ([number uint] id, boolean enabled));
-    REQUIRE_ARG_COUNT(2);REQUIRE_NUMBER_ARG(1,id);REQUIRE_BOOL_ARG(2,enabled);
-    if(!std::isfinite(id)||id<1||id>4294967295.0||id!=std::floor(id)){THROW_RANGE_ERR("Invalid drawable ID");RETURN_NULL;}
-    try{self->setAnimationDrawableEnabled(static_cast<uint32_t>(id),enabled);}catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;}NO_RETURN;
-    END
-METHOD_IMPL(Sprite, GetAnimationDrawableError)
-    METHOD_SIGNATURE("read a disabled drawable failure", string, 1, ([number uint] id));
-    REQUIRE_ARG_COUNT(1);REQUIRE_NUMBER_ARG(1,id);
-    if(!std::isfinite(id)||id<1||id>4294967295.0||id!=std::floor(id)){THROW_RANGE_ERR("Invalid drawable ID");RETURN_NULL;}
-    try{const auto error=self->getAnimationDrawableError(static_cast<uint32_t>(id));RETURN_STRING(error.c_str());}catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;}
-    END
-METHOD_IMPL(Sprite, GetAnimationDrawBounds)
-    METHOD_SIGNATURE("read conservative visual bounds in owning-layer coordinates", object, 0, ());
-    REQUIRE_ARG_COUNT(0);
-    try{RETURN_OBJECT(animationDrawingBoundsValue(PDG_POSE_SCRIPT_ARGUMENTS,self->getAnimationDrawBounds()));}catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;}
-    END
 
 
-METHOD_IMPL(Sprite, ProceduralControl)
-    METHOD_SIGNATURE("internal procedural value adapter", object, 2, (int operation, object values));
-    REQUIRE_ARG_COUNT(2); REQUIRE_NUMBER_ARG(1,operation);
-    try {
-        if(!std::isfinite(operation)||operation!=std::floor(operation)||operation<1||operation>16) { throw std::invalid_argument("Invalid procedural operation"); }
-        auto result=self->proceduralControl(int(operation),proceduralBindingValues(PROCEDURAL_ARGUMENTS,ARGV[1]));
-        %#ifdef PDG_USING_JAVASCRIPT_CORE
-        auto a=JSObjectMakeArray(ctx,0,nullptr,exception);for(unsigned i=0;i<result.size();++i)JSObjectSetPropertyAtIndex(ctx,a,i,NUM2VAL(result[i]),exception);
-        %#else
-        auto a=v8::Array::New(isolate);for(unsigned i=0;i<result.size();++i)(void)a->Set(isolate->GetCurrentContext(),i,NUM2VAL(result[i])).ToChecked();
-        %#endif
-        RETURN(a);
-    } catch(const std::exception& e){THROW_ERR(e.what());RETURN_NULL;}
-    END
-
-METHOD_IMPL(Sprite, AddAnimationIK)
-    METHOD_SIGNATURE("register a two-bone IK constraint", [number uint], 1, (object config, [number int] order = 0));
-    REQUIRE_ARG_MIN_COUNT(1); OPTIONAL_NUMBER_ARG(2,order,0);
-    if (!std::isfinite(order) || order!=std::floor(order) || order<-2147483648.0 || order>2147483647.0) {THROW_RANGE_ERR("Invalid IK order");RETURN_NULL;}
-    try { RETURN_NUMBER(self->addAnimationIK(animationScriptIKConfig(PDG_POSE_SCRIPT_ARGUMENTS,ARGV[0]),static_cast<int>(order))); }
-    catch(const std::exception& error) {THROW_ERR(error.what());RETURN_NULL;}
-    END
-METHOD_IMPL(Sprite, SetAnimationIKTarget)
-    METHOD_SIGNATURE("update an IK target in explicit owning-layer coordinates", undefined, 3, ([number uint] id, number x, number y, [number int] space = animationSpace_Rig));
-    REQUIRE_ARG_MIN_COUNT(3); REQUIRE_NUMBER_ARG(1,id); REQUIRE_NUMBER_ARG(2,x); REQUIRE_NUMBER_ARG(3,y); OPTIONAL_NUMBER_ARG(4,space,1);
-    if (!std::isfinite(id) || id!=std::floor(id) || id<1 || id>4294967295.0 || !std::isfinite(space) || space!=std::floor(space) || space<0 || space>2) {THROW_RANGE_ERR("Invalid IK ID or space");RETURN_NULL;}
-    try {self->setAnimationIKTarget(static_cast<uint32_t>(id),x,y,static_cast<int>(space));}
-    catch(const std::exception& error) {THROW_ERR(error.what());RETURN_NULL;}
-    NO_RETURN;
-    END
-METHOD_IMPL(Sprite, GetAnimationIKResult)
-    METHOD_SIGNATURE("read reach, clamp, stretch, and limit diagnostics", object, 1, ([number uint] id));
-    REQUIRE_ARG_COUNT(1); REQUIRE_NUMBER_ARG(1,id);
-    if (!std::isfinite(id) || id!=std::floor(id) || id<1 || id>4294967295.0) {THROW_RANGE_ERR("Invalid IK ID");RETURN_NULL;}
-    try {RETURN_OBJECT(animationIKResultValue(PDG_POSE_SCRIPT_ARGUMENTS,self->getAnimationIKResult(static_cast<uint32_t>(id))));}
-    catch(const std::exception& error) {THROW_ERR(error.what());RETURN_NULL;}
-    END
-
-METHOD_IMPL(Sprite, AddAnimationModifier)
-    METHOD_SIGNATURE("register a synchronous borrowed-pose callback", [number uint], 1, (function callback, [number int] stage = animationStage_PreConstraint, [number int] order = 0));
-    REQUIRE_ARG_MIN_COUNT(1); REQUIRE_FUNCTION_ARG(1,callback);
-    OPTIONAL_NUMBER_ARG(2,stage,0); OPTIONAL_NUMBER_ARG(3,order,0);
-    if (!std::isfinite(stage) || stage != std::floor(stage) || stage < 0 || stage > 2 ||
-        !std::isfinite(order) || order != std::floor(order) || order < -2147483648.0 || order > 2147483647.0) {
-        THROW_RANGE_ERR("Expected integer animation stage and order"); RETURN_NULL;
-    }
-    %#ifdef PDG_USING_JAVASCRIPT_CORE
-    auto saved=std::make_shared<AnimationScriptModifier>(ctx,callback);
-    %#else
-    auto saved=std::make_shared<AnimationScriptModifier>(isolate,callback);
-    %#endif
-    try { RETURN_NUMBER(self->addAnimationModifier([saved](auto view,const auto& context){saved->invoke(view,context);},static_cast<int>(stage),static_cast<int>(order))); }
-    catch(const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
-    END
-METHOD_IMPL(Sprite, RemoveAnimationModifier)
-    METHOD_SIGNATURE("remove a modifier at the next evaluation boundary", undefined, 1, ([number uint] id));
-    REQUIRE_ARG_COUNT(1); REQUIRE_NUMBER_ARG(1,id);
-    if (!std::isfinite(id) || id != std::floor(id) || id < 1 || id > 4294967295.0) { THROW_RANGE_ERR("Invalid modifier ID"); RETURN_NULL; }
-    self->removeAnimationModifier(static_cast<uint32_t>(id)); NO_RETURN;
-    END
-METHOD_IMPL(Sprite, ClearAnimationModifiers)
-    METHOD_SIGNATURE("remove all pose callbacks at the next evaluation boundary", undefined, 0, ());
-    REQUIRE_ARG_COUNT(0); self->clearAnimationModifiers(); NO_RETURN;
-    END
-METHOD_IMPL(Sprite, GetAnimationModifierError)
-    METHOD_SIGNATURE("read a disabled callback's diagnostic", string, 1, ([number uint] id));
-    REQUIRE_ARG_COUNT(1); REQUIRE_NUMBER_ARG(1,id);
-    if (!std::isfinite(id) || id != std::floor(id) || id < 1 || id > 4294967295.0) { THROW_RANGE_ERR("Invalid modifier ID"); RETURN_NULL; }
-    try { RETURN_STRING(self->getAnimationModifierError(static_cast<uint32_t>(id)).c_str()); }
-    catch(const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
-    END
-METHOD_IMPL(Sprite, SetAnimationSource)
-    METHOD_SIGNATURE("select a clip, reference, or procedural base", undefined, 1, ([number int] source));
-    REQUIRE_ARG_COUNT(1); REQUIRE_NUMBER_ARG(1,source);
-    if (!std::isfinite(source) || source != std::floor(source) || source < 0 || source > 2) { THROW_RANGE_ERR("Invalid animation source"); RETURN_NULL; }
-    try { self->setAnimationSource(static_cast<int>(source)); }
-    catch(const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
-    NO_RETURN;
-    END
-METHOD_IMPL(Sprite, GetAnimationSource)
-    METHOD_SIGNATURE("read the animation source integer constant", [number int], 0, ());
-    REQUIRE_ARG_COUNT(0); RETURN_INTEGER(self->getAnimationSource());
-    END
-
-METHOD_IMPL(Sprite, IsAnimationDrawingSupported)
-    METHOD_SIGNATURE("test GUI drawing capability without changing pose state", boolean, 0, ());
-    REQUIRE_ARG_COUNT(0);
-    RETURN_BOOL(self->isAnimationDrawingSupported());
-    END
-METHOD_IMPL(Sprite, SetAnimationDebugDraw)
-    METHOD_SIGNATURE("select per-instance animationDebug flag bits", undefined, 1, ([number int] flags));
-    REQUIRE_ARG_COUNT(1);
-    REQUIRE_NUMBER_ARG(1, flags);
-    if (!std::isfinite(flags) || flags < 0 || flags > static_cast<int>(animationDebug_All) || flags != std::floor(flags)) {
-        THROW_RANGE_ERR("Expected animationDebug integer flag bits"); RETURN_NULL;
-    }
-    try { self->setAnimationDebugDraw(static_cast<int>(flags)); }
-    catch (const std::exception&) { THROW_ERR("Animation debug drawing requires GUI support and an enabled pose"); RETURN_NULL; }
-    NO_RETURN;
-    END
-METHOD_IMPL(Sprite, GetAnimationDebugDraw)
-    METHOD_SIGNATURE("read per-instance animationDebug flag bits", [number int], 0, ());
-    REQUIRE_ARG_COUNT(0);
-    RETURN_INTEGER(self->getAnimationDebugDraw());
-    END
 METHOD_IMPL(Sprite, EnableAnimationPose)
     METHOD_SIGNATURE("enable fixed-hierarchy poses using a reference clip at time zero", boolean, 1, (string referenceAnimation));
     REQUIRE_ARG_COUNT(1);
     REQUIRE_STRING_ARG(1, referenceAnimation);
     RETURN_BOOL(self->enableAnimationPose(referenceAnimation));
     END
-METHOD_IMPL(Sprite, IsAnimationPoseEnabled)
-    METHOD_SIGNATURE("", boolean, 0, ());
-    REQUIRE_ARG_COUNT(0);
-    RETURN_BOOL(self->isAnimationPoseEnabled());
-    END
-METHOD_IMPL(Sprite, GetAnimationRigError)
-    METHOD_SIGNATURE("", string, 0, ());
-    REQUIRE_ARG_COUNT(0);
-    RETURN_STRING(self->getAnimationRigError().c_str());
-    END
-METHOD_IMPL(Sprite, GetBone)
-    METHOD_SIGNATURE("Get animated controls for a bone in the current rig.", [object Bone*], 1, ({ string name | [number uint] id }));
-    REQUIRE_ARG_COUNT(1);
-    try {
-        Bone* bone;
-        if(VALUE_IS_STRING(ARGV[0])) { REQUIRE_STRING_ARG(1,name);bone=self->getBone(name); }
-        else { REQUIRE_UINT32_ARG(1,id);bone=self->getBone(id); }
-        RETURN_CPP_OBJECT(bone,Bone);
-    } catch(const std::exception& error) { THROW_ERR(error.what()); }
-    END
-METHOD_IMPL(Sprite, GetAnimationBoneNames)
-    METHOD_SIGNATURE("", [object Array], 0, ());
-    REQUIRE_ARG_COUNT(0);
-    auto names = self->getAnimationBoneNames();
-    %#ifdef PDG_USING_JAVASCRIPT_CORE
-    auto result = JSObjectMakeArray(ctx, 0, nullptr, exception);
-    for (size_t i = 0; i < names.size(); ++i) JSObjectSetPropertyAtIndex(ctx, result, i, STR2VAL(names[i].c_str()), exception);
-    %#else
-    auto result = v8::Array::New(isolate);
-    for (size_t i = 0; i < names.size(); ++i) (void)result->Set(isolate->GetCurrentContext(), i, STR2VAL(names[i].c_str())).ToChecked();
-    %#endif
-    RETURN_OBJECT(result);
-    END
-METHOD_IMPL(Sprite, GetAnimationBoneTransform)
-    METHOD_SIGNATURE("read an owned transform in local, rig or world coordinates", object, 1, (string name, [number int] space = animationSpace_Local));
-    REQUIRE_ARG_MIN_COUNT(1);
-    REQUIRE_STRING_ARG(1, name);
-    OPTIONAL_NUMBER_ARG(2, space, static_cast<int>(animationSpace_Local));
-    if (space != static_cast<int>(animationSpace_Local) && space != static_cast<int>(animationSpace_Rig) && space != static_cast<int>(animationSpace_World)) {
-        THROW_RANGE_ERR("Expected an animationSpace integer constant"); RETURN_NULL;
-    }
-    const int coordinateSpace = static_cast<int>(space);
-    try { RETURN_OBJECT(animationTransformValue(PDG_POSE_SCRIPT_ARGUMENTS, self->getAnimationBoneTransform(name, coordinateSpace))); }
-    catch (const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
-    END
-METHOD_IMPL(Sprite, GetAnimationBindingNames)
-    METHOD_SIGNATURE("", [object Array], 0, ());
-    REQUIRE_ARG_COUNT(0);
-    auto names = self->getAnimationBindingNames();
-    %#ifdef PDG_USING_JAVASCRIPT_CORE
-    auto result = JSObjectMakeArray(ctx, 0, nullptr, exception);
-    for (size_t i = 0; i < names.size(); ++i) JSObjectSetPropertyAtIndex(ctx, result, i, STR2VAL(names[i].c_str()), exception);
-    %#else
-    auto result = v8::Array::New(isolate);
-    for (size_t i = 0; i < names.size(); ++i) (void)result->Set(isolate->GetCurrentContext(), i, STR2VAL(names[i].c_str())).ToChecked();
-    %#endif
-    RETURN_OBJECT(result);
-    END
-METHOD_IMPL(Sprite, GetAnimationBindingTransform)
-    METHOD_SIGNATURE("read an owned transform in local, rig or world coordinates", object, 1, (string name, [number int] space = animationSpace_Local));
-    REQUIRE_ARG_MIN_COUNT(1);
-    REQUIRE_STRING_ARG(1, name);
-    OPTIONAL_NUMBER_ARG(2, space, static_cast<int>(animationSpace_Local));
-    if (space != static_cast<int>(animationSpace_Local) && space != static_cast<int>(animationSpace_Rig) && space != static_cast<int>(animationSpace_World)) {
-        THROW_RANGE_ERR("Expected an animationSpace integer constant"); RETURN_NULL;
-    }
-    const int coordinateSpace = static_cast<int>(space);
-    try { RETURN_OBJECT(animationTransformValue(PDG_POSE_SCRIPT_ARGUMENTS, self->getAnimationBindingTransform(name, coordinateSpace))); }
-    catch (const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
-    END
-METHOD_IMPL(Sprite, SetAnimationBoneTransform)
-    METHOD_SIGNATURE("set a persistent absolute local bone override", undefined, 2, (string name, object transform));
-    REQUIRE_ARG_COUNT(2);
-    REQUIRE_STRING_ARG(1, name);
-    if (!VALUE_IS_OBJECT(ARGV[1])) { THROW_TYPE_ERR("Expected an animation transform object"); RETURN_NULL; }
-    OBJECT_REF object = VAL2OBJ(ARGV[1]);
-    AnimationTransform transform;
-    {
-        VALUE value = OBJECT_GET_PROPERTY(object, SYMBOL(x));
-        %#ifdef PDG_USING_JAVASCRIPT_CORE
-        if (!value || (exception && *exception)) { RETURN_NULL; }
-        %#else
-        if (value.IsEmpty()) { RETURN_NULL; }
-        %#endif
-        if (!VALUE_IS_NUMBER(value)) { THROW_TYPE_ERR("Animation transform fields must all be numbers"); RETURN_NULL; }
-        transform.x = VAL2NUM(value);
-    }
-    {
-        VALUE value = OBJECT_GET_PROPERTY(object, SYMBOL(y));
-        %#ifdef PDG_USING_JAVASCRIPT_CORE
-        if (!value || (exception && *exception)) { RETURN_NULL; }
-        %#else
-        if (value.IsEmpty()) { RETURN_NULL; }
-        %#endif
-        if (!VALUE_IS_NUMBER(value)) { THROW_TYPE_ERR("Animation transform fields must all be numbers"); RETURN_NULL; }
-        transform.y = VAL2NUM(value);
-    }
-    {
-        VALUE value = OBJECT_GET_PROPERTY(object, SYMBOL(rotation));
-        %#ifdef PDG_USING_JAVASCRIPT_CORE
-        if (!value || (exception && *exception)) { RETURN_NULL; }
-        %#else
-        if (value.IsEmpty()) { RETURN_NULL; }
-        %#endif
-        if (!VALUE_IS_NUMBER(value)) { THROW_TYPE_ERR("Animation transform fields must all be numbers"); RETURN_NULL; }
-        transform.rotation = VAL2NUM(value);
-    }
-    {
-        VALUE value = OBJECT_GET_PROPERTY(object, SYMBOL(scaleX));
-        %#ifdef PDG_USING_JAVASCRIPT_CORE
-        if (!value || (exception && *exception)) { RETURN_NULL; }
-        %#else
-        if (value.IsEmpty()) { RETURN_NULL; }
-        %#endif
-        if (!VALUE_IS_NUMBER(value)) { THROW_TYPE_ERR("Animation transform fields must all be numbers"); RETURN_NULL; }
-        transform.scaleX = VAL2NUM(value);
-    }
-    {
-        VALUE value = OBJECT_GET_PROPERTY(object, SYMBOL(scaleY));
-        %#ifdef PDG_USING_JAVASCRIPT_CORE
-        if (!value || (exception && *exception)) { RETURN_NULL; }
-        %#else
-        if (value.IsEmpty()) { RETURN_NULL; }
-        %#endif
-        if (!VALUE_IS_NUMBER(value)) { THROW_TYPE_ERR("Animation transform fields must all be numbers"); RETURN_NULL; }
-        transform.scaleY = VAL2NUM(value);
-    }
-    {
-        VALUE value = OBJECT_GET_PROPERTY(object, SYMBOL(alpha));
-        %#ifdef PDG_USING_JAVASCRIPT_CORE
-        if (!value || (exception && *exception)) { RETURN_NULL; }
-        %#else
-        if (value.IsEmpty()) { RETURN_NULL; }
-        %#endif
-        if (!VALUE_IS_NUMBER(value)) { THROW_TYPE_ERR("Animation transform fields must all be numbers"); RETURN_NULL; }
-        transform.alpha = VAL2NUM(value);
-    }
-    try { self->setAnimationBoneTransform(name, transform); }
-    catch (const std::exception&) { THROW_ERR("Invalid animation bone transform or disabled pose"); RETURN_NULL; }
-    NO_RETURN;
-    END
-METHOD_IMPL(Sprite, GetAnimationPose)
-    METHOD_SIGNATURE("copy the final local pose into an owned snapshot", object, 0, ());
-    REQUIRE_ARG_COUNT(0);
-    try { RETURN_OBJECT(animationSnapshotValue(PDG_POSE_SCRIPT_ARGUMENTS, self->getAnimationPose())); }
-    catch (const std::exception&) { THROW_ERR("Animation pose is not available"); RETURN_NULL; }
-    END
+
+
 METHOD_IMPL(Sprite, SampleAnimationPose)
     METHOD_SIGNATURE("sample an independent pose at a floating-point seconds timestamp", object, 2, (string clip, number timeSeconds));
     REQUIRE_ARG_COUNT(2);
@@ -2081,7 +1652,6 @@ METHOD_IMPL(Sprite, SampleAnimationPose)
     try { RETURN_OBJECT(animationSnapshotValue(PDG_POSE_SCRIPT_ARGUMENTS, self->sampleAnimationPose(clip, timeSeconds))); }
     catch (const std::exception&) { THROW_ERR("Invalid animation pose sample, clip or time"); RETURN_NULL; }
     END
-%#undef PDG_POSE_SCRIPT_ARGUMENTS
 %#undef PDG_POSE_SCRIPT_PARAMETERS
 %#endif
 
@@ -2108,7 +1678,7 @@ METHOD_IMPL(Sprite, GetPart)
     if (!std::isfinite(id) || id < 0 || id > partId_None || std::floor(id) != id) { THROW_RANGE_ERR("Expected a Part ID"); RETURN_NULL; }
     auto* part = self->getPart(static_cast<PartId>(id)); RETURN_CPP_OBJECT(part, Part);
     END
-// @pdg-contract {"name":"Sprite.findPart","value":{"returns":{"type":"object Part","nullable":true}}}
+// @pdg-contract {"name":"Sprite.findPart","value":{"returns":{"type":"object Part","nullable":true},"params":{"name":{"one_of":[{"type":"string"},{"type":"object Bone"},{"type":"object Part"}]}}}}
 METHOD_IMPL(Sprite, FindPart)
     METHOD_SIGNATURE("find a Part by its unique name, or null", [object Part*], 1, (string name));
     REQUIRE_ARG_COUNT(1); REQUIRE_STRING_ARG(1, name);
@@ -2233,7 +1803,7 @@ METHOD_IMPL(Sprite, RemoveCollider)
 
 /* @pdg-schema
 {
-  "name": "AnimationBindingPose",
+  "name": "RigObjectPose",
   "value": {
     "kind": "record",
     "fields": {
@@ -2318,9 +1888,9 @@ METHOD_IMPL(Sprite, RemoveCollider)
           "schema": "AnimationBonePose"
         }
       },
-      "bindings": {
+      "rigObjects": {
         "items": {
-          "schema": "AnimationBindingPose"
+          "schema": "RigObjectPose"
         }
       },
       "variables": {
@@ -2370,6 +1940,24 @@ METHOD_IMPL(Sprite, RemoveCollider)
     "returns": {
       "schema": "AnimationTransform",
       "ownership": "owned"
+    },
+    "params": {
+      "name": {
+        "one_of": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number uint"
+          },
+          {
+            "type": "object Bone"
+          },
+          {
+            "type": "object Part"
+          }
+        ]
+      }
     }
   }
 }
@@ -2377,7 +1965,7 @@ METHOD_IMPL(Sprite, RemoveCollider)
 
 /* @pdg-contract
 {
-  "name": "Sprite.getAnimationBindingTransform",
+  "name": "Sprite.getRigObjectTransform",
   "value": {
     "returns": {
       "schema": "AnimationTransform",
@@ -2402,7 +1990,7 @@ METHOD_IMPL(Sprite, RemoveCollider)
 
 /* @pdg-contract
 {
-  "name": "Sprite.getAnimationBindingNames",
+  "name": "Sprite.getRigObjectNames",
   "value": {
     "returns": {
       "items": {
@@ -2441,7 +2029,7 @@ METHOD_IMPL(Sprite, RemoveCollider)
 
 /* @pdg-contract
 {
-  "name": "Sprite.getAnimationPhysicsSetupWarnings",
+  "name": "Sprite.getRigPhysicsSetupWarnings",
   "value": {
     "returns": {
       "items": {
@@ -2515,16 +2103,7 @@ METHOD_IMPL(Sprite, RemoveCollider)
 }
 */
 
-/* @pdg-contract
-{
-  "name": "Sprite.getAnimationIKResult",
-  "value": {
-    "returns": {
-      "schema": "AnimationIKResult"
-    }
-  }
-}
-*/
+
 
 // @pdg-member {"name":"Sprite.addFramesImage","native_binding":{"allow_raw_pointers":true,"binding_name":"_addFramesImage"}}
 
@@ -2570,7 +2149,9 @@ METHOD_IMPL(Sprite, RemoveCollider)
               "onFadeInComplete": 11,
               "onFadeOutComplete": 12,
               "onAnimationBlendComplete": 15,
-              "onAnimationPhysicsRecoveryComplete": 17
+              "onRigPhysicsRecoveryComplete": 17,
+              "onIKTargetReached": 18,
+              "onIKTargetObstructed": 19
             }
           },
           {
@@ -2581,7 +2162,8 @@ METHOD_IMPL(Sprite, RemoveCollider)
               "onMouseLeave": 21,
               "onMouseDown": 22,
               "onMouseUp": 23,
-              "onMouseClick": 24
+              "onMouseClick": 24,
+              "onMouseMove": 25
             }
           }
         ],
@@ -2598,100 +2180,96 @@ METHOD_IMPL(Sprite, RemoveCollider)
 
 // @pdg-member {"name":"Sprite.transitionToAnimation","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteTransitionToAnimation"}}
 
-// @pdg-member {"name":"Sprite.isAnimationTransitioning","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.isAnimationTransitioning","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.getAnimationTransitionProgress","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.getAnimationTransitionProgress","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.isAnimationPhysicsEnabled","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.hasRigPhysics","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.setupAnimationPhysics","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteSetupAnimationPhysics"}}
 
-// @pdg-member {"name":"Sprite.setupPhysicsFromAnimationRig","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.setupRigPhysics","native_binding":{"browser":{},"signature":"pdg::Sprite&(double,double)"}}
 
-// @pdg-member {"name":"Sprite.attachAnimationPhysicsPart","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.attachRigPhysicsPart","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.detachAnimationPhysicsPart","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.detachRigPhysicsPart","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.isAnimationPhysicsPartAttached","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"allow_raw_pointers":true}}
+// @pdg-member {"name":"Sprite.isRigPhysicsPartAttached","native_binding":{"browser":{},"allow_raw_pointers":true}}
 
-// @pdg-member {"name":"Sprite.setAnimationPhysicsRoot","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"signature":"pdg::Sprite&(pdg::AnimationBoneId)"}}
+// @pdg-member {"name":"Sprite.setRigPhysicsRoot","native_binding":{"browser":{},"signature":"pdg::Sprite&(pdg::AnimationBoneId)"}}
 
-// @pdg-member {"name":"Sprite.getAnimationPhysicsRoot","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.getRigPhysicsRoot","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.clearAnimationPhysicsRoot","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.clearRigPhysicsRoot","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.getAnimationPhysicsSetupWarnings","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteGetAnimationPhysicsSetupWarnings"}}
+// @pdg-member {"name":"Sprite.getRigPhysicsSetupWarnings","native_binding":{"browser":{},"adapter":"browser.emscriptenSpriteGetRigPhysicsSetupWarnings"}}
 
-// @pdg-member {"name":"Sprite.setAnimationPhysicsMode","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteSetAnimationPhysicsMode"}}
+// @pdg-member {"name":"Sprite.setRigPhysicsMode","native_binding":{"browser":{},"adapter":"browser.emscriptenSpriteSetRigPhysicsMode"}}
 
-// @pdg-member {"name":"Sprite.getAnimationPhysicsMode","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteGetAnimationPhysicsMode"}}
+// @pdg-member {"name":"Sprite.getRigPhysicsMode","native_binding":{"browser":{},"adapter":"browser.emscriptenSpriteGetRigPhysicsMode"}}
 
-// @pdg-member {"name":"Sprite.setAnimationPhysicsDriveSettings","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteSetAnimationPhysicsDriveSettings"}}
+// @pdg-member {"name":"Sprite.setRigPhysicsDriveSettings","native_binding":{"browser":{},"adapter":"browser.emscriptenSpriteSetRigPhysicsDriveSettings"}}
 
-// @pdg-member {"name":"Sprite.getAnimationPhysicsDriveSettings","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteGetAnimationPhysicsDriveSettings"}}
+// @pdg-member {"name":"Sprite.getRigPhysicsDriveSettings","native_binding":{"browser":{},"adapter":"browser.emscriptenSpriteGetRigPhysicsDriveSettings"}}
 
-// @pdg-member {"name":"Sprite.disableAnimationPhysics","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.removeRigPhysics","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.addAnimationDrawable","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteAddAnimationDrawable"}}
+// @pdg-member {"name":"Sprite.addAnimationDrawable","native_binding":{"browser":{},"adapter":"browser.emscriptenSpriteAddAnimationDrawable"}}
 
-// @pdg-member {"name":"Sprite.removeAnimationDrawable","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.removeAnimationDrawable","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.clearAnimationDrawables","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.clearAnimationDrawables","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.setAnimationDrawableEnabled","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.setAnimationDrawableEnabled","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.getAnimationDrawableError","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.getAnimationDrawableError","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.getAnimationDrawBounds","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteGetAnimationDrawBounds"}}
+// @pdg-member {"name":"Sprite.getAnimationDrawBounds","native_binding":{"browser":{},"adapter":"browser.emscriptenSpriteGetAnimationDrawBounds"}}
 
-// @pdg-member {"name":"Sprite.addAnimationIK","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteAddAnimationIK"}}
 
-// @pdg-member {"name":"Sprite.setAnimationIKTarget","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
 
-// @pdg-member {"name":"Sprite.getAnimationIKResult","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteGetAnimationIKResult"}}
 
-// @pdg-member {"name":"Sprite.addAnimationModifier","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteAddAnimationModifier"}}
+// @pdg-member {"name":"Sprite.addAnimationModifier","native_binding":{"browser":{},"adapter":"browser.emscriptenSpriteAddAnimationModifier"}}
 
-// @pdg-member {"name":"Sprite.removeAnimationModifier","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.removeAnimationModifier","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.clearAnimationModifiers","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.clearAnimationModifiers","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.getAnimationModifierError","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.getAnimationModifierError","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.setAnimationSource","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.setAnimationSource","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.getAnimationSource","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.getAnimationSource","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.isAnimationDrawingSupported","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.isAnimationDrawingSupported","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.setAnimationDebugDraw","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.setAnimationDebugDraw","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.getAnimationDebugDraw","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.getAnimationDebugDraw","native_binding":{"browser":{}}}
 
 // @pdg-member {"name":"Sprite.enableAnimationPose","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteEnableAnimationPose"}}
 
-// @pdg-member {"name":"Sprite.disableAnimationPose","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.disableAnimationPose","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.isAnimationPoseEnabled","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.isAnimationPoseEnabled","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.getAnimationRigError","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.getAnimationRigError","native_binding":{"browser":{}}}
 
-// @pdg-member {"name":"Sprite.getAnimationPose","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteGetAnimationPose"}}
+// @pdg-member {"name":"Sprite.getAnimationPose","native_binding":{"browser":{},"adapter":"browser.emscriptenSpriteGetAnimationPose"}}
 
 // @pdg-member {"name":"Sprite.sampleAnimationPose","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteSampleAnimationPose"}}
 
-// @pdg-member {"name":"Sprite.getAnimationBoneNames","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteGetAnimationBoneNames"}}
-// @pdg-member {"name":"Sprite.getBone","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"Sprite.getBone"}}
+// @pdg-member {"name":"Sprite.getAnimationBoneNames","native_binding":{"browser":{},"adapter":"browser.emscriptenSpriteGetAnimationBoneNames"}}
+// @pdg-member {"name":"Sprite.getBone","native_binding":{"browser":{},"adapter":"Sprite.getBone"}}
 
-// @pdg-member {"name":"Sprite.getAnimationBindingNames","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteGetAnimationBindingNames"}}
+// @pdg-member {"name":"Sprite.getRigObjectNames","native_binding":{"browser":{},"adapter":"browser.emscriptenSpriteGetRigObjectNames"}}
 
-// @pdg-member {"name":"Sprite.getAnimationBoneTransform","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteGetAnimationBoneTransform","binding_name":"_getAnimationBoneTransform"}}
+// @pdg-member {"name":"Sprite.getAnimationBoneTransform","native_binding":{"browser":{},"adapter":"browser.emscriptenSpriteGetAnimationBoneTransform","binding_name":"_getAnimationBoneTransform"}}
 
-// @pdg-member {"name":"Sprite.getAnimationBindingTransform","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteGetAnimationBindingTransform","binding_name":"_getAnimationBindingTransform"}}
+// @pdg-member {"name":"Sprite.getRigObjectTransform","native_binding":{"browser":{},"adapter":"browser.emscriptenSpriteGetRigObjectTransform","binding_name":"_getRigObjectTransform"}}
 
-// @pdg-member {"name":"Sprite.setAnimationBoneTransform","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteSetAnimationBoneTransform"}}
+// @pdg-member {"name":"Sprite.setAnimationBoneTransform","native_binding":{"browser":{},"adapter":"browser.emscriptenSpriteSetAnimationBoneTransform"}}
 
-// @pdg-member {"name":"Sprite.clearAnimationBoneTransforms","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
+// @pdg-member {"name":"Sprite.clearAnimationBoneTransforms","native_binding":{"browser":{}}}
 
 // @pdg-member {"name":"Sprite.startAnimation","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"},"adapter":"browser.emscriptenSpriteStartAnimation"}}
 
@@ -2755,4 +2333,577 @@ METHOD_IMPL(Sprite, RemoveCollider)
 // @pdg-member {"name":"Sprite.setPostDrawHelper","native_binding":{"browser":{"generate":false}}}
 // @pdg-member {"name":"Sprite.setupAnimationCollider","native_binding":{"browser":{"guard":"PDG_SPRITER_SUPPORT"}}}
 
-// @pdg-member {"name":"Sprite.supportsAnimationPhysics","native_binding":{"browser":{"generate":false}}}
+
+// @pdg-contract {"name":"Sprite.onMouseMove","value":{"params":{"func":{"schema":"SpriteTouchNotificationCallback"}}}}
+
+namespace pdg {
+static OBJECT_REF ikNumericValue(PROCEDURAL_PARAMETERS,const std::vector<double>& values){
+%#ifdef PDG_USING_JAVASCRIPT_CORE
+    auto result=JSObjectMakeArray(ctx,0,nullptr,exception);for(unsigned i=0;i<values.size();++i)JSObjectSetPropertyAtIndex(ctx,result,i,JSValueMakeNumber(ctx,values[i]),exception);return result;
+%#else
+    auto result=v8::Array::New(isolate,values.size());for(unsigned i=0;i<values.size();++i)(void)result->Set(isolate->GetCurrentContext(),i,v8::Number::New(isolate,values[i])).ToChecked();return result;
+%#endif
+}
+struct ScriptIKSolver {
+%#ifdef PDG_USING_JAVASCRIPT_CORE
+    JSGlobalContextRef context;JSObjectRef function;
+    ScriptIKSolver(JSContextRef ctx,JSObjectRef callback):context(JSGlobalContextRetain(JSContextGetGlobalContext(ctx))),function(callback){JSValueProtect(context,function);}
+    ~ScriptIKSolver(){JSValueUnprotect(context,function);JSGlobalContextRelease(context);}
+    IKOutput invoke(const IKInput& input){JSContextRef ctx=context;JSValueRef error=nullptr;JSValueRef* exception=&error;JSValueRef argv[]={ikNumericValue(ctx,exception,encodeIKInput(input))};auto result=JSObjectCallAsFunction(ctx,function,nullptr,1,argv,exception);if(error)throw std::runtime_error("IK solver callback failed");return decodeIKOutput(proceduralBindingValues(ctx,exception,result));}
+%#else
+    v8::Isolate* isolate;v8::Global<v8::Context> context;v8::Global<v8::Function> function;
+    ScriptIKSolver(v8::Isolate* engine,v8::Local<v8::Function> callback):isolate(engine),context(engine,engine->GetCurrentContext()),function(engine,callback){}
+    IKOutput invoke(const IKInput& input){v8::HandleScope handles(isolate);auto ctx=context.Get(isolate);v8::Context::Scope scope(ctx);v8::TryCatch catcher(isolate);v8::Local<v8::Value> argv[]={ikNumericValue(isolate,encodeIKInput(input))},result;if(!function.Get(isolate)->Call(ctx,v8::Undefined(isolate),1,argv).ToLocal(&result)){v8::String::Utf8Value message(isolate,catcher.Exception());throw std::runtime_error(*message?*message:"IK solver callback failed");}return decodeIKOutput(proceduralBindingValues(isolate,result));}
+%#endif
+};
+
+FUNCTION_IMPL(SolveIKBuiltin)
+    METHOD_SIGNATURE("Internal FABRIK value solver.", object, 1, (object values));
+    REQUIRE_ARG_COUNT(1);try{auto input=decodeIKInput(proceduralBindingValues(PROCEDURAL_ARGUMENTS,ARGV[0]));RETURN_OBJECT(ikNumericValue(PROCEDURAL_ARGUMENTS,encodeIKOutput(solverFABRIK(input))));}catch(const std::exception& error){THROW_ERR(error.what());}
+    END
+}
+namespace pdg {
+FUNCTION_IMPL(SolveCCDIKBuiltin)
+    METHOD_SIGNATURE("Internal CCD value solver.", object, 1, (object values));
+    REQUIRE_ARG_COUNT(1);try{auto input=decodeIKInput(proceduralBindingValues(PROCEDURAL_ARGUMENTS,ARGV[0]));RETURN_OBJECT(ikNumericValue(PROCEDURAL_ARGUMENTS,encodeIKOutput(solverCCDIK(input))));}catch(const std::exception& error){THROW_ERR(error.what());}
+    END
+}
+
+namespace pdg {
+METHOD_IMPL(Sprite, IKControllerCount)
+    METHOD_SIGNATURE("Internal IK registration count.", [number uint], 0, ());REQUIRE_ARG_COUNT(0);RETURN_NUMBER(self->getIKControllers().size());
+    END
+METHOD_IMPL(Sprite, IKControllerAt)
+    METHOD_SIGNATURE("Internal IK registration lookup.", [object IKController*], 1, ([number uint] index));REQUIRE_ARG_COUNT(1);REQUIRE_UINT32_ARG(1,index);try{auto controllers=self->getIKControllers();if(index>=controllers.size())throw std::out_of_range("IK controller index");RETURN_CPP_OBJECT(controllers[index],IKController);}catch(const std::exception& error){THROW_ERR(error.what());}
+    END
+}
+// @pdg-member {"name":"pdg._solverFABRIK","type":"function","native":true,"params":[{"name":"values","type":"object","contract":{"items":{"type":"number"}}}],"returns":"object","native_binding":{"symbol":"pdg::browserIKBuiltin","signature":"emscripten::val(const emscripten::val&)","browser":{"generate":true}},"returns_contract":{"items":{"type":"number"}},"internal":true}
+// @pdg-member {"name":"pdg._solverCCDIK","type":"function","native":true,"params":[{"name":"values","type":"object","contract":{"items":{"type":"number"}}}],"returns":"object","native_binding":{"symbol":"pdg::browserCCDIKBuiltin","signature":"emscripten::val(const emscripten::val&)","browser":{"generate":true}},"returns_contract":{"items":{"type":"number"}},"internal":true}
+
+namespace pdg {
+METHOD_IMPL(Sprite, OnIKTargetReached)
+    METHOD_SIGNATURE("Receive an IK endpoint transition on the Sprite.", [object IEventHandler*], 1, (function func));
+    REQUIRE_FUNCTION_ARG(1,func);auto* handler=new ScriptAnimationEventHandler(func,pdg::Sprite::action_IKTargetReached);
+    self->addHandler(handler,pdg::eventType_SpriteAnimate);RETURN_CPP_OBJECT(handler,IEventHandler);
+    END
+}
+
+namespace pdg {
+METHOD_IMPL(Sprite, OnIKTargetObstructed)
+    METHOD_SIGNATURE("Receive an IK endpoint transition on the Sprite.", [object IEventHandler*], 1, (function func));
+    REQUIRE_FUNCTION_ARG(1,func);auto* handler=new ScriptAnimationEventHandler(func,pdg::Sprite::action_IKTargetObstructed);
+    self->addHandler(handler,pdg::eventType_SpriteAnimate);RETURN_CPP_OBJECT(handler,IEventHandler);
+    END
+}
+
+%#ifdef PDG_SPRITER_SUPPORT
+namespace pdg {
+
+}
+%#endif
+// @pdg-member {"name":"Sprite.setRigPhysicsRootMode","native_binding":{"browser":{"generate":true}}}
+// @pdg-member {"name":"Sprite.getRigPhysicsRootMode","native_binding":{"browser":{"generate":true}}}
+
+namespace pdg {
+METHOD_IMPL(Sprite, AddAnimationDrawable)
+    METHOD_SIGNATURE("attach artwork to an animation bone", [number uint], 2, ({ [object Drawing const&] drawing | [function AnimationDrawableCallback] callback }, [object AnimationDrawableOptions] options));
+    REQUIRE_ARG_MIN_COUNT(3);REQUIRE_STRING_ARG(3,slot);
+    if(!VALUE_IS_FUNCTION(ARGV[0])){
+        EXTRACT_CPP_OBJECT_OR_SUBCLASS_VALUE(ARGV[0],drawing,Drawing);
+        if(!drawing){THROW_TYPE_ERR("Expected a Drawing or callback");RETURN_NULL;}
+        try{auto options=decodeAnimationDrawableOptions(rigPhysicsValues(PDG_POSE_SCRIPT_ARGUMENTS,ARGV[1]),slot);RETURN_NUMBER(self->addAnimationDrawable(options,*drawing));}
+        catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;}
+    }
+    REQUIRE_FUNCTION_ARG(1,callback);
+    %#ifdef PDG_USING_JAVASCRIPT_CORE
+    auto saved=std::make_shared<AnimationScriptDrawing>(ctx,callback);
+    %#else
+    auto saved=std::make_shared<AnimationScriptDrawing>(isolate,callback);
+    %#endif
+    try{auto options=decodeAnimationDrawableOptions(rigPhysicsValues(PDG_POSE_SCRIPT_ARGUMENTS,ARGV[1]),slot);RETURN_NUMBER(self->addAnimationDrawable(options,[saved](auto context){return saved->draw(context);}));}
+    catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;}
+    END
+METHOD_IMPL(Sprite, AddAnimationModifier)
+    METHOD_SIGNATURE("register a synchronous borrowed-pose callback", [number uint], 1, (function callback, [number int] stage = animationStage_PreConstraint, [number int] order = 0));
+    REQUIRE_ARG_MIN_COUNT(1); REQUIRE_FUNCTION_ARG(1,callback);
+    OPTIONAL_NUMBER_ARG(2,stage,0); OPTIONAL_NUMBER_ARG(3,order,0);
+    if (!std::isfinite(stage) || stage != std::floor(stage) || stage < 0 || stage > 2 ||
+        !std::isfinite(order) || order != std::floor(order) || order < -2147483648.0 || order > 2147483647.0) {
+        THROW_RANGE_ERR("Expected integer animation stage and order"); RETURN_NULL;
+    }
+    %#ifdef PDG_USING_JAVASCRIPT_CORE
+    auto saved=std::make_shared<AnimationScriptModifier>(ctx,callback);
+    %#else
+    auto saved=std::make_shared<AnimationScriptModifier>(isolate,callback);
+    %#endif
+    try { RETURN_NUMBER(self->addAnimationModifier([saved](auto view,const auto& context){saved->invoke(view,context);},static_cast<int>(stage),static_cast<int>(order))); }
+    catch(const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
+    END
+METHOD_IMPL(Sprite, AttachRigPhysicsPart)
+    METHOD_SIGNATURE("Register a physical Part in a physical rig's mass assembly.", [this], 1, ([object Part*] part, [object Part*] parent = null));
+    REQUIRE_ARG_MIN_COUNT(1);REQUIRE_CPP_OBJECT_ARG(1,part,Part);
+    Part* parent=nullptr;
+    if(ARGC>1 && !VALUE_IS_NULL(ARGV[1])) { REQUIRE_CPP_OBJECT_ARG(2,value,Part);parent=value; }
+    try { self->attachRigPhysicsPart(part,parent); } catch(const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
+    RETURN_THIS;
+    END
+METHOD_IMPL(Sprite, ClearAnimationBoneTransforms)
+    METHOD_SIGNATURE("", undefined, 0, ());
+    REQUIRE_ARG_COUNT(0);
+    self->clearAnimationBoneTransforms();
+    NO_RETURN;
+    END
+
+METHOD_IMPL(Sprite, ClearAnimationDrawables)
+    METHOD_SIGNATURE("release all drawing callbacks", undefined, 0, ());
+    REQUIRE_ARG_COUNT(0);self->clearAnimationDrawables();NO_RETURN;
+    END
+METHOD_IMPL(Sprite, ClearAnimationModifiers)
+    METHOD_SIGNATURE("remove all pose callbacks at the next evaluation boundary", undefined, 0, ());
+    REQUIRE_ARG_COUNT(0); self->clearAnimationModifiers(); NO_RETURN;
+    END
+METHOD_IMPL(Sprite, ClearRigPhysicsRoot)
+    METHOD_SIGNATURE("Restore automatic physical root selection.", [this], 0, ());
+    REQUIRE_ARG_COUNT(0);
+    try { self->clearRigPhysicsRoot(); } catch(const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
+    RETURN_THIS;
+    END
+METHOD_IMPL(Sprite, CreateIK)
+    METHOD_SIGNATURE("Internal registered IK chain factory.", [object IKController*], 3, (object values, function solver, number builtin));
+    REQUIRE_ARG_COUNT(3);REQUIRE_FUNCTION_ARG(2,callback);REQUIRE_INT32_ARG(3,builtin);
+    try {auto values=proceduralBindingValues(PROCEDURAL_ARGUMENTS,ARGV[0]);if(values.size()<5)throw std::invalid_argument("IK requires solver options and two Parts");IKOptions options;options.tolerance=values[0];if(!std::isfinite(values[1])||values[1]!=std::floor(values[1])||values[1]<1||values[1]>256)throw std::invalid_argument("Invalid IK iteration count");options.maxIterations=int(values[1]);if(!std::isfinite(values[2])||values[2]!=std::floor(values[2])||std::abs(values[2])>1)throw std::invalid_argument("Invalid IK bend direction");options.bendDirection=int(values[2]);std::vector<Part*> chain;for(size_t i=3;i<values.size();++i){if(!std::isfinite(values[i])||values[i]!=std::floor(values[i])||values[i]<0||values[i]>4294967295.0)throw std::invalid_argument("Invalid IK Part ID");auto* p=self->getPart(PartId(values[i]));if(!p)throw std::invalid_argument("Unknown IK Part");chain.push_back(p);}if(builtin<0||builtin>2)throw std::invalid_argument("Invalid IK solver identity");IKSolver solver=builtin==2?solverCCDIK:solverFABRIK;
+    if(!builtin){
+%#ifdef PDG_USING_JAVASCRIPT_CORE
+    auto saved=std::make_shared<ScriptIKSolver>(ctx,callback);
+%#else
+    auto saved=std::make_shared<ScriptIKSolver>(isolate,callback);
+%#endif
+    solver=[saved](const IKInput& input){return saved->invoke(input);};}
+    auto* result=self->createIK(chain,std::move(solver),options);RETURN_CPP_OBJECT(result,IKController);
+    }catch(const std::exception& error){THROW_ERR(error.what());}
+    END
+METHOD_IMPL(Sprite, DetachRigPhysicsPart)
+    METHOD_SIGNATURE("Release a Part or subtree from the physics assembly.", [this], 1, ([object Part*] part, boolean includeDescendants = true));
+    REQUIRE_ARG_MIN_COUNT(1);REQUIRE_CPP_OBJECT_ARG(1,part,Part);OPTIONAL_BOOL_ARG(2,descendants,true);
+    try { self->detachRigPhysicsPart(part,descendants); } catch(const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
+    RETURN_THIS;
+    END
+METHOD_IMPL(Sprite, DisableAnimationPose)
+    METHOD_SIGNATURE("", undefined, 0, ());
+    REQUIRE_ARG_COUNT(0);
+    self->disableAnimationPose();
+    NO_RETURN;
+    END
+
+METHOD_IMPL(Sprite, GetAnimationBoneNames)
+    METHOD_SIGNATURE("", [object Array], 0, ());
+    REQUIRE_ARG_COUNT(0);
+    auto names = self->getAnimationBoneNames();
+    %#ifdef PDG_USING_JAVASCRIPT_CORE
+    auto result = JSObjectMakeArray(ctx, 0, nullptr, exception);
+    for (size_t i = 0; i < names.size(); ++i) JSObjectSetPropertyAtIndex(ctx, result, i, STR2VAL(names[i].c_str()), exception);
+    %#else
+    auto result = v8::Array::New(isolate);
+    for (size_t i = 0; i < names.size(); ++i) (void)result->Set(isolate->GetCurrentContext(), i, STR2VAL(names[i].c_str())).ToChecked();
+    %#endif
+    RETURN_OBJECT(result);
+    END
+METHOD_IMPL(Sprite, GetAnimationBoneTransform)
+    METHOD_SIGNATURE("read an owned transform in local, rig or world coordinates", object, 1, (string name, [number int] space = animationSpace_Local));
+    REQUIRE_ARG_MIN_COUNT(1);
+    REQUIRE_STRING_ARG(1, name);
+    OPTIONAL_NUMBER_ARG(2, space, static_cast<int>(animationSpace_Local));
+    if (space != static_cast<int>(animationSpace_Local) && space != static_cast<int>(animationSpace_Rig) && space != static_cast<int>(animationSpace_World)) {
+        THROW_RANGE_ERR("Expected an animationSpace integer constant"); RETURN_NULL;
+    }
+    const int coordinateSpace = static_cast<int>(space);
+    try { RETURN_OBJECT(animationTransformValue(PDG_POSE_SCRIPT_ARGUMENTS, self->getAnimationBoneTransform(name, coordinateSpace))); }
+    catch (const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
+    END
+METHOD_IMPL(Sprite, GetAnimationDebugDraw)
+    METHOD_SIGNATURE("read per-instance animationDebug flag bits", [number int], 0, ());
+    REQUIRE_ARG_COUNT(0);
+    RETURN_INTEGER(self->getAnimationDebugDraw());
+    END
+METHOD_IMPL(Sprite, GetAnimationDrawBounds)
+    METHOD_SIGNATURE("read conservative visual bounds in owning-layer coordinates", object, 0, ());
+    REQUIRE_ARG_COUNT(0);
+    try{RETURN_OBJECT(animationDrawingBoundsValue(PDG_POSE_SCRIPT_ARGUMENTS,self->getAnimationDrawBounds()));}catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;}
+    END
+
+
+
+METHOD_IMPL(Sprite, GetAnimationDrawableError)
+    METHOD_SIGNATURE("read a disabled drawable failure", string, 1, ([number uint] id));
+    REQUIRE_ARG_COUNT(1);REQUIRE_NUMBER_ARG(1,id);
+    if(!std::isfinite(id)||id<1||id>4294967295.0||id!=std::floor(id)){THROW_RANGE_ERR("Invalid drawable ID");RETURN_NULL;}
+    try{const auto error=self->getAnimationDrawableError(static_cast<uint32_t>(id));RETURN_STRING(error.c_str());}catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;}
+    END
+
+METHOD_IMPL(Sprite, GetAnimationModifierError)
+    METHOD_SIGNATURE("read a disabled callback's diagnostic", string, 1, ([number uint] id));
+    REQUIRE_ARG_COUNT(1); REQUIRE_NUMBER_ARG(1,id);
+    if (!std::isfinite(id) || id != std::floor(id) || id < 1 || id > 4294967295.0) { THROW_RANGE_ERR("Invalid modifier ID"); RETURN_NULL; }
+    try { RETURN_STRING(self->getAnimationModifierError(static_cast<uint32_t>(id)).c_str()); }
+    catch(const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
+    END
+METHOD_IMPL(Sprite, GetAnimationPose)
+    METHOD_SIGNATURE("copy the final local pose into an owned snapshot", object, 0, ());
+    REQUIRE_ARG_COUNT(0);
+    try { RETURN_OBJECT(animationSnapshotValue(PDG_POSE_SCRIPT_ARGUMENTS, self->getAnimationPose())); }
+    catch (const std::exception&) { THROW_ERR("Animation pose is not available"); RETURN_NULL; }
+    END
+METHOD_IMPL(Sprite, GetAnimationRigError)
+    METHOD_SIGNATURE("", string, 0, ());
+    REQUIRE_ARG_COUNT(0);
+    RETURN_STRING(self->getAnimationRigError().c_str());
+    END
+METHOD_IMPL(Sprite, GetAnimationSource)
+    METHOD_SIGNATURE("read the animation source integer constant", [number int], 0, ());
+    REQUIRE_ARG_COUNT(0); RETURN_INTEGER(self->getAnimationSource());
+    END
+
+METHOD_IMPL(Sprite, GetAnimationTransitionProgress)
+    METHOD_SIGNATURE("read normalized independently timed crossfade progress", number, 0, ());
+    REQUIRE_ARG_COUNT(0); RETURN_NUMBER(self->getAnimationTransitionProgress());
+    END
+
+METHOD_IMPL(Sprite, GetBone)
+    METHOD_SIGNATURE("Get animated controls for a bone in the current rig.", [object Bone*], 1, ({ string name | [number uint] id }));
+    REQUIRE_ARG_COUNT(1);
+    try {
+        Bone* bone;
+        if(VALUE_IS_STRING(ARGV[0])) { REQUIRE_STRING_ARG(1,name);bone=self->getBone(name); }
+        else { REQUIRE_UINT32_ARG(1,id);bone=self->getBone(id); }
+        RETURN_CPP_OBJECT(bone,Bone);
+    } catch(const std::exception& error) { THROW_ERR(error.what()); }
+    END
+
+
+METHOD_IMPL(Sprite, GetRigObjectNames)
+    METHOD_SIGNATURE("", [object Array], 0, ());
+    REQUIRE_ARG_COUNT(0);
+    auto names = self->getRigObjectNames();
+    %#ifdef PDG_USING_JAVASCRIPT_CORE
+    auto result = JSObjectMakeArray(ctx, 0, nullptr, exception);
+    for (size_t i = 0; i < names.size(); ++i) JSObjectSetPropertyAtIndex(ctx, result, i, STR2VAL(names[i].c_str()), exception);
+    %#else
+    auto result = v8::Array::New(isolate);
+    for (size_t i = 0; i < names.size(); ++i) (void)result->Set(isolate->GetCurrentContext(), i, STR2VAL(names[i].c_str())).ToChecked();
+    %#endif
+    RETURN_OBJECT(result);
+    END
+METHOD_IMPL(Sprite, GetRigObjectTransform)
+    METHOD_SIGNATURE("read an owned transform in local, rig or world coordinates", object, 1, (string name, [number int] space = animationSpace_Local));
+    REQUIRE_ARG_MIN_COUNT(1);
+    REQUIRE_STRING_ARG(1, name);
+    OPTIONAL_NUMBER_ARG(2, space, static_cast<int>(animationSpace_Local));
+    if (space != static_cast<int>(animationSpace_Local) && space != static_cast<int>(animationSpace_Rig) && space != static_cast<int>(animationSpace_World)) {
+        THROW_RANGE_ERR("Expected an animationSpace integer constant"); RETURN_NULL;
+    }
+    const int coordinateSpace = static_cast<int>(space);
+    try { RETURN_OBJECT(animationTransformValue(PDG_POSE_SCRIPT_ARGUMENTS, self->getRigObjectTransform(name, coordinateSpace))); }
+    catch (const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
+    END
+METHOD_IMPL(Sprite, GetRigPhysicsDriveSettings)
+    METHOD_SIGNATURE("copy a bone's configured drive settings or return null", object, 1, ({string bone | [number uint] bone}));
+    REQUIRE_ARG_COUNT(1); REQUIRE_UINT32_ARG(1,bone);
+    try {
+        const auto settings=self->getRigPhysicsDriveSettings(bone);
+        if(!settings) RETURN_NULL;
+        const double values[]={settings->maxForce,settings->maxTorque,settings->frequency,settings->dampingRatio,double(settings->direction)};
+        %#ifdef PDG_USING_JAVASCRIPT_CORE
+        auto result=JSObjectMakeArray(ctx,0,nullptr,exception);
+        for(unsigned i=0;i<5;++i)JSObjectSetPropertyAtIndex(ctx,result,i,NUM2VAL(values[i]),exception);
+        %#else
+        auto result=v8::Array::New(isolate);
+        for(unsigned i=0;i<5;++i)(void)result->Set(isolate->GetCurrentContext(),i,NUM2VAL(values[i])).ToChecked();
+        %#endif
+        RETURN_OBJECT(result);
+    } catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;}
+    END
+
+METHOD_IMPL(Sprite, GetRigPhysicsMode)
+    METHOD_SIGNATURE("query actual whole-rig or selected bone control", [number int], 0, ({string bone = undefined | [number uint] bone = undefined}, boolean includeDescendants = false));
+    REQUIRE_ARG_COUNT(2); REQUIRE_NUMBER_ARG(1,bone); REQUIRE_BOOL_ARG(2,descendants);
+    try { RETURN_NUMBER(bone<0?self->getRigPhysicsMode():self->getRigPhysicsMode(AnimationBoneId(bone),descendants)); }
+    catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;}
+    END
+METHOD_IMPL(Sprite, GetRigPhysicsRoot)
+    METHOD_SIGNATURE("get the selected physical root bone ID", [number uint], 0, ());
+    REQUIRE_ARG_COUNT(0);
+    try { RETURN_NUMBER(self->getRigPhysicsRoot()); } catch(const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
+    END
+
+METHOD_IMPL(Sprite, GetRigPhysicsRootMode)
+    METHOD_SIGNATURE("Read Fixed or Follow frame ownership.", [number int], 0, ());
+    REQUIRE_ARG_COUNT(0);try{RETURN_NUMBER(self->getRigPhysicsRootMode());}catch(const std::exception& error){THROW_ERR(error.what());}
+    END
+METHOD_IMPL(Sprite, GetRigPhysicsSetupWarnings)
+    METHOD_SIGNATURE("copy setup geometry diagnostics", [object Array], 0, ());
+    REQUIRE_ARG_COUNT(0);
+    auto names = self->getRigPhysicsSetupWarnings();
+    %#ifdef PDG_USING_JAVASCRIPT_CORE
+    auto result = JSObjectMakeArray(ctx, 0, nullptr, exception);
+    for (size_t i = 0; i < names.size(); ++i) JSObjectSetPropertyAtIndex(ctx, result, i, STR2VAL(names[i].c_str()), exception);
+    %#else
+    auto result = v8::Array::New(isolate);
+    for (size_t i = 0; i < names.size(); ++i) (void)result->Set(isolate->GetCurrentContext(), i, STR2VAL(names[i].c_str())).ToChecked();
+    %#endif
+    RETURN_OBJECT(result);
+    END
+METHOD_IMPL(Sprite, HasRigPhysics)
+    METHOD_SIGNATURE("test physical animation state", boolean, 0, ());
+    REQUIRE_ARG_COUNT(0);RETURN_BOOL(self->hasRigPhysics());
+    END
+METHOD_IMPL(Sprite, IsAnimationDrawingSupported)
+    METHOD_SIGNATURE("test GUI drawing capability without changing pose state", boolean, 0, ());
+    REQUIRE_ARG_COUNT(0);
+    RETURN_BOOL(self->isAnimationDrawingSupported());
+    END
+METHOD_IMPL(Sprite, IsAnimationPoseEnabled)
+    METHOD_SIGNATURE("", boolean, 0, ());
+    REQUIRE_ARG_COUNT(0);
+    RETURN_BOOL(self->isAnimationPoseEnabled());
+    END
+
+
+
+
+METHOD_IMPL(Sprite, IsAnimationTransitioning)
+    METHOD_SIGNATURE("test independently timed crossfade state", boolean, 0, ());
+    REQUIRE_ARG_COUNT(0); RETURN_BOOL(self->isAnimationTransitioning());
+    END
+
+
+METHOD_IMPL(Sprite, IsRigPhysicsPartAttached)
+    METHOD_SIGNATURE("test whether a Part contributes to this generated rig assembly", boolean, 1, ([object Part const*] part));
+    REQUIRE_ARG_COUNT(1);REQUIRE_CPP_OBJECT_ARG(1,part,Part);RETURN_BOOL(self->isRigPhysicsPartAttached(part));
+    END
+METHOD_IMPL(Sprite, RemoveAnimationDrawable)
+    METHOD_SIGNATURE("remove a drawing registration at a safe frame boundary", undefined, 1, ([number uint] id));
+    REQUIRE_ARG_COUNT(1);REQUIRE_NUMBER_ARG(1,id);
+    if(!std::isfinite(id)||id<1||id>4294967295.0||id!=std::floor(id)){THROW_RANGE_ERR("Invalid drawable ID");RETURN_NULL;}
+    self->removeAnimationDrawable(static_cast<uint32_t>(id));NO_RETURN;
+    END
+
+METHOD_IMPL(Sprite, RemoveAnimationModifier)
+    METHOD_SIGNATURE("remove a modifier at the next evaluation boundary", undefined, 1, ([number uint] id));
+    REQUIRE_ARG_COUNT(1); REQUIRE_NUMBER_ARG(1,id);
+    if (!std::isfinite(id) || id != std::floor(id) || id < 1 || id > 4294967295.0) { THROW_RANGE_ERR("Invalid modifier ID"); RETURN_NULL; }
+    self->removeAnimationModifier(static_cast<uint32_t>(id)); NO_RETURN;
+    END
+
+
+METHOD_IMPL(Sprite, RemoveRigPhysics)
+    METHOD_SIGNATURE("recover animation control and remove the physical rig", undefined, 0, (number recoveryTime = 0.5, [number int] direction = rotationDirection_AsSpecified));
+    REQUIRE_ARG_MIN_COUNT(0);OPTIONAL_NUMBER_ARG(1,seconds,0.5); OPTIONAL_INT32_ARG(2,direction,rotationDirection_AsSpecified);
+    try{self->removeRigPhysics(seconds,direction);}catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;}
+    NO_RETURN;
+    END
+
+
+
+METHOD_IMPL(Sprite, SetAnimationBoneTransform)
+    METHOD_SIGNATURE("set a persistent absolute local bone override", undefined, 2, (string name, object transform));
+    REQUIRE_ARG_COUNT(2);
+    REQUIRE_STRING_ARG(1, name);
+    if (!VALUE_IS_OBJECT(ARGV[1])) { THROW_TYPE_ERR("Expected an animation transform object"); RETURN_NULL; }
+    OBJECT_REF object = VAL2OBJ(ARGV[1]);
+    AnimationTransform transform;
+    {
+        VALUE value = OBJECT_GET_PROPERTY(object, SYMBOL(x));
+        %#ifdef PDG_USING_JAVASCRIPT_CORE
+        if (!value || (exception && *exception)) { RETURN_NULL; }
+        %#else
+        if (value.IsEmpty()) { RETURN_NULL; }
+        %#endif
+        if (!VALUE_IS_NUMBER(value)) { THROW_TYPE_ERR("Animation transform fields must all be numbers"); RETURN_NULL; }
+        transform.x = VAL2NUM(value);
+    }
+    {
+        VALUE value = OBJECT_GET_PROPERTY(object, SYMBOL(y));
+        %#ifdef PDG_USING_JAVASCRIPT_CORE
+        if (!value || (exception && *exception)) { RETURN_NULL; }
+        %#else
+        if (value.IsEmpty()) { RETURN_NULL; }
+        %#endif
+        if (!VALUE_IS_NUMBER(value)) { THROW_TYPE_ERR("Animation transform fields must all be numbers"); RETURN_NULL; }
+        transform.y = VAL2NUM(value);
+    }
+    {
+        VALUE value = OBJECT_GET_PROPERTY(object, SYMBOL(rotation));
+        %#ifdef PDG_USING_JAVASCRIPT_CORE
+        if (!value || (exception && *exception)) { RETURN_NULL; }
+        %#else
+        if (value.IsEmpty()) { RETURN_NULL; }
+        %#endif
+        if (!VALUE_IS_NUMBER(value)) { THROW_TYPE_ERR("Animation transform fields must all be numbers"); RETURN_NULL; }
+        transform.rotation = VAL2NUM(value);
+    }
+    {
+        VALUE value = OBJECT_GET_PROPERTY(object, SYMBOL(scaleX));
+        %#ifdef PDG_USING_JAVASCRIPT_CORE
+        if (!value || (exception && *exception)) { RETURN_NULL; }
+        %#else
+        if (value.IsEmpty()) { RETURN_NULL; }
+        %#endif
+        if (!VALUE_IS_NUMBER(value)) { THROW_TYPE_ERR("Animation transform fields must all be numbers"); RETURN_NULL; }
+        transform.scaleX = VAL2NUM(value);
+    }
+    {
+        VALUE value = OBJECT_GET_PROPERTY(object, SYMBOL(scaleY));
+        %#ifdef PDG_USING_JAVASCRIPT_CORE
+        if (!value || (exception && *exception)) { RETURN_NULL; }
+        %#else
+        if (value.IsEmpty()) { RETURN_NULL; }
+        %#endif
+        if (!VALUE_IS_NUMBER(value)) { THROW_TYPE_ERR("Animation transform fields must all be numbers"); RETURN_NULL; }
+        transform.scaleY = VAL2NUM(value);
+    }
+    {
+        VALUE value = OBJECT_GET_PROPERTY(object, SYMBOL(alpha));
+        %#ifdef PDG_USING_JAVASCRIPT_CORE
+        if (!value || (exception && *exception)) { RETURN_NULL; }
+        %#else
+        if (value.IsEmpty()) { RETURN_NULL; }
+        %#endif
+        if (!VALUE_IS_NUMBER(value)) { THROW_TYPE_ERR("Animation transform fields must all be numbers"); RETURN_NULL; }
+        transform.alpha = VAL2NUM(value);
+    }
+    try { self->setAnimationBoneTransform(name, transform); }
+    catch (const std::exception&) { THROW_ERR("Invalid animation bone transform or disabled pose"); RETURN_NULL; }
+    NO_RETURN;
+    END
+
+METHOD_IMPL(Sprite, SetAnimationDebugDraw)
+    METHOD_SIGNATURE("select per-instance animationDebug flag bits", undefined, 1, ([number int] flags));
+    REQUIRE_ARG_COUNT(1);
+    REQUIRE_NUMBER_ARG(1, flags);
+    if (!std::isfinite(flags) || flags < 0 || flags > static_cast<int>(animationDebug_All) || flags != std::floor(flags)) {
+        THROW_RANGE_ERR("Expected animationDebug integer flag bits"); RETURN_NULL;
+    }
+    try { self->setAnimationDebugDraw(static_cast<int>(flags)); }
+    catch (const std::exception&) { THROW_ERR("Animation debug drawing requires GUI support and an enabled pose"); RETURN_NULL; }
+    NO_RETURN;
+    END
+
+METHOD_IMPL(Sprite, SetAnimationDrawableEnabled)
+    METHOD_SIGNATURE("enable or disable a drawing registration", undefined, 2, ([number uint] id, boolean enabled));
+    REQUIRE_ARG_COUNT(2);REQUIRE_NUMBER_ARG(1,id);REQUIRE_BOOL_ARG(2,enabled);
+    if(!std::isfinite(id)||id<1||id>4294967295.0||id!=std::floor(id)){THROW_RANGE_ERR("Invalid drawable ID");RETURN_NULL;}
+    try{self->setAnimationDrawableEnabled(static_cast<uint32_t>(id),enabled);}catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;}NO_RETURN;
+    END
+
+
+METHOD_IMPL(Sprite, SetAnimationSource)
+    METHOD_SIGNATURE("select a clip, reference, or procedural base", undefined, 1, ([number int] source));
+    REQUIRE_ARG_COUNT(1); REQUIRE_NUMBER_ARG(1,source);
+    if (!std::isfinite(source) || source != std::floor(source) || source < 0 || source > 2) { THROW_RANGE_ERR("Invalid animation source"); RETURN_NULL; }
+    try { self->setAnimationSource(static_cast<int>(source)); }
+    catch(const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
+    NO_RETURN;
+    END
+
+
+
+METHOD_IMPL(Sprite, SetRigPhysicsDriveSettings)
+    METHOD_SIGNATURE("Replace drive settings for a skeleton selection.", [this], 1, (object settings, {string bone = undefined | [number uint] bone = undefined}, boolean includeDescendants = false));
+    REQUIRE_ARG_COUNT(7); REQUIRE_NUMBER_ARG(1,force); REQUIRE_NUMBER_ARG(2,torque); REQUIRE_NUMBER_ARG(3,frequency); REQUIRE_NUMBER_ARG(4,damping); REQUIRE_INT32_ARG(5,direction); REQUIRE_NUMBER_ARG(6,bone); REQUIRE_BOOL_ARG(7,descendants);
+    try { RigPhysicsDriveSettings settings{force,torque,frequency,damping,int(direction)}; if(bone<0)self->setRigPhysicsDriveSettings(settings);else self->setRigPhysicsDriveSettings(settings,AnimationBoneId(bone),descendants); }
+    catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;} RETURN_THIS;
+    END
+
+
+
+
+METHOD_IMPL(Sprite, SetRigPhysicsMode)
+    METHOD_SIGNATURE("Select animation control for a physical rig or its bones.", [this], 1, ([number int] mode, {string bone = undefined | [number uint] bone = undefined}, boolean includeDescendants = false, number recoveryTime = 0.5, [number int] direction = rotationDirection_AsSpecified));
+    REQUIRE_ARG_COUNT(5); REQUIRE_INT32_ARG(1,mode); REQUIRE_NUMBER_ARG(2,bone); REQUIRE_BOOL_ARG(3,descendants); REQUIRE_NUMBER_ARG(4,seconds); REQUIRE_INT32_ARG(5,direction);
+    try { if(bone<0)self->setRigPhysicsMode(mode,seconds,direction);else self->setRigPhysicsMode(mode,AnimationBoneId(bone),descendants,seconds,direction); }
+    catch(const std::exception& error){THROW_ERR(error.what());RETURN_NULL;} RETURN_THIS;
+    END
+
+
+METHOD_IMPL(Sprite, SetRigPhysicsRoot)
+    METHOD_SIGNATURE("Select the bone receiving whole-Sprite impulses and root follow.", [this], 1, ({number bone | string bone}));
+    REQUIRE_ARG_COUNT(1); REQUIRE_UINT32_ARG(1,bone);
+    try { self->setRigPhysicsRoot(bone); } catch(const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
+    RETURN_THIS;
+    END
+
+
+
+METHOD_IMPL(Sprite, SetRigPhysicsRootMode)
+    METHOD_SIGNATURE("Select Fixed or Follow frame ownership without rebuilding rig physics.", [this], 1, ([number int] mode));
+    REQUIRE_INT32_ARG(1,mode);try{self->setRigPhysicsRootMode(mode);RETURN_THIS;}catch(const std::exception& error){THROW_ERR(error.what());}
+    END
+
+METHOD_IMPL(Sprite, SetupRigPhysics)
+    METHOD_SIGNATURE("Generate a dynamic physical rig from the reference skeleton.", [this], 1, (number totalMass, number unitsPerMeter = 1));
+    REQUIRE_ARG_MIN_COUNT(1); REQUIRE_NUMBER_ARG(1,mass); OPTIONAL_NUMBER_ARG(2,units,1);
+    try { self->setupRigPhysics(mass,units); } catch(const std::exception& error) { THROW_ERR(error.what()); RETURN_NULL; }
+    RETURN_THIS;
+    END
+
+
+
+
+}
+
+namespace pdg {
+METHOD_IMPL(Sprite, CreateRig)
+    METHOD_SIGNATURE("Create an empty procedural skeleton without Spriter.", [this], 0, ());
+    REQUIRE_ARG_COUNT(0);try{self->createRig();RETURN_THIS;}catch(const std::exception& error){THROW_ERR(error.what());}
+    END
+METHOD_IMPL(Sprite, HasProceduralRig)
+    METHOD_SIGNATURE("Whether this Sprite has a native procedural rig.", boolean, 0, ());
+    REQUIRE_ARG_COUNT(0);RETURN_BOOL(self->hasProceduralRig());
+    END
+METHOD_IMPL(Sprite, EditProceduralBone)
+    METHOD_SIGNATURE("Internal procedural bone definition transport.", [object Bone*], 10, (string name, string parent, number x, number y, number rotation, number scaleX, number scaleY, number alpha, number length, boolean replace));
+    REQUIRE_ARG_COUNT(10);REQUIRE_STRING_ARG(1,name);REQUIRE_STRING_ARG(2,parent);
+    REQUIRE_NUMBER_ARG(3,x);REQUIRE_NUMBER_ARG(4,y);REQUIRE_NUMBER_ARG(5,rotation);
+    REQUIRE_NUMBER_ARG(6,scaleX);REQUIRE_NUMBER_ARG(7,scaleY);REQUIRE_NUMBER_ARG(8,alpha);
+    REQUIRE_NUMBER_ARG(9,length);REQUIRE_BOOL_ARG(10,replace);
+    try{
+        auto* parentBone=*parent?self->getBone(parent):nullptr;
+        AnimationTransform reference{x,y,rotation,scaleX,scaleY,alpha};
+        if(replace)self->setBoneDefinition(name,parentBone,reference,length);
+        auto* bone=replace?self->getBone(name):self->createBone(name,parentBone,reference,length);
+        RETURN_CPP_OBJECT(bone,Bone);
+    }catch(const std::exception& error){THROW_ERR(error.what());}
+    END
+METHOD_IMPL(Sprite, RemoveBone)
+    METHOD_SIGNATURE("Remove a procedural bone, optionally including descendants.", undefined, 2, (string name, boolean includeDescendants = false));
+    REQUIRE_ARG_MIN_COUNT(1);REQUIRE_STRING_ARG(1,name);OPTIONAL_BOOL_ARG(2,descendants,false);
+    try{self->removeBone(name,descendants);}catch(const std::exception& error){THROW_ERR(error.what());}
+    END
+METHOD_IMPL(Sprite, CreateRigAsset)
+    METHOD_SIGNATURE("Create a reference-pose Sprite asset with artwork and Joint definitions.", [object Sprite*], 0, ());
+    REQUIRE_ARG_COUNT(0);
+    try{
+        std::unique_ptr<Sprite,void(*)(Sprite*)> asset(self->createRigAsset(),[](Sprite* sprite){sprite->release();});
+        auto* result=asset.get();RETURN_CPP_OBJECT(result,Sprite);
+    }catch(const std::exception& error){THROW_ERR(error.what());}
+    END
+}
+
+// @pdg-member {"name":"Sprite.createRigAsset","native_binding":{"adapter":"Sprite.createRigAsset"}}
+
+%#undef PDG_POSE_SCRIPT_ARGUMENTS
+
+namespace pdg {
+METHOD_IMPL(Sprite,ReadRig)
+    METHOD_SIGNATURE("Current rig or NoRig; does not create a skeleton.",[object AnimationRig*],0,());REQUIRE_ARG_COUNT(0);auto* result=&self->getRig();RETURN_CPP_OBJECT(result,AnimationRig);
+END
+METHOD_IMPL(Sprite,SetupRig)
+    METHOD_SIGNATURE("Create or copy an independently editable skeleton.",[object AnimationRig*],1,([object AnimationRig*] rig = undefined));
+    if(ARGC>1){THROW_TYPE_ERR("Expected zero or one rig argument");RETURN_NULL;}try{AnimationRig* result;if(ARGC==0||VALUE_IS_UNDEFINED(ARGV[0]))result=&self->setupRig();else{REQUIRE_CPP_OBJECT_ARG(1,source,AnimationRig);if(!source){THROW_TYPE_ERR("Expected AnimationRig or NoRig");RETURN_NULL;}result=&self->setupRig(*source);}RETURN_CPP_OBJECT(result,AnimationRig);}catch(const std::exception& error){THROW_ERR(error.what());}
+END
+METHOD_IMPL(Sprite,RemoveRig)
+    METHOD_SIGNATURE("Remove the pose rig and detach its controls.",undefined,0,());REQUIRE_ARG_COUNT(0);try{self->removeRig();}catch(const std::exception& error){THROW_ERR(error.what());}
+END
+}
+
+// @pdg-member {"name":"Sprite.setupRig","native_binding":{"adapter":"Sprite.setupRig"}}

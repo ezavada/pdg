@@ -7,8 +7,11 @@ function objectRegistry(bindings) {
     if (!objectRegistries.has(bindings)) objectRegistries.set(bindings, new Map());
     return objectRegistries.get(bindings);
 }
+let privateBindingLookup=(receiver,name)=>receiver[name];
+exports.setPrivateBindingLookup=function(lookup){privateBindingLookup=lookup;};
 function objectIdentity(value) {
-    return value._getNativeIdentity ? value._getNativeIdentity() : value._animationIdentity();
+    const identity=privateBindingLookup(value,'_getNativeIdentity');
+    return identity ? identity.call(value) : value._animationIdentity();
 }
 function rememberObject(bindings, value) {
     if (value) objectRegistry(bindings).set(objectIdentity(value), new WeakRef(value));
@@ -72,6 +75,7 @@ function rememberAnimationOwner(owner) {
     return owner;
 }
 function convertArgument(value, contract, schemas, owner, bindings, valueConstructor) {
+    if (value && (typeof privateBindingLookup(value,'_getNativeIdentity') === 'function' || typeof value._animationIdentity === 'function')) rememberObject(bindings, value);
     if (valueConstructor) return Reflect.construct(bindings[valueConstructor], [value]);
     const argument = schemas[contract?.schema]?.native_binding?.browser?.argument;
     if (!argument || argument === 'native') return value;

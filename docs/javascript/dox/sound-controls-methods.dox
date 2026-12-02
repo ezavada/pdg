@@ -1,0 +1,216 @@
+/**
+\class pdg::SoundEmitter
+\brief An independent sound voice that participates in animation and scripts.
+
+Create with new pdg.SoundEmitter(sound). Volume is linear gain in [0,1]; pitch
+is an octave offset in [-2,2]; pan is normalized in [-1,1]. Mutators return the
+same emitter. All sound times use seconds. Animated scheduling operations such
+as wait(), andThen(), andAlso(), and playScript() work with the audio controls.
+Attached emitters use their owner's Scene clock; detached emitters use real time.
+The playback cursor remains at normal speed when a Scene changes time scale.
+
+\note Requires pdg.hasSound. World positioning requires a mono resource and a
+Scene with an audio listener. A mono source is rendered with stereo separation.
+
+\code{.js}
+const sound = new pdg.Sound('rocket.wav');
+const emitter = new pdg.SoundEmitter(sound)
+    .attachToParticle(rocket)
+    .setSpatialMode(pdg.soundSpatial_World)
+    .setAutomaticSpatialEffects(true, true, true)
+    .setVolume(0.7).fadeIn(0.05).wait(1.5).fadeOut(0.2);
+pdg.Animated.defineScript('rocket-pan')
+    .changePan(-1, 0.4).andThen().fadeBy(-0.2, 0.3).endScript();
+emitter.playScript('rocket-pan');
+\endcode
+
+\see SoundGroup, Sound, Scene
+*/
+
+/**
+\class pdg::SoundGroup
+\brief Named hierarchical gain, mute, pause, and animated fades.
+
+Use pdg.snd.createGroup(name, parent) to create a group; omitted parent selects
+Master. Voices retain local gain when groups change. Effective gain multiplies
+each ancestor gain. Mute preserves gain and playback position; every ancestor
+pause remains independent of explicit voice pause. Removing a group reparents
+its children and voices to its parent; its retained wrapper becomes invalid.
+Master cannot be removed. Mutators return this SoundGroup. Animated scripts can
+record group fades, volume, mute, pause, resume, and stop operations.
+
+\see SoundManager::exportSettings(), SoundManager::importSettings()
+*/
+
+/**
+\fn pdg::SoundEmitter::fadeBy(number delta, number durationSeconds, number easing)
+\brief Fade by a relative gain change resolved when the operation starts.
+\param delta Finite signed gain change; the resulting gain clamps to [0,1].
+\param durationSeconds Nonnegative seconds; zero applies immediately.
+\param easing A built-in easing constant; defaults to linearTween.
+\return This emitter.
+\see fadeTo(), fadeIn(), fadeOut()
+*/
+
+/**
+\fn pdg::SoundEmitter::fadeIn(number durationSeconds, number easing)
+\brief Start inactive playback and fade to the configured target gain.
+An active voice fades from its current gain. Scheduled activation resolves the
+configured target at activation. Completion of this operation does not wait for
+playback completion. Sound.fadeIn() retains its legacy full-volume target.
+\param durationSeconds Nonnegative seconds.
+\param easing Defaults to linearTween.
+\return This emitter.
+*/
+
+/**
+\fn pdg::SoundEmitter::fadeOut(number durationSeconds, number easing)
+\brief Fade to silence and stop when the fade completes.
+Replacing or cancelling this fade cancels its stop action.
+\param durationSeconds Nonnegative seconds; zero stops immediately.
+\param easing Defaults to linearTween.
+\return This emitter.
+*/
+
+/**
+\fn pdg::SoundEmitter::setPausePolicy(number value)
+\brief Override Scene pause behavior without changing explicit pause.
+\param value soundPause_Automatic, soundPause_ContinuePlayback, or soundPause_WithScene.
+Automatic uses the source Sound override when present, otherwise pauseWithScene.
+\return This emitter.
+\see Sound::setPausePolicy()
+*/
+
+/**
+\fn pdg::Sound::setPausePolicy(number policy)
+\brief Select Scene pause behavior for retained and future independent voices.
+\param policy soundPause_Automatic, soundPause_ContinuePlayback, or soundPause_WithScene.
+Automatic defaults nonlooping play() to continuePlayback and start(), looping,
+fadeIn(), and animation-oriented playback to pauseWithScene. Explicit playback
+pause and ancestor group pause always remain effective.
+\return This Sound.
+*/
+
+/**
+\fn pdg::Drawing::addSoundEmitter(object definition)
+\brief Add an editable sound definition with no visual bounds or geometric hit area.
+\param definition A SoundEmitterDefinition record; see \ref drawing_sound_definition.
+\return The ElementRef for editing or removal.
+
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\anchor drawing_sound_definition
+\par SoundEmitterDefinition fields
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| name | required | Nonempty unique name within this Drawing. |
+| resource | required | Stable sound file/resource key. |
+| group | Master | Existing named group; missing groups reject. |
+| script | empty | Registered animation script name, played once at activation. |
+| x, y | 0 | Local control point, transformed through nested Drawing placement. |
+| volume, pitch, pan | 1, 0, 0 | Linear gain [0,1], octave pitch [-2,2], normalized pan [-1,1]. |
+| from, length | 0, -1 | Media position and selected interval in seconds; -1 means remainder. |
+| playbackRate | 1 | Audible speed, independently of pitch. |
+| followAnimClock | false | Follow the instance animation clock. |
+| pausePolicy | soundPause_Automatic | Source override or emitter pauseWithScene default. |
+| spatialMode | soundSpatial_Screen | Screen pan or mono world positioning. |
+| looping, startOnActivation | false | Loop selected interval; start once per runtime activation. |
+| distanceGain, automaticPan, doppler | false | Independently enable derived spatial effects. |
+| finishOneShot | false | Allow a running nonlooping voice to finish after owner removal. |
+
+\htmlonly[block]
+</div>
+\endhtmlonly
+
+Shared Drawings create independent emitters for each Part, Particle, or explicit
+audio instance. Nested occurrences have separate lookup indices. Gain/point
+edits preserve identity; replacing resource/range restarts only the affected
+activated instance. Rendering never activates or advances sound. Snapshots save
+definitions and references, excluding voices and cursors.
+Sound-free builds preserve these definitions without loading resources or
+activating emitters. A build without graphical Drawing support cannot import
+graphical artwork; sound support and graphics support are separate capabilities.
+*/
+
+/**
+\fn pdg::Drawing::createSoundInstance(object Scene scene)
+\brief Create an explicit runtime audio owner independently of visual replay.
+\param scene Optional owning Scene; null selects real-time audio scheduling.
+\return An Animated owner whose location, scale, and rotation place the emitters.
+Serializing the runtime owner fails explicitly; persist the Drawing definitions instead.
+Call getDrawingSoundEmitter(name, occurrence) after the engine/Scene updates the
+instance. Retain this owner while its sound definitions are needed. Persist the
+Drawing definition separately from this runtime owner.
+*/
+
+/**
+\fn pdg::SoundManager::getDeviceState()
+\brief Query device readiness separately from compiled sound support.
+\return Native uninitialized, ready, or failed; browser uninitialized, unavailable,
+running, suspended, or closed. Playback failures expose getPlaybackError().
+*/
+
+/**
+\fn pdg::SoundManager::resumeAudioDevice()
+\brief Resume browser audio from a user gesture.
+Call from a click or pointer handler. Native devices need no gesture and accept
+this call. A compiled sound backend alone does not guarantee an available device.
+\return No value.
+*/
+
+/**
+\fn pdg::Sound::getPitchCapabilities()
+\brief Inspect the selected duration-preserving pitch path.
+\return JSON text with processor, minimumOctaves, maximumOctaves,
+durationPreserving, channels, quantizationOctaves, and latencySeconds.
+Null latency indicates unavailable measurement. Apple selects native spectral
+processing when supported and Signalsmith otherwise. Other PCM paths use
+Signalsmith. Browser availability requires AudioWorklet support.
+*/
+
+/**
+\fn pdg::Sound::setPlaybackRate(number rate)
+\brief Set audible playback speed independently of octave pitch.
+\param rate Positive multiplier in [1/16,16] for portable PCM/worklet playback.
+1 is normal, 0.5 is half speed, 2 is double speed. Media seeks and intervals remain
+in original recording seconds. Changes affect the next unqueued PCM block;
+completion waits for audible queue drain. Legacy platform-only codecs may reject
+rates unavailable to their processor. Does not change existing play() one-shots.
+\return This Sound.
+\see Sound::getPlaybackRate(), SoundEmitter::setPlaybackRate()
+*/
+
+/**
+\fn pdg::Sound::setFollowAnimClock(boolean follow)
+\brief Opt in to audible animation-clock following; defaults to false.
+The explicit playbackRate multiplies nested speedUp/slowDown derivatives and the
+owning Scene timeScale. Zero or paused clocks pause audio independently of caller
+pause. Ordinary emitters inherit this resource flag until overridden; voice
+copies snapshot it. Raw Sound.setScene selects its owning Scene. Compounded
+positive rates outside [1/16,16], or conflicting concurrent rate scopes, throw.
+\return This Sound.
+\see Sound::getFollowAnimClock(), Sound::getEffectivePlaybackRate()
+*/
+
+/**
+\fn pdg::SoundEmitter::setPlaybackRate(number rate)
+\brief Override the source Sound's audible speed for this emitter.
+Playback rate is independent of pitch and multiplies the owning animation clock
+only when followAnimClock is true. The setter is recordable in animation scripts.
+\return This SoundEmitter.
+\see Sound::setPlaybackRate()
+*/
+
+/**
+\fn pdg::SoundEmitter::setFollowAnimClock(boolean follow)
+\brief Override animation-clock following for this emitter and its retained voice.
+Nested rate scopes multiply; eased scopes use the instantaneous derivative.
+Attached emitters also follow the attached owner's rate scope. Scene scaling
+applies only to a Scene-clock emitter. Differently paced simultaneous scopes
+cannot drive one sound voice: wrap the whole audio sequence in one rate scope.
+A completed scope restores the enclosing rate. Setter commands, start and stop
+are supported inside rate-wrapped audio sequences; gain/yoyo restrictions remain.
+\return This SoundEmitter.
+*/

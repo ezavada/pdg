@@ -16,7 +16,7 @@ function createArmTwist(pdg,sprite,joints) {
     function update(view,recovering) {
         for(const arm of arms) {
             const {side,sign,limit}=arm,upper=arm.upper.getState(),lower=arm.lower.getState();
-            if(!limit.joint.isActive())continue; // An elbow may have been detached.
+            if(!sprite.isRigPhysicsPartAttached(sprite.findPart(side+'_forearm')))continue; // An elbow may have been detached.
             const actual=(lower.rotation-upper.rotation-limit.offset)/rad;
             const wasReversed=arm.reversed;
             if(arm.poseReversed!==null)arm.reversed=arm.poseReversed;
@@ -32,7 +32,7 @@ function createArmTwist(pdg,sprite,joints) {
                     if(requested>12 && requested<165)arm.reversed=true;
                     else if(requested<-12 && requested>-165)arm.reversed=false;
                 }
-            } else if(recovering || sprite.getAnimationPhysicsMode(side+'_forearm')!==pdg.animationPhysics_Dynamic) {
+            } else if(recovering || sprite.getRigPhysicsMode(side+'_forearm')!==pdg.rigPhysics_Dynamic) {
                 const requested=sign*wrapped(view.getLocalTransform(side+'_forearm').rotation)/rad;
                 arm.reversed=requested>8;
             }
@@ -42,11 +42,12 @@ function createArmTwist(pdg,sprite,joints) {
             // Admit both projections until the body crosses to the requested
             // side, then restore the 2-degree stop short of straight.
             if(arm.reversed!==wasReversed)arm.transitioning=true;
-            if(positive?actual>=2:actual<=-2)arm.transitioning=false;
-            const min=limit.offset+(arm.transitioning?-150:limit.min)*rad;
-            const max=limit.offset+(arm.transitioning?150:limit.max)*rad;
-            if(Math.abs(limit.joint.getMinAngle()-min)>1e-8 || Math.abs(limit.joint.getMaxAngle()-max)>1e-8)
-                limit.joint.setAngleLimits(min,max);
+            if(arm.poseReversed!==null || (positive?actual>=2:actual<=-2))arm.transitioning=false;
+            const min=limit.logicalOffset+(arm.transitioning?-150:limit.min)*rad;
+            const max=limit.logicalOffset+(arm.transitioning?150:limit.max)*rad;
+            const motion=limit.joint.getAttributes().getSegments()[0].motion;
+            if(Math.abs(motion.getMinimum()-min)>1e-8 || Math.abs(motion.getMaximum()-max)>1e-8)
+                limit.joint.updateAttributes(new pdg.JointAttributes().setAngleLimits(min,max));
             arm.visible=arm.reversed || (arm.transitioning && sign*actual>2);
         }
     }

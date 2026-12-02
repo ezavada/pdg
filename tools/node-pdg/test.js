@@ -30,6 +30,33 @@
 var pdg = require('./lib/pdg');  // expected require('pdg') to work but it doesn't for "npm test"
 var assert = require('assert')
 
+// Exit in a child process so npm test checks environment teardown as well as
+// module initialization. Static sentinels must drop V8 handles before disposal.
+const exitCheck = require('child_process').spawnSync(process.execPath, ['-e', `
+    const assert = require('assert');
+    const flags = require('os').constants.dlopen;
+    if (flags && flags.RTLD_NOW !== undefined) {
+        // Resolve addon imports immediately, including host-provided OpenSSL.
+        require('module')._extensions['.node'] = (module, filename) =>
+            process.dlopen(module, filename, flags.RTLD_NOW);
+    }
+    const pdg = require(${JSON.stringify(require.resolve('./lib/pdg'))});
+    const sprite = new pdg.Sprite();
+    assert.strictEqual(sprite.rig, pdg.NoRig);
+    assert.strictEqual(pdg.NoRig.isPresent(), false);
+    const rig = new pdg.AnimationRig();
+    rig.createBone('root', {length: 20});
+    sprite.setupRig(rig);
+    assert.strictEqual(sprite.rig.getBoneCount(), 1);
+    sprite.removeRig();
+    assert.strictEqual(sprite.rig, pdg.NoRig);
+    console.log('PDG initialized and returning normally');
+`], {encoding: 'utf8', timeout: 30000});
+assert.ifError(exitCheck.error);
+assert.strictEqual(exitCheck.signal, null, 'PDG shutdown signal: ' + exitCheck.signal + '\n' + exitCheck.stderr);
+assert.strictEqual(exitCheck.status, 0, exitCheck.stdout + exitCheck.stderr);
+assert.match(exitCheck.stdout, /PDG initialized and returning normally/);
+
 // module
 assert(typeof(pdg) === 'object');
 var expectedVersion = require('fs').readFileSync(require('path').join(__dirname, 'VERSION'), 'utf8').trim();

@@ -1,4 +1,4 @@
-.TH "Deserializer" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "Deserializer" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -115,6 +115,10 @@ Deserializer \- deserialize data from a serialized data stream
 .RI "\fBVector\fP \fBdeserialize_vector\fP ()"
 .br
 .RI "deserialize a \fBVector\fP "
+.ti -1c
+.RI "\fBDrawing\fP \fBdeserializeDrawing\fP ()"
+.br
+.RI "Restore a retained drawing from the current stream position\&. "
 .ti -1c
 .RI "\fBsetDataPtr\fP (\fBMemBlock\fP data)"
 .br
@@ -633,6 +637,27 @@ a \fBVector\fP
 \fBSee also\fP
 .RS 4
 \fBSerializer\&.serialize_vector\fP 
+.RE
+.PP
+
+.SS "\fBDrawing\fP deserializeDrawing ()"
+
+.PP
+Restore a retained drawing from the current stream position\&. 
+.PP
+\fBReturns\fP
+.RS 4
+A \fBDrawing\fP whose lifetime is managed by JavaScript, or null for a null record\&. Throws for corrupt or incompatible drawing data\&. The result retains its contents independently of the \fBDeserializer\fP\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Requires a GUI build and fonts matching the saved descriptors\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBSerializer::serializeDrawing()\fP 
 .RE
 .PP
 

@@ -146,7 +146,7 @@ Result runQuality(const Options &options, bool chipmunk, const std::string &scen
         if (chain) {
             auto *previous = cell ? bodies.back() : anchors[group];
             const pdg::Point a(cell ? 1 : 0, 0), b(-1, 0);
-            previous->createPivotJoint(body, a, b);
+            previous->createJoint(body, pdg::hingeJoint(a,b));
             joints.push_back({previous, &body, a, b});
         }
         bodies.push_back(&body);

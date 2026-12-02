@@ -26,7 +26,7 @@
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
    <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -138,7 +138,6 @@ Collaboration diagram for Camera:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:aa3f3efcb2fcc75de885df29041103cd2" id="r_aa3f3efcb2fcc75de885df29041103cd2"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#aa3f3efcb2fcc75de885df29041103cd2">Camera</a> ()</td></tr>
-<tr class="memitem:a3202f90a9b6fe873698158fc1abaccca" id="r_a3202f90a9b6fe873698158fc1abaccca"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#a3202f90a9b6fe873698158fc1abaccca">animate</a> (number seconds)</td></tr>
 <tr class="memitem:ad2f3364b831f917e83942448f8565813" id="r_ad2f3364b831f917e83942448f8565813"><td class="memItemLeft"><a class="el" href="#aa3f3efcb2fcc75de885df29041103cd2">Camera</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad2f3364b831f917e83942448f8565813">clearViewBounds</a> ()</td></tr>
 <tr class="memdesc:ad2f3364b831f917e83942448f8565813"><td class="mdescLeft">&#160;</td><td class="mdescRight">Disable visible-world bounds.  <br /></td></tr>
 <tr class="memitem:a0e51641d93d744a6570cca4623e23201" id="r_a0e51641d93d744a6570cca4623e23201"><td class="memItemLeft"><a class="el" href="#aa3f3efcb2fcc75de885df29041103cd2">Camera</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0e51641d93d744a6570cca4623e23201">cutTo</a> (<a class="el" href="#aa3f3efcb2fcc75de885df29041103cd2">Camera</a> destination)</td></tr>
@@ -161,6 +160,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a283da6deb500e5eceeef9fc0a71c199f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the composited white flash opacity.  <br /></td></tr>
 <tr class="memitem:a94ac278f2187f6bdb2d582a9fd734e32" id="r_a94ac278f2187f6bdb2d582a9fd734e32"><td class="memItemLeft"><a class="el" href="classpdg_1_1_offset.html">Offset</a>&#160;</td><td class="memItemRight"><a class="el" href="#a94ac278f2187f6bdb2d582a9fd734e32">getFollowOffset</a> ()</td></tr>
 <tr class="memdesc:a94ac278f2187f6bdb2d582a9fd734e32"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the following target offset.  <br /></td></tr>
+<tr class="memitem:ad1a089c937637e20ccfdd59750abf30c" id="r_ad1a089c937637e20ccfdd59750abf30c"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#ad1a089c937637e20ccfdd59750abf30c">getInputEnabled</a> ()</td></tr>
+<tr class="memdesc:ad1a089c937637e20ccfdd59750abf30c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the stored input preference.  <br /></td></tr>
 <tr class="memitem:a2d0dd4c3d6d2d7900d37c95704d7c779" id="r_a2d0dd4c3d6d2d7900d37c95704d7c779"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#a2d0dd4c3d6d2d7900d37c95704d7c779">getLookAhead</a> ()</td></tr>
 <tr class="memdesc:a2d0dd4c3d6d2d7900d37c95704d7c779"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the following prediction horizon.  <br /></td></tr>
 <tr class="memitem:a9f84d6e7f57e2b096c3e9b2275669560" id="r_a9f84d6e7f57e2b096c3e9b2275669560"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#a9f84d6e7f57e2b096c3e9b2275669560">getOpacity</a> ()</td></tr>
@@ -181,6 +182,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:acbbc12fcff38bde5a284e31189b9a584"><td class="mdescLeft">&#160;</td><td class="mdescRight">Test whether a live target owns camera position.  <br /></td></tr>
 <tr class="memitem:a54512502e1222f9840895932c51619de" id="r_a54512502e1222f9840895932c51619de"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#a54512502e1222f9840895932c51619de">isHidden</a> ()</td></tr>
 <tr class="memdesc:a54512502e1222f9840895932c51619de"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read camera output visibility.  <br /></td></tr>
+<tr class="memitem:af03d1a0a193df36a3e97786259a9c02b" id="r_af03d1a0a193df36a3e97786259a9c02b"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#af03d1a0a193df36a3e97786259a9c02b">isInputEnabled</a> ()</td></tr>
+<tr class="memdesc:af03d1a0a193df36a3e97786259a9c02b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Test the camera's input preference and visibility.  <br /></td></tr>
 <tr class="memitem:a77fa6e3029d1043ba38ec14ea687302d" id="r_a77fa6e3029d1043ba38ec14ea687302d"><td class="memItemLeft"><a class="el" href="#aa3f3efcb2fcc75de885df29041103cd2">Camera</a>&#160;</td><td class="memItemRight"><a class="el" href="#a77fa6e3029d1043ba38ec14ea687302d">lumaFadeTo</a> (<a class="el" href="#aa3f3efcb2fcc75de885df29041103cd2">Camera</a> destination, number seconds, <a class="el" href="classpdg_1_1_image.html">Image</a> mask=null, number softness=0.1, boolean darkFirst=false, int easing=<a class="el" href="namespacepdg.html#a65995f8e145befd5e1885d9856a086a5">easeInOutQuad</a>)</td></tr>
 <tr class="memdesc:a77fa6e3029d1043ba38ec14ea687302d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reveal a live destination using a frozen luminance mask.  <br /></td></tr>
 <tr class="memitem:aa41d5982aa72e9671b14e066d8b52538" id="r_aa41d5982aa72e9671b14e066d8b52538"><td class="memItemLeft"><a class="el" href="#aa3f3efcb2fcc75de885df29041103cd2">Camera</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa41d5982aa72e9671b14e066d8b52538">matchCutTo</a> (<a class="el" href="#aa3f3efcb2fcc75de885df29041103cd2">Camera</a> destination, <a class="el" href="group___structured_data_types.html#structpdg_1_1_camera_match_cut_options">CameraMatchCutOptions</a> options)</td></tr>
@@ -193,6 +196,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a12510dfaf45032e609f1b3f31c119720"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the following deadzone relative to camera focus.  <br /></td></tr>
 <tr class="memitem:abcbffbcb095853bc01754e506faa34be" id="r_abcbffbcb095853bc01754e506faa34be"><td class="memItemLeft"><a class="el" href="#aa3f3efcb2fcc75de885df29041103cd2">Camera</a>&#160;</td><td class="memItemRight"><a class="el" href="#abcbffbcb095853bc01754e506faa34be">setFollowOffset</a> (<a class="el" href="classpdg_1_1_offset.html">Offset</a> offset)</td></tr>
 <tr class="memdesc:abcbffbcb095853bc01754e506faa34be"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classpdg_1_1_offset.html" title="offset within a 2D coordinate system">Offset</a> the world-space point tracked by following.  <br /></td></tr>
+<tr class="memitem:ac06ba8e7d6a4ec02d744cfbc1ccb1940" id="r_ac06ba8e7d6a4ec02d744cfbc1ccb1940"><td class="memItemLeft"><a class="el" href="#aa3f3efcb2fcc75de885df29041103cd2">Camera</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac06ba8e7d6a4ec02d744cfbc1ccb1940">setInputEnabled</a> (boolean enabled)</td></tr>
+<tr class="memdesc:ac06ba8e7d6a4ec02d744cfbc1ccb1940"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set this camera's input preference.  <br /></td></tr>
 <tr class="memitem:a035f539b007fc02903f5ee3abe55e240" id="r_a035f539b007fc02903f5ee3abe55e240"><td class="memItemLeft"><a class="el" href="#aa3f3efcb2fcc75de885df29041103cd2">Camera</a>&#160;</td><td class="memItemRight"><a class="el" href="#a035f539b007fc02903f5ee3abe55e240">setLookAhead</a> (number seconds)</td></tr>
 <tr class="memdesc:a035f539b007fc02903f5ee3abe55e240"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set velocity-based following prediction.  <br /></td></tr>
 <tr class="memitem:a499d6af774028d465884513d28642cb9" id="r_a499d6af774028d465884513d28642cb9"><td class="memItemLeft"><a class="el" href="#aa3f3efcb2fcc75de885df29041103cd2">Camera</a>&#160;</td><td class="memItemRight"><a class="el" href="#a499d6af774028d465884513d28642cb9">setOpacity</a> (number opacity)</td></tr>
@@ -231,8 +236,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ab98805c459af60d954546ca560090f47 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Join the following operand to the preceding parallel chain.  <br /></td></tr>
 <tr class="memitem:a0896acff3a693e471028ca1a6ffda73e pub_methods_classpdg_1_1_animated" id="r_a0896acff3a693e471028ca1a6ffda73e"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a0896acff3a693e471028ca1a6ffda73e">andThen</a> ()</td></tr>
 <tr class="memdesc:a0896acff3a693e471028ca1a6ffda73e pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Start the next timed operation after the most recently scheduled operation finishes.  <br /></td></tr>
-<tr class="memitem:ac6fb308680d98db48c6dc2ac22ce46fa pub_methods_classpdg_1_1_animated" id="r_ac6fb308680d98db48c6dc2ac22ce46fa"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#ac6fb308680d98db48c6dc2ac22ce46fa">animate</a> (number deltaSeconds)</td></tr>
-<tr class="memdesc:ac6fb308680d98db48c6dc2ac22ce46fa pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Advance programmed animation by elapsed seconds.  <br /></td></tr>
+<tr class="memitem:ad60d7a54a788772288bcd6f744b1f283 pub_methods_classpdg_1_1_animated" id="r_ad60d7a54a788772288bcd6f744b1f283"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#ad60d7a54a788772288bcd6f744b1f283">animateValueBy</a> (string name, number value, number seconds, int easing=<a class="el" href="namespacepdg.html#a65995f8e145befd5e1885d9856a086a5">easeInOutQuad</a>)</td></tr>
+<tr class="memdesc:ad60d7a54a788772288bcd6f744b1f283 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tween a registered property by a relative numeric amount.  <br /></td></tr>
+<tr class="memitem:aa64e5cce1fda65f46eae073d93c27dd5 pub_methods_classpdg_1_1_animated" id="r_aa64e5cce1fda65f46eae073d93c27dd5"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#aa64e5cce1fda65f46eae073d93c27dd5">animateValueTo</a> (string name, number value, number seconds, int easing=<a class="el" href="namespacepdg.html#a65995f8e145befd5e1885d9856a086a5">easeInOutQuad</a>)</td></tr>
+<tr class="memdesc:aa64e5cce1fda65f46eae073d93c27dd5 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Tween a registered property to an absolute numeric value.  <br /></td></tr>
 <tr class="memitem:ac5f77cb4d8473a4a18f3dadd45942b31 pub_methods_classpdg_1_1_animated" id="r_ac5f77cb4d8473a4a18f3dadd45942b31"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#ac5f77cb4d8473a4a18f3dadd45942b31">batch</a> ()</td></tr>
 <tr class="memdesc:ac5f77cb4d8473a4a18f3dadd45942b31 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Open an anonymous animation block.  <br /></td></tr>
 <tr class="memitem:ad1aee9d665ef83cd34cc2b7057bbde89 pub_methods_classpdg_1_1_animated" id="r_ad1aee9d665ef83cd34cc2b7057bbde89"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#ad1aee9d665ef83cd34cc2b7057bbde89">cancelSchedule</a> ()</td></tr>
@@ -289,6 +296,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a598b3a1b6d245dd8f64abeaf45fd2ded pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read axis-aligned logical bounds.  <br /></td></tr>
 <tr class="memitem:a992aa45c6a578895aeb65d7408577f1e pub_methods_classpdg_1_1_animated" id="r_a992aa45c6a578895aeb65d7408577f1e"><td class="memItemLeft"><a class="el" href="classpdg_1_1_offset.html">Offset</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a992aa45c6a578895aeb65d7408577f1e">getCenterOffset</a> ()</td></tr>
 <tr class="memdesc:a992aa45c6a578895aeb65d7408577f1e pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read the rotation-center offset.  <br /></td></tr>
+<tr class="memitem:a4edd9888cdb54ced4532de9371fbcbff pub_methods_classpdg_1_1_animated" id="r_a4edd9888cdb54ced4532de9371fbcbff"><td class="memItemLeft"><a class="el" href="classpdg_1_1_sound_emitter.html">SoundEmitter</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a4edd9888cdb54ced4532de9371fbcbff">getDrawingSoundEmitter</a> (string name, uint occurrence=0)</td></tr>
 <tr class="memitem:ae8888785e7371feff75ccd464f0deb4e pub_methods_classpdg_1_1_animated" id="r_ae8888785e7371feff75ccd464f0deb4e"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#ae8888785e7371feff75ccd464f0deb4e">getHeight</a> ()</td></tr>
 <tr class="memdesc:ae8888785e7371feff75ccd464f0deb4e pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Read logical height.  <br /></td></tr>
 <tr class="memitem:aa714e1609dbfece14083f67edbdaac9b pub_methods_classpdg_1_1_animated" id="r_aa714e1609dbfece14083f67edbdaac9b"><td class="memItemLeft"><a class="el" href="classpdg_1_1_point.html">Point</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#aa714e1609dbfece14083f67edbdaac9b">getLocation</a> ()</td></tr>
@@ -357,6 +365,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a333095cab3209793d23b1ad2b7b86603 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pause scheduled animations and their delays.  <br /></td></tr>
 <tr class="memitem:a9ff9e5417ac5ce0ad50fddf4b1f0e6a1 pub_methods_classpdg_1_1_animated" id="r_a9ff9e5417ac5ce0ad50fddf4b1f0e6a1"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a9ff9e5417ac5ce0ad50fddf4b1f0e6a1">playScript</a> (string name)</td></tr>
 <tr class="memdesc:a9ff9e5417ac5ce0ad50fddf4b1f0e6a1 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Instantiate a named animation script on this target.  <br /></td></tr>
+<tr class="memitem:a457802a41b580fa237d78e4491cfa02a pub_methods_classpdg_1_1_animated" id="r_a457802a41b580fa237d78e4491cfa02a"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a457802a41b580fa237d78e4491cfa02a">registerAnimatedValue</a> (string name, function getter, function setter)</td></tr>
+<tr class="memdesc:a457802a41b580fa237d78e4491cfa02a pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bind a named numeric property to synchronous accessors.  <br /></td></tr>
+<tr class="memitem:a29742e207060ecb1e71eb902097a947c pub_methods_classpdg_1_1_animated" id="r_a29742e207060ecb1e71eb902097a947c"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a29742e207060ecb1e71eb902097a947c">registerAnimatedValue</a> (string name, object object, string property)</td></tr>
+<tr class="memdesc:a29742e207060ecb1e71eb902097a947c pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Bind a named numeric property on an application object.  <br /></td></tr>
 <tr class="memitem:aa60cccef6dd0e7362edf101cc3b98cd6 pub_methods_classpdg_1_1_animated" id="r_aa60cccef6dd0e7362edf101cc3b98cd6"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#aa60cccef6dd0e7362edf101cc3b98cd6">removeAnimationHelper</a> (<a class="el" href="classpdg_1_1_i_animation_helper.html">IAnimationHelper</a> helper)</td></tr>
 <tr class="memdesc:aa60cccef6dd0e7362edf101cc3b98cd6 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Retire a specific animation helper.  <br /></td></tr>
 <tr class="memitem:ac6c2f7051f916b1b225cc6d28966f5db pub_methods_classpdg_1_1_animated" id="r_ac6c2f7051f916b1b225cc6d28966f5db"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#ac6c2f7051f916b1b225cc6d28966f5db">repeat</a> ()</td></tr>
@@ -414,8 +426,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a90029227183d5ce49e75bcedfbc66ed7 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Divide the preceding block playback rate.  <br /></td></tr>
 <tr class="memitem:ac7ef9bac5dc23cdef183a248c2447f89 pub_methods_classpdg_1_1_animated" id="r_ac7ef9bac5dc23cdef183a248c2447f89"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#ac7ef9bac5dc23cdef183a248c2447f89">speedUp</a> (number factor, number seconds, int easing=<a class="el" href="namespacepdg.html#a7bcfd1177fc1c9a7d8550e89e3776fed">linearTween</a>)</td></tr>
 <tr class="memdesc:ac7ef9bac5dc23cdef183a248c2447f89 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Increase the preceding block playback rate.  <br /></td></tr>
-<tr class="memitem:a56e7d9cafb40be94c9851694ba30052d pub_methods_classpdg_1_1_animated" id="r_a56e7d9cafb40be94c9851694ba30052d"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a56e7d9cafb40be94c9851694ba30052d">stagger</a> (number intervalSeconds)</td></tr>
-<tr class="memdesc:a56e7d9cafb40be94c9851694ba30052d pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classpdg_1_1_offset.html" title="offset within a 2D coordinate system">Offset</a> the selected block's start across successive <a class="el" href="classpdg_1_1_troupe.html" title="Animate a collection of targets with one script clock.">Troupe</a> members.  <br /></td></tr>
+<tr class="memitem:a0c436dd2330889b9c41e41cc5d41d722 pub_methods_classpdg_1_1_animated" id="r_a0c436dd2330889b9c41e41cc5d41d722"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a0c436dd2330889b9c41e41cc5d41d722">stagger</a> (number intervalSeconds, <a class="el" href="group___structured_data_types.html#structpdg_1_1_stagger_options">StaggerOptions</a> options=undefined)</td></tr>
+<tr class="memdesc:a0c436dd2330889b9c41e41cc5d41d722 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="classpdg_1_1_offset.html" title="offset within a 2D coordinate system">Offset</a> the selected block's start across successive <a class="el" href="classpdg_1_1_troupe.html" title="Animate a collection of targets with one script clock.">Troupe</a> members.  <br /></td></tr>
 <tr class="memitem:a4e1a1291fbc6804c014a893c19827fae pub_methods_classpdg_1_1_animated" id="r_a4e1a1291fbc6804c014a893c19827fae"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a4e1a1291fbc6804c014a893c19827fae">stopGrowing</a> ()</td></tr>
 <tr class="memdesc:a4e1a1291fbc6804c014a893c19827fae pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stop all programmed changes to logical size.  <br /></td></tr>
 <tr class="memitem:a381a2cb9974538e11913f9f1b2e0daae pub_methods_classpdg_1_1_animated" id="r_a381a2cb9974538e11913f9f1b2e0daae"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a381a2cb9974538e11913f9f1b2e0daae">stopIt</a> ()</td></tr>
@@ -430,6 +442,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a563b979c48649710166579236116aa5f pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Multiply logical width and height by independent factors.  <br /></td></tr>
 <tr class="memitem:ab8e6efcdf6322504cc5684376e671b8d pub_methods_classpdg_1_1_animated" id="r_ab8e6efcdf6322504cc5684376e671b8d"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#ab8e6efcdf6322504cc5684376e671b8d">triggerEvent</a> (string name)</td></tr>
 <tr class="memdesc:ab8e6efcdf6322504cc5684376e671b8d pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Emit a custom named animation event or record an event step.  <br /></td></tr>
+<tr class="memitem:af655159cd8e99748b985660fb74cfcbb pub_methods_classpdg_1_1_animated" id="r_af655159cd8e99748b985660fb74cfcbb"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#af655159cd8e99748b985660fb74cfcbb">unregisterAnimatedValue</a> (string name)</td></tr>
+<tr class="memdesc:af655159cd8e99748b985660fb74cfcbb pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release a runtime property binding while the schedule is empty.  <br /></td></tr>
 <tr class="memitem:a8b12690b3aaf58aed03f76594f6e7727 pub_methods_classpdg_1_1_animated" id="r_a8b12690b3aaf58aed03f76594f6e7727"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a8b12690b3aaf58aed03f76594f6e7727">until</a> (function evaluator)</td></tr>
 <tr class="memdesc:a8b12690b3aaf58aed03f76594f6e7727 pub_methods_classpdg_1_1_animated"><td class="mdescLeft">&#160;</td><td class="mdescRight">Finish the preceding block when its evaluator returns true.  <br /></td></tr>
 <tr class="memitem:a3e2ac57fae74ef9606ca97e81fa9a187 pub_methods_classpdg_1_1_animated" id="r_a3e2ac57fae74ef9606ca97e81fa9a187"><td class="memItemLeft"><a class="el" href="classpdg_1_1_animated.html#adaa3c6a13ebc4e9d05a751528864f969">Animated</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_animated.html#a3e2ac57fae74ef9606ca97e81fa9a187">wait</a> (number durationSeconds)</td></tr>
@@ -464,7 +478,7 @@ Additional Inherited Members</h2></td></tr>
 <p>Scene-owned cameras advance on their scene clock. Layer overrides remain available; <a class="el" href="classpdg_1_1_scene.html" title="Scene">Scene</a> describes ownership and pause behavior.</p>
 <p>See <a class="el" href="camera_output.html" title="Camera visibility, fades and transitions">Camera visibility, fades and transitions</a> for camera visibility, composed opacity, fades and crossfades.</p>
 <p><a class="el" href="classpdg_1_1_camera.html" title="Animated view owned by a Port or shared by layers.">Camera</a> inherits <a class="el" href="classpdg_1_1_event_emitter.html" title="Distributes events to event handlers.">EventEmitter</a> event handling and <a class="el" href="classpdg_1_1_animated.html" title="something that can be automatically moved, spun or resized over time.">Animated</a> movement, rotation, scale, reflection, pivots, helpers, timed chains and schedule controls. Moving its location right moves visible world content left. Rotation uses radians and is inverted in the view; zoom and scale magnify content. <a class="el" href="classpdg_1_1_camera.html" title="Animated view owned by a Port or shared by layers.">Camera</a> size is animation metadata and does not resize a viewport. For a Port-owned camera, location + centerOffset maps to the <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> anchor, in port coordinates. Anchors default to (0,0). An explicit layer camera maps its focus to the center of its stored viewport.</p>
-<p>A layer's explicit camera overrides its <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a> camera and port camera. Clearing the explicit camera restores inheritance from its <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a>, or from the current <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> for a legacy layer. Every <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> owns its camera. Attachments retain cameras; getCamera()/getEffectiveCamera() preserve shared JavaScript identity. Attached cameras advance once per runtime tick regardless of attachment count or whether a layer is paused or hidden. Scene-owned cameras advance on scene time and stop when their scene pauses. animate(seconds) additionally advances state, and is intended for manual/detached animation.</p>
+<p>A layer's explicit camera overrides its <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a> camera and port camera. Clearing the explicit camera restores inheritance from its <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a>, or from the current <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> for a legacy layer. Every <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> owns its camera. Attachments retain cameras; getCamera()/getEffectiveCamera() preserve shared JavaScript identity. Attached cameras advance once per runtime tick regardless of attachment count or whether a layer is paused or hidden. Scene-owned cameras advance on <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a> time and stop when their <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a> pauses. Standalone cameras can be registered with <a class="el" href="classpdg_1_1_scene.html#a2df3e2f40a0a0ff614dd8a85beede297" title="Advance a standalone animation using this Scene&#39;s clock.">Scene::addAnimated()</a>.</p>
 <p>Direct <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> Renderer drawing applies the camera once outside local <a class="el" href="classpdg_1_1_attributes.html" title="Container for styling and transformation attributes used in drawing operations.">Attributes</a> transforms, including nested Drawings. Layers project sprites, Parts, particles and tiles through their effective camera once. <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> clipping and clear operations remain in port coordinates. MVC Views automatically draw in screen space. For direct screen drawing, disable camera drawing temporarily and restore it in finally. <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> conversions still use the camera while drawing is disabled.</p>
 <dl class="section note"><dt>Note</dt><dd><a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> attachment and rendering require a graphics-capable build. <a class="el" href="classpdg_1_1_camera.html" title="Animated view owned by a Port or shared by layers.">Camera</a> animation and explicit layer attachments also work headlessly. <a class="el" href="classpdg_1_1_camera.html" title="Animated view owned by a Port or shared by layers.">Camera</a> zoom must stay finite and positive, and its view must have finite, nonzero scale.</dd></dl>
 <div class="fragment"><div class="line">const camera = port.getCamera();</div>
@@ -490,28 +504,11 @@ Additional Inherited Members</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="reference">Referenced by <a class="el" href="#ad2f3364b831f917e83942448f8565813">clearViewBounds()</a>, <a class="el" href="#a0e51641d93d744a6570cca4623e23201">cutTo()</a>, <a class="el" href="#af3a8f66d0eccb929a3eb3b25afa6bf05">fadeIn()</a>, <a class="el" href="#afbf4f3fd9b67ba0f4a31ea7d35345a42">fadeOut()</a>, <a class="el" href="#a3a3b7bce92ccb569f91587f5b4300ddd">fadeTo()</a>, <a class="el" href="#ae9cbf9a8c58684d76ad84e01478ca804">flash()</a>, <a class="el" href="#a3b8d13edd6596cee01c5efd1d3fa766c">follow()</a>, <a class="el" href="#a494cc5e50cd5d4f463f9ca857bf65dc2">getEffects()</a>, <a class="el" href="#a8a64b13dd41351f9d93fb966215ed91c">hide()</a>, <a class="el" href="#a77fa6e3029d1043ba38ec14ea687302d">lumaFadeTo()</a>, <a class="el" href="#aa41d5982aa72e9671b14e066d8b52538">matchCutTo()</a>, <a class="el" href="#ab58621d2dccf57b7b74a0a5f079d6a39">matchFadeTo()</a>, <a class="el" href="#a12510dfaf45032e609f1b3f31c119720">setDeadzone()</a>, <a class="el" href="#abcbffbcb095853bc01754e506faa34be">setFollowOffset()</a>, <a class="el" href="#a035f539b007fc02903f5ee3abe55e240">setLookAhead()</a>, <a class="el" href="#a499d6af774028d465884513d28642cb9">setOpacity()</a>, <a class="el" href="#ac404424bde490eaebea6f0affb68ab8b">setPixelSnapping()</a>, <a class="el" href="#aef596850a486115502889d9e47868434">setSmoothing()</a>, <a class="el" href="#ad47beabd29751d8bfdd5f23850fbdf94">setViewBounds()</a>, <a class="el" href="#a7cc7cf037900f9f9e7034b0c445d6501">setViewport()</a>, <a class="el" href="#ada2c5828b310fc1d557574ca6f1cd630">setZoom()</a>, <a class="el" href="#a9110038d6472c129642bd937c7067f44">show()</a>, <a class="el" href="#a43ba8eedc51b6a45d8836a2b6cf08db8">stopFollowing()</a>, <a class="el" href="#a98bf5035572c390e424ffba4b2b451ce">transitionTo()</a>, <a class="el" href="#a81a358f53cc34ae1f91057c86fc06eef">whipPanTo()</a>, <a class="el" href="#a09d29f3c6a92faeaa165e618d1d4243f">zoom()</a>, and <a class="el" href="#ac20b59ec0510577ec5f1513d6287ddb0">zoomTo()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="#ad2f3364b831f917e83942448f8565813">clearViewBounds()</a>, <a class="el" href="#a0e51641d93d744a6570cca4623e23201">cutTo()</a>, <a class="el" href="#af3a8f66d0eccb929a3eb3b25afa6bf05">fadeIn()</a>, <a class="el" href="#afbf4f3fd9b67ba0f4a31ea7d35345a42">fadeOut()</a>, <a class="el" href="#a3a3b7bce92ccb569f91587f5b4300ddd">fadeTo()</a>, <a class="el" href="#ae9cbf9a8c58684d76ad84e01478ca804">flash()</a>, <a class="el" href="#a3b8d13edd6596cee01c5efd1d3fa766c">follow()</a>, <a class="el" href="#a494cc5e50cd5d4f463f9ca857bf65dc2">getEffects()</a>, <a class="el" href="#a8a64b13dd41351f9d93fb966215ed91c">hide()</a>, <a class="el" href="#a77fa6e3029d1043ba38ec14ea687302d">lumaFadeTo()</a>, <a class="el" href="#aa41d5982aa72e9671b14e066d8b52538">matchCutTo()</a>, <a class="el" href="#ab58621d2dccf57b7b74a0a5f079d6a39">matchFadeTo()</a>, <a class="el" href="#a12510dfaf45032e609f1b3f31c119720">setDeadzone()</a>, <a class="el" href="#abcbffbcb095853bc01754e506faa34be">setFollowOffset()</a>, <a class="el" href="#ac06ba8e7d6a4ec02d744cfbc1ccb1940">setInputEnabled()</a>, <a class="el" href="#a035f539b007fc02903f5ee3abe55e240">setLookAhead()</a>, <a class="el" href="#a499d6af774028d465884513d28642cb9">setOpacity()</a>, <a class="el" href="#ac404424bde490eaebea6f0affb68ab8b">setPixelSnapping()</a>, <a class="el" href="#aef596850a486115502889d9e47868434">setSmoothing()</a>, <a class="el" href="#ad47beabd29751d8bfdd5f23850fbdf94">setViewBounds()</a>, <a class="el" href="#a7cc7cf037900f9f9e7034b0c445d6501">setViewport()</a>, <a class="el" href="#ada2c5828b310fc1d557574ca6f1cd630">setZoom()</a>, <a class="el" href="#a9110038d6472c129642bd937c7067f44">show()</a>, <a class="el" href="#a43ba8eedc51b6a45d8836a2b6cf08db8">stopFollowing()</a>, <a class="el" href="#a98bf5035572c390e424ffba4b2b451ce">transitionTo()</a>, <a class="el" href="#a81a358f53cc34ae1f91057c86fc06eef">whipPanTo()</a>, <a class="el" href="#a09d29f3c6a92faeaa165e618d1d4243f">zoom()</a>, and <a class="el" href="#ac20b59ec0510577ec5f1513d6287ddb0">zoomTo()</a>.</p>
 
 </div>
 </div>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a3202f90a9b6fe873698158fc1abaccca" name="a3202f90a9b6fe873698158fc1abaccca"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3202f90a9b6fe873698158fc1abaccca">&#9670;&#160;</a></span>animate()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">boolean animate </td>
-          <td>(</td>
-          <td class="paramtype">number</td>          <td class="paramname"><span class="paramname"><em>seconds</em></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="ad2f3364b831f917e83942448f8565813" name="ad2f3364b831f917e83942448f8565813"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad2f3364b831f917e83942448f8565813">&#9670;&#160;</a></span>clearViewBounds()</h2>
 
@@ -790,7 +787,7 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Access the camera-owned transient animation stage. </p>
-<dl class="section return"><dt>Returns</dt><dd>The same retained <a class="el" href="classpdg_1_1_camera.html" title="Animated view owned by a Port or shared by layers.">Camera</a> stage on repeated calls. C++ returns a borrowed reference; JavaScript receives a retained handle. The owner advances this stage once on each <a class="el" href="#a3202f90a9b6fe873698158fc1abaccca">animate()</a> call. It cannot be attached to a port/layer or own nested effects. Play ordinary scripts here to preserve controller position. The stage is composed into rendering around the view anchor before bounds and pixel snapping. Its script controls operate independently; do not additionally animate it while its owner is updating. Its native playback state is included in camera snapshots. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The same retained <a class="el" href="classpdg_1_1_camera.html" title="Animated view owned by a Port or shared by layers.">Camera</a> stage on repeated calls. C++ returns a borrowed reference; JavaScript receives a retained handle. The owner advances this stage once per <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a> update. It cannot be attached to a port/layer or own nested effects. Play ordinary scripts here to preserve controller position. The stage is composed into rendering around the view anchor before bounds and pixel snapping. Its script controls operate independently; do not additionally animate it while its owner is updating. Its native playback state is included in camera snapshots. </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="camera_controllers.html" title="Camera following, effects and split-screen">Camera following, effects and split-screen</a> </dd></dl>
 
 <p class="reference">References <a class="el" href="#aa3f3efcb2fcc75de885df29041103cd2">Camera()</a>.</p>
@@ -836,6 +833,27 @@ Additional Inherited Members</h2></td></tr>
 <p>Read the following target offset. </p>
 <dl class="section return"><dt>Returns</dt><dd>A copy of the world-space offset. </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="camera_controllers.html" title="Camera following, effects and split-screen">Camera following, effects and split-screen</a> </dd></dl>
+
+</div>
+</div>
+<a id="ad1a089c937637e20ccfdd59750abf30c" name="ad1a089c937637e20ccfdd59750abf30c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad1a089c937637e20ccfdd59750abf30c">&#9670;&#160;</a></span>getInputEnabled()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">boolean getInputEnabled </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Read the stored input preference. </p>
+<dl class="section return"><dt>Returns</dt><dd>The preference, including while hidden. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ac06ba8e7d6a4ec02d744cfbc1ccb1940" title="Set this camera&#39;s input preference.">setInputEnabled()</a>, <a class="el" href="#af03d1a0a193df36a3e97786259a9c02b" title="Test the camera&#39;s input preference and visibility.">isInputEnabled()</a> </dd></dl>
 
 </div>
 </div>
@@ -1063,6 +1081,27 @@ Additional Inherited Members</h2></td></tr>
 <p>Visibility is independent of layer visibility and camera opacity.</p>
 <dl class="section return"><dt>Returns</dt><dd>True when output is hidden, otherwise false. </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="camera_output.html" title="Camera visibility, fades and transitions">Camera visibility, fades and transitions</a> </dd></dl>
+
+</div>
+</div>
+<a id="af03d1a0a193df36a3e97786259a9c02b" name="af03d1a0a193df36a3e97786259a9c02b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af03d1a0a193df36a3e97786259a9c02b">&#9670;&#160;</a></span>isInputEnabled()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">boolean isInputEnabled </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Test the camera's input preference and visibility. </p>
+<dl class="section return"><dt>Returns</dt><dd>True when enabled and not hidden. <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a>, layer-group and transition eligibility must also hold for pointer delivery. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#ad1a089c937637e20ccfdd59750abf30c" title="Read the stored input preference.">getInputEnabled()</a>, <a class="el" href="classpdg_1_1_port.html#aee2f08d2f0f671e07a6dff499eea108e" title="Find a camera under a port-coordinate point.">Port.getCameraAt()</a> </dd></dl>
 
 </div>
 </div>
@@ -1360,6 +1399,42 @@ Additional Inherited Members</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>This camera for chaining. </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="camera_controllers.html" title="Camera following, effects and split-screen">Camera following, effects and split-screen</a> </dd></dl>
+
+<p class="reference">References <a class="el" href="#aa3f3efcb2fcc75de885df29041103cd2">Camera()</a>.</p>
+
+</div>
+</div>
+<a id="ac06ba8e7d6a4ec02d744cfbc1ccb1940" name="ac06ba8e7d6a4ec02d744cfbc1ccb1940"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac06ba8e7d6a4ec02d744cfbc1ccb1940">&#9670;&#160;</a></span>setInputEnabled()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#aa3f3efcb2fcc75de885df29041103cd2">Camera</a> setInputEnabled </td>
+          <td>(</td>
+          <td class="paramtype">boolean</td>          <td class="paramname"><span class="paramname"><em>enabled</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set this camera's input preference. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">enabled</td><td>Whether visible views through this camera may receive pointer input. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>This camera for chaining.</dd></dl>
+<p>New cameras enable input. Hidden cameras always reject input, even when this preference is true. Showing a camera restores eligibility according to the stored preference. Disabling input leaves rendering and simulation running, useful for a spectator view, decorative minimap or gameplay view behind a pause menu.</p>
+<p>This is an immediate runtime setting; it is not scheduled or saved in camera snapshots. <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a> and layer-group input switches also gate their layers. Active transition destinations remain ineligible until the existing transition handoff. The switch controls <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> picking and camera-under-pointer queries. Global raw pointer events and <a class="el" href="classpdg_1_1_input_manager.html" title="Resolve physical controls and virtual UI sources into named game actions.">InputManager</a> action contexts remain independent.</p>
+<div class="fragment"><div class="line">const camera = scene.getCamera();</div>
+<div class="line">camera.setInputEnabled(false); // Keep drawing while a menu handles input.</div>
+<div class="line">camera.hide().setInputEnabled(true);</div>
+<div class="line">// The preference is true, but the hidden camera still cannot receive input.</div>
+<div class="line">camera.show();</div>
+</div><!-- fragment --> <dl class="section see"><dt>See also</dt><dd><a class="el" href="#ad1a089c937637e20ccfdd59750abf30c" title="Read the stored input preference.">getInputEnabled()</a>, <a class="el" href="#af03d1a0a193df36a3e97786259a9c02b" title="Test the camera&#39;s input preference and visibility.">isInputEnabled()</a>, <a class="el" href="#a8a64b13dd41351f9d93fb966215ed91c" title="Hide camera output and picking.">hide()</a>, <a class="el" href="classpdg_1_1_port.html#aee2f08d2f0f671e07a6dff499eea108e" title="Find a camera under a port-coordinate point.">Port.getCameraAt()</a> </dd></dl>
 
 <p class="reference">References <a class="el" href="#aa3f3efcb2fcc75de885df29041103cd2">Camera()</a>.</p>
 

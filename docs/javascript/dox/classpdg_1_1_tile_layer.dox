@@ -6,6 +6,8 @@ namespace pdg { /**
 \brief efficiently handles large tile datasets, useful for backgrounds, terrains, etc...
 
 
+\warning The modern 16-bit grid API is experimental and unstable; its API and rendering behavior may change without backward compatibility. See \ref tilegrid for packed cells, hex layers, and shared layer groups. The byte-based API documented below is outside this designation.
+
 Capabilities
 ------------
 

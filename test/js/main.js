@@ -513,7 +513,7 @@ function SetUpGreyGuyIK(sprite, worldScale) {
         throw new Error("Grey Guy IK: " + sprite.getAnimationRigError());
     }
     var foot = sprite.getAnimationBoneTransform('front_foot', pdg.animationSpace_World);
-    var footArt = sprite.getAnimationBindingTransform('p_foot_idle_0', pdg.animationSpace_World);
+    var footArt = sprite.getRigObjectTransform('p_foot_idle_0', pdg.animationSpace_World);
     var lift = 32 * worldScale;
 
     // The idle foot's visible sole is 15 pixels below its image pivot, with its
@@ -556,12 +556,16 @@ function SetUpGreyGuyIK(sprite, worldScale) {
             root: 'front_thigh', middle: 'front_shin', tip: 'front_foot',
             // Omitted lengths follow this frame's authored joint offsets.
             targetX: foot.x, targetY: foot.y + 8 * worldScale,
-            space: pdg.animationSpace_World,
-            bendDirection: 1,
-            stretch: pdg.animationIK_NoStretch,
-            matchOrientation: true, targetRotation: foot.rotation
+            targetRotation: foot.rotation
         }
     };
+    gGreyGuyIK.orientationModifier=sprite.addAnimationModifier(function(view) {
+        const demo=gGreyGuyIK;if(!demo.modifier)return;
+        const foot=view.getTransform(demo.config.tip,pdg.animationSpace_World);
+        const parent=view.getTransform(demo.config.middle,pdg.animationSpace_World);
+        const angle=demo.config.targetRotation-foot.rotation;
+        view.rotateLocal(demo.config.tip,Math.atan2(Math.sin(angle),Math.cos(angle))*(parent.scaleX*parent.scaleY<0?-1:1));
+    },pdg.animationStage_PostConstraint);
     gGreyGuyIK.contact.lockPlatform(gGreyGuyIK.config.targetX, gGreyGuyIK.config.targetY,
         1, GreyGuyRockFrame());
     console.log("Grey Guy: the rock rises after the zoom, then gently slides. Press I to compare IK with authored idle.");
@@ -596,13 +600,11 @@ function SyncGreyGuyIK() {
     // Leave the authored foot alone until the rising surface reaches its sole.
     if (demo.enabled && demo.config.targetY < demo.idleFootY) {
         if (demo.modifier === null) {
-            demo.modifier = demo.sprite.addAnimationIK(demo.config);
-        } else {
-            demo.sprite.setAnimationIKTarget(demo.modifier,
-                demo.config.targetX, demo.config.targetY, pdg.animationSpace_World);
+            demo.modifier = demo.sprite.createIK([demo.config.root,demo.config.middle,demo.config.tip]);
         }
+        demo.modifier.setTarget(new pdg.Point(demo.config.targetX,demo.config.targetY),pdg.partSpace_World);
     } else if (demo.modifier !== null) {
-        demo.sprite.removeAnimationModifier(demo.modifier);
+        demo.modifier.dispose();
         demo.modifier = null;
     }
 }

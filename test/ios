@@ -24,6 +24,7 @@ usage() {
     echo "  --headless    build and run the non-GUI unit specs"
     echo "  --non-gui     alias for --headless"
     echo "  --no-build    install/run the existing simulator build"
+    echo "  --typescript-screen  launch the compiled TypeScript MVC example"
     echo "  --prepare     build/install only (used by interactive page navigation)"
     echo "  spec-name     build and run one unit spec, for example: serialization"
     echo
@@ -78,6 +79,9 @@ elif [[ "$1" == "--ui" ]]; then
         echo "Only one UI test name may follow --ui." >&2
         exit 2
     fi
+elif [[ "$1" == "--typescript-screen" ]]; then
+    MODE="typescript-screen"
+    APP_ARGS=(--typescript-screen)
 elif [[ "$1" == "--unit" ]]; then
     shift
     APP_ARGS=("$@")
@@ -145,6 +149,16 @@ xcrun simctl install "$DEVICE_ID" "$APP"
 if [[ "$PREPARE_ONLY" == yes ]]; then
     echo "PDG_IOS_PREPARED=$DEVICE_ID"
     exit 0
+fi
+
+if [[ "$MODE" == "typescript-screen" ]]; then
+    if [[ ! -f "$PDG_ROOT/build/typescript/examples/runtime-screen-main.js" ]]; then
+        echo "Build TypeScript first: npm run build --prefix tools/typescript" >&2
+        exit 2
+    fi
+    open -a Simulator --args -CurrentDeviceUDID "$DEVICE_ID"
+    xcrun simctl launch --terminate-running-process "$DEVICE_ID" "$BUNDLE_ID" --typescript-screen
+    exit $?
 fi
 
 if [[ "$MODE" == "ui" ]]; then

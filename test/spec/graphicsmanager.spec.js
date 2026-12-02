@@ -59,6 +59,18 @@ describe("GraphicsManager", function() {
   });
 
   describe("Screen Management", function() {
+    it("requests main-window focus and rejects offscreen targets", function() {
+      var surface = gfx.createOffscreenPort(new pdg.Rect(16, 16));
+      expect(surface).toBeDefined();
+      try {
+        expect(gfx.requestWindowFocus(surface)).toBe(false);
+        expect(typeof gfx.requestWindowFocus()).toBe('boolean');
+        expect(typeof gfx.isApplicationFocused()).toBe('boolean');
+      } finally {
+        gfx.closeGraphicsPort(surface);
+      }
+    });
+
     it("can get number of screens", function() {
       var numScreens = gfx.getNumScreens();
       expect(typeof numScreens).toBe('number');

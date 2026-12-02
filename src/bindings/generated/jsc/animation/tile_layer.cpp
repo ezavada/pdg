@@ -89,6 +89,25 @@ namespace pdg
             { "clear", TileLayer_Clear, kJSPropertyAttributeDontDelete },
             { "blockEvent", TileLayer_BlockEvent, kJSPropertyAttributeDontDelete },
             { "unblockEvent", TileLayer_UnblockEvent, kJSPropertyAttributeDontDelete },
+            { "setDrawTileCallback", TileLayer_SetDrawTileCallback, kJSPropertyAttributeDontDelete },
+            { "setPostDrawTileCallback", TileLayer_SetPostDrawTileCallback, kJSPropertyAttributeDontDelete },
+            { "loadGridChunk", TileLayer_LoadGridChunk, kJSPropertyAttributeDontDelete },
+            { "loadGridRegion", TileLayer_LoadGridRegion, kJSPropertyAttributeDontDelete },
+            { "setGridAnimation", TileLayer_SetGridAnimation, kJSPropertyAttributeDontDelete },
+            { "setGridIndexShift", TileLayer_SetGridIndexShift, kJSPropertyAttributeDontDelete },
+            { "setGridCallbackPadding", TileLayer_SetGridCallbackPadding, kJSPropertyAttributeDontDelete },
+            { "getGridDrawnCount", TileLayer_GetGridDrawnCount, kJSPropertyAttributeDontDelete },
+            { "getGridCoveredCount", TileLayer_GetGridCoveredCount, kJSPropertyAttributeDontDelete },
+            { "configureTileGrid", TileLayer_ConfigureTileGrid, kJSPropertyAttributeDontDelete },
+            { "configureHexGrid", TileLayer_ConfigureHexGrid, kJSPropertyAttributeDontDelete },
+            { "setGridOrigin", TileLayer_SetGridOrigin, kJSPropertyAttributeDontDelete },
+            { "defineGridSheet", TileLayer_DefineGridSheet, kJSPropertyAttributeDontDelete },
+            { "setGridCell", TileLayer_SetGridCell, kJSPropertyAttributeDontDelete },
+            { "getGridCell", TileLayer_GetGridCell, kJSPropertyAttributeDontDelete },
+            { "clearGridCell", TileLayer_ClearGridCell, kJSPropertyAttributeDontDelete },
+            { "clearGrid", TileLayer_ClearGrid, kJSPropertyAttributeDontDelete },
+            { "gridToWorld", TileLayer_GridToWorld, kJSPropertyAttributeDontDelete },
+            { "worldToGrid", TileLayer_WorldToGrid, kJSPropertyAttributeDontDelete },
             { "setQueryBits", TileLayer_SetQueryBits, kJSPropertyAttributeDontDelete },
             { "getQueryBits", TileLayer_GetQueryBits, kJSPropertyAttributeDontDelete },
             { "setCamera", TileLayer_SetCamera, kJSPropertyAttributeDontDelete },
@@ -148,13 +167,15 @@ namespace pdg
             { "portToLayerVector", TileLayer_PortToLayerVector, kJSPropertyAttributeDontDelete },
             { "portToLayerRect", TileLayer_PortToLayerRect, kJSPropertyAttributeDontDelete },
             { "portToLayerQuad", TileLayer_PortToLayerQuad, kJSPropertyAttributeDontDelete },
+            { "getHoverEnabled", TileLayer_GetHoverEnabled, kJSPropertyAttributeDontDelete },
+            { "setHoverEnabled", TileLayer_SetHoverEnabled, kJSPropertyAttributeDontDelete },
 #endif
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
             { "setGravity", TileLayer_SetGravity, kJSPropertyAttributeDontDelete },
             { "setUseChipmunkPhysics", TileLayer_SetUseChipmunkPhysics, kJSPropertyAttributeDontDelete },
             { "setStaticLayer", TileLayer_SetStaticLayer, kJSPropertyAttributeDontDelete },
             { "setDamping", TileLayer_SetDamping, kJSPropertyAttributeDontDelete },
-            { "getSpace", TileLayer_GetSpace, kJSPropertyAttributeDontDelete },
+            { "_getChipmunkSpace", TileLayer_GetSpace, kJSPropertyAttributeDontDelete },
 #endif
             { "setWorldSize", TileLayer_SetWorldSize, kJSPropertyAttributeDontDelete },
             { "getWorldSize", TileLayer_GetWorldSize, kJSPropertyAttributeDontDelete },
@@ -179,6 +200,7 @@ namespace pdg
             { "onFadeInComplete", TileLayer_OnFadeInComplete, kJSPropertyAttributeDontDelete },
             { "onFadeOutComplete", TileLayer_OnFadeOutComplete, kJSPropertyAttributeDontDelete },
             { "onMouseEnter", TileLayer_OnMouseEnter, kJSPropertyAttributeDontDelete },
+            { "onMouseMove", TileLayer_OnMouseMove, kJSPropertyAttributeDontDelete },
             { "onMouseLeave", TileLayer_OnMouseLeave, kJSPropertyAttributeDontDelete },
             { "onMouseDown", TileLayer_OnMouseDown, kJSPropertyAttributeDontDelete },
             { "onMouseUp", TileLayer_OnMouseUp, kJSPropertyAttributeDontDelete },
@@ -200,7 +222,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "TileLayer";
-            definition.staticFunctions = TileLayer_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("TileLayer", TileLayer_staticFunctions);
             definition.staticValues = TileLayer_staticValues;
             definition.callAsConstructor = TileLayer_new;
             jsClass = JSClassCreate(&definition);
@@ -325,6 +347,37 @@ namespace pdg
     }
 #ifndef PDG_NO_GUI
 
+    JSValueRef TileLayer_GetHoverEnabled(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        if (argumentCount != 0)
+            return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0); return JSValueMakeBoolean(ctx, self->getHoverEnabled());
+    }
+    JSValueRef TileLayer_SetHoverEnabled(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        if (argumentCount >= 1 && !JSValueIsBoolean(ctx, arguments[1 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 1, "a boolean (""enabled"")");
+        bool enabled = (argumentCount<1) ? true : JSValueToBoolean(ctx, arguments[1 -1]); self->setHoverEnabled(enabled); return JSValueMakeUndefined(ctx);
+    }
     JSValueRef TileLayer_GetSpritePort(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
     {
         TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
@@ -717,6 +770,703 @@ namespace pdg
     }
 #endif
 
+    JSValueRef TileLayer_LoadGridChunk(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        try
+        {
+            if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""chunkQValue"")");
+            double chunkQValue = JSValueToNumber(ctx, arguments[1 -1], exception);if(!std::isfinite(chunkQValue)||chunkQValue<INT32_MIN||chunkQValue>INT32_MAX||std::floor(chunkQValue)!=chunkQValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected signed integer chunkQ" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }const int32_t chunkQ=int32_t(chunkQValue);if (argumentCount < 2 || !JSValueIsNumber(ctx, arguments[2 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""chunkRValue"")");
+            double chunkRValue = JSValueToNumber(ctx, arguments[2 -1], exception);if(!std::isfinite(chunkRValue)||chunkRValue<INT32_MIN||chunkRValue>INT32_MAX||std::floor(chunkRValue)!=chunkRValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected signed integer chunkR" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }
+            const int32_t chunkR=int32_t(chunkRValue);const uint8* data=nullptr;size_t size=0;if(argumentCount<3||!GetUint8ArrayData(arguments[2],data,size))
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "Expected Uint8Array" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }
+            self->loadGridChunk(chunkQ,chunkR,data,size);return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef TileLayer_SetGridIndexShift(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        try
+        {
+            if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""shiftValue"")");
+            double shiftValue = JSValueToNumber(ctx, arguments[1 -1], exception);if(!std::isfinite(shiftValue)||shiftValue<0||shiftValue>4294967295.0||std::floor(shiftValue)!=shiftValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected unsigned integer shift" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }
+            const uint32_t shift=uint32_t(shiftValue);self->setGridIndexShift(shift);return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef TileLayer_GetGridDrawnCount(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        return JSValueMakeNumber(ctx, self->getGridDrawnCount());
+    }
+    JSValueRef TileLayer_GetGridCoveredCount(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        return JSValueMakeNumber(ctx, self->getGridCoveredCount());
+    }
+    JSValueRef TileLayer_SetGridCallbackPadding(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        try
+        {
+            if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""worldUnits"")");
+            double worldUnits = JSValueToNumber(ctx, arguments[1 -1], exception);self->setGridCallbackPadding(worldUnits);return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef TileLayer_SetGridAnimation(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        try
+        {
+            if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""slotValue"")");
+            double slotValue = JSValueToNumber(ctx, arguments[1 -1], exception);if(!std::isfinite(slotValue)||slotValue<0||slotValue>4294967295.0||std::floor(slotValue)!=slotValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected unsigned integer slot" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }
+            const uint32_t slot=uint32_t(slotValue);const uint8* data=nullptr;size_t size=0;if(argumentCount<2||!GetUint8ArrayData(arguments[1],data,size))
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "Expected Uint8Array" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }
+            if(size%4||size>16384)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Invalid animation bytes" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }
+            std::vector<TileGrid::Frame> frames;for(size_t i=0;i<size;i+=4)
+            {
+                uint16_t tile=uint16_t(data[i])|(uint16_t(data[i+1])<<8),ms=uint16_t(data[i+2])|(uint16_t(data[i+3])<<8);frames.push_back(
+                {
+                    tile,ms/1000.
+                }
+                );
+            }
+            self->setGridAnimation(slot,frames);return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef TileLayer_SetDrawTileCallback(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        try
+        {
+            if(!argumentCount||JSValueIsNull(ctx, arguments[0])||JSValueIsUndefined(ctx, arguments[0]))
+            {
+                self->setDrawTileCallback(
+                {
+                }
+                );return JSValueMakeUndefined(ctx);
+            }
+            else
+            {
+                JSObjectRef callback = JSValueToObject(ctx, arguments[1 -1], exception);
+                if (!callback || !JSObjectIsFunction(ctx, callback) )
+                    return JSC_ThrowArgTypeException(ctx, exception, 1, "a function (""callback"")");self->setDrawTileCallback(MakeTileDrawCallback(callback));return JSValueMakeUndefined(ctx);
+            }
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef TileLayer_SetPostDrawTileCallback(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        try
+        {
+            if(!argumentCount||JSValueIsNull(ctx, arguments[0])||JSValueIsUndefined(ctx, arguments[0]))
+            {
+                self->setPostDrawTileCallback(
+                {
+                }
+                );return JSValueMakeUndefined(ctx);
+            }
+            else
+            {
+                JSObjectRef callback = JSValueToObject(ctx, arguments[1 -1], exception);
+                if (!callback || !JSObjectIsFunction(ctx, callback) )
+                    return JSC_ThrowArgTypeException(ctx, exception, 1, "a function (""callback"")");self->setPostDrawTileCallback(MakeTileDrawCallback(callback));return JSValueMakeUndefined(ctx);
+            }
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef TileLayer_LoadGridRegion(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        try
+        {
+            if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""qValue"")");
+            double qValue = JSValueToNumber(ctx, arguments[1 -1], exception);if(!std::isfinite(qValue)||qValue<INT32_MIN||qValue>INT32_MAX||std::floor(qValue)!=qValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected signed integer q" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }const int32_t q=int32_t(qValue);if (argumentCount < 2 || !JSValueIsNumber(ctx, arguments[2 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""rValue"")");
+            double rValue = JSValueToNumber(ctx, arguments[2 -1], exception);if(!std::isfinite(rValue)||rValue<INT32_MIN||rValue>INT32_MAX||std::floor(rValue)!=rValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected signed integer r" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }const int32_t r=int32_t(rValue);if (argumentCount < 3 || !JSValueIsNumber(ctx, arguments[3 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""widthValue"")");
+            double widthValue = JSValueToNumber(ctx, arguments[3 -1], exception);if(!std::isfinite(widthValue)||widthValue<0||widthValue>4294967295.0||std::floor(widthValue)!=widthValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected unsigned integer width" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }const uint32_t width=uint32_t(widthValue);if (argumentCount < 4 || !JSValueIsNumber(ctx, arguments[4 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 4, "a number (""heightValue"")");
+            double heightValue = JSValueToNumber(ctx, arguments[4 -1], exception);if(!std::isfinite(heightValue)||heightValue<0||heightValue>4294967295.0||std::floor(heightValue)!=heightValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected unsigned integer height" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }const uint32_t height=uint32_t(heightValue);
+            const uint8* data=nullptr;size_t size=0;if(argumentCount<5||!GetUint8ArrayData(arguments[4],data,size))
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "Expected Uint8Array" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }
+            if(uint64_t(width)*height>1048576||size!=uint64_t(width)*height*2)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Grid region byte length mismatch" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }
+            std::vector<uint16_t> words(size/2);for(size_t i=0;i<words.size();++i)words[i]=uint16_t(data[2*i])|(uint16_t(data[2*i+1])<<8);self->loadGridRegion(q,r,width,height,words);return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << e.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef TileLayer_ConfigureTileGrid(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        try
+        {
+            if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""width"")");
+            double width = JSValueToNumber(ctx, arguments[1 -1], exception); if (argumentCount < 2 || !JSValueIsNumber(ctx, arguments[2 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""height"")");
+            double height = JSValueToNumber(ctx, arguments[2 -1], exception); if (argumentCount >= 3 && !JSValueIsNumber(ctx, arguments[3 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""sheetSide"")");
+            unsigned long sheetSide = (argumentCount<3) ? 8 : pdg::JSC_NumberToUint32(JSValueToNumber(ctx, arguments[3 -1], exception)); self->configureTileGrid(width,height,sheetSide); return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef TileLayer_ConfigureHexGrid(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        try
+        {
+            if (!JSValueIsBoolean(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a boolean (""pointy"")");
+            bool pointy = JSValueToBoolean(ctx, arguments[1 -1]); if (argumentCount < 2 || !JSValueIsNumber(ctx, arguments[2 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""radius"")");
+            double radius = JSValueToNumber(ctx, arguments[2 -1], exception); if (argumentCount >= 3 && !JSValueIsNumber(ctx, arguments[3 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""sheetSide"")");
+            unsigned long sheetSide = (argumentCount<3) ? 8 : pdg::JSC_NumberToUint32(JSValueToNumber(ctx, arguments[3 -1], exception)); self->configureHexGrid(pointy,radius,sheetSide); return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef TileLayer_SetGridOrigin(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        try
+        {
+            pdg::Point origin;
+            auto origin_isPoint = JSC_ValueIsPoint(ctx, arguments[1 -1], origin, exception);
+            if (!origin_isPoint.has_value()) { return JSValueMakeNull(ctx); }
+            if (!*origin_isPoint)
+            {
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "Point", arguments[1 -1]);
+            };
+            self->setGridOrigin(origin); return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef TileLayer_DefineGridSheet(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        try
+        {
+            Image* image = 0;
+            if (JSValueIsObject(ctx, arguments[1 -1]))
+            {
+                JSObjectRef image_ = JSValueToObject(ctx, arguments[1 -1], exception);
+                image = Image_getCppObject(image_);
+            }
+            if (!image)
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""Image"" (""image"")"); if (argumentCount < 2 || !JSValueIsNumber(ctx, arguments[2 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""sourceWidthValue"")");
+            double sourceWidthValue = JSValueToNumber(ctx, arguments[2 -1], exception);if(!std::isfinite(sourceWidthValue)||sourceWidthValue<INT32_MIN||sourceWidthValue>INT32_MAX||std::floor(sourceWidthValue)!=sourceWidthValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected signed integer sourceWidth" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }const int32_t sourceWidth=int32_t(sourceWidthValue); if (argumentCount < 3 || !JSValueIsNumber(ctx, arguments[3 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""sourceHeightValue"")");
+            double sourceHeightValue = JSValueToNumber(ctx, arguments[3 -1], exception);if(!std::isfinite(sourceHeightValue)||sourceHeightValue<INT32_MIN||sourceHeightValue>INT32_MAX||std::floor(sourceHeightValue)!=sourceHeightValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected signed integer sourceHeight" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }const int32_t sourceHeight=int32_t(sourceHeightValue); if (argumentCount >= 4 && !JSValueIsNumber(ctx, arguments[4 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 4, "a number (""side"")");
+            unsigned long side = (argumentCount<4) ? 8 : pdg::JSC_NumberToUint32(JSValueToNumber(ctx, arguments[4 -1], exception)); self->defineGridSheet(image,sourceWidth,sourceHeight,side); return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef TileLayer_SetGridCell(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        try
+        {
+            if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""qValue"")");
+            double qValue = JSValueToNumber(ctx, arguments[1 -1], exception);if(!std::isfinite(qValue)||qValue<INT32_MIN||qValue>INT32_MAX||std::floor(qValue)!=qValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected signed integer q" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }const int32_t q=int32_t(qValue); if (argumentCount < 2 || !JSValueIsNumber(ctx, arguments[2 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""rValue"")");
+            double rValue = JSValueToNumber(ctx, arguments[2 -1], exception);if(!std::isfinite(rValue)||rValue<INT32_MIN||rValue>INT32_MAX||std::floor(rValue)!=rValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected signed integer r" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }const int32_t r=int32_t(rValue); if (argumentCount < 3 || !JSValueIsNumber(ctx, arguments[3 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""wordValue"")");
+            double wordValue = JSValueToNumber(ctx, arguments[3 -1], exception);if(!std::isfinite(wordValue)||wordValue<0||wordValue>4294967295.0||std::floor(wordValue)!=wordValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected unsigned integer word" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }
+            const uint32_t word=uint32_t(wordValue); self->setGridCell(q,r,word); return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef TileLayer_GetGridCell(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        try
+        {
+            if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""qValue"")");
+            double qValue = JSValueToNumber(ctx, arguments[1 -1], exception);if(!std::isfinite(qValue)||qValue<INT32_MIN||qValue>INT32_MAX||std::floor(qValue)!=qValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected signed integer q" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }const int32_t q=int32_t(qValue); if (argumentCount < 2 || !JSValueIsNumber(ctx, arguments[2 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""rValue"")");
+            double rValue = JSValueToNumber(ctx, arguments[2 -1], exception);if(!std::isfinite(rValue)||rValue<INT32_MIN||rValue>INT32_MAX||std::floor(rValue)!=rValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected signed integer r" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }
+            const int32_t r=int32_t(rValue); return JSValueMakeNumber(ctx, self->getGridCell(q,r));
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef TileLayer_ClearGridCell(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        try
+        {
+            if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""qValue"")");
+            double qValue = JSValueToNumber(ctx, arguments[1 -1], exception);if(!std::isfinite(qValue)||qValue<INT32_MIN||qValue>INT32_MAX||std::floor(qValue)!=qValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected signed integer q" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }const int32_t q=int32_t(qValue); if (argumentCount < 2 || !JSValueIsNumber(ctx, arguments[2 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""rValue"")");
+            double rValue = JSValueToNumber(ctx, arguments[2 -1], exception);if(!std::isfinite(rValue)||rValue<INT32_MIN||rValue>INT32_MAX||std::floor(rValue)!=rValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected signed integer r" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }
+            const int32_t r=int32_t(rValue); self->clearGridCell(q,r); return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef TileLayer_ClearGrid(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        try { self->clearGrid(); return JSValueMakeUndefined(ctx); }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef TileLayer_GridToWorld(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        try
+        {
+            if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""qValue"")");
+            double qValue = JSValueToNumber(ctx, arguments[1 -1], exception);if(!std::isfinite(qValue)||qValue<INT32_MIN||qValue>INT32_MAX||std::floor(qValue)!=qValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected signed integer q" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }const int32_t q=int32_t(qValue); if (argumentCount < 2 || !JSValueIsNumber(ctx, arguments[2 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""rValue"")");
+            double rValue = JSValueToNumber(ctx, arguments[2 -1], exception);if(!std::isfinite(rValue)||rValue<INT32_MIN||rValue>INT32_MAX||std::floor(rValue)!=rValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "Expected signed integer r" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx);return JSValueMakeNull(ctx);
+            }
+            const int32_t r=int32_t(rValue); auto value=self->gridToWorld(q,r); return JSC_PointToValue(ctx, value, exception);
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef TileLayer_WorldToGrid(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        try
+        {
+            pdg::Point world;
+            auto world_isPoint = JSC_ValueIsPoint(ctx, arguments[1 -1], world, exception);
+            if (!world_isPoint.has_value()) { return JSValueMakeNull(ctx); }
+            if (!*world_isPoint)
+            {
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "Point", arguments[1 -1]);
+            };
+            auto value=self->worldToGrid(world); return JSC_PointToValue(ctx, value, exception);
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
     JSValueRef TileLayer_SetQueryBits(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
     {
         TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
@@ -1998,22 +2748,33 @@ namespace pdg
         }
 
         ;
-        if (argumentCount < 2)
-            return JSC_ThrowArgCountException(ctx, exception, argumentCount, 2, true);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""width"")");
-        int32 width = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[1 -1], exception));
-        if (!JSValueIsNumber(ctx, arguments[2 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""height"")");
-        int32 height = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[2 -1], exception));
-        if (argumentCount >= 3 && !JSValueIsBoolean(ctx, arguments[3 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 3, "a boolean (""repeatingX"")");
-        bool repeatingX = (argumentCount<3) ? false : JSValueToBoolean(ctx, arguments[3 -1]);
-        if (argumentCount >= 4 && !JSValueIsBoolean(ctx, arguments[4 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 4, "a boolean (""repeatingY"")");
-        bool repeatingY = (argumentCount<4) ? false : JSValueToBoolean(ctx, arguments[4 -1]);
-        self->setWorldSize(width, height, repeatingX, repeatingY);
-        return JSValueMakeUndefined(ctx);
+        try
+        {
+            if (argumentCount < 2)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 2, true);
+            if (!JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""width"")");
+            int32 width = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[1 -1], exception));
+            if (!JSValueIsNumber(ctx, arguments[2 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""height"")");
+            int32 height = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[2 -1], exception));
+            if (argumentCount >= 3 && !JSValueIsBoolean(ctx, arguments[3 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 3, "a boolean (""repeatingX"")");
+            bool repeatingX = (argumentCount<3) ? false : JSValueToBoolean(ctx, arguments[3 -1]);
+            if (argumentCount >= 4 && !JSValueIsBoolean(ctx, arguments[4 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 4, "a boolean (""repeatingY"")");
+            bool repeatingY = (argumentCount<4) ? false : JSValueToBoolean(ctx, arguments[4 -1]);
+            self->setWorldSize(width, height, repeatingX, repeatingY);
+            return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+
     }
     JSValueRef TileLayer_GetWorldSize(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
     {
@@ -2044,17 +2805,28 @@ namespace pdg
         }
 
         ;
-        if (argumentCount < 2)
-            return JSC_ThrowArgCountException(ctx, exception, argumentCount, 2, true);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""x"")");
-        int32 x = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[1 -1], exception));
-        if (!JSValueIsNumber(ctx, arguments[2 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""y"")");
-        int32 y = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[2 -1], exception));
-        uint8 tileType;
-        tileType = self->getTileTypeAt(x, y);
-        return JSValueMakeNumber(ctx, tileType);
+        try
+        {
+            if (argumentCount < 2)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 2, true);
+            if (!JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""x"")");
+            int32 x = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[1 -1], exception));
+            if (!JSValueIsNumber(ctx, arguments[2 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""y"")");
+            int32 y = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[2 -1], exception));
+            uint8 tileType;
+            tileType = self->getTileTypeAt(x, y);
+            return JSValueMakeNumber(ctx, tileType);
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+
     }
     JSValueRef TileLayer_GetTileTypeAndFacingAt(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
     {
@@ -2068,32 +2840,43 @@ namespace pdg
         }
 
         ;
-        if (argumentCount < 2)
-            return JSC_ThrowArgCountException(ctx, exception, argumentCount, 2, true);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""x"")");
-        int32 x = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[1 -1], exception));
-        if (!JSValueIsNumber(ctx, arguments[2 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""y"")");
-        int32 y = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[2 -1], exception));
-        uint8 tileType;
-        TileLayer::TFacing facing;
-        tileType = self->getTileTypeAt(x, y, &facing);
-        if (self->mUseFacing || self->mUseFlipping)
+        try
         {
-            if (self->mUseFlipping && (!self->mFlipHoriz || !self->mFlipVert))
+            if (argumentCount < 2)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 2, true);
+            if (!JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""x"")");
+            int32 x = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[1 -1], exception));
+            if (!JSValueIsNumber(ctx, arguments[2 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""y"")");
+            int32 y = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[2 -1], exception));
+            uint8 tileType;
+            TileLayer::TFacing facing;
+            tileType = self->getTileTypeAt(x, y, &facing);
+            if (self->mUseFacing || self->mUseFlipping)
             {
-                tileType &= 0x7f;
+                if (self->mUseFlipping && (!self->mFlipHoriz || !self->mFlipVert))
+                {
+                    tileType &= 0x7f;
+                }
+                else
+                {
+                    tileType &= 0x3f;
+                }
             }
-            else
-            {
-                tileType &= 0x3f;
-            }
+            JSObjectRef tileInfo = JSC_ObjectCreateEmpty(ctx, 0);
+            JSObjectSetProperty(ctx, tileInfo, ((symbol_tileType) ? symbol_tileType : symbol_tileType = JSStringCreateWithUTF8CString("tileType")), JSValueMakeNumber(ctx, tileType), kJSPropertyAttributeNone, exception);
+            JSObjectSetProperty(ctx, tileInfo, ((symbol_facing) ? symbol_facing : symbol_facing = JSStringCreateWithUTF8CString("facing")), JSValueMakeNumber(ctx, facing), kJSPropertyAttributeNone, exception);
+            return tileInfo;
         }
-        JSObjectRef tileInfo = JSC_ObjectCreateEmpty(ctx, 0);
-        JSObjectSetProperty(ctx, tileInfo, ((symbol_tileType) ? symbol_tileType : symbol_tileType = JSStringCreateWithUTF8CString("tileType")), JSValueMakeNumber(ctx, tileType), kJSPropertyAttributeNone, exception);
-        JSObjectSetProperty(ctx, tileInfo, ((symbol_facing) ? symbol_facing : symbol_facing = JSStringCreateWithUTF8CString("facing")), JSValueMakeNumber(ctx, facing), kJSPropertyAttributeNone, exception);
-        return tileInfo;
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+
     }
     JSValueRef TileLayer_DefineTileSet(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
     {
@@ -2107,30 +2890,41 @@ namespace pdg
         }
 
         ;
-        if (argumentCount < 3)
-            return JSC_ThrowArgCountException(ctx, exception, argumentCount, 3, true);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""tileWidth"")");
-        int32 tileWidth = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[1 -1], exception));
-        if (!JSValueIsNumber(ctx, arguments[2 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""tileHeight"")");
-        int32 tileHeight = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[2 -1], exception));
-        Image* tiles = 0;
-        if (JSValueIsObject(ctx, arguments[3 -1]))
+        try
         {
-            JSObjectRef tiles_ = JSValueToObject(ctx, arguments[3 -1], exception);
-            tiles = Image_getCppObject(tiles_);
+            if (argumentCount < 3)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 3, true);
+            if (!JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""tileWidth"")");
+            int32 tileWidth = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[1 -1], exception));
+            if (!JSValueIsNumber(ctx, arguments[2 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""tileHeight"")");
+            int32 tileHeight = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[2 -1], exception));
+            Image* tiles = 0;
+            if (JSValueIsObject(ctx, arguments[3 -1]))
+            {
+                JSObjectRef tiles_ = JSValueToObject(ctx, arguments[3 -1], exception);
+                tiles = Image_getCppObject(tiles_);
+            }
+            if (!tiles)
+                return JSC_ThrowArgTypeException(ctx, exception, 3, "an object of type ""Image"" (""tiles"")");
+            if (argumentCount >= 4 && !JSValueIsBoolean(ctx, arguments[4 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 4, "a boolean (""hasTransparency"")");
+            bool hasTransparency = (argumentCount<4) ? true : JSValueToBoolean(ctx, arguments[4 -1]);
+            if (argumentCount >= 5 && !JSValueIsBoolean(ctx, arguments[5 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 5, "a boolean (""flipTiles"")");
+            bool flipTiles = (argumentCount<5) ? false : JSValueToBoolean(ctx, arguments[5 -1]);
+            self->defineTileSet(tileWidth, tileHeight, tiles, hasTransparency, flipTiles);
+            return JSValueMakeUndefined(ctx);
         }
-        if (!tiles)
-            return JSC_ThrowArgTypeException(ctx, exception, 3, "an object of type ""Image"" (""tiles"")");
-        if (argumentCount >= 4 && !JSValueIsBoolean(ctx, arguments[4 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 4, "a boolean (""hasTransparency"")");
-        bool hasTransparency = (argumentCount<4) ? true : JSValueToBoolean(ctx, arguments[4 -1]);
-        if (argumentCount >= 5 && !JSValueIsBoolean(ctx, arguments[5 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 5, "a boolean (""flipTiles"")");
-        bool flipTiles = (argumentCount<5) ? false : JSValueToBoolean(ctx, arguments[5 -1]);
-        self->defineTileSet(tileWidth, tileHeight, tiles, hasTransparency, flipTiles);
-        return JSValueMakeUndefined(ctx);
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+
     }
     JSValueRef TileLayer_LoadMapData(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
     {
@@ -2144,117 +2938,130 @@ namespace pdg
         }
 
         ;
-        if (argumentCount < 1)
-            return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1, true);
-        if (argumentCount >= 2 && !JSValueIsNumber(ctx, arguments[2 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""mapWidth"")");
-        long mapWidth = (argumentCount<2) ? 0 : pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[2 -1], exception));
-        if (argumentCount >= 3 && !JSValueIsNumber(ctx, arguments[3 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""mapHeight"")");
-        long mapHeight = (argumentCount<3) ? 0 : pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[3 -1], exception));
-        if (argumentCount >= 4 && !JSValueIsNumber(ctx, arguments[4 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 4, "a number (""dstX"")");
-        long dstX = (argumentCount<4) ? 0 : pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[4 -1], exception));
-        if (argumentCount >= 5 && !JSValueIsNumber(ctx, arguments[5 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 5, "a number (""dstY"")");
-        long dstY = (argumentCount<5) ? 0 : pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[5 -1], exception));
-        if (mapWidth < 0 || mapHeight < 0 || dstX < 0 || dstY < 0)
+        try
         {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "negative tile map dimensions" << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-        }
-        if (mapWidth > self->mWorldWidth)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "argument 2 (mapWidth) is larger than world width" << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-        }
-        if (mapWidth > self->mWorldWidth - dstX)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "mapWidth + dstX is larger than world width" << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-        }
-        if (mapHeight > self->mWorldHeight)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "argument 3 (mapHeight) is larger than world height" << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-        }
-        if (mapHeight > self->mWorldHeight - dstY)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "mapHeight + dstY is larger than world height" << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-        }
-        if (!IsUint8Array(arguments[0]) && !JSValueIsObjectOfClass(ctx, arguments[0], MemBlock_class()))
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "argument 1 (data) must be either a Uint8Array or an object of type MemBlock" << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-        }
-        if (IsUint8Array(arguments[0]))
-        {
-            size_t bytes = 0;
-            const uint8* ptr = nullptr;
-            if (!GetUint8ArrayData(arguments[0], ptr, bytes))
+            if (argumentCount < 1)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1, true);
+            if (argumentCount >= 2 && !JSValueIsNumber(ctx, arguments[2 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""mapWidth"")");
+            long mapWidth = (argumentCount<2) ? 0 : pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[2 -1], exception));
+            if (argumentCount >= 3 && !JSValueIsNumber(ctx, arguments[3 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""mapHeight"")");
+            long mapHeight = (argumentCount<3) ? 0 : pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[3 -1], exception));
+            if (argumentCount >= 4 && !JSValueIsNumber(ctx, arguments[4 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 4, "a number (""dstX"")");
+            long dstX = (argumentCount<4) ? 0 : pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[4 -1], exception));
+            if (argumentCount >= 5 && !JSValueIsNumber(ctx, arguments[5 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 5, "a number (""dstY"")");
+            long dstY = (argumentCount<5) ? 0 : pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[5 -1], exception));
+            if(mapWidth==0)mapWidth=self->mWorldWidth-dstX;
+            if(mapHeight==0)mapHeight=self->mWorldHeight-dstY;
+            if (mapWidth < 0 || mapHeight < 0 || dstX < 0 || dstY < 0)
             {
                 std::ostringstream excpt_;
-                excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "expected an attached, non-shared Uint8Array" << "')";
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "negative tile map dimensions" << "')";
                 JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
                 return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
             }
-            if (bytes > UINT32_MAX)
+            if (mapWidth > self->mWorldWidth)
             {
                 std::ostringstream excpt_;
-                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "byte array exceeds the supported size" << "')";
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "argument 2 (mapWidth) is larger than world width" << "')";
                 JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
                 return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
             }
-            if (bytes < ((size_t)mapWidth * (size_t)mapHeight))
+            if (mapWidth > self->mWorldWidth - dstX)
             {
                 std::ostringstream excpt_;
-                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "argument 1 (data) is insufficient, please check mapWidth and mapHeight against data size" << "')";
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "mapWidth + dstX is larger than world width" << "')";
                 JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
                 return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
             }
-            self->loadMapData(ptr, mapWidth, mapHeight, dstX, dstY);
+            if (mapHeight > self->mWorldHeight)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "argument 3 (mapHeight) is larger than world height" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+            }
+            if (mapHeight > self->mWorldHeight - dstY)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "mapHeight + dstY is larger than world height" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+            }
+            if (!IsUint8Array(arguments[0]) && !JSValueIsObjectOfClass(ctx, arguments[0], MemBlock_class()))
+            {
+                std::ostringstream excpt_;
+                excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "argument 1 (data) must be either a Uint8Array or an object of type MemBlock" << "')";
+                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+            }
+            if (IsUint8Array(arguments[0]))
+            {
+                size_t bytes = 0;
+                const uint8* ptr = nullptr;
+                if (!GetUint8ArrayData(arguments[0], ptr, bytes))
+                {
+                    std::ostringstream excpt_;
+                    excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "expected an attached, non-shared Uint8Array" << "')";
+                    JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                    return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+                }
+                if (bytes > UINT32_MAX)
+                {
+                    std::ostringstream excpt_;
+                    excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "byte array exceeds the supported size" << "')";
+                    JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                    return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+                }
+                if (bytes < ((size_t)mapWidth * (size_t)mapHeight))
+                {
+                    std::ostringstream excpt_;
+                    excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "argument 1 (data) is insufficient, please check mapWidth and mapHeight against data size" << "')";
+                    JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                    return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+                }
+                self->loadMapData(ptr, mapWidth, mapHeight, dstX, dstY);
 
+            }
+            else
+            {
+                if (!JSValueIsObjectOfClass(ctx, arguments[0], MemBlock_class()))
+                {
+                    std::ostringstream excpt_;
+                    excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "expected Uint8Array or MemBlock" << "')";
+                    JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                    return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+                }
+                MemBlock* memBlock = 0;
+                if (JSValueIsObject(ctx, arguments[1 -1]))
+                {
+                    JSObjectRef memBlock_ = JSValueToObject(ctx, arguments[1 -1], exception);
+                    memBlock = MemBlock_getCppObject(memBlock_);
+                }
+                if (!memBlock)
+                    return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""MemBlock"" (""memBlock"")");
+                if (memBlock->bytes < ((size_t)mapWidth * (size_t)mapHeight))
+                {
+                    std::ostringstream excpt_;
+                    excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "argument 1 (data) is insufficient, please check mapWidth and mapHeight against data size" << "')";
+                    JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+                    return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+                }
+                self->loadMapData((uint8*)memBlock->ptr, mapWidth, mapHeight, dstX, dstY);
+            }
+            return JSValueMakeUndefined(ctx);
         }
-        else
+        catch(const std::exception& error)
         {
-            if (!JSValueIsObjectOfClass(ctx, arguments[0], MemBlock_class()))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "throw "<< "TypeError" << "('" << "Type Error: " << "expected Uint8Array or MemBlock" << "')";
-                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-                return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-            }
-            MemBlock* memBlock = 0;
-            if (JSValueIsObject(ctx, arguments[1 -1]))
-            {
-                JSObjectRef memBlock_ = JSValueToObject(ctx, arguments[1 -1], exception);
-                memBlock = MemBlock_getCppObject(memBlock_);
-            }
-            if (!memBlock)
-                return JSC_ThrowArgTypeException(ctx, exception, 1, "an object of type ""MemBlock"" (""memBlock"")");
-            if (memBlock->bytes < ((size_t)mapWidth * (size_t)mapHeight))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "argument 1 (data) is insufficient, please check mapWidth and mapHeight against data size" << "')";
-                JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-                return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
-            }
-            self->loadMapData((uint8*)memBlock->ptr, mapWidth, mapHeight, dstX, dstY);
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
         }
-        return JSValueMakeUndefined(ctx);
+
     }
     JSValueRef TileLayer_GetMapData(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
     {
@@ -2268,60 +3075,41 @@ namespace pdg
         }
 
         ;
-        if (argumentCount >= 1 && !JSValueIsNumber(ctx, arguments[1 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""mapWidth"")");
-        long mapWidth = (argumentCount<1) ? self->mWorldWidth : pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[1 -1], exception));
-        if (argumentCount >= 2 && !JSValueIsNumber(ctx, arguments[2 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""mapHeight"")");
-        long mapHeight = (argumentCount<2) ? self->mWorldHeight : pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[2 -1], exception));
-        if (argumentCount >= 3 && !JSValueIsNumber(ctx, arguments[3 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""srcX"")");
-        long srcX = (argumentCount<3) ? 0 : pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[3 -1], exception));
-        if (argumentCount >= 4 && !JSValueIsNumber(ctx, arguments[4 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 4, "a number (""srcY"")");
-        long srcY = (argumentCount<4) ? 0 : pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[4 -1], exception));
-        if (mapWidth > self->mWorldWidth)
+        try
+        {
+            if (argumentCount >= 1 && !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""mapWidth"")");
+            long mapWidth = (argumentCount<1) ? self->mWorldWidth : pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[1 -1], exception));
+            if (argumentCount >= 2 && !JSValueIsNumber(ctx, arguments[2 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""mapHeight"")");
+            long mapHeight = (argumentCount<2) ? self->mWorldHeight : pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[2 -1], exception));
+            if (argumentCount >= 3 && !JSValueIsNumber(ctx, arguments[3 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""srcX"")");
+            long srcX = (argumentCount<3) ? 0 : pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[3 -1], exception));
+            if (argumentCount >= 4 && !JSValueIsNumber(ctx, arguments[4 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 4, "a number (""srcY"")");
+            long srcY = (argumentCount<4) ? 0 : pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[4 -1], exception));
+            if(mapWidth==0)mapWidth=self->mWorldWidth-srcX;if(mapHeight==0)mapHeight=self->mWorldHeight-srcY;
+            uint8* dataPtr=self->getMapData(mapWidth,mapHeight,srcX,srcY);
+            MemBlock* memBlock=new MemBlock(reinterpret_cast<char*>(dataPtr),size_t(mapWidth)*mapHeight,true);
+            if (!memBlock) return JSValueMakeNull(ctx);
+            if (!memBlock->mMemBlockScriptObj)
+            {
+                return MemBlock_newFromCpp(ctx, memBlock);
+            }
+            else
+            {
+                return memBlock->mMemBlockScriptObj;
+            };
+        }
+        catch(const std::exception& error)
         {
             std::ostringstream excpt_;
-            excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "argument 1 (mapWidth) is larger than world width" << "')";
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
             JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
             return JSValueMakeNull(ctx);
         }
-        if ((mapWidth + srcX) > self->mWorldWidth)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "mapWidth + srcX is larger than world width" << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx);
-        }
-        if (mapHeight > self->mWorldHeight)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "argument 2 (mapHeight) is larger than world height" << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx);
-        }
-        if ((mapHeight + srcY) > self->mWorldHeight)
-        {
-            std::ostringstream excpt_;
-            excpt_ << "throw "<< "RangeError" << "('" << "Range Error: " << "mapHeight + srcY is larger than world height" << "')";
-            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
-            return JSValueMakeNull(ctx);
-        }
-        const uint8* dataPtr = self->getMapData(mapWidth, mapHeight, srcX, srcY);
-        size_t bufferSize = mapWidth * mapHeight;
-        uint8* ptr = (uint8*) std::malloc(bufferSize);
-        std::memcpy(ptr, dataPtr, bufferSize);
-        MemBlock* memBlock = new MemBlock((char*)ptr, bufferSize, true);
-        if (!memBlock) return JSValueMakeNull(ctx);
-        if (!memBlock->mMemBlockScriptObj)
-        {
-            return MemBlock_newFromCpp(ctx, memBlock);
-        }
-        else
-        {
-            return memBlock->mMemBlockScriptObj;
-        };
+
     }
     JSValueRef TileLayer_GetTileSetImage(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
     {
@@ -2377,22 +3165,33 @@ namespace pdg
         }
 
         ;
-        if (argumentCount < 3)
-            return JSC_ThrowArgCountException(ctx, exception, argumentCount, 3, true);
-        if (!JSValueIsNumber(ctx, arguments[1 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""x"")");
-        int32 x = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[1 -1], exception));
-        if (!JSValueIsNumber(ctx, arguments[2 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""y"")");
-        int32 y = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[2 -1], exception));
-        if (!JSValueIsNumber(ctx, arguments[3 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""t"")");
-        uint32 t = pdg::JSC_NumberToUint32(JSValueToNumber(ctx, arguments[3 -1], exception));
-        if (argumentCount >= 4 && !JSValueIsNumber(ctx, arguments[4 -1]))
-            return JSC_ThrowArgTypeException(ctx, exception, 4, "a number (""facing"")");
-        unsigned long facing = (argumentCount<4) ? (uint32) TileLayer::facing_Ignore : pdg::JSC_NumberToUint32(JSValueToNumber(ctx, arguments[4 -1], exception));
-        self->setTileTypeAt(x, y, t, (TileLayer::TFacing) facing);
-        return JSValueMakeUndefined(ctx);
+        try
+        {
+            if (argumentCount < 3)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 3, true);
+            if (!JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""x"")");
+            int32 x = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[1 -1], exception));
+            if (!JSValueIsNumber(ctx, arguments[2 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""y"")");
+            int32 y = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[2 -1], exception));
+            if (!JSValueIsNumber(ctx, arguments[3 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""t"")");
+            uint32 t = pdg::JSC_NumberToUint32(JSValueToNumber(ctx, arguments[3 -1], exception));
+            if (argumentCount >= 4 && !JSValueIsNumber(ctx, arguments[4 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 4, "a number (""facing"")");
+            unsigned long facing = (argumentCount<4) ? (uint32) TileLayer::facing_Ignore : pdg::JSC_NumberToUint32(JSValueToNumber(ctx, arguments[4 -1], exception));
+            self->setTileTypeAt(x, y, t, (TileLayer::TFacing) facing);
+            return JSValueMakeUndefined(ctx);
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+
     }
     JSValueRef TileLayer_CheckCollision(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
     {
@@ -2786,6 +3585,33 @@ namespace pdg
         };
     }
 
+    JSValueRef TileLayer_OnMouseMove(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << "Layer is disposed" << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+
+        ;
+        if (argumentCount != 1)
+            return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);JSObjectRef func = JSValueToObject(ctx, arguments[1 -1], exception);
+        if (!func || !JSObjectIsFunction(ctx, func) )
+            return JSC_ThrowArgTypeException(ctx, exception, 1, "a function (""func"")");
+        auto* handler=new ScriptTouchEventHandler(func,pdg::Sprite::touch_MouseMove);
+        self->addHandler(handler,pdg::eventType_SpriteTouch);if (!handler) return JSValueMakeNull(ctx);
+        if (!handler->mIEventHandlerScriptObj)
+        {
+            return IEventHandler_newFromCpp(ctx, handler);
+        }
+        else
+        {
+            return handler->mIEventHandlerScriptObj;
+        };
+    }
     JSValueRef TileLayer_OnMouseEnter(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
     {
         TileLayer* self=static_cast<TileLayer*>(JSObjectGetPrivate(thisObject));

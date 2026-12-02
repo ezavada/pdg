@@ -1,4 +1,4 @@
-.TH "Part" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "Part" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -15,9 +15,6 @@ Inherits \fBAnimated\fP\&.
 
 .in +1c
 .ti -1c
-.RI "boolean \fBanimate\fP (number deltaSeconds)"
-.br
-.ti -1c
 .RI "\fBPart\fP \fBattachSprite\fP (\fBSprite\fP child, int placement, \fBPart\fP childMount)"
 .br
 .RI "Mount an independent \fBSprite\fP on this \fBPart\fP\&. "
@@ -26,45 +23,29 @@ Inherits \fBAnimated\fP\&.
 .br
 .RI "Mount an independent \fBSprite\fP on this \fBPart\fP\&. "
 .ti -1c
-.RI "\fBPart\fP \fBbindToAnimationBinding\fP (string name)"
-.br
-.RI "Follow an authored binding\&. "
-.ti -1c
-.RI "\fBPart\fP \fBbindToAnimationSocket\fP (string name)"
-.br
-.RI "Follow an authored socket\&. "
-.ti -1c
 .RI "\fBPart\fP \fBbindToBone\fP (uint boneId)"
 .br
 .RI "Follow a bone while preserving local offsets\&. "
+.ti -1c
+.RI "\fBPart\fP \fBbindToRigObject\fP (string name)"
+.br
+.RI "Follow an authored binding\&. "
+.ti -1c
+.RI "\fBPart\fP \fBbindToSocket\fP (string name)"
+.br
+.RI "Follow an authored socket\&. "
 .ti -1c
 .RI "\fBPart\fP \fBclearContent\fP ()"
 .br
 .RI "Remove artwork from the \fBPart\fP\&. "
 .ti -1c
-.RI "\fBPart\fP \fBclearIKLimits\fP ()"
+.RI "\fBPart\fP \fBclearDrawingUpdater\fP ()"
 .br
-.RI "Remove this joint's IK rotation limits\&. "
-.ti -1c
-.RI "\fBPart\fP \fBclearIKTarget\fP ()"
-.br
-.RI "Stop this root’s scheduled IK controller\&. "
-.ti -1c
-.RI "\fBPart\fP \fBclearJiggle\fP ()"
-.br
-.RI "Remove jiggle and restore the underlying programmed rotations\&. "
+.RI "Remove the updater and release its callback while retaining current artwork\&. "
 .ti -1c
 .RI "\fBPart\fP \fBdetachSprite\fP ()"
 .br
 .RI "Release a mounted \fBSprite\fP\&. "
-.ti -1c
-.RI "string \fBgetAnimationBindingName\fP ()"
-.br
-.RI "Read the followed authored binding name\&. "
-.ti -1c
-.RI "string \fBgetAnimationSocketName\fP ()"
-.br
-.RI "Read the followed authored socket name\&. "
 .ti -1c
 .RI "\fBSprite\fP \fBgetAttachedSprite\fP ()"
 .br
@@ -82,41 +63,20 @@ Inherits \fBAnimated\fP\&.
 .br
 .RI "Read the artwork bounds\&. "
 .ti -1c
-.RI "\fBFABRIKResult\fP \fBgetFABRIKResult\fP ()"
+.RI "\fBSoundEmitter\fP \fBgetDrawingSoundEmitter\fP (string name, uint occurrence=0)"
 .br
-.RI "Return the latest scheduled FABRIK diagnostics\&. "
+.ti -1c
+.RI "string \fBgetDrawingUpdateError\fP ()"
+.br
+.RI "Return the latest preparation error, or an empty string\&. "
 .ti -1c
 .RI "uint \fBgetId\fP ()"
 .br
 .RI "Read the \fBPart\fP ID in its current owner\&. "
 .ti -1c
-.RI "string \fBgetIKError\fP ()"
+.RI "\fBJoint\fP \fBgetJoint\fP ()"
 .br
-.RI "Read a scheduled IK configuration error\&. "
-.ti -1c
-.RI "number \fBgetIKMaxAngle\fP ()"
-.br
-.RI "Read the maximum local IK rotation\&. "
-.ti -1c
-.RI "number \fBgetIKMinAngle\fP ()"
-.br
-.RI "Read the minimum local IK rotation\&. "
-.ti -1c
-.RI "string \fBgetJiggleError\fP ()"
-.br
-.RI "Return the last chain jiggle or FABRIK evaluation error\&. "
-.ti -1c
-.RI "\fBPartJiggleOptions\fP \fBgetJiggleOptions\fP ()"
-.br
-.RI "Return an independent configuration record\&. "
-.ti -1c
-.RI "\fBJiggleResult\fP \fBgetJiggleResult\fP ()"
-.br
-.RI "Return the most recently evaluated jiggle diagnostics\&. "
-.ti -1c
-.RI "\fBJiggleState\fP \fBgetJiggleState\fP ()"
-.br
-.RI "Return an independent numerical state snapshot\&. "
+.RI "Read the connection to this element's parent\&. "
 .ti -1c
 .RI "string \fBgetName\fP ()"
 .br
@@ -124,7 +84,15 @@ Inherits \fBAnimated\fP\&.
 .ti -1c
 .RI "\fBPart\fP \fBgetParentPart\fP ()"
 .br
-.RI "Read the explicit \fBPart\fP parent\&. "
+.RI "Read the explicit or skeletal \fBPart\fP parent\&. "
+.ti -1c
+.RI "string \fBgetRigObjectName\fP ()"
+.br
+.RI "Read the followed authored binding name\&. "
+.ti -1c
+.RI "string \fBgetSocketName\fP ()"
+.br
+.RI "Read the followed authored socket name\&. "
 .ti -1c
 .RI "\fBSprite\fP \fBgetSprite\fP ()"
 .br
@@ -138,17 +106,13 @@ Inherits \fBAnimated\fP\&.
 .br
 .RI "Test whether artwork is assigned\&. "
 .ti -1c
-.RI "boolean \fBhasIKLimits\fP ()"
+.RI "boolean \fBhasDrawingUpdater\fP ()"
 .br
-.RI "Check whether this joint has IK rotation limits\&. "
+.RI "Return whether an updater is installed, including a failed updater\&. "
 .ti -1c
-.RI "boolean \fBhasIKTarget\fP ()"
+.RI "\fBPart\fP \fBinvalidateDrawing\fP ()"
 .br
-.RI "Check whether this \fBPart\fP owns a scheduled IK controller\&. "
-.ti -1c
-.RI "boolean \fBhasJiggle\fP ()"
-.br
-.RI "Return whether this \fBPart\fP owns a jiggle controller\&. "
+.RI "Request preparation and clear a previous updater error for retry\&. "
 .ti -1c
 .RI "boolean \fBisAttached\fP ()"
 .br
@@ -158,22 +122,6 @@ Inherits \fBAnimated\fP\&.
 .br
 .RI "Test for a current direct bone binding\&. "
 .ti -1c
-.RI "boolean \fBisIKDriven\fP ()"
-.br
-.RI "Check whether this \fBPart\fP owns a physical IK controller\&. "
-.ti -1c
-.RI "boolean \fBisIKTargetReached\fP ()"
-.br
-.RI "Check whether the scheduled IK controller has reached its target\&. "
-.ti -1c
-.RI "boolean \fBisJiggleEnabled\fP ()"
-.br
-.RI "Return whether jiggle is enabled\&. "
-.ti -1c
-.RI "\fBPart\fP \fBkickJiggle\fP (\fBPartJiggleKick\fP kick)"
-.br
-.RI "Add angular or target velocity\&. "
-.ti -1c
 .RI "\fBremoveCollider\fP ()"
 .br
 .RI "Remove this owner’s collider\&. "
@@ -182,57 +130,17 @@ Inherits \fBAnimated\fP\&.
 .br
 .RI "Detach the optional physics body\&. "
 .ti -1c
-.RI "\fBPart\fP \fBresetJiggle\fP ()"
-.br
-.RI "Reseed jiggle from the desired pose or target\&. "
-.ti -1c
 .RI "\fBPart\fP \fBsetDrawing\fP (\fBDrawing\fP drawing)"
 .br
 .RI "Assign editable \fBDrawing\fP artwork\&. "
 .ti -1c
-.RI "\fBPart\fP \fBsetFABRIKTarget\fP (\fBPart\fP[] chain, \fBPoint\fP target, \fBPartFABRIKOptions\fP options=undefined)"
+.RI "\fBPart\fP \fBsetDrawingUpdater\fP (function callback, \fBPartDrawingUpdateOptions\fP options)"
 .br
-.RI "Solve or schedule a contiguous independent \fBPart\fP chain; chain excludes the receiver\&. "
-.ti -1c
-.RI "\fBPart\fP \fBsetIKDriveTarget\fP (\fBPart\fP middle, \fBPart\fP tip, \fBPoint\fP target, number maxForce, number maxTorque, int space=\fBpartSpace_World\fP, int bendDirection=1, number influence=1, number frequency=4, number dampingRatio=1)"
-.br
-.RI "Drive a two-segment \fBPart\fP chain toward an IK target using bounded forces and torques\&. "
-.ti -1c
-.RI "\fBPart\fP \fBsetIKLimits\fP (number minAngle, number maxAngle)"
-.br
-.RI "Limit this joint's local rotation when solving \fBPart\fP IK\&. "
-.ti -1c
-.RI "\fBPart\fP \fBsetIKLimits\fP (\fBPhysicsConstraint\fP constraint)"
-.br
-.RI "Share a live physical rotary limit with this IK joint\&. "
-.ti -1c
-.RI "\fBPart\fP \fBsetIKTarget\fP (\fBPart\fP middle, \fBPart\fP tip, \fBPoint\fP target, int space=\fBpartSpace_World\fP, int bendDirection=1, number influence=1)"
-.br
-.RI "Maintain a target for a contiguous two-segment \fBPart\fP chain\&. "
+.RI "Update retained artwork when its twist dependencies change\&. "
 .ti -1c
 .RI "\fBPart\fP \fBsetImage\fP (\fBImage\fP image, \fBRect\fP localBounds)"
 .br
 .RI "Assign an image to a local rectangle\&. "
-.ti -1c
-.RI "\fBPart\fP \fBsetJiggle\fP (\fBPartJiggleOptions\fP options)"
-.br
-.RI "Install chain jiggle or decorate an existing \fBPart\fP IK target\&. "
-.ti -1c
-.RI "\fBPart\fP \fBsetJiggleEnabled\fP (boolean enabled)"
-.br
-.RI "Enable or freeze jiggle; reenabling reseeds from the current pose\&. "
-.ti -1c
-.RI "\fBPart\fP \fBsetJiggleInfluence\fP (number influence, number seconds=undefined)"
-.br
-.RI "Set or linearly fade influence using simulation seconds\&. "
-.ti -1c
-.RI "\fBPart\fP \fBsetJiggleSettings\fP (\fBPartJiggleSettings\fP settings)"
-.br
-.RI "Patch tuning without changing topology\&. "
-.ti -1c
-.RI "\fBPart\fP \fBsetJiggleState\fP (\fBJiggleState\fP state)"
-.br
-.RI "Restore validated numerical state on the same topology\&. "
 .ti -1c
 .RI "\fBPart\fP \fBsetParentPart\fP ()"
 .br
@@ -258,17 +166,13 @@ Inherits \fBAnimated\fP\&.
 .br
 .RI "Set up the optional physics body with the specified mass and inertia\&. "
 .ti -1c
-.RI "\fBFABRIKResult\fP \fBsolveFABRIK\fP (\fBPart\fP[] chain, \fBPoint\fP target, \fBPartFABRIKOptions\fP options=undefined)"
-.br
-.RI "Solve or schedule a contiguous independent \fBPart\fP chain; chain excludes the receiver\&. "
-.ti -1c
-.RI "boolean \fBsolveIK\fP (\fBPart\fP middle, \fBPart\fP tip, \fBPoint\fP target, int space=\fBpartSpace_World\fP, int bendDirection=1, number influence=1)"
-.br
-.RI "Aim a contiguous two-segment \fBPart\fP chain\&. "
-.ti -1c
 .RI "\fBPart\fP \fBunbindFromBone\fP ()"
 .br
 .RI "Clear authored frame bindings\&. "
+.ti -1c
+.RI "boolean \fBupdateDrawing\fP ()"
+.br
+.RI "Explicitly prepare cached artwork without rendering or advancing animation\&. "
 .in -1c
 
 Public Member Functions inherited from \fBAnimated\fP
@@ -289,9 +193,13 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Start the next timed operation after the most recently scheduled operation finishes\&. "
 .ti -1c
-.RI "boolean \fBanimate\fP (number deltaSeconds)"
+.RI "\fBAnimated\fP \fBanimateValueBy\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
 .br
-.RI "Advance programmed animation by elapsed seconds\&. "
+.RI "Tween a registered property by a relative numeric amount\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBanimateValueTo\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Tween a registered property to an absolute numeric value\&. "
 .ti -1c
 .RI "\fBAnimated\fP \fBbatch\fP ()"
 .br
@@ -404,6 +312,9 @@ Public Member Functions inherited from \fBAnimated\fP
 .RI "\fBOffset\fP \fBgetCenterOffset\fP ()"
 .br
 .RI "Read the rotation-center offset\&. "
+.ti -1c
+.RI "\fBSoundEmitter\fP \fBgetDrawingSoundEmitter\fP (string name, uint occurrence=0)"
+.br
 .ti -1c
 .RI "number \fBgetHeight\fP ()"
 .br
@@ -541,6 +452,14 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Instantiate a named animation script on this target\&. "
 .ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, function getter, function setter)"
+.br
+.RI "Bind a named numeric property to synchronous accessors\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, object object, string property)"
+.br
+.RI "Bind a named numeric property on an application object\&. "
+.ti -1c
 .RI "\fBAnimated\fP \fBremoveAnimationHelper\fP (\fBIAnimationHelper\fP helper)"
 .br
 .RI "Retire a specific animation helper\&. "
@@ -656,7 +575,7 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Increase the preceding block playback rate\&. "
 .ti -1c
-.RI "\fBAnimated\fP \fBstagger\fP (number intervalSeconds)"
+.RI "\fBAnimated\fP \fBstagger\fP (number intervalSeconds, \fBStaggerOptions\fP options=undefined)"
 .br
 .RI "\fBOffset\fP the selected block's start across successive \fBTroupe\fP members\&. "
 .ti -1c
@@ -688,6 +607,10 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Emit a custom named animation event or record an event step\&. "
 .ti -1c
+.RI "\fBAnimated\fP \fBunregisterAnimatedValue\fP (string name)"
+.br
+.RI "Release a runtime property binding while the schedule is empty\&. "
+.ti -1c
 .RI "\fBAnimated\fP \fBuntil\fP (function evaluator)"
 .br
 .RI "Finish the preceding block when its evaluator returns true\&. "
@@ -711,6 +634,10 @@ Public Member Functions inherited from \fBAnimated\fP
 .RI "\fBCollider\fP \fBcollider\fP"
 .br
 .RI "Read-only \fBCollider\fP association, or shared \fBCollider::NoCollider\fP\&. "
+.ti -1c
+.RI "\fBIKTarget\fP \fBik\fP"
+.br
+.RI "Read the optional \fBAnimated\fP IK endpoint control\&. "
 .ti -1c
 .RI "\fBPhysicsBody\fP \fBphysics\fP"
 .br
@@ -753,7 +680,7 @@ part\&.moveTo(new pdg\&.Point(12, 0), 0\&.25, pdg\&.easeInOutQuad);
 .PP
 
 .PP
-\fBPart\fP inherits \fBAnimated\fP's programmed movement, rotation and size operations\&. All animation durations are floating-point seconds\&. The owning \fBSprite\fP advances its attached Parts; do not also call \fBanimate()\fP on an attached \fBPart\fP every frame\&.
+\fBPart\fP inherits \fBAnimated\fP's programmed movement, rotation and size operations\&. All animation durations are floating-point seconds\&. The owning \fBSprite\fP advances its attached Parts\&. Parts do not expose a separate animation clock\&.
 
 .PP
 \fBBone\fP binding is optional\&. \fBgetBoneId()\fP is safe on an unbound \fBPart\fP and returns \fR\fBpdg\&.boneId_None\fP\fP\&. Binding and hierarchy belong to \fBPart\fP, not \fBAnimated\fP\&. \fBPart\fP has an optional \fBPhysicsBody\fP through its physics property\&. \fBsetupPhysicsBody()\fP creates it explicitly; otherwise physics returns \fBpdg\&.PhysicsBody\&.NoPhysics\fP\&. Only \fBsetupPhysicsBody()\fP/removePhysicsBody() can change the property association\&. Compare physics with \fBpdg\&.PhysicsBody\&.NoPhysics\fP to test absence\&. Removing a \fBPart\fP detaches its body and stops automatic stepping\&.
@@ -762,7 +689,7 @@ part\&.moveTo(new pdg\&.Point(12, 0), 0\&.25, pdg\&.easeInOutQuad);
 A retained \fBPart\fP remains valid after removal from its \fBSprite\fP; \fBisAttached()\fP reports false and its independent local transform remains available\&.
 
 .PP
-Create a \fBPart\fP with Sprite::createPart(name); names are unique within that \fBSprite\fP\&. Its local transform is relative to the \fBSprite\fP, an explicit parent \fBPart\fP, or an authored bone, binding or socket\&. \fBsetParentPart()\fP, \fBbindToBone()\fP, \fBbindToAnimationBinding()\fP and \fBbindToAnimationSocket()\fP select one frame without changing local offsets\&. \fBgetBoneId()\fP is always safe and returns boneId_None for an unbound \fBPart\fP (including one whose parent follows a bone)\&. Authored relationships are scoped to the current rig and safely invalidate on replacement\&.
+Create a \fBPart\fP with Sprite::createPart(name); names are unique within that \fBSprite\fP\&. Its local transform is relative to the \fBSprite\fP, an explicit parent \fBPart\fP, or an authored bone, binding or socket\&. \fBsetParentPart()\fP, \fBbindToBone()\fP, \fBbindToRigObject()\fP and \fBbindToSocket()\fP select one frame without changing local offsets\&. \fBgetBoneId()\fP is always safe and returns boneId_None for an unbound \fBPart\fP (including one whose parent follows a bone)\&. Authored relationships are scoped to the current rig and safely invalidate on replacement\&.
 
 .PP
 \fBsetDrawing()\fP retains shared editable \fBDrawing\fP contents\&. setImage(image,localBounds) retains an image in an explicit local rectangle\&. Artwork changes leave identity, logical dimensions, programmed motion, parent/binding and physics untouched\&. \fBclearContent()\fP removes artwork\&. \fBgetContentBounds()\fP returns current artwork-local bounds or transformed bounds in partSpace_Sprite/partSpace_World\&. \fBPart\fP content is drawn after the owner's existing artwork, in \fBPart\fP creation order, with the owner's opacity and composed affine transform\&. Imported bindings supply transforms; this API does not duplicate or automatically replace imported artwork\&. \fBDrawing\fP still copies \fBAttributes\fP for its individual elements\&.
@@ -780,23 +707,21 @@ Both Sprites must share a layer (or both be outside layers)\&. Cycles, an alread
 .PP
 .nf
 const socket = hero\&.createPart("weaponGrip");
-socket\&.bindToAnimationSocket("grip");
+socket\&.bindToSocket("grip");
 const held = socket\&.attachSprite(sword, pdg\&.partPlacement_Snap);
 held\&.rotateTo(0\&.3, 0\&.25, pdg\&.easeInOutQuad);
 held\&.detachSprite();
 .fi
 .PP
  
-.SH "Explicit Part-chain IK"
+.SH "Registered Part-chain IK"
 .PP
-solveIK(middle,tip,target,space,bendDirection,influence) solves two segments whose joint offsets come from the local locations of a contiguous three-Part chain\&. It requires neither artwork nor bones\&. The target defaults to owning-layer/world coordinates; partSpace_Local means the root \fBPart\fP's parent frame\&. The root's local scale must have equal absolute axes; ancestor transforms may be affine/reflected\&. The bend direction is +1 or -1, and influence is in [0,1]\&. Unreachable targets clamp to the available reach and return false\&. Invalid topology or dynamic bodies reject the operation before changing either joint\&. Direct IK replaces rotation programming; \fBsetIKTarget()\fP and \fBsetIKDriveTarget()\fP install recurring controllers, and \fBsetIKLimits()\fP supplies fixed or shared rotary limits\&. Controller takeover requires explicit release with \fBclearIKTarget()\fP\&.
+\fBSprite::createIK()\fP registers a contiguous root-to-tip chain\&. Part::setIKTarget() targets the receiving \fBPart\fP through its shortest registered chain prefix; Parts in the middle of a chain may be targeted as well\&. Shared \fBJoint\fP attributes supply angular limits\&. Physics-body mode and configured drive budgets determine pose application or physical pursuit\&. See \fBik_controller_contract\fP for solver callbacks, ownership, overlap ordering and diagnostics\&.
 .SH "Part bodies"
 .PP
 An unbound \fBPart\fP can create its own \fBPhysicsBody\fP without a \fBSprite\fP root body\&. It joins the Chipmunk world on a physics-enabled layer and publishes the solved state once; removal detaches the retained body back to basic integration\&. This currently covers free bodies, shared constraints, contact reporting and kinematic target scheduling\&. Use \fBsetupCollider()\fP for explicit geometry, \fBsetupFrameCollider()\fP for owned artwork or an explicitly selected image binding, and setupAnimationCollider(boxName) for one authored box\&. \fBBone\fP binding alone does not create a physical joint or give the body authority to write a bone\&. Generated animation physics requires Chipmunk\&. 
 .SH "Member Function Documentation"
 .PP 
-.SS "boolean animate (number deltaSeconds)"
-
 .SS "\fBPart\fP attachSprite (\fBSprite\fP child, int placement, \fBPart\fP childMount)"
 
 .PP
@@ -872,7 +797,106 @@ mount\&.rotateTo(0\&.3, 0\&.25, pdg\&.easeInOutQuad);
 
 .PP
 References \fBpdg::partPlacement_Snap\fP\&.
-.SS "\fBPart\fP bindToAnimationBinding (string name)"
+.SS "\fBPart\fP bindToBone (uint boneId)"
+
+.PP
+Follow a bone while preserving local offsets\&. Follow a bone while preserving local offsets\&.   
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRboneId:\fP \fRstring\fP or \fRnumber\fP uint or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&.
+.RE
+.PP
+Replaces the explicit parent and any previous authored binding\&. Local animation remains an offset from the selected frame\&. Invalid bone IDs and dynamic-body reparenting throw before changing the binding\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fIboneId\fP \fBBone\fP name, ID, \fBBone\fP or directly bound \fBPart\fP in the owner's current rig, or \fBpdg\&.boneId_None\fP to unbind\&. See \fBrig_bone_references\fP\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This object, for chaining\&.
+.RE
+.PP
+\fBNote\fP
+.RS 4
+The owning \fBSprite\fP must have an enabled animation pose and the selected bone\&.
+.RE
+.PP
+\fBExample\fP
+.RS 4
+
+.PP
+.nf
+const hand = sprite\&.getBone('hand');
+part\&.bindToBone(hand);
+
+.fi
+.PP
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBgetBoneId()\fP, \fBunbindFromBone()\fP
+.RE
+.PP
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRboneId:\fP \fRstring\fP or \fRnumber\fP uint or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&.
+.RE
+.PP
+Replaces the explicit parent and any previous authored binding\&. Local animation remains an offset from the selected frame\&. Invalid bone IDs and dynamic-body reparenting throw before changing the binding\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fIboneId\fP \fBBone\fP name, ID, \fBBone\fP or directly bound \fBPart\fP in the owner's current rig, or \fBpdg\&.boneId_None\fP to unbind\&. See \fBrig_bone_references\fP\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This object, for chaining\&.
+.RE
+.PP
+\fBNote\fP
+.RS 4
+The owning \fBSprite\fP must have an enabled animation pose and the selected bone\&.
+.RE
+.PP
+\fBExample\fP
+.RS 4
+
+.PP
+.nf
+const hand = sprite\&.getBone('hand');
+part\&.bindToBone(hand);
+
+.fi
+.PP
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBgetBoneId()\fP, \fBunbindFromBone()\fP
+.RE
+.PP
+\fBHandle selection\fP
+.RS 4
+See \fBrig_bone_references\fP\&.    
+.RE
+.PP
+\fBHandle selection\fP
+.RS 4
+See \fBrig_bone_references\fP\&. 
+.RE
+.PP
+
+.SS "\fBPart\fP bindToRigObject (string name)"
 
 .PP
 Follow an authored binding\&. Replaces the previous authored frame and explicit parent while retaining local offsets\&. Does not copy or hide the authored artwork\&. Replacing the rig invalidates this association\&. Unknown names or dynamic-body reparenting throw\&.
@@ -895,11 +919,11 @@ Enable the owning \fBSprite\fP's animation pose before binding\&.
 .PP
 \fBSee also\fP
 .RS 4
-\fBgetAnimationBindingName()\fP, \fBunbindFromBone()\fP 
+\fBgetRigObjectName()\fP, \fBunbindFromBone()\fP 
 .RE
 .PP
 
-.SS "\fBPart\fP bindToAnimationSocket (string name)"
+.SS "\fBPart\fP bindToSocket (string name)"
 
 .PP
 Follow an authored socket\&. Replaces the previous authored frame and explicit parent while retaining local offsets\&. Does not copy or hide the authored artwork\&. Replacing the rig invalidates this association\&. Unknown names or dynamic-body reparenting throw\&.
@@ -922,46 +946,7 @@ Enable the owning \fBSprite\fP's animation pose before binding\&.
 .PP
 \fBSee also\fP
 .RS 4
-\fBgetAnimationSocketName()\fP, \fBunbindFromBone()\fP 
-.RE
-.PP
-
-.SS "\fBPart\fP bindToBone (uint boneId)"
-
-.PP
-Follow a bone while preserving local offsets\&. Replaces the explicit parent and any previous authored binding\&. Local animation remains an offset from the selected frame\&. Invalid bone IDs and dynamic-body reparenting throw before changing the binding\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIboneId\fP Zero-based bone ID in the owner's current rig, or \fBpdg\&.boneId_None\fP to unbind\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-This object, for chaining\&.
-.RE
-.PP
-\fBNote\fP
-.RS 4
-The owning \fBSprite\fP must have an enabled animation pose and the selected bone\&.
-.RE
-.PP
-\fBExample\fP
-.RS 4
-
-.PP
-.nf
-const boneId = sprite\&.getAnimationBoneNames()\&.indexOf('hand');
-part\&.bindToBone(boneId);
-
-.fi
-.PP
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBgetBoneId()\fP, \fBunbindFromBone()\fP 
+\fBgetSocketName()\fP, \fBunbindFromBone()\fP 
 .RE
 .PP
 
@@ -982,43 +967,14 @@ This object, for chaining\&.
 .RE
 .PP
 
-.SS "\fBPart\fP clearIKLimits ()"
+.SS "\fBPart\fP clearDrawingUpdater ()"
 
 .PP
-Remove this joint's IK rotation limits\&. 
+Remove the updater and release its callback while retaining current artwork\&. 
 .PP
 \fBReturns\fP
 .RS 4
-This \fBPart\fP for chaining\&. Does not change the current pose or disconnect a linked physical constraint\&. 
-.RE
-.PP
-
-.SS "\fBPart\fP clearIKTarget ()"
-
-.PP
-Stop this root’s scheduled IK controller\&. Keeps the current pose, clears its error and reached status, and releases its rotation channels for later programming\&. Physical IK also clears and releases its body drives while retaining velocities and independent loads\&. Harmless when no controller is registered\&.
-
-.PP
-\fBReturns\fP
-.RS 4
-This \fBPart\fP, for chaining\&. 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetIKTarget()\fP 
-.RE
-.PP
-
-.SS "\fBPart\fP clearJiggle ()"
-
-.PP
-Remove jiggle and restore the underlying programmed rotations\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBReturns\fP
-.RS 4
-This \fBPart\fP for chaining\&. 
+This \fBPart\fP for chaining\&. Call outside drawing/pose callbacks\&. 
 .RE
 .PP
 
@@ -1036,38 +992,6 @@ This object, for chaining\&.
 \fBSee also\fP
 .RS 4
 \fBattachSprite()\fP, \fBgetAttachedSprite()\fP 
-.RE
-.PP
-
-.SS "string getAnimationBindingName ()"
-
-.PP
-Read the followed authored binding name\&. 
-.PP
-\fBReturns\fP
-.RS 4
-The binding name, or an empty string if none is current\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBbindToAnimationBinding()\fP 
-.RE
-.PP
-
-.SS "string getAnimationSocketName ()"
-
-.PP
-Read the followed authored socket name\&. 
-.PP
-\fBReturns\fP
-.RS 4
-The socket name, or an empty string if none is current\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBbindToAnimationSocket()\fP 
 .RE
 .PP
 
@@ -1143,15 +1067,16 @@ A new \fBRect\fP, or an empty \fBRect\fP when there is no artwork\&.
 
 .PP
 References \fBpdg::partSpace_Local\fP\&.
-.SS "\fBFABRIKResult\fP getFABRIKResult ()"
+.SS "\fBSoundEmitter\fP getDrawingSoundEmitter (string name, uint occurrence = \fR0\fP)"
+
+.SS "string getDrawingUpdateError ()"
 
 .PP
-Return the latest scheduled FABRIK diagnostics\&. See \fBprocedural_fabrik_options\fP\&.
-
+Return the latest preparation error, or an empty string\&. 
 .PP
 \fBReturns\fP
 .RS 4
-An independent value describing the controller\&. 
+Error text, cleared by successful registration or invalidation\&. 
 .RE
 .PP
 
@@ -1171,88 +1096,14 @@ An unsigned integer scoped to the owning \fBSprite\fP\&. The ID is not an index 
 .RE
 .PP
 
-.SS "string getIKError ()"
+.SS "\fBJoint\fP getJoint ()"
 
 .PP
-Read a scheduled IK configuration error\&. 
+Read the connection to this element's parent\&. 
 .PP
 \fBReturns\fP
 .RS 4
-The last scheduled solve error, or an empty string after registration, successful solving, or clearing\&. Unreachable targets and partial influence report no error; use \fBisIKTargetReached()\fP for their result\&. 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetIKTarget()\fP 
-.RE
-.PP
-
-.SS "number getIKMaxAngle ()"
-
-.PP
-Read the maximum local IK rotation\&. 
-.PP
-\fBReturns\fP
-.RS 4
-The upper bound in local radians, or zero without limits\&. A linked constraint is read live; an invalid link throws\&. 
-.RE
-.PP
-
-.SS "number getIKMinAngle ()"
-
-.PP
-Read the minimum local IK rotation\&. 
-.PP
-\fBReturns\fP
-.RS 4
-The lower bound in local radians, or zero without limits\&. A linked constraint is read live; an invalid link throws\&. 
-.RE
-.PP
-
-.SS "string getJiggleError ()"
-
-.PP
-Return the last chain jiggle or FABRIK evaluation error\&. 
-.PP
-\fBReturns\fP
-.RS 4
-An error message, or the empty string after successful evaluation\&. Target-mode errors are reported by \fBgetIKError()\fP\&. 
-.RE
-.PP
-
-.SS "\fBPartJiggleOptions\fP getJiggleOptions ()"
-
-.PP
-Return an independent configuration record\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBReturns\fP
-.RS 4
-An independent value describing the controller\&. 
-.RE
-.PP
-
-.SS "\fBJiggleResult\fP getJiggleResult ()"
-
-.PP
-Return the most recently evaluated jiggle diagnostics\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBReturns\fP
-.RS 4
-An independent value describing the controller\&. 
-.RE
-.PP
-
-.SS "\fBJiggleState\fP getJiggleState ()"
-
-.PP
-Return an independent numerical state snapshot\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBReturns\fP
-.RS 4
-An independent value describing the controller\&. 
+The shared \fBJoint\fP, or null for a root or an unconnected \fBPart\fP\&. \fBBone\fP and its corresponding \fBPart\fP return the same connection\&. Native references are borrowed; retain with addRef/release to keep a handle after removal\&. JavaScript wrappers retain their native handle\&. Detached handles never silently reconnect to a replacement rig\&. 
 .RE
 .PP
 
@@ -1275,16 +1126,48 @@ The immutable name assigned when the \fBPart\fP was created\&.
 .SS "\fBPart\fP getParentPart ()"
 
 .PP
-Read the explicit \fBPart\fP parent\&. 
+Read the explicit or skeletal \fBPart\fP parent\&. 
 .PP
 \fBReturns\fP
 .RS 4
-The explicit parent \fBPart\fP, or null\&. Authored bone/binding/socket parents are queried separately\&.
+The explicit or skeletal parent \fBPart\fP, or null\&. RigObject/socket attachment frames are queried separately\&.
 .RE
 .PP
 \fBSee also\fP
 .RS 4
-\fBsetParentPart()\fP 
+\fBsetParentPart()\fP
+.RE
+.PP
+Bone-bound Parts resolve the parent bone name to a \fBPart\fP in the owning \fBSprite\fP\&. An absent parent \fBPart\fP returns null\&. Reading does not create a parent\&. 
+.SS "string getRigObjectName ()"
+
+.PP
+Read the followed authored binding name\&. 
+.PP
+\fBReturns\fP
+.RS 4
+The binding name, or an empty string if none is current\&.
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBbindToRigObject()\fP 
+.RE
+.PP
+
+.SS "string getSocketName ()"
+
+.PP
+Read the followed authored socket name\&. 
+.PP
+\fBReturns\fP
+.RS 4
+The socket name, or an empty string if none is current\&.
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBbindToSocket()\fP 
 .RE
 .PP
 
@@ -1356,42 +1239,25 @@ True when a \fBDrawing\fP or image has been assigned, even if its drawing is emp
 .RE
 .PP
 
-.SS "boolean hasIKLimits ()"
+.SS "boolean hasDrawingUpdater ()"
 
 .PP
-Check whether this joint has IK rotation limits\&. 
+Return whether an updater is installed, including a failed updater\&. 
 .PP
 \fBReturns\fP
 .RS 4
-True when \fBsetIKLimits()\fP has configured numeric limits or a constraint link, including an invalid or disconnected link\&. 
+True when installed\&. 
 .RE
 .PP
 
-.SS "boolean hasIKTarget ()"
+.SS "\fBPart\fP invalidateDrawing ()"
 
 .PP
-Check whether this \fBPart\fP owns a scheduled IK controller\&. 
+Request preparation and clear a previous updater error for retry\&. 
 .PP
 \fBReturns\fP
 .RS 4
-True even while an invalidated controller is holding an error; false after clearing or root removal\&. 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetIKTarget()\fP 
-.RE
-.PP
-
-.SS "boolean hasJiggle ()"
-
-.PP
-Return whether this \fBPart\fP owns a jiggle controller\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBReturns\fP
-.RS 4
-An independent value describing the controller\&. 
+This \fBPart\fP for chaining\&. Does not invoke the callback immediately\&. 
 .RE
 .PP
 
@@ -1427,62 +1293,6 @@ True when \fBgetBoneId()\fP is not \fBpdg\&.boneId_None\fP\&. Binding to an auth
 .RE
 .PP
 
-.SS "boolean isIKDriven ()"
-
-.PP
-Check whether this \fBPart\fP owns a physical IK controller\&. 
-.PP
-\fBReturns\fP
-.RS 4
-True for a configured physical IK controller, including while it holds a structural error; false for direct IK or no controller\&. 
-.RE
-.PP
-
-.SS "boolean isIKTargetReached ()"
-
-.PP
-Check whether the scheduled IK controller has reached its target\&. 
-.PP
-\fBReturns\fP
-.RS 4
-For direct IK, the result of the last scheduled solve, false before the first solve; later transform edits do not update it\&. For physical IK, whether the current physical endpoint reaches the target within tolerance, recomputed on each query\&. False without a controller or while it has a configuration error\&. 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetIKTarget()\fP 
-.RE
-.PP
-
-.SS "boolean isJiggleEnabled ()"
-
-.PP
-Return whether jiggle is enabled\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBReturns\fP
-.RS 4
-An independent value describing the controller\&. 
-.RE
-.PP
-
-.SS "\fBPart\fP kickJiggle (\fBPartJiggleKick\fP kick)"
-
-.PP
-Add angular or target velocity\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIkick\fP Chain joint plus angularVelocity, or target velocityX/velocityY in world units/second\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-This \fBPart\fP for chaining\&. 
-.RE
-.PP
-
 .SS "removeCollider ()"
 
 .PP
@@ -1490,7 +1300,7 @@ Remove this owner’s collider\&. Idempotent\&. Restores shared NoCollider, remo
 .SS "removePhysicsBody ()"
 
 .PP
-Detach the optional physics body\&. Restores the physics property to \fBPhysicsBody\&.NoPhysics\fP\&. A retained body keeps its state, loses its owner/solver, and can be advanced with \fBPhysicsBody\&.step()\fP\&. Calling when no body exists is harmless\&. A mapped rig body requires \fBSprite::disableAnimationPhysics()\fP first; otherwise this operation throws without removing it\&.
+Detach the optional physics body\&. Restores the physics property to \fBPhysicsBody\&.NoPhysics\fP\&. A retained body keeps its state and loses its owner, solver and simulation clock\&. It no longer advances\&. Calling when no body exists is harmless\&. A mapped rig body requires \fBSprite::removeRigPhysics()\fP first; otherwise this operation throws without removing it\&.
 
 .PP
 \fBReturns\fP
@@ -1500,26 +1310,14 @@ No value\&.
 .PP
 \fBSee also\fP
 .RS 4
-\fBsetupPhysicsBody()\fP, \fBPhysicsBody::step()\fP 
-.RE
-.PP
-
-.SS "\fBPart\fP resetJiggle ()"
-
-.PP
-Reseed jiggle from the desired pose or target\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBReturns\fP
-.RS 4
-This \fBPart\fP for chaining\&. 
+\fBsetupPhysicsBody()\fP, \fBScene::advance()\fP 
 .RE
 .PP
 
 .SS "\fBPart\fP setDrawing (\fBDrawing\fP drawing)"
 
 .PP
-Assign editable \fBDrawing\fP artwork\&. Retains shared drawing contents, including later \fBElementRef\fP edits\&. Replaces existing content without changing the \fBPart\fP's name, logical dimensions, animation, parent frame, or physics body\&. Parts draw after the owner's original artwork, in creation order\&.
+Assign editable \fBDrawing\fP artwork\&. Retains shared drawing contents, including later \fBElementRef\fP edits\&. Replaces existing content without changing the \fBPart\fP's name, logical dimensions, animation, parent frame, or physics body\&. Parts draw after the owner's original artwork, in creation order\&. \fBDrawing\fP opacity multiplies the \fBSprite\fP's opacity by the inherited alpha of the attached \fBBone\fP, socket or rig object\&. Child Parts inherit their outermost \fBPart\fP's attachment alpha; artwork fill and line opacity multiply this result\&. Unbound Parts use \fBSprite\fP opacity alone\&. This also applies when rig physics controls the \fBPart\fP\&.
 
 .PP
 \fBParameters\fP
@@ -1551,75 +1349,24 @@ part\&.setDrawing(artwork);
 .RE
 .PP
 
-.SS "\fBPart\fP setFABRIKTarget (\fBPart\fP[] chain, \fBPoint\fP target, \fBPartFABRIKOptions\fP options = \fRundefined\fP)"
+.SS "\fBPart\fP setDrawingUpdater (function callback, \fBPartDrawingUpdateOptions\fP options)"
 
 .PP
-Solve or schedule a contiguous independent \fBPart\fP chain; chain excludes the receiver\&. 
+Update retained artwork when its twist dependencies change\&. 
 .PP
 \fBNote\fP
 .RS 4
-Parameter \fRchain:\fP Array of \fR\fBPart\fP\fP\&.
+Parameter \fRcallback:\fP \fBPartDrawingUpdateCallback\fP\&.
 .RE
 .PP
-See \fBprocedural_fabrik_options\fP\&.
-
-.PP
-The last chain entry is the endpoint\&. Call again to update its target\&. Use \fBclearIKTarget()\fP to remove the scheduled solver\&. 
-.PP
-\fBParameters\fP
-.RS 4
-\fIchain\fP Contiguous descendants, excluding this \fBPart\fP\&. 
-.br
-\fItarget\fP Desired endpoint in the configured coordinate frame\&. 
-.br
-\fIoptions\fP Configuration described in the shared options reference\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-This \fBPart\fP for chaining\&. 
-.RE
-.PP
-
-.SS "\fBPart\fP setIKDriveTarget (\fBPart\fP middle, \fBPart\fP tip, \fBPoint\fP target, number maxForce, number maxTorque, int space = \fR\fBpartSpace_World\fP\fP, int bendDirection = \fR1\fP, number influence = \fR1\fP, number frequency = \fR4\fP, number dampingRatio = \fR1\fP)"
-
-.PP
-Drive a two-segment \fBPart\fP chain toward an IK target using bounded forces and torques\&. Installs a persistent controller\&. Each step computes a desired pose after \fBPart\fP animation and before the physics solve\&. The solver retains authority over all physical positions and rotations; registering or updating a target does not teleport the chain\&. The root and middle must have independent dynamic bodies\&. The tip may have a dynamic body or no body\&. All three Parts must form a contiguous chain in one \fBSprite\fP\&. Imported physical-rig Parts are not supported by this controller\&.
-
-.PP
-The first assignment captures the root's parent-relative anchor and the middle and tip joint offsets\&. Repeated assignments to the same chain retain those values, so physical drift cannot redefine segment lengths\&. Clear and reinstall to capture a new chain configuration\&. Ancestor movement and the current \fBPart\fP scales still apply\&. The root requires uniform absolute scale, as with \fBsolveIK()\fP\&.
-
-.PP
-The controller owns each participating body drive until \fBclearIKTarget()\fP\&. Existing independent body drives or overlapping IK controllers cause setup to throw without replacing the old controller\&. Direct setDriveTarget(), clearDrive(), stopAllForces() and changes away from dynamic mode reject while the controller owns the body\&. Impulses and other forces may still disturb it\&. No joints are created implicitly: configure pivot joints, physical angular limits and collision shapes separately\&. Any pivot or pin between adjacent driven Parts must join the captured parent offset to the child origin (pin distance zero)\&. Mismatched anchors reject setup or suspend a running controller\&. Anchors are unscaled body-local coordinates; account for \fBPart\fP scaling when configuring them\&.
-
-.PP
-The root's target position is its captured anchor; the middle and physical tip receive the solved joint positions\&. Body orientations use the shortest rotation route, except joints sharing a rotary limit preserve its unwrapped relative angle so the drive does not request a shortcut through the physical stop\&. Force/torque caps apply separately to each body\&. A physical tip retains its captured local orientation relative to the desired middle pose\&. Influence zero turns off the controller's drive contribution without releasing ownership\&.
-
-.PP
-A missing/replaced body or invalid topology stops all this controller's drives and records \fBgetIKError()\fP\&. Valid topology can resume; after replacing a body, call \fBsetIKDriveTarget()\fP again to claim it\&. \fBisIKTargetReached()\fP measures the current physical endpoint, so a constrained or force-limited chain may remain unreached without a configuration error\&. Clearing preserves velocities, constraints and independently applied loads\&.
+Installs one synchronous callback\&. Automatic preparation occurs immediately before this \fBPart\fP's content is rendered, after the current pose and twist controls have been sampled\&. It runs initially, after a dependency's resolved local twist, chain twist or broken flag changes, after the \fBSprite\fP cameraFacing changes, or after \fBinvalidateDrawing()\fP\&. Unchanged inputs reuse the drawing\&. Sprite/layer visibility, zero \fBSprite\fP opacity and an offscreen envelope defer preparation; changes are sampled when it becomes visible\&. Explicit \fBupdateDrawing()\fP prepares regardless of visibility and also works headless\&. Neither path advances animation time\&.
 
 .PP
 \fBParameters\fP
 .RS 4
-\fImiddle\fP This \fBPart\fP's immediate child, with a dynamic \fBPhysicsBody\fP\&. 
+\fIcallback\fP Receives the frozen, owned snapshot described below\&. Edit retained Drawing/ElementRef handles captured by your callback; return undefined\&. Promises and other return values fail the updater\&. Work from a fixed rest shape to prevent drift\&. \fBPart\fP transform, ownership and updater-registration changes are forbidden during invocation; replacing content with \fBsetDrawing()\fP is permitted and invalidates it for another preparation\&. Each character should use its own editable \fBDrawing\fP; \fBsetDrawing()\fP shares content rather than cloning it\&. 
 .br
-\fItip\fP Middle's immediate child, with a dynamic body or no body\&. 
-.br
-\fItarget\fP Desired endpoint in the selected coordinate space\&. 
-.br
-\fImaxForce\fP Finite nonnegative force cap per driven body\&. 
-.br
-\fImaxTorque\fP Finite nonnegative torque cap per driven body\&. 
-.br
-\fIspace\fP partSpace_World by default; partSpace_Sprite or partSpace_Local (root's parent frame) are also accepted\&. 
-.br
-\fIbendDirection\fP +1 by default, or -1 for the other bend direction\&. 
-.br
-\fIinfluence\fP Pose influence from zero through one; default 1\&. 
-.br
-\fIfrequency\fP Positive drive frequency in cycles per second; default 4\&. 
-.br
-\fIdampingRatio\fP Nonnegative drive damping ratio; default 1\&. 
+\fIoptions\fP Required dependency names/IDs and a conservative local envelope\&. 
 .RE
 .PP
 \fBReturns\fP
@@ -1627,9 +1374,24 @@ A missing/replaced body or invalid topology stops all this controller's drives a
 This \fBPart\fP for chaining\&.
 .RE
 .PP
+ 
+.PP
+\fBOptions and callback snapshot\fP
+.RS 4
+
+.RE
+.PP
+Field  Meaning  options\&.bones  Required array of unique bone names, integer IDs, \fBBone\fP or directly bound \fBPart\fP handles in the owner's enabled rig (\fBrig_bone_references\fP)\&. An empty array needs no rig and updates on viewpoint changes or invalidation\&. Order is preserved\&.  options\&.bounds  Required \fBRect\fP in Part-local drawing coordinates, finite and with positive width/height\&. Must enclose all deformations and strokes; culling uses this envelope before updating geometry\&.  context\&.part  This \fBPart\fP\&.  context\&.initial  True on the first successful preparation after registration\&.  context\&.cameraFacing  Frozen current \fR{yaw, pitch}\fP viewpoint in radians\&.  context\&.previousCameraFacing  Frozen viewpoint from the last successful update; equals the current viewpoint on the initial update\&.  context\&.bones  Frozen array of frozen samples, in dependency order\&.  sample\&.id  \fBBone\fP ID\&.  sample\&.twist  Resolved local twist, radians\&.  sample\&.chainTwist  Sum of resolved local twists through assigned parents, radians\&.  sample\&.broken  The dependency's twist broken flag\&.  sample\&.previousTwist, previousChainTwist, previousBroken  Values from the last successful preparation; equal to current values on the initial preparation\&.  
+
+.PP
+
+.PP
+Callback failure records \fBgetDrawingUpdateError()\fP and suspends further preparation until \fBinvalidateDrawing()\fP retries or the callback is reinstalled\&. \fBDrawing\fP edits performed before failure remain; updates are not transactional\&. Replacing the rig invalidates dependency IDs and records an error; reinstall against the new rig\&. Removal clears the updater and releases its callback\&. Snapshots reject installed updaters; clear them before serialization and reinstall after loading\&. Bounds/hit tests and collider geometry read the current cached \fBDrawing\fP; they do not invoke callbacks\&. A frame collider can follow changed cached geometry on its next normal refresh; rendering does not explicitly refresh physics\&.
+
+.PP
 \fBNote\fP
 .RS 4
-Advance the owning \fBSpriteLayer\fP normally\&. Bodies use either the basic or Chipmunk solver; step size, constraints and force caps affect convergence\&. Initial Sprite/Layer snapshots preserve the controller, captured joint offsets, body drives and shared rotary limits in either resource mode\&. Save the containing Layer when a joint or compound collider references another \fBSprite\fP\&. Restored controllers retain exclusive ownership of their bodies and resume on the next step\&.
+Use a GUI build for \fBDrawing\fP edits\&. Existing \fBPart\fP content can be installed before registration, or generated during the initial callback\&. \fBBone\fP dependencies require an enabled pose\&. Callback snapshots can be retained after invocation\&.
 .RE
 .PP
 \fBExample\fP
@@ -1637,144 +1399,15 @@ Advance the owning \fBSpriteLayer\fP normally\&. Bodies use either the basic or 
 
 .PP
 .nf
-const shoulder = sprite\&.createPart("shoulder");
-const elbow = sprite\&.createPart("elbow");
-const wrist = sprite\&.createPart("wrist");
-elbow\&.setParentPart(shoulder)\&.setLocation(10, 0);
-wrist\&.setParentPart(elbow)\&.setLocation(8, 0);
-shoulder\&.setupPhysicsBody(1, 20);
-elbow\&.setupPhysicsBody(1, 20);
-shoulder\&.physics\&.createPivotJoint(elbow\&.physics, new pdg\&.Point(10, 0));
-const elbowLimit = shoulder\&.physics\&.createRotaryLimit(elbow\&.physics, 0, 2\&.5);
-elbow\&.setIKLimits(elbowLimit);
-shoulder\&.setIKDriveTarget(elbow, wrist, new pdg\&.Point(10, 8), 100, 40,
-                         pdg\&.partSpace_Sprite);
-
-.fi
-.PP
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetIKTarget()\fP, \fBsetIKLimits()\fP, \fBclearIKTarget()\fP, \fBPhysicsBody::setDriveTarget()\fP 
-.RE
-.PP
-
-.PP
-References \fBpdg::partSpace_World\fP\&.
-.SS "\fBPart\fP setIKLimits (number minAngle, number maxAngle)"
-
-.PP
-Limit this joint's local rotation when solving \fBPart\fP IK\&. Angles are radians in the \fBPart\fP's parent frame\&. Both bounds must be finite, representable as \fBPart\fP rotations, and ordered, spanning at most one full turn\&. Equal bounds lock the desired angle\&. The interval may cross a multiple of a full turn by using unwrapped values, such as 6\&.0 through 6\&.5\&. Invalid input leaves the old limits intact\&. This configuration does not immediately rotate the \fBPart\fP or constrain ordinary \fBAnimated\fP calls\&.
-
-.PP
-Set limits on the root and/or middle \fBPart\fP\&. Direct and persistent IK honor them; physical IK limits its desired pose\&. Physical bodies can overshoot or be pushed outside that pose: use \fBPhysicsBody::createRotaryLimit()\fP for a physical constraint\&. When both bend solutions satisfy the limits, bendDirection selects the preferred one\&. Otherwise the solve chooses the nearest permitted endpoint in the chain's parent coordinate frame\&. Positive partial influence remains inside the allowed interval\&. Numeric limits replace any live constraint link and are included in ordinary \fBPart\fP snapshots in both resource modes\&. Use the \fBPhysicsConstraint\fP overload to share an existing physical limit\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIminAngle\fP Minimum local rotation, in radians\&. 
-.br
-\fImaxAngle\fP Maximum local rotation, in radians\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-This \fBPart\fP for chaining\&. 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBclearIKLimits()\fP, \fBsolveIK()\fP, \fBsetIKDriveTarget()\fP 
-.RE
-.PP
-
-.SS "\fBPart\fP setIKLimits (\fBPhysicsConstraint\fP constraint)"
-
-.PP
-Share a live physical rotary limit with this IK joint\&. Retains the constraint and reads its current interval on each solve and limit query\&. Changing \fBPhysicsConstraint::setAngleLimits()\fP changes the physical limit and the IK range together\&. This replaces any numeric or linked IK limits without changing the pose, creating bodies, or creating joints\&.
-
-.PP
-The active constraint must connect this \fBPart\fP's body to its immediate parent \fBPart\fP's body, or to the owning \fBSprite\fP's body for a root \fBPart\fP\&. Either endpoint order is accepted: reversed endpoints negate and exchange the bounds, so IK queries still report this \fBPart\fP's rotation relative to its parent\&.
-
-.PP
-The parent frame must be uniform, unreflected, and aligned with the parent body's orientation\&. This \fBPart\fP must have positive effective scale axes\&. Authored source frames on a root \fBPart\fP and imported physical-rig bodies are unsupported\&. The interval must fit \fBPart\fP rotations and span at most one turn\&. Invalid setup leaves the old configuration intact\&. These conditions are checked again when used\&.
-
-.PP
-If the constraint breaks, disconnects, changes to an unsupported interval, or no longer connects the correct bodies, direct solves and angle queries throw\&. Persistent IK records \fBgetIKError()\fP and holds its pose; physical IK stops all its owned drives\&. The link remains configured, so \fBhasIKLimits()\fP stays true\&. Clear or replace it to recover; temporary frame/range errors recover when corrected\&. Clearing the link does not disconnect the physical constraint\&. Its retained handle stays safe after body removal\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIconstraint\fP An active \fBPhysicsConstraint\fP of type constraint_RotaryLimit\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-This \fBPart\fP for chaining\&.
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Initial Sprite/Layer snapshots retain the live constraint link\&. Save the containing Layer if its constraint endpoints span Sprites\&. Disconnected links and invalid live configurations must be cleared or repaired before saving\&. Numeric limits also round-trip without physics\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBPhysicsConstraint::setAngleLimits()\fP, \fBclearIKLimits()\fP, \fBsetIKDriveTarget()\fP 
-.RE
-.PP
-
-.SS "\fBPart\fP setIKTarget (\fBPart\fP middle, \fBPart\fP tip, \fBPoint\fP target, int space = \fR\fBpartSpace_World\fP\fP, int bendDirection = \fR1\fP, number influence = \fR1\fP)"
-
-.PP
-Maintain a target for a contiguous two-segment \fBPart\fP chain\&. Registers or replaces this root's controller without changing the current pose\&. During a \fBSprite\fP step, all Parts advance their local animation and callbacks first; controllers then run in parent-before-child order, followed by physical publication\&. Calling \fBanimate()\fP directly on this \fBPart\fP also runs its controller after its own local animation\&. Do not manually step Parts that their \fBSprite\fP already updates\&.
-
-.PP
-The solver uses the same joint offsets, coordinate spaces, scale rules, elbow side, and influence as \fBsolveIK()\fP\&. Positive influence replaces rotation tweens and spin on this root and the middle joint when solving\&. Controllers that would write the same joint are rejected before replacing an existing registration\&. Independent chains may coexist\&. The target remains active until \fBclearIKTarget()\fP or removal of this root\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fImiddle\fP Direct child of this \fBPart\fP\&. 
-.br
-\fItip\fP Direct child of middle, in the same \fBSprite\fP\&. 
-.br
-\fItarget\fP Finite target position in the selected space\&. 
-.br
-\fIspace\fP partSpace_Local (root's parent frame), partSpace_Sprite, or partSpace_World (owning-layer coordinates)\&. Defaults to World\&. 
-.br
-\fIbendDirection\fP Integer +1 or -1 selecting elbow side; defaults to +1\&. 
-.br
-\fIinfluence\fP Finite amount in [0,1], default 1\&. Partial influence approaches the goal on successive solves\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-This \fBPart\fP, for chaining\&.
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Requires valid contiguous joints, nonzero segment lengths, nonsingular parent transforms and equal absolute root scale axes\&. Dynamic bodies reject direct IK; this controller supports nonphysical and kinematic Parts\&. It does not create physical joints or drives\&. If a later edit invalidates the chain, the controller holds its rotation edits and records \fBgetIKError()\fP; valid geometry resumes solving\&. An unreachable target clamps to the available reach and is not a configuration error\&.
-.RE
-.PP
-Initial Sprite/Layer snapshots preserve the controller configuration, \fBPart\fP IDs, last reached status and error text in both resource modes\&. Links are resolved after all Parts, parents and bodies exist\&. Invalid live configurations reject saving; malformed controller references reject restoration before replacing the \fBPart\fP graph\&.
-
-.PP
-\fBExample\fP
-.RS 4
-
-.PP
-.nf
-const shoulder = sprite\&.createPart('shoulder');
-const elbow = sprite\&.createPart('elbow');
-const wrist = sprite\&.createPart('wrist');
-elbow\&.setParentPart(shoulder)\&.setLocation(new pdg\&.Point(10, 0));
-wrist\&.setParentPart(elbow)\&.setLocation(new pdg\&.Point(8, 0));
-shoulder\&.setIKTarget(elbow, wrist, new pdg\&.Point(12, 8), pdg\&.partSpace_Sprite);
-// The Sprite's regular animation step keeps solving toward this target\&.
-// Later: shoulder\&.clearIKTarget();
+const drawing = pdg\&.createDrawing();
+const line = drawing\&.addLine(new pdg\&.Point(0, 0), new pdg\&.Point(20, 0),
+    new pdg\&.Attributes()\&.lineColor('brown')\&.lineThickness(1));
+const part = sprite\&.createPart('forearm_detail')
+    \&.bindToBone(sprite\&.getBone('left_forearm'))\&.setDrawing(drawing);
+part\&.setDrawingUpdater(context => {
+    const angle = context\&.bones[0]\&.chainTwist;
+    line\&.changeControlPoint(1, new pdg\&.Point(20, 3 * Math\&.sin(angle)));
+}, {bones: ['left_forearm'], bounds: new pdg\&.Rect(\-1, \-4, 21, 4)});
 
 .fi
 .PP
@@ -1783,12 +1416,10 @@ shoulder\&.setIKTarget(elbow, wrist, new pdg\&.Point(12, 8), pdg\&.partSpace_Spr
 .PP
 \fBSee also\fP
 .RS 4
-\fBsolveIK()\fP, \fBclearIKTarget()\fP, \fBhasIKTarget()\fP, \fBisIKTargetReached()\fP, \fBgetIKError()\fP 
+\fBinvalidateDrawing()\fP, \fBupdateDrawing()\fP, \fBclearDrawingUpdater()\fP, \fBgetDrawingUpdateError()\fP 
 .RE
 .PP
 
-.PP
-References \fBpdg::partSpace_World\fP\&.
 .SS "\fBPart\fP setImage (\fBImage\fP image, \fBRect\fP localBounds)"
 
 .PP
@@ -1821,114 +1452,6 @@ part\&.setImage(image, new pdg\&.Rect(\-8, \-8, 8, 8));
 \fBSee also\fP
 .RS 4
 \fBsetDrawing()\fP, \fBgetContentBounds()\fP 
-.RE
-.PP
-
-.SS "\fBPart\fP setJiggle (\fBPartJiggleOptions\fP options)"
-
-.PP
-Install chain jiggle or decorate an existing \fBPart\fP IK target\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBNote\fP
-.RS 4
-Create a parent/child chain of independent Parts before installing chain jiggle\&. 
-.RE
-.PP
-\fBExample\fP
-.RS 4
-
-.PP
-.nf
-root\&.setJiggle({mode: pdg\&.jiggleMode_Chain, chain: [middle, tip],
-    length: 12, frequency: 2, dampingRatio: 0\&.3,
-    joints: [{part: tip, frequency: 4}]});
-root\&.kickJiggle({joint: middle, angularVelocity: 2});
-// Angular velocity is in radians/second, rather than an angle offset\&.
-
-.fi
-.PP
- 
-.RE
-.PP
-\fBParameters\fP
-.RS 4
-\fIoptions\fP Configuration described in the shared options reference\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-This \fBPart\fP for chaining\&. 
-.RE
-.PP
-
-.SS "\fBPart\fP setJiggleEnabled (boolean enabled)"
-
-.PP
-Enable or freeze jiggle; reenabling reseeds from the current pose\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIenabled\fP Whether to apply and simulate the controller\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-This \fBPart\fP for chaining\&. 
-.RE
-.PP
-
-.SS "\fBPart\fP setJiggleInfluence (number influence, number seconds = \fRundefined\fP)"
-
-.PP
-Set or linearly fade influence using simulation seconds\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIinfluence\fP Influence in [0,1]\&. 
-.br
-\fIseconds\fP Linear fade duration in simulation seconds; omitted or zero applies immediately\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-This \fBPart\fP for chaining\&. 
-.RE
-.PP
-
-.SS "\fBPart\fP setJiggleSettings (\fBPartJiggleSettings\fP settings)"
-
-.PP
-Patch tuning without changing topology\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIsettings\fP Sparse tuning patch; omitted fields retain their current values\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-This \fBPart\fP for chaining\&. 
-.RE
-.PP
-
-.SS "\fBPart\fP setJiggleState (\fBJiggleState\fP state)"
-
-.PP
-Restore validated numerical state on the same topology\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIstate\fP Previously captured state for the same mode and topology\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-This \fBPart\fP for chaining\&. 
 .RE
 .PP
 
@@ -2052,7 +1575,7 @@ Set up collision geometry from this \fBPart\fP's current artwork\&. Reuses \&.co
 Owned \fBDrawing\fP content takes precedence\&. Bounds uses its current local bounding rectangle, including element transforms\&. AlphaMask requires exactly one image or image-strip element using fit_Fill; \fBsetImage()\fP supplies suitable content\&. It samples the selected \fBAttributes\&.frame()\fP, with an invalid frame falling back to zero as in drawing\&. Alpha ignores stroke, fill overlays and opacity effects\&. Pixel edits to an existing \fBImage\fP require calling \fBsetupFrameCollider()\fP again\&. Unsupported vector/multi-element/other-fit alpha sources throw; use Bounds for those Drawings\&. Replacing content later with an unsupported alpha source also causes source queries to throw until corrected or another source is selected\&.
 
 .PP
-Without owned content, an explicitly bound animation image (from \fBbindToAnimationBinding()\fP) supplies its current frame and pivot\&. A bone or socket binding alone does not select artwork\&. No artwork produces no source shapes; logical \fBPart\fP width/height do not invent a frame\&. \fBPart\fP transforms, including reflection, apply normally\&. Artwork changes do not change body mass or inertia\&.
+Without owned content, an explicitly bound animation image (from \fBbindToRigObject()\fP) supplies its current frame and pivot\&. A bone or socket binding alone does not select artwork\&. No artwork produces no source shapes; logical \fBPart\fP width/height do not invent a frame\&. \fBPart\fP transforms, including reflection, apply normally\&. Artwork changes do not change body mass or inertia\&.
 
 .PP
 \fBParameters\fP
@@ -2077,7 +1600,7 @@ Owned image/Drawing content and imported image-frame adapters require a GUI-capa
 The enabled pose on hero contains an image binding named hand_art\&. 
 .PP
 .nf
-const grip = hero\&.createPart('gripArt')\&.bindToAnimationBinding('hand_art');
+const grip = hero\&.createPart('gripArt')\&.bindToRigObject('hand_art');
 const collider = grip\&.setupFrameCollider(pdg\&.frameCollider_AlphaMask);
 collider\&.setSensor(true);
 
@@ -2117,7 +1640,7 @@ The owner's \fBPhysicsBody\fP\&. The read-only physics property refers to this s
 .PP
 \fBNote\fP
 .RS 4
-Parts created by \fBSprite::setupAnimationPhysics()\fP use their solved bone and fixed capsule offset\&. Their immediate transform edits, rebinding, reparenting and removal require disabling the rig first; operate on their \fR\&.\fBphysics\fP\fP bodies to control physical motion\&.
+Parts created by \fBSprite::setupRigPhysics()\fP use their solved bone and fixed capsule offset\&. Their immediate transform edits, rebinding, reparenting and removal require disabling the rig first; operate on their \fR\&.\fBphysics\fP\fP bodies to control physical motion\&.
 
 .PP
 Dynamic bodies own movement and rotation\&. Programmed movement/spin requests on their owners throw; immediate setters teleport the body\&. Dynamic and static Parts retain their world position as ancestors move; kinematic Parts follow their animated parent frame\&. Physical transforms publish in parent-before-child order after authored animation\&. Local artwork may have zero scale, but a physical \fBPart\fP requires an invertible parent frame\&.
@@ -2141,91 +1664,6 @@ body\&.applyImpulse(new pdg\&.Vector(4, 0));
 .RE
 .PP
 
-.SS "\fBFABRIKResult\fP solveFABRIK (\fBPart\fP[] chain, \fBPoint\fP target, \fBPartFABRIKOptions\fP options = \fRundefined\fP)"
-
-.PP
-Solve or schedule a contiguous independent \fBPart\fP chain; chain excludes the receiver\&. 
-.PP
-\fBNote\fP
-.RS 4
-Parameter \fRchain:\fP Array of \fR\fBPart\fP\fP\&.
-.RE
-.PP
-See \fBprocedural_fabrik_options\fP\&.
-
-.PP
-One-shot solve returns diagnostics and applies angles immediately\&. Scheduled controller owners must be cleared before installing competing controllers\&. 
-.PP
-\fBParameters\fP
-.RS 4
-\fIchain\fP Contiguous descendants, excluding this \fBPart\fP\&. 
-.br
-\fItarget\fP Desired endpoint in the configured coordinate frame\&. 
-.br
-\fIoptions\fP Configuration described in the shared options reference\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-An independent value describing the controller\&. 
-.RE
-.PP
-
-.SS "boolean solveIK (\fBPart\fP middle, \fBPart\fP tip, \fBPoint\fP target, int space = \fR\fBpartSpace_World\fP\fP, int bendDirection = \fR1\fP, number influence = \fR1\fP)"
-
-.PP
-Aim a contiguous two-segment \fBPart\fP chain\&. Rotates this \fBPart\fP and its middle child to bring the tip toward the target\&. Segment lengths come from the child joint offsets, not artwork dimensions\&. Unreachable targets clamp to available reach\&. With positive influence, this replaces rotation tweens and spin on the two solved joints\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fImiddle\fP Direct child of this \fBPart\fP\&. 
-.br
-\fItip\fP Direct child of middle, in the same \fBSprite\fP\&. 
-.br
-\fItarget\fP Finite target position in the selected space\&. 
-.br
-\fIspace\fP Integer \fR\fBpdg\&.partSpace_Local\fP\fP, \fR\fBpdg\&.partSpace_Sprite\fP\fP, or \fR\fBpdg\&.partSpace_World\fP\fP constant\&. World coordinates belong to the owning layer\&. For this solver, Local means this root \fBPart\fP's parent frame\&. 
-.br
-\fIbendDirection\fP Integer +1 or -1 selecting the elbow side\&. 
-.br
-\fIinfluence\fP Finite blend amount from 0 (unchanged) to 1 (full solve)\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-True when the resulting tip reaches the target within tolerance; false when it cannot, including partial influence\&.
-.RE
-.PP
-\fBNote\fP
-.RS 4
-All three Parts must share a \fBSprite\fP and form a direct chain\&. The root scale must be nonzero with equal absolute axes\&. Zero-length segments, singular parent frames, and dynamic bodies are rejected before changing either joint\&.
-.RE
-.PP
-\fBExample\fP
-.RS 4
-
-.PP
-.nf
-const root = sprite\&.createPart('armRoot');
-const middle = sprite\&.createPart('elbow');
-const tip = sprite\&.createPart('handTip');
-middle\&.setParentPart(root)\&.setLocation(new pdg\&.Point(10, 0));
-tip\&.setParentPart(middle)\&.setLocation(new pdg\&.Point(8, 0));
-root\&.solveIK(middle, tip, new pdg\&.Point(12, 8), pdg\&.partSpace_Sprite);
-
-.fi
-.PP
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetParentPart()\fP, \fBgetTransform()\fP 
-.RE
-.PP
-
-.PP
-References \fBpdg::partSpace_World\fP\&.
 .SS "\fBPart\fP unbindFromBone ()"
 
 .PP
@@ -2243,6 +1681,22 @@ This object, for chaining\&.
 .RE
 .PP
 
+.SS "boolean updateDrawing ()"
+
+.PP
+Explicitly prepare cached artwork without rendering or advancing animation\&. 
+.PP
+\fBReturns\fP
+.RS 4
+True if the callback ran successfully; false if unchanged, detached, unregistered, or failed\&. Read \fBgetDrawingUpdateError()\fP to distinguish failure\&. Throws for nested preparation inside a drawing/pose callback\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetDrawingUpdater()\fP, \fBinvalidateDrawing()\fP 
+.RE
+.PP
+
 .SH "Member Data Documentation"
 .PP 
 .SS "\fBCollider\fP collider"
@@ -2257,6 +1711,13 @@ Read-only \fBCollider\fP association, or shared \fBCollider::NoCollider\fP\&. Re
 .RE
 .PP
 
+.SS "\fBIKTarget\fP ik"
+
+.PP
+Read the optional \fBAnimated\fP IK endpoint control\&. Read-only property\&.
+
+.PP
+Uses the shortest registered chain prefix ending at this \fBPart\fP\&. NoIK movement and rotation requests are inert\&. Retaining a handle does not retain its \fBPart\fP or \fBSprite\fP\&. A new chain registration can expose a new control after the old association has expired\&. 
 .SS "\fBPhysicsBody\fP physics"
 Read-only property\&. 
 

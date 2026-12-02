@@ -325,6 +325,30 @@ describe("Port", function() {
 
     });
 
+    describe("wide strokes", function() {
+      it("renders line, spline and arc widths beyond OpenGL driver limits", function() {
+        var output=pdg.gfx.createOffscreenPort(new pdg.Rect(200,180));
+        try {
+          var attrs=new pdg.Attributes().lineColor('black').lineThickness(64);
+          output.drawLine(new pdg.Point(20,45),new pdg.Point(180,45),attrs);
+          var spline=new pdg.Spline(pdg.spline_Bezier);
+          spline.addSegment(new pdg.Point(20,130),new pdg.Point(65,130),new pdg.Point(135,130),new pdg.Point(180,130));
+          output.drawSpline(spline,attrs);
+          var image=new pdg.Image(output);
+          [45,130].forEach(function(center) {
+            var ink=0;
+            for(var y=center-34;y<=center+34;y++)if(image.getPixel(100,y).alpha>.5)ink++;
+            expect(ink).toBeGreaterThan(61);expect(ink).toBeLessThan(67);
+          });
+          output.clear();
+          output.drawArc(new pdg.Point(100,90),50,50,0,Math.PI,attrs);
+          image=new pdg.Image(output);var arcInk=0;
+          for(var x=116;x<=184;x++)if(image.getPixel(x,90).alpha>.5)arcInk++;
+          expect(arcInk).toBeGreaterThan(61);expect(arcInk).toBeLessThan(67);
+        } finally {pdg.gfx.closeGraphicsPort(output);}
+      });
+    });
+
     describe("spline drawing operations", function() {
 
       var port;

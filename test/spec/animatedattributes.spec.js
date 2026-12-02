@@ -6,7 +6,7 @@ describe('AnimatedAttributes', function() {
                 const a = new pdg.AnimatedAttributes();
                 const expected = typeof input === 'object' ? input : new pdg.Color(input);
                 expect(a['change'+channel](input, 1, pdg.linearTween)).toBe(a);
-                a.animate(1);
+                advanceTestAnimation(a,1);
                 const actual = a['get'+channel]();
                 ['red','green','blue','alpha'].forEach(function(component) {
                     expect(actual[component]).toBeCloseTo(expected[component], 5);
@@ -27,7 +27,7 @@ describe('AnimatedAttributes', function() {
                 const args = [point, first, radial ? 10 : end, last];
                 if (method.indexOf('change') === 0) args.push(1);
                 expect(a[method].apply(a,args)).toBe(a);
-                a.animate(1);
+                advanceTestAnimation(a,1);
                 const actualFirst = radial ? a.getRadialGradientCenterColor() : a.getGradientStartColor();
                 const actualLast = radial ? a.getRadialGradientEndColor() : a.getGradientEndColor();
                 ['red','green','blue','alpha'].forEach(function(component) {
@@ -103,7 +103,7 @@ describe('AnimatedAttributes', function() {
         expect(a.moveBy(2,3).grow(2).stretch(.5,2).rotateBy(-Math.PI/2)).toBe(a);
         expectTransform(a,[8,0,0,60,12,23]);
         expectTransform(element.getAttributes(),[0,8,-15,0,10,20]);
-        element.setAttributes(a);
+        element.resetAttributes(a);
         expectTransform(element.getAttributes(),[8,0,0,60,12,23]);
     });
     it('composes Attributes transforms while sharing Animated state', function() {
@@ -136,7 +136,7 @@ describe('AnimatedAttributes', function() {
         expectTransform(a,[60,0,0,240,0,0]);
         a.grow(2);expect(a.getWidth()).toBe(20);expect(a.getHeight()).toBe(40);
         expect(a.getScale().x).toBe(6);expect(a.getScale().y).toBe(12);
-        a.changeScaleTo(1,1,1,pdg.linearTween);a.animate(.5);
+        a.changeScaleTo(1,1,1,pdg.linearTween);advanceTestAnimation(a,.5);
         expectTransform(a,[70,0,0,260,0,0]);
         a.translation(new pdg.Offset(2,3));
         expect(a.getScale().x).toBeCloseTo(3.5,5);expect(a.hasScheduledAnimations()).toBe(false);
@@ -159,10 +159,10 @@ describe('AnimatedAttributes', function() {
         a.setScale(.4,.5);expectTransform(a,[4,0,10,0,0,0]);
         a.setTransform([20,0,0,0,60,0,0,0,1]);
         expect(a.getScale().x).toBe(2);expect(a.getScale().y).toBe(3);
-        a.changeTransform([40,0,0,0,100,0,0,0,1],1);a.animate(.5);
+        a.changeTransform([40,0,0,0,100,0,0,0,1],1);advanceTestAnimation(a,.5);
         expect(a.getWidth()).toBe(10);expect(a.getHeight()).toBe(20);
         expect(a.getScale().x).toBeCloseTo(3,5);expect(a.getScale().y).toBeCloseTo(4,5);
-        a.animate(.5);a.changeSkew(.5,.25,1);a.animate(1);
+        advanceTestAnimation(a,.5);a.changeSkew(.5,.25,1);advanceTestAnimation(a,1);
         expect(a.getWidth()).toBe(10);expect(a.getHeight()).toBe(20);
         a.setSize(0,20).setScale(2,3);a.scale(3,4);
         expect(a.getWidth()).toBe(0);expect(a.getScale().x).toBe(6);
@@ -170,37 +170,37 @@ describe('AnimatedAttributes', function() {
         expect(a.getWidth()).toBe(0);
         a.setSize(10,20);a.setTransform([1,0,0,0,1,0,0,0,1]);
         a.resizeTo(20,40,1,pdg.linearTween).andThen().changeTransform([40,0,0,0,100,0,0,0,1],1);
-        a.animate(2);expect(a.getWidth()).toBe(20);expect(a.getScale().x).toBeCloseTo(2,5);
+        advanceTestAnimation(a,2);expect(a.getWidth()).toBe(20);expect(a.getScale().x).toBeCloseTo(2,5);
         const zero=new pdg.AnimatedAttributes();
         zero.resizeTo(0,1,.5,pdg.linearTween).andThen().changeTransform([1,0,0,0,1,0,0,0,1],.5);
-        expect(()=>zero.animate(.5)).toThrow();expect(zero.hasScheduledAnimations()).toBe(false);
+        expect(()=>advanceTestAnimation(zero,.5)).toThrow();expect(zero.hasScheduledAnimations()).toBe(false);
         zero.setSize(1,1).setScale(2);zero.scale(3);expect(zero.getScale().x).toBe(6);
         zero.setSize(0,1).resizeTo(2,1,.5,pdg.linearTween).andThen().changeTransform([1,0,0,0,1,0,0,0,1],.5);
-        zero.animate(1);expect(zero.getWidth()).toBe(2);expect(zero.getScale().x).toBeCloseTo(.5,5);
+        advanceTestAnimation(zero,1);expect(zero.getWidth()).toBe(2);expect(zero.getScale().x).toBeCloseTo(.5,5);
     });
     it('updates the attribute matrix through timed inherited position, size, scale and rotation', function() {
         const a=new pdg.AnimatedAttributes();
         expect(a.moveTo(8,12,2,pdg.linearTween).resizeTo(4,6,2,pdg.linearTween)
             .changeScaleTo(3,5,2,pdg.linearTween)
             .rotateTo(Math.PI,2,pdg.linearTween,pdg.rotationDirection_Clockwise)).toBe(a);
-        a.animate(1);
+        advanceTestAnimation(a,1);
         expectTransform(a,[0,5,-10.5,0,4,6]);
-        a.pauseSchedule();a.animate(1);
+        a.pauseSchedule();advanceTestAnimation(a,1);
         expectTransform(a,[0,5,-10.5,0,4,6]);
-        a.resumeSchedule();a.animate(1);
+        a.resumeSchedule();advanceTestAnimation(a,1);
         expectTransform(a,[-12,0,0,-30,8,12]);
         // An appearance successor uses the same timing sequence and receiver.
         expect(a.rotateBy(-Math.PI,1,pdg.linearTween).andThen().changeFillOpacity(0,1)).toBe(a);
-        a.animate(.5);expectTransform(a,[0,12,-30,0,8,12]);
+        advanceTestAnimation(a,.5);expectTransform(a,[0,12,-30,0,8,12]);
         expect(a.getFillOpacity()).toBe(1);
-        a.animate(1);expectTransform(a,[12,0,0,30,8,12]);
+        advanceTestAnimation(a,1);expectTransform(a,[12,0,0,30,8,12]);
         expect(a.getFillOpacity()).toBeCloseTo(.5,5);
     });
     it('updates the attribute matrix from programmed movement, spin, growth and the pivot', function() {
         const a=new pdg.AnimatedAttributes();
-        a.setMovement(4,6).setSpin(Math.PI).setStretching(2,4);a.animate(.5);
+        a.setMovement(4,6).setSpin(Math.PI).setStretching(2,4);advanceTestAnimation(a,.5);
         expectTransform(a,[0,2,-3,0,2,3]);
-        a.stopMovement().stopSpinning().stopStretching();a.animate(.5);
+        a.stopMovement().stopSpinning().stopStretching();advanceTestAnimation(a,.5);
         expectTransform(a,[0,2,-3,0,2,3]);
         a.setSize(1,1);a.setTransform([1,0,0,0,1,0,0,0,1]);
         a.setCenterOffset(new pdg.Offset(1,2)).setRotation(Math.PI/2);
@@ -213,15 +213,15 @@ describe('AnimatedAttributes', function() {
         const first=new pdg.AnimatedAttributes(ordinary);
         expect(first.getFillOpacity()).toBeCloseTo(.25,5);expect(first.getLocation().x).toBeCloseTo(10,5);
         first.changeFillOpacity(1,1);
-        const copy=new pdg.AnimatedAttributes(first);first.animate(1);copy.animate(1);
+        const copy=new pdg.AnimatedAttributes(first);advanceTestAnimation(first,1);advanceTestAnimation(copy,1);
         expect(copy.getFillOpacity()).toBeCloseTo(.25,5);
         expect(function(){new pdg.AnimatedAttributes({});}).toThrow();
         expect(function(){new pdg.AnimatedAttributes(ordinary,ordinary);}).toThrow();
     });
-    it('reports appearance changes without reporting an unchanged wait as a redraw', function() {
+    it('keeps appearance unchanged during a Scene-clocked wait', function() {
         const a=new pdg.AnimatedAttributes();a.wait(1).changeFillOpacity(0,1);
-        expect(a.animate(.25)).toBe(false);expect(a.animate(0)).toBe(false);
-        expect(a.animate(1)).toBe(true);
+        advanceTestAnimation(a,.25);expect(a.getFillOpacity()).toBe(1);advanceTestAnimation(a,0);expect(a.getFillOpacity()).toBe(1);
+        advanceTestAnimation(a,1);expect(a.getFillOpacity()).toBeLessThan(1);
     });
     it('samples appearance and movement in seconds and interrupts individual channels', function() {
         const a=new pdg.AnimatedAttributes();
@@ -229,30 +229,30 @@ describe('AnimatedAttributes', function() {
         expect(a.changeFillColor(new pdg.Color(0,0,1),2)).toBe(a);
         a.changeLineThickness(5,2).changeFillOpacity(0,2);
         a.moveTo(10,20,2,pdg.linearTween);
-        expect(a.animate(1)).toBe(true);
+        advanceTestAnimation(a,1);
         expect(a.getFillColor().red).toBeCloseTo(.5,5);
         expect(a.getLineThickness()).toBeCloseTo(3,5);
         expect(a.getTransform()[6]).toBeCloseTo(5,5);
-        a.lineThickness(8);a.animate(1);
+        a.lineThickness(8);advanceTestAnimation(a,1);
         expect(a.getLineThickness()).toBe(8);expect(a.getFillColor().blue).toBe(1);
         a.wait(.5).changeTextSize(20,.5);
-        a.animate(.25);expect(a.getTextSize()).toBe(12);
-        a.animate(.5);expect(a.getTextSize()).toBeCloseTo(16,5);
+        advanceTestAnimation(a,.25);expect(a.getTextSize()).toBe(12);
+        advanceTestAnimation(a,.5);expect(a.getTextSize()).toBeCloseTo(16,5);
     });
     it('passes adjusted native Attributes pointers to Drawing and preserves snapshot semantics', function() {
         const a=new pdg.AnimatedAttributes(), d=pdg.createDrawing();
         a.fillColor(new pdg.Color(1,0,0)).ambientLight(new pdg.Color(.1,.2,.3,.4));
         a.setLocation(new pdg.Point(10,20));
         const e=d.addRect(new pdg.Rect(0,0,10,10),a);
-        a.changeFillColor(new pdg.Color(0,0,1),1);a.animate(1);
+        a.changeFillColor(new pdg.Color(0,0,1),1);advanceTestAnimation(a,1);
         expect(e.getAttributes().getFillColor().red).toBe(1);
         expect(e.getAttributes().getAmbientLight().alpha).toBeCloseTo(.4,5);
         expect(e.getAttributes().getTransform()[6]).toBeCloseTo(10,5);
-        e.setAttributes(a);expect(e.getAttributes().getFillColor().blue).toBe(1);
+        e.resetAttributes(a);expect(e.getAttributes().getFillColor().blue).toBe(1);
         expect(function(){d.addRect(new pdg.Rect(10,10),new pdg.Animated());}).toThrow();
-        expect(function(){e.setAttributes({});}).toThrow();
+        expect(function(){e.resetAttributes({});}).toThrow();
         const ordinary=new pdg.Attributes().fillColor(new pdg.Color(0,1,0));
-        e.setAttributes(ordinary);expect(e.getAttributes().getFillColor().green).toBe(1);
+        e.resetAttributes(ordinary);expect(e.getAttributes().getFillColor().green).toBe(1);
     });
     it('provides every continuous appearance channel and directed sphere rotation', function() {
         const a=new pdg.AnimatedAttributes();
@@ -261,7 +261,7 @@ describe('AnimatedAttributes', function() {
         a.changePolarOffset(new pdg.Offset(2,4),2).changeLightOffset(new pdg.Offset(6,8),2);
         a.changeAmbientLight(new pdg.Color(1,1,1),2);
         a.sphereRotation(6).changeSphereRotation(.2,2,pdg.linearTween,pdg.rotationDirection_Clockwise);
-        a.animate(1);
+        advanceTestAnimation(a,1);
         expect(a.getLineColor().red).toBeCloseTo(.5,5);expect(a.getLineOpacity()).toBeCloseTo(.5,5);
         expect(a.getRoundedCornerRadius()).toBeCloseTo(4,5);expect(a.getSubsection().bottom).toBeCloseTo(10,5);
         expect(a.getPolarOffset().x).toBeCloseTo(1,5);expect(a.getLightOffset().y).toBeCloseTo(4,5);
@@ -271,55 +271,55 @@ describe('AnimatedAttributes', function() {
         const a=new pdg.AnimatedAttributes();
         a.fillColor(new pdg.Color(1,1,1));
         a.wait(.5).changeFillGradient(new pdg.Point(0,0),new pdg.Color(1,0,0),new pdg.Point(10,20),new pdg.Color(0,0,1),1);
-        a.animate(.25);expect(a.getGradientType()).toBe(pdg.gradientType_None);
-        a.animate(.5);expect(a.getGradientType()).toBe(pdg.gradientType_Linear);expect(a.getGradientEnd().x).toBeCloseTo(2.5,5);
-        a.fillColor(new pdg.Color(0,1,0));a.animate(1);
+        advanceTestAnimation(a,.25);expect(a.getGradientType()).toBe(pdg.gradientType_None);
+        advanceTestAnimation(a,.5);expect(a.getGradientType()).toBe(pdg.gradientType_Linear);expect(a.getGradientEnd().x).toBeCloseTo(2.5,5);
+        a.fillColor(new pdg.Color(0,1,0));advanceTestAnimation(a,1);
         expect(a.getGradientType()).toBe(pdg.gradientType_None);expect(a.getGradientEnd().x).toBeCloseTo(2.5,5);
         a.changeFillRadialGradient(new pdg.Point(4,8),new pdg.Color(1,1,1),10,new pdg.Color(0,0,0),2);
-        a.animate(1);expect(a.getRadialGradientRadius()).toBeCloseTo(5,5);
+        advanceTestAnimation(a,1);expect(a.getRadialGradientRadius()).toBeCloseTo(5,5);
     });
     it('uses integer frame sequences in either direction and respects immediate frame changes', function() {
         const a=new pdg.AnimatedAttributes();a.frame(8);
-        a.wait(.5).changeFrames(2,5,1);a.animate(.25);expect(a.getFrame()).toBe(8);
-        a.animate(.5);expect(a.getFrame()).toBe(3);
-        a.animate(1);expect(a.getFrame()).toBe(5);
-        a.changeFrames(4,1,1);a.animate(.5);expect(a.getFrame()).toBe(2);
-        a.frame(7);a.animate(1);expect(a.getFrame()).toBe(7);
+        a.wait(.5).changeFrames(2,5,1);advanceTestAnimation(a,.25);expect(a.getFrame()).toBe(8);
+        advanceTestAnimation(a,.5);expect(a.getFrame()).toBe(3);
+        advanceTestAnimation(a,1);expect(a.getFrame()).toBe(5);
+        a.changeFrames(4,1,1);advanceTestAnimation(a,.5);expect(a.getFrame()).toBe(2);
+        a.frame(7);advanceTestAnimation(a,1);expect(a.getFrame()).toBe(7);
     });
     it('shares a transform between Attributes and Animated without cumulative drift', function() {
         const a=new pdg.AnimatedAttributes();
         a.setLocation(new pdg.Point(10,20));expect(a.getLocation().x).toBeCloseTo(10,5);
-        a.moveTo(new pdg.Point(20,30),1,pdg.linearTween);a.animate(.5);expect(a.getTransform()[6]).toBeCloseTo(15,5);
-        const matrix=a.getTransform();for(let i=0;i<20;++i)a.animate(0);expect(a.getTransform()).toEqual(matrix);
+        a.moveTo(new pdg.Point(20,30),1,pdg.linearTween);advanceTestAnimation(a,.5);expect(a.getTransform()[6]).toBeCloseTo(15,5);
+        const matrix=a.getTransform();for(let i=0;i<20;++i)advanceTestAnimation(a,0);expect(a.getTransform()).toEqual(matrix);
         a.setTransform([1,0,0,0,1,0,0,0,1]);
-        a.changeTransform([3,0,0,0,1,0,20,0,1],2);a.animate(1);expect(a.getWidth()).toBe(1);expect(a.getScale().x).toBeCloseTo(2,5);expect(a.getLocation().x).toBeCloseTo(10,5);
-        a.setLocation(new pdg.Point(4,5));a.animate(1);expect(a.getLocation().x).toBeCloseTo(4,5);
-        a.changeScaleTo(2,3,1);a.animate(1);expect(a.getTransform()[4]).toBeCloseTo(3,5);
-        a.rotateTo(1,1,pdg.linearTween,pdg.rotationDirection_Clockwise);a.animate(1);expect(a.getRotation()).toBeCloseTo(1,5);
-        a.changeSkew(.2,.3,1);a.animate(1);expect(Number.isFinite(a.getTransform()[0])).toBe(true);
+        a.changeTransform([3,0,0,0,1,0,20,0,1],2);advanceTestAnimation(a,1);expect(a.getWidth()).toBe(1);expect(a.getScale().x).toBeCloseTo(2,5);expect(a.getLocation().x).toBeCloseTo(10,5);
+        a.setLocation(new pdg.Point(4,5));advanceTestAnimation(a,1);expect(a.getLocation().x).toBeCloseTo(4,5);
+        a.changeScaleTo(2,3,1);advanceTestAnimation(a,1);expect(a.getTransform()[4]).toBeCloseTo(3,5);
+        a.rotateTo(1,1,pdg.linearTween,pdg.rotationDirection_Clockwise);advanceTestAnimation(a,1);expect(a.getRotation()).toBeCloseTo(1,5);
+        a.changeSkew(.2,.3,1);advanceTestAnimation(a,1);expect(Number.isFinite(a.getTransform()[0])).toBe(true);
     });
     it('rejects invalid requests without losing the current appearance tween', function() {
         const a=new pdg.AnimatedAttributes();a.changeTextSize(20,1);
         expect(function(){a.changeTextSize(0,-1);}).toThrow();
         expect(function(){a.changeTextSize(Infinity,1);}).toThrow();
         expect(function(){a.changeTextSize(0,1,99999);}).toThrow();
-        expect(function(){a.animate(Infinity);}).toThrow();
+        expect(function(){advanceTestAnimation(a,Infinity);}).toThrow();
         expect(function(){a.setTransform([1,0,1,0,1,0,0,0,1]);}).toThrow();
         expect(function(){a.changeFrames(1.5,4,1);}).toThrow();
         expect(function(){a.changeFrames(1,Infinity,1);}).toThrow();
         expect(function(){a.changeTextSize(0,1,1.5);}).toThrow();
         expect(function(){a.rotateTo(1,1,pdg.linearTween,1.5);}).toThrow();
-        a.animate(.5);expect(a.getTextSize()).toBeCloseTo(16,5);
+        advanceTestAnimation(a,.5);expect(a.getTextSize()).toBeCloseTo(16,5);
     });
     it('shares scale and tween controls across transform, appearance and frames', function() {
         const a=new pdg.AnimatedAttributes();a.setSize(10,20);a.setScale(2,3);
         expect(a.getWidth()).toBe(10);expect(a.getTransform()[0]).toBeCloseTo(20,5);
         expect(a.getTransform()[4]).toBeCloseTo(60,5);
-        a.changeFillOpacity(0,1);a.changeFrames(1,4,1);a.animate(.5);a.pauseSchedule();a.animate(1);
+        a.changeFillOpacity(0,1);a.changeFrames(1,4,1);advanceTestAnimation(a,.5);a.pauseSchedule();advanceTestAnimation(a,1);
         expect(a.getFillOpacity()).toBeCloseTo(.5,5);expect(a.getFrame()).toBe(3);
-        a.cancelSchedule();a.frame(8);a.resumeSchedule();a.animate(1);
+        a.cancelSchedule();a.frame(8);a.resumeSchedule();advanceTestAnimation(a,1);
         expect(a.getFillOpacity()).toBeCloseTo(.5,5);expect(a.getFrame()).toBe(8);
-        a.changeScaleTo(.5,2,.5);a.animate(.5);expect(a.getWidth()).toBe(10);
+        a.changeScaleTo(.5,2,.5);advanceTestAnimation(a,.5);expect(a.getWidth()).toBe(10);
         expect(a.getScale().x).toBeCloseTo(.5,5);expect(a.getTransform()[0]).toBeCloseTo(5,5);
     });
 

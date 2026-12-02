@@ -30,8 +30,12 @@
 
 #include "pdg/sys/events.h"
 #include "particletrail.h"
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 #include <numbers>
 #include "pdg_project.h"
+#include "pdg/sys/layergroup.h"
 #include <format>
 #include "snapshot-codec.h"
 #include "pdg/sys/animationcontroller.h"
@@ -50,6 +54,9 @@
 #include "pdg/sys/ideserializer.h"
 #include "pdg/sys/eventmanager.h"
 #include "pdg/sys/resource.h"
+#ifndef PDG_NO_GUI
+#include "pdg/sys/port.h"
+#endif
 
 #include "spritemanager.h"
 #include "pdg/sys/scene.h"
@@ -180,6 +187,7 @@ Camera* SpriteLayer::getEffectiveCamera() const {
 #ifndef PDG_NO_GUI
 #endif
     if (mCamera) return mCamera;
+    if(mLayerGroup&&mLayerGroup->getCamera())return mLayerGroup->getCamera();
     if (mManager && mManager->mScene) return mManager->mScene->getCamera();
 #ifndef PDG_NO_GUI
     if (mPort) return mPort->getCamera();
@@ -560,9 +568,9 @@ void SpriteLayer::readSerializedState(IDeserializer* deserializer, uint32 flags)
             }
             deserializeMounts(deserializer);
             PhysicsGraphSnapshot(*this).read(deserializer);
-#if defined(PDG_SPRITER_SUPPORT) && defined(PDG_USE_CHIPMUNK_PHYSICS)
+#if defined(PDG_USE_CHIPMUNK_PHYSICS)
             if(!mUseChipmunkPhysics)for(auto* item=mFirstSprite;item;item=item->mNextSprite)
-                if(item->mAnimationPhysics)throw std::runtime_error("Physical rig snapshot requires a Chipmunk layer");
+                if(item->mRigPhysics)throw std::runtime_error("Physical rig snapshot requires a Chipmunk layer");
 #endif
             return;
         }
@@ -619,7 +627,7 @@ void	SpriteLayer::show() {
 }
 
 bool	SpriteLayer::isHidden() {
-	return mHidden;
+	return mHidden || (mLayerGroup && mLayerGroup->isHidden());
 }
 
 void	SpriteLayer::fadeIn(double durationSeconds, EasingFunc easing) {
@@ -652,6 +660,8 @@ void SpriteLayer::rebaseFadeClock(ms_time oldTime,ms_time newTime) {
 
 // Reorder within the same manager without detaching physics or scene ownership.
 void SpriteLayer::moveBehind(SpriteLayer* other) {
+    if(mLayerGroup || (other && other->mLayerGroup))throw std::logic_error("Reorder grouped layers through LayerGroup");
+    if(mManager&&mManager->mScene){mManager->mScene->moveLayerEntry(this,other,false);return;}
     if (!mManager || other==this || (!other && !mPrevLayer && !mNextLayer)) return;
     if (other && other->mManager!=mManager) throw std::logic_error("Layer order is local to its scene");
     auto* manager=mManager;
@@ -662,6 +672,8 @@ void SpriteLayer::moveBehind(SpriteLayer* other) {
     if(other)other->mPrevLayer=this;else manager->mLastLayer=this;
 }
 void SpriteLayer::moveInFrontOf(SpriteLayer* other) {
+    if(mLayerGroup || (other && other->mLayerGroup))throw std::logic_error("Reorder grouped layers through LayerGroup");
+    if(mManager&&mManager->mScene){mManager->mScene->moveLayerEntry(this,other,true);return;}
     if (!mManager || other==this || (!other && !mPrevLayer && !mNextLayer)) return;
     if (other && other->mManager!=mManager) throw std::logic_error("Layer order is local to its scene");
     auto* manager=mManager;
@@ -767,8 +779,8 @@ std::vector<Sprite*> SpriteLayer::attachmentGroup(Sprite* root) {
 }
 
 void SpriteLayer::insertSprite(Sprite* sprite, Sprite* after) {
-#if defined(PDG_SPRITER_SUPPORT) && defined(PDG_USE_CHIPMUNK_PHYSICS)
-    if(sprite->mAnimationPhysics && !mUseChipmunkPhysics)throw std::logic_error("Restored physical rigs require a Chipmunk layer");
+#if defined(PDG_USE_CHIPMUNK_PHYSICS)
+    if(sprite->mRigPhysics && !mUseChipmunkPhysics)throw std::logic_error("Restored physical rigs require a Chipmunk layer");
 #endif
     sprite->mPrevSprite = after;
     sprite->mNextSprite = after ? after->mNextSprite : mFirstSprite;
@@ -783,7 +795,7 @@ void SpriteLayer::insertSprite(Sprite* sprite, Sprite* after) {
         sprite->initCpBody();
     }
 #ifdef PDG_SPRITER_SUPPORT
-    if(sprite->mAnimationPhysics) sprite->mAnimationPhysics->moveToSpace(getSpace());
+    if(sprite->mRigPhysics) sprite->mRigPhysics->moveToSpace(getSpace());
 #endif
     for (auto* part : sprite->mParts) part->syncPhysicsSolver();
 #endif
@@ -862,16 +874,23 @@ void SpriteLayer::addSpriteInFrontOf(Sprite* sprite, Sprite* target) {
         throw std::logic_error("Transfer sprites outside locked physics callbacks");
 #endif
     const auto group = attachmentGroup(sprite);
+    bool troupeTransfer=false;
+    for(auto* troupe:Troupe::liveTroupes())if(troupe->mTransferring)troupeTransfer=true;
+    if(!troupeTransfer)Scene::refreshAnimationOwners(group,Scene::findSceneForLayer(this),nullptr,true);
+    for(auto* member:group)Troupe::spriteTransferring(member,this);
     std::vector<bool> prepared;
     for (auto* member : group) prepared.push_back(member->mAnimationPrepared);
     // Keep the root alive across removal even if the old layer owns its only ref.
     sprite->addRef();
     try {
-        if (sprite->mLayer) sprite->mLayer->removeSprite(sprite);
+        if (sprite->mLayer) sprite->mLayer->removeSpriteImpl(sprite,true);
         for (size_t i=0; i<group.size(); ++i) {
             auto* member=group[i];
             insertSprite(member, target);
             member->mAnimationPrepared=prepared[i];
+#ifndef PDG_NO_SOUND
+            for(auto* part:member->mParts)part->resumeDrawingAudio();
+#endif
             target = member;
         }
         sprite->updatePartAttachments();
@@ -879,7 +898,9 @@ void SpriteLayer::addSpriteInFrontOf(Sprite* sprite, Sprite* target) {
     sprite->release();
 }
 
-void SpriteLayer::removeSprite(Sprite* sprite) {
+void SpriteLayer::removeSprite(Sprite* sprite) { removeSpriteImpl(sprite,false); }
+
+void SpriteLayer::removeSpriteImpl(Sprite* sprite,bool transferring) {
     if (AnimationPipeline::isInsideCallback())
         throw std::logic_error("Layer membership cannot change inside an animation modifier");
     if (!sprite || sprite->mLayer != this) return;
@@ -896,14 +917,18 @@ void SpriteLayer::removeSprite(Sprite* sprite) {
     }
 #endif
     const auto group = attachmentGroup(sprite);
+    if(!transferring)for(auto* member:group)Troupe::spriteTransferring(member,nullptr);
     for (auto* member : group) member->addRef();
     for (auto* member : group) {
+#ifndef PDG_NO_SOUND
+        if(!transferring){member->detachOwnedSounds();for(auto* part:member->mParts)part->detachOwnedSounds();}
+#endif
         member->physics.disconnect();
         for (auto* part : member->mParts) part->physics.disconnect();
         member->collider->syncNative(nullptr);
         for(auto* part:member->mParts)part->collider->syncNative(nullptr);
 #ifdef PDG_SPRITER_SUPPORT
-        member->releaseAnimationPhysics();
+        member->releaseRigPhysics();
 #endif
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
         if (member->mBody) { member->disconnect(); member->freeCpBody(); }
@@ -1001,6 +1026,7 @@ void	SpriteLayer::drawLayer() {
     auto* previousCamera=mPort->mLayerDrawingCamera;
     mPort->mLayerDrawingCamera=getEffectiveCamera();
     struct RestoreCamera {Port& port;Camera* previous;~RestoreCamera(){port.mLayerDrawingCamera=previous;}} restoreCamera{*mPort,previousCamera};
+    if (mLayerGroup && mLayerGroup->isHidden())return;
     if (mPort->mLayerDrawingCamera && mPort->mLayerDrawingCamera->isHidden()) return;
     const auto previousClip=mPort->getClipRect();
     struct RestoreClip { Port& port; Rect clip; ~RestoreClip(){port.setClipRect(clip);} } restoreClip{*mPort,previousClip};
@@ -1010,6 +1036,7 @@ void	SpriteLayer::drawLayer() {
         mPort->queueCameraEffects(camera);
     }
     Port::ScreenDrawingScope screenDrawing(*mPort);
+    if(mGrid && !mHidden)mGrid->draw(*this,*mPort,getViewTransform());
 
 	Sprite* sprite = mFirstSprite;
 	while (sprite && !mHidden) {
@@ -1068,12 +1095,18 @@ void SpriteLayer::addParticle(Particle* particle) {
     try { particle->syncPhysicsSolver(); }
     catch (...) { particle->mLayer = nullptr; mParticles.pop_back(); throw; }
     particle->addRef();
+#ifndef PDG_NO_SOUND
+    particle->resumeDrawingAudio();
+#endif
 }
 Particle* SpriteLayer::getNthParticle(uint32 index) const {
     return index < mParticles.size() ? mParticles[index] : nullptr;
 }
 void SpriteLayer::removeParticle(Particle* particle) {
     if (!particle || particle->mLayer != this) return;
+ #ifndef PDG_NO_SOUND
+    particle->detachOwnedSounds();
+ #endif
     if (particle->physics.isPresent()) particle->physics.disconnect();
     if (particle->collider.isPresent()) particle->collider->syncNative(nullptr);
     if(particle->mTrail)particle->mTrail->reset(particle->getLocation(),particle->getOpacity());
@@ -1156,7 +1189,7 @@ void SpriteLayer::prepareColliders(void* space) {
     };
     for(auto* sprite=mFirstSprite;sprite;sprite=sprite->mNextSprite) {
 #ifdef PDG_SPRITER_SUPPORT
-        if (sprite->isAnimationPhysicsEnabled()) sprite->collider->syncNative(nullptr);
+        if (sprite->hasRigPhysics()) sprite->collider->syncNative(nullptr);
         else
 #endif
         prepare(sprite->collider);
@@ -1202,6 +1235,7 @@ void SpriteLayer::solveColliders(double seconds) {
 
 void
 SpriteLayer::animateLayer(double msElapsed) {
+    if(mGrid&&mAnimating)mGrid->elapsed+=msElapsed/1000.;
     // Contacts may request layer cleanup even when a native caller steps a layer directly.
     struct Traversal {
         SpriteManager* manager;
@@ -1415,6 +1449,11 @@ SpriteLayer::disableCollisionsWithLayer(SpriteLayer* otherLayer) {
 }
 
 // create sprites
+Troupe* SpriteLayer::createTroupe() {
+    if(!Scene::findSceneForLayer(this))throw std::logic_error("Create Troupes on a Scene-owned layer");
+    auto* troupe=new Troupe();troupe->mLayer=this;troupe->addRef();mTroupes.push_back(troupe);
+    Scene::refreshAnimationOwners();return troupe;
+}
 Sprite* SpriteLayer::createSprite() {
     if (AnimationPipeline::isInsideCallback()) throw std::logic_error("Sprite creation must occur outside a modifier");
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
@@ -1582,8 +1621,8 @@ cpSpace*
 SpriteLayer::getSpace() {
 	if (!mUseChipmunkPhysics) return 0;
     if (mManager) return mManager->mSpace;
-    if (!mDetachedSpace) mDetachedSpace=cpSpaceNew();
-    return mDetachedSpace;
+    if (!mDetachedSpace) mDetachedSpace=std::shared_ptr<cpSpace>(cpSpaceNew(),cpSpaceFree);
+    return mDetachedSpace.get();
 }
 
 void SpriteLayer::setGravity(float gravity) {
@@ -1639,6 +1678,13 @@ SpriteLayer::SpriteLayer():
 }
 
 SpriteLayer::~SpriteLayer() {
+    auto troupes=std::move(mTroupes);
+    for(auto* troupe:troupes){troupe->mLayer=nullptr;troupe->clear();troupe->release();}
+#ifdef __EMSCRIPTEN__
+    EM_ASM({ if (Module._invalidateLayer) Module._invalidateLayer($0); }, reinterpret_cast<uintptr_t>(this));
+#endif
+    if(mLayerGroup)mLayerGroup->forgetLayer(this);
+    else if(mManager&&mManager->mScene)mManager->mScene->forgetLayerEntry(this);
     setCamera(nullptr);
 #ifndef PDG_NO_GUI
     setSpritePort(nullptr);
@@ -1697,7 +1743,7 @@ SpriteLayer::~SpriteLayer() {
 	CleanupSpriteLayerScriptObject(mSpriteLayerScriptObj);
   #endif
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-    if(mDetachedSpace)cpSpaceFree(mDetachedSpace);
+    mDetachedSpace.reset();
 #endif
     SPRITELAYER_DEBUG_ONLY(OS::_DOUT("DONE SpriteLayer::~SpriteLayer %p", this));
 }

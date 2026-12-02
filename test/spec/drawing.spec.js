@@ -28,6 +28,27 @@
 // -----------------------------------------------
 
 describe("Drawing", function() {
+  // The public stream wrappers require a GUI build; retained geometry is also
+  // available headlessly and is covered by the remaining Drawing tests below.
+  if (pdg.hasGraphics) {
+  describe("native stream codec", function() {
+    it("restores editable text with its attributes independently of stream wrappers", function() {
+      var source=pdg.createDrawing();
+      source.addText('Café 世界',new pdg.Rect(4,8,120,48),new pdg.Attributes().textSize(23).fillColor('red'));
+      var writer=new pdg.Serializer();writer.serializeDrawing(source);
+      var block=writer.getDataPtr(),bytes=new Uint8Array(block.getDataSize());
+      for(var i=0;i<bytes.length;i++) bytes[i]=block.getByte(i);
+      var reader=new pdg.Deserializer();reader.setDataPtr(bytes);var restored=reader.deserializeDrawing();
+      writer=null;reader=null;source=null;
+      expect(restored.getElementCount()).toBe(1);
+      expect(restored.getElement(0).getText()).toBe('Café 世界');
+      expect(restored.getElement(0).getAttributes().getTextSize()).toBe(23);
+      restored.getElement(0).setText('Editable');expect(restored.getElement(0).getText()).toBe('Editable');
+      var bad=new pdg.Deserializer();bad.setDataPtr(new Uint8Array([1,2,3]));
+      expect(function(){bad.deserializeDrawing();}).toThrow();
+    });
+  });
+  }
   describe("text elements",function(){
     it("owns editable Unicode text, rectangular control points and styling",function(){
       var d=pdg.createDrawing(),attrs=new pdg.Attributes().textSize(24).textStyle(pdg.textStyle_Bold).fillColor('red');
@@ -38,7 +59,7 @@ describe("Drawing", function() {
       expect(e.getControlPoints().length).toBe(4);expect(d.getBounds().right).toBe(110);
       e.changeControlPoint(2,new pdg.Point(140,80));expect(d.getBounds().right).toBe(140);
       expect(d.getElementHitBy(new pdg.Point(50,40)).getText()).toBe('Updated ✨');
-      e.setAttributes(new pdg.Attributes().translation(new pdg.Offset(30,0)));
+      e.resetAttributes(new pdg.Attributes().translation(new pdg.Offset(30,0)));
       expect(d.getBounds().left).toBe(40);expect(d.getElementHitBy(new pdg.Point(15,40))).toBeNull();
       e.remove();expect(function(){e.getText();}).toThrow();
     });
@@ -88,7 +109,7 @@ describe("Drawing", function() {
       expect(copied.hasLiveAttributes()).toBe(false);
       d.getBounds(); // Populate the cache before the source changes.
       a.moveTo(100,0,1,pdg.linearTween).changeFillOpacity(0,1,pdg.linearTween);
-      a.animate(.5);
+      advanceTestAnimation(a,.5);
       expect(d.getBounds().right).toBeCloseTo(80,5);
       expect(first.getAttributes().getFillOpacity()).toBeCloseTo(.5,5);
       expect(second.getAttributes().getTransform()[6]).toBeCloseTo(50,5);
@@ -96,11 +117,11 @@ describe("Drawing", function() {
       expect(d.getElementHitBy(new pdg.Point(55,5))).not.toBeNull();
       expect(d.getElementHitBy(new pdg.Point(5,5))).toBeNull();
       first.clearLiveAttributes();
-      a.animate(.5);
+      advanceTestAnimation(a,.5);
       expect(first.hasLiveAttributes()).toBe(false);
       expect(first.getAttributes().getTransform()[6]).toBeCloseTo(50,5);
       expect(second.getAttributes().getTransform()[6]).toBeCloseTo(100,5);
-      second.setAttributes(new pdg.Attributes().translation(new pdg.Offset(3,0)));
+      second.resetAttributes(new pdg.Attributes().translation(new pdg.Offset(3,0)));
       a.setLocation(200,0);
       expect(second.hasLiveAttributes()).toBe(false);
       expect(second.getAttributes().getTransform()[6]).toBe(3);
@@ -439,7 +460,7 @@ describe("Drawing", function() {
   });
 
   describe("element styling", function() {
-    // TODO: Fix ElementRef getAttributes/setAttributes implementation
+    // TODO: Fix ElementRef getAttributes/resetAttributes implementation
     // The getAttributes method is crashing with segmentation fault
     // These tests are skipped until the C++ implementation is fixed
 
@@ -455,7 +476,7 @@ describe("Drawing", function() {
       var color = new pdg.Color(255, 0, 0, 255);
       var attrs = elementRef.getAttributes();
       attrs.lineColor(color);
-      elementRef.setAttributes(attrs);
+      elementRef.resetAttributes(attrs);
       
       // Verify the change was applied
       var updatedAttrs = elementRef.getAttributes();
@@ -466,7 +487,7 @@ describe("Drawing", function() {
     it("can set line thickness", function() {
       var attrs = elementRef.getAttributes();
       attrs.lineThickness(2.5);
-      elementRef.setAttributes(attrs);
+      elementRef.resetAttributes(attrs);
       
       // Verify the change was applied
       var updatedAttrs = elementRef.getAttributes();
@@ -477,7 +498,7 @@ describe("Drawing", function() {
     it("can set line opacity", function() {
       var attrs = elementRef.getAttributes();
       attrs.lineOpacity(0.8);
-      elementRef.setAttributes(attrs);
+      elementRef.resetAttributes(attrs);
       
       // Verify the change was applied
       var updatedAttrs = elementRef.getAttributes();
@@ -489,7 +510,7 @@ describe("Drawing", function() {
       var color = new pdg.Color(0, 255, 0, 255);
       var attrs = elementRef.getAttributes();
       attrs.fillColor(color);
-      elementRef.setAttributes(attrs);
+      elementRef.resetAttributes(attrs);
       
       // Verify the change was applied
       var updatedAttrs = elementRef.getAttributes();
@@ -501,7 +522,7 @@ describe("Drawing", function() {
     it("can set fill opacity", function() {
       var attrs = elementRef.getAttributes();
       attrs.fillOpacity(0.6);
-      elementRef.setAttributes(attrs);
+      elementRef.resetAttributes(attrs);
       
       // Verify the change was applied
       var updatedAttrs = elementRef.getAttributes();
@@ -517,7 +538,7 @@ describe("Drawing", function() {
       
       var attrs = elementRef.getAttributes();
       attrs.fillGradient(startPoint, startColor, endPoint, endColor);
-      elementRef.setAttributes(attrs);
+      elementRef.resetAttributes(attrs);
       
       // Verify the change was applied
       var updatedAttrs = elementRef.getAttributes();
@@ -537,7 +558,7 @@ describe("Drawing", function() {
       
       var attrs = elementRef.getAttributes();
       attrs.fillRadialGradient(centerPoint, centerColor, radius, endColor);
-      elementRef.setAttributes(attrs);
+      elementRef.resetAttributes(attrs);
       
       // Verify the change was applied
       var updatedAttrs = elementRef.getAttributes();
@@ -556,7 +577,7 @@ describe("Drawing", function() {
       
       var attrs = elementRef.getAttributes(); 
       attrs.transform(transform);
-      elementRef.setAttributes(attrs);
+      elementRef.resetAttributes(attrs);
       
       // Verify the change was applied
       var updatedAttrs = elementRef.getAttributes();
@@ -569,7 +590,7 @@ describe("Drawing", function() {
       
       var attrs = elementRef.getAttributes();
       attrs.rotation(radians, aroundPoint);
-      elementRef.setAttributes(attrs);
+      elementRef.resetAttributes(attrs);
       
       // Verify the change was applied
       var updatedAttrs = elementRef.getAttributes();
@@ -587,7 +608,7 @@ describe("Drawing", function() {
         .lineOpacity(0.8)
         .fillColor(color)
         .fillOpacity(0.6);
-      elementRef.setAttributes(attrs);
+      elementRef.resetAttributes(attrs);
       
       // Verify the changes were applied
       var updatedAttrs = elementRef.getAttributes();

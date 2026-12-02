@@ -31,7 +31,7 @@
   <td id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">Pixel Dust Game Engine
-   &#160;<span id="projectnumber">v1.2.0</span>
+   &#160;<span id="projectnumber">v1.3.0</span>
    </div>
   </td>
  </tr>
@@ -106,6 +106,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div id="doc-content">
 <div class="header">
   <div class="summary">
+<a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-attribs">Public Attributes</a> &#124;
 <a href="structpdg_1_1_key_info-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">KeyInfo Struct Reference<div class="ingroups"><a class="el" href="group___events.html">Events</a></div></div></div>
@@ -114,6 +115,15 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 
 <p><code>#include &lt;events.h&gt;</code></p>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:a09806708775932002451f56f6889ee06" id="r_a09806708775932002451f56f6889ee06"><td class="memItemLeft">const char *physicalCode&#160;</td><td class="memItemRight"><a class="el" href="#a09806708775932002451f56f6889ee06">PDG_INPUT_DEFAULT</a> (nullptr)</td></tr>
+<tr class="memdesc:a09806708775932002451f56f6889ee06"><td class="mdescLeft">&#160;</td><td class="mdescRight">Stable PDG physical control, e.g. KeyW (empty for unknown keys).  <br /></td></tr>
+<tr class="memitem:ae2810cbaecc65cb228a50e60df3b02b5" id="r_ae2810cbaecc65cb228a50e60df3b02b5"><td class="memItemLeft">const char *displayLabel&#160;</td><td class="memItemRight"><a class="el" href="#ae2810cbaecc65cb228a50e60df3b02b5">PDG_INPUT_DEFAULT</a> (nullptr)</td></tr>
+<tr class="memdesc:ae2810cbaecc65cb228a50e60df3b02b5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Layout-aware key label when supplied by the backend.  <br /></td></tr>
+<tr class="memitem:ae3fa14e4578d50049582162e1d10645a" id="r_ae3fa14e4578d50049582162e1d10645a"><td class="memItemLeft">unsigned modifiers&#160;</td><td class="memItemRight"><a class="el" href="#ae3fa14e4578d50049582162e1d10645a">PDG_INPUT_DEFAULT</a> (0)</td></tr>
+<tr class="memdesc:ae3fa14e4578d50049582162e1d10645a"><td class="mdescLeft">&#160;</td><td class="mdescRight">shift=1, control=2, alt=4, meta=8.  <br /></td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a1e684ae772b533840de6aeb74ae669be" id="r_a1e684ae772b533840de6aeb74ae669be"><td class="memItemLeft">long&#160;</td><td class="memItemRight"><a class="el" href="#a1e684ae772b533840de6aeb74ae669be">keyCode</a></td></tr>
@@ -121,7 +131,65 @@ Public Attributes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Event Data for eventType_KeyDown and eventType_KeyUp. On some platforms controller/joystick buttons might be represented with key codes also </p>
-</div><a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+</div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
+<a id="ae3fa14e4578d50049582162e1d10645a" name="ae3fa14e4578d50049582162e1d10645a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae3fa14e4578d50049582162e1d10645a">&#9670;&#160;</a></span>PDG_INPUT_DEFAULT() <span class="overload">[1/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned modifiers PDG_INPUT_DEFAULT </td>
+          <td>(</td>
+          <td class="paramtype">0</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>shift=1, control=2, alt=4, meta=8. </p>
+
+</div>
+</div>
+<a id="ae2810cbaecc65cb228a50e60df3b02b5" name="ae2810cbaecc65cb228a50e60df3b02b5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae2810cbaecc65cb228a50e60df3b02b5">&#9670;&#160;</a></span>PDG_INPUT_DEFAULT() <span class="overload">[2/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const char *displayLabel PDG_INPUT_DEFAULT </td>
+          <td>(</td>
+          <td class="paramtype">nullptr</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Layout-aware key label when supplied by the backend. </p>
+
+</div>
+</div>
+<a id="a09806708775932002451f56f6889ee06" name="a09806708775932002451f56f6889ee06"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a09806708775932002451f56f6889ee06">&#9670;&#160;</a></span>PDG_INPUT_DEFAULT() <span class="overload">[3/3]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">const char *physicalCode PDG_INPUT_DEFAULT </td>
+          <td>(</td>
+          <td class="paramtype">nullptr</td>          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Stable PDG physical control, e.g. KeyW (empty for unknown keys). </p>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
 <a id="a1e684ae772b533840de6aeb74ae669be" name="a1e684ae772b533840de6aeb74ae669be"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1e684ae772b533840de6aeb74ae669be">&#9670;&#160;</a></span>keyCode</h2>
 

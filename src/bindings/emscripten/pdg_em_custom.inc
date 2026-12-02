@@ -1,5 +1,26 @@
 // Custom adapters only. Routine registrations come from source metadata.
 
+// @pdg-custom Sound
+#ifndef PDG_NO_SOUND
+.function("_getNativeIdentity", optional_override([](const Sound& s) { return reinterpret_cast<uintptr_t>(&s); }))
+.function("_addNativeEventBridge", optional_override([](Sound& s,long type,const val& object) { emscriptenEventEmitterAddBridge(s,type,object); }))
+#endif
+// @pdg-end-custom
+
+// @pdg-custom SoundGroup
+#ifndef PDG_NO_SOUND
+.function("_getNativeIdentity", optional_override([](const SoundGroup& s) { return reinterpret_cast<uintptr_t>(&s); }))
+.function("_addNativeEventBridge", optional_override([](SoundGroup& s,long type,const val& object) { emscriptenEventEmitterAddBridge(s,type,object); }))
+#endif
+// @pdg-end-custom
+
+// @pdg-custom SoundEmitter
+#ifndef PDG_NO_SOUND
+.function("_getNativeIdentity", optional_override([](const SoundEmitter& s) { return reinterpret_cast<uintptr_t>(&s); }))
+.function("_addNativeEventBridge", optional_override([](SoundEmitter& s,long type,const val& object) { emscriptenEventEmitterAddBridge(s,type,object); }))
+#endif
+// @pdg-end-custom
+
 // @pdg-custom Serializer
 .function("_syncSnapshotObjects", optional_override([](Serializer& self,val values,bool sizing) {
     std::vector<const ISerializable*> pointers;
@@ -22,8 +43,8 @@ return self.measureObjectBody([&] { return measure().as<uint32>(); });
 // @pdg-end-custom
 
 // @pdg-custom Sprite
+.function("_readRig",&pdg::browserSpriteReadRig)
 #ifdef PDG_SPRITER_SUPPORT
-.function("_procedural", &pdg::browserProcedural<pdg::Sprite>)
 #endif
 .smart_ptr_constructor("SpriteHandle", &pdg::browserNewSprite)
 .function("_readCollider", emscripten::optional_override([](pdg::Sprite& p) { return pdg::browserPartCall([&] { return pdg::browserRetain(&static_cast<pdg::Collider&>(p.collider)); }); }))
@@ -39,11 +60,12 @@ return self.measureObjectBody([&] { return measure().as<uint32>(); });
 .function("isSpriterSprite", &pdg::Sprite::isSpriterSprite)
 #endif
 #ifdef PDG_SPRITER_SUPPORT
-.function("supportsAnimationPhysics", emscripten::optional_override([](const pdg::Sprite&){return pdg::Sprite::supportsAnimationPhysics();}))
-#endif
-#ifdef PDG_SPRITER_SUPPORT
 .function("getAttachedSprite", emscripten::optional_override([](const pdg::Sprite& sprite, const std::string& name) { return pdg::browserRetain(pdg::emscriptenSpriteGetAttachedSprite(sprite,name)); }))
 #endif
+.function("_editProceduralBone", &pdg::browserSpriteEditProceduralBone)
+.function("_createIK", &pdg::browserCreateIK)
+.function("_getIKControllerCount", &pdg::browserIKCount)
+.function("_getIKController", &pdg::browserIKAt)
 // @pdg-end-custom
 
 // @pdg-custom SpriteLayer
@@ -73,6 +95,8 @@ return self.measureObjectBody([&] { return measure().as<uint32>(); });
 // @pdg-end-custom
 
 // @pdg-custom pdg
+emscripten::function("_prepareMorph", &pdg::emscriptenPrepareMorph);
+emscripten::function("_createElementControllerSnapshot", optional_override([]{return pdg::browserRetain(static_cast<pdg::ElementController*>(pdg::ElementController::CreateInstance()));}));
 emscripten::function("_initialize", &pdg::emscriptenInit);
 emscripten::function("_isQuitting", &pdg::emscriptenIsQuitting);
 emscripten::function("_createSpriteLayerForPort", &pdg::emscriptenCreateSpriteLayerForPort, emscripten::allow_raw_pointers());
@@ -108,19 +132,17 @@ emscripten::function("_createSnapshotImage", &pdg::emscriptenCreateSnapshotImage
 // @pdg-end-custom
 
 // @pdg-custom Part
-.function("_procedural", &pdg::browserProcedural<pdg::Part>)
-.function("_setIKLimits", emscripten::optional_override([](Part& p,double lo,double hi) { pdg::browserPartCall([&] { p.setIKLimits(lo,hi); }); }))
-.function("_setIKConstraint", optional_override([](Part& p,PhysicsConstraint& c) { browserPartCall([&] { p.setIKLimits(c); }); }))
+.function("_readIK", optional_override([](Part& p){return browserPartCall([&]{return browserRetain(&static_cast<pdg::IKTarget&>(p.ik));});}))
 
 .function("_getNativeIdentity", emscripten::optional_override([](const Part& p) { return pdg::browserPartCall([&] { return reinterpret_cast<uintptr_t>(&p); }); }))
 
 .function("_getTransform", emscripten::optional_override([](const Part& p, int space) { return pdg::browserPartCall([&] { return p.getTransform(space); }); }))
 
-.function("_solveIK", emscripten::optional_override([](Part& p, std::shared_ptr<Part> middle, std::shared_ptr<Part> tip, const Point& target, int space, int bend, double influence) { return pdg::browserPartCall([&] { return p.solveIK(middle.get(),tip.get(),target,space,bend,influence); }); }))
 
 .function("_readCollider", emscripten::optional_override([](pdg::Part& p) { return pdg::browserPartCall([&] { return pdg::browserRetain(&static_cast<pdg::Collider&>(p.collider)); }); }))
 
 .function("_readPhysics", emscripten::optional_override([](Part& p) { return pdg::browserPartCall([&] { return browserRetain(&static_cast<PhysicsBody&>(p.physics)); }); }))
+.function("_setIKTargetSimple", &pdg::browserPartIKTarget)
 // @pdg-end-custom
 
 // @pdg-custom Collider
@@ -180,14 +202,11 @@ emscripten::function("_createSnapshotImage", &pdg::emscriptenCreateSnapshotImage
 .function("_applyForceAt", emscripten::optional_override([](PhysicsBody& p, const Vector& v, double seconds, double delay, const Point& at) { return pdg::browserPartCall([&] { return p.applyForce(v,at,seconds,delay); }); }))
 .function("_applyTorque", emscripten::optional_override([](PhysicsBody& p, double torque, double seconds, double delay) { return pdg::browserPartCall([&] { return p.applyTorque(torque,seconds,delay); }); }))
 .function("removeForce", emscripten::optional_override([](PhysicsBody& p, uint32_t id) { return pdg::browserPartCall([&] { return p.removeForce(id); }); }))
-.function("step", emscripten::optional_override([](PhysicsBody& p, double seconds) { return pdg::browserPartCall([&] { if (p.isAttached()) throw std::logic_error("Owned bodies advance with their Sprite or Part"); p.step(seconds); }); }))
 
+
+.function("_createJoint", &pdg::browserCreateJoint)
 // @pdg-end-custom
 
-// @pdg-custom PhysicsConstraint
-.function("_getNativeIdentity", optional_override([](const PhysicsConstraint& p) { return reinterpret_cast<uintptr_t>(&p); }))
-
-// @pdg-end-custom
 
 // @pdg-custom Particle
 .function("_getNativeIdentity", optional_override([](const Particle& p) { return reinterpret_cast<uintptr_t>(&p); }))
@@ -217,4 +236,65 @@ emscripten::function("_createSnapshotImage", &pdg::emscriptenCreateSnapshotImage
 // @pdg-custom Scene
 .function("_getNativeIdentity", optional_override([](const Scene& s) { return reinterpret_cast<uintptr_t>(&s); }))
 .function("_addNativeEventBridge", optional_override([](Scene& s,long type,const val& emitter) { emscriptenEventEmitterAddBridge(s,type,emitter); }))
+// @pdg-end-custom
+
+// @pdg-custom Joint
+#ifdef PDG_USE_CHIPMUNK_PHYSICS
+.function("_getChipmunkConstraint", optional_override([](const Joint& joint,unsigned index){return static_cast<CpConstraint*>(joint.nativeChipmunkConstraint(index));}), allow_raw_pointers())
+#else
+.function("_getChipmunkConstraint", optional_override([](const Joint&,unsigned){return emscripten::val::null();}))
+#endif
+.function("_getNativeIdentity", optional_override([](const Joint& joint){return reinterpret_cast<uintptr_t>(&joint);}))
+.function("_command", &pdg::browserJointCommand)
+.function("_response", &pdg::browserJointResponse)
+.function("_break", &pdg::browserJointBreakHandler)
+// @pdg-end-custom
+
+// @pdg-custom Bone
+// @pdg-end-custom
+
+// @pdg-custom Gear
+.function("_getNativeIdentity", optional_override([](const Gear& gear){return reinterpret_cast<uintptr_t>(&gear);}))
+.function("_control", &pdg::browserGearControl)
+// @pdg-end-custom
+
+// @pdg-custom IKController
+.function("_getNativeIdentity", optional_override([](const IKController& controller){return reinterpret_cast<uintptr_t>(&controller);}))
+.function("_control", &pdg::browserIKControl)
+// @pdg-end-custom
+
+// @pdg-custom IKTarget
+.function("_getNativeIdentity", optional_override([](const pdg::IKTarget& target){return reinterpret_cast<uintptr_t>(&target);}))
+// @pdg-end-custom
+
+// @pdg-custom CpConstraint
+.function("getType", optional_override([](const CpConstraint& constraint){
+    auto* value=&constraint;
+    if(cpConstraintIsPinJoint(value))return std::string("PinJoint");
+    if(cpConstraintIsSlideJoint(value))return std::string("SlideJoint");
+    if(cpConstraintIsPivotJoint(value))return std::string("PivotJoint");
+    if(cpConstraintIsGrooveJoint(value))return std::string("GrooveJoint");
+    if(cpConstraintIsDampedSpring(value))return std::string("SpringJoint");
+    if(cpConstraintIsDampedRotarySpring(value))return std::string("RotarySpring");
+    if(cpConstraintIsRotaryLimitJoint(value))return std::string("RotaryLimit");
+    if(cpConstraintIsRatchetJoint(value))return std::string("Ratchet");
+    if(cpConstraintIsGearJoint(value))return std::string("Gear");
+    if(cpConstraintIsSimpleMotor(value))return std::string("Motor");
+    return std::string("MechanicalJoint");
+}))
+// @pdg-end-custom
+
+// @pdg-custom AnimationScript
+.function("_recordPhysics", optional_override([](AnimationScript& script,double operation,const emscripten::val& values){
+    pdg::browserPartCall([&]{if(!std::isfinite(operation)||operation!=std::floor(operation)||operation<0||operation>100)throw std::invalid_argument("Invalid physics operation");script.recordPhysicsCommand(int(operation),pdg::browserJointValues(values));});
+}))
+// @pdg-end-custom
+
+// @pdg-custom AnimationRig
+.function("_getNativeIdentity",emscripten::optional_override([](const AnimationRig& rig){return reinterpret_cast<uintptr_t>(&rig);}))
+.function("_editBone",&pdg::browserRigEditBone,emscripten::return_value_policy::reference())
+// @pdg-end-custom
+
+// @pdg-custom ElementController
+.function("_attributes", optional_override([](ElementController& self){return static_cast<Attributes*>(&self);}), emscripten::return_value_policy::reference())
 // @pdg-end-custom

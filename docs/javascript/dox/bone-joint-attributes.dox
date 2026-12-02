@@ -1,0 +1,103 @@
+/**
+\class pdg::BoneJointAttributes
+\ingroup Physics
+\brief Joint attributes extended with longitudinal twist tuning.
+
+Copies all ordinary JointAttributes geometry and mechanical settings. Angular
+limits address the primary pivot (the first pivot in the path) relative to its
+reference angle.
+Ordinary limits, stiffness, damping, effort and whole-joint break torque are inherited
+from JointAttributes and its coordinate motion settings. BoneJointAttributes adds
+only longitudinal twist, including its separate twist-chain stiffness and break torque.
+Twist settings live in the same copied Joint value and are consumed by its Bone.
+Use joint.updateAttributes(patch) to merge settings, or resetAttributes(fullValue)
+to replace geometry/settings and resolve omitted values to defaults. A reset needs
+a complete path; a fresh BoneJointAttributes value is a tuning patch.
+
+<div class="shared-api-options">
+<h3>Longitudinal twist settings</h3>
+<table class="doxtable">
+<tr><th>Setting</th><th>Contract</th></tr>
+<tr><td>Twist limits</td><td>Finite ordered radians; disabled by default. This is data around the longitudinal axis, independent of planar hinge motion.</td></tr>
+<tr><td>Chain weight</td><td>Finite nonnegative allocation weight, default 1.</td></tr>
+<tr><td>Chain stiffness</td><td>Finite positive torque/radian stiffness, default 1. Weight/stiffness and reciprocal stiffness must be representable.</td></tr>
+<tr><td>Twist break torque</td><td>Finite nonnegative threshold; default 0 disables twist breaking. The Bone’s runtime twist break latch is separate from planar physical Joint breaking.</td></tr>
+</table>
+</div>
+
+Fresh patches leave fields unspecified. Captured joint attributes contain resolved
+settings. Getters return an unspecified value when a fresh patch has not supplied
+that field (undefined in JavaScript, empty optional in C++). Copies and snapshots
+preserve inherited fields and twist tuning. Joint updates refresh Bone queries and
+pose constraints without copying limits into a separate IK definition.
+*/
+/**
+\fn pdg::BoneJointAttributes::BoneJointAttributes(JointAttributes source)
+\brief Create an empty patch or copy ordinary and bone joint attributes.
+\param source Optional independent source value; omitted means an empty patch.
+*/
+/**
+\fn pdg::BoneJointAttributes::setTwistLimits(number minimum, number maximum)
+\brief Set finite ordered longitudinal twist limits in radians.
+\param minimum Lower bound in radians.
+\param maximum Upper bound in radians.
+\return This attributes value for chaining.
+*/
+/**
+\fn pdg::BoneJointAttributes::clearTwistLimits()
+\brief Disable longitudinal twist limits.
+\return This attributes value for chaining.
+*/
+/**
+\fn pdg::BoneJointAttributes::setTwistChain(number weight, number stiffness)
+\brief Enable weighted parent-chain twist allocation.
+\param weight Finite nonnegative weight; default 1.
+\param stiffness Finite positive stiffness; default 1.
+\return This attributes value for chaining.
+*/
+/**
+\fn pdg::BoneJointAttributes::clearTwistChain()
+\brief Disable parent-chain twist allocation.
+\return This attributes value for chaining.
+*/
+/**
+\fn pdg::BoneJointAttributes::setTwistBreakTorque(number torque)
+\brief Set the longitudinal twist break threshold; zero disables it.
+\param torque Finite nonnegative torque threshold.
+\return This attributes value for chaining.
+*/
+/**
+\fn pdg::BoneJointAttributes::getMinimumTwist()
+\brief Read minimum longitudinal twist.
+\return Copied setting, or unspecified for an unconfigured patch.
+*/
+/**
+\fn pdg::BoneJointAttributes::getMaximumTwist()
+\brief Read maximum longitudinal twist.
+\return Copied setting, or unspecified for an unconfigured patch.
+*/
+/**
+\fn pdg::BoneJointAttributes::getTwistWeight()
+\brief Read chain weight.
+\return Copied setting, or unspecified for an unconfigured patch.
+*/
+/**
+\fn pdg::BoneJointAttributes::getTwistStiffness()
+\brief Read chain stiffness.
+\return Copied setting, or unspecified for an unconfigured patch.
+*/
+/**
+\fn pdg::BoneJointAttributes::getTwistBreakTorque()
+\brief Read twist break threshold.
+\return Copied setting, or unspecified for an unconfigured patch.
+*/
+/**
+\fn pdg::BoneJointAttributes::getTwistLimitsEnabled()
+\brief Read whether twist limits were enabled.
+\return Copied setting, or unspecified for an unconfigured patch.
+*/
+/**
+\fn pdg::BoneJointAttributes::getTwistChainEnabled()
+\brief Read whether twist allocation was enabled.
+\return Copied setting, or unspecified for an unconfigured patch.
+*/

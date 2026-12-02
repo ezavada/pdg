@@ -40,7 +40,9 @@ function Resolve-NodeExecutable {
         }
     }
 
-    throw "Could not find a usable Node.js executable. Build the 'node' target first."
+    $systemNode = Get-Command node -ErrorAction SilentlyContinue
+    if ($systemNode) { return $systemNode.Source }
+    throw "Could not find Node.js. Install Node.js or build the node target."
 }
 
 function Resolve-NpmCli {
@@ -55,7 +57,12 @@ function Resolve-NpmCli {
         }
     }
 
-    throw "Could not find npm-cli.js under tools\\npm or node_modules\\npm."
+    $systemNpm = Get-Command npm -ErrorAction SilentlyContinue
+    if ($systemNpm) {
+        $npmCli = Join-Path (Split-Path -Parent $systemNpm.Source) 'node_modules\npm\bin\npm-cli.js'
+        if (Test-Path $npmCli) { return $npmCli }
+    }
+    throw "Could not find npm-cli.js; install Node.js with npm."
 }
 
 function Resolve-VsDevCmd {
@@ -148,7 +155,10 @@ function Invoke-Npm {
             }
             $commandParts += 'set "PATH=' + $script:nodeDir + ';%PATH%"'
             $commandParts += '"' + $script:nodeExe + '" "' + $script:npmCli + '" ' + ($quotedArgs -join ' ')
-            $process = Start-Process -FilePath "cmd.exe" -ArgumentList @("/d", "/s", "/c", ($commandParts -join " && ")) -PassThru -NoNewWindow -Wait
+            $process = Start-Process -FilePath "cmd.exe" -ArgumentList @("/d", "/s", "/c", ($commandParts -join " && ")) -PassThru -NoNewWindow
+            # Retain the handle for reliable ExitCode reads in Windows PowerShell.
+            $null = $process.Handle
+            $process.WaitForExit()
             if ($process.ExitCode -ne 0) {
                 throw "npm exited with code $($process.ExitCode) while running: $($Arguments -join ' ')"
             }
@@ -181,9 +191,23 @@ $npmEnvironment = @{
     "PDG_NODE_BUILD_CONFIG" = $Config
     "PATH" = "$nodeDir;$env:PATH"
 }
-$bundledNodeGyp = Join-Path $repoRoot "tools\npm\node_modules\node-gyp\bin\node-gyp.js"
-if (Test-Path $bundledNodeGyp) {
-    $npmEnvironment["npm_config_node_gyp"] = $bundledNodeGyp
+$featureFile = Join-Path $repoRoot '.pdg-features.json'
+if (Test-Path $featureFile) {
+    $features = Get-Content -Raw $featureFile | ConvertFrom-Json
+    if ($features.WebTransport.Enabled -and $features.WebTransport.Cache) {
+        $sourceLinks = Join-Path $nodeModuleBuildRoot 'webtransport-sources'
+        New-Item -ItemType Directory -Path $sourceLinks -Force | Out-Null
+        foreach ($name in @('picoquic','picotls','mbedtls')) {
+            $link = Join-Path $sourceLinks $name
+            if (Test-Path $link) { [System.IO.Directory]::Delete($link) }
+            $source = Join-Path $features.WebTransport.Cache ($name + $features.WebTransport.Suffix)
+            New-Item -ItemType Junction -Path $link -Target $source | Out-Null
+        }
+        $npmEnvironment['PDG_WEBTRANSPORT_SOURCES'] = $sourceLinks
+    }
+    foreach ($name in @('Sound','Chipmunk','Spriter','WebTransport')) {
+        $npmEnvironment['PDG_GYP_' + $name.ToUpperInvariant()] = $(if ($features.$name.Enabled) { '1' } else { '0' })
+    }
 }
 if ($Config -eq "Debug") {
     $npmEnvironment["npm_config_debug"] = "true"
@@ -200,7 +224,7 @@ if (-not (Test-Path $packageArchive)) {
 
 Write-Host "Installing the packaged module into node_modules..." -ForegroundColor Cyan
 Initialize-InstallWorkspace -Path $installDir
-Invoke-Npm -WorkingDirectory $installDir -Arguments @("install", "--no-save", $packageArchive) -Environment $npmEnvironment -UseVsDevCmd
+Invoke-Npm -WorkingDirectory $installDir -Arguments @("install", "--no-save", "--foreground-scripts", $packageArchive) -Environment $npmEnvironment -UseVsDevCmd
 
 $builtModuleDir = Join-Path $installDir "node_modules\pdg"
 $builtModulePath = if ($Config -eq "Debug") {

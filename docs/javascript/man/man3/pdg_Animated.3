@@ -1,4 +1,4 @@
-.TH "Animated" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "Animated" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -10,7 +10,7 @@ Animated \- something that can be automatically moved, spun or resized over time
 .PP
 \fR#include <pdg\-js\&.h>\fP
 .PP
-Inherited by \fBAnimatedAttributes\fP, \fBAnimationScript\fP, \fBBone\fP, \fBCamera\fP, \fBPart\fP, \fBParticle\fP, \fBParticleEmitter\fP, \fBSprite\fP, and \fBTroupe\fP\&.
+Inherited by \fBAnimatedAttributes\fP, \fBAnimationScript\fP, \fBBone\fP, \fBCamera\fP, \fBIKTarget\fP, \fBPart\fP, \fBParticle\fP, \fBParticleEmitter\fP, \fBSoundEmitter\fP, \fBSoundGroup\fP, \fBSprite\fP, and \fBTroupe\fP\&.
 .SS "Public Member Functions"
 
 .in +1c
@@ -30,9 +30,13 @@ Inherited by \fBAnimatedAttributes\fP, \fBAnimationScript\fP, \fBBone\fP, \fBCam
 .br
 .RI "Start the next timed operation after the most recently scheduled operation finishes\&. "
 .ti -1c
-.RI "boolean \fBanimate\fP (number deltaSeconds)"
+.RI "\fBAnimated\fP \fBanimateValueBy\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
 .br
-.RI "Advance programmed animation by elapsed seconds\&. "
+.RI "Tween a registered property by a relative numeric amount\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBanimateValueTo\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Tween a registered property to an absolute numeric value\&. "
 .ti -1c
 .RI "\fBAnimated\fP \fBbatch\fP ()"
 .br
@@ -145,6 +149,9 @@ Inherited by \fBAnimatedAttributes\fP, \fBAnimationScript\fP, \fBBone\fP, \fBCam
 .RI "\fBOffset\fP \fBgetCenterOffset\fP ()"
 .br
 .RI "Read the rotation-center offset\&. "
+.ti -1c
+.RI "\fBSoundEmitter\fP \fBgetDrawingSoundEmitter\fP (string name, uint occurrence=0)"
+.br
 .ti -1c
 .RI "number \fBgetHeight\fP ()"
 .br
@@ -282,6 +289,14 @@ Inherited by \fBAnimatedAttributes\fP, \fBAnimationScript\fP, \fBBone\fP, \fBCam
 .br
 .RI "Instantiate a named animation script on this target\&. "
 .ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, function getter, function setter)"
+.br
+.RI "Bind a named numeric property to synchronous accessors\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, object object, string property)"
+.br
+.RI "Bind a named numeric property on an application object\&. "
+.ti -1c
 .RI "\fBAnimated\fP \fBremoveAnimationHelper\fP (\fBIAnimationHelper\fP helper)"
 .br
 .RI "Retire a specific animation helper\&. "
@@ -397,7 +412,7 @@ Inherited by \fBAnimatedAttributes\fP, \fBAnimationScript\fP, \fBBone\fP, \fBCam
 .br
 .RI "Increase the preceding block playback rate\&. "
 .ti -1c
-.RI "\fBAnimated\fP \fBstagger\fP (number intervalSeconds)"
+.RI "\fBAnimated\fP \fBstagger\fP (number intervalSeconds, \fBStaggerOptions\fP options=undefined)"
 .br
 .RI "\fBOffset\fP the selected block's start across successive \fBTroupe\fP members\&. "
 .ti -1c
@@ -428,6 +443,10 @@ Inherited by \fBAnimatedAttributes\fP, \fBAnimationScript\fP, \fBBone\fP, \fBCam
 .RI "\fBAnimated\fP \fBtriggerEvent\fP (string name)"
 .br
 .RI "Emit a custom named animation event or record an event step\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBunregisterAnimatedValue\fP (string name)"
+.br
+.RI "Release a runtime property binding while the schedule is empty\&. "
 .ti -1c
 .RI "\fBAnimated\fP \fBuntil\fP (function evaluator)"
 .br
@@ -508,7 +527,7 @@ It has no drawing capabilities, so it is not intended to be used directly in mos
 .SS "Animated ()"
 
 .PP
-Referenced by \fBTroupe::add()\fP, \fBaddAnimationHelper()\fP, \fBandAlso()\fP, \fBandThen()\fP, \fBbatch()\fP, \fBcancelSchedule()\fP, \fBchangeCenterOffsetBy()\fP, \fBchangeCenterOffsetBy()\fP, \fBchangeCenterOffsetTo()\fP, \fBchangeCenterOffsetTo()\fP, \fBchangeGrowingBy()\fP, \fBchangeGrowingTo()\fP, \fBchangeMovementBy()\fP, \fBchangeMovementBy()\fP, \fBchangeMovementTo()\fP, \fBchangeMovementTo()\fP, \fBchangeScaleBy()\fP, \fBchangeScaleTo()\fP, \fBchangeSpinBy()\fP, \fBchangeSpinTo()\fP, \fBchangeStretchingBy()\fP, \fBchangeStretchingTo()\fP, \fBclearAnimationHelpers()\fP, \fBTroupe::contains()\fP, \fBdiminish()\fP, \fBendBatch()\fP, \fBendOtherwise()\fP, \fBendSeries()\fP, \fBendWhen()\fP, \fBflipX()\fP, \fBflipY()\fP, \fBAnimationScript::follow()\fP, \fBCamera::follow()\fP, \fBTroupe::follow()\fP, \fBgrow()\fP, \fBincrease()\fP, \fBjumpToMark()\fP, \fBmark()\fP, \fBmoveBy()\fP, \fBmoveBy()\fP, \fBmoveTo()\fP, \fBmoveTo()\fP, \fBon()\fP, \fBonFinished()\fP, \fBonMark()\fP, \fBonRepeat()\fP, \fBonScriptFinished()\fP, \fBonStarted()\fP, \fBonUntilFired()\fP, \fBonYoyo()\fP, \fBotherwise()\fP, \fBpauseIt()\fP, \fBpauseSchedule()\fP, \fBplayScript()\fP, \fBTroupe::remove()\fP, \fBremoveAnimationHelper()\fP, \fBrepeat()\fP, \fBrepeat()\fP, \fBresizeBy()\fP, \fBresizeTo()\fP, \fBrestartIt()\fP, \fBresumeIt()\fP, \fBresumeSchedule()\fP, \fBrotateBy()\fP, \fBrotateTo()\fP, \fBseries()\fP, \fBsetCenterOffset()\fP, \fBsetFlipX()\fP, \fBsetFlipY()\fP, \fBsetGrowing()\fP, \fBsetHeight()\fP, \fBsetLocation()\fP, \fBsetLocation()\fP, \fBsetMovement()\fP, \fBsetMovement()\fP, \fBsetRotation()\fP, \fBsetScale()\fP, \fBsetSize()\fP, \fBsetSize()\fP, \fBsetSpin()\fP, \fBsetStretching()\fP, \fBsetWidth()\fP, \fBslowDown()\fP, \fBspeedUp()\fP, \fBstagger()\fP, \fBstopGrowing()\fP, \fBstopIt()\fP, \fBstopMovement()\fP, \fBstopSpinning()\fP, \fBstopStretching()\fP, \fBstretch()\fP, \fBtriggerEvent()\fP, \fBuntil()\fP, \fBwait()\fP, \fBwhen()\fP, and \fByoyo()\fP\&.
+Referenced by \fBTroupe::add()\fP, \fBaddAnimationHelper()\fP, \fBandAlso()\fP, \fBandThen()\fP, \fBanimateValueBy()\fP, \fBanimateValueTo()\fP, \fBbatch()\fP, \fBcancelSchedule()\fP, \fBchangeCenterOffsetBy()\fP, \fBchangeCenterOffsetBy()\fP, \fBchangeCenterOffsetTo()\fP, \fBchangeCenterOffsetTo()\fP, \fBchangeGrowingBy()\fP, \fBchangeGrowingTo()\fP, \fBchangeMovementBy()\fP, \fBchangeMovementBy()\fP, \fBchangeMovementTo()\fP, \fBchangeMovementTo()\fP, \fBchangeScaleBy()\fP, \fBchangeScaleTo()\fP, \fBchangeSpinBy()\fP, \fBchangeSpinTo()\fP, \fBchangeStretchingBy()\fP, \fBchangeStretchingTo()\fP, \fBclearAnimationHelpers()\fP, \fBTroupe::contains()\fP, \fBdiminish()\fP, \fBendBatch()\fP, \fBendOtherwise()\fP, \fBendSeries()\fP, \fBendWhen()\fP, \fBflipX()\fP, \fBflipY()\fP, \fBAnimationScript::follow()\fP, \fBCamera::follow()\fP, \fBTroupe::getNthMember()\fP, \fBgrow()\fP, \fBincrease()\fP, \fBjumpToMark()\fP, \fBmark()\fP, \fBmoveBy()\fP, \fBmoveBy()\fP, \fBmoveTo()\fP, \fBmoveTo()\fP, \fBon()\fP, \fBonFinished()\fP, \fBonMark()\fP, \fBonRepeat()\fP, \fBonScriptFinished()\fP, \fBonStarted()\fP, \fBonUntilFired()\fP, \fBonYoyo()\fP, \fBotherwise()\fP, \fBpauseIt()\fP, \fBpauseSchedule()\fP, \fBplayScript()\fP, \fBregisterAnimatedValue()\fP, \fBregisterAnimatedValue()\fP, \fBTroupe::remove()\fP, \fBremoveAnimationHelper()\fP, \fBrepeat()\fP, \fBrepeat()\fP, \fBresizeBy()\fP, \fBresizeTo()\fP, \fBrestartIt()\fP, \fBresumeIt()\fP, \fBresumeSchedule()\fP, \fBrotateBy()\fP, \fBrotateTo()\fP, \fBseries()\fP, \fBsetCenterOffset()\fP, \fBsetFlipX()\fP, \fBsetFlipY()\fP, \fBsetGrowing()\fP, \fBsetHeight()\fP, \fBsetLocation()\fP, \fBsetLocation()\fP, \fBsetMovement()\fP, \fBsetMovement()\fP, \fBsetRotation()\fP, \fBsetScale()\fP, \fBsetSize()\fP, \fBsetSize()\fP, \fBsetSpin()\fP, \fBsetStretching()\fP, \fBsetWidth()\fP, \fBslowDown()\fP, \fBspeedUp()\fP, \fBstagger()\fP, \fBstopGrowing()\fP, \fBstopIt()\fP, \fBstopMovement()\fP, \fBstopSpinning()\fP, \fBstopStretching()\fP, \fBstretch()\fP, \fBtriggerEvent()\fP, \fBunregisterAnimatedValue()\fP, \fBuntil()\fP, \fBwait()\fP, \fBwhen()\fP, and \fByoyo()\fP\&.
 .SH "Member Function Documentation"
 .PP 
 .SS "\fBAnimated\fP addAnimationHelper (\fBIAnimationHelper\fP helper)"
@@ -605,28 +624,64 @@ This object, for chaining\&.
 
 .PP
 References \fBAnimated()\fP\&.
-.SS "boolean animate (number deltaSeconds)"
+.SS "\fBAnimated\fP animateValueBy (string name, number value, number seconds, int easing = \fR\fBeaseInOutQuad\fP\fP)"
 
 .PP
-Advance programmed animation by elapsed seconds\&. Advances constant rates, scheduled animations and helpers\&. MVC controllers advance their Views automatically\&. Standalone \fBAnimatedAttributes\fP instances must be advanced explicitly; \fBDrawing\fP copies \fBAttributes\fP samples\&.
-
+Tween a registered property by a relative numeric amount\&. 
 .PP
 \fBParameters\fP
 .RS 4
-\fIdeltaSeconds\fP Finite nonnegative elapsed seconds\&.
+\fIname\fP Property name resolved on the playback owner when the command starts\&. 
+.br
+\fIvalue\fP Finite offset added to the value sampled at the command's start\&. 
+.br
+\fIseconds\fP Finite nonnegative duration in seconds\&. 
+.br
+\fIeasing\fP Builtin easing constant; defaults to easeInOutQuad\&. 
 .RE
 .PP
 \fBReturns\fP
 .RS 4
-True if any animation value changed\&.
+This owner or recorder for chaining\&. 
 .RE
 .PP
 \fBSee also\fP
 .RS 4
-\fBpauseSchedule()\fP, \fBaddAnimationHelper()\fP 
+\fBanimateValueTo()\fP, \fBNamed numeric properties\fP 
 .RE
 .PP
 
+.PP
+References \fBAnimated()\fP, and \fBpdg::easeInOutQuad\fP\&.
+.SS "\fBAnimated\fP animateValueTo (string name, number value, number seconds, int easing = \fR\fBeaseInOutQuad\fP\fP)"
+
+.PP
+Tween a registered property to an absolute numeric value\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP Property name resolved on the playback owner when the command starts\&. 
+.br
+\fIvalue\fP Finite target value representable as a native float\&. 
+.br
+\fIseconds\fP Finite nonnegative duration in seconds\&. 
+.br
+\fIeasing\fP Builtin easing constant; defaults to easeInOutQuad\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This owner or recorder for chaining\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBanimateValueBy()\fP, \fBNamed numeric properties\fP 
+.RE
+.PP
+
+.PP
+References \fBAnimated()\fP, and \fBpdg::easeInOutQuad\fP\&.
 .SS "\fBAnimated\fP batch ()"
 
 .PP
@@ -1479,6 +1534,8 @@ The current value, returned as a new coordinate object\&.
 .RE
 .PP
 
+.SS "\fBSoundEmitter\fP getDrawingSoundEmitter (string name, uint occurrence = \fR0\fP)"
+
 .SS "number getHeight ()"
 
 .PP
@@ -2021,8 +2078,8 @@ const actor = new pdg\&.Animated();
 actor\&.moveBy(100, 0, 2)\&.andAlso()\&.rotateBy(1, 2)
     \&.until(context => context\&.target\&.getLocation()\&.x >= 50)
     \&.on("untilFired", event => event\&.target\&.moveBy(0, \-20, 0\&.5));
-actor\&.animate(1);
-actor\&.animate(0\&.5); // interruption handler starts the upward move
+scene\&.addAnimated(actor); for (let step = 0; step < 4; ++step) scene\&.advance(0\&.25);
+scene\&.addAnimated(actor); scene\&.advance(0\&.25); scene\&.advance(0\&.25); // interruption handler starts the upward move
 
 .fi
 .PP
@@ -2310,6 +2367,68 @@ This object for chaining\&. Each call owns independent playback state\&. Relativ
 \fBSee also\fP
 .RS 4
 \fBNative animation scripts\fP 
+.RE
+.PP
+
+.PP
+References \fBAnimated()\fP\&.
+.SS "\fBAnimated\fP registerAnimatedValue (string name, function getter, function setter)"
+
+.PP
+Bind a named numeric property to synchronous accessors\&. 
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRgetter:\fP \fBAnimatedValueGetter\fP\&. 
+
+.PP
+Parameter \fRsetter:\fP \fBAnimatedValueSetter\fP\&.
+.RE
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP Nonempty name, unique on this live owner\&. 
+.br
+\fIgetter\fP Retained callback returning a finite number representable as a native float\&. 
+.br
+\fIsetter\fP Retained callback accepting the sampled value and returning undefined or null\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This owner for chaining\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Change registrations only with an empty schedule\&. See \fBNamed numeric properties\fP for lifetime and persistence rules\&. 
+.RE
+.PP
+
+.PP
+References \fBAnimated()\fP\&.
+.SS "\fBAnimated\fP registerAnimatedValue (string name, object object, string property)"
+
+.PP
+Bind a named numeric property on an application object\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP Nonempty name, unique on this live owner\&. 
+.br
+\fIobject\fP Retained object containing the numeric value\&. 
+.br
+\fIproperty\fP Property name to read and assign synchronously\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This owner for chaining\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Assignment must succeed; readonly properties fail when written\&. See \fBNamed numeric properties\fP\&. 
 .RE
 .PP
 
@@ -3045,7 +3164,7 @@ This object for chaining\&. Integrates the changing positive rate over time; zer
 
 .PP
 References \fBAnimated()\fP, and \fBpdg::linearTween\fP\&.
-.SS "\fBAnimated\fP stagger (number intervalSeconds)"
+.SS "\fBAnimated\fP stagger (number intervalSeconds, \fBStaggerOptions\fP options = \fRundefined\fP)"
 
 .PP
 \fBOffset\fP the selected block's start across successive \fBTroupe\fP members\&. 
@@ -3219,6 +3338,29 @@ During script recording, inside \fBbatch()\fP/series(), or after \fBandThen()\fP
 \fBSee also\fP
 .RS 4
 \fBon()\fP, \fBseries()\fP, \fBandThen()\fP 
+.RE
+.PP
+
+.PP
+References \fBAnimated()\fP\&.
+.SS "\fBAnimated\fP unregisterAnimatedValue (string name)"
+
+.PP
+Release a runtime property binding while the schedule is empty\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP Binding to remove; unknown names have no effect\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This owner for chaining\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBregisterAnimatedValue()\fP 
 .RE
 .PP
 

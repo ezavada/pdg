@@ -8,6 +8,17 @@ function positiveLimit(value, fallback, name) {
     return value;
 }
 exports.positiveLimit = positiveLimit;
+// Raw mode is reliable binary transport. It never sends PDG negotiation or UDP probes.
+exports.protocolOptions = function(options) {
+    options = options || {};
+    ['noFraming','noHandshake','noDatagram'].forEach(function(name) {
+        if (options[name] !== undefined && typeof options[name] !== 'boolean')
+            throw new TypeError(name + ' must be a boolean');
+    });
+    var noFraming = options.noFraming === true;
+    var noHandshake = noFraming || options.noHandshake === true;
+    return {noFraming:noFraming, noHandshake:noHandshake, noDatagram:noHandshake || options.noDatagram === true};
+};
 function WebSocketTransport(ws, options, endpoint) {
     options = options || {};
     this.ws = ws;
@@ -30,7 +41,7 @@ function WebSocketTransport(ws, options, endpoint) {
         try {
             var bytes = data instanceof ArrayBuffer ? new Uint8Array(data) : data;
             if (!(bytes instanceof Uint8Array)) throw new TypeError('Expected WebSocket binary data');
-            if (bytes.byteLength > this.maxPendingBytes) {
+            if (bytes.byteLength > this.maxPendingBytes || (options.noFraming && bytes.byteLength > this.maxFrameSize)) {
                 this.fail('ERR_FRAME_TOO_LARGE', 'WebSocket message exceeds pending byte limit', 1009); return;
             }
             this.emit('data', bytes);

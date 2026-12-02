@@ -254,11 +254,11 @@ bool pdg_LibIsQuitting() {
 @implementation AppDelegate
 - (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)sender
 {
-	return NSTerminateNow;
+	return pdg::main_requestQuit() ? NSTerminateNow : NSTerminateCancel;
 }
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)theApplication
 {
-	return YES;
+	return pdg::main_requestQuit() ? YES : NO;
 }
 -(void) applicationWillFinishLaunching:(NSNotification*) aNotification
 {

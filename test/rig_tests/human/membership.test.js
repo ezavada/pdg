@@ -30,32 +30,32 @@ layer.onPreAnimateLayer(()=> {
         rig.updateGround();membership.update();
         const elapsed=now()-started;assert(elapsed<20,'Stalled in '+phase+' / '+rig.phase);
         if(phase==='settle' && elapsed>.2) {
-            assert.throws(()=>sprite.attachAnimationPhysicsPart('right_hand'),/Part/);
-            assert.throws(()=>sprite.detachAnimationPhysicsPart(hand,'yes'),/boolean/);
+            assert.throws(()=>sprite.attachRigPhysicsPart('right_hand'),/Part/);
+            assert.throws(()=>sprite.detachRigPhysicsPart(hand,'yes'),/boolean/);
             assert(membership.toggleWeight());near(sprite.physics.getMass(),60);
-            assert(sprite.isAnimationPhysicsPartAttached(membership.weight));
-            assert.strictEqual(sprite.getAnimationPhysicsMode('right_upper_arm',true),pdg.animationPhysics_Driven);
+            assert(sprite.isRigPhysicsPartAttached(membership.weight));
+            assert.strictEqual(sprite.getRigPhysicsMode('right_upper_arm',true),pdg.rigPhysics_Driven);
             next('loaded');
         } else if(phase==='loaded' && elapsed>1.5) {
             const before=forearm.physics.getState();
             assert(membership.toggleArm());near(sprite.physics.getMass(),50-limbMass);
             assert.deepStrictEqual(forearm.physics.getState(),before,'Detachment changed the body state');
-            assert(!sprite.isAnimationPhysicsPartAttached(hand));assert(!sprite.isAnimationPhysicsPartAttached(membership.weight));
+            assert(!sprite.isRigPhysicsPartAttached(hand));assert(!sprite.isRigPhysicsPartAttached(membership.weight));
             fallStart=hand.physics.getState().y;next('detached');
         } else if(phase==='detached' && elapsed>1) {
             assert(hand.physics.getState().y>fallStart+20,'Detached limb did not fall');
             assert.strictEqual(hand.physics.getMode(),pdg.physicsBody_Dynamic);
             assert(membership.toggleArm());near(sprite.physics.getMass(),60);
-            assert(sprite.isAnimationPhysicsPartAttached(hand));next('restored');
+            assert(sprite.isRigPhysicsPartAttached(hand));next('restored');
         } else if(phase==='restored' && elapsed>1.5) {
             rig.drop();next('loaded-ragdoll');
         } else if(phase==='loaded-ragdoll' && elapsed>1.5) {
             rig.recover();next('loaded-recovery');
         } else if(phase==='loaded-recovery' && rig.mode==='standing') {
             near(sprite.physics.getMass(),60);
-            assert.strictEqual(sprite.getAnimationPhysicsMode('right_upper_arm',true),pdg.animationPhysics_Driven);
+            assert.strictEqual(sprite.getRigPhysicsMode('right_upper_arm',true),pdg.rigPhysics_Driven);
             assert(membership.toggleWeight());near(sprite.physics.getMass(),50);
-            assert(!sprite.isAnimationPhysicsPartAttached(membership.weight));next('dropped');
+            assert(!sprite.isRigPhysicsPartAttached(membership.weight));next('dropped');
         } else if(phase==='dropped' && elapsed>2) {
             assert(membership.contacts>0,'Dropped weight did not collide with floor');
             const frame=membership.weight.physics.getState();

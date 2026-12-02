@@ -2,8 +2,8 @@
   "version": 1,
   "inventory": "src/bindings/emscripten/coverage.json",
   "scope": "All remaining own public members classified as adapter. One primary blocker per mapping; source inspection, not a runtime parity claim. Support bindings, properties and JS-only helpers are outside this inventory.",
-  "count": 127,
-  "reviewed_base_commit": "beea4af5b",
+  "count": 142,
+  "reviewed_base_commit": "0b147fe33",
   "groups": [
     {
       "id": "c-strings",
@@ -273,21 +273,15 @@
           "source": "src/bindings/emscripten/pdg_em_adaptors.h"
         },
         {
-          "name": "Sprite.addAnimationIK",
-          "adapter": "browser.emscriptenSpriteAddAnimationIK",
-          "symbol": "pdg::emscriptenSpriteAddAnimationIK",
+          "name": "Sprite.getRigObjectNames",
+          "adapter": "browser.emscriptenSpriteGetRigObjectNames",
+          "symbol": "pdg::emscriptenSpriteGetRigObjectNames",
           "source": "src/bindings/emscripten/pdg_em_adaptors.h"
         },
         {
-          "name": "Sprite.getAnimationBindingNames",
-          "adapter": "browser.emscriptenSpriteGetAnimationBindingNames",
-          "symbol": "pdg::emscriptenSpriteGetAnimationBindingNames",
-          "source": "src/bindings/emscripten/pdg_em_adaptors.h"
-        },
-        {
-          "name": "Sprite.getAnimationBindingTransform",
-          "adapter": "browser.emscriptenSpriteGetAnimationBindingTransform",
-          "symbol": "pdg::emscriptenSpriteGetAnimationBindingTransform",
+          "name": "Sprite.getRigObjectTransform",
+          "adapter": "browser.emscriptenSpriteGetRigObjectTransform",
+          "symbol": "pdg::emscriptenSpriteGetRigObjectTransform",
           "source": "src/bindings/emscripten/pdg_em_adaptors.h"
         },
         {
@@ -309,21 +303,15 @@
           "source": "src/bindings/emscripten/pdg_em_adaptors.h"
         },
         {
-          "name": "Sprite.getAnimationIKResult",
-          "adapter": "browser.emscriptenSpriteGetAnimationIKResult",
-          "symbol": "pdg::emscriptenSpriteGetAnimationIKResult",
+          "name": "Sprite.getRigPhysicsDriveSettings",
+          "adapter": "browser.emscriptenSpriteGetRigPhysicsDriveSettings",
+          "symbol": "pdg::emscriptenSpriteGetRigPhysicsDriveSettings",
           "source": "src/bindings/emscripten/pdg_em_adaptors.h"
         },
         {
-          "name": "Sprite.getAnimationPhysicsDriveSettings",
-          "adapter": "browser.emscriptenSpriteGetAnimationPhysicsDriveSettings",
-          "symbol": "pdg::emscriptenSpriteGetAnimationPhysicsDriveSettings",
-          "source": "src/bindings/emscripten/pdg_em_adaptors.h"
-        },
-        {
-          "name": "Sprite.getAnimationPhysicsSetupWarnings",
-          "adapter": "browser.emscriptenSpriteGetAnimationPhysicsSetupWarnings",
-          "symbol": "pdg::emscriptenSpriteGetAnimationPhysicsSetupWarnings",
+          "name": "Sprite.getRigPhysicsSetupWarnings",
+          "adapter": "browser.emscriptenSpriteGetRigPhysicsSetupWarnings",
+          "symbol": "pdg::emscriptenSpriteGetRigPhysicsSetupWarnings",
           "source": "src/bindings/emscripten/pdg_em_adaptors.h"
         },
         {
@@ -351,19 +339,25 @@
           "source": "src/bindings/emscripten/pdg_em_adaptors.h"
         },
         {
-          "name": "Sprite.setAnimationPhysicsDriveSettings",
-          "adapter": "browser.emscriptenSpriteSetAnimationPhysicsDriveSettings",
-          "symbol": "pdg::emscriptenSpriteSetAnimationPhysicsDriveSettings",
+          "name": "Sprite.setRigPhysicsDriveSettings",
+          "adapter": "browser.emscriptenSpriteSetRigPhysicsDriveSettings",
+          "symbol": "pdg::emscriptenSpriteSetRigPhysicsDriveSettings",
           "source": "src/bindings/emscripten/pdg_em_adaptors.h"
         },
         {
-          "name": "Sprite.setupAnimationPhysics",
-          "adapter": "browser.emscriptenSpriteSetupAnimationPhysics",
-          "symbol": "pdg::emscriptenSpriteSetupAnimationPhysics",
+          "name": "Sprite.getCameraFacing",
+          "adapter": "browser.emscriptenSpriteGetCameraFacing",
+          "symbol": "pdg::emscriptenSpriteGetCameraFacing",
+          "source": "src/bindings/emscripten/pdg_em_adaptors.h"
+        },
+        {
+          "name": "Sprite.setCameraFacing",
+          "adapter": "browser.emscriptenSpriteSetCameraFacing",
+          "symbol": "pdg::emscriptenSpriteSetCameraFacing",
           "source": "src/bindings/emscripten/pdg_em_adaptors.h"
         }
       ],
-      "count": 20
+      "count": 19
     },
     {
       "id": "out-parameters",
@@ -477,9 +471,9 @@
           "source": "src/bindings/emscripten/pdg_em_adaptors.h"
         },
         {
-          "name": "Sprite.getAnimationPhysicsMode",
-          "adapter": "browser.emscriptenSpriteGetAnimationPhysicsMode",
-          "symbol": "pdg::emscriptenSpriteGetAnimationPhysicsMode",
+          "name": "Sprite.getRigPhysicsMode",
+          "adapter": "browser.emscriptenSpriteGetRigPhysicsMode",
+          "symbol": "pdg::emscriptenSpriteGetRigPhysicsMode",
           "source": "src/bindings/emscripten/pdg_em_adaptors.h"
         },
         {
@@ -489,9 +483,9 @@
           "source": "src/bindings/emscripten/pdg_em_adaptors.h"
         },
         {
-          "name": "Sprite.setAnimationPhysicsMode",
-          "adapter": "browser.emscriptenSpriteSetAnimationPhysicsMode",
-          "symbol": "pdg::emscriptenSpriteSetAnimationPhysicsMode",
+          "name": "Sprite.setRigPhysicsMode",
+          "adapter": "browser.emscriptenSpriteSetRigPhysicsMode",
+          "symbol": "pdg::emscriptenSpriteSetRigPhysicsMode",
           "source": "src/bindings/emscripten/pdg_em_adaptors.h"
         },
         {
@@ -511,15 +505,9 @@
           "adapter": "Sprite.getBone",
           "symbol": "pdg::browserSpriteGetBone",
           "source": "src/bindings/emscripten/pdg_em_bone.h"
-        },
-        {
-          "name": "Bone.setIKLimits",
-          "adapter": "Bone.setIKLimits",
-          "symbol": "pdg::browserBoneSetIKLimits",
-          "source": "src/bindings/emscripten/pdg_em_bone.h"
         }
       ],
-      "count": 13
+      "count": 12
     },
     {
       "id": "bytes",
@@ -727,9 +715,15 @@
           "adapter": "browser.emscriptenSpriteAddAnimationModifier",
           "symbol": "pdg::emscriptenSpriteAddAnimationModifier",
           "source": "src/bindings/emscripten/pdg_em_adaptors.h"
+        },
+        {
+          "name": "Part.setDrawingUpdater",
+          "adapter": "browser.emscriptenPartSetDrawingUpdater",
+          "symbol": "pdg::emscriptenPartSetDrawingUpdater",
+          "source": "src/bindings/emscripten/pdg_em_adaptors.cpp"
         }
       ],
-      "count": 2
+      "count": 3
     },
     {
       "id": "file-handles",
@@ -771,6 +765,12 @@
           "source": "src/bindings/emscripten/pdg_em_adaptors.h"
         },
         {
+          "name": "SpriteLayer.createTroupe",
+          "adapter": "SpriteLayer.createTroupe",
+          "symbol": "pdg::browserCreateTroupe",
+          "source": "src/bindings/emscripten/pdg_em_parts.h"
+        },
+        {
           "name": "pdg.createSpriteLayer",
           "adapter": "pdg.createSpriteLayer",
           "symbol": "pdg::emscriptenCreateSpriteLayer",
@@ -793,48 +793,15 @@
           "adapter": "pdg.quit",
           "symbol": "pdg::emscriptenQuit",
           "source": "src/bindings/emscripten/pdg_em_adaptors.h"
+        },
+        {
+          "name": "Troupe.getNthMember",
+          "adapter": "Troupe.getNthMember",
+          "symbol": "pdg::browserTroupeMember",
+          "source": "src/bindings/emscripten/pdg_em_parts.h"
         }
       ],
-      "count": 5
-    },
-    {
-      "id": "sound-arity",
-      "title": "Legacy sound argument shape",
-      "reason": "Browser adapters omit native easing arguments and rely on C++ defaults; simply exposing the native member changes the wire arity expected by existing wrappers.",
-      "next_step": "Coordinate wrapper/default generation with the existing shared easing conversion, preserving timing units and argument validation.",
-      "members": [
-        {
-          "name": "Sound.changeOffsetX",
-          "adapter": "browser.emscriptenSoundChangeOffset",
-          "symbol": "pdg::emscriptenSoundChangeOffset",
-          "source": "src/bindings/emscripten/pdg_em_adaptors.h"
-        },
-        {
-          "name": "Sound.changePitch",
-          "adapter": "browser.emscriptenSoundChangePitch",
-          "symbol": "pdg::emscriptenSoundChangePitch",
-          "source": "src/bindings/emscripten/pdg_em_adaptors.h"
-        },
-        {
-          "name": "Sound.changeVolume",
-          "adapter": "browser.emscriptenSoundChangeVolume",
-          "symbol": "pdg::emscriptenSoundChangeVolume",
-          "source": "src/bindings/emscripten/pdg_em_adaptors.h"
-        },
-        {
-          "name": "Sound.fadeIn",
-          "adapter": "browser.emscriptenSoundFadeIn",
-          "symbol": "pdg::emscriptenSoundFadeIn",
-          "source": "src/bindings/emscripten/pdg_em_adaptors.h"
-        },
-        {
-          "name": "Sound.fadeOut",
-          "adapter": "browser.emscriptenSoundFadeOut",
-          "symbol": "pdg::emscriptenSoundFadeOut",
-          "source": "src/bindings/emscripten/pdg_em_adaptors.h"
-        }
-      ],
-      "count": 5
+      "count": 7
     },
     {
       "id": "collision-query-results",
@@ -883,6 +850,174 @@
         }
       ],
       "count": 3
+    },
+    {
+      "id": "grid-binary-uploads",
+      "title": "Grid binary uploads",
+      "reason": "Typed byte views must preserve their offset, length, little-endian representation and bounded atomic uploads.",
+      "next_step": "Keep the native byte conversion and validation covered by browser upload tests.",
+      "members": [
+        {
+          "name": "SpriteLayer.loadGridChunk",
+          "adapter": "SpriteLayer.loadGridChunk",
+          "symbol": "pdg::browserLoadGridChunk",
+          "source": "src/bindings/emscripten/pdg_em_grid.h"
+        },
+        {
+          "name": "SpriteLayer.loadGridRegion",
+          "adapter": "SpriteLayer.loadGridRegion",
+          "symbol": "pdg::browserLoadGridRegion",
+          "source": "src/bindings/emscripten/pdg_em_grid.h"
+        },
+        {
+          "name": "SpriteLayer.setGridAnimation",
+          "adapter": "SpriteLayer.setGridAnimation",
+          "symbol": "pdg::browserSetGridAnimation",
+          "source": "src/bindings/emscripten/pdg_em_grid.h"
+        }
+      ],
+      "count": 3
+    },
+    {
+      "id": "grid-drawing-callbacks",
+      "title": "Grid drawing callbacks",
+      "reason": "JavaScript callbacks retain their closure, receive copied coordinates and require synchronous completion.",
+      "next_step": "Keep callback removal, payload and synchronous-completion tests when consolidating adapters.",
+      "members": [
+        {
+          "name": "SpriteLayer.setDrawTileCallback",
+          "adapter": "SpriteLayer.setDrawTileCallback",
+          "symbol": "pdg::browserSetDrawTileCallback",
+          "source": "src/bindings/emscripten/pdg_em_grid.h"
+        },
+        {
+          "name": "SpriteLayer.setPostDrawTileCallback",
+          "adapter": "SpriteLayer.setPostDrawTileCallback",
+          "symbol": "pdg::browserSetPostDrawTileCallback",
+          "source": "src/bindings/emscripten/pdg_em_grid.h"
+        }
+      ],
+      "count": 2
+    },
+    {
+      "id": "grid-factories-ownership",
+      "title": "Grid factories and transferred ownership",
+      "reason": "The optional Port factory overload and the reference transferred when detaching a group require explicit adaptation.",
+      "next_step": "Preserve canonical layer handles and release the scene reference after a successful detach.",
+      "members": [
+        {
+          "name": "pdg.createHexLayer",
+          "adapter": "pdg.createHexLayer",
+          "symbol": "pdg::browserCreateHexLayer",
+          "source": "src/bindings/emscripten/pdg_em_grid.h"
+        },
+        {
+          "name": "Scene.removeLayerGroup",
+          "adapter": "Scene.removeLayerGroup",
+          "symbol": "pdg::browserSceneRemoveLayerGroup",
+          "source": "src/bindings/emscripten/pdg_em_grid.h"
+        }
+      ],
+      "count": 2
+    },
+    {
+      "id": "animated-value-accessors",
+      "title": "Numeric application property callbacks",
+      "reason": "The adapter retains synchronous getter and setter callbacks for native schedule sampling.",
+      "next_step": "Keep browser callback lifetime, numeric validation and runtime-only persistence aligned with native adapters.",
+      "count": 1,
+      "members": [
+        {
+          "name": "Animated.registerAnimatedValue",
+          "adapter": "browser.animatedValueRegister",
+          "symbol": "pdg::browserRegisterAnimatedValue",
+          "source": "src/bindings/emscripten/pdg_em_grid.h"
+        }
+      ]
+    },
+    {
+      "id": "element-geometry-morph",
+      "title": "Element polygon snapshots and morph arguments",
+      "reason": "Polygon snapshots need owned native geometry and morph calls validate easing before shared scheduler dispatch; affine matrices reuse the existing attribute adapter.",
+      "next_step": "Keep native/browser parity covered by elementcontroller.spec.js, including target snapshots, exact coincident points and inherited transform state.",
+      "count": 3,
+      "members": [
+        {
+          "name": "ElementController.changeTransform",
+          "adapter": "AnimatedAttributes.changeTransform",
+          "symbol": "pdg::emscriptenAnimatedAttributesChangeTransform",
+          "source": "src/bindings/emscripten/pdg_em_adaptors.h"
+        },
+        {
+          "name": "ElementController.getPolygon",
+          "adapter": "ElementController.getPolygon",
+          "symbol": "pdg::emscriptenControllerGetPolygon",
+          "source": "src/bindings/emscripten/pdg_em_adaptors.h"
+        },
+        {
+          "name": "ElementController.morph",
+          "adapter": "ElementController.morph",
+          "symbol": "pdg::emscriptenControllerMorph",
+          "source": "src/bindings/emscripten/pdg_em_adaptors.h"
+        }
+      ]
+    },
+    {
+      "id": "rig-assets",
+      "title": "Rig definition records, serialization and ownership",
+      "reason": "Adapters copy bone definitions and name lists into JavaScript records, upcast serializers, and preserve retained rig ownership during cloning, export and Sprite setup.",
+      "next_step": "Preserve definition-only serialization, independent Sprite copies and retained handle identity when replacing these adapters.",
+      "members": [
+        {
+          "name": "AnimationRig.clone",
+          "adapter": "AnimationRig.clone",
+          "symbol": "pdg::browserRigClone",
+          "source": "src/bindings/emscripten/pdg_em_bone.h"
+        },
+        {
+          "name": "AnimationRig.deserialize",
+          "adapter": "AnimationRig.deserialize",
+          "symbol": "pdg::browserRigDeserialize",
+          "source": "src/bindings/emscripten/pdg_em_bone.h"
+        },
+        {
+          "name": "AnimationRig.getBoneDefinition",
+          "adapter": "AnimationRig.getBoneDefinition",
+          "symbol": "pdg::browserRigBoneDefinition",
+          "source": "src/bindings/emscripten/pdg_em_bone.h"
+        },
+        {
+          "name": "AnimationRig.getBoneNames",
+          "adapter": "AnimationRig.getBoneNames",
+          "symbol": "pdg::browserRigNames",
+          "source": "src/bindings/emscripten/pdg_em_bone.h"
+        },
+        {
+          "name": "AnimationRig.getSerializedSize",
+          "adapter": "AnimationRig.getSerializedSize",
+          "symbol": "pdg::browserRigSize",
+          "source": "src/bindings/emscripten/pdg_em_bone.h"
+        },
+        {
+          "name": "AnimationRig.serialize",
+          "adapter": "AnimationRig.serialize",
+          "symbol": "pdg::browserRigSerialize",
+          "source": "src/bindings/emscripten/pdg_em_bone.h"
+        },
+        {
+          "name": "Sprite.createRigAsset",
+          "adapter": "Sprite.createRigAsset",
+          "symbol": "pdg::browserSpriteCreateRigAsset",
+          "source": "src/bindings/emscripten/pdg_em_bone.h"
+        },
+        {
+          "name": "Sprite.setupRig",
+          "adapter": "Sprite.setupRig",
+          "symbol": "pdg::browserSpriteSetupRig",
+          "source": "src/bindings/emscripten/pdg_em_bone.h"
+        }
+      ],
+      "count": 8
     }
   ]
 }

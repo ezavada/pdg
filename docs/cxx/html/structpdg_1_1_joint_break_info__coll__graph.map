@@ -1,0 +1,13 @@
+<map id="JointBreakInfo" name="JointBreakInfo">
+<area shape="rect" id="Node000001" title=" " alt="" coords="112,219,218,245"/>
+<area shape="rect" id="Node000002" href="$classpdg_1_1_joint.html" title=" " alt="" coords="223,102,272,128"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="233,140,176,221,172,217,228,141"/>
+<area shape="rect" id="Node000003" href="$classpdg_1_1_ref_counted_obj.html" title=" " alt="" coords="50,5,161,31"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="136,37,232,100,227,102,136,42"/>
+<area shape="rect" id="Node000005" href="$classpdg_1_1_physics_body.html" title=" " alt="" coords="5,102,104,128"/>
+<area shape="poly" id="edge5_Node000005_Node000003" title=" " alt="" coords="91,47,63,103,59,100,93,42"/>
+<area shape="rect" id="Node000004" href="$classpdg_1_1_joint_solvers.html" title=" " alt="" coords="201,5,294,31"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="249,44,250,102,245,100,246,48"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="77,136,156,218,151,220,75,141"/>
+<area shape="poly" id="edge6_Node000005_Node000005" title=" " alt="" coords="119,105,130,115,122,124,105,126,103,121,120,119,125,115,119,111"/>
+</map>

@@ -3,7 +3,7 @@
 \brief Transfer an existing Part and optional subtree into this Sprite.
 
 Moves the same Part objects; retained Part, PhysicsBody, Collider and internal
-PhysicsConstraint handles remain valid. Names and Part-owned Image/Drawing content
+Joint handles remain valid. Names and Part-owned Image/Drawing content
 are retained. The destination assigns fresh per-Sprite IDs and appends the moved
 Parts in their source order. Read getId() again after transfer. Transferring a Part
 already owned by this Sprite is a no-op.
@@ -20,7 +20,7 @@ registered assembly children. Joints within the selected set survive. Joints to
 any body outside it disconnect; retained handles report inactive. Source assembly
 mass decreases by the transferred member masses without redistributing the others.
 The destination does not automatically register the transferred bodies in its rig:
-use attachAnimationPhysicsPart() and create any new joints explicitly.
+use attachRigPhysicsPart() and create any new joints explicitly.
 
 Mapped rig bodies are released from the source controller and become ordinary
 Dynamic Part bodies. At least one attached skeletal body must remain in the source
@@ -50,9 +50,9 @@ in the receiving Sprite's active rig.
 \code{.js}
 const weight = receiver.transferPart(donor.findPart('weight'));
 const hand = receiver.findPart('hand');
-receiver.attachAnimationPhysicsPart(weight, hand);
-hand.physics.createPivotJoint(weight.physics);
+receiver.attachRigPhysicsPart(weight, hand);
+hand.physics.createJoint(weight.physics, pdg.hingeJoint());
 \endcode
 
-\see createPart(), Part::getId(), attachAnimationPhysicsPart(), detachAnimationPhysicsPart()
+\see createPart(), Part::getId(), attachRigPhysicsPart(), detachRigPhysicsPart()
 */

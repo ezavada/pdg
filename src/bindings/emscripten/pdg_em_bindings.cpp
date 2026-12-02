@@ -3,6 +3,8 @@
 #include "pdg_em_c_dispatch.h"
 #include <array>
 #include "pdg_em_parts.h"
+#include "pdg_em_joints.h"
+#include "pdg_em_grid.h"
 #include "pdg_em_bone.h"
 #include "pdg_em_particles.h"
 #include "pdg_em_animation_helpers.h"
@@ -36,6 +38,7 @@
 #define touch_MouseDown Sprite::touch_MouseDown
 #define touch_MouseUp Sprite::touch_MouseUp
 #define touch_MouseClick Sprite::touch_MouseClick
+#define touch_MouseMove Sprite::touch_MouseMove
 #define collide_None Sprite::collide_None
 #define collide_Point Sprite::collide_Point
 #define collide_BoundingBox Sprite::collide_BoundingBox
@@ -103,3 +106,14 @@ EMSCRIPTEN_BINDINGS(pdg_quad_value) {
 #ifdef PDG_BROWSER_BINDING_TESTS
 #include "../../../test/cxx/browser_chipmunk_fixture.h"
 #endif
+
+#include "../../sys/spritemanager.h"
+namespace pdg {
+static std::string inputActionsCommand(const std::string& command) {
+    return InputManager::getSingletonInstance()->scriptCommand(command);
+}
+}
+EMSCRIPTEN_BINDINGS(pdg_input_actions) {
+    emscripten::function("_inputCommand", &pdg::inputActionsCommand);
+    emscripten::function("_cancelPointerInput", &pdg::SpriteManager::cancelPointerInput);
+}

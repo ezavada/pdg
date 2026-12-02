@@ -1,0 +1,15 @@
+<map id="JointClosureSample" name="JointClosureSample">
+<area shape="rect" id="Node000001" title=" " alt="" coords="262,219,400,245"/>
+<area shape="rect" id="Node000002" href="$structpdg_1_1_joint_frame.html" title="A double&#45;precision planar frame. Angles are clockwise radians." alt="" coords="5,102,92,128"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="70,136,105,166,146,193,204,212,264,225,259,226,203,217,144,197,102,171,69,141"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="116,102,243,128"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="204,136,274,193,312,219,307,218,271,197,202,141"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="268,102,395,128"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="333,142,333,220,329,217,329,145"/>
+<area shape="rect" id="Node000005" href="$classpdg_1_1_joint_path.html" title=" " alt="" coords="418,102,495,128"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="452,141,440,171,421,197,402,211,380,221,378,216,399,206,417,193,436,168,447,144"/>
+<area shape="rect" id="Node000006" href="$classpdg_1_1_joint_i_k_solvers.html" title=" " alt="" coords="403,5,510,31"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="458,44,459,103,454,100,455,48"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="518,102,638,128"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="560,137,526,170,484,197,443,213,401,224,400,219,442,208,482,193,523,166,555,139"/>
+</map>

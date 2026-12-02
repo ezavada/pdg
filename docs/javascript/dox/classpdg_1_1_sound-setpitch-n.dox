@@ -12,4 +12,6 @@ Raise or lower the pitch of a sound by up to an octave.
 
 \todo Not implemented on Windows
 
+\return this Sound for chaining
+
 **/ }

@@ -15,8 +15,8 @@ void humanRigBlocker(const std::string& directory) {
         sprite->setLocation(422,668);sprite->setScale(scale,scale);
         expect(sprite->enableAnimationPose("reference"),"human blocker reference pose enables");sprite->pauseAnimation();
         const auto reference=sprite->getAnimationPose();
-        sprite->setupPhysicsFromAnimationRig(50,100*scale);
-        sprite->setAnimationPhysicsMode(animationPhysics_Kinematic,0.0);
+        sprite->setupRigPhysics(50,100*scale);
+        sprite->setRigPhysicsMode(rigPhysics_Kinematic,0.0);
         const std::vector<std::string> arm={"left_upper_arm","left_forearm","left_hand"};
         std::vector<double> lengths,levers,masses;
         for(const auto& name:arm) {
@@ -48,7 +48,7 @@ void humanRigBlocker(const std::string& directory) {
                     reach+=lengths[j]*(j==arm.size()-1?.5:1);
                 }
                 const double torque=gravity*(16*reach+ownMoment);
-                sprite->setAnimationPhysicsDriveSettings({torque*.5/levers[i],torque*.5,i==0?12.:i==1?9.:6.,3.5},name.c_str());
+                sprite->setRigPhysicsDriveSettings({torque*.5/levers[i],torque*.5,i==0?12.:i==1?9.:6.,3.5},name.c_str());
             }
         }
         for(const auto& side:{"left","right"}) {
@@ -67,11 +67,11 @@ void humanRigBlocker(const std::string& directory) {
         obstacle->setupCollider().setBox(pdg::Rect(472,205,652,223)).setCategory(4).setCollisionMask(2).setFriction(.4).setRestitution(0)
             .setContactHandler([&](const ColliderContact& c){if(c.phase!=collision_End){++contacts;penetration=std::max(penetration,c.penetration);}});
         sprite->startAnimation("wave_hello");
-        sprite->setAnimationPhysicsMode(animationPhysics_Driven,"left_upper_arm",true,0);
+        sprite->setRigPhysicsMode(rigPhysics_Driven,"left_upper_arm",true,0);
         double gap=0,speed=0,extension=-180;int simulated=0;
         auto tick=[&](int milliseconds){for(int t=0;t<milliseconds;t+=dt) {
             const int step=std::min(dt,milliseconds-t);
-            SpriteManager::getSingletonInstance()->stepAnimationPhysics(step);layer->animateLayer(step);
+            SpriteManager::getSingletonInstance()->stepRigPhysics(step);layer->animateLayer(step);
             simulated+=step;
             if(simulated>100) {
                 const auto a=sprite->getAnimationBoneTransform("left_upper_arm",animationSpace_World);
@@ -106,8 +106,8 @@ void humanRigBlocker(const std::string& directory) {
         expect(extension< -1.5,"elbow stops two degrees short of straight, allowing half-degree solver tolerance: "+std::to_string(extension));
         expect(gap<2 && penetration<5 && speed<1200,"arm contact stays bounded without torn joints or tunneling");
         near(sprite->physics.getMass(),50,"blocker control preserves the 50 kg rig mass");
-        expect(sprite->getAnimationPhysicsMode("left_upper_arm",true)==animationPhysics_Driven &&
-               sprite->getAnimationPhysicsMode("right_upper_arm",true)==animationPhysics_Kinematic,"only the waving arm becomes driven");
+        expect(sprite->getRigPhysicsMode("left_upper_arm",true)==rigPhysics_Driven &&
+               sprite->getRigPhysicsMode("right_upper_arm",true)==rigPhysics_Kinematic,"only the waving arm becomes driven");
         std::cout<<"Human blocker ("<<dt<<" ms): joint gap "<<gap<<" px, release "<<blocked.y-released.y
                  <<" px, settled travel "<<settleMax-settleMin<<" px\n";
         cleanupLayer(layer);

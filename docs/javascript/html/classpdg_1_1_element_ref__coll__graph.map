@@ -1,0 +1,12 @@
+<map id="ElementRef" name="ElementRef">
+<area shape="rect" id="Node000001" title="Reference to a drawing element that allows modification of its properties and control points." alt="" coords="78,252,169,278"/>
+<area shape="rect" id="Node000002" href="$classpdg_1_1_element_controller.html" title=" " alt="" coords="61,155,186,181"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="126,195,126,252,121,250,121,198"/>
+<area shape="rect" id="Node000003" href="$classpdg_1_1_animated_attributes.html" title="Drawing attributes with programmed movement and appearance animation." alt="" coords="5,80,138,106"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="89,116,118,155,112,156,88,121"/>
+<area shape="rect" id="Node000004" href="$classpdg_1_1_animated.html" title="something that can be automatically moved, spun or resized over time." alt="" coords="33,5,110,31"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="72,44,74,80,69,80,71,49"/>
+<area shape="rect" id="Node000005" href="$classpdg_1_1_attributes.html" title="Container for styling and transformation attributes used in drawing operations." alt="" coords="136,5,213,31"/>
+<area shape="poly" id="edge5_Node000002_Node000005" title=" " alt="" coords="169,44,153,107,132,156,127,154,148,105,166,48"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="143,42,90,82,87,78,146,38"/>
+</map>

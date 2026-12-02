@@ -16,6 +16,11 @@ END
     HAS_METHOD(klass, "endSeries", EndSeries) \
     HAS_METHOD(klass, "andAlso", AndAlso) \
     HAS_METHOD(klass, "stagger", Stagger) \
+    HAS_METHOD(klass, "registerAnimatedValue", RegisterAnimatedValue) \
+    HAS_METHOD(klass, "unregisterAnimatedValue", UnregisterAnimatedValue) \
+    HAS_METHOD(klass, "animateValueTo", AnimateValueTo) \
+    HAS_METHOD(klass, "animateValueBy", AnimateValueBy) \
+    HAS_METHOD(klass, "_staggerOptions", StaggerOptions) \
     HAS_METHOD(klass, "mark", Mark) \
     HAS_METHOD(klass, "jumpToMark", JumpToMark) \
     HAS_METHOD(klass, "on", ScriptOn) \
@@ -751,6 +756,25 @@ METHOD_IMPL(klass, ClearAnimationHelpers) CR \
 
 #define HAS_SPRITE_LAYER_METHODS(klass) \
     METHODS_FROM(klass, SpriteLayer, \
+    HAS_METHOD(klass, "setDrawTileCallback", SetDrawTileCallback) \
+    HAS_METHOD(klass, "setPostDrawTileCallback", SetPostDrawTileCallback) \
+    HAS_METHOD(klass, "loadGridChunk", LoadGridChunk) \
+    HAS_METHOD(klass, "loadGridRegion", LoadGridRegion) \
+    HAS_METHOD(klass, "setGridAnimation", SetGridAnimation) \
+    HAS_METHOD(klass, "setGridIndexShift", SetGridIndexShift) \
+    HAS_METHOD(klass, "setGridCallbackPadding", SetGridCallbackPadding) \
+    HAS_METHOD(klass, "getGridDrawnCount", GetGridDrawnCount) \
+    HAS_METHOD(klass, "getGridCoveredCount", GetGridCoveredCount) \
+    HAS_METHOD(klass, "configureTileGrid", ConfigureTileGrid) \
+    HAS_METHOD(klass, "configureHexGrid", ConfigureHexGrid) \
+    HAS_METHOD(klass, "setGridOrigin", SetGridOrigin) \
+    HAS_METHOD(klass, "defineGridSheet", DefineGridSheet) \
+    HAS_METHOD(klass, "setGridCell", SetGridCell) \
+    HAS_METHOD(klass, "getGridCell", GetGridCell) \
+    HAS_METHOD(klass, "clearGridCell", ClearGridCell) \
+    HAS_METHOD(klass, "clearGrid", ClearGrid) \
+    HAS_METHOD(klass, "gridToWorld", GridToWorld) \
+    HAS_METHOD(klass, "worldToGrid", WorldToGrid) \
     HAS_METHOD(klass, "setQueryBits", SetQueryBits) \
     HAS_METHOD(klass, "getQueryBits", GetQueryBits) \
     HAS_METHOD(klass, "setCamera", SetCamera) \
@@ -811,6 +835,8 @@ METHOD_IMPL(klass, ClearAnimationHelpers) CR \
 	HAS_METHOD(klass, "portToLayerVector", PortToLayerVector)  \
 	HAS_METHOD(klass, "portToLayerRect", PortToLayerRect)  \
 	HAS_METHOD(klass, "portToLayerQuad", PortToLayerQuad)  \
+    HAS_METHOD(klass, "getHoverEnabled", GetHoverEnabled) \
+    HAS_METHOD(klass, "setHoverEnabled", SetHoverEnabled) \
     )
 #define HAS_SPRITE_LAYER_CHIPMUNK_METHODS(klass) \
     METHODS_FROM(klass, SpriteLayer, \
@@ -818,9 +844,15 @@ METHOD_IMPL(klass, ClearAnimationHelpers) CR \
 	HAS_METHOD(klass, "setUseChipmunkPhysics", SetUseChipmunkPhysics)  \
 	HAS_METHOD(klass, "setStaticLayer", SetStaticLayer)  \
 	HAS_METHOD(klass, "setDamping", SetDamping)  \
-	HAS_METHOD(klass, "getSpace", GetSpace)  \
+	HAS_METHOD(klass, "_getChipmunkSpace", GetSpace)  \
     )
 #define SPRITE_LAYER_BASE_CLASS_GUI_IMPL(klass) CR \
+METHOD_IMPL(klass, GetHoverEnabled) CR \
+    METHOD_SIGNATURE("Read the layer hover gate, disabled by default.", boolean, 0, ()); CR \
+    REQUIRE_ARG_COUNT(0); RETURN_BOOL(self->getHoverEnabled()); END CR \
+METHOD_IMPL(klass, SetHoverEnabled) CR \
+    METHOD_SIGNATURE("Enable hover explicitly for this layer; Sprites must also opt in.", undefined, 1, (boolean enabled = true)); CR \
+    OPTIONAL_BOOL_ARG(1,enabled,true); self->setHoverEnabled(enabled); NO_RETURN; END CR \
 METHOD_IMPL(klass, GetSpritePort) CR \
 	METHOD_SIGNATURE("", [object Port*], 0, ()); CR \
     REQUIRE_ARG_COUNT(0); CR \
@@ -926,6 +958,86 @@ try { CR \
 	END
 
 #define SPRITE_LAYER_BASE_CLASS_IMPL(klass) CR \
+METHOD_IMPL(klass,LoadGridChunk) CR \
+    METHOD_SIGNATURE("Replace a 32x32 chunk using occupancy bytes followed by little-endian uint16 words.", undefined, 3, ([number int] chunkQ, [number int] chunkR, [object ByteArray] data)); CR \
+    try {REQUIRE_NUMBER_ARG(1,chunkQValue);if(!std::isfinite(chunkQValue)||chunkQValue<INT32_MIN||chunkQValue>INT32_MAX||std::floor(chunkQValue)!=chunkQValue){THROW_RANGE_ERR("Expected signed integer chunkQ");RETURN_NULL;}const int32_t chunkQ=int32_t(chunkQValue);REQUIRE_NUMBER_ARG(2,chunkRValue);if(!std::isfinite(chunkRValue)||chunkRValue<INT32_MIN||chunkRValue>INT32_MAX||std::floor(chunkRValue)!=chunkRValue){THROW_RANGE_ERR("Expected signed integer chunkR");RETURN_NULL;}const int32_t chunkR=int32_t(chunkRValue);const uint8* data=nullptr;size_t size=0;if(ARGC<3||!GetUint8ArrayData(ARGV[2],data,size)){THROW_TYPE_ERR("Expected Uint8Array");RETURN_NULL;}self->loadGridChunk(chunkQ,chunkR,data,size);NO_RETURN;}catch(const std::exception& e){THROW_ERR(e.what());} CR \
+    END CR \
+METHOD_IMPL(klass,SetGridIndexShift) CR \
+    METHOD_SIGNATURE("Place the sheet index within payload bits; remaining bits form user data.", undefined, 1, ([number uint] shift)); CR \
+    try {REQUIRE_NUMBER_ARG(1,shiftValue);if(!std::isfinite(shiftValue)||shiftValue<0||shiftValue>4294967295.0||std::floor(shiftValue)!=shiftValue){THROW_RANGE_ERR("Expected unsigned integer shift");RETURN_NULL;}const uint32_t shift=uint32_t(shiftValue);self->setGridIndexShift(shift);NO_RETURN;}catch(const std::exception& e){THROW_ERR(e.what());} CR \
+    END CR \
+METHOD_IMPL(klass,GetGridDrawnCount) CR \
+    METHOD_SIGNATURE("Inspect last native grid draw statistics.", number uint, 0, ()); CR \
+    RETURN_UNSIGNED(self->getGridDrawnCount()); CR \
+    END CR \
+METHOD_IMPL(klass,GetGridCoveredCount) CR \
+    METHOD_SIGNATURE("Inspect last native grid draw statistics.", number uint, 0, ()); CR \
+    RETURN_UNSIGNED(self->getGridCoveredCount()); CR \
+    END CR \
+METHOD_IMPL(klass,SetGridCallbackPadding) CR \
+    METHOD_SIGNATURE("Expand callback culling bounds by world units; default zero confines artwork to cells.", undefined, 1, ([number] worldUnits)); CR \
+    try {REQUIRE_NUMBER_ARG(1,worldUnits);self->setGridCallbackPadding(worldUnits);NO_RETURN;}catch(const std::exception& e){THROW_ERR(e.what());} CR \
+    END CR \
+METHOD_IMPL(klass,SetGridAnimation) CR \
+    METHOD_SIGNATURE("Set source-frame animation from uint16 index/duration-ms pairs; empty bytes remove it.", undefined, 2, ([number uint] slot, [object ByteArray] frames)); CR \
+    try {REQUIRE_NUMBER_ARG(1,slotValue);if(!std::isfinite(slotValue)||slotValue<0||slotValue>4294967295.0||std::floor(slotValue)!=slotValue){THROW_RANGE_ERR("Expected unsigned integer slot");RETURN_NULL;}const uint32_t slot=uint32_t(slotValue);const uint8* data=nullptr;size_t size=0;if(ARGC<2||!GetUint8ArrayData(ARGV[1],data,size)){THROW_TYPE_ERR("Expected Uint8Array");RETURN_NULL;}if(size%4||size>16384){THROW_RANGE_ERR("Invalid animation bytes");RETURN_NULL;} CR \
+    std::vector<TileGrid::Frame> frames;for(size_t i=0;i<size;i+=4){uint16_t tile=uint16_t(data[i])|(uint16_t(data[i+1])<<8),ms=uint16_t(data[i+2])|(uint16_t(data[i+3])<<8);frames.push_back({tile,ms/1000.});}self->setGridAnimation(slot,frames);NO_RETURN;}catch(const std::exception& e){THROW_ERR(e.what());} CR \
+    END CR \
+METHOD_IMPL(klass,SetDrawTileCallback) CR \
+    METHOD_SIGNATURE("Register synchronous tile drawing; null removes the callback.", undefined, 1, ([function TileDrawCallback] callback = null)); CR \
+    try {if(!ARGC||VALUE_IS_NULL(ARGV[0])||VALUE_IS_UNDEFINED(ARGV[0])){self->setDrawTileCallback({});NO_RETURN;}else{REQUIRE_FUNCTION_ARG(1,callback);self->setDrawTileCallback(MakeTileDrawCallback(callback));NO_RETURN;}}catch(const std::exception& e){THROW_ERR(e.what());} CR \
+    END CR \
+METHOD_IMPL(klass,SetPostDrawTileCallback) CR \
+    METHOD_SIGNATURE("Register synchronous tile drawing; null removes the callback.", undefined, 1, ([function TileDrawCallback] callback = null)); CR \
+    try {if(!ARGC||VALUE_IS_NULL(ARGV[0])||VALUE_IS_UNDEFINED(ARGV[0])){self->setPostDrawTileCallback({});NO_RETURN;}else{REQUIRE_FUNCTION_ARG(1,callback);self->setPostDrawTileCallback(MakeTileDrawCallback(callback));NO_RETURN;}}catch(const std::exception& e){THROW_ERR(e.what());} CR \
+    END CR \
+METHOD_IMPL(klass,LoadGridRegion) CR \
+    METHOD_SIGNATURE("Upload row-major little-endian uint16 words, including user bits.", undefined, 5, ([number int] q, [number int] r, [number uint] width, [number uint] height, [object ByteArray] data)); CR \
+    try {REQUIRE_NUMBER_ARG(1,qValue);if(!std::isfinite(qValue)||qValue<INT32_MIN||qValue>INT32_MAX||std::floor(qValue)!=qValue){THROW_RANGE_ERR("Expected signed integer q");RETURN_NULL;}const int32_t q=int32_t(qValue);REQUIRE_NUMBER_ARG(2,rValue);if(!std::isfinite(rValue)||rValue<INT32_MIN||rValue>INT32_MAX||std::floor(rValue)!=rValue){THROW_RANGE_ERR("Expected signed integer r");RETURN_NULL;}const int32_t r=int32_t(rValue);REQUIRE_NUMBER_ARG(3,widthValue);if(!std::isfinite(widthValue)||widthValue<0||widthValue>4294967295.0||std::floor(widthValue)!=widthValue){THROW_RANGE_ERR("Expected unsigned integer width");RETURN_NULL;}const uint32_t width=uint32_t(widthValue);REQUIRE_NUMBER_ARG(4,heightValue);if(!std::isfinite(heightValue)||heightValue<0||heightValue>4294967295.0||std::floor(heightValue)!=heightValue){THROW_RANGE_ERR("Expected unsigned integer height");RETURN_NULL;}const uint32_t height=uint32_t(heightValue); CR \
+    const uint8* data=nullptr;size_t size=0;if(ARGC<5||!GetUint8ArrayData(ARGV[4],data,size)){THROW_TYPE_ERR("Expected Uint8Array");RETURN_NULL;} CR \
+    if(uint64_t(width)*height>1048576||size!=uint64_t(width)*height*2){THROW_RANGE_ERR("Grid region byte length mismatch");RETURN_NULL;} CR \
+    std::vector<uint16_t> words(size/2);for(size_t i=0;i<words.size();++i)words[i]=uint16_t(data[2*i])|(uint16_t(data[2*i+1])<<8);self->loadGridRegion(q,r,width,height,words);NO_RETURN;}catch(const std::exception& e){THROW_ERR(e.what());} CR \
+    END CR \
+METHOD_IMPL(klass, ConfigureTileGrid) CR \
+    METHOD_SIGNATURE("Modern 16-bit grid projection.", undefined, 3, ([number] width, [number] height, [number uint] sheetSide = 8)); CR \
+    try { REQUIRE_NUMBER_ARG(1,width); REQUIRE_NUMBER_ARG(2,height); OPTIONAL_UINT32_ARG(3,sheetSide,8); self->configureTileGrid(width,height,sheetSide); NO_RETURN; } catch(const std::exception& error) { THROW_ERR(error.what()); } CR \
+    END CR \
+METHOD_IMPL(klass, ConfigureHexGrid) CR \
+    METHOD_SIGNATURE("Modern 16-bit grid projection.", undefined, 3, (boolean pointy, [number] radius, [number uint] sheetSide = 8)); CR \
+    try { REQUIRE_BOOL_ARG(1,pointy); REQUIRE_NUMBER_ARG(2,radius); OPTIONAL_UINT32_ARG(3,sheetSide,8); self->configureHexGrid(pointy,radius,sheetSide); NO_RETURN; } catch(const std::exception& error) { THROW_ERR(error.what()); } CR \
+    END CR \
+METHOD_IMPL(klass, SetGridOrigin) CR \
+    METHOD_SIGNATURE("Modern 16-bit grid projection.", undefined, 1, ([object Point const&] origin)); CR \
+    try { REQUIRE_POINT_ARG(1,origin); self->setGridOrigin(origin); NO_RETURN; } catch(const std::exception& error) { THROW_ERR(error.what()); } CR \
+    END CR \
+METHOD_IMPL(klass, DefineGridSheet) CR \
+    METHOD_SIGNATURE("Modern 16-bit grid projection.", undefined, 4, ([object Image*] image, [number int] sourceWidth, [number int] sourceHeight, [number uint] side = 8)); CR \
+    try { REQUIRE_CPP_OBJECT_ARG(1,image,Image); REQUIRE_NUMBER_ARG(2,sourceWidthValue);if(!std::isfinite(sourceWidthValue)||sourceWidthValue<INT32_MIN||sourceWidthValue>INT32_MAX||std::floor(sourceWidthValue)!=sourceWidthValue){THROW_RANGE_ERR("Expected signed integer sourceWidth");RETURN_NULL;}const int32_t sourceWidth=int32_t(sourceWidthValue); REQUIRE_NUMBER_ARG(3,sourceHeightValue);if(!std::isfinite(sourceHeightValue)||sourceHeightValue<INT32_MIN||sourceHeightValue>INT32_MAX||std::floor(sourceHeightValue)!=sourceHeightValue){THROW_RANGE_ERR("Expected signed integer sourceHeight");RETURN_NULL;}const int32_t sourceHeight=int32_t(sourceHeightValue); OPTIONAL_UINT32_ARG(4,side,8); self->defineGridSheet(image,sourceWidth,sourceHeight,side); NO_RETURN; } catch(const std::exception& error) { THROW_ERR(error.what()); } CR \
+    END CR \
+METHOD_IMPL(klass, SetGridCell) CR \
+    METHOD_SIGNATURE("Modern 16-bit grid projection.", undefined, 3, ([number int] q, [number int] r, [number uint] word)); CR \
+    try { REQUIRE_NUMBER_ARG(1,qValue);if(!std::isfinite(qValue)||qValue<INT32_MIN||qValue>INT32_MAX||std::floor(qValue)!=qValue){THROW_RANGE_ERR("Expected signed integer q");RETURN_NULL;}const int32_t q=int32_t(qValue); REQUIRE_NUMBER_ARG(2,rValue);if(!std::isfinite(rValue)||rValue<INT32_MIN||rValue>INT32_MAX||std::floor(rValue)!=rValue){THROW_RANGE_ERR("Expected signed integer r");RETURN_NULL;}const int32_t r=int32_t(rValue); REQUIRE_NUMBER_ARG(3,wordValue);if(!std::isfinite(wordValue)||wordValue<0||wordValue>4294967295.0||std::floor(wordValue)!=wordValue){THROW_RANGE_ERR("Expected unsigned integer word");RETURN_NULL;}const uint32_t word=uint32_t(wordValue); self->setGridCell(q,r,word); NO_RETURN; } catch(const std::exception& error) { THROW_ERR(error.what()); } CR \
+    END CR \
+METHOD_IMPL(klass, GetGridCell) CR \
+    METHOD_SIGNATURE("Modern 16-bit grid projection.", number int, 2, ([number int] q, [number int] r)); CR \
+    try { REQUIRE_NUMBER_ARG(1,qValue);if(!std::isfinite(qValue)||qValue<INT32_MIN||qValue>INT32_MAX||std::floor(qValue)!=qValue){THROW_RANGE_ERR("Expected signed integer q");RETURN_NULL;}const int32_t q=int32_t(qValue); REQUIRE_NUMBER_ARG(2,rValue);if(!std::isfinite(rValue)||rValue<INT32_MIN||rValue>INT32_MAX||std::floor(rValue)!=rValue){THROW_RANGE_ERR("Expected signed integer r");RETURN_NULL;}const int32_t r=int32_t(rValue); RETURN_INTEGER(self->getGridCell(q,r)); } catch(const std::exception& error) { THROW_ERR(error.what()); } CR \
+    END CR \
+METHOD_IMPL(klass, ClearGridCell) CR \
+    METHOD_SIGNATURE("Modern 16-bit grid projection.", undefined, 2, ([number int] q, [number int] r)); CR \
+    try { REQUIRE_NUMBER_ARG(1,qValue);if(!std::isfinite(qValue)||qValue<INT32_MIN||qValue>INT32_MAX||std::floor(qValue)!=qValue){THROW_RANGE_ERR("Expected signed integer q");RETURN_NULL;}const int32_t q=int32_t(qValue); REQUIRE_NUMBER_ARG(2,rValue);if(!std::isfinite(rValue)||rValue<INT32_MIN||rValue>INT32_MAX||std::floor(rValue)!=rValue){THROW_RANGE_ERR("Expected signed integer r");RETURN_NULL;}const int32_t r=int32_t(rValue); self->clearGridCell(q,r); NO_RETURN; } catch(const std::exception& error) { THROW_ERR(error.what()); } CR \
+    END CR \
+METHOD_IMPL(klass, ClearGrid) CR \
+    METHOD_SIGNATURE("Modern 16-bit grid projection.", undefined, 0, ()); CR \
+    try { self->clearGrid(); NO_RETURN; } catch(const std::exception& error) { THROW_ERR(error.what()); } CR \
+    END CR \
+METHOD_IMPL(klass, GridToWorld) CR \
+    METHOD_SIGNATURE("Modern 16-bit grid projection.", [object Point], 2, ([number int] q, [number int] r)); CR \
+    try { REQUIRE_NUMBER_ARG(1,qValue);if(!std::isfinite(qValue)||qValue<INT32_MIN||qValue>INT32_MAX||std::floor(qValue)!=qValue){THROW_RANGE_ERR("Expected signed integer q");RETURN_NULL;}const int32_t q=int32_t(qValue); REQUIRE_NUMBER_ARG(2,rValue);if(!std::isfinite(rValue)||rValue<INT32_MIN||rValue>INT32_MAX||std::floor(rValue)!=rValue){THROW_RANGE_ERR("Expected signed integer r");RETURN_NULL;}const int32_t r=int32_t(rValue); auto value=self->gridToWorld(q,r); RETURN(POINT2VAL(value)); } catch(const std::exception& error) { THROW_ERR(error.what()); } CR \
+    END CR \
+METHOD_IMPL(klass, WorldToGrid) CR \
+    METHOD_SIGNATURE("Modern 16-bit grid projection.", [object Point], 1, ([object Point const&] world)); CR \
+    try { REQUIRE_POINT_ARG(1,world); auto value=self->worldToGrid(world); RETURN(POINT2VAL(value)); } catch(const std::exception& error) { THROW_ERR(error.what()); } CR \
+    END CR \
 METHOD_IMPL(klass, SetQueryBits) CR \
     METHOD_SIGNATURE("Set semantic scene-query groups independently of draw order.", undefined, 1, ([number uint] bits)); CR \
     REQUIRE_NUMBER_ARG(1,bits); CR \
@@ -1288,9 +1400,50 @@ self->andAlso(); RETURN_THIS; CR \
 END CR \
 METHOD_IMPL(klass, Stagger) CR \
 try { CR \
-METHOD_SIGNATURE("Offset the selected block start for successive Troupe members.", [this], 1, (number intervalSeconds)); CR \
+METHOD_SIGNATURE("Offset the selected block start for successive Troupe members.", [this], 1, (number intervalSeconds, [object StaggerOptions] options = undefined)); CR \
 REQUIRE_ARG_COUNT(1); REQUIRE_NUMBER_ARG(1, intervalSeconds); CR \
 self->stagger(intervalSeconds); RETURN_THIS; CR \
+} catch(const std::exception& error) { THROW_ERR_MESSAGE(error.what()); } CR \
+END CR \
+METHOD_IMPL(klass, RegisterAnimatedValue) CR \
+try { CR \
+METHOD_SIGNATURE("Register synchronous numeric property accessors.", [this], 3, (string name, {function getter, function setter|object object, string property})); CR \
+REQUIRE_ARG_COUNT(3); REQUIRE_STRING_ARG(1,name); REQUIRE_FUNCTION_ARG(2,getter); REQUIRE_FUNCTION_ARG(3,setter); CR \
+RegisterScriptAnimatedValue(*self,name,getter,setter); RETURN_THIS; CR \
+} catch(const std::exception& error) { THROW_ERR_MESSAGE(error.what()); } CR \
+END CR \
+METHOD_IMPL(klass, UnregisterAnimatedValue) CR \
+try { CR \
+METHOD_SIGNATURE("Remove a runtime numeric property binding while the schedule is empty.", [this], 1, (string name)); CR \
+REQUIRE_ARG_COUNT(1); REQUIRE_STRING_ARG(1,name); self->unregisterAnimatedValue(name); RETURN_THIS; CR \
+} catch(const std::exception& error) { THROW_ERR_MESSAGE(error.what()); } CR \
+END CR \
+METHOD_IMPL(klass, AnimateValueTo) CR \
+try { CR \
+METHOD_SIGNATURE("Tween a registered numeric property.", [this], 3, (string name, number value, number seconds, [number int] easing = easeInOutQuad)); CR \
+REQUIRE_ARG_MIN_COUNT(3); if(ARGC>4) { REQUIRE_ARG_COUNT(4); } CR \
+REQUIRE_STRING_ARG(1,name); REQUIRE_NUMBER_ARG(2,value); REQUIRE_NUMBER_ARG(3,seconds); CR \
+OPTIONAL_NUMBER_ARG(4,easingValue,static_cast<int>(EasingFuncRef::easeInOutQuad)); CR \
+if(!std::isfinite(easingValue) || easingValue!=std::floor(easingValue) || easingValue<0 || easingValue>=NUM_EASING_FUNCTIONS || !gEasingFunctions[int(easingValue)]) throw std::invalid_argument("Invalid easing constant"); CR \
+self->animateValueTo(name,value,seconds,gEasingFunctions[int(easingValue)]); RETURN_THIS; CR \
+} catch(const std::exception& error) { THROW_ERR_MESSAGE(error.what()); } CR \
+END CR \
+METHOD_IMPL(klass, AnimateValueBy) CR \
+try { CR \
+METHOD_SIGNATURE("Tween a registered numeric property.", [this], 3, (string name, number value, number seconds, [number int] easing = easeInOutQuad)); CR \
+REQUIRE_ARG_MIN_COUNT(3); if(ARGC>4) { REQUIRE_ARG_COUNT(4); } CR \
+REQUIRE_STRING_ARG(1,name); REQUIRE_NUMBER_ARG(2,value); REQUIRE_NUMBER_ARG(3,seconds); CR \
+OPTIONAL_NUMBER_ARG(4,easingValue,static_cast<int>(EasingFuncRef::easeInOutQuad)); CR \
+if(!std::isfinite(easingValue) || easingValue!=std::floor(easingValue) || easingValue<0 || easingValue>=NUM_EASING_FUNCTIONS || !gEasingFunctions[int(easingValue)]) throw std::invalid_argument("Invalid easing constant"); CR \
+self->animateValueBy(name,value,seconds,gEasingFunctions[int(easingValue)]); RETURN_THIS; CR \
+} catch(const std::exception& error) { THROW_ERR_MESSAGE(error.what()); } CR \
+END CR \
+METHOD_IMPL(klass, StaggerOptions) CR \
+try { CR \
+METHOD_SIGNATURE("Internal configured stagger.", [this], 6, (number seconds, [number uint] rows, [number uint] columns, [number int] origin, [number uint] index, [number int] easing)); CR \
+REQUIRE_ARG_COUNT(6); REQUIRE_NUMBER_ARG(1,seconds); REQUIRE_UINT32_ARG(2,rows); REQUIRE_UINT32_ARG(3,columns); REQUIRE_INT32_ARG(4,origin); REQUIRE_UINT32_ARG(5,index); REQUIRE_INT32_ARG(6,easing); CR \
+if(easing<0 || easing>=NUM_EASING_FUNCTIONS || !gEasingFunctions[easing]) throw std::invalid_argument("Invalid easing constant"); CR \
+self->staggerOptions(seconds,rows,columns,origin,index,gEasingFunctions[easing]); RETURN_THIS; CR \
 } catch(const std::exception& error) { THROW_ERR_MESSAGE(error.what()); } CR \
 END CR \
 METHOD_IMPL(klass, Mark) CR \
@@ -1480,6 +1633,7 @@ END
     HAS_METHOD(klass, "onFadeInComplete", OnFadeInComplete) \
     HAS_METHOD(klass, "onFadeOutComplete", OnFadeOutComplete) \
     HAS_METHOD(klass, "onMouseEnter", OnMouseEnter) \
+    HAS_METHOD(klass, "onMouseMove", OnMouseMove) \
     HAS_METHOD(klass, "onMouseLeave", OnMouseLeave) \
     HAS_METHOD(klass, "onMouseDown", OnMouseDown) \
     HAS_METHOD(klass, "onMouseUp", OnMouseUp) \

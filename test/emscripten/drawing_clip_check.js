@@ -1,6 +1,6 @@
 // Pixel oracles for Port clipping, per-operation overflow and live Drawing replay.
 module.exports = function(pdg, port, gl, canvas) {
-    var saved=port.getClipRect(), area=port.getDrawingArea();
+    var saved=port.getClipRect(), area=port.getDrawingArea(), scene;
     var width=320, height=320, checks=0;
     var black=new pdg.Color(0,0,0), white=new pdg.Color(1,1,1);
     var rect=new pdg.Rect(80,80,220,220), center=new pdg.Point(150,150);
@@ -109,17 +109,18 @@ module.exports = function(pdg, port, gl, canvas) {
         var line=capture();
         if(brightness(color(line,140,140))<100) throw new Error('transformed line was culled using local coordinates');
         checks++;
-        // Live retained replay changes without setAttributes, and does not tick the source.
+        // Live retained replay changes without resetAttributes, and does not tick the source.
         var live=new pdg.AnimatedAttributes().fillColor(white), retained=pdg.createDrawing();
         var element=retained.addRect(new pdg.Rect(70,70,110,110),new pdg.Attributes());
-        element.setLiveAttributes(live);live.moveTo(80,0,1,pdg.linearTween);live.animate(.5);
+        scene=new pdg.Scene();scene.setManual(true);scene.addAnimated(live);
+        element.setLiveAttributes(live);live.moveTo(80,0,1,pdg.linearTween);scene.advance(.25);scene.advance(.25);
         clear();port.drawDrawing(retained,new pdg.Point(0,0),new pdg.Attributes());
         var pixels=capture();
         if(brightness(color(pixels,125,90))<700 || brightness(color(pixels,80,90))>0 || live.getLocation().x!==40) throw new Error('live replay did not follow the external animation sample');
         checks++;
-        element.clearLiveAttributes();live.animate(.5);
+        element.clearLiveAttributes();scene.advance(.25);scene.advance(.25);
         clear();port.drawDrawing(retained,new pdg.Point(0,0),new pdg.Attributes());
         compare('frozen live replay',pixels,capture(),area,true);
-    } finally {port.setClipRect(saved);}
+    } finally {if(scene)scene.dispose();port.setClipRect(saved);}
     return checks;
 };

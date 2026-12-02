@@ -43,6 +43,12 @@ A single click may generate up to three separate events, each with a different t
 
 \bug will emit touch_MouseClick event if one button was clicked inside a sprite and a different button then released in the same Sprite.
 
+`mousePos` remains in port coordinates. `camera` is the effective camera of
+`inLayer`, which can differ from the raw event's frontmost camera. `cameraPos`
+converts the position through that camera without parallax. `layerPos` converts
+through the touched layer, including its camera movement and zoom parallax.
+These coordinates are captured for presses, releases and clicks.
+
 \see pdg.eventType_SpriteTouch
 \see pdg.Sprite.onMouseDown()
 \see pdg.Sprite.onMouseUp()

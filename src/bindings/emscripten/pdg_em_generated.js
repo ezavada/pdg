@@ -36,13 +36,15 @@ exports.installEvents = function(bindings) {
           "onAnimationBlendComplete": 15,
           "onAnimationEnd": 9,
           "onAnimationLoop": 8,
-          "onAnimationPhysicsRecoveryComplete": 17,
           "onExitLayer": 4,
           "onFadeComplete": 10,
           "onFadeInComplete": 11,
           "onFadeOutComplete": 12,
+          "onIKTargetObstructed": 19,
+          "onIKTargetReached": 18,
           "onOffscreen": 2,
-          "onOnscreen": 3
+          "onOnscreen": 3,
+          "onRigPhysicsRecoveryComplete": 17
         }
       },
       {
@@ -53,6 +55,7 @@ exports.installEvents = function(bindings) {
           "onMouseDown": 22,
           "onMouseEnter": 20,
           "onMouseLeave": 21,
+          "onMouseMove": 25,
           "onMouseUp": 23
         }
       }
@@ -78,13 +81,6 @@ exports.installEvents = function(bindings) {
     "event": "eventType_SpriteAnimate",
     "field": "action",
     "code": 8
-  },
-  {
-    "owner": "Sprite",
-    "name": "onAnimationPhysicsRecoveryComplete",
-    "event": "eventType_SpriteAnimate",
-    "field": "action",
-    "code": 17
   },
   {
     "owner": "Sprite",
@@ -130,6 +126,20 @@ exports.installEvents = function(bindings) {
   },
   {
     "owner": "Sprite",
+    "name": "onIKTargetObstructed",
+    "event": "eventType_SpriteAnimate",
+    "field": "action",
+    "code": 19
+  },
+  {
+    "owner": "Sprite",
+    "name": "onIKTargetReached",
+    "event": "eventType_SpriteAnimate",
+    "field": "action",
+    "code": 18
+  },
+  {
+    "owner": "Sprite",
     "name": "onMouseClick",
     "event": "eventType_SpriteTouch",
     "field": "touchType",
@@ -158,6 +168,13 @@ exports.installEvents = function(bindings) {
   },
   {
     "owner": "Sprite",
+    "name": "onMouseMove",
+    "event": "eventType_SpriteTouch",
+    "field": "touchType",
+    "code": 25
+  },
+  {
+    "owner": "Sprite",
     "name": "onMouseUp",
     "event": "eventType_SpriteTouch",
     "field": "touchType",
@@ -178,6 +195,13 @@ exports.installEvents = function(bindings) {
     "code": 3
   },
   {
+    "owner": "Sprite",
+    "name": "onRigPhysicsRecoveryComplete",
+    "event": "eventType_SpriteAnimate",
+    "field": "action",
+    "code": 17
+  },
+  {
     "owner": "SpriteLayer",
     "name": "on",
     "families": [
@@ -196,13 +220,15 @@ exports.installEvents = function(bindings) {
           "onAnimationBlendComplete": 15,
           "onAnimationEnd": 9,
           "onAnimationLoop": 8,
-          "onAnimationPhysicsRecoveryComplete": 17,
           "onExitLayer": 4,
           "onFadeComplete": 10,
           "onFadeInComplete": 11,
           "onFadeOutComplete": 12,
+          "onIKTargetObstructed": 19,
+          "onIKTargetReached": 18,
           "onOffscreen": 2,
-          "onOnscreen": 3
+          "onOnscreen": 3,
+          "onRigPhysicsRecoveryComplete": 17
         }
       },
       {
@@ -213,6 +239,7 @@ exports.installEvents = function(bindings) {
           "onMouseDown": 22,
           "onMouseEnter": 20,
           "onMouseLeave": 21,
+          "onMouseMove": 25,
           "onMouseUp": 23
         }
       },
@@ -362,6 +389,13 @@ exports.installEvents = function(bindings) {
   },
   {
     "owner": "SpriteLayer",
+    "name": "onMouseMove",
+    "event": "eventType_SpriteTouch",
+    "field": "touchType",
+    "code": 25
+  },
+  {
+    "owner": "SpriteLayer",
     "name": "onMouseUp",
     "event": "eventType_SpriteTouch",
     "field": "touchType",
@@ -415,6 +449,17 @@ exports.installReturns = function(bindings) {
     runtime.installReturns(bindings, [
   {
     "owner": "pdg",
+    "name": "_createGear",
+    "target": "__createGear",
+    "static": false,
+    "root": true,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "pdg",
     "name": "createSpriteLayer",
     "target": "_createSpriteLayer",
     "static": false,
@@ -446,6 +491,14 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "Animated",
+    "name": "_staggerOptions",
+    "target": "__staggerOptions",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "Animated",
     "name": "andAlso",
     "target": "_andAlso",
     "static": false,
@@ -462,11 +515,19 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "Animated",
-    "name": "animate",
-    "target": "_animate",
+    "name": "animateValueBy",
+    "target": "_animateValueBy",
     "static": false,
     "optional": false,
-    "returnConversion": null
+    "returnsThis": true
+  },
+  {
+    "owner": "Animated",
+    "name": "animateValueTo",
+    "target": "_animateValueTo",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
   },
   {
     "owner": "Animated",
@@ -752,6 +813,14 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "Animated",
+    "name": "registerAnimatedValue",
+    "target": "_registerAnimatedValue",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "Animated",
     "name": "repeat",
     "target": "_repeat",
     "static": false,
@@ -984,6 +1053,14 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "Animated",
+    "name": "unregisterAnimatedValue",
+    "target": "_unregisterAnimatedValue",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "Animated",
     "name": "wait",
     "target": "_wait",
     "static": false,
@@ -1000,19 +1077,31 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "AnimatedAttributes",
-    "name": "animate",
-    "target": "_animate",
-    "static": false,
-    "optional": false,
-    "returnConversion": null
-  },
-  {
-    "owner": "AnimatedAttributes",
     "name": "changeTransform",
     "target": "_changeTransform",
     "static": false,
     "optional": false,
     "returnsThis": true
+  },
+  {
+    "owner": "AnimationRig",
+    "name": "clone",
+    "target": "_clone",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "AnimationScript",
+    "name": "_getIKSelector",
+    "target": "__getIKSelector",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
   },
   {
     "owner": "AnimationScript",
@@ -1439,19 +1528,29 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "Bone",
-    "name": "animate",
-    "target": "_animate",
-    "static": false,
-    "optional": false,
-    "returnConversion": null
-  },
-  {
-    "owner": "Bone",
-    "name": "clearIKLimits",
-    "target": "_clearIKLimits",
+    "name": "clearTwistChain",
+    "target": "_clearTwistChain",
     "static": false,
     "optional": false,
     "returnsThis": true
+  },
+  {
+    "owner": "Bone",
+    "name": "clearTwistLimits",
+    "target": "_clearTwistLimits",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "Bone",
+    "name": "getJoint",
+    "target": "_getJoint",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
   },
   {
     "owner": "Bone",
@@ -1465,8 +1564,8 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "Bone",
-    "name": "setIKLimits",
-    "target": "_setIKLimits",
+    "name": "resetTwistBreak",
+    "target": "_resetTwistBreak",
     "static": false,
     "optional": false,
     "returnsThis": true
@@ -2291,6 +2390,16 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "Drawing",
+    "name": "createSoundInstance",
+    "target": "_createSoundInstance",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "Drawing",
     "name": "getBounds",
     "target": "_getBounds",
     "static": false,
@@ -2311,6 +2420,40 @@ exports.installReturns = function(bindings) {
     "returnConversion": null
   },
   {
+    "owner": "ElementController",
+    "name": "changeTransform",
+    "target": "_changeTransform",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "ElementController",
+    "name": "morph",
+    "target": "_morph",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "ElementController",
+    "name": "setPolygon",
+    "target": "_setPolygon",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "ElementRef",
+    "name": "getAnimator",
+    "target": "_getAnimator",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
     "owner": "ElementRef",
     "name": "getControlPoint",
     "target": "_getControlPoint",
@@ -2325,8 +2468,8 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "ElementRef",
-    "name": "setAttributes",
-    "target": "setAttributes",
+    "name": "resetAttributes",
+    "target": "resetAttributes",
     "static": false,
     "argumentConversions": [
       {
@@ -2520,6 +2663,44 @@ exports.installReturns = function(bindings) {
     "returnsThis": true
   },
   {
+    "owner": "Joint",
+    "name": "attachBodies",
+    "target": "_attachBodies",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "Joint",
+    "name": "getBodyA",
+    "target": "_getBodyA",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "Joint",
+    "name": "getBodyB",
+    "target": "_getBodyB",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "LayerGroup",
+    "name": "getCamera",
+    "target": "_getCamera",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
     "owner": "LogManager",
     "name": "setLogLevel",
     "target": "_setLogLevel",
@@ -2555,6 +2736,14 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "Part",
+    "name": "bindToBone",
+    "target": "_bindToBone",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "Part",
     "name": "clearContent",
     "target": "_clearContent",
     "static": false,
@@ -2563,16 +2752,8 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "Part",
-    "name": "clearIKLimits",
-    "target": "_clearIKLimits",
-    "static": false,
-    "optional": false,
-    "returnsThis": true
-  },
-  {
-    "owner": "Part",
-    "name": "clearIKTarget",
-    "target": "_clearIKTarget",
+    "name": "clearDrawingUpdater",
+    "target": "_clearDrawingUpdater",
     "static": false,
     "optional": false,
     "returnsThis": true
@@ -2589,6 +2770,16 @@ exports.installReturns = function(bindings) {
     "owner": "Part",
     "name": "getAttachedSprite",
     "target": "_getAttachedSprite",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "Part",
+    "name": "getJoint",
+    "target": "_getJoint",
     "static": false,
     "optional": false,
     "returnConversion": {
@@ -2617,8 +2808,24 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "Part",
+    "name": "invalidateDrawing",
+    "target": "_invalidateDrawing",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "Part",
     "name": "setDrawing",
     "target": "_setDrawing",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "Part",
+    "name": "setDrawingUpdater",
+    "target": "_setDrawingUpdater",
     "static": false,
     "optional": false,
     "returnsThis": true
@@ -2799,66 +3006,6 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "PhysicsBody",
-    "name": "createGrooveJoint",
-    "target": "_createGrooveJoint",
-    "static": false,
-    "optional": false,
-    "returnConversion": {
-      "retained": true
-    }
-  },
-  {
-    "owner": "PhysicsBody",
-    "name": "createMotor",
-    "target": "_createMotor",
-    "static": false,
-    "optional": false,
-    "returnConversion": {
-      "retained": true
-    }
-  },
-  {
-    "owner": "PhysicsBody",
-    "name": "createRotaryLimit",
-    "target": "_createRotaryLimit",
-    "static": false,
-    "optional": false,
-    "returnConversion": {
-      "retained": true
-    }
-  },
-  {
-    "owner": "PhysicsBody",
-    "name": "createRotarySpring",
-    "target": "_createRotarySpring",
-    "static": false,
-    "optional": false,
-    "returnConversion": {
-      "retained": true
-    }
-  },
-  {
-    "owner": "PhysicsBody",
-    "name": "createSlideJoint",
-    "target": "_createSlideJoint",
-    "static": false,
-    "optional": false,
-    "returnConversion": {
-      "retained": true
-    }
-  },
-  {
-    "owner": "PhysicsBody",
-    "name": "createSpring",
-    "target": "_createSpring",
-    "static": false,
-    "optional": false,
-    "returnConversion": {
-      "retained": true
-    }
-  },
-  {
-    "owner": "PhysicsBody",
     "name": "getBreakAngularSpeedReference",
     "target": "_getBreakAngularSpeedReference",
     "static": false,
@@ -2916,110 +3063,6 @@ exports.installReturns = function(bindings) {
     "owner": "PhysicsBody",
     "name": "teleport",
     "target": "_teleport",
-    "static": false,
-    "optional": false,
-    "returnsThis": true
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "getAnchorA",
-    "target": "_getAnchorA",
-    "static": false,
-    "optional": false,
-    "returnConversion": {
-      "type": "Point",
-      "arguments": [
-        "$"
-      ]
-    }
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "getAnchorB",
-    "target": "_getAnchorB",
-    "static": false,
-    "optional": false,
-    "returnConversion": {
-      "type": "Point",
-      "arguments": [
-        "$"
-      ]
-    }
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "getBodyA",
-    "target": "_getBodyA",
-    "static": false,
-    "optional": false,
-    "returnConversion": {
-      "retained": true
-    }
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "getBodyB",
-    "target": "_getBodyB",
-    "static": false,
-    "optional": false,
-    "returnConversion": {
-      "retained": true
-    }
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "getGrooveEnd",
-    "target": "_getGrooveEnd",
-    "static": false,
-    "optional": false,
-    "returnConversion": {
-      "type": "Point",
-      "arguments": [
-        "$"
-      ]
-    }
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "getGrooveStart",
-    "target": "_getGrooveStart",
-    "static": false,
-    "optional": false,
-    "returnConversion": {
-      "type": "Point",
-      "arguments": [
-        "$"
-      ]
-    }
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "setAnchorA",
-    "target": "_setAnchorA",
-    "static": false,
-    "optional": false,
-    "returnsThis": true
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "setAnchorB",
-    "target": "_setAnchorB",
-    "static": false,
-    "optional": false,
-    "returnsThis": true
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "setAnchors",
-    "target": "_setAnchors",
-    "static": false,
-    "optional": false,
-    "returnsThis": true
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "setGroove",
-    "target": "_setGroove",
     "static": false,
     "optional": false,
     "returnsThis": true
@@ -3883,11 +3926,39 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "ResourceManager",
+    "name": "getSound",
+    "target": "_getSound",
+    "static": false,
+    "optional": true,
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "ResourceManager",
     "name": "setLanguage",
     "target": "_setLanguage",
     "static": false,
     "optional": false,
     "returnsThis": true
+  },
+  {
+    "owner": "Scene",
+    "name": "addAnimated",
+    "target": "_addAnimated",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "Scene",
+    "name": "createLayerGroup",
+    "target": "_createLayerGroup",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
   },
   {
     "owner": "Scene",
@@ -3908,6 +3979,38 @@ exports.installReturns = function(bindings) {
     "returnConversion": {
       "retained": true
     }
+  },
+  {
+    "owner": "Scene",
+    "name": "removeAnimated",
+    "target": "_removeAnimated",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "Scene",
+    "name": "resetAudioMotionHistory",
+    "target": "_resetAudioMotionHistory",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "Scene",
+    "name": "setAudioListener",
+    "target": "_setAudioListener",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "Scene",
+    "name": "setAudioStereoListeners",
+    "target": "_setAudioStereoListeners",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
   },
   {
     "owner": "Serializer",
@@ -4087,59 +4190,248 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "Sound",
-    "name": "setLooping",
-    "target": "_setLooping",
+    "name": "getGroup",
+    "target": "_getGroup",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "Sound",
+    "name": "getScene",
+    "target": "_getScene",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "Sound",
+    "name": "pause",
+    "target": "_pause",
     "static": false,
     "optional": false,
     "returnsThis": true
   },
   {
     "owner": "Sound",
-    "name": "setOffsetX",
-    "target": "_setOffsetX",
+    "name": "play",
+    "target": "_play",
     "static": false,
     "optional": false,
     "returnsThis": true
   },
   {
     "owner": "Sound",
-    "name": "setPitch",
-    "target": "_setPitch",
+    "name": "resume",
+    "target": "_resume",
     "static": false,
     "optional": false,
     "returnsThis": true
   },
   {
     "owner": "Sound",
-    "name": "setVolume",
-    "target": "_setVolume",
+    "name": "setGroup",
+    "target": "_setGroup",
     "static": false,
     "optional": false,
     "returnsThis": true
   },
   {
     "owner": "Sound",
-    "name": "skip",
-    "target": "_skip",
+    "name": "setScene",
+    "target": "_setScene",
     "static": false,
     "optional": false,
     "returnsThis": true
   },
   {
     "owner": "Sound",
-    "name": "skipTo",
-    "target": "_skipTo",
+    "name": "start",
+    "target": "_start",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "Sound",
+    "name": "stop",
+    "target": "_stop",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "getGroup",
+    "target": "_getGroup",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "getScene",
+    "target": "_getScene",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "getSound",
+    "target": "_getSound",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "getWorldPosition",
+    "target": "_getWorldPosition",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "type": "Point",
+      "arguments": [
+        "$"
+      ]
+    }
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "pause",
+    "target": "_pause",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "resetMotionHistory",
+    "target": "_resetMotionHistory",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "resume",
+    "target": "_resume",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setGroup",
+    "target": "_setGroup",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setScene",
+    "target": "_setScene",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setSound",
+    "target": "_setSound",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "start",
+    "target": "_start",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "stop",
+    "target": "_stop",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "getParent",
+    "target": "_getParent",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "getScene",
+    "target": "_getScene",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "pause",
+    "target": "_pause",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "resume",
+    "target": "_resume",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "setParent",
+    "target": "_setParent",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "stop",
+    "target": "_stop",
     "static": false,
     "optional": false,
     "returnsThis": true
   },
   {
     "owner": "SoundManager",
-    "name": "setVolume",
-    "target": "_setVolume",
+    "name": "getMasterGroup",
+    "target": "_getMasterGroup",
     "static": false,
     "optional": false,
-    "returnConversion": null
+    "returnConversion": {
+      "retained": true
+    }
   },
   {
     "owner": "Spline",
@@ -4195,19 +4487,29 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "Sprite",
-    "name": "clearAnimationPhysicsRoot",
-    "target": "_clearAnimationPhysicsRoot",
+    "name": "clearRigPhysicsRoot",
+    "target": "_clearRigPhysicsRoot",
     "static": false,
-    "optional": true,
+    "optional": false,
     "returnsThis": true
   },
   {
     "owner": "Sprite",
-    "name": "getAnimationIKResult",
-    "target": "_getAnimationIKResult",
+    "name": "createRig",
+    "target": "_createRig",
     "static": false,
-    "optional": true,
-    "returnConversion": null
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "Sprite",
+    "name": "createRigAsset",
+    "target": "_createRigAsset",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
   },
   {
     "owner": "Sprite",
@@ -4237,7 +4539,7 @@ exports.installReturns = function(bindings) {
     "name": "getBone",
     "target": "_getBone",
     "static": false,
-    "optional": true,
+    "optional": false,
     "returnConversion": {
       "retained": true
     }
@@ -4309,32 +4611,40 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "Sprite",
-    "name": "setAnimationPhysicsDriveSettings",
-    "target": "_setAnimationPhysicsDriveSettings",
+    "name": "setCameraFacing",
+    "target": "_setCameraFacing",
     "static": false,
-    "optional": true,
-    "returnsThis": true
-  },
-  {
-    "owner": "Sprite",
-    "name": "setAnimationPhysicsMode",
-    "target": "_setAnimationPhysicsMode",
-    "static": false,
-    "optional": true,
-    "returnsThis": true
-  },
-  {
-    "owner": "Sprite",
-    "name": "setAnimationPhysicsRoot",
-    "target": "_setAnimationPhysicsRoot",
-    "static": false,
-    "optional": true,
+    "optional": false,
     "returnsThis": true
   },
   {
     "owner": "Sprite",
     "name": "setFrameCollisionMask",
     "target": "_setFrameCollisionMask",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "Sprite",
+    "name": "setRigPhysicsDriveSettings",
+    "target": "_setRigPhysicsDriveSettings",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "Sprite",
+    "name": "setRigPhysicsMode",
+    "target": "_setRigPhysicsMode",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "Sprite",
+    "name": "setRigPhysicsRoot",
+    "target": "_setRigPhysicsRoot",
     "static": false,
     "optional": false,
     "returnsThis": true
@@ -4358,6 +4668,33 @@ exports.installReturns = function(bindings) {
     "returnConversion": {
       "retained": true
     }
+  },
+  {
+    "owner": "Sprite",
+    "name": "setupRig",
+    "target": "_setupRig",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "Sprite",
+    "name": "setupRigPhysics",
+    "target": "_setupRigPhysics",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "SpriteLayer",
+    "name": "_getChipmunkSpace",
+    "target": "_getChipmunkSpace",
+    "static": false,
+    "rememberReceiver": true,
+    "optional": true,
+    "returnConversion": null
   },
   {
     "owner": "SpriteLayer",
@@ -4388,6 +4725,15 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "SpriteLayer",
+    "name": "clearGrid",
+    "target": "clearGrid",
+    "static": false,
+    "rememberReceiver": true,
+    "optional": false,
+    "returnConversion": null
+  },
+  {
+    "owner": "SpriteLayer",
     "name": "createParticle",
     "target": "_createParticle",
     "static": false,
@@ -4412,6 +4758,17 @@ exports.installReturns = function(bindings) {
     "owner": "SpriteLayer",
     "name": "createSprite",
     "target": "_createSprite",
+    "static": false,
+    "rememberReceiver": true,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "SpriteLayer",
+    "name": "createTroupe",
+    "target": "_createTroupe",
     "static": false,
     "rememberReceiver": true,
     "optional": false,
@@ -4488,6 +4845,33 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "SpriteLayer",
+    "name": "getGridCoveredCount",
+    "target": "getGridCoveredCount",
+    "static": false,
+    "rememberReceiver": true,
+    "optional": false,
+    "returnConversion": null
+  },
+  {
+    "owner": "SpriteLayer",
+    "name": "getGridDrawnCount",
+    "target": "getGridDrawnCount",
+    "static": false,
+    "rememberReceiver": true,
+    "optional": false,
+    "returnConversion": null
+  },
+  {
+    "owner": "SpriteLayer",
+    "name": "getHoverEnabled",
+    "target": "getHoverEnabled",
+    "static": false,
+    "rememberReceiver": true,
+    "optional": false,
+    "returnConversion": null
+  },
+  {
+    "owner": "SpriteLayer",
     "name": "getMaxParticles",
     "target": "getMaxParticles",
     "static": false,
@@ -4535,15 +4919,6 @@ exports.installReturns = function(bindings) {
     "owner": "SpriteLayer",
     "name": "getSerializedSize",
     "target": "getSerializedSize",
-    "static": false,
-    "rememberReceiver": true,
-    "optional": false,
-    "returnConversion": null
-  },
-  {
-    "owner": "SpriteLayer",
-    "name": "getSpace",
-    "target": "getSpace",
     "static": false,
     "rememberReceiver": true,
     "optional": false,
@@ -4880,6 +5255,15 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "SpriteLayer",
+    "name": "setGridOrigin",
+    "target": "setGridOrigin",
+    "static": false,
+    "rememberReceiver": true,
+    "optional": false,
+    "returnConversion": null
+  },
+  {
+    "owner": "SpriteLayer",
     "name": "setSpritePort",
     "target": "setSpritePort",
     "static": false,
@@ -4922,6 +5306,20 @@ exports.installReturns = function(bindings) {
     "rememberReceiver": true,
     "optional": false,
     "returnConversion": null
+  },
+  {
+    "owner": "SpriteLayer",
+    "name": "worldToGrid",
+    "target": "_worldToGrid",
+    "static": false,
+    "rememberReceiver": true,
+    "optional": false,
+    "returnConversion": {
+      "type": "Point",
+      "arguments": [
+        "$"
+      ]
+    }
   },
   {
     "owner": "TileLayer",
@@ -5007,14 +5405,6 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "Troupe",
-    "name": "animate",
-    "target": "_animate",
-    "static": false,
-    "optional": false,
-    "returnConversion": null
-  },
-  {
-    "owner": "Troupe",
     "name": "clear",
     "target": "_clear",
     "static": false,
@@ -5023,8 +5413,36 @@ exports.installReturns = function(bindings) {
   },
   {
     "owner": "Troupe",
+    "name": "getLayer",
+    "target": "_getLayer",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "identity": true
+    }
+  },
+  {
+    "owner": "Troupe",
+    "name": "getNthMember",
+    "target": "_getNthMember",
+    "static": false,
+    "optional": false,
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "Troupe",
     "name": "remove",
     "target": "_remove",
+    "static": false,
+    "optional": false,
+    "returnsThis": true
+  },
+  {
+    "owner": "Troupe",
+    "name": "setLayer",
+    "target": "_setLayer",
     "static": false,
     "optional": false,
     "returnsThis": true
@@ -5033,6 +5451,39 @@ exports.installReturns = function(bindings) {
 };
 exports.install = function(bindings) {
     runtime.install(bindings, [
+  {
+    "owner": "pdg",
+    "name": "createHexLayer",
+    "static": false,
+    "calls": [
+      {
+        "target": "_createHexLayer",
+        "params": [
+          {
+            "contract": {
+              "nullable": true,
+              "type": "object Port"
+            },
+            "default_value": "null",
+            "name": "port",
+            "native_qualifiers": {
+              "const": false,
+              "indirection": "pointer"
+            },
+            "optional": true,
+            "type": "object Port"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "root": true,
+    "returnsThis": false,
+    "constraints": {},
+    "returnConversion": {
+      "identity": true
+    }
+  },
   {
     "owner": "Animated",
     "name": "changeGrowingBy",
@@ -5462,6 +5913,34 @@ exports.install = function(bindings) {
     },
     "returnsThis": true,
     "constraints": {}
+  },
+  {
+    "owner": "Animated",
+    "name": "getDrawingSoundEmitter",
+    "static": false,
+    "calls": [
+      {
+        "target": "_getDrawingSoundEmitter",
+        "params": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "default_value": "0",
+            "name": "occurrence",
+            "optional": true,
+            "type": "number uint"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {},
+    "returnConversion": {
+      "retained": true
+    }
   },
   {
     "owner": "Animated",
@@ -7912,6 +8391,53 @@ exports.install = function(bindings) {
     "constraints": {}
   },
   {
+    "owner": "AnimationRig",
+    "name": "removeBone",
+    "static": false,
+    "calls": [
+      {
+        "target": "_removeBone",
+        "params": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "default_value": "false",
+            "name": "includeDescendants",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "AnimationScript",
+    "name": "getPart",
+    "static": false,
+    "calls": [
+      {
+        "target": "_getPart",
+        "params": [
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {},
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
     "owner": "Attributes",
     "name": "ambientLight",
     "static": false,
@@ -8432,6 +8958,25 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Bone",
+    "name": "applyTwistTorque",
+    "static": false,
+    "calls": [
+      {
+        "target": "_applyTwistTorque",
+        "params": [
+          {
+            "name": "torque",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Bone",
     "name": "diminish",
     "static": false,
     "calls": [
@@ -8477,22 +9022,168 @@ exports.install = function(bindings) {
     "constraints": {}
   },
   {
-    "owner": "Camera",
-    "name": "animate",
+    "owner": "Bone",
+    "name": "setTwistBreakTorque",
     "static": false,
     "calls": [
       {
-        "target": "animate",
+        "target": "_setTwistBreakTorque",
         "params": [
           {
-            "name": "seconds",
+            "name": "torque",
             "type": "number"
           }
         ]
       }
     ],
     "schemas": {},
-    "returnsThis": false,
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Bone",
+    "name": "setTwistChain",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setTwistChain",
+        "params": [
+          {
+            "default_value": "1",
+            "name": "weight",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "default_value": "1",
+            "name": "stiffness",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Bone",
+    "name": "setTwistLimits",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setTwistLimits",
+        "params": [
+          {
+            "name": "minimum",
+            "type": "number"
+          },
+          {
+            "name": "maximum",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Bone",
+    "name": "twistBy",
+    "static": false,
+    "calls": [
+      {
+        "target": "_twistBy",
+        "params": [
+          {
+            "name": "radians",
+            "type": "number"
+          },
+          {
+            "default_value": "0",
+            "name": "seconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "easeInOutQuad",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Bone",
+    "name": "twistTo",
+    "static": false,
+    "calls": [
+      {
+        "target": "_twistTo",
+        "params": [
+          {
+            "name": "radians",
+            "type": "number"
+          },
+          {
+            "default_value": "0",
+            "name": "seconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "easeInOutQuad",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
     "constraints": {}
   },
   {
@@ -8740,6 +9431,25 @@ exports.install = function(bindings) {
         }
       }
     },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Camera",
+    "name": "setInputEnabled",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setInputEnabled",
+        "params": [
+          {
+            "name": "enabled",
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
     "returnsThis": true,
     "constraints": {}
   },
@@ -10247,16 +10957,1976 @@ exports.install = function(bindings) {
     "constraints": {}
   },
   {
-    "owner": "Part",
-    "name": "animate",
+    "owner": "ElementController",
+    "name": "changeAmbientLight",
     "static": false,
     "calls": [
       {
-        "target": "_animate",
+        "target": "_changeAmbientLight",
         "params": [
           {
-            "name": "deltaSeconds",
+            "name": "target",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Color"
+          },
+          {
+            "name": "seconds",
             "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeAmbientLight",
+        "params": [
+          {
+            "name": "targetColorName",
+            "type": "string",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeAmbientLight",
+        "params": [
+          {
+            "name": "targetRGBA",
+            "type": "number",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "native-value:Color": {
+        "kind": "record",
+        "fields": {
+          "red": {
+            "type": "number"
+          },
+          "green": {
+            "type": "number"
+          },
+          "blue": {
+            "type": "number"
+          },
+          "alpha": {
+            "type": "number"
+          }
+        }
+      },
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeFillColor",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changeFillColor",
+        "params": [
+          {
+            "name": "target",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeFillColor",
+        "params": [
+          {
+            "name": "targetColorName",
+            "type": "string",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeFillColor",
+        "params": [
+          {
+            "name": "targetRGBA",
+            "type": "number",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "native-value:Color": {
+        "kind": "record",
+        "fields": {
+          "red": {
+            "type": "number"
+          },
+          "green": {
+            "type": "number"
+          },
+          "blue": {
+            "type": "number"
+          },
+          "alpha": {
+            "type": "number"
+          }
+        }
+      },
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeFillGradient",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changeFillGradient",
+        "params": [
+          {
+            "name": "start",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "startColor",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Color"
+          },
+          {
+            "name": "end",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "endColor",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeFillGradient",
+        "params": [
+          {
+            "name": "start",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "startColor",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Color"
+          },
+          {
+            "name": "end",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "endColorName",
+            "type": "string",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeFillGradient",
+        "params": [
+          {
+            "name": "start",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "startColor",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Color"
+          },
+          {
+            "name": "end",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "endRGBA",
+            "type": "number",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeFillGradient",
+        "params": [
+          {
+            "name": "start",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "startColorName",
+            "type": "string",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "end",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "endColor",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeFillGradient",
+        "params": [
+          {
+            "name": "start",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "startColorName",
+            "type": "string",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "end",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "endColorName",
+            "type": "string",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeFillGradient",
+        "params": [
+          {
+            "name": "start",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "startColorName",
+            "type": "string",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "end",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "endRGBA",
+            "type": "number",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeFillGradient",
+        "params": [
+          {
+            "name": "start",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "startRGBA",
+            "type": "number",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "end",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "endColor",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeFillGradient",
+        "params": [
+          {
+            "name": "start",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "startRGBA",
+            "type": "number",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "end",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "endColorName",
+            "type": "string",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeFillGradient",
+        "params": [
+          {
+            "name": "start",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "startRGBA",
+            "type": "number",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "end",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "endRGBA",
+            "type": "number",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "native-value:Point": {
+        "kind": "record",
+        "fields": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        }
+      },
+      "native-value:Color": {
+        "kind": "record",
+        "fields": {
+          "red": {
+            "type": "number"
+          },
+          "green": {
+            "type": "number"
+          },
+          "blue": {
+            "type": "number"
+          },
+          "alpha": {
+            "type": "number"
+          }
+        }
+      },
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeFillOpacity",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changeFillOpacity",
+        "params": [
+          {
+            "name": "target",
+            "type": "number"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeFillRadialGradient",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changeFillRadialGradient",
+        "params": [
+          {
+            "name": "center",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "centerColor",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Color"
+          },
+          {
+            "name": "radius",
+            "type": "number"
+          },
+          {
+            "name": "endColor",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeFillRadialGradient",
+        "params": [
+          {
+            "name": "center",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "centerColor",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Color"
+          },
+          {
+            "name": "radius",
+            "type": "number"
+          },
+          {
+            "name": "endColorName",
+            "type": "string",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeFillRadialGradient",
+        "params": [
+          {
+            "name": "center",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "centerColor",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Color"
+          },
+          {
+            "name": "radius",
+            "type": "number"
+          },
+          {
+            "name": "endRGBA",
+            "type": "number",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeFillRadialGradient",
+        "params": [
+          {
+            "name": "center",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "centerColorName",
+            "type": "string",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "radius",
+            "type": "number"
+          },
+          {
+            "name": "endColor",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeFillRadialGradient",
+        "params": [
+          {
+            "name": "center",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "centerColorName",
+            "type": "string",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "radius",
+            "type": "number"
+          },
+          {
+            "name": "endColorName",
+            "type": "string",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeFillRadialGradient",
+        "params": [
+          {
+            "name": "center",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "centerColorName",
+            "type": "string",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "radius",
+            "type": "number"
+          },
+          {
+            "name": "endRGBA",
+            "type": "number",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeFillRadialGradient",
+        "params": [
+          {
+            "name": "center",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "centerRGBA",
+            "type": "number",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "radius",
+            "type": "number"
+          },
+          {
+            "name": "endColor",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeFillRadialGradient",
+        "params": [
+          {
+            "name": "center",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "centerRGBA",
+            "type": "number",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "radius",
+            "type": "number"
+          },
+          {
+            "name": "endColorName",
+            "type": "string",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeFillRadialGradient",
+        "params": [
+          {
+            "name": "center",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "centerRGBA",
+            "type": "number",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "radius",
+            "type": "number"
+          },
+          {
+            "name": "endRGBA",
+            "type": "number",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "native-value:Point": {
+        "kind": "record",
+        "fields": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        }
+      },
+      "native-value:Color": {
+        "kind": "record",
+        "fields": {
+          "red": {
+            "type": "number"
+          },
+          "green": {
+            "type": "number"
+          },
+          "blue": {
+            "type": "number"
+          },
+          "alpha": {
+            "type": "number"
+          }
+        }
+      },
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeFrames",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changeFrames",
+        "params": [
+          {
+            "name": "first",
+            "type": "number int"
+          },
+          {
+            "name": "last",
+            "type": "number int"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeLightOffset",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changeLightOffset",
+        "params": [
+          {
+            "name": "target",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Offset"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "native-value:Offset": {
+        "kind": "record",
+        "fields": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        }
+      },
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeLineColor",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changeLineColor",
+        "params": [
+          {
+            "name": "target",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeLineColor",
+        "params": [
+          {
+            "name": "targetColorName",
+            "type": "string",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      },
+      {
+        "target": "_changeLineColor",
+        "params": [
+          {
+            "name": "targetRGBA",
+            "type": "number",
+            "value_constructor": "Color"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "native-value:Color": {
+        "kind": "record",
+        "fields": {
+          "red": {
+            "type": "number"
+          },
+          "green": {
+            "type": "number"
+          },
+          "blue": {
+            "type": "number"
+          },
+          "alpha": {
+            "type": "number"
+          }
+        }
+      },
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeLineOpacity",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changeLineOpacity",
+        "params": [
+          {
+            "name": "target",
+            "type": "number"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeLineThickness",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changeLineThickness",
+        "params": [
+          {
+            "name": "target",
+            "type": "number"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "ElementController",
+    "name": "changePolarOffset",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changePolarOffset",
+        "params": [
+          {
+            "name": "target",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Offset"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "native-value:Offset": {
+        "kind": "record",
+        "fields": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        }
+      },
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeRoundedCorners",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changeRoundedCorners",
+        "params": [
+          {
+            "name": "target",
+            "type": "number"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeSkew",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changeSkew",
+        "params": [
+          {
+            "name": "x",
+            "type": "number"
+          },
+          {
+            "name": "y",
+            "type": "number"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeSphereRotation",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changeSphereRotation",
+        "params": [
+          {
+            "name": "radians",
+            "type": "number"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          },
+          {
+            "default_value": "rotationDirection_AsSpecified",
+            "name": "direction",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeSubsection",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changeSubsection",
+        "params": [
+          {
+            "name": "target",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Rect"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "native-value:Rect": {
+        "kind": "record",
+        "fields": {
+          "left": {
+            "type": "number"
+          },
+          "top": {
+            "type": "number"
+          },
+          "right": {
+            "type": "number"
+          },
+          "bottom": {
+            "type": "number"
+          }
+        }
+      },
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeTextSize",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changeTextSize",
+        "params": [
+          {
+            "name": "target",
+            "type": "number"
+          },
+          {
+            "name": "seconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "IKTarget",
+    "name": "_activate",
+    "static": false,
+    "calls": [
+      {
+        "target": "_activate",
+        "params": [
+          {
+            "name": "orientation",
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {}
+  },
+  {
+    "owner": "IKTarget",
+    "name": "clearTarget",
+    "static": false,
+    "calls": [
+      {
+        "target": "_clearTarget",
+        "params": [
+          {
+            "default_value": "0.5",
+            "name": "recoverySeconds",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "IKTarget",
+    "name": "setPhysicsMode",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setPhysicsMode",
+        "params": [
+          {
+            "name": "mode",
+            "type": "number int"
+          },
+          {
+            "default_value": "0",
+            "name": "recoverySeconds",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "IKTarget",
+    "name": "setSpace",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setSpace",
+        "params": [
+          {
+            "name": "space",
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "LayerGroup",
+    "name": "getLayer",
+    "static": false,
+    "calls": [
+      {
+        "target": "_getLayer",
+        "params": [
+          {
+            "name": "index",
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {},
+    "returnConversion": {
+      "identity": true
+    }
+  },
+  {
+    "owner": "LayerGroup",
+    "name": "setCamera",
+    "static": false,
+    "calls": [
+      {
+        "target": "setCamera",
+        "params": [
+          {
+            "contract": {
+              "nullable": true,
+              "type": "object Camera"
+            },
+            "default_value": "null",
+            "name": "camera",
+            "native_qualifiers": {
+              "const": false,
+              "indirection": "pointer"
+            },
+            "optional": true,
+            "type": "object Camera"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {}
+  },
+  {
+    "owner": "LayerGroup",
+    "name": "setCoverageEnabled",
+    "static": false,
+    "calls": [
+      {
+        "target": "setCoverageEnabled",
+        "params": [
+          {
+            "name": "enabled",
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {}
+  },
+  {
+    "owner": "LayerGroup",
+    "name": "setInputEnabled",
+    "static": false,
+    "calls": [
+      {
+        "target": "setInputEnabled",
+        "params": [
+          {
+            "name": "enabled",
+            "type": "boolean"
           }
         ]
       }
@@ -10267,11 +12937,11 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Part",
-    "name": "bindToAnimationBinding",
+    "name": "bindToRigObject",
     "static": false,
     "calls": [
       {
-        "target": "_bindToAnimationBinding",
+        "target": "_bindToRigObject",
         "params": [
           {
             "name": "name",
@@ -10286,34 +12956,15 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Part",
-    "name": "bindToAnimationSocket",
+    "name": "bindToSocket",
     "static": false,
     "calls": [
       {
-        "target": "_bindToAnimationSocket",
+        "target": "_bindToSocket",
         "params": [
           {
             "name": "name",
             "type": "string"
-          }
-        ]
-      }
-    ],
-    "schemas": {},
-    "returnsThis": true,
-    "constraints": {}
-  },
-  {
-    "owner": "Part",
-    "name": "bindToBone",
-    "static": false,
-    "calls": [
-      {
-        "target": "_bindToBone",
-        "params": [
-          {
-            "name": "boneId",
-            "type": "number uint"
           }
         ]
       }
@@ -10351,161 +13002,31 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Part",
-    "name": "setIKDriveTarget",
+    "name": "getDrawingSoundEmitter",
     "static": false,
     "calls": [
       {
-        "target": "_setIKDriveTarget",
+        "target": "_getDrawingSoundEmitter",
         "params": [
           {
-            "name": "middle",
-            "native_qualifiers": {
-              "const": false,
-              "indirection": "pointer"
-            },
-            "type": "object Part"
+            "name": "name",
+            "type": "string"
           },
           {
-            "name": "tip",
-            "native_qualifiers": {
-              "const": false,
-              "indirection": "pointer"
-            },
-            "type": "object Part"
-          },
-          {
-            "name": "target",
-            "native_qualifiers": {
-              "const": true,
-              "indirection": "reference"
-            },
-            "type": "object Point"
-          },
-          {
-            "name": "maxForce",
-            "type": "number"
-          },
-          {
-            "name": "maxTorque",
-            "type": "number"
-          },
-          {
-            "default_value": "partSpace_World",
-            "name": "space",
+            "default_value": "0",
+            "name": "occurrence",
             "optional": true,
-            "type": "number int"
-          },
-          {
-            "default_value": "1",
-            "name": "bendDirection",
-            "optional": true,
-            "type": "number int"
-          },
-          {
-            "default_value": "1",
-            "name": "influence",
-            "optional": true,
-            "type": "number"
-          },
-          {
-            "default_value": "4",
-            "name": "frequency",
-            "optional": true,
-            "type": "number"
-          },
-          {
-            "default_value": "1",
-            "name": "dampingRatio",
-            "optional": true,
-            "type": "number"
+            "type": "number uint"
           }
         ]
       }
     ],
-    "schemas": {
-      "native-value:Point": {
-        "kind": "record",
-        "fields": {
-          "x": {
-            "type": "number"
-          },
-          "y": {
-            "type": "number"
-          }
-        }
-      }
-    },
-    "returnsThis": true,
-    "constraints": {}
-  },
-  {
-    "owner": "Part",
-    "name": "setIKTarget",
-    "static": false,
-    "calls": [
-      {
-        "target": "_setIKTarget",
-        "params": [
-          {
-            "name": "middle",
-            "native_qualifiers": {
-              "const": false,
-              "indirection": "pointer"
-            },
-            "type": "object Part"
-          },
-          {
-            "name": "tip",
-            "native_qualifiers": {
-              "const": false,
-              "indirection": "pointer"
-            },
-            "type": "object Part"
-          },
-          {
-            "name": "target",
-            "native_qualifiers": {
-              "const": true,
-              "indirection": "reference"
-            },
-            "type": "object Point"
-          },
-          {
-            "default_value": "partSpace_World",
-            "name": "space",
-            "optional": true,
-            "type": "number int"
-          },
-          {
-            "default_value": "1",
-            "name": "bendDirection",
-            "optional": true,
-            "type": "number int"
-          },
-          {
-            "default_value": "1",
-            "name": "influence",
-            "optional": true,
-            "type": "number"
-          }
-        ]
-      }
-    ],
-    "schemas": {
-      "native-value:Point": {
-        "kind": "record",
-        "fields": {
-          "x": {
-            "type": "number"
-          },
-          "y": {
-            "type": "number"
-          }
-        }
-      }
-    },
-    "returnsThis": true,
-    "constraints": {}
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {},
+    "returnConversion": {
+      "retained": true
+    }
   },
   {
     "owner": "Part",
@@ -10591,25 +13112,6 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Particle",
-    "name": "animate",
-    "static": false,
-    "calls": [
-      {
-        "target": "animate",
-        "params": [
-          {
-            "name": "seconds",
-            "type": "number"
-          }
-        ]
-      }
-    ],
-    "schemas": {},
-    "returnsThis": false,
-    "constraints": {}
-  },
-  {
-    "owner": "Particle",
     "name": "fadeTo",
     "static": false,
     "calls": [
@@ -10636,6 +13138,34 @@ exports.install = function(bindings) {
     "schemas": {},
     "returnsThis": true,
     "constraints": {}
+  },
+  {
+    "owner": "Particle",
+    "name": "getDrawingSoundEmitter",
+    "static": false,
+    "calls": [
+      {
+        "target": "_getDrawingSoundEmitter",
+        "params": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "default_value": "0",
+            "name": "occurrence",
+            "optional": true,
+            "type": "number uint"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {},
+    "returnConversion": {
+      "retained": true
+    }
   },
   {
     "owner": "Particle",
@@ -10704,25 +13234,6 @@ exports.install = function(bindings) {
     "returnConversion": {
       "retained": true
     }
-  },
-  {
-    "owner": "ParticleEmitter",
-    "name": "animate",
-    "static": false,
-    "calls": [
-      {
-        "target": "animate",
-        "params": [
-          {
-            "name": "seconds",
-            "type": "number"
-          }
-        ]
-      }
-    ],
-    "schemas": {},
-    "returnsThis": false,
-    "constraints": {}
   },
   {
     "owner": "ParticleEmitter",
@@ -10840,194 +13351,6 @@ exports.install = function(bindings) {
   },
   {
     "owner": "PhysicsBody",
-    "name": "createGear",
-    "static": false,
-    "calls": [
-      {
-        "target": "_createGear",
-        "params": [
-          {
-            "name": "other",
-            "native_qualifiers": {
-              "const": false,
-              "indirection": "reference"
-            },
-            "type": "object PhysicsBody"
-          },
-          {
-            "name": "ratio",
-            "type": "number"
-          },
-          {
-            "default_value": "0",
-            "name": "phase",
-            "optional": true,
-            "type": "number"
-          }
-        ]
-      }
-    ],
-    "schemas": {},
-    "returnsThis": false,
-    "constraints": {},
-    "returnConversion": {
-      "retained": true
-    }
-  },
-  {
-    "owner": "PhysicsBody",
-    "name": "createPinJoint",
-    "static": false,
-    "calls": [
-      {
-        "target": "_createPinJoint",
-        "params": [
-          {
-            "name": "other",
-            "native_qualifiers": {
-              "const": false,
-              "indirection": "reference"
-            },
-            "type": "object PhysicsBody"
-          },
-          {
-            "default_value": "Point(0,0)",
-            "name": "anchor",
-            "native_qualifiers": {
-              "const": true,
-              "indirection": "reference"
-            },
-            "optional": true,
-            "type": "object Point"
-          },
-          {
-            "default_value": "Point(0,0)",
-            "name": "otherAnchor",
-            "native_qualifiers": {
-              "const": true,
-              "indirection": "reference"
-            },
-            "optional": true,
-            "type": "object Point"
-          }
-        ]
-      }
-    ],
-    "schemas": {
-      "native-value:Point": {
-        "kind": "record",
-        "fields": {
-          "x": {
-            "type": "number"
-          },
-          "y": {
-            "type": "number"
-          }
-        }
-      }
-    },
-    "returnsThis": false,
-    "constraints": {},
-    "returnConversion": {
-      "retained": true
-    }
-  },
-  {
-    "owner": "PhysicsBody",
-    "name": "createPivotJoint",
-    "static": false,
-    "calls": [
-      {
-        "target": "_createPivotJoint",
-        "params": [
-          {
-            "name": "other",
-            "native_qualifiers": {
-              "const": false,
-              "indirection": "reference"
-            },
-            "type": "object PhysicsBody"
-          },
-          {
-            "default_value": "Point(0,0)",
-            "name": "anchor",
-            "native_qualifiers": {
-              "const": true,
-              "indirection": "reference"
-            },
-            "optional": true,
-            "type": "object Point"
-          },
-          {
-            "default_value": "Point(0,0)",
-            "name": "otherAnchor",
-            "native_qualifiers": {
-              "const": true,
-              "indirection": "reference"
-            },
-            "optional": true,
-            "type": "object Point"
-          }
-        ]
-      }
-    ],
-    "schemas": {
-      "native-value:Point": {
-        "kind": "record",
-        "fields": {
-          "x": {
-            "type": "number"
-          },
-          "y": {
-            "type": "number"
-          }
-        }
-      }
-    },
-    "returnsThis": false,
-    "constraints": {},
-    "returnConversion": {
-      "retained": true
-    }
-  },
-  {
-    "owner": "PhysicsBody",
-    "name": "createRatchet",
-    "static": false,
-    "calls": [
-      {
-        "target": "_createRatchet",
-        "params": [
-          {
-            "name": "other",
-            "native_qualifiers": {
-              "const": false,
-              "indirection": "reference"
-            },
-            "type": "object PhysicsBody"
-          },
-          {
-            "name": "interval",
-            "type": "number"
-          },
-          {
-            "default_value": "0",
-            "name": "phase",
-            "optional": true,
-            "type": "number"
-          }
-        ]
-      }
-    ],
-    "schemas": {},
-    "returnsThis": false,
-    "constraints": {},
-    "returnConversion": {
-      "retained": true
-    }
-  },
-  {
-    "owner": "PhysicsBody",
     "name": "disconnect",
     "static": false,
     "calls": [
@@ -11053,11 +13376,11 @@ exports.install = function(bindings) {
   },
   {
     "owner": "PhysicsBody",
-    "name": "getConstraint",
+    "name": "getJoint",
     "static": false,
     "calls": [
       {
-        "target": "_getConstraint",
+        "target": "_getJoint",
         "params": [
           {
             "name": "index",
@@ -11333,86 +13656,6 @@ exports.install = function(bindings) {
     "constraints": {}
   },
   {
-    "owner": "PhysicsConstraint",
-    "name": "setAngleLimits",
-    "static": false,
-    "calls": [
-      {
-        "target": "_setAngleLimits",
-        "params": [
-          {
-            "name": "minAngle",
-            "type": "number"
-          },
-          {
-            "name": "maxAngle",
-            "type": "number"
-          }
-        ]
-      }
-    ],
-    "schemas": {},
-    "returnsThis": true,
-    "constraints": {}
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "setBreakForce",
-    "static": false,
-    "calls": [
-      {
-        "target": "_setBreakForce",
-        "params": [
-          {
-            "name": "value",
-            "type": "number"
-          }
-        ]
-      }
-    ],
-    "schemas": {},
-    "returnsThis": true,
-    "constraints": {}
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "setCollideBodies",
-    "static": false,
-    "calls": [
-      {
-        "target": "_setCollideBodies",
-        "params": [
-          {
-            "name": "value",
-            "type": "boolean"
-          }
-        ]
-      }
-    ],
-    "schemas": {},
-    "returnsThis": true,
-    "constraints": {}
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "setMaxForce",
-    "static": false,
-    "calls": [
-      {
-        "target": "_setMaxForce",
-        "params": [
-          {
-            "name": "value",
-            "type": "number"
-          }
-        ]
-      }
-    ],
-    "schemas": {},
-    "returnsThis": true,
-    "constraints": {}
-  },
-  {
     "owner": "Port",
     "name": "clear",
     "static": false,
@@ -11474,6 +13717,102 @@ exports.install = function(bindings) {
     },
     "returnsThis": true,
     "constraints": {}
+  },
+  {
+    "owner": "Port",
+    "name": "getCameraAt",
+    "static": false,
+    "calls": [
+      {
+        "target": "_getCameraAt",
+        "params": [
+          {
+            "name": "point",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "default_value": "0",
+            "name": "index",
+            "optional": true,
+            "type": "number uint"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "native-value:Point": {
+        "kind": "record",
+        "fields": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "returnsThis": false,
+    "constraints": {},
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "Port",
+    "name": "getSpriteAt",
+    "static": false,
+    "calls": [
+      {
+        "target": "_getSpriteAt",
+        "params": [
+          {
+            "name": "point",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "type": "object Point"
+          },
+          {
+            "name": "camera",
+            "native_qualifiers": {
+              "const": false,
+              "indirection": "pointer"
+            },
+            "type": "object Camera"
+          },
+          {
+            "default_value": "0",
+            "name": "index",
+            "optional": true,
+            "type": "number uint"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "native-value:Point": {
+        "kind": "record",
+        "fields": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "returnsThis": false,
+    "constraints": {},
+    "returnConversion": {
+      "retained": true
+    }
   },
   {
     "owner": "Scene",
@@ -11560,6 +13899,50 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Scene",
+    "name": "getLayerEntry",
+    "static": false,
+    "calls": [
+      {
+        "target": "_getLayerEntry",
+        "params": [
+          {
+            "name": "entryIndex",
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {},
+    "returnConversion": {
+      "identity": true
+    }
+  },
+  {
+    "owner": "Scene",
+    "name": "getLayerGroup",
+    "static": false,
+    "calls": [
+      {
+        "target": "_getLayerGroup",
+        "params": [
+          {
+            "name": "entryIndex",
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {},
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "Scene",
     "name": "getWhenTimerFiresNext",
     "static": false,
     "calls": [
@@ -11575,6 +13958,25 @@ exports.install = function(bindings) {
     ],
     "schemas": {},
     "returnsThis": false,
+    "constraints": {}
+  },
+  {
+    "owner": "Scene",
+    "name": "importAudioSettings",
+    "static": false,
+    "calls": [
+      {
+        "target": "_importAudioSettings",
+        "params": [
+          {
+            "name": "json",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
     "constraints": {}
   },
   {
@@ -11617,6 +14019,112 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Scene",
+    "name": "setAudioDistances",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setAudioDistances",
+        "params": [
+          {
+            "name": "referenceMeters",
+            "type": "number"
+          },
+          {
+            "name": "maximumMeters",
+            "type": "number"
+          },
+          {
+            "default_value": "0",
+            "name": "panMeters",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Scene",
+    "name": "setAudioDoppler",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setAudioDoppler",
+        "params": [
+          {
+            "default_value": "1",
+            "name": "strength",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "default_value": "343",
+            "name": "speedMetersPerSecond",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "default_value": "2",
+            "name": "maximumRatio",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "default_value": "0.02",
+            "name": "smoothingSeconds",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Scene",
+    "name": "setAudioOrientation",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setAudioOrientation",
+        "params": [
+          {
+            "name": "radians",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Scene",
+    "name": "setAudioScale",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setAudioScale",
+        "params": [
+          {
+            "name": "unitsPerMeter",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Scene",
     "name": "setFixedStep",
     "static": false,
     "calls": [
@@ -11626,6 +14134,27 @@ exports.install = function(bindings) {
           {
             "name": "seconds",
             "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {}
+  },
+  {
+    "owner": "Scene",
+    "name": "setHoverEnabled",
+    "static": false,
+    "calls": [
+      {
+        "target": "setHoverEnabled",
+        "params": [
+          {
+            "default_value": "true",
+            "name": "enabled",
+            "optional": true,
+            "type": "boolean"
           }
         ]
       }
@@ -11683,6 +14212,25 @@ exports.install = function(bindings) {
           {
             "name": "enabled",
             "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {}
+  },
+  {
+    "owner": "Scene",
+    "name": "setPhysicsSolverBudget",
+    "static": false,
+    "calls": [
+      {
+        "target": "setPhysicsSolverBudget",
+        "params": [
+          {
+            "name": "milliseconds",
+            "type": "number"
           }
         ]
       }
@@ -11930,6 +14478,1640 @@ exports.install = function(bindings) {
     "constraints": {}
   },
   {
+    "owner": "Sound",
+    "name": "changeOffsetX",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changeOffsetX",
+        "params": [
+          {
+            "name": "targetOffset",
+            "type": "number int"
+          },
+          {
+            "name": "durationSeconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "changePan",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changePan",
+        "params": [
+          {
+            "name": "pan",
+            "type": "number"
+          },
+          {
+            "name": "durationSeconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "changePitch",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changePitch",
+        "params": [
+          {
+            "name": "targetOffset",
+            "type": "number"
+          },
+          {
+            "name": "durationSeconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "easeInOutQuad",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "changeVolume",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changeVolume",
+        "params": [
+          {
+            "name": "level",
+            "type": "number"
+          },
+          {
+            "name": "durationSeconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "fadeBy",
+    "static": false,
+    "calls": [
+      {
+        "target": "_fadeBy",
+        "params": [
+          {
+            "name": "delta",
+            "type": "number"
+          },
+          {
+            "name": "durationSeconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "fadeIn",
+    "static": false,
+    "calls": [
+      {
+        "target": "_fadeIn",
+        "params": [
+          {
+            "name": "durationSeconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "fadeOut",
+    "static": false,
+    "calls": [
+      {
+        "target": "_fadeOut",
+        "params": [
+          {
+            "name": "durationSeconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "fadeTo",
+    "static": false,
+    "calls": [
+      {
+        "target": "_fadeTo",
+        "params": [
+          {
+            "name": "level",
+            "type": "number"
+          },
+          {
+            "name": "durationSeconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "setFollowAnimClock",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setFollowAnimClock",
+        "params": [
+          {
+            "name": "follow",
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "setLooping",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setLooping",
+        "params": [
+          {
+            "name": "loopingOn",
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "setOffsetX",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setOffsetX",
+        "params": [
+          {
+            "name": "offsetX",
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "setPan",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setPan",
+        "params": [
+          {
+            "name": "pan",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "setPanSpanPixels",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setPanSpanPixels",
+        "params": [
+          {
+            "name": "pixels",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "setPausePolicy",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setPausePolicy",
+        "params": [
+          {
+            "name": "policy",
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "setPitch",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setPitch",
+        "params": [
+          {
+            "name": "pitchOffset",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "setPlaybackRange",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setPlaybackRange",
+        "params": [
+          {
+            "default_value": "0",
+            "name": "fromSeconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "default_value": "-1",
+            "name": "lengthSeconds",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "setPlaybackRate",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setPlaybackRate",
+        "params": [
+          {
+            "name": "rate",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "setVolume",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setVolume",
+        "params": [
+          {
+            "name": "inVolume",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "skip",
+    "static": false,
+    "calls": [
+      {
+        "target": "_skip",
+        "params": [
+          {
+            "name": "deltaSeconds",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "skipTo",
+    "static": false,
+    "calls": [
+      {
+        "target": "_skipTo",
+        "params": [
+          {
+            "name": "positionSeconds",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sound",
+    "name": "supportsPitch",
+    "static": false,
+    "calls": [
+      {
+        "target": "supportsPitch",
+        "params": [
+          {
+            "name": "octaves",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "attachToPart",
+    "static": false,
+    "calls": [
+      {
+        "target": "_attachToPart",
+        "params": [
+          {
+            "name": "owner",
+            "native_qualifiers": {
+              "const": false,
+              "indirection": "pointer"
+            },
+            "type": "object Part"
+          },
+          {
+            "default_value": "null",
+            "name": "offset",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "optional": true,
+            "type": "object Point"
+          },
+          {
+            "default_value": "false",
+            "name": "finishOneShot",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "native-value:Point": {
+        "kind": "record",
+        "fields": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "attachToParticle",
+    "static": false,
+    "calls": [
+      {
+        "target": "_attachToParticle",
+        "params": [
+          {
+            "name": "owner",
+            "native_qualifiers": {
+              "const": false,
+              "indirection": "pointer"
+            },
+            "type": "object Particle"
+          },
+          {
+            "default_value": "null",
+            "name": "offset",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "optional": true,
+            "type": "object Point"
+          },
+          {
+            "default_value": "false",
+            "name": "finishOneShot",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "native-value:Point": {
+        "kind": "record",
+        "fields": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "attachToSprite",
+    "static": false,
+    "calls": [
+      {
+        "target": "_attachToSprite",
+        "params": [
+          {
+            "name": "owner",
+            "native_qualifiers": {
+              "const": false,
+              "indirection": "pointer"
+            },
+            "type": "object Sprite"
+          },
+          {
+            "default_value": "null",
+            "name": "offset",
+            "native_qualifiers": {
+              "const": true,
+              "indirection": "reference"
+            },
+            "optional": true,
+            "type": "object Point"
+          },
+          {
+            "default_value": "false",
+            "name": "finishOneShot",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "native-value:Point": {
+        "kind": "record",
+        "fields": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "changePan",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changePan",
+        "params": [
+          {
+            "name": "pan",
+            "type": "number"
+          },
+          {
+            "name": "durationSeconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "changePitch",
+    "static": false,
+    "calls": [
+      {
+        "target": "_changePitch",
+        "params": [
+          {
+            "name": "octaves",
+            "type": "number"
+          },
+          {
+            "name": "durationSeconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "detach",
+    "static": false,
+    "calls": [
+      {
+        "target": "_detach",
+        "params": [
+          {
+            "default_value": "false",
+            "name": "finishOneShot",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "fadeBy",
+    "static": false,
+    "calls": [
+      {
+        "target": "_fadeBy",
+        "params": [
+          {
+            "name": "delta",
+            "type": "number"
+          },
+          {
+            "name": "durationSeconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "fadeIn",
+    "static": false,
+    "calls": [
+      {
+        "target": "_fadeIn",
+        "params": [
+          {
+            "name": "durationSeconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "fadeOut",
+    "static": false,
+    "calls": [
+      {
+        "target": "_fadeOut",
+        "params": [
+          {
+            "name": "durationSeconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "fadeTo",
+    "static": false,
+    "calls": [
+      {
+        "target": "_fadeTo",
+        "params": [
+          {
+            "name": "volume",
+            "type": "number"
+          },
+          {
+            "name": "durationSeconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "importDefinition",
+    "static": false,
+    "calls": [
+      {
+        "target": "_importDefinition",
+        "params": [
+          {
+            "name": "json",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setAutomaticSpatialEffects",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setAutomaticSpatialEffects",
+        "params": [
+          {
+            "default_value": "true",
+            "name": "distanceGain",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "default_value": "true",
+            "name": "pan",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "default_value": "true",
+            "name": "doppler",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setClock",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setClock",
+        "params": [
+          {
+            "name": "value",
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setFollowAnimClock",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setFollowAnimClock",
+        "params": [
+          {
+            "name": "follow",
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setLooping",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setLooping",
+        "params": [
+          {
+            "name": "looping",
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setPan",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setPan",
+        "params": [
+          {
+            "name": "pan",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setPausePolicy",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setPausePolicy",
+        "params": [
+          {
+            "name": "value",
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setPitch",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setPitch",
+        "params": [
+          {
+            "name": "octaves",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setPlaybackRange",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setPlaybackRange",
+        "params": [
+          {
+            "default_value": "0",
+            "name": "fromSeconds",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "default_value": "-1",
+            "name": "lengthSeconds",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setPlaybackRate",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setPlaybackRate",
+        "params": [
+          {
+            "name": "rate",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setSpatialMode",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setSpatialMode",
+        "params": [
+          {
+            "name": "mode",
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setVolume",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setVolume",
+        "params": [
+          {
+            "name": "volume",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "skip",
+    "static": false,
+    "calls": [
+      {
+        "target": "_skip",
+        "params": [
+          {
+            "name": "deltaSeconds",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "skipTo",
+    "static": false,
+    "calls": [
+      {
+        "target": "_skipTo",
+        "params": [
+          {
+            "name": "positionSeconds",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "fadeBy",
+    "static": false,
+    "calls": [
+      {
+        "target": "_fadeBy",
+        "params": [
+          {
+            "name": "volume",
+            "type": "number"
+          },
+          {
+            "name": "durationSeconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "fadeTo",
+    "static": false,
+    "calls": [
+      {
+        "target": "_fadeTo",
+        "params": [
+          {
+            "name": "volume",
+            "type": "number"
+          },
+          {
+            "name": "durationSeconds",
+            "type": "number"
+          },
+          {
+            "contract": {
+              "schema": "EasingFunction"
+            },
+            "default_value": "linearTween",
+            "name": "easing",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "EasingFunction": {
+        "description": "A PDG easing constant identifying a built-in easing function.",
+        "kind": "alias",
+        "native_binding": {
+          "browser": {
+            "argument": "native"
+          },
+          "type": "pdg::EasingFunc"
+        },
+        "value": {
+          "type": "number int"
+        }
+      }
+    },
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "setClock",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setClock",
+        "params": [
+          {
+            "name": "clock",
+            "type": "number int"
+          },
+          {
+            "default_value": "null",
+            "name": "scene",
+            "native_qualifiers": {
+              "const": false,
+              "indirection": "pointer"
+            },
+            "optional": true,
+            "type": "object Scene"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "setMute",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setMute",
+        "params": [
+          {
+            "name": "muted",
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "setVolume",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setVolume",
+        "params": [
+          {
+            "name": "volume",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundManager",
+    "name": "createGroup",
+    "static": false,
+    "calls": [
+      {
+        "target": "_createGroup",
+        "params": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "default_value": "null",
+            "name": "parent",
+            "native_qualifiers": {
+              "const": false,
+              "indirection": "pointer"
+            },
+            "optional": true,
+            "type": "object SoundGroup"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {},
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "SoundManager",
+    "name": "getGroup",
+    "static": false,
+    "calls": [
+      {
+        "target": "_getGroup",
+        "params": [
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {},
+    "returnConversion": {
+      "retained": true
+    }
+  },
+  {
+    "owner": "SoundManager",
+    "name": "importSettings",
+    "static": false,
+    "calls": [
+      {
+        "target": "importSettings",
+        "params": [
+          {
+            "name": "json",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundManager",
+    "name": "setMute",
+    "static": false,
+    "calls": [
+      {
+        "target": "setMute",
+        "params": [
+          {
+            "name": "muted",
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundManager",
+    "name": "setVoiceLimit",
+    "static": false,
+    "calls": [
+      {
+        "target": "setVoiceLimit",
+        "params": [
+          {
+            "name": "limit",
+            "type": "number uint"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {}
+  },
+  {
+    "owner": "SoundManager",
+    "name": "setVolume",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setVolume",
+        "params": [
+          {
+            "name": "level",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {}
+  },
+  {
     "owner": "Sprite",
     "name": "addFramesImage",
     "static": false,
@@ -11966,11 +16148,11 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Sprite",
-    "name": "attachAnimationPhysicsPart",
+    "name": "attachRigPhysicsPart",
     "static": false,
     "calls": [
       {
-        "target": "_attachAnimationPhysicsPart",
+        "target": "_attachRigPhysicsPart",
         "params": [
           {
             "name": "part",
@@ -11994,7 +16176,6 @@ exports.install = function(bindings) {
       }
     ],
     "schemas": {},
-    "optional": true,
     "returnsThis": true,
     "constraints": {}
   },
@@ -12022,11 +16203,11 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Sprite",
-    "name": "detachAnimationPhysicsPart",
+    "name": "detachRigPhysicsPart",
     "static": false,
     "calls": [
       {
-        "target": "_detachAnimationPhysicsPart",
+        "target": "_detachRigPhysicsPart",
         "params": [
           {
             "name": "part",
@@ -12046,36 +16227,7 @@ exports.install = function(bindings) {
       }
     ],
     "schemas": {},
-    "optional": true,
     "returnsThis": true,
-    "constraints": {}
-  },
-  {
-    "owner": "Sprite",
-    "name": "disableAnimationPhysics",
-    "static": false,
-    "calls": [
-      {
-        "target": "disableAnimationPhysics",
-        "params": [
-          {
-            "default_value": "0.5",
-            "name": "recoveryTime",
-            "optional": true,
-            "type": "number"
-          },
-          {
-            "default_value": "rotationDirection_AsSpecified",
-            "name": "direction",
-            "optional": true,
-            "type": "number int"
-          }
-        ]
-      }
-    ],
-    "schemas": {},
-    "optional": true,
-    "returnsThis": false,
     "constraints": {}
   },
   {
@@ -12239,6 +16391,19 @@ exports.install = function(bindings) {
         "target": "_findPart",
         "params": [
           {
+            "contract": {
+              "one_of": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object Bone"
+                },
+                {
+                  "type": "object Part"
+                }
+              ]
+            },
             "name": "name",
             "type": "string"
           }
@@ -12268,7 +16433,6 @@ exports.install = function(bindings) {
       }
     ],
     "schemas": {},
-    "optional": true,
     "returnsThis": false,
     "constraints": {}
   },
@@ -12288,7 +16452,6 @@ exports.install = function(bindings) {
       }
     ],
     "schemas": {},
-    "optional": true,
     "returnsThis": false,
     "constraints": {}
   },
@@ -12367,6 +16530,19 @@ exports.install = function(bindings) {
         "target": "_getPart",
         "params": [
           {
+            "contract": {
+              "one_of": [
+                {
+                  "type": "number uint"
+                },
+                {
+                  "type": "object Bone"
+                },
+                {
+                  "type": "object Part"
+                }
+              ]
+            },
             "name": "id",
             "type": "number uint"
           }
@@ -12441,7 +16617,6 @@ exports.install = function(bindings) {
       }
     ],
     "schemas": {},
-    "optional": true,
     "returnsThis": false,
     "constraints": {}
   },
@@ -12461,7 +16636,31 @@ exports.install = function(bindings) {
       }
     ],
     "schemas": {},
-    "optional": true,
+    "returnsThis": false,
+    "constraints": {}
+  },
+  {
+    "owner": "Sprite",
+    "name": "removeBone",
+    "static": false,
+    "calls": [
+      {
+        "target": "removeBone",
+        "params": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "default_value": "false",
+            "name": "includeDescendants",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
     "returnsThis": false,
     "constraints": {}
   },
@@ -12486,6 +16685,33 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Sprite",
+    "name": "removeRigPhysics",
+    "static": false,
+    "calls": [
+      {
+        "target": "removeRigPhysics",
+        "params": [
+          {
+            "default_value": "0.5",
+            "name": "recoveryTime",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "default_value": "rotationDirection_AsSpecified",
+            "name": "direction",
+            "optional": true,
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "constraints": {}
+  },
+  {
+    "owner": "Sprite",
     "name": "setAnimationDebugDraw",
     "static": false,
     "calls": [
@@ -12500,7 +16726,6 @@ exports.install = function(bindings) {
       }
     ],
     "schemas": {},
-    "optional": true,
     "returnsThis": false,
     "constraints": {}
   },
@@ -12524,41 +16749,6 @@ exports.install = function(bindings) {
       }
     ],
     "schemas": {},
-    "optional": true,
-    "returnsThis": false,
-    "constraints": {}
-  },
-  {
-    "owner": "Sprite",
-    "name": "setAnimationIKTarget",
-    "static": false,
-    "calls": [
-      {
-        "target": "setAnimationIKTarget",
-        "params": [
-          {
-            "name": "id",
-            "type": "number uint"
-          },
-          {
-            "name": "x",
-            "type": "number"
-          },
-          {
-            "name": "y",
-            "type": "number"
-          },
-          {
-            "default_value": "animationSpace_Rig",
-            "name": "space",
-            "optional": true,
-            "type": "number int"
-          }
-        ]
-      }
-    ],
-    "schemas": {},
-    "optional": true,
     "returnsThis": false,
     "constraints": {}
   },
@@ -12578,7 +16768,6 @@ exports.install = function(bindings) {
       }
     ],
     "schemas": {},
-    "optional": true,
     "returnsThis": false,
     "constraints": {}
   },
@@ -12633,6 +16822,25 @@ exports.install = function(bindings) {
           {
             "name": "opacity",
             "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": true,
+    "constraints": {}
+  },
+  {
+    "owner": "Sprite",
+    "name": "setRigPhysicsRootMode",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setRigPhysicsRootMode",
+        "params": [
+          {
+            "name": "mode",
+            "type": "number int"
           }
         ]
       }
@@ -12700,32 +16908,6 @@ exports.install = function(bindings) {
     "returnConversion": {
       "retained": true
     }
-  },
-  {
-    "owner": "Sprite",
-    "name": "setupPhysicsFromAnimationRig",
-    "static": false,
-    "calls": [
-      {
-        "target": "_setupPhysicsFromAnimationRig",
-        "params": [
-          {
-            "name": "totalMass",
-            "type": "number"
-          },
-          {
-            "default_value": "1",
-            "name": "unitsPerMeter",
-            "optional": true,
-            "type": "number"
-          }
-        ]
-      }
-    ],
-    "schemas": {},
-    "optional": true,
-    "returnsThis": true,
-    "constraints": {}
   },
   {
     "owner": "Sprite",
@@ -12924,6 +17106,128 @@ exports.install = function(bindings) {
   },
   {
     "owner": "SpriteLayer",
+    "name": "clearGridCell",
+    "static": false,
+    "calls": [
+      {
+        "target": "clearGridCell",
+        "params": [
+          {
+            "name": "q",
+            "type": "number int"
+          },
+          {
+            "name": "r",
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "rememberReceiver": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SpriteLayer",
+    "name": "configureHexGrid",
+    "static": false,
+    "calls": [
+      {
+        "target": "configureHexGrid",
+        "params": [
+          {
+            "name": "pointy",
+            "type": "boolean"
+          },
+          {
+            "name": "radius",
+            "type": "number"
+          },
+          {
+            "default_value": "8",
+            "name": "sheetSide",
+            "optional": true,
+            "type": "number uint"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "rememberReceiver": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SpriteLayer",
+    "name": "configureTileGrid",
+    "static": false,
+    "calls": [
+      {
+        "target": "configureTileGrid",
+        "params": [
+          {
+            "name": "width",
+            "type": "number"
+          },
+          {
+            "name": "height",
+            "type": "number"
+          },
+          {
+            "default_value": "8",
+            "name": "sheetSide",
+            "optional": true,
+            "type": "number uint"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "rememberReceiver": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SpriteLayer",
+    "name": "defineGridSheet",
+    "static": false,
+    "calls": [
+      {
+        "target": "defineGridSheet",
+        "params": [
+          {
+            "name": "image",
+            "native_qualifiers": {
+              "const": false,
+              "indirection": "pointer"
+            },
+            "type": "object Image"
+          },
+          {
+            "name": "sourceWidth",
+            "type": "number int"
+          },
+          {
+            "name": "sourceHeight",
+            "type": "number int"
+          },
+          {
+            "default_value": "8",
+            "name": "side",
+            "optional": true,
+            "type": "number uint"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "rememberReceiver": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SpriteLayer",
     "name": "enableSpriterEvents",
     "static": false,
     "calls": [
@@ -13056,6 +17360,30 @@ exports.install = function(bindings) {
   },
   {
     "owner": "SpriteLayer",
+    "name": "getGridCell",
+    "static": false,
+    "calls": [
+      {
+        "target": "getGridCell",
+        "params": [
+          {
+            "name": "q",
+            "type": "number int"
+          },
+          {
+            "name": "r",
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "rememberReceiver": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SpriteLayer",
     "name": "getNthParticle",
     "static": false,
     "calls": [
@@ -13099,6 +17427,122 @@ exports.install = function(bindings) {
     "returnConversion": {
       "retained": true
     }
+  },
+  {
+    "owner": "SpriteLayer",
+    "name": "gridToWorld",
+    "static": false,
+    "calls": [
+      {
+        "target": "_gridToWorld",
+        "params": [
+          {
+            "name": "q",
+            "type": "number int"
+          },
+          {
+            "name": "r",
+            "type": "number int"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "rememberReceiver": true,
+    "constraints": {},
+    "returnConversion": {
+      "type": "Point",
+      "arguments": [
+        "$"
+      ]
+    }
+  },
+  {
+    "owner": "SpriteLayer",
+    "name": "loadGridChunk",
+    "static": false,
+    "calls": [
+      {
+        "target": "_loadGridChunk",
+        "params": [
+          {
+            "name": "chunkQ",
+            "type": "number int"
+          },
+          {
+            "name": "chunkR",
+            "type": "number int"
+          },
+          {
+            "contract": {
+              "schema": "ByteArray",
+              "type": "object"
+            },
+            "name": "data",
+            "type": "object ByteArray"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "ByteArray": {
+        "kind": "alias",
+        "value": {
+          "builtin": "Uint8Array"
+        }
+      }
+    },
+    "returnsThis": false,
+    "rememberReceiver": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SpriteLayer",
+    "name": "loadGridRegion",
+    "static": false,
+    "calls": [
+      {
+        "target": "_loadGridRegion",
+        "params": [
+          {
+            "name": "q",
+            "type": "number int"
+          },
+          {
+            "name": "r",
+            "type": "number int"
+          },
+          {
+            "name": "width",
+            "type": "number uint"
+          },
+          {
+            "name": "height",
+            "type": "number uint"
+          },
+          {
+            "contract": {
+              "schema": "ByteArray",
+              "type": "object"
+            },
+            "name": "data",
+            "type": "object ByteArray"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "ByteArray": {
+        "kind": "alias",
+        "value": {
+          "builtin": "Uint8Array"
+        }
+      }
+    },
+    "returnsThis": false,
+    "rememberReceiver": true,
+    "constraints": {}
   },
   {
     "owner": "SpriteLayer",
@@ -13177,6 +17621,48 @@ exports.install = function(bindings) {
   },
   {
     "owner": "SpriteLayer",
+    "name": "setDrawTileCallback",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setDrawTileCallback",
+        "params": [
+          {
+            "contract": {
+              "nullable": true,
+              "schema": "TileDrawCallback",
+              "type": "function"
+            },
+            "default_value": "null",
+            "name": "callback",
+            "optional": true,
+            "type": "function"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "TileDrawCallback": {
+        "kind": "callback",
+        "params": [
+          {
+            "name": "context",
+            "schema": "TileDrawContext",
+            "type": "object"
+          }
+        ],
+        "returns": {
+          "type": "void"
+        },
+        "synchronous": true
+      }
+    },
+    "returnsThis": false,
+    "rememberReceiver": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SpriteLayer",
     "name": "setGravity",
     "static": false,
     "calls": [
@@ -13198,6 +17684,131 @@ exports.install = function(bindings) {
   },
   {
     "owner": "SpriteLayer",
+    "name": "setGridAnimation",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setGridAnimation",
+        "params": [
+          {
+            "name": "slot",
+            "type": "number uint"
+          },
+          {
+            "contract": {
+              "schema": "ByteArray",
+              "type": "object"
+            },
+            "name": "frames",
+            "type": "object ByteArray"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "ByteArray": {
+        "kind": "alias",
+        "value": {
+          "builtin": "Uint8Array"
+        }
+      }
+    },
+    "returnsThis": false,
+    "rememberReceiver": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SpriteLayer",
+    "name": "setGridCallbackPadding",
+    "static": false,
+    "calls": [
+      {
+        "target": "setGridCallbackPadding",
+        "params": [
+          {
+            "name": "worldUnits",
+            "type": "number"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "rememberReceiver": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SpriteLayer",
+    "name": "setGridCell",
+    "static": false,
+    "calls": [
+      {
+        "target": "setGridCell",
+        "params": [
+          {
+            "name": "q",
+            "type": "number int"
+          },
+          {
+            "name": "r",
+            "type": "number int"
+          },
+          {
+            "name": "word",
+            "type": "number uint"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "rememberReceiver": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SpriteLayer",
+    "name": "setGridIndexShift",
+    "static": false,
+    "calls": [
+      {
+        "target": "setGridIndexShift",
+        "params": [
+          {
+            "name": "shift",
+            "type": "number uint"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "rememberReceiver": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SpriteLayer",
+    "name": "setHoverEnabled",
+    "static": false,
+    "calls": [
+      {
+        "target": "setHoverEnabled",
+        "params": [
+          {
+            "default_value": "true",
+            "name": "enabled",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    ],
+    "schemas": {},
+    "returnsThis": false,
+    "rememberReceiver": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SpriteLayer",
     "name": "setMaxParticles",
     "static": false,
     "calls": [
@@ -13213,6 +17824,48 @@ exports.install = function(bindings) {
     ],
     "schemas": {},
     "returnsThis": true,
+    "rememberReceiver": true,
+    "constraints": {}
+  },
+  {
+    "owner": "SpriteLayer",
+    "name": "setPostDrawTileCallback",
+    "static": false,
+    "calls": [
+      {
+        "target": "_setPostDrawTileCallback",
+        "params": [
+          {
+            "contract": {
+              "nullable": true,
+              "schema": "TileDrawCallback",
+              "type": "function"
+            },
+            "default_value": "null",
+            "name": "callback",
+            "optional": true,
+            "type": "function"
+          }
+        ]
+      }
+    ],
+    "schemas": {
+      "TileDrawCallback": {
+        "kind": "callback",
+        "params": [
+          {
+            "name": "context",
+            "schema": "TileDrawContext",
+            "type": "object"
+          }
+        ],
+        "returns": {
+          "type": "void"
+        },
+        "synchronous": true
+      }
+    },
+    "returnsThis": false,
     "rememberReceiver": true,
     "constraints": {}
   },
@@ -13405,6 +18058,12 @@ exports.install = function(bindings) {
     runtime.installReceivers(bindings, [
   {
     "owner": "Animated",
+    "name": "_staggerOptions",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Animated",
     "name": "andAlso",
     "static": false,
     "optional": false
@@ -13412,6 +18071,18 @@ exports.install = function(bindings) {
   {
     "owner": "Animated",
     "name": "andThen",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Animated",
+    "name": "animateValueBy",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Animated",
+    "name": "animateValueTo",
     "static": false,
     "optional": false
   },
@@ -13657,6 +18328,12 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Animated",
+    "name": "registerAnimatedValue",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Animated",
     "name": "repeat",
     "static": false,
     "optional": false
@@ -13849,6 +18526,12 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Animated",
+    "name": "unregisterAnimatedValue",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Animated",
     "name": "until",
     "static": false,
     "optional": false
@@ -13970,6 +18653,12 @@ exports.install = function(bindings) {
   {
     "owner": "AnimatedAttributes",
     "name": "changeTransform",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "AnimationRig",
+    "name": "removeBone",
     "static": false,
     "optional": false
   },
@@ -14149,7 +18838,19 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Bone",
-    "name": "clearIKLimits",
+    "name": "applyTwistTorque",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Bone",
+    "name": "clearTwistChain",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Bone",
+    "name": "clearTwistLimits",
     "static": false,
     "optional": false
   },
@@ -14161,7 +18862,37 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Bone",
-    "name": "setIKLimits",
+    "name": "resetTwistBreak",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Bone",
+    "name": "setTwistBreakTorque",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Bone",
+    "name": "setTwistChain",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Bone",
+    "name": "setTwistLimits",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Bone",
+    "name": "twistBy",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Bone",
+    "name": "twistTo",
     "static": false,
     "optional": false
   },
@@ -14228,6 +18959,12 @@ exports.install = function(bindings) {
   {
     "owner": "Camera",
     "name": "setFollowOffset",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Camera",
+    "name": "setInputEnabled",
     "static": false,
     "optional": false
   },
@@ -14562,8 +19299,140 @@ exports.install = function(bindings) {
     "optional": false
   },
   {
+    "owner": "ElementController",
+    "name": "changeAmbientLight",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeFillColor",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeFillGradient",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeFillOpacity",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeFillRadialGradient",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeFrames",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeLightOffset",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeLineColor",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeLineOpacity",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeLineThickness",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "ElementController",
+    "name": "changePolarOffset",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeRoundedCorners",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeSkew",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeSphereRotation",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeSubsection",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeTextSize",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "ElementController",
+    "name": "changeTransform",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "ElementController",
+    "name": "morph",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "ElementController",
+    "name": "setPolygon",
+    "static": false,
+    "optional": false
+  },
+  {
     "owner": "GraphicsManager",
     "name": "setTargetFPS",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "IKTarget",
+    "name": "clearTarget",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "IKTarget",
+    "name": "setPhysicsMode",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "IKTarget",
+    "name": "setSpace",
     "static": false,
     "optional": false
   },
@@ -14598,20 +19467,14 @@ exports.install = function(bindings) {
     "optional": false
   },
   {
+    "owner": "Joint",
+    "name": "attachBodies",
+    "static": false,
+    "optional": false
+  },
+  {
     "owner": "LogManager",
     "name": "setLogLevel",
-    "static": false,
-    "optional": false
-  },
-  {
-    "owner": "Part",
-    "name": "bindToAnimationBinding",
-    "static": false,
-    "optional": false
-  },
-  {
-    "owner": "Part",
-    "name": "bindToAnimationSocket",
     "static": false,
     "optional": false
   },
@@ -14623,19 +19486,25 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Part",
+    "name": "bindToRigObject",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Part",
+    "name": "bindToSocket",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Part",
     "name": "clearContent",
     "static": false,
     "optional": false
   },
   {
     "owner": "Part",
-    "name": "clearIKLimits",
-    "static": false,
-    "optional": false
-  },
-  {
-    "owner": "Part",
-    "name": "clearIKTarget",
+    "name": "clearDrawingUpdater",
     "static": false,
     "optional": false
   },
@@ -14647,19 +19516,19 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Part",
+    "name": "invalidateDrawing",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Part",
     "name": "setDrawing",
     "static": false,
     "optional": false
   },
   {
     "owner": "Part",
-    "name": "setIKDriveTarget",
-    "static": false,
-    "optional": false
-  },
-  {
-    "owner": "Part",
-    "name": "setIKTarget",
+    "name": "setDrawingUpdater",
     "static": false,
     "optional": false
   },
@@ -14888,54 +19757,6 @@ exports.install = function(bindings) {
   {
     "owner": "PhysicsBody",
     "name": "teleport",
-    "static": false,
-    "optional": false
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "setAnchorA",
-    "static": false,
-    "optional": false
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "setAnchorB",
-    "static": false,
-    "optional": false
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "setAnchors",
-    "static": false,
-    "optional": false
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "setAngleLimits",
-    "static": false,
-    "optional": false
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "setBreakForce",
-    "static": false,
-    "optional": false
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "setCollideBodies",
-    "static": false,
-    "optional": false
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "setGroove",
-    "static": false,
-    "optional": false
-  },
-  {
-    "owner": "PhysicsConstraint",
-    "name": "setMaxForce",
     "static": false,
     "optional": false
   },
@@ -15234,8 +20055,146 @@ exports.install = function(bindings) {
     "optional": false
   },
   {
+    "owner": "Scene",
+    "name": "addAnimated",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Scene",
+    "name": "importAudioSettings",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Scene",
+    "name": "removeAnimated",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Scene",
+    "name": "resetAudioMotionHistory",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Scene",
+    "name": "setAudioDistances",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Scene",
+    "name": "setAudioDoppler",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Scene",
+    "name": "setAudioListener",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Scene",
+    "name": "setAudioOrientation",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Scene",
+    "name": "setAudioScale",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Scene",
+    "name": "setAudioStereoListeners",
+    "static": false,
+    "optional": false
+  },
+  {
     "owner": "Serializer",
     "name": "setResourceMode",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sound",
+    "name": "changeOffsetX",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sound",
+    "name": "changePan",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sound",
+    "name": "changePitch",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sound",
+    "name": "changeVolume",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sound",
+    "name": "fadeBy",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sound",
+    "name": "fadeIn",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sound",
+    "name": "fadeOut",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sound",
+    "name": "fadeTo",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sound",
+    "name": "pause",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sound",
+    "name": "play",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sound",
+    "name": "resume",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sound",
+    "name": "setFollowAnimClock",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sound",
+    "name": "setGroup",
     "static": false,
     "optional": false
   },
@@ -15253,7 +20212,43 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Sound",
+    "name": "setPan",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sound",
+    "name": "setPanSpanPixels",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sound",
+    "name": "setPausePolicy",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sound",
     "name": "setPitch",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sound",
+    "name": "setPlaybackRange",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sound",
+    "name": "setPlaybackRate",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sound",
+    "name": "setScene",
     "static": false,
     "optional": false
   },
@@ -15276,22 +20271,286 @@ exports.install = function(bindings) {
     "optional": false
   },
   {
-    "owner": "Sprite",
-    "name": "attachAnimationPhysicsPart",
+    "owner": "Sound",
+    "name": "start",
     "static": false,
-    "optional": true
+    "optional": false
+  },
+  {
+    "owner": "Sound",
+    "name": "stop",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "attachToPart",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "attachToParticle",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "attachToSprite",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "changePan",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "changePitch",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "detach",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "fadeBy",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "fadeIn",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "fadeOut",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "fadeTo",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "importDefinition",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "pause",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "resetMotionHistory",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "resume",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setAutomaticSpatialEffects",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setClock",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setFollowAnimClock",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setGroup",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setLooping",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setPan",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setPausePolicy",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setPitch",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setPlaybackRange",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setPlaybackRate",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setScene",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setSound",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setSpatialMode",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "setVolume",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "skip",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "skipTo",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "start",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundEmitter",
+    "name": "stop",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "fadeBy",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "fadeTo",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "pause",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "resume",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "setClock",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "setMute",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "setParent",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "setVolume",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "SoundGroup",
+    "name": "stop",
+    "static": false,
+    "optional": false
   },
   {
     "owner": "Sprite",
-    "name": "clearAnimationPhysicsRoot",
+    "name": "attachRigPhysicsPart",
     "static": false,
-    "optional": true
+    "optional": false
   },
   {
     "owner": "Sprite",
-    "name": "detachAnimationPhysicsPart",
+    "name": "clearRigPhysicsRoot",
     "static": false,
-    "optional": true
+    "optional": false
+  },
+  {
+    "owner": "Sprite",
+    "name": "createRig",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sprite",
+    "name": "detachRigPhysicsPart",
+    "static": false,
+    "optional": false
   },
   {
     "owner": "Sprite",
@@ -15337,21 +20596,9 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Sprite",
-    "name": "setAnimationPhysicsDriveSettings",
+    "name": "setCameraFacing",
     "static": false,
-    "optional": true
-  },
-  {
-    "owner": "Sprite",
-    "name": "setAnimationPhysicsMode",
-    "static": false,
-    "optional": true
-  },
-  {
-    "owner": "Sprite",
-    "name": "setAnimationPhysicsRoot",
-    "static": false,
-    "optional": true
+    "optional": false
   },
   {
     "owner": "Sprite",
@@ -15379,9 +20626,33 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Sprite",
-    "name": "setupPhysicsFromAnimationRig",
+    "name": "setRigPhysicsDriveSettings",
     "static": false,
-    "optional": true
+    "optional": false
+  },
+  {
+    "owner": "Sprite",
+    "name": "setRigPhysicsMode",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sprite",
+    "name": "setRigPhysicsRoot",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sprite",
+    "name": "setRigPhysicsRootMode",
+    "static": false,
+    "optional": false
+  },
+  {
+    "owner": "Sprite",
+    "name": "setupRigPhysics",
+    "static": false,
+    "optional": false
   },
   {
     "owner": "Sprite",
@@ -15460,6 +20731,12 @@ exports.install = function(bindings) {
     "name": "remove",
     "static": false,
     "optional": false
+  },
+  {
+    "owner": "Troupe",
+    "name": "setLayer",
+    "static": false,
+    "optional": false
   }
 ]);
     runtime.installValidation(bindings, [
@@ -15474,48 +20751,6 @@ exports.install = function(bindings) {
         "conversion": "uint32",
         "index": 0,
         "name": "seed",
-        "type": "number"
-      }
-    ]
-  },
-  {
-    "owner": "Animated",
-    "name": "animate",
-    "static": false,
-    "optional": false,
-    "arity": 1,
-    "parameters": [
-      {
-        "index": 0,
-        "name": "deltaSeconds",
-        "type": "number"
-      }
-    ]
-  },
-  {
-    "owner": "Animated",
-    "name": "stagger",
-    "static": false,
-    "optional": false,
-    "arity": 1,
-    "parameters": [
-      {
-        "index": 0,
-        "name": "intervalSeconds",
-        "type": "number"
-      }
-    ]
-  },
-  {
-    "owner": "AnimatedAttributes",
-    "name": "animate",
-    "static": false,
-    "optional": false,
-    "arity": 1,
-    "parameters": [
-      {
-        "index": 0,
-        "name": "deltaSeconds",
         "type": "number"
       }
     ]
@@ -15592,14 +20827,47 @@ exports.install = function(bindings) {
   },
   {
     "owner": "Bone",
-    "name": "animate",
+    "name": "applyTwistTorque",
     "static": false,
     "optional": false,
     "arity": 1,
     "parameters": [
       {
         "index": 0,
-        "name": "seconds",
+        "name": "torque",
+        "type": "number"
+      }
+    ]
+  },
+  {
+    "owner": "Bone",
+    "name": "setTwistBreakTorque",
+    "static": false,
+    "optional": false,
+    "arity": 1,
+    "parameters": [
+      {
+        "index": 0,
+        "name": "torque",
+        "type": "number"
+      }
+    ]
+  },
+  {
+    "owner": "Bone",
+    "name": "setTwistLimits",
+    "static": false,
+    "optional": false,
+    "arity": 2,
+    "parameters": [
+      {
+        "index": 0,
+        "name": "minimum",
+        "type": "number"
+      },
+      {
+        "index": 1,
+        "name": "maximum",
         "type": "number"
       }
     ]
@@ -15796,20 +21064,6 @@ exports.install = function(bindings) {
         "conversion": "uint32",
         "index": 1,
         "name": "len",
-        "type": "number"
-      }
-    ]
-  },
-  {
-    "owner": "Part",
-    "name": "animate",
-    "static": false,
-    "optional": false,
-    "arity": 1,
-    "parameters": [
-      {
-        "index": 0,
-        "name": "deltaSeconds",
         "type": "number"
       }
     ]
@@ -16402,65 +21656,6 @@ exports.install = function(bindings) {
     ]
   },
   {
-    "owner": "Sound",
-    "name": "setOffsetX",
-    "static": false,
-    "optional": false,
-    "arity": 1,
-    "parameters": [
-      {
-        "conversion": "int32",
-        "index": 0,
-        "name": "offsetX",
-        "type": "number"
-      }
-    ]
-  },
-  {
-    "owner": "Sound",
-    "name": "setPitch",
-    "static": false,
-    "optional": false,
-    "arity": 1,
-    "parameters": [
-      {
-        "index": 0,
-        "name": "pitchOffset",
-        "type": "number"
-      }
-    ]
-  },
-  {
-    "owner": "Sound",
-    "name": "skip",
-    "static": false,
-    "optional": false,
-    "arity": 1,
-    "parameters": [
-      {
-        "conversion": "int32",
-        "index": 0,
-        "name": "skipMilliseconds",
-        "type": "number"
-      }
-    ]
-  },
-  {
-    "owner": "Sound",
-    "name": "skipTo",
-    "static": false,
-    "optional": false,
-    "arity": 1,
-    "parameters": [
-      {
-        "conversion": "uint32",
-        "index": 0,
-        "name": "timeMs",
-        "type": "number"
-      }
-    ]
-  },
-  {
     "owner": "SoundManager",
     "name": "setVolume",
     "static": false,
@@ -16521,21 +21716,7 @@ exports.install = function(bindings) {
     "owner": "Sprite",
     "name": "getAnimationDrawableError",
     "static": false,
-    "optional": true,
-    "arity": 1,
-    "parameters": [
-      {
-        "index": 0,
-        "name": "id",
-        "type": "number"
-      }
-    ]
-  },
-  {
-    "owner": "Sprite",
-    "name": "getAnimationIKResult",
-    "static": false,
-    "optional": true,
+    "optional": false,
     "arity": 1,
     "parameters": [
       {
@@ -16549,7 +21730,7 @@ exports.install = function(bindings) {
     "owner": "Sprite",
     "name": "getAnimationModifierError",
     "static": false,
-    "optional": true,
+    "optional": false,
     "arity": 1,
     "parameters": [
       {
@@ -16592,7 +21773,7 @@ exports.install = function(bindings) {
     "owner": "Sprite",
     "name": "removeAnimationDrawable",
     "static": false,
-    "optional": true,
+    "optional": false,
     "arity": 1,
     "parameters": [
       {
@@ -16606,7 +21787,7 @@ exports.install = function(bindings) {
     "owner": "Sprite",
     "name": "removeAnimationModifier",
     "static": false,
-    "optional": true,
+    "optional": false,
     "arity": 1,
     "parameters": [
       {
@@ -16634,7 +21815,7 @@ exports.install = function(bindings) {
     "owner": "Sprite",
     "name": "setAnimationDebugDraw",
     "static": false,
-    "optional": true,
+    "optional": false,
     "arity": 1,
     "parameters": [
       {
@@ -16648,7 +21829,7 @@ exports.install = function(bindings) {
     "owner": "Sprite",
     "name": "setAnimationSource",
     "static": false,
-    "optional": true,
+    "optional": false,
     "arity": 1,
     "parameters": [
       {
@@ -16838,20 +22019,6 @@ exports.install = function(bindings) {
         "conversion": "int32",
         "index": 0,
         "name": "id",
-        "type": "number"
-      }
-    ]
-  },
-  {
-    "owner": "Troupe",
-    "name": "animate",
-    "static": false,
-    "optional": false,
-    "arity": 1,
-    "parameters": [
-      {
-        "index": 0,
-        "name": "deltaSeconds",
         "type": "number"
       }
     ]

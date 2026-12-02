@@ -63,6 +63,7 @@ struct AnimationModifierContext {
 class AnimationPipeline {
     /// @cond INTERNAL
     friend class SpriteAnimationSnapshot;
+    friend class Sprite;
     /// @endcond
   public:
     using Modifier = std::function<void(AnimationPoseView, const AnimationModifierContext &)>;
@@ -91,6 +92,7 @@ class AnimationPipeline {
                            double simulationDeltaSeconds = -1);
 
   private:
+    std::function<void(AnimationPose&,const AnimationModifierContext&)> mNativeConstraints;
     struct Entry {
         AnimationModifierId id;
         int stage, order;
@@ -108,6 +110,7 @@ class AnimationPipeline {
     bool mEvaluating = false;
 };
 
+/// @cond INTERNAL
 enum AnimationIKStretch : int { animationIK_NoStretch = 0, animationIK_Stretch = 1 };
 struct AnimationTwoBoneIK {
     AnimationBoneId root = animation_NoBone, middle = animation_NoBone, tip = animation_NoBone;
@@ -130,8 +133,10 @@ struct AnimationIKResult {
 // Atomic solve. Requires contiguous chains and nonsingular effective
 // scales, including nonuniform scales and reflections. Local targets use root's parent
 // frame. World coordinates always belong to the supplied owning-layer root.
+#ifdef PDG_INTERNAL_LIB
 AnimationIKResult solveAnimationTwoBoneIK(AnimationPose &pose, const AnimationTwoBoneIK &config,
                                           const AnimationTransform &root = {});
+#endif
 
 /// A contiguous root-to-endpoint chain. The endpoint's rotation is preserved.
 struct AnimationFABRIK {
@@ -145,7 +150,9 @@ struct AnimationFABRIKResult {
     int iterations = 0;
     bool converged = false, reached = false, limited = false, withinGeometricReach = false;
 };
+#ifdef PDG_INTERNAL_LIB
 AnimationFABRIKResult solveAnimationFABRIK(AnimationPose&, const AnimationFABRIK&, const AnimationTransform& root = {});
+#endif
 
 enum JiggleMode : int { jiggleMode_Chain = 0, jiggleMode_IKTarget = 1 };
 struct AnimationJiggleJoint {
@@ -182,11 +189,18 @@ struct SpriteJiggleState {
     AnimationJiggle config; JiggleState state; JiggleResult result;
     double fadeStart=1,fadeTarget=1,fadeElapsed=0,fadeDuration=0;
 };
+#ifdef PDG_INTERNAL_LIB
 void validateAnimationJiggle(const AnimationJiggle&);
+#endif
+#ifdef PDG_INTERNAL_LIB
 JiggleResult solveAnimationJiggle(AnimationPose&, const AnimationJiggle&, JiggleState&, double seconds,
                                 const AnimationTransform& root = {}, const std::vector<double>& minimum = {},
                                 const std::vector<double>& maximum = {});
+#endif
+#ifdef PDG_INTERNAL_LIB
 JiggleResult stepJiggleTarget(const AnimationJiggle&, JiggleState&, double x, double y, double seconds);
+#endif
+/// @endcond
 /** @} */
 
 } // namespace pdg

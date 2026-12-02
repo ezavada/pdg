@@ -28,7 +28,7 @@
 \note **API Stability: 2 — Evolving**. This API is implemented and supported, but its contract is still settling. Compatibility is preserved where practical; breaking changes are documented in release notes. See \ref api_stability.
 */
 
-/** \class pdg::AnimationPhysicsRig
+/** \class pdg::RigPhysicsRig
 \note **API Stability: 2 — Evolving**. This API is implemented and supported, but its contract is still settling. Compatibility is preserved where practical; breaking changes are documented in release notes. See \ref api_stability.
 */
 
@@ -44,7 +44,7 @@
 \note **API Stability: 2 — Evolving**. This API is implemented and supported, but its contract is still settling. Compatibility is preserved where practical; breaking changes are documented in release notes. See \ref api_stability.
 */
 
-/** \class pdg::AnimationRig
+/** \class pdg::AnimationRigDefinition
 \note **API Stability: 2 — Evolving**. This API is implemented and supported, but its contract is still settling. Compatibility is preserved where practical; breaking changes are documented in release notes. See \ref api_stability.
 */
 

@@ -9,7 +9,8 @@ Matches the depth of the screen if depth not given. If no other port is open, th
 \param rect the visible area of the window in screen coordinates
 \param windName the window title (optional)
 \param bpp the depth of the drawing buffer in bits per pixel (optional)
-\return the newly created Port
+\return The newly created Port, or null if the display/window cannot be created.
+Failed creation does not register a port or change the main port.
 
 \sa Port
 \sa createFullScreenPort

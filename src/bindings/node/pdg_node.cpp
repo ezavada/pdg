@@ -116,6 +116,7 @@ static void cleanupPdgModule(void*) {
     // handles while V8 is alive, before the process runs static destructors.
     pdg::Collider::NoCollider.mColliderScriptObj.Reset();
     pdg::PhysicsBody::NoPhysics.mPhysicsBodyScriptObj.Reset();
+    pdg::AnimationRig::NoRig.mAnimationRigScriptObj.Reset();
 }
 
 #ifndef WANT_TRACE
@@ -327,7 +328,7 @@ void pdg::installIntoNodeApplication(node::Environment* env) {
                                v8::Local<v8::Value> module, 
                                v8::Local<v8::Context> context, 
                                void* priv) {
-            v8::Isolate* isolate = context->GetIsolate();
+            v8::Isolate* isolate = v8::Isolate::GetCurrent();
             const char* source = static_cast<const char*>(priv);
             const char* native_name = nullptr;
             size_t source_len = 0;
@@ -437,7 +438,7 @@ void pdg::installIntoNodeApplication(node::Environment* env) {
                 v8::Local<v8::Context> context = isolate->GetCurrentContext();
                 
                 v8::Local<v8::External> data = args.Data().As<v8::External>();
-                RequireContext* ctx = static_cast<RequireContext*>(data->Value());
+                RequireContext* ctx = static_cast<RequireContext*>(data->Value(v8::kExternalPointerTypeTagDefault));
                 v8::Local<v8::Object> module_obj = ctx->module.Get(isolate);
                 v8::Local<v8::Object> exports = ctx->exports.Get(isolate);
                 
@@ -583,7 +584,7 @@ void pdg::installIntoNodeApplication(node::Environment* env) {
                     v8::String::NewFromUtf8(isolate, error_msg.c_str()).ToLocalChecked()));
             }; // end of require_func
             
-            v8::Local<v8::External> require_data = v8::External::New(isolate, require_ctx);
+            v8::Local<v8::External> require_data = v8::External::New(isolate, require_ctx, v8::kExternalPointerTypeTagDefault);
             v8::Local<v8::Function> require = v8::Function::New(context, require_func, require_data).ToLocalChecked();
             global->Set(context, v8::String::NewFromUtf8(isolate, "require").ToLocalChecked(), require).Check();
             
@@ -1319,7 +1320,7 @@ static void initializePdgModule(v8::Local<v8::Object> exports,
     installWebTransport(exports);
     
     // Also set up process.pdg for addon mode compatibility
-    v8::Isolate* isolate = context->GetIsolate();
+    v8::Isolate* isolate = v8::Isolate::GetCurrent();
     node::AddEnvironmentCleanupHook(isolate, cleanupPdgModule, nullptr);
     v8::Local<v8::Object> global = context->Global();
     v8::Local<v8::String> process_symbol = v8::String::NewFromUtf8(isolate, "process").ToLocalChecked();
