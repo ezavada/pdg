@@ -36,6 +36,12 @@ function probe(executable, addon = false) {
         throw Error('Cannot verify release PDG runtime: ' + (result.error || result.stderr || result.stdout));
     return {...assertRelease(JSON.parse(match[1])), executable, resolvedExecutable:fs.realpathSync(executable), kind:addon ? 'node-addon' : 'embedded'};
 }
+function cacheValues(text) {
+    return Object.fromEntries(text.split(/\r?\n/).flatMap(line => {
+        const match = line.match(/^([^:#][^:]*):[^=]+=(.*)$/);
+        return match ? [[match[1], match[2]]] : [];
+    }));
+}
 function native(options, targets = []) {
     const dir = directory();
     const override = process.env.PDG_EXECUTABLE && path.resolve(process.env.PDG_EXECUTABLE);
@@ -43,17 +49,44 @@ function native(options, targets = []) {
     if (!options['no-build'] && buildTargets.length) {
         const cacheFile = path.join(dir, 'CMakeCache.txt');
         const cache = fs.existsSync(cacheFile) ? fs.readFileSync(cacheFile, 'utf8') : '';
+        const values = cacheValues(cache);
         const settings = {CMAKE_BUILD_TYPE:'Release', BUILD_TESTING:'ON',
             CAN_BUILD_INTERFACES:'OFF', CAN_BUILD_JSC_INTERFACES:'OFF'};
+        const generatorArgs = [];
+        const toolchain = {};
+        if (process.platform === 'win32') {
+            // Use the Visual Studio installation that configure verified, rather
+            // than CMake's default (which may select an incomplete newer install).
+            const configuredCache = path.join(root, 'build', platform, arch, 'pdg', 'CMakeCache.txt');
+            const configured = fs.existsSync(configuredCache)
+                ? cacheValues(fs.readFileSync(configuredCache, 'utf8')) : {};
+            for (const [key, flag] of [['CMAKE_GENERATOR', '-G'], ['CMAKE_GENERATOR_PLATFORM', '-A'],
+                ['CMAKE_GENERATOR_TOOLSET', '-T']]) {
+                if (configured[key]) generatorArgs.push(flag, configured[key]);
+                if (configured.CMAKE_GENERATOR) toolchain[key] = configured[key] || '';
+            }
+            if (configured.CMAKE_GENERATOR_INSTANCE) {
+                settings.CMAKE_GENERATOR_INSTANCE = configured.CMAKE_GENERATOR_INSTANCE;
+                toolchain.CMAKE_GENERATOR_INSTANCE = configured.CMAKE_GENERATOR_INSTANCE;
+            }
+        }
+        const version = cp.spawnSync('cmake', ['--version'], {encoding:'utf8'});
+        if (version.error || version.status !== 0) throw Error('Cannot identify CMake: ' + (version.error || version.stderr));
+        const currentVersion = (version.stdout || '').match(/cmake version (\d+)\.(\d+)\.(\d+)/);
+        const versionChanged = currentVersion && ['MAJOR','MINOR','PATCH'].some((part, i) =>
+            values['CMAKE_CACHE_' + part + '_VERSION'] !== currentVersion[i + 1]);
+        const fresh = !!cache && (versionChanged || (values.CMAKE_ROOT && !fs.existsSync(values.CMAKE_ROOT)) ||
+            Object.entries(toolchain).some(([key, value]) => (values[key] || '') !== value));
         // CMake's build command detects changed project inputs itself. Avoid
         // needlessly regenerating all bindings on every benchmark invocation.
-        if (!Object.entries({...settings, CMAKE_HOME_DIRECTORY:root}).every(([key, value]) =>
+        if (fresh || !Object.entries({...settings, CMAKE_HOME_DIRECTORY:root}).every(([key, value]) =>
             cache.split(/\r?\n/).some(line => {
                 if (!line.startsWith(key + ':')) return false;
                 const cached = line.slice(line.indexOf('=') + 1);
                 return (key === 'CMAKE_HOME_DIRECTORY' ? path.resolve(cached) : cached) === value;
             })))
-            run('cmake', ['-S', root, '-B', dir, ...Object.entries(settings).map(([key, value]) => '-D' + key + '=' + value)]);
+            run('cmake', [...(fresh ? ['--fresh'] : []), '-S', root, '-B', dir, ...generatorArgs,
+                ...Object.entries(settings).map(([key, value]) => '-D' + key + '=' + value)]);
         run('cmake', ['--build', dir, '--config', 'Release', '--target', ...buildTargets,
             '--parallel', process.env.PDG_BUILD_JOBS || '8']);
     }

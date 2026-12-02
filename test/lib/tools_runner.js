@@ -16,6 +16,7 @@ const catalog = [
     {id:'node-build', file:'node_build.test.js', posix:true},
     {id:'node-cache', file:'node_cache.test.js'},
     {id:'wasm-release', file:'wasm_release.test.js', posix:true},
+    {id:'perf-build', file:'perf_build.test.js'},
     {id:'perf-runner', file:'perf_runner.test.js'},
     {id:'perf-comparison', file:'perf_comparison.test.js'},
     {id:'perf-measurement', file:'perf_measurement.test.cpp', cpp:true, sources:['../perf_tests/quick.cpp']}
