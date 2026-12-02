@@ -193,6 +193,22 @@ features already available in that release.
   linking and sound-enabled/headless test separation receive fixes. Dependency
   warnings and configure/make workflows are cleaned up.
 
+## Performance
+
+- **Animation and physics bookkeeping.** Ordinary setters and body publication
+  skip script-channel lookups when there is no script to cancel. Objects without
+  registered numeric properties skip callback guards.
+- **Pose snapshots and publication.** JavaScript snapshots reuse property keys.
+  Pose evaluation reuses parent-ordered Bone controls and world transform scratch
+  storage for each thread, removes redundant pose copies, and reads Bone transform
+  channels without building temporary field lists.
+- **Idle joint effects.** Sprites skip copying and sorting their Part hierarchy
+  when no active joint uses jiggle. Live settings and newly created Parts are
+  checked on each update.
+- **Stroke rendering.** Two-point lines use allocation-free geometry. Longer
+  strokes reuse scratch buffers and batch triangle strips, retaining draw order,
+  joins, wide-line coverage and antialiasing.
+
 ## Compatibility and migration
 
 This release contains **breaking C++ and JavaScript API changes** to **Sound**, **Physics**,
