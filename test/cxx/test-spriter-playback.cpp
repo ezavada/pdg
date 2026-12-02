@@ -1580,6 +1580,30 @@ void greyGuyRockIK(const std::string& path) {
 }
 
 
+void lateJointJiggle() {
+    pdg::Sprite sprite;
+    step(sprite,0);
+    auto* child=sprite.createPart("child");auto* parent=sprite.createPart("parent");
+    child->setParentPart(parent);
+    auto* joint=child->getJoint();
+    step(sprite,0);near(child->getRotation(),0,"Idle joint keeps its authored rotation");
+    joint->setLag(.2).setJiggleEnabled(true);
+    step(sprite,0);
+    child->setRotation(1);step(sprite,100);
+    const double pursuit=-std::expm1(-.5);
+    near(child->getRotation(),pursuit,"Enabling jiggle after idle updates immediately filters motion");
+    joint->setJiggleEnabled(false);child->setRotation(.75);step(sprite,100);
+    near(child->getRotation(),.75,"Disabling jiggle immediately restores unfiltered motion");
+    joint->setJiggleEnabled(true);step(sprite,0);
+    child->setRotation(-.25);step(sprite,100);
+    near(child->getRotation(),.75-pursuit,"Reenabled jiggle starts from the current desired rotation");
+    joint->setJiggleEnabled(false);
+    auto* late=sprite.createPart("late");late->setParentPart(parent);
+    late->getJoint()->setLag(.2).setJiggleEnabled(true);step(sprite,0);
+    late->setRotation(1);step(sprite,100);
+    near(late->getRotation(),pursuit,"A newly added Part participates in joint jiggle immediately");
+}
+
 void animatedIKEndpoint() {
     pdg::Sprite sprite;
     auto* root=sprite.createPart("root");auto* middle=sprite.createPart("middle");auto* tip=sprite.createPart("tip");
@@ -1600,6 +1624,7 @@ void animatedIKEndpoint() {
 int main(int argc, char** argv) {
     expect(argc == 2, "fixture path supplied");
     expect(pdg::main_initManagers() == 0, "managers initialize");
+    lateJointJiggle();
     animatedIKEndpoint();
     #ifdef PDG_NO_GUI
     auto* layer = pdg::createSpriteLayer();

@@ -414,6 +414,12 @@ void Sprite::deserializeIK(IDeserializer* reader,bool endpointControls,bool solv
 namespace pdg {
 void Sprite::applyJointJiggle(double seconds,AnimationPose* rigPose){
     detail::RigProfile::Scope profile(detail::RigProfile::Jiggle);
+    // Most hierarchies have no joint jiggle; avoid copying and sorting them.
+    // Inspect live settings so edits and newly added Parts take effect immediately.
+    if(std::none_of(mParts.begin(),mParts.end(),[](const Part* part){
+        const auto* joint=part->getJoint();
+        return joint && joint->isActive() && joint->hasJiggle();
+    }))return;
     for(auto* part:orderedParts()){
         auto* joint=part->getJoint();if(!joint||!joint->isActive()||!joint->hasJiggle())continue;
         if(bool(rigPose)!=part->hasCurrentRig())continue;
