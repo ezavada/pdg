@@ -403,20 +403,49 @@ namespace pdg {
         return std::clamp(segments, minSegments, maxSegments);
     }
 
+    static void drawLineStroke(PortImpl& port, const Point& from, const Point& to,
+                               float thickness, const Color& color, BlendMode blend) {
+        if (thickness <= 0) return;
+        const float length = std::hypot(to.x-from.x, to.y-from.y);
+        const Point normal = length > 0.00001f
+            ? Point(-(to.y-from.y)/length, (to.x-from.x)/length) : Point();
+        const float half = thickness/2;
+        const float offsets[] = {-half-0.5f, -half, half, half+0.5f};
+        const float coverage[] = {0,1,1,0};
+        port.setOpenGLModesForDrawing(true, blend);
+        // Across the width, alternate endpoints to cover both fringes and the
+        // solid center in one strip, with the same winding as joined strokes.
+        glBegin(GL_TRIANGLE_STRIP);
+        for (int edge = 0; edge < 4; ++edge) {
+            glVertexColor4f(color.red, color.green, color.blue, color.alpha*coverage[edge]);
+            glVertex2f(to.x+normal.x*offsets[edge], to.y+normal.y*offsets[edge]);
+            glVertexColor4f(color.red, color.green, color.blue, color.alpha*coverage[edge]);
+            glVertex2f(from.x+normal.x*offsets[edge], from.y+normal.y*offsets[edge]);
+        }
+        glEnd();
+    }
+
     // Tessellate joined strokes in screen pixels instead of relying on driver
     // line-width limits (WebGL commonly supports only one-pixel GL lines).
     static void drawStroke(PortImpl& port, const std::vector<Point>& points,
                            float thickness, const Color& color, BlendMode blend, bool closed = true) {
         if (points.size() < (closed ? 3u : 2u) || thickness <= 0) return;
+        if (!closed && points.size() == 2) {
+            drawLineStroke(port, points[0], points[1], thickness, color, blend);
+            return;
+        }
         const size_t segments = closed ? points.size() : points.size()-1;
-        std::vector<Point> normals(points.size());
+        // Geometry submission has no callbacks, so scratch capacity can be
+        // retained across successive strokes on this rendering thread.
+        static thread_local std::vector<Point> normals, joins;
+        normals.resize(points.size());
+        joins.resize(points.size());
         for (size_t i = 0; i < segments; ++i) {
             const Point& a = points[i];
             const Point& b = points[(i+1)%points.size()];
             const float length = std::hypot(b.x-a.x, b.y-a.y);
             normals[i] = length > 0.00001f ? Point(-(b.y-a.y)/length, (b.x-a.x)/length) : Point();
         }
-        std::vector<Point> joins(points.size());
         for (size_t i = 0; i < points.size(); ++i) {
             if (!closed && (i == 0 || i+1 == points.size())) {
                 joins[i] = normals[i == 0 ? 0 : segments-1];
@@ -436,20 +465,35 @@ namespace pdg {
         };
         const float offsets[] = {-half-0.5f, -half, half, half+0.5f};
         const float coverage[] = {0,1,1,0};
-        // Three joined strips: outside fringe, solid stroke, inside fringe.
-        // Bound batches by the ES1 emulation color-array capacity (1024 floats).
+        // Join strips with degenerate triangles while retaining their original
+        // order. ES1 emulation permits 256 colored vertices (1024 floats).
+        constexpr size_t maxBatchVertices = 256;
+        size_t batchVertices = 0, lastIndex = 0;
+        float lastOffset = 0, lastCoverage = 0;
         for (int band = 0; band < 3; ++band) {
             for (size_t start = 0; start < segments; start += 120) {
                 const size_t end = std::min(start+120, segments);
-                glBegin(GL_TRIANGLE_STRIP);
+                const size_t stripVertices = 2*(end-start+1);
+                if (batchVertices && batchVertices+2+stripVertices <= maxBatchVertices) {
+                    vertex(lastIndex, lastOffset, lastCoverage);
+                    vertex(start%points.size(), offsets[band], coverage[band]);
+                    batchVertices += 2+stripVertices;
+                } else {
+                    if (batchVertices) glEnd();
+                    glBegin(GL_TRIANGLE_STRIP);
+                    batchVertices = stripVertices;
+                }
                 for (size_t i = start; i <= end; ++i) {
                     const size_t index = i%points.size();
                     vertex(index, offsets[band], coverage[band]);
                     vertex(index, offsets[band+1], coverage[band+1]);
                 }
-                glEnd();
+                lastIndex = end%points.size();
+                lastOffset = offsets[band+1];
+                lastCoverage = coverage[band+1];
             }
         }
+        glEnd();
     }
 
     void drawParticleTrail(Port& output,const ParticleTrail& trail,const SpatialTransform& view) {
@@ -645,8 +689,8 @@ namespace pdg {
         if (lineBounds.intersection(drawableRect).empty()) return *this;
 
         if (!attrs.hasLine()) return *this;
-        drawStroke(port, {transformedFrom, transformedTo}, attrs.getLineThickness(),
-                   lineColor, attrs.getBlendMode(), false);
+        drawLineStroke(port, transformedFrom, transformedTo, attrs.getLineThickness(),
+                       lineColor, attrs.getBlendMode());
 
         // Mark port as needing redraw
         port.mNeedRedraw = true;
