@@ -195,7 +195,9 @@ AnimationTransform AnimationPose::getWorldTransform(AnimationBoneId id, const An
     // Spriter composition is not associative under nonuniform scale. Include
     // the world root at each parent/child step instead of applying it to an
     // already-composed rig-space transform.
-    std::vector<AnimationBoneId> ancestors;
+    // Composition has no callbacks; retain scratch capacity per thread.
+    static thread_local std::vector<AnimationBoneId> ancestors;
+    ancestors.clear();
     for (auto bone = id; bone != animation_NoBone; bone = mRig->mBones[bone].parent)
         ancestors.push_back(bone);
     AnimationTransform result = root;

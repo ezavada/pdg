@@ -28,6 +28,36 @@ pdg::AnimationTransform translated(double x, double y = 0) {
 }
 }
 
+void worldQueryIsolation() {
+    using namespace pdg;
+    auto root=translated(3,5);root.rotation=.3;root.scaleX=2;root.scaleY=.5;root.alpha=.8;
+    auto middle=translated(7,1);middle.rotation=-.2;middle.scaleX=.7;middle.scaleY=1.6;
+    auto tip=translated(2,-1);tip.rotation=.4;tip.scaleX=1.2;tip.scaleY=.9;
+    auto rig=AnimationRigDefinition::create({{"tip",2,tip,0},{"root",animation_NoBone,root,0},{"middle",1,middle,0}});
+    AnimationPose deep(rig);
+    const auto other=translated(-4,8);
+    AnimationPose shallow(AnimationRigDefinition::create({{"only",animation_NoBone,other,0}}));
+    const auto check=[](const AnimationTransform& actual,const AnimationTransform& expected) {
+        near(actual.x,expected.x,"world query x");near(actual.y,expected.y,"world query y");
+        near(actual.rotation,expected.rotation,"world query rotation");
+        near(actual.scaleX,expected.scaleX,"world query x scale");near(actual.scaleY,expected.scaleY,"world query y scale");
+        near(actual.alpha,expected.alpha,"world query alpha");
+    };
+    for(int i=0;i<4;++i) {
+        AnimationTransform world;world.x=2*i;world.y=-i;world.rotation=.2*i;
+        world.scaleX=i%2?-2:1.3;world.scaleY=.6+.3*i;
+        tip.x=2+i;deep.setLocalTransform(0,tip);
+        const auto parent=AnimationTransform::compose(AnimationTransform::compose(world,root),middle);
+        check(deep.getWorldTransform(0,world),AnimationTransform::compose(parent,tip));
+        check(shallow.getWorldTransform(0,world),AnimationTransform::compose(world,other));
+        rejects([&]{deep.getWorldTransform(99,world);},"invalid world bone query rejects");
+        check(deep.getWorldTransform(2,world),parent);
+        auto invalid=world;invalid.scaleX=std::numeric_limits<double>::max();
+        rejects([&]{deep.getWorldTransform(0,invalid);},"overflowing world composition rejects");
+        check(shallow.getWorldTransform(0,world),AnimationTransform::compose(world,other));
+    }
+}
+
 void pipelineAndIK() {
     using namespace pdg;
     auto rig = AnimationRigDefinition::create({{"upper",animation_NoBone,{},5}, {"lower",0,translated(5),3}, {"tip",1,translated(3),0}});
@@ -226,6 +256,7 @@ void proceduralTests() {
 }
 
 int main() {
+    worldQueryIsolation();
     targetAdapters();
     using namespace pdg;
     pipelineAndIK();
