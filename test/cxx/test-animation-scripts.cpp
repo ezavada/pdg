@@ -523,14 +523,26 @@ void propertyAnimations() {
     AnimatedBase::deleteScript("property-conflict");
 }
 void propertyCallbackGuards() {
-    Animated<> owner;float value=0;bool checked=false;
-    owner.registerAnimatedValue("value",[&]{return value;},[&](float next){
+    Animated<> owner;float value=0;bool checked=false,getterChecked=false;
+    owner.moveBy(4,0,1,linearTween);pdg_test::AnimationClock::advance(owner,1);
+    near(owner.getLocation().x,4,"ordinary animation runs without property callbacks");
+    owner.registerAnimatedValue("value",[&]{
+        rejects([&]{pdg_test::AnimationClock::advance(owner,0);},"getter cannot reenter owner update, including first registration");
+        getterChecked=true;return value;
+    },[&](float next){
         value=next;
         rejects([&]{owner.unregisterAnimatedValue("value");},"setter cannot invalidate its registration");
         rejects([&]{pdg_test::AnimationClock::advance(owner, 0);},"setter cannot reenter owner update");checked=true;
     });
     owner.animateValueTo("value",1,1,linearTween);pdg_test::AnimationClock::advance(owner, 1);
-    expect(checked,"property setter ran");near(value,1,"guarded setter receives completion");
+    expect(getterChecked && checked,"property getter and setter ran");near(value,1,"guarded setter receives completion");
+    owner.cancelSchedule().unregisterAnimatedValue("value");
+    checked=false;owner.moveBy(3,0,1,linearTween);pdg_test::AnimationClock::advance(owner,1);
+    near(owner.getLocation().x,7,"ordinary animation resumes after the last property is removed");
+    expect(!checked,"removed property callbacks stay inactive");
+    owner.registerAnimatedValue("value",value).animateValueTo("value",2,1,linearTween);
+    pdg_test::AnimationClock::advance(owner,1);
+    near(value,2,"property sampling resumes after registering again");
     owner.cancelSchedule().unregisterAnimatedValue("value");
 }
 void gridStagger() {

@@ -140,6 +140,7 @@ std::vector<const float*> AnimatedBase::animationFields() const {
     return fields;
 }
 void AnimatedBase::readAnimatedValues() {
+    if (mAnimatedValues.empty()) return;
     AnimatedValueCallbackGuard guard(this);
     for(const auto& binding:mAnimatedValues) {
         const float value=binding->getter();
@@ -148,6 +149,7 @@ void AnimatedBase::readAnimatedValues() {
     }
 }
 void AnimatedBase::writeAnimatedValues() {
+    if (mAnimatedValues.empty()) return;
     AnimatedValueCallbackGuard guard(this);
     for(const auto& binding:mAnimatedValues) {
         if(!std::isfinite(binding->value)) throw std::runtime_error("Animated property produced a nonfinite value");
