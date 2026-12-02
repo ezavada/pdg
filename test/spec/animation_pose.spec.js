@@ -359,6 +359,29 @@ describe('Animation pose', function() {
         expect(function(){sprite.addAnimationModifier(function(){},'preConstraint');}).toThrow();
         expect(function(){sprite.addAnimationModifier(function(){},0,0.5);}).toThrow();
     });
+    it('preserves owned snapshots and solved native IK when a post-constraint modifier fails', function() {
+        enable();
+        var original=sprite.getAnimationPose(),before,after,hand,retained;
+        var ik=sprite.createIK(['shoulder','forearm','hand']);
+        try {
+            ik.setTarget(new pdg.Point(10,10),pdg.partSpace_Sprite);
+            sprite.addAnimationModifier(function(view){before=view.copy();},pdg.animationStage_PreConstraint);
+            var failing=sprite.addAnimationModifier(function(view){
+                after=view.copy();hand=view.getTransform('hand',pdg.animationSpace_Rig);retained=view;
+                view.rotateLocal('shoulder',1);throw new Error('post-constraint failure');
+            },pdg.animationStage_PostConstraint);
+            var solved=sprite.getAnimationPose(),rotation=after.bones[0].rotation;
+            expect(hand.x).toBeCloseTo(10,1);expect(hand.y).toBeCloseTo(10,1);
+            expect(solved.bones[0].rotation).toBeCloseTo(rotation,6);
+            expect(sprite.getAnimationModifierError(failing)).toContain('post-constraint failure');
+            expect(function(){retained.copy();}).toThrow();
+            expect(original.bones[0].rotation).toBe(0);expect(before.bones[0].rotation).toBe(0);
+            expect(Math.abs(rotation)).toBeGreaterThan(.01);
+            ik.setTarget(new pdg.Point(12,6),pdg.partSpace_Sprite);sprite.getAnimationPose();
+            expect(after.bones[0].rotation).toBe(rotation);
+            expect(original.bones[0].rotation).toBe(0);
+        } finally {ik.dispose();}
+    });
     it('rolls back failing callbacks, blocks owner destruction, and rejects async mutation', function() {
         enable();var runs=0;
         var id=sprite.addAnimationModifier(function(view){++runs;view.rotateLocal(0,1);throw new Error('modifier failure');});

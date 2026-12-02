@@ -155,7 +155,17 @@ AnimationPipeline::evaluate(const AnimationPose &base, const AnimationTransform 
     } finish{*this};
     const AnimationModifierContext context{deltaSeconds, root, mRevision, simulationDeltaSeconds};
     bool nativeApplied=false;
-    const auto nativeConstraints=[&](){if(nativeApplied)return;nativeApplied=true;if(mNativeConstraints){auto candidate=result.copy();AnimationCallbackScope scope;mNativeConstraints(candidate,context);validatePose(candidate,root);result=std::move(candidate);}};
+    const auto nativeConstraints = [&]() {
+        if (nativeApplied) return;
+        nativeApplied = true;
+        if (mNativeConstraints) {
+            // This result remains unpublished; a native failure aborts evaluation.
+            // Script modifiers keep their own copies so failures can be skipped.
+            AnimationCallbackScope scope;
+            mNativeConstraints(result, context);
+            validatePose(result, root);
+        }
+    };
     for (const auto &entry : entries) {
         if(entry->stage==animationStage_PostConstraint)nativeConstraints();
         if (!entry->enabled)
