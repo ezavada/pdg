@@ -2224,6 +2224,10 @@ void AnimatedBase::selectScriptOperand() {
     std::erase_if(mAnimations,[&](const Animation& track){return track.operation==mAnimationOperation;});
 }
 void AnimatedBase::cancelScriptChannel(float* value) {
+    // Ordinary setters and physics publication need no channel lookup when
+    // neither this owner nor an external Troupe has a script to cancel.
+    if (mExternalScriptExecutions.empty() &&
+        (!mScripts || mScripts->recording || mScripts->executions.empty())) return;
     const auto externalFields=animationFields(); const auto externalField=std::find(externalFields.begin(),externalFields.end(),value);
     if(externalField!=externalFields.end()) for(const auto& weak:mExternalScriptExecutions) if(auto entry=weak.lock();entry && *entry)
         (*entry)->cancelChannel(static_cast<unsigned>(externalField-externalFields.begin()),mScriptAcquiring);

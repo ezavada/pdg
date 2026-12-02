@@ -17,6 +17,45 @@ void near(double actual,double expected,const char* message) {
 template<class F> void rejects(F action,const char* message) {
     ++checks; try {action();} catch(const std::exception&) {return;} throw std::runtime_error(message);
 }
+struct ChannelLookupProbe : Animated<> {
+    mutable int fieldLookups=0;
+    std::vector<const float*> tweenFields() const override {
+        ++fieldLookups;
+        return Animated<>::tweenFields();
+    }
+    void cancelMotion() { cancelProgrammedMotion(); }
+};
+void motionCancellation() {
+    ChannelLookupProbe idle;
+    idle.setMovement(2,3).setSpin(4).moveTo(10,20,1,linearTween);
+    idle.fieldLookups=0;
+    idle.cancelMotion();
+    expect(idle.fieldLookups==0,"motion cancellation without scripts avoids enumerating animation fields");
+    pdg_test::AnimationClock::advance(idle,1);
+    near(idle.getLocation().x,0,"motion cancellation still clears ordinary position tracks");
+    near(idle.getLocation().y,0,"motion cancellation still clears vertical movement");
+    near(idle.getRotation(),0,"motion cancellation still clears programmed spin");
+
+    AnimatedBase::defineScript("scripts-cancel-motion").moveBy(10,0,1,linearTween)
+        .andAlso().rotateBy(1,1,linearTween).endScript();
+    ChannelLookupProbe local;
+    local.playScript("scripts-cancel-motion");
+    pdg_test::AnimationClock::advance(local,.25);
+    local.cancelMotion();
+    pdg_test::AnimationClock::advance(local,.5);
+    near(local.getLocation().x,2.5,"motion cancellation interrupts a local script position channel");
+    near(local.getRotation(),.25,"motion cancellation interrupts a local script rotation channel");
+
+    ChannelLookupProbe member;
+    Troupe troupe;
+    troupe.add(member).playScript("scripts-cancel-motion");
+    pdg_test::AnimationClock::advance(troupe,.25);
+    member.cancelMotion();
+    pdg_test::AnimationClock::advance(troupe,.5);
+    near(member.getLocation().x,2.5,"motion cancellation interrupts externally owned script movement");
+    near(member.getRotation(),.25,"motion cancellation interrupts externally owned script rotation");
+    AnimatedBase::deleteScript("scripts-cancel-motion");
+}
 void deleteDefinitions() {
     auto& definition=AnimatedBase::defineScript("scripts-delete");
     definition.moveBy(10,0,1,linearTween).endScript();
@@ -510,7 +549,7 @@ void gridStagger() {
     singleton.moveBy(10,0,1,linearTween).stagger(10,options);pdg_test::AnimationClock::advance(singleton, .5);near(single.getLocation().x,5,"singleton configured stagger starts immediately");
 }
 int main() {
-    try { propertyCallbackGuards(); propertyAnimations(); gridStagger(); subdividedCompletion(); deleteDefinitions(); unsupportedOperations(); definitions(); composition(); branches(); controlsAndClocks(); liveControlsAndCopies(); sharedClockAndOwnership(); lateConstruction(); seriesAndMarks(); lifecycleHandlers(); customEvents(); troupes(); staggering(); validation();
+    try { motionCancellation(); propertyCallbackGuards(); propertyAnimations(); gridStagger(); subdividedCompletion(); deleteDefinitions(); unsupportedOperations(); definitions(); composition(); branches(); controlsAndClocks(); liveControlsAndCopies(); sharedClockAndOwnership(); lateConstruction(); seriesAndMarks(); lifecycleHandlers(); customEvents(); troupes(); staggering(); validation();
         std::cout<<checks<<" animation script checks passed\n"; return 0;
     } catch(const std::exception& error) { std::cerr<<error.what()<<'\n'; return 1; }
 }
