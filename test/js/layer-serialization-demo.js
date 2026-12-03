@@ -6,7 +6,7 @@ if (typeof pdg === 'undefined') global.pdg = require('pdg');
 
 const automated = process.argv.includes('--ui-test');
 const width = 1160, height = 900;
-const port = pdg.gfx.createWindowPort(new pdg.Rect(width, height), 'PDG — live layer serialization');
+const port = pdg.gfx.createWindowPort(new pdg.Rect(width, height).center(pdg.gfx.getScreenBounds()), 'PDG — live layer serialization');
 pdg.gfx.setTargetFPS(60);
 const P = (x, y) => new pdg.Point(x, y);
 const R = (l, t, r, b) => new pdg.Rect(l, t, r, b);

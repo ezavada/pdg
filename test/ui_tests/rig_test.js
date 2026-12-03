@@ -15,7 +15,7 @@ const P = (x,y) => new pdg.Point(x,y);
 const R = (l,t,r,b) => new pdg.Rect(l,t,r,b);
 const fill = color => new pdg.Attributes().fillColor(color);
 const stroke = color => new pdg.Attributes().lineColor(color).lineThickness(1);
-const port = pdg.gfx.createWindowPort(new pdg.Rect(1180,800), 'PDG - Rig');
+const port = pdg.gfx.createWindowPort(new pdg.Rect(1180,800).center(pdg.gfx.getScreenBounds()), 'PDG - Rig');
 pdg.gfx.setTargetFPS(60);
 const layer = pdg.createSpriteLayer(port);
 layer.setUseChipmunkPhysics(true);

@@ -262,8 +262,9 @@ page name, or `suite/page`. Selecting a suite limits navigation to that suite;
 multiple suite names combine their pages in catalog order. Each new page starts
 with fresh runtime state, including when navigating back. Pages remain visible
 until you navigate; `--automated` runs a finite smoke sequence and exits.
-Windows created with only a size are centered on the primary screen; explicit
-positions used by the multi-monitor tests are preserved.
+Demo windows open centered on the primary screen, including direct script and
+automated launches. The interactive launcher also centers UI windows created
+with only a size; explicit positions used by multi-monitor tests are preserved.
 
 The camera page uses a smooth full-range cloud mask for luma fade, so reveal
 progress remains visible throughout the transition. Whip pans take 0.325 seconds.

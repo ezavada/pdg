@@ -2,7 +2,7 @@
 'use strict';
 module.exports=function(pdg,mode){
     const session=pdg.visualTestSession,interactive=!!session||process.argv.indexOf('--ui-test')<0;
-    const port=pdg.gfx.createWindowPort(new pdg.Rect(1100,760),mode==='jiggle'?'Spring tide — PDG jiggle':'Abyssal reach — PDG FABRIK');
+    const port=pdg.gfx.createWindowPort(new pdg.Rect(1100,760).center(pdg.gfx.getScreenBounds()),mode==='jiggle'?'Spring tide — PDG jiggle':'Abyssal reach — PDG FABRIK');
     pdg.gfx.setTargetFPS(60);
     const layer=pdg.createSpriteLayer(port);layer.setUseChipmunkPhysics(false);
     const clock=layer.createSprite(),P=(x,y)=>new pdg.Point(x,y),fill=c=>new pdg.Attributes().fillColor(c);

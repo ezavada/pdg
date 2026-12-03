@@ -30,7 +30,7 @@
     }
     var settingsPath=typeof process!=='undefined' && process.env.PDG_INPUT_DEMO_SETTINGS || 'input-demo-controls.json';
     var saved=load();if(saved)input.importOverrides(saved);
-    var port=pdg.gfx.createWindowPort(new pdg.Rect(640,480),'PDG input actions');pdg.gfx.setTargetFPS(60);
+    var port=pdg.gfx.createWindowPort(new pdg.Rect(640,480).center(pdg.gfx.getScreenBounds()),'PDG input actions');pdg.gfx.setTargetFPS(60);
     var paused=false,capturing=false,label='Space',notice='',x=320,y=240,jump=0,frames=0,jumps=0;
     if(saved){var settings=JSON.parse(saved);settings.overrides.forEach(function(entry){if(entry.context==='input-demo' && entry.action==='jump' && entry.slot==='keyboard')label=entry.binding?input.bindingLabel(entry.binding):'(unbound)';});}
     function update() {

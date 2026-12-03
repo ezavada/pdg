@@ -6,7 +6,7 @@ const interactive=process.argv.includes('--wait');
 const P=(x,y)=>new pdg.Point(x,y),R=(l,t,r,b)=>new pdg.Rect(l,t,r,b);
 const fill=color=>new pdg.Attributes().fillColor(color);
 const stroke=(color,width=1)=>new pdg.Attributes().lineColor(color).lineThickness(width);
-const port=pdg.gfx.createWindowPort(new pdg.Rect(1100,800),'PDG - Wheel and chains');
+const port=pdg.gfx.createWindowPort(new pdg.Rect(1100,800).center(pdg.gfx.getScreenBounds()),'PDG - Wheel and chains');
 pdg.gfx.setTargetFPS(60);
 const layer=pdg.createSpriteLayer(port);
 layer.setUseChipmunkPhysics(true);layer.setGravity(981);layer.setDamping(1);layer.enableCollisions();

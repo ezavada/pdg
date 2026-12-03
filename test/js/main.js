@@ -185,6 +185,7 @@ function SetUpSpriteWorld() {
         console.log("  creating full screen port "+r);
 		gPort = pdg.gfx.createFullScreenPort(r);
 	} else {
+        r.center(pdg.gfx.getScreenBounds());
         console.log("  creating window port "+r);
 		gPort = pdg.gfx.createWindowPort(r, "PDG Simple Sprite Test");
 	}

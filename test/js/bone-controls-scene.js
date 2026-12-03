@@ -3,7 +3,7 @@
 const {bones,clips,artwork,artworkAt,artworkUnitsPerCm}=require('../data/human-rig/human');
 module.exports=function(pdg,interactive){
     const session=pdg.visualTestSession;
-    const port=pdg.gfx.createWindowPort(new pdg.Rect(1000,760),'Human bone controls');
+    const port=pdg.gfx.createWindowPort(new pdg.Rect(1000,760).center(pdg.gfx.getScreenBounds()),'Human bone controls');
     pdg.gfx.setTargetFPS(60);
     const layer=pdg.createSpriteLayer(port);layer.setUseChipmunkPhysics(false);
     const P=(x,y)=>new pdg.Point(x,y);

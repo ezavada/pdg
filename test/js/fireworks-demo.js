@@ -3,7 +3,7 @@
     'use strict';
     global._pdgNoAutoExit=true;
     const interactive=!!pdg.visualTestSession || process.argv.includes('--wait');
-    const port=pdg.gfx.getMainPort() || pdg.gfx.createWindowPort(new pdg.Rect(1100,760),'Overhead: spatial fireworks');
+    const port=pdg.gfx.getMainPort() || pdg.gfx.createWindowPort(new pdg.Rect(1100,760).center(pdg.gfx.getScreenBounds()),'Overhead: spatial fireworks');
     const area=port.getDrawingArea(),w=area.width(),h=area.height();
     const scene=new pdg.Scene(),hud=new pdg.Scene();
     const layer=scene.createSpriteLayer(),overlay=hud.createSpriteLayer();
