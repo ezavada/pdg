@@ -54,7 +54,9 @@ int main() {
         expect(!gfx.getMainPort() && gfx.getAllActivePorts().empty(), "failed factories leave no registered ports");
         expect(uninitializedCalls == 0, "failure paths avoid GLFW calls requiring initialization");
         glfwInitHint(GLFW_PLATFORM, GLFW_ANY_PLATFORM);
-        glfwSetErrorCallback(nullptr);
+        glfwSetErrorCallback([](int code, const char* description) {
+            std::cerr << "GLFW error " << code << ": " << description << '\n';
+        });
     } catch (const std::exception& e) { std::cerr << e.what() << '\n'; return 1; }
     if (!glfwInit()) { std::cout << "No graphics display; run under xvfb-run\n"; return 77; }
     int monitorCount = 0;
@@ -70,6 +72,8 @@ int main() {
         expect(!gfx.requestWindowFocus(), "no main window rejects focus request");
         auto* surface = gfx.createOffscreenPort(pdg::Rect(16,16));
         expect(surface, "offscreen surface created");
+        const auto* renderer = glGetString(GL_RENDERER);
+        std::cout << "OpenGL renderer: " << (renderer ? reinterpret_cast<const char*>(renderer) : "unavailable") << '\n';
         expect(!gfx.requestWindowFocus(surface), "offscreen port rejects focus request");
         expect(!gfx.isApplicationFocused(), "offscreen-only graphics must be unfocused");
         auto* first = static_cast<pdg::PortImpl*>(gfx.createWindowPort(pdg::Rect(120,80), "PDG first focus window"));

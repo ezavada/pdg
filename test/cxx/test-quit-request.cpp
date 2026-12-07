@@ -53,6 +53,9 @@ int main(int argc,char** argv) {
         const bool nativeClose = desktop && std::strcmp(desktop, "1") == 0;
         bool nativeCloseVerified = false;
         if(mode=="window") {
+            glfwSetErrorCallback([](int code, const char* description) {
+                std::cerr << "GLFW error " << code << ": " << description << '\n';
+            });
             if(!glfwInit()){std::cout<<"No graphics display; run window test under xvfb-run\n";return 77;}
             int count=0;glfwGetMonitors(&count);if(!count){std::cout<<"No connected graphics display\n";return 77;}
         }
@@ -67,6 +70,8 @@ int main(int argc,char** argv) {
         if(mode=="window") {
             auto* port=static_cast<pdg::PortImpl*>(pdg::GraphicsManager::instance().createWindowPort(pdg::Rect(160,100),"PDG Quit Request Tests"));
             expect(port,"test window created");window=static_cast<GLFWwindow*>(port->mPlatformWindowRef);
+            const auto* renderer=glGetString(GL_RENDERER);
+            std::cout<<"OpenGL renderer: "<<(renderer?reinterpret_cast<const char*>(renderer):"unavailable")<<'\n';
         }
         const auto request=[&] {
             if(!window)return pdg::main_requestQuit();

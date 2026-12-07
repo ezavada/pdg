@@ -7,6 +7,12 @@ on:
         description: Version to validate (vMAJOR.MINOR.PATCH); manual runs do not publish
         required: true
         type: string
+      target:
+        description: Platform to validate; manual runs do not publish
+        required: true
+        default: all
+        type: choice
+        options: [all, linux, windows, macos, emscripten, docs]
   push:
     tags:
       - "v*.*.*"
@@ -19,6 +25,7 @@ env:
 
 jobs:
   linux:
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'linux'
     strategy:
       fail-fast: false
       matrix:
@@ -68,6 +75,7 @@ jobs:
           if-no-files-found: error
 
   macos:
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'macos'
     runs-on: macos-15
     env:
       MACOSX_DEPLOYMENT_TARGET: '14.0'
@@ -100,6 +108,7 @@ jobs:
           if-no-files-found: error
 
   windows:
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'windows'
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
@@ -123,9 +132,29 @@ jobs:
         uses: ./.github/actions/node-build
         with:
           runner-image: windows-2022
+      - name: Install software OpenGL for Windows graphics tests
+        shell: pwsh
+        run: |
+          ./.github/scripts/install-windows-opengl.ps1 -DestinationDirectory @(
+            'build/win32/x86_64/pdg/src/Release',
+            'build/win32/x86_64/pdg/src/Debug',
+            'test'
+          )
       - name: Build, test, and package
         shell: pwsh
         run: ./tools/release-windows.ps1 -Tag $env:RELEASE_TAG
+      - name: Verify software OpenGL is excluded from release ZIPs
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          foreach ($asset in Get-ChildItem artifacts/release/*.zip) {
+            $zip = [IO.Compression.ZipFile]::OpenRead($asset.FullName)
+            try {
+              if ($zip.Entries.FullName -match '(^|[/\\])(opengl32|libglapi|libgallium_wgl)\.dll$') {
+                throw "Test renderer found in release asset: $($asset.Name)"
+              }
+            } finally { $zip.Dispose() }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: windows-release-assets
@@ -135,6 +164,7 @@ jobs:
           if-no-files-found: error
 
   emscripten:
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'emscripten'
     runs-on: macos-15
     env:
       MACOSX_DEPLOYMENT_TARGET: '14.0'
@@ -176,6 +206,7 @@ jobs:
           if-no-files-found: error
 
   docs:
+    if: github.event_name != 'workflow_dispatch' || inputs.target == 'all' || inputs.target == 'docs'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
