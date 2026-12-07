@@ -14,10 +14,16 @@ if(pdg_net_crypto STREQUAL "AUTO")
     endif()
 endif()
 set(pdg_net_args -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE} -DPDG_NATIVE_NETWORK_CRYPTO=${pdg_net_crypto})
+set(pdg_net_initial_cache "")
 if(pdg_net_crypto STREQUAL "OPENSSL")
     find_package(OpenSSL 1.1.1 REQUIRED)
-    foreach(name OPENSSL_INCLUDE_DIR OPENSSL_CRYPTO_LIBRARY OPENSSL_SSL_LIBRARY)
-        list(APPEND pdg_net_args "-D${name}=${${name}}")
+    # MSVC discovery can return optimized/debug lists. Preserve those lists and
+    # paths containing spaces in a cache script rather than splitting CMAKE_ARGS.
+    foreach(name OPENSSL_INCLUDE_DIR OPENSSL_CRYPTO_LIBRARY OPENSSL_SSL_LIBRARY
+        LIB_EAY_RELEASE LIB_EAY_DEBUG SSL_EAY_RELEASE SSL_EAY_DEBUG)
+        if(DEFINED ${name} AND NOT "${${name}}" STREQUAL "")
+            string(APPEND pdg_net_initial_cache "set(${name} [==[${${name}}]==] CACHE STRING \"\" FORCE)\n")
+        endif()
     endforeach()
 endif()
 foreach(name CMAKE_C_COMPILER CMAKE_CXX_COMPILER CMAKE_OSX_SYSROOT CMAKE_OSX_ARCHITECTURES CMAKE_OSX_DEPLOYMENT_TARGET CMAKE_TOOLCHAIN_FILE)
@@ -29,12 +35,19 @@ if(DEFINED CMAKE_MSVC_RUNTIME_LIBRARY)
     # Preserve the literal configuration expression. ExternalProject evaluates
     # expressions in CMAKE_ARGS during the first configure and would otherwise
     # cache that configuration's CRT for every subsequent build configuration.
-    set(pdg_net_runtime_cache "${CMAKE_CURRENT_BINARY_DIR}/pdg-native-network-runtime.cmake")
-    file(WRITE "${pdg_net_runtime_cache}"
+    string(APPEND pdg_net_initial_cache
         "set(CMAKE_MSVC_RUNTIME_LIBRARY [==[${CMAKE_MSVC_RUNTIME_LIBRARY}]==] CACHE STRING \"\" FORCE)\n")
-    list(APPEND pdg_net_args -C "${pdg_net_runtime_cache}")
 endif()
-foreach(name PICOQUIC PICOTLS MBEDTLS)
+if(NOT pdg_net_initial_cache STREQUAL "")
+    set(pdg_net_cache_file "${CMAKE_CURRENT_BINARY_DIR}/pdg-native-network-config.cmake")
+    file(WRITE "${pdg_net_cache_file}" "${pdg_net_initial_cache}")
+    list(APPEND pdg_net_args -C "${pdg_net_cache_file}")
+endif()
+set(pdg_net_source_overrides PICOQUIC PICOTLS)
+if(pdg_net_crypto STREQUAL "MBEDTLS")
+    list(APPEND pdg_net_source_overrides MBEDTLS)
+endif()
+foreach(name IN LISTS pdg_net_source_overrides)
     if(DEFINED FETCHCONTENT_SOURCE_DIR_${name})
         list(APPEND pdg_net_args "-DFETCHCONTENT_SOURCE_DIR_${name}=${FETCHCONTENT_SOURCE_DIR_${name}}")
     endif()

@@ -131,7 +131,9 @@ if(WIN32)
     target_compile_definitions(picotls-core PRIVATE _WINDOWS _CRT_SECURE_NO_WARNINGS)
     target_compile_definitions(picotls-minicrypto PRIVATE _WINDOWS _CRT_SECURE_NO_WARNINGS)
     if(TARGET picotls-openssl)
-        target_compile_definitions(picotls-openssl PRIVATE _WINDOWS _CRT_SECURE_NO_WARNINGS)
+        # PDG does not use OpenSSL async signing. Its Picotls descriptor adapter
+        # otherwise truncates Windows HANDLE values to int; match node-gyp.
+        target_compile_definitions(picotls-openssl PRIVATE _WINDOWS _CRT_SECURE_NO_WARNINGS OPENSSL_NO_ASYNC)
     endif()
 endif()
 find_package(Threads REQUIRED)

@@ -44,7 +44,11 @@ foreach(name CMAKE_C_COMPILER CMAKE_CXX_COMPILER CMAKE_OSX_SYSROOT CMAKE_OSX_ARC
     endif()
 endforeach()
 # Optional source overrides support offline builds without sharing platform objects.
-foreach(name PICOQUIC PICOTLS MBEDTLS)
+set(pdg_wt_source_overrides PICOQUIC PICOTLS)
+if(PDG_WEBTRANSPORT_CRYPTO STREQUAL "MBEDTLS")
+    list(APPEND pdg_wt_source_overrides MBEDTLS)
+endif()
+foreach(name IN LISTS pdg_wt_source_overrides)
     if(DEFINED FETCHCONTENT_SOURCE_DIR_${name})
         list(APPEND pdg_wt_args "-DFETCHCONTENT_SOURCE_DIR_${name}=${FETCHCONTENT_SOURCE_DIR_${name}}")
     endif()
