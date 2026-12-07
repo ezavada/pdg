@@ -38,6 +38,11 @@ The build helper retains its 60-minute default outside this action; explicit
 overrides must be whole minutes between 1 and 300. The first uncached run must
 finish Node successfully before there is anything to restore.
 
+The Windows helper adds `Synchronization.lib` through a temporary `LINK` option
+for Node's Rust/Temporal code and its `mksnapshot` host tool. It preserves caller
+link options and restores the environment after the build. PDG's native Windows
+target links the same SDK library explicitly; no Node submodule patch is needed.
+
 [GitHub cache access is scoped to the current or default branch](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache).
 For reuse across release tags, run manual Release validation on the default branch
 after merging the candidate, with the intended version tag as its input. This

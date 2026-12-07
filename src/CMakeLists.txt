@@ -1061,6 +1061,8 @@ IF( WIN32 )
 		${PDG_NODE_RELEASE_DIR}/lib/liblief.lib
 		${PDG_NODE_RELEASE_DIR}/lib/node_crates.lib
 		ntdll
+		# Rust std uses the Windows address-wait APIs through this SDK library.
+		synchronization
 		${PDG_NODE_RELEASE_DIR}/lib/libuv.lib
 		${PDG_NODE_RELEASE_DIR}/lib/uvwasi.lib
 		${PDG_NODE_RELEASE_DIR}/lib/icui18n.lib

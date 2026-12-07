@@ -33,6 +33,7 @@ function Write-Error-Status { param($Message) $script:messages += $Message }
 function Find-NodePython { return $null }
 function Start-Process {
     param($FilePath, $ArgumentList, [switch]$PassThru, [switch]$NoNewWindow)
+    $script:compilerLink = $env:LINK
     $process = [pscustomobject]@{Handle=0; ExitCode=1}
     $process | Add-Member ScriptMethod WaitForExit {
         param($milliseconds)
@@ -44,6 +45,8 @@ function Start-Process {
 $temporary = Join-Path ([IO.Path]::GetTempPath()) ('pdg-node-budget-' + [guid]::NewGuid())
 $originalTimeout = $env:PDG_NODE_BUILD_TIMEOUT_MINUTES
 $originalProcessors = $env:NUMBER_OF_PROCESSORS
+$originalLink = $env:LINK
+$env:LINK = '/NOLOGO'
 New-Item -ItemType Directory -Path (Join-Path $temporary 'deps/node/src') -Force | Out-Null
 [IO.File]::WriteAllText((Join-Path $temporary 'deps/node/src/node_version.h'),
     "#define NODE_MAJOR_VERSION 26`n#define NODE_MINOR_VERSION 13`n#define NODE_PATCH_VERSION 1`n")
@@ -53,6 +56,7 @@ try {
     foreach ($minutes in @('', '180', '300', '0', '-1', '1.5', '301', 'invalid')) {
         $env:PDG_NODE_BUILD_TIMEOUT_MINUTES = $minutes
         $script:waitBudget = $null
+        $script:compilerLink = $null
         $script:messages = @()
         $status = Build-Node -Config Release -MSBUILD_PATH 'unused'
         if ($status -ne 1) { throw "Unexpected fake-build result for '$minutes': $status" }
@@ -60,15 +64,21 @@ try {
             $expected = if ($minutes) { [int]$minutes * 60000 } else { 3600000 }
             if ($script:waitBudget -ne $expected) { throw "Incorrect wait budget for '$minutes'" }
             if ($env:NUMBER_OF_PROCESSORS -ne $originalProcessors) { throw 'Processor count was not restored' }
+            if ($script:compilerLink -ne '/NOLOGO /DEFAULTLIB:Synchronization.lib') {
+                throw 'Node compiler did not inherit the SDK synchronization library and caller LINK options'
+            }
+            if ($env:LINK -ne '/NOLOGO') { throw 'Caller LINK options were not restored' }
         } else {
             if ($null -ne $script:waitBudget) { throw "Invalid budget '$minutes' reached the compiler" }
             if (-not ($script:messages -match 'integer between 1 and 300')) { throw 'Missing invalid-budget diagnostic' }
         }
     }
     Write-Output 'PASS: Windows Node cold-build timeout defaults, CI override and invalid budgets'
+    Write-Output 'PASS: Windows Node SDK synchronization linkage and caller environment restoration'
 } finally {
     Pop-Location
     $env:PDG_NODE_BUILD_TIMEOUT_MINUTES = $originalTimeout
     $env:NUMBER_OF_PROCESSORS = $originalProcessors
+    $env:LINK = $originalLink
     Remove-Item $temporary -Recurse -Force
 }

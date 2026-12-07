@@ -567,13 +567,18 @@ function Build-Node {
             Write-Warning-Status "Could not find Python 3.10-3.15 before running Node.js vcbuild.bat"
         }
         
+        $originalProcessors = $env:NUMBER_OF_PROCESSORS
+        $originalLink = $env:LINK
         Push-Location "deps\node"
         try {
             # Keep the build single-threaded, but let vcbuild regenerate project files when needed.
             Write-Status "Running: cmd /c vcbuild.bat nosign v8temporal" "Gray"
             Write-Status "Using single-threaded build to prevent MSBuild hanging issues" "Yellow"
-            $originalProcessors = $env:NUMBER_OF_PROCESSORS
             $env:NUMBER_OF_PROCESSORS = "1"
+            # Rust's Windows standard library uses WaitOnAddress/WakeByAddress*.
+            # Node's GYP link settings omit their SDK import library. Both MSVC
+            # and lld-link consume LINK, including the mksnapshot host tool.
+            $env:LINK = "$originalLink /DEFAULTLIB:Synchronization.lib".Trim()
             $process = Start-Process -FilePath "cmd" -ArgumentList @("/c", "vcbuild.bat", "nosign", "v8temporal") -PassThru -NoNewWindow
             $timeout = $nodeTimeoutMinutes * 60 * 1000
             # Open the process handle before a timed wait so ExitCode remains available
@@ -593,9 +598,6 @@ function Build-Node {
                 $BUILD_STATUS = 1
             }
             
-            # Restore original processor count
-            $env:NUMBER_OF_PROCESSORS = $originalProcessors
-            
             if ($BUILD_STATUS -eq 0) {
                 # Cargo's archive lives in the generated-source tree, outside lib/.
                 $rustArchive = Get-ChildItem -Path "out\$Config\obj" -Filter node_crates.lib -Recurse |
@@ -613,6 +615,8 @@ function Build-Node {
             }
         }
         finally {
+            $env:NUMBER_OF_PROCESSORS = $originalProcessors
+            $env:LINK = $originalLink
             Pop-Location
         }
         
