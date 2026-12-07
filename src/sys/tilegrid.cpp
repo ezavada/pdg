@@ -28,7 +28,8 @@ bool TileGrid::alphaCurrent()const{
 #ifndef PDG_NO_GUI
     if(static_cast<ImageOpenGL*>(sheet)->mOffscreen)return false; // live surfaces cannot prove future coverage
 #endif
-    return sheet->getWidth()==int64_t(sourceWidth)*(1u<<(encoding.indexBits/2))&&sheet->getHeight()==int64_t(sourceHeight)*(1u<<(encoding.indexBits/2));
+    const int64_t side=int64_t(1)<<(encoding.indexBits/2);
+    return sheet->getWidth()==int64_t(sourceWidth)*side&&sheet->getHeight()==int64_t(sourceHeight)*side;
 }
 HexCoord TileGrid::pick(Point p)const{
     if(hex)return layout.pick(p);

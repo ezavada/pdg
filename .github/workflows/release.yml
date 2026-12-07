@@ -136,18 +136,35 @@ jobs:
 
   emscripten:
     runs-on: macos-15
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '14.0'
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-      - name: Install Emscripten
-        run: brew install emscripten
+      - name: Install Emscripten and native test certificate tools
+        run: |
+          brew install emscripten openssl@3
+          echo "OPENSSL=$(brew --prefix openssl@3)/bin/openssl" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
       - run: npm ci --prefix tools/typescript --ignore-scripts
       - name: Check API metadata and binding generation
         run: ./test/tools api-contracts interface-metadata emscripten-generation
+      - name: Prepare pinned WebTransport sources
+        env:
+          PDG_WEBTRANSPORT_DESTINATION: ${{ github.workspace }}/build/webtransport/sources
+        run: node tools/node-pdg/prepare-webtransport.js
+      - name: Restore or build pinned Node for the native echo host
+        uses: ./.github/actions/node-build
+        with:
+          runner-image: macos-15
+      - name: Build native browser-networking echo host
+        run: |
+          make -j3 pdg
+          test -x "$GITHUB_WORKSPACE/pdg"
+          echo "PDG_EXECUTABLE=$GITHUB_WORKSPACE/pdg" >> "$GITHUB_ENV"
       - name: Build, test, and package
         run: ./tools/release-emscripten.sh --tag "$RELEASE_TAG"
       - uses: actions/upload-artifact@v4

@@ -31,7 +31,15 @@ bool utf8(const std::string& value){
 void textValid(const std::string& value){if(value.find('\0')!=std::string::npos || !utf8(value))throw std::invalid_argument("Network strings require UTF-8 without embedded NUL");}
 void jsonValid(const std::string& value){textValid(value);if(!nlohmann::json::accept(value))throw std::invalid_argument("Invalid JSON message");}
 void durationValid(std::chrono::milliseconds value,bool zero=false){if(value.count()<(zero?0:1) || value.count()>0xffffffff)throw std::invalid_argument("Invalid network timeout");}
-Bytes commandFrame(char cmd,const std::string& text){if(text.size()>65535)throw std::invalid_argument("Handshake command exceeds limit");Bytes out{static_cast<uint8_t>(cmd)};appendNumber(out,text.size(),2);out.insert(out.end(),text.begin(),text.end());return out;}
+Bytes commandFrame(char cmd,const std::string& text){
+    if(text.size()>65535)throw std::invalid_argument("Handshake command exceeds limit");
+    Bytes out(3+text.size());
+    out[0]=static_cast<uint8_t>(cmd);
+    out[1]=static_cast<uint8_t>(text.size()>>8);
+    out[2]=static_cast<uint8_t>(text.size());
+    std::copy(text.begin(),text.end(),out.begin()+3);
+    return out;
+}
 std::string derivedUrl(const NetConnectOptions& opts,const char* scheme){auto host=opts.host;if(host.empty() || !opts.webPort || opts.webPath.empty() || opts.webPath.front()!='/')throw std::invalid_argument("Invalid web endpoint");if(host.find(':')!=std::string::npos && host.front()!='[')host="["+host+"]";return std::string(scheme)+"://"+host+":"+std::to_string(opts.webPort)+opts.webPath;}
 }
 struct NetCodec {

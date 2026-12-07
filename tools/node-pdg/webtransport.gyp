@@ -17,6 +17,9 @@
           "defines": [
             "_WINDOWS",
             "_CRT_SECURE_NO_WARNINGS",
+            # Picotls async signing exposes an int fd, not a Windows HANDLE.
+            # PDG uses synchronous signing; keep that unused path out of this build.
+            "OPENSSL_NO_ASYNC",
             "NOMINMAX"
           ],
           "include_dirs": [
@@ -78,6 +81,8 @@
       },
       "type": "static_library",
       "conditions": [
+        # Pinned Picoquic sources retain unsigned limit checks.
+        ["OS==\"linux\" and clang==0", {"cflags": ["-Wno-type-limits"]}],
         [
           "pdg_webtransport_crypto==\"openssl\"",
           {
@@ -129,6 +134,8 @@
       },
       "type": "static_library",
       "conditions": [
+        # Pinned Picoquic sources retain unsigned limit checks.
+        ["OS==\"linux\" and clang==0", {"cflags": ["-Wno-type-limits"]}],
         [
           "pdg_webtransport_crypto==\"openssl\"",
           {
@@ -226,6 +233,10 @@
       },
       "type": "static_library",
       "conditions": [
+        # The pinned upstream sources use the ANSI Winsock entry point.
+        ["OS==\"win\"", {"defines": ["_WINSOCK_DEPRECATED_NO_WARNINGS"]}],
+        # Scope upstream signed-size and fallthrough diagnostics to Picoquic.
+        ["OS==\"linux\" and clang==0", {"cflags": ["-Wno-type-limits", "-Wno-sign-compare", "-Wno-implicit-fallthrough"]}],
         [
           "pdg_webtransport_crypto==\"openssl\"",
           {
@@ -543,6 +554,8 @@
         "GCC_ENABLE_CPP_EXCEPTIONS": "YES"
       },
       "conditions": [
+        # Match the GCC addon policy for compact bridge statements.
+        ["OS==\"linux\" and clang==0", {"cflags_cc": ["-Wno-misleading-indentation"]}],
         [
           "OS==\"win\"",
           {
@@ -555,9 +568,6 @@
             ],
             "msvs_settings": {
               "VCCLCompilerTool": {
-                "AdditionalOptions": [
-                  "/std:c++17"
-                ],
                 "ExceptionHandling": 1
               }
             },

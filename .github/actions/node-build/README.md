@@ -1,6 +1,6 @@
 # Native Node build cache
 
-The Linux (x86_64 and arm64), macOS and Windows release jobs use this composite
+The Linux (x86_64 and arm64), macOS, Windows and Emscripten release jobs use this composite
 action after toolchain/dependency installation and WebTransport source preparation.
 It restores Node before native configuration, runs the existing Node build helper
 even on a cache hit, verifies the artifacts, then saves immediately. Later PDG
@@ -23,8 +23,12 @@ a successful build and verification can reach the cache save step.
 
 Configuration still runs on a hit to recreate the `deps/node/out` link/junction,
 generated makefiles and tool paths. PDG Release and Debug both use Release Node
-dependencies. Browser and documentation jobs use setup-node and do not compile
-native Node; they do not need this cache. The TypeScript job's npm cache is separate.
+dependencies. The Emscripten job also builds a native PDG executable to host
+the browser WebSocket/WebTransport tests; it uses the macOS Node cache and passes
+that executable through `PDG_EXECUTABLE`. Documentation uses setup-node without
+compiling native Node. The TypeScript job's npm cache is separate.
+The browser job selects Homebrew's OpenSSL CLI for its native host's TLS test
+certificates through `OPENSSL`.
 
 POSIX CI builds use two compiler jobs to fit the V8 build within hosted-runner
 memory. Local builds can set `PDG_NODE_BUILD_JOBS` to control parallelism.

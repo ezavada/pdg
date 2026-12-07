@@ -43,19 +43,22 @@ compile-verbose:
 	node-gyp -verbose build
 
 check-dylib:
-    # Node supplies OpenSSL, zlib and Node/V8 APIs. Compare actual host exports
-    # so expected imports stay quiet and unexpected dynamic lookups remain visible.
+    # Compare actual Node exports (and ELF dependency exports) so expected imports
+    # stay quiet and unexpected dynamic lookups remain visible.
     ifeq ($(PLATFORM),Darwin)
 	    -@{ nm -gUj "$(PDG_NODE)" | awk '{ print "NODE_EXPORT", $$0 }'; \
 		    nm -mu "$(PDG_ROOT)/node_modules/pdg/build/Release/pdg.node"; \
 		    } | awk '$$1 == "NODE_EXPORT" { exports[$$2] = 1; next } \
 		        /\(dynamically looked up\)/ && !($$3 in exports)'
     else
-	    -@nm -u $(PDG_ROOT)/node_modules/pdg/build/Release/pdg.node | grep -v "@@" | grep -v "_ZNK2v8" \
-		    | grep -v "_ZN4node" | grep -v "_ZN2v8" | grep -v " ev_" | grep -v " EVP_" | grep -v " deflate" | grep -v " inflate" \
-			| grep -v "@GLIBC" | grep -v "@GCC" | grep -v "@CXXABI" \
-			| grep -v "^[ \t]*w " | grep -v "node_module_register" \
-			| awk '!/[[:space:]]compress2$$/'
+	    -@{ { nm -D --defined-only "$(PDG_NODE)"; \
+		        ldd "$(PDG_ROOT)/node_modules/pdg/build/Release/pdg.node" \
+		            | awk '$$2 == "=>" && $$3 ~ /^\// { sub(/^[^=]*=>[[:space:]]*/, ""); sub(/[[:space:]]+\(0x[[:xdigit:]]+\)$$/, ""); print }' \
+		            | while IFS= read -r library; do nm -D --defined-only "$$library"; done; \
+		        } | awk '{ symbol = $$NF; sub(/@.*/, "", symbol); print "NODE_EXPORT", symbol }'; \
+		    nm -u "$(PDG_ROOT)/node_modules/pdg/build/Release/pdg.node"; \
+		    } | awk '$$1 == "NODE_EXPORT" { exports[$$2] = 1; next } \
+		        $$1 == "U" && $$2 !~ /@/ && !($$2 in exports)'
     endif
 
 test: 

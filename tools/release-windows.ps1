@@ -81,13 +81,13 @@ try {
 
     & ctest --test-dir $mainBuildDir --build-config Release --output-on-failure
     if ($LASTEXITCODE -ne 0) { throw "Native tests failed." }
+    $nodeExe = Join-Path $nodeOutDir "Release\node.exe"
+    if (-not (Test-Path $nodeExe)) {
+        throw "The locally built Node.js executable is required for release packaging."
+    }
     if (-not (Test-Path ".\node_modules\jasmine-node\package.json")) {
-        $nodeExe = Join-Path $pdgRoot "tools\node.exe"
-        if (-not (Test-Path $nodeExe)) {
-            $nodeExe = Join-Path $nodeOutDir "Release\node.exe"
-        }
         $npmCli = Join-Path $pdgRoot "deps\node\deps\npm\bin\npm-cli.js"
-        if (-not (Test-Path $nodeExe) -or -not (Test-Path $npmCli)) {
+        if (-not (Test-Path $npmCli)) {
             throw "The locally built Node.js and its npm CLI are required to install the JavaScript test runner."
         }
         & $nodeExe $npmCli install --no-save --package-lock=false jasmine-node@1.16.0
@@ -150,10 +150,10 @@ try {
         "SpriterPlusPlus.txt" = "deps\SpriterPlusPlus\LICENSE"
         "tinyxml2.txt" = "deps\SpriterPlusPlus\tinyxml2\license.txt"
     }
-    & node "tools/typescript/build.js"
+    & $nodeExe "tools/typescript/build.js"
     if ($LASTEXITCODE -ne 0) { throw "TypeScript build failed." }
     foreach ($packageDirectory in @($stageDirectory, $debugStageDirectory)) {
-        & node "tools/typescript/stage.js" native $packageDirectory
+        & $nodeExe "tools/typescript/stage.js" native $packageDirectory
         if ($LASTEXITCODE -ne 0) { throw "TypeScript packaging failed." }
         $noticesDirectory = Join-Path $packageDirectory "THIRD_PARTY_LICENSES"
         New-Item -ItemType Directory -Path $noticesDirectory -Force | Out-Null

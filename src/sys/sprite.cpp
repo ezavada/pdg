@@ -3647,7 +3647,7 @@ void Part::installPhysicsPublisher(PhysicsBody& body) {
         mLocation=inverse.transformPoint(Point(state.x,state.y));
         const double x=std::cos(state.rotation),y=std::sin(state.rotation);
         mFacing=std::atan2(inverse.b*x+inverse.d*y,inverse.a*x+inverse.c*y);
-        if((mFlipX ? -mScaleX : mScaleX)<0) mFacing-=std::numbers::pi;
+        if((mFlipX ? -mScaleX : mScaleX)<0) mFacing=static_cast<float>(mFacing-std::numbers::pi);
         refreshDependents();
     });
     body.setWorldProvider([this] { return mSprite ? mSprite->mLayer : nullptr; });

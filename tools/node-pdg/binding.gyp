@@ -251,7 +251,8 @@
           '-Wno-cast-function-type-mismatch',
         ],
       },
-      'msvs_disabled_warnings': [ 4055, 4113, 4191 ],
+      # Upstream C callback signatures discard const and use function-pointer casts.
+      'msvs_disabled_warnings': [ 4055, 4090, 4113, 4191 ],
       'conditions': [
         [ 'pdg_chipmunk==0', { 'type': 'none', 'sources/': [['exclude', '.*']] } ],
         [ 'OS!="win" and clang==1', {
@@ -498,6 +499,7 @@
              'cflags': [
                '-Wno-comment',
                '-Wno-implicit-fallthrough',
+               '-Wno-misleading-indentation',
                '-Wno-maybe-uninitialized',
                '-Wno-stringop-truncation',
                '-Wno-unused-result',
@@ -524,6 +526,7 @@
              'msvs_disabled_warnings': [4005, 4018, 4090, 4101, 4530, 4541],
              'configurations': {
                'Debug': {
+                 'msbuild_props': ['<(module_root_dir)/vendor-headers.props'],
                  'msvs_settings': {
                    'VCCLCompilerTool': {
                      'ExceptionHandling': 1,
@@ -532,6 +535,7 @@
                  }
                },
                'Release': {
+                 'msbuild_props': ['<(module_root_dir)/vendor-headers.props'],
                  'msvs_settings': {
                    'VCCLCompilerTool': {
                      'ExceptionHandling': 1,
@@ -563,7 +567,14 @@
                  'ExceptionHandling': 1,
                  'RuntimeTypeInfo': 'true',
                  'WarnAsError': 'false',
-                 'AdditionalOptions': ['/WX-'],
+                 # Signalsmith intentionally instantiates float DSP templates from
+                 # double constants. Treat those vendor headers as external,
+                 # matching CMake's SYSTEM dependency include directories.
+                 'AdditionalOptions': [
+                   '/WX-',
+                   '/external:I"<(module_root_dir)/deps/signalsmith-stretch"',
+                   '/external:I"<(module_root_dir)/deps/signalsmith-linear"',
+                 ],
                }
              },
              'sources': ['<@(png_files)', '<@(win32_files)'],
