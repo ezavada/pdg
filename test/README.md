@@ -176,6 +176,13 @@ Ctrl+C. Unit results remain visible after the tests finish; reload to rerun them
 test status; `PDG_BROWSER` can select its executable. `PDG_TEST_PORT` selects a
 fixed port; otherwise a free port is used.
 
+`tools/release-emscripten.sh` also smoke-tests the packaged Release and Debug
+runtimes. Its audio lifecycle check uses a fresh browser profile with gesture
+activation required, dispatches trusted mouse clicks to `resumeAudioDevice()`,
+and verifies playback and device-clock recovery after an explicit AudioContext
+suspension. This supplements the compiled AudioWorklet initialization check;
+it does not establish physical-device interruption behavior or audible quality.
+
 `--ios` requires macOS/Xcode and an available iOS Simulator. It incrementally
 builds and installs `pdg-js-test`. Choose `--iphone`, `--ipad`, or set
 `PDG_IOS_DEVICE_ID`. Visual pages open Simulator; their on-screen toolbar works

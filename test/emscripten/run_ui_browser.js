@@ -14,7 +14,7 @@ const profile=fs.mkdtempSync(path.join(os.tmpdir(),'pdg-ui-chrome-'));
 const certificateSPKI = process.argv.find(arg=>arg.startsWith('--certificate-spki='));
 const headed = process.argv.includes('--headed');
 const uncapped = process.argv.includes('--perf-uncapped');
-const chrome=spawn(browser,[...(process.argv.includes('--audio-no-gesture')?['--autoplay-policy=no-user-gesture-required']:[]),...(certificateSPKI ? ['--ignore-certificate-errors-spki-list='+certificateSPKI.slice('--certificate-spki='.length)] : []),...(headed ? [] : ['--headless=new','--enable-unsafe-swiftshader']), '--remote-debugging-pipe',
+const chrome=spawn(browser,[...(process.argv.includes('--audio-no-gesture')?['--autoplay-policy=no-user-gesture-required']:process.argv.includes('--audio-gesture-required')?['--autoplay-policy=document-user-activation-required']:[]),...(certificateSPKI ? ['--ignore-certificate-errors-spki-list='+certificateSPKI.slice('--certificate-spki='.length)] : []),...(headed ? [] : ['--headless=new','--enable-unsafe-swiftshader']), '--remote-debugging-pipe',
     ...(uncapped ? ['--disable-frame-rate-limit','--disable-gpu-vsync',
         '--disable-extensions','--disable-component-extensions-with-background-pages'] : []),
     '--user-data-dir='+profile,'--no-first-run','--no-default-browser-check',
@@ -112,6 +112,12 @@ async function run() {
         }
     }
     let result;
+    if (resultId === 'pdg-audio-lifecycle') {
+        result = await require('./audio_lifecycle_check')({evaluate,pageCall,delay});
+        if(uncaughtExceptions.length)throw Error(uncaughtExceptions.join('\n'));
+        fs.writeFileSync(report,JSON.stringify(result,null,2)+'\n');
+        console.log(JSON.stringify(result));return;
+    }
     if (resultId === 'pdg-camera-frames') {
         result = await require('./camera_frames_check')({evaluate,pageCall,delay,report,url});
         fs.writeFileSync(report,JSON.stringify(result,null,2));

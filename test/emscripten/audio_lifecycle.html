@@ -1,0 +1,41 @@
+<!doctype html>
+<html><meta charset="utf-8"><title>PDG browser audio lifecycle</title>
+<canvas id="canvas" width="320" height="240" hidden></canvas>
+<button id="activate">Activate audio</button>
+<script>
+// Capture the real context to simulate an operating-system/device suspension.
+// Playback and recovery still go through the packaged PDG runtime's public API.
+const NativeAudioContext = window.AudioContext;
+window.AudioContext = class extends NativeAudioContext {
+    constructor(...args) { super(...args); window.pdgAudioContext = this; }
+};
+window.Module = {canvas:document.getElementById('canvas')};
+window.pdgLifecycle = {ready:false, trustedClicks:0};
+document.getElementById('activate').onclick = event => {
+    if (event.isTrusted) ++pdgLifecycle.trustedClicks;
+    pdg.snd.resumeAudioDevice();
+};
+async function start() {
+    try {
+        const deadline = Date.now()+60000;
+        while (!window.pdg || !pdg.pdgReady) {
+            if (Date.now()>deadline) throw Error('Runtime initialization timed out');
+            await new Promise(resolve=>setTimeout(resolve,25));
+        }
+        // A small generated mono WAV keeps this check independent of test assets.
+        const rate=48000, bytes=new Uint8Array(44+rate*2), view=new DataView(bytes.buffer);
+        const tag=(at,text)=>Array.from(text).forEach((c,i)=>{bytes[at+i]=c.charCodeAt(0);});
+        tag(0,'RIFF');view.setUint32(4,bytes.length-8,true);tag(8,'WAVE');tag(12,'fmt ');
+        view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);
+        view.setUint32(24,rate,true);view.setUint32(28,rate*2,true);
+        view.setUint16(32,2,true);view.setUint16(34,16,true);tag(36,'data');view.setUint32(40,rate*2,true);
+        for(let i=0;i<rate;++i)view.setInt16(44+i*2,Math.sin(i*2*Math.PI*440/rate)*3000,true);
+        pdgLifecycle.url=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));
+        pdgLifecycle.sound=new pdg.Sound(pdgLifecycle.url);
+        pdgLifecycle.sound.setVolume(0).setLooping(true).start();
+        pdg.run();
+        pdgLifecycle.ready=true;
+    } catch(error) { pdgLifecycle.error=String(error.stack || error); }
+}
+</script>
+<script src="/runtime/libpdg.js"></script><script>start();</script></html>
