@@ -66,6 +66,22 @@ function Resolve-NpmCli {
 }
 
 function Resolve-VsDevCmd {
+    param([string]$VsWhere)
+
+    if ($env:VSINSTALLDIR) {
+        $configured = Join-Path $env:VSINSTALLDIR 'Common7\Tools\VsDevCmd.bat'
+        if (Test-Path $configured) { return $configured }
+    }
+    if (-not $VsWhere) {
+        $VsWhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+    }
+    if (Test-Path $VsWhere) {
+        $installation = & $VsWhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+        if ($LASTEXITCODE -eq 0 -and $installation) {
+            $discovered = Join-Path $installation 'Common7\Tools\VsDevCmd.bat'
+            if (Test-Path $discovered) { return $discovered }
+        }
+    }
     $candidates = @(
         "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\Tools\VsDevCmd.bat",
         "C:\Program Files\Microsoft Visual Studio\2022\BuildTools\Common7\Tools\VsDevCmd.bat",

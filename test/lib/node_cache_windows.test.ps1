@@ -46,6 +46,8 @@ $temporary = Join-Path ([IO.Path]::GetTempPath()) ('pdg-node-budget-' + [guid]::
 $originalTimeout = $env:PDG_NODE_BUILD_TIMEOUT_MINUTES
 $originalProcessors = $env:NUMBER_OF_PROCESSORS
 $originalLink = $env:LINK
+$originalVsInstall = $env:VSINSTALLDIR
+$originalTestVsInstall = $env:PDG_TEST_VSINSTALLATION
 $env:LINK = '/NOLOGO'
 New-Item -ItemType Directory -Path (Join-Path $temporary 'deps/node/src') -Force | Out-Null
 [IO.File]::WriteAllText((Join-Path $temporary 'deps/node/src/node_version.h'),
@@ -75,10 +77,42 @@ try {
     }
     Write-Output 'PASS: Windows Node cold-build timeout defaults, CI override and invalid budgets'
     Write-Output 'PASS: Windows Node SDK synchronization linkage and caller environment restoration'
+
+    $moduleAst = [System.Management.Automation.Language.Parser]::ParseFile(
+        (Join-Path $RepositoryRoot 'tools/make-node-module.ps1'), [ref]$null, [ref]$parseErrors)
+    if ($parseErrors) { throw ($parseErrors | Out-String) }
+    $discovery = $moduleAst.Find({ param($node)
+        $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Resolve-VsDevCmd'
+    }, $true)
+    Invoke-Expression $discovery.Extent.Text
+    $enterprise = Join-Path $temporary 'Visual Studio/2022/Enterprise'
+    $devCmd = Join-Path $enterprise 'Common7/Tools/VsDevCmd.bat'
+    New-Item -ItemType Directory -Path (Split-Path $devCmd) -Force | Out-Null
+    [IO.File]::WriteAllText($devCmd, '@exit /b 0')
+    $fakeVsWhere = Join-Path $temporary 'fake-vswhere.ps1'
+    [IO.File]::WriteAllText($fakeVsWhere, @'
+if (($args -join ' ') -notmatch '-products \* -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64') {
+    throw 'Discovery must request C++ tools across all Visual Studio products'
+}
+$global:LASTEXITCODE = 0
+$env:PDG_TEST_VSINSTALLATION
+'@)
+    $env:VSINSTALLDIR = $null
+    $env:PDG_TEST_VSINSTALLATION = $enterprise
+    if ((Resolve-VsDevCmd -VsWhere $fakeVsWhere) -ne $devCmd) { throw 'Enterprise installation discovery failed' }
+    $env:VSINSTALLDIR = $enterprise
+    if ((Resolve-VsDevCmd -VsWhere 'unused') -ne $devCmd) { throw 'Configured developer installation was ignored' }
+    Write-Output 'PASS: Node module discovers Enterprise C++ tools and configured developer environments'
 } finally {
     Pop-Location
     $env:PDG_NODE_BUILD_TIMEOUT_MINUTES = $originalTimeout
     $env:NUMBER_OF_PROCESSORS = $originalProcessors
     $env:LINK = $originalLink
-    Remove-Item $temporary -Recurse -Force
+    $env:VSINSTALLDIR = $originalVsInstall
+    $env:PDG_TEST_VSINSTALLATION = $originalTestVsInstall
+    $temporaryRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\') + '\'
+    if (-not [IO.Path]::GetFullPath($temporary).StartsWith($temporaryRoot, [StringComparison]::OrdinalIgnoreCase)) {
+        throw 'Refusing cleanup outside the temporary directory'
+    }
+    Remove-Item -LiteralPath $temporary -Recurse -Force
 }
