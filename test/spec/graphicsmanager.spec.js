@@ -59,6 +59,23 @@ describe("GraphicsManager", function() {
   });
 
   describe("Screen Management", function() {
+    if (typeof process !== 'undefined' && process.ios) {
+      it("preserves requested iOS canvas dimensions for window and fullscreen ports", function() {
+        [[960, 640], [800, 600], [640, 960]].forEach(function(size) {
+          [false, true].forEach(function(fullscreen) {
+            var rect = new pdg.Rect(size[0], size[1]);
+            var port = fullscreen ? gfx.createFullScreenPort(rect) : gfx.createWindowPort(rect, 'Canvas dimensions');
+            expect(port).toBeDefined();
+            expect(port).not.toBe(null);
+            if (!port) return;
+            try {
+              expect(port.getDrawingArea().width()).toBe(size[0]);
+              expect(port.getDrawingArea().height()).toBe(size[1]);
+            } finally { gfx.closeGraphicsPort(port); }
+          });
+        });
+      });
+    }
     it("requests main-window focus and rejects offscreen targets", function() {
       var surface = gfx.createOffscreenPort(new pdg.Rect(16, 16));
       expect(surface).toBeDefined();

@@ -6,6 +6,7 @@ const root = path.resolve(__dirname, '../..');
 const catalog = [
     {id:'typescript-dependencies', file:'typescript_dependencies.test.js'},
     {id:'ios-network-transport', file:'ios_network_transport.test.js'},
+    {id:'ios-canvas', file:'ios_canvas.test.cpp', cpp:true},
     {id:'network-transport', file:'network_transport.test.js'},
     {id:'webtransport', file:'webtransport.test.js'},
     {id:'api-contracts', file:'api_contracts.test.js'},

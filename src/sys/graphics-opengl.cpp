@@ -59,6 +59,9 @@
 #include "graphics-opengl.h"
 #include "image-opengl.h"
 #include "include-opengl.h"
+#ifdef PLATFORM_IOS
+#include "ios/ios-canvas.h"
+#endif
 
 // Uncomment line below to get baselines and bounding boxes for text drawn automatically
 //#define PDG_DEBUG_TEXT_DRAWING
@@ -220,7 +223,24 @@ ScopedOffscreenDrawing::ScopedOffscreenDrawing(Port* port, bool textOperation) {
         }
     }
     if (implementation && implementation->mOffscreen) begin(*implementation->mOffscreen, implementation);
+#ifdef PLATFORM_IOS
+    else if (implementation) {
+        implementation->prepareWindowSurface();
+        begin(*implementation->mWindowSurface, implementation);
+    }
+#endif
 }
+
+#ifdef PLATFORM_IOS
+void PortImpl::prepareWindowSurface() {
+    const long width = mDrawingRect.width(), height = mDrawingRect.height();
+    if (!mWindowSurface || mWindowSurface->width != width || mWindowSurface->height != height) {
+        mWindowSurface = createOffscreenSurface(width, height, this, false);
+        if (!mWindowSurface) throw std::runtime_error("Unable to allocate iOS window canvas");
+    }
+    mDrawableScaleX = mDrawableScaleY = 1;
+}
+#endif
 
 ScopedOffscreenDrawing::ScopedOffscreenDrawing(OffscreenSurface& offscreen, PortImpl* port) { begin(offscreen, port); }
 
@@ -624,7 +644,11 @@ void graphics_startDrawing(Port* port) {
     else offscreenPort->mTextChurnFrames = 0;
     offscreenPort->mDigitCacheEnabled = offscreenPort->mTextChurnFrames >= 2;
     offscreenPort->mTextLabelsDrawn = offscreenPort->mNewTextLabels = 0;
-    if (offscreenPort->mOffscreen) {
+    bool useSurface = bool(offscreenPort->mOffscreen);
+#ifdef PLATFORM_IOS
+    useSurface = true;
+#endif
+    if (useSurface) {
         offscreenFrames[port]=std::make_unique<ScopedOffscreenDrawing>(port);
         port->clear(); offscreenPort->beginCameraFrame(); return;
     }
@@ -670,7 +694,15 @@ void graphics_finishDrawing(Port* port) {
         offscreenFrames.erase(port);
         throw;
     }
-    if (offscreenFrames.erase(port)) return;
+    if (offscreenFrames.erase(port)) {
+#ifdef PLATFORM_IOS
+        if (!implementation->mOffscreen && implementation->mWindowSurface) {
+            const auto& surface = *implementation->mWindowSurface;
+            platform_presentCanvas(implementation->mPlatformWindowRef, surface.texture, surface.width, surface.height);
+        }
+#endif
+        return;
+    }
 	pdg::PortImpl* thePort = dynamic_cast<pdg::PortImpl*>(port);
 	thePort->internalDrawCursor();
 	platform_finishDrawing(thePort->mPlatformWindowRef);
@@ -686,6 +718,13 @@ int graphics_getEffectiveScreenPos() {
 }
 
 void graphics_setScreenPos(int screenPos) {
+#ifdef PLATFORM_IOS
+    // UIKit orients the drawable; presentation rotates the logical canvas.
+    // Keep engine drawing and input in the requested canvas coordinates.
+    gScreenPos = gEffectiveScreenPos = pdg::screenPos_Normal;
+    gRotationAngle = 0;
+    return;
+#endif
 	if (gScreenPos == -1) {
 		// if screen position has never been determined, then set up some items
 		// required for correct transition

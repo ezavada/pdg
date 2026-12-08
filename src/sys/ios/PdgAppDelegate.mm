@@ -35,6 +35,30 @@
 
 #import "PDGAppDelegate.h"
 #import "EAGLView.h"
+#include "pdg/sys/initializer.h"
+
+static UIInterfaceOrientationMask supportedOrientations() {
+#ifdef PDG_IOS_TEST_APP
+    return UIInterfaceOrientationMaskLandscape;
+#else
+    UIInterfaceOrientationMask mask = 0;
+    if (pdg::Initializer::allowHorizontalOrientation()) mask |= UIInterfaceOrientationMaskLandscape;
+    if (pdg::Initializer::allowVerticalOrientation()) mask |= UIInterfaceOrientationMaskPortrait;
+    return mask ? mask : UIInterfaceOrientationMaskLandscape;
+#endif
+}
+
+@interface PDGViewController : UIViewController
+@end
+@implementation PDGViewController
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations { return supportedOrientations(); }
+- (UIInterfaceOrientation)preferredInterfaceOrientationForPresentation {
+    return (supportedOrientations() & UIInterfaceOrientationMaskLandscape)
+        ? UIInterfaceOrientationLandscapeRight : UIInterfaceOrientationPortrait;
+}
+- (BOOL)prefersStatusBarHidden { return YES; }
+- (BOOL)prefersHomeIndicatorAutoHidden { return YES; }
+@end
 
 @implementation PDGAppDelegate
 
@@ -47,14 +71,19 @@
 	self.glView = [[[PDGOpenGLView alloc] initWithFrame:self.window.bounds] autorelease];
 	self.glView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
 
-	UIViewController *viewController = [[[UIViewController alloc] init] autorelease];
+	UIViewController *viewController = [[[PDGViewController alloc] init] autorelease];
 	viewController.view = self.glView;
 	self.window.rootViewController = viewController;
 	[self.window makeKeyAndVisible];
+	[self.window layoutIfNeeded];
 
 	[glView setupAccelerometer];
 	[glView startAnimation];
 	return YES;
+}
+
+- (UIInterfaceOrientationMask)application:(UIApplication *)application supportedInterfaceOrientationsForWindow:(UIWindow *)window {
+    return supportedOrientations();
 }
 
 - (void) applicationWillResignActive:(UIApplication *)application

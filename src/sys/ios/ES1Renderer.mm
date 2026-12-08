@@ -67,6 +67,10 @@ EAGLContext* gCurrContext;
 
 - (void) render
 {
+    if (backingWidth <= 0 || backingHeight <= 0) return;
+    [EAGLContext setCurrentContext:context];
+    glBindFramebufferOES(GL_FRAMEBUFFER_OES, defaultFramebuffer);
+    glBindRenderbufferOES(GL_RENDERBUFFER_OES, colorRenderbuffer);
     gCurrContext = context;
 	
 	if (pdg_LibNeedsInit()) {
@@ -88,19 +92,105 @@ EAGLContext* gCurrContext;
 
 - (BOOL) resizeFromLayer:(CAEAGLLayer *)layer
 {	
+	[EAGLContext setCurrentContext:context];
+    GLint previousFramebuffer, previousRenderbuffer;
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING_OES, &previousFramebuffer);
+    glGetIntegerv(GL_RENDERBUFFER_BINDING_OES, &previousRenderbuffer);
+	glBindFramebufferOES(GL_FRAMEBUFFER_OES, defaultFramebuffer);
 	// Allocate color buffer backing based on the current layer size
     glBindRenderbufferOES(GL_RENDERBUFFER_OES, colorRenderbuffer);
     [context renderbufferStorage:GL_RENDERBUFFER_OES fromDrawable:layer];
 	glGetRenderbufferParameterivOES(GL_RENDERBUFFER_OES, GL_RENDERBUFFER_WIDTH_OES, &backingWidth);
     glGetRenderbufferParameterivOES(GL_RENDERBUFFER_OES, GL_RENDERBUFFER_HEIGHT_OES, &backingHeight);
 	
-    if (glCheckFramebufferStatusOES(GL_FRAMEBUFFER_OES) != GL_FRAMEBUFFER_COMPLETE_OES)
+    GLenum status = glCheckFramebufferStatusOES(GL_FRAMEBUFFER_OES);
+    glBindFramebufferOES(GL_FRAMEBUFFER_OES, previousFramebuffer);
+    glBindRenderbufferOES(GL_RENDERBUFFER_OES, previousRenderbuffer);
+    if (status != GL_FRAMEBUFFER_COMPLETE_OES)
 	{
-		NSLog(@"Failed to make complete framebuffer object %x", glCheckFramebufferStatusOES(GL_FRAMEBUFFER_OES));
+		NSLog(@"Failed to make complete framebuffer object %x", status);
         return NO;
     }
     
     return YES;
+}
+
+- (CGSize) drawableSize { return CGSizeMake(backingWidth, backingHeight); }
+
+- (void) presentCanvasTexture:(GLuint)texture layout:(PDGIOSCanvasLayout)layout
+{
+    if (layout.width <= 0 || layout.height <= 0) return;
+    [EAGLContext setCurrentContext:context];
+    // Preserve drawing state: timer callbacks may draw between display frames.
+    GLint framebuffer, renderbuffer, viewport[4], matrixMode, binding, environment;
+    GLint activeTexture, clientTexture, arrayBuffer;
+    GLfloat color[4], clearColor[4];
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING_OES, &framebuffer);
+    glGetIntegerv(GL_RENDERBUFFER_BINDING_OES, &renderbuffer);
+    glGetIntegerv(GL_VIEWPORT, viewport);
+    glGetIntegerv(GL_MATRIX_MODE, &matrixMode);
+    glGetIntegerv(GL_ACTIVE_TEXTURE, &activeTexture);
+    glGetIntegerv(GL_CLIENT_ACTIVE_TEXTURE, &clientTexture);
+    glActiveTexture(GL_TEXTURE0); glClientActiveTexture(GL_TEXTURE0);
+    glGetIntegerv(GL_TEXTURE_BINDING_2D, &binding);
+    glGetTexEnviv(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, &environment);
+    glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &arrayBuffer);
+    glGetFloatv(GL_CURRENT_COLOR, color);
+    glGetFloatv(GL_COLOR_CLEAR_VALUE, clearColor);
+    const GLenum capabilities[] = {GL_BLEND, GL_DEPTH_TEST, GL_SCISSOR_TEST, GL_CULL_FACE,
+        GL_LIGHTING, GL_ALPHA_TEST, GL_FOG, GL_TEXTURE_2D};
+    GLboolean enabled[sizeof(capabilities) / sizeof(capabilities[0])];
+    for (unsigned i = 0; i < sizeof(enabled); ++i) {
+        enabled[i] = glIsEnabled(capabilities[i]); glDisable(capabilities[i]);
+    }
+    const GLenum arrays[] = {GL_VERTEX_ARRAY, GL_TEXTURE_COORD_ARRAY, GL_COLOR_ARRAY, GL_NORMAL_ARRAY};
+    GLboolean arrayEnabled[4];
+    for (unsigned i = 0; i < 4; ++i) { arrayEnabled[i] = glIsEnabled(arrays[i]); glDisableClientState(arrays[i]); }
+    GLint vertexSize, vertexType, vertexStride, vertexBuffer, texSize, texType, texStride, texBuffer;
+    GLvoid *vertexPointer, *texPointer;
+    glGetIntegerv(GL_VERTEX_ARRAY_SIZE, &vertexSize); glGetIntegerv(GL_VERTEX_ARRAY_TYPE, &vertexType);
+    glGetIntegerv(GL_VERTEX_ARRAY_STRIDE, &vertexStride); glGetIntegerv(GL_VERTEX_ARRAY_BUFFER_BINDING, &vertexBuffer);
+    glGetPointerv(GL_VERTEX_ARRAY_POINTER, &vertexPointer);
+    glGetIntegerv(GL_TEXTURE_COORD_ARRAY_SIZE, &texSize); glGetIntegerv(GL_TEXTURE_COORD_ARRAY_TYPE, &texType);
+    glGetIntegerv(GL_TEXTURE_COORD_ARRAY_STRIDE, &texStride); glGetIntegerv(GL_TEXTURE_COORD_ARRAY_BUFFER_BINDING, &texBuffer);
+    glGetPointerv(GL_TEXTURE_COORD_ARRAY_POINTER, &texPointer);
+    glMatrixMode(GL_PROJECTION); glPushMatrix(); glLoadIdentity();
+    glMatrixMode(GL_MODELVIEW); glPushMatrix(); glLoadIdentity();
+    glMatrixMode(GL_TEXTURE); glPushMatrix(); glLoadIdentity();
+
+    glBindFramebufferOES(GL_FRAMEBUFFER_OES, defaultFramebuffer);
+    glBindRenderbufferOES(GL_RENDERBUFFER_OES, colorRenderbuffer);
+    glClearColor(0, 0, 0, 1); glClear(GL_COLOR_BUFFER_BIT);
+    glViewport(layout.x, backingHeight - layout.y - layout.height, layout.width, layout.height);
+    const GLfloat vertices[] = {-1,-1, 1,-1, -1,1, 1,1};
+    const GLfloat upright[] = {0,0, 1,0, 0,1, 1,1};
+    const GLfloat clockwise[] = {1,0, 1,1, 0,0, 0,1};
+    glEnable(GL_TEXTURE_2D); glBindTexture(GL_TEXTURE_2D, texture);
+    glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_REPLACE);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glEnableClientState(GL_VERTEX_ARRAY); glEnableClientState(GL_TEXTURE_COORD_ARRAY);
+    glVertexPointer(2, GL_FLOAT, 0, vertices);
+    glTexCoordPointer(2, GL_FLOAT, 0, layout.rotated ? clockwise : upright);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    [context presentRenderbuffer:GL_RENDERBUFFER_OES];
+
+    glBindBuffer(GL_ARRAY_BUFFER, vertexBuffer); glVertexPointer(vertexSize, vertexType, vertexStride, vertexPointer);
+    glBindBuffer(GL_ARRAY_BUFFER, texBuffer); glTexCoordPointer(texSize, texType, texStride, texPointer);
+    glBindBuffer(GL_ARRAY_BUFFER, arrayBuffer);
+    for (unsigned i = 0; i < 4; ++i) {
+        if (arrayEnabled[i]) glEnableClientState(arrays[i]); else glDisableClientState(arrays[i]);
+    }
+    glMatrixMode(GL_TEXTURE); glPopMatrix(); glMatrixMode(GL_MODELVIEW); glPopMatrix();
+    glMatrixMode(GL_PROJECTION); glPopMatrix(); glMatrixMode(matrixMode);
+    glBindTexture(GL_TEXTURE_2D, binding); glTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, environment);
+    for (unsigned i = 0; i < sizeof(enabled); ++i) {
+        if (enabled[i]) glEnable(capabilities[i]); else glDisable(capabilities[i]);
+    }
+    glColor4f(color[0], color[1], color[2], color[3]); glClearColor(clearColor[0], clearColor[1], clearColor[2], clearColor[3]);
+    glActiveTexture(activeTexture); glClientActiveTexture(clientTexture);
+    glBindFramebufferOES(GL_FRAMEBUFFER_OES, framebuffer);
+    glBindRenderbufferOES(GL_RENDERBUFFER_OES, renderbuffer);
+    glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
 }
 
 - (void) dealloc

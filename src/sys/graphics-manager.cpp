@@ -556,6 +556,7 @@ GraphicsManager::getAllActivePorts() {
 // the rectangle is the size of the required screen (which might or might not be the current screen size)
 // the top left point is the offset within the screen at which to position the port with it's
 // current ratio
+#ifndef PLATFORM_IOS
 Rect 
 graphics_getScreenRectForPortSize(long width, long height, int screenNum, bool allowResChange) {
     long x = 0, y = 0;
@@ -607,6 +608,7 @@ graphics_getScreenRectForPortSize(long width, long height, int screenNum, bool a
     }
     return Rect(Point(x, y), w, h); // return offset in screen rect for port, and screen height & width
 }
+#endif
 
 } // end namespace pdg
 

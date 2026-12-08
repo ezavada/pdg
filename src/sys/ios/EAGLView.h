@@ -32,6 +32,8 @@
 #import <QuartzCore/QuartzCore.h>
 
 #import "ESRenderer.h"
+#include "ios-canvas.h"
+@class ES1Renderer;
 
 // This class wraps the CAEAGLLayer from CoreAnimation into a convenient UIView subclass.
 // The view content is basically an EAGL surface you render your OpenGL scene into.
@@ -39,10 +41,8 @@
 @interface EAGLView : UIView
 {    
 @private
-	id <ESRenderer> renderer;
-	
-	/* Bounds of the current screen */
-	CGRect screenBounds;
+    ES1Renderer *renderer;
+    PDGIOSCanvasLayout canvasLayout;
 
 	BOOL animating;
 	BOOL displayLinkSupported;
@@ -63,5 +63,8 @@
 - (void) stopAnimation;
 - (void) drawView:(id)sender;
 - (void) scheduleEngineTimer;
+- (CGSize) drawableSize;
+- (void) presentCanvasTexture:(unsigned)texture width:(long)width height:(long)height;
+- (CGPoint) canvasPoint:(CGPoint)point;
 
 @end
