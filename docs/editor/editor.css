@@ -164,3 +164,464 @@
 .shared-api-options > :last-child {
     margin-bottom: 0;
 }
+
+/* Shared C++ and JavaScript reference presentation. Keep these overrides after
+   the editor styles so both Doxygen themes use the same reading geometry. */
+:root {
+    --pdg-font: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --pdg-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    --pdg-text: var(--page-foreground-color, #27313d);
+    --pdg-muted: var(--memdecl-foreground-color, #586573);
+    --pdg-background: var(--page-background-color, #ffffff);
+    --pdg-soft: var(--header-background-color, #f3f6f3);
+    --pdg-line: var(--memdecl-border-color, #dce4dd);
+    --pdg-link: var(--page-link-color, #356e30);
+    --pdg-code: var(--fragment-background-color, #f6f8fa);
+}
+
+html {
+    font-size: 100%;
+}
+
+body {
+    margin: 0;
+    color: var(--pdg-text);
+    background: var(--pdg-background);
+    font: 400 1rem/1.65 var(--pdg-font);
+    -webkit-text-size-adjust: 100%;
+}
+
+/* The older JavaScript theme assigns a fixed font to every div and paragraph. */
+.contents, .contents div, .contents table, .contents p, .contents dl {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+div.contents {
+    font: 400 1rem/1.65 var(--pdg-font);
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 70rem;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 1.75rem 2rem 3.5rem;
+    background: var(--pdg-background);
+    overflow-x: visible;
+}
+
+.contents > .textblock, .contents > p, .contents > .dynheader {
+    padding: 0;
+}
+
+.contents p {
+    margin: 0 0 1rem;
+}
+
+.contents .textblock > p, .memdoc > p {
+    max-width: 85ch;
+}
+
+.contents li {
+    margin: 0.3rem 0;
+}
+
+.contents a.el, .contents a.el:visited, .contents a.elRef {
+    color: var(--pdg-link);
+    font-weight: 500;
+}
+
+.contents a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+/* Retain the established JavaScript masthead and purple page-title strip. */
+html:not(.pdg-javascript) #titlearea {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    height: auto;
+    min-height: 5rem;
+    text-align: left;
+    box-sizing: border-box;
+    padding: 0.75rem 1.5rem;
+    color: var(--pdg-text);
+    background: var(--pdg-soft);
+    border-bottom: 1px solid var(--pdg-line);
+}
+
+html:not(.pdg-javascript) #projectlogo {
+    position: static;
+    width: auto;
+    height: auto;
+    line-height: 0;
+}
+
+html:not(.pdg-javascript) #projectlogo img {
+    display: block;
+    width: auto;
+    height: 3rem;
+}
+
+html:not(.pdg-javascript) #projectname {
+    margin: 0;
+    text-shadow: none;
+    color: var(--pdg-text);
+    font: 650 1.625rem/1.25 var(--pdg-font);
+    letter-spacing: -0.025em;
+    text-transform: none;
+}
+
+html:not(.pdg-javascript) #projectnumber,
+html:not(.pdg-javascript) #projectbrief {
+    color: var(--pdg-muted);
+    font: 400 0.8125rem/1.5 var(--pdg-font);
+    letter-spacing: normal;
+}
+
+html:not(.pdg-javascript) div.header {
+    margin: 0;
+    padding: 1.5rem 0 0;
+    background: var(--pdg-background);
+    border: 0;
+}
+
+html:not(.pdg-javascript) div.headertitle {
+    background: transparent;
+    text-shadow: none;
+    box-sizing: border-box;
+    max-width: 70rem;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+html:not(.pdg-javascript) .headertitle .title {
+    margin: 0;
+    color: var(--pdg-text);
+    font: 650 2rem/1.25 var(--pdg-font);
+    letter-spacing: -0.035em;
+}
+
+.contents h1, .contents h2, .contents h3,
+.contents h4, .contents h5, .contents h6 {
+    box-sizing: border-box;
+    width: auto;
+    margin-right: 0;
+    color: var(--pdg-text);
+    background: transparent;
+    font-family: var(--pdg-font);
+    font-weight: 650;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    text-shadow: none;
+    box-shadow: none;
+    scroll-margin-top: 1.5rem;
+}
+
+.contents h1 {
+    margin: 2.25rem 0 1rem;
+    padding: 0;
+    font-size: 1.625rem;
+}
+
+.contents h2 {
+    margin: 2rem 0 1rem;
+    padding: 0 0 0.5rem;
+    border-bottom: 1px solid var(--pdg-line);
+    font-size: 1.3125rem;
+}
+
+.contents h3 {
+    margin: 1.5rem 0 0.75rem;
+    padding: 0;
+    font-size: 1.125rem;
+}
+
+.contents h4, .contents h5, .contents h6 {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 1rem;
+}
+
+.contents h2.groupheader {
+    box-shadow: none;
+}
+
+/* Reference tables, including Markdown option schemas and enum fields. */
+table.markdownTable, table.doxtable, table.fieldtable {
+    width: 100%;
+    max-width: 100%;
+    margin: 1.25rem 0 1.75rem;
+    border: 1px solid var(--pdg-line);
+    border-radius: 0.5rem;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--pdg-background);
+    box-shadow: none;
+    text-align: left;
+}
+
+table.markdownTable th, table.markdownTable td,
+table.doxtable th, table.doxtable td,
+.fieldtable th, .fieldtable td {
+    padding: 0.7rem 1rem;
+    border: 0;
+    border-bottom: 1px solid var(--pdg-line);
+    background: transparent;
+    color: var(--pdg-text);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+table.markdownTable th, table.doxtable th, table.fieldtable th {
+    background: var(--pdg-soft);
+    font-weight: 650;
+}
+
+table.markdownTable tr:nth-child(odd):not(:first-child),
+table.doxtable tr:nth-child(odd):not(:first-child),
+.fieldtable tr:nth-child(odd):not(:first-child) {
+    background: var(--index-odd-item-bg-color, #f8faf8);
+}
+
+table.markdownTable tr:last-child td, table.doxtable tr:last-child td,
+.fieldtable tr:last-child td {
+    border-bottom: 0;
+}
+
+.fieldtable td.fieldtype, .fieldtable td.fieldname {
+    border-right: 1px solid var(--pdg-line);
+    white-space: normal;
+}
+
+table.markdownTable p, .doxtable p, .fieldtable p {
+    margin: 0;
+}
+
+.contents table.memberdecls {
+    width: 100%;
+    border-spacing: 0;
+    font-size: 0.9375rem;
+}
+
+.memItemLeft, .memItemRight, .memTemplItemLeft, .memTemplItemRight {
+    padding: 0.5rem 0.75rem 0.25rem;
+    background: var(--pdg-soft);
+    line-height: 1.6;
+}
+
+.mdescLeft, .mdescRight {
+    padding: 0 0.75rem 0.65rem;
+    color: var(--pdg-muted);
+    background: var(--pdg-soft);
+    font-size: 0.875rem;
+}
+
+.params td, .retval td, .exception td, .tparams td {
+    padding: 0.35rem 0.75rem 0.35rem 0;
+    vertical-align: top;
+}
+
+/* Code keeps indentation and scrolls within its own block on narrow screens. */
+div.fragment, pre.fragment {
+    box-sizing: border-box;
+    position: relative;
+    max-width: 100%;
+    margin: 1.25rem 0 1.75rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--pdg-line);
+    border-radius: 0.5rem;
+    background: var(--pdg-code);
+    color: var(--pdg-text);
+    font: 400 0.875rem/1.65 var(--pdg-mono);
+    overflow-x: auto;
+    word-break: normal;
+    overflow-wrap: normal;
+    tab-size: 4;
+}
+
+div.fragment {
+    white-space: normal;
+}
+
+pre.fragment, div.fragment div.line {
+    white-space: pre;
+    word-break: normal;
+    overflow-wrap: normal;
+}
+
+div.fragment div.line {
+    width: max-content;
+    min-width: 100%;
+    min-height: 1.65em;
+    margin: 0;
+    padding: 0;
+    text-indent: 0;
+    font: 400 0.875rem/1.65 var(--pdg-mono);
+}
+
+code, span.tt {
+    font-family: var(--pdg-mono);
+    font-size: 0.875em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+p > code, li > code, td > code, p > span.tt, li > span.tt, td > span.tt {
+    padding: 0.12em 0.3em;
+    border-radius: 0.25rem;
+    background: var(--pdg-code);
+}
+
+.fragment .clipboard {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0.3rem;
+    background: var(--pdg-background);
+    opacity: 0.55;
+    cursor: pointer;
+}
+
+.fragment .clipboard:hover, .fragment .clipboard:focus-visible {
+    opacity: 1;
+}
+
+.fragment .clipboard svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: currentColor;
+}
+
+.contents .memtitle {
+    margin: 2.25rem 0 0.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: 1.125rem;
+}
+
+.contents .memitem {
+    /* The legacy JS theme's display:table forces long signatures past the page. */
+    display: block !important;
+    min-width: 0;
+    margin: 0 0 2rem;
+}
+
+.memproto {
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--pdg-line);
+    border-radius: 0.5rem 0.5rem 0 0;
+    background: var(--pdg-soft);
+    color: var(--pdg-text);
+    overflow-x: auto;
+    box-shadow: none;
+}
+
+.memdoc, .memitem > .memdoc {
+    padding: 1.25rem;
+    border: 1px solid var(--pdg-line);
+    border-top: 0;
+    border-radius: 0 0 0.5rem 0.5rem;
+    background: var(--pdg-background);
+    box-shadow: none;
+}
+
+.shared-api-options {
+    margin: 1.5rem 0;
+    padding: 1rem 1.25rem;
+    border-color: var(--pdg-line);
+    background: var(--pdg-soft);
+}
+
+.shared-api-options table {
+    margin-bottom: 0;
+}
+
+.doxyedit-button:after {
+    padding: 0.2rem 0.55rem;
+    font: 500 0.75rem/1.4 var(--pdg-font);
+    box-shadow: none;
+}
+
+@media (max-width: 700px) {
+    div.contents {
+        padding: 1.25rem 1rem 2.5rem;
+    }
+
+    html:not(.pdg-javascript) div.headertitle {
+        padding: 0 1rem;
+    }
+
+    html:not(.pdg-javascript) .headertitle .title {
+        font-size: 1.625rem;
+    }
+
+    .contents h1 {
+        font-size: 1.375rem;
+    }
+
+    .contents h2 {
+        font-size: 1.1875rem;
+    }
+
+    html:not(.pdg-javascript) #titlearea {
+        padding: 0.75rem 1rem;
+    }
+
+    html:not(.pdg-javascript) #projectname {
+        font-size: 1.25rem;
+    }
+
+    table.markdownTable th, table.markdownTable td, .fieldtable th, .fieldtable td,
+    table.doxtable th, table.doxtable td {
+        padding: 0.6rem 0.7rem;
+    }
+
+    table.markdownTable, table.doxtable, table.fieldtable {
+        display: block;
+        overflow-x: auto;
+    }
+
+    div.fragment, pre.fragment {
+        padding: 1rem;
+    }
+
+    .memdoc, .memitem > .memdoc {
+        padding: 1rem;
+    }
+
+    .shared-api-options {
+        padding: 0.75rem;
+    }
+
+    .contents dd {
+        margin-inline-start: 1rem;
+    }
+
+    /* Keep schema names readable; wide schemas scroll inside their own table. */
+    .shared-api-options table.markdownTable th,
+    .shared-api-options table.markdownTable td {
+        min-width: 8rem;
+        overflow-wrap: normal;
+    }
+
+    .shared-api-options table.markdownTable th:first-child,
+    .shared-api-options table.markdownTable td:first-child {
+        white-space: nowrap;
+    }
+
+    .shared-api-options table.markdownTable th:last-child,
+    .shared-api-options table.markdownTable td:last-child {
+        min-width: 16rem;
+    }
+}
