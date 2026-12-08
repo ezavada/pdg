@@ -100,6 +100,11 @@ if [[ ! -x "$PDG_EXE" ]]; then
     exit 1
 fi
 
+# Use make's normal launch paths so native tests resolve relative resources
+# from their working directory rather than from inside the application bundle.
+ln -sfn "$PDG_EXE" "$PDG_ROOT/pdg"
+ln -sfn "$PDG_EXE" "$PDG_ROOT/test/pdg"
+
 ctest --test-dir "$BUILD_DIR" --build-config Release --output-on-failure
 PDG_NODE="$PDG_ROOT/tools/node"
 if [[ ! -x "$PDG_NODE" ]]; then
@@ -123,7 +128,7 @@ ln -sf "$PDG_NPM_CLI" "$PDG_ROOT/tools/npm"
 ln -sf "$PDG_ROOT/node_modules/node-gyp/bin/node-gyp.js" "$PDG_ROOT/tools/node-gyp"
 "$PDG_ROOT/tools/make-node-module.sh"
 "$PDG_ROOT/test/unit" --node
-PDG_EXECUTABLE="$PDG_EXE" "$PDG_ROOT/test/unit"
+PDG_EXECUTABLE="$PDG_ROOT/test/pdg" "$PDG_ROOT/test/unit"
 
 # Build a distinct unstripped Debug application with DEBUG logging enabled.
 cmake -S "$PDG_ROOT" -B "$DEBUG_BUILD_DIR" \

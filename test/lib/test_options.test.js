@@ -156,8 +156,8 @@ assert.strictEqual(visualPages(parse('demo',['bone-controls']))[0].suite,'bone-c
         assert.strictEqual(context.runCTest(singleConfig, ['example'], false), 0);
         assert.deepStrictEqual(calls[1].args, ['--build', fixture, '--target', 'test-example']);
 
-        // A clean macOS release is built directly with CMake, without make's
-        // root/test executable links. The release runner selects its app bundle.
+        // macOS launchers point into app bundles; CTest discovery must still
+        // find the CMake build above Contents/MacOS.
         const bundledExecutable = path.join(fixture, 'src', 'pdg.app', 'Contents', 'MacOS', 'pdg');
         fs.mkdirSync(path.dirname(bundledExecutable), {recursive:true});
         fs.writeFileSync(bundledExecutable, 'fixture');
@@ -167,6 +167,13 @@ assert.strictEqual(visualPages(parse('demo',['bone-controls']))[0].suite,'bone-c
         const bundledBuild = context.currentCTest();
         assert.strictEqual(bundledBuild.dir, fixture, 'Discover CTest above the macOS app bundle');
         assert.deepStrictEqual(Array.from(bundledBuild.configArgs), []);
+        if (process.platform !== 'win32') {
+            const launcher = path.join(fixture, 'pdg');
+            fs.symlinkSync(bundledExecutable, launcher);
+            context.process.env.PDG_EXECUTABLE = launcher;
+            assert.strictEqual(context.nativeExecutable(), launcher, 'Preserve the test launcher path');
+            assert.strictEqual(context.currentCTest().dir, fixture, 'Discover CTest through the bundle launcher');
+        }
     } finally { fs.rmSync(fixture, {recursive:true, force:true}); }
 }
 
