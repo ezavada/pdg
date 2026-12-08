@@ -3171,7 +3171,9 @@ References \fBAnimated()\fP, and \fBpdg::linearTween\fP\&.
 .PP
 \fBParameters\fP
 .RS 4
-\fIintervalSeconds\fP Finite nonnegative interval in seconds\&. The first member starts immediately, the second after one interval, and the third after two\&. 
+\fIintervalSeconds\fP Finite nonnegative interval in seconds\&. Without options, the first member starts immediately, the second after one interval, and the third after two\&. 
+.br
+\fIoptions\fP Optional grid dimensions, origin and easing; see \fBGrid and eased stagger\fP\&. Omission keeps member-index timing\&. 
 .RE
 .PP
 \fBReturns\fP

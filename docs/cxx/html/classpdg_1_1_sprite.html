@@ -3,24 +3,18 @@
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
-<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta http-equiv="X-UA-Compatible" content="IE=11"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Pixel Dust Game Engine: Sprite Class Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
-<script type="text/javascript" src="jquery.js"></script>
-<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
 <script type="text/javascript" src="cookie.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen.css" rel="stylesheet" type="text/css" />
 <link href="editor.css" rel="stylesheet" type="text/css"/>
-<!-- block added for inline editing support -->
-<script type="text/javascript" src="Markdown.Converter.js"></script>
-<script type="text/javascript" src="Markdown.Sanitizer.js"></script>
-<script type="text/javascript" src="Markdown.DoxyConverter.js"></script>
-<script type="text/javascript" src="Markdown.Editor.js"></script>
-<script type="text/javascript" src="Markdown.DoxyEditor.js"></script>
-<!-- end of block added for inline editing support -->
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
@@ -28,7 +22,7 @@
 <table cellspacing="0" cellpadding="0">
  <tbody>
  <tr style="height: 56px;">
-  <td id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></td>
+  <td id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust-green.png" height="56"/></td>
   <td style="padding-left: 0.5em;">
    <div id="projectname">Pixel Dust Game Engine
    &#160;<span id="projectnumber">v1.3.0</span>
@@ -1354,8 +1348,10 @@ Additional Inherited Members</h2></td></tr>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_sprite.html" title="Animated image frames, Spriter playback, and pose-based animation extensions.">Sprite</a>, for chaining.</dd></dl>
-<dl class="section note"><dt>Note</dt><dd>Requires an enabled rig from <a class="el" href="#ac9ea540c69d0d7652e5c5bc92e2b5287" title="Generate a dynamic physical rig from the reference skeleton.">setupRigPhysics()</a> or <a class="el" href="#ac9ea540c69d0d7652e5c5bc92e2b5287" title="Generate a dynamic physical rig from the reference skeleton.">setupRigPhysics()</a>, and a Chipmunk layer. Use <a class="el" href="#aab14475197cb1f054612ff1d984f5d7a" title="Transfer an existing Part and optional subtree into this Sprite.">transferPart()</a> to move a foreign <a class="el" href="classpdg_1_1_part.html" title="Independently animated Sprite subsection, artwork holder, or mounting frame.">Part</a> into this <a class="el" href="classpdg_1_1_sprite.html" title="Animated image frames, Spriter playback, and pose-based animation extensions.">Sprite</a> before registering it. Call outside animation modifiers and locked physics callbacks. Finish or cancel active recovery first. Explicitly release manual/Part-IK drives before reattaching skeletal bodies. Invalid edits throw before changing membership. Membership edits cancel pending mode-completion notices. The example assumes a rig with a hand <a class="el" href="classpdg_1_1_part.html" title="Independently animated Sprite subsection, artwork holder, or mounting frame.">Part</a> and layer coordinates measured in centimeters. </dd></dl>
-<dl class="section user"><dt>Example</dt><dd><div class="fragment"><div class="line"><span class="keyword">auto</span>* hand = sprite.findPart(<span class="stringliteral">&quot;hand&quot;</span>);</div>
+<dl class="section note"><dt>Note</dt><dd>Requires an enabled rig from <a class="el" href="#ac9ea540c69d0d7652e5c5bc92e2b5287" title="Generate a dynamic physical rig from the reference skeleton.">setupRigPhysics()</a> and a Chipmunk layer. Use <a class="el" href="#aab14475197cb1f054612ff1d984f5d7a" title="Transfer an existing Part and optional subtree into this Sprite.">transferPart()</a> to move a foreign <a class="el" href="classpdg_1_1_part.html" title="Independently animated Sprite subsection, artwork holder, or mounting frame.">Part</a> into this <a class="el" href="classpdg_1_1_sprite.html" title="Animated image frames, Spriter playback, and pose-based animation extensions.">Sprite</a> before registering it. Call outside animation modifiers and locked physics callbacks. Finish or cancel active recovery first. Explicitly release manual/Part-IK drives before reattaching skeletal bodies. Invalid edits throw before changing membership. Membership edits cancel pending mode-completion notices. The example assumes a rig with a hand <a class="el" href="classpdg_1_1_part.html" title="Independently animated Sprite subsection, artwork holder, or mounting frame.">Part</a> and layer coordinates measured in centimeters. </dd></dl>
+<dl class="section user"><dt>Example</dt><dd><div class="fragment"><div class="line"><span class="comment">// Start with an enabled pose in a Chipmunk layer, without an active physical rig.</span></div>
+<div class="line">sprite.setupRigPhysics(50);</div>
+<div class="line"><span class="keyword">auto</span>* hand = sprite.findPart(<span class="stringliteral">&quot;hand&quot;</span>);</div>
 <div class="line"><span class="keyword">auto</span>* weight = sprite.createPart(<span class="stringliteral">&quot;weight&quot;</span>);</div>
 <div class="line"><span class="keyword">auto</span>&amp; body = weight-&gt;setupPhysicsBody(10, 400); <span class="comment">// kg and kg*cm^2</span></div>
 <div class="line"><span class="keyword">const</span> <span class="keyword">auto</span> grip = hand-&gt;physics.getState();</div>
@@ -5628,7 +5624,7 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="keyword">auto</span> extra = <a class="code hl_variable" href="#a4a5df84a55d4d79ca58f46dd98960aa2">collider</a>.addPolygon({<a class="code hl_typedef" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">pdg::Point</a>(12,-4), <a class="code hl_typedef" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">pdg::Point</a>(24,0), <a class="code hl_typedef" href="group___graphics.html#ga3ad09d2eca9e6b332034b77b71251024">pdg::Point</a>(12,4)});</div>
 <div class="line">sprite.setSize(30, 40); <span class="comment">// The frame shape updates; extra remains.</span></div>
 <div class="line"><a class="code hl_variable" href="#a4a5df84a55d4d79ca58f46dd98960aa2">collider</a>.removeShape(extra);</div>
-<div class="ttc" id="aclasspdg_1_1_sprite_html_a4a5df84a55d4d79ca58f46dd98960aa2"><div class="ttname"><a href="#a4a5df84a55d4d79ca58f46dd98960aa2">pdg::Sprite::collider</a></div><div class="ttdeci">ColliderRef&lt; Sprite &gt; collider</div><div class="ttdef"><b>Definition</b> sprite.h:189</div></div>
+<div class="ttc" id="aclasspdg_1_1_sprite_html_a4a5df84a55d4d79ca58f46dd98960aa2"><div class="ttname"><a href="#a4a5df84a55d4d79ca58f46dd98960aa2">pdg::Sprite::collider</a></div><div class="ttdeci">ColliderRef&lt; Sprite &gt; collider</div><div class="ttdef"><b>Definition</b> sprite.h:190</div></div>
 <div class="ttc" id="anamespacepdg_html_af7a2bfb5605b01cdbab7f538375b2b5ba519785236a8a67d0e21d242d9eb71095"><div class="ttname"><a href="namespacepdg.html#af7a2bfb5605b01cdbab7f538375b2b5ba519785236a8a67d0e21d242d9eb71095">pdg::frameCollider_Bounds</a></div><div class="ttdeci">@ frameCollider_Bounds</div><div class="ttdef"><b>Definition</b> collider.h:22</div></div>
 </div><!-- fragment --> </dd></dl>
 

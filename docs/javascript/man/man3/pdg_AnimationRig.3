@@ -117,12 +117,17 @@ A Spriter \fBSprite\fP exposes its rig after enableAnimationPose(referenceClip)\
 .PP
 \fBExample\fP
 .RS 4
-
+The example uses a \fBSpriteLayer\fP named layer owned by a live \fBScene\fP\&. The \fBScene\fP advances the attached \fBSprite\fP and its \fBBone\fP controls automatically\&.
+.RE
+.PP
 .PP
 .nf
 const rig = new pdg\&.AnimationRig();
 rig\&.createBone('torso', {length: 40});
 rig\&.createBone('arm', {parent: 'torso', x: 40, length: 25});
+const armDrawing = pdg\&.createDrawing();
+armDrawing\&.addRect(new pdg\&.Rect(0, \-2, 25, 2),
+    new pdg\&.Attributes()\&.fillColor('white'));
 const character = layer\&.createSprite();
 character\&.setupRig(rig);
 character\&.createPart('sleeve')\&.setDrawing(armDrawing)
@@ -135,13 +140,9 @@ const reader = new pdg\&.Deserializer();
 reader\&.setDataPtr(writer\&.getDataPtr());
 const another = layer\&.createSprite();
 another\&.setupRig(reader\&.deserialize_obj());
-
 .fi
 .PP
  
-.RE
-.PP
-
 .SH "Constructor & Destructor Documentation"
 .PP 
 .SS "AnimationRig ()"

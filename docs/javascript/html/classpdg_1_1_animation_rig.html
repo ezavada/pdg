@@ -1,31 +1,24 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <!-- custom header for pdg js docs -->
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" class="pdg-javascript">
 <head>
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Dust Game Engine: AnimationRig Class Reference</title>
-<script type="text/javascript" src="jquery.js"></script>
-<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
 <script type="text/javascript" src="cookie.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen_js.css" rel="stylesheet" type="text/css" />
 <link href="editor.css" rel="stylesheet" type="text/css"/>
-<!-- block added for inline editing support -->
-<script type="text/javascript" src="Markdown.Converter.js"></script>
-<script type="text/javascript" src="Markdown.Sanitizer.js"></script>
-<script type="text/javascript" src="Markdown.DoxyConverter.js"></script>
-<script type="text/javascript" src="Markdown.Editor.js"></script>
-<script type="text/javascript" src="Markdown.DoxyEditor.js"></script>
-<!-- end of block added for inline editing support -->
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
-   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
+   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust-purple.png" height="56"/></div>
    <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
@@ -187,9 +180,13 @@ Additional Inherited Members</h2></td></tr>
 <p>Create a detached asset with new <a class="el" href="#a80d3f21d40d69729c242cfd83756b59c" title="Create an empty detached skeleton asset.">AnimationRig()</a>, or create an attached empty rig with <a class="el" href="classpdg_1_1_sprite.html#a2505533593180af4b08d461b86f5343e" title="Create an independent rig association from an optional definition asset.">Sprite::setupRig()</a>. <a class="el" href="classpdg_1_1_sprite.html#a15c1bcca798846163d71febe159b582c">Sprite::rig</a> is a read-only association returning <a class="el" href="namespacepdg.html#a9a72a75c94d6e06df263e5ec82f50e39">pdg.NoRig</a> when no animation pose rig is enabled. Test <a class="el" href="#ac1c92305f8103eb3667bb3d1b1b42327" title="Report whether this value represents a rig rather than NoRig.">isPresent()</a> before using it.</p>
 <p>setupRig(asset) captures the current definition into an independent rig association. Editing an asset or another <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a>'s rig does not modify existing instances. Replacing a <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a>'s association detaches its previous rig handle as a reusable asset. <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> reference definitions live here; pose controls remain on <a class="el" href="classpdg_1_1_sprite.html#a0711cd98e46b3c8711ad7a36e205aa48" title="Get animated controls for a bone in the current rig.">Sprite::getBone()</a>. Parts, <a class="el" href="classpdg_1_1_drawing.html" title="Container for drawing elements (lines, shapes, images, text) that can be rendered to a Port.">Drawing</a> artwork, authored clips, playback, IK controllers and live physics are not part of this asset. Bind each <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a>'s artwork Parts by <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> name.</p>
 <p>A Spriter <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> exposes its rig after enableAnimationPose(referenceClip). Its attached definition is read-only. <a class="el" href="#ac09ced680743ecf9d2171dcbb6d9cc82" title="Create an independent, detached definition asset.">clone()</a> and serialization export an editable native definition, including reference sockets/object bindings and <a class="el" href="classpdg_1_1_joint.html">Joint</a> defaults, without copying Spriter clips or artwork. setupRig() rejects a <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> which still has an imported entity; use another <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> for the native copy.</p>
-<dl class="section user"><dt>Example</dt><dd><div class="fragment"><div class="line">const rig = new pdg.AnimationRig();</div>
+<dl class="section user"><dt>Example</dt><dd>The example uses a <a class="el" href="classpdg_1_1_sprite_layer.html" title="creates and tracks collections of sprites">SpriteLayer</a> named layer owned by a live <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a>. The <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a> advances the attached <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> and its <a class="el" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig.">Bone</a> controls automatically.</dd></dl>
+<div class="fragment"><div class="line">const rig = new pdg.AnimationRig();</div>
 <div class="line">rig.createBone(&#39;torso&#39;, {length: 40});</div>
 <div class="line">rig.createBone(&#39;arm&#39;, {parent: &#39;torso&#39;, x: 40, length: 25});</div>
+<div class="line">const armDrawing = pdg.createDrawing();</div>
+<div class="line">armDrawing.addRect(new pdg.Rect(0, -2, 25, 2),</div>
+<div class="line">    new pdg.Attributes().fillColor(&#39;white&#39;));</div>
 <div class="line">const character = layer.createSprite();</div>
 <div class="line">character.setupRig(rig);</div>
 <div class="line">character.createPart(&#39;sleeve&#39;).setDrawing(armDrawing)</div>
@@ -202,8 +199,7 @@ Additional Inherited Members</h2></td></tr>
 <div class="line">reader.setDataPtr(writer.getDataPtr());</div>
 <div class="line">const another = layer.createSprite();</div>
 <div class="line">another.setupRig(reader.deserialize_obj());</div>
-</div><!-- fragment --> </dd></dl>
-</div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
+</div><!-- fragment --> </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a80d3f21d40d69729c242cfd83756b59c" name="a80d3f21d40d69729c242cfd83756b59c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a80d3f21d40d69729c242cfd83756b59c">&#9670;&#160;</a></span>AnimationRig()</h2>
 
@@ -651,9 +647,7 @@ var disqus_shortname = 'pdgdocs';
 </script>
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated by &#160;<a href="http://www.doxygen.org/index.html">
-<img class="footer" src="doxygen.png" alt="doxygen"/>
-</a> and a whole mess of custom scripts.
+Generated by &#160;<a href="https://www.doxygen.org/index.html">Doxygen 1.18.0</a> and a whole mess of custom scripts.
 </small></address>
 </body>
 </html>

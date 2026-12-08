@@ -1744,7 +1744,7 @@ This \fBSprite\fP, for chaining\&.
 .PP
 \fBNote\fP
 .RS 4
-Requires an enabled rig from \fBsetupRigPhysics()\fP or \fBsetupRigPhysics()\fP, and a Chipmunk layer\&. Use \fBtransferPart()\fP to move a foreign \fBPart\fP into this \fBSprite\fP before registering it\&. Call outside animation modifiers and locked physics callbacks\&. Finish or cancel active recovery first\&. Explicitly release manual/Part-IK drives before reattaching skeletal bodies\&. Invalid edits throw before changing membership\&. Membership edits cancel pending mode-completion notices\&. The example assumes a rig with a hand \fBPart\fP and layer coordinates measured in centimeters\&. 
+Requires an enabled rig from \fBsetupRigPhysics()\fP and a Chipmunk layer\&. Use \fBtransferPart()\fP to move a foreign \fBPart\fP into this \fBSprite\fP before registering it\&. Call outside animation modifiers and locked physics callbacks\&. Finish or cancel active recovery first\&. Explicitly release manual/Part-IK drives before reattaching skeletal bodies\&. Invalid edits throw before changing membership\&. Membership edits cancel pending mode-completion notices\&. The example assumes a rig with a hand \fBPart\fP and layer coordinates measured in centimeters\&. 
 .RE
 .PP
 \fBExample\fP
@@ -1752,6 +1752,8 @@ Requires an enabled rig from \fBsetupRigPhysics()\fP or \fBsetupRigPhysics()\fP,
 
 .PP
 .nf
+// Start with an enabled pose in a Chipmunk layer, without an active physical rig\&.
+sprite\&.setupRigPhysics(50);
 const hand = sprite\&.findPart('hand');
 const weight = sprite\&.createPart('weight');
 const body = weight\&.setupPhysicsBody(10, 400); // kg and kg*cm^2

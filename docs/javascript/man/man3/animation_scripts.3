@@ -65,8 +65,16 @@ origin is 'first' (default), 'last', 'center', or a zero-based member index\&. D
 .PP
 .PP
 .nf
+const scene = new pdg\&.Scene();
+scene\&.setManual(true); // Omit this for normal host\-driven animation\&.
+const layer = scene\&.createSpriteLayer();
+const troupe = layer\&.createTroupe();
+for (let i = 0; i < 12; ++i) troupe\&.add(layer\&.createSprite());
 troupe\&.moveBy(0, 30, 0\&.4)
     \&.stagger(0\&.08, {rows: 3, columns: 4, origin: 'center', easing: pdg\&.easeInQuad});
+// Advance a manual Scene in updates of at most 0\&.25 seconds\&.
+for (let step = 0; step < 4; ++step) scene\&.advance(0\&.25);
+// Dispose the Scene when the level ends\&.
 .fi
 .PP
 

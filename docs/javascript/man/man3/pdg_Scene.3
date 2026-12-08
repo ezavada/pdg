@@ -306,18 +306,28 @@ subscribe(emitter, eventType, callback) returns a cancellable external registrat
 Rendering requires a graphics-capable build\&. Manual simulation, timers and camera animation are available headlessly\&. Explicitly dispose scenes when leaving a level; garbage collection is not a lifecycle boundary\&.
 .RE
 .PP
+The example uses an existing graphics \fBPort\fP named port\&. Create the caret in the HUD layer so its timer and rendering belong to the same \fBScene\fP\&. This example uses manual clocks for reproducibility; omit setManual(true) and \fBadvance()\fP calls for normal host-driven animation\&.
+
+.PP
 .PP
 .nf
 const gameplay = new pdg\&.Scene();
+gameplay\&.setManual(true);
 gameplay\&.setFixedStep(1 / 60);
 gameplay\&.setInterpolation(true);
 const hud = new pdg\&.Scene();
+hud\&.setManual(true);
 const worldLayer = gameplay\&.createSpriteLayer();
 const hudLayer = hud\&.createSpriteLayer();
 worldLayer\&.setSpritePort(port);
 hudLayer\&.setSpritePort(port);
+const caret = hudLayer\&.createSprite();
 hud\&.onInterval(function () { caret\&.setOpacity(caret\&.getOpacity() ? 0 : 1); }, 500);
 gameplay\&.pause();     // HUD continues above the held gameplay image\&.
+gameplay\&.advance(0\&.25); // Paused: simulation time remains zero\&.
+hud\&.advance(0\&.25);
+hud\&.advance(0\&.25);     // HUD reaches 500 ms and toggles the caret\&.
+console\&.log(caret\&.getOpacity()); // 0
 gameplay\&.resume();
 // On leaving this level:
 gameplay\&.dispose();

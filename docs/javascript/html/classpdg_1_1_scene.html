@@ -1,31 +1,24 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <!-- custom header for pdg js docs -->
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" class="pdg-javascript">
 <head>
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Dust Game Engine: Scene Class Reference</title>
-<script type="text/javascript" src="jquery.js"></script>
-<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
 <script type="text/javascript" src="cookie.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen_js.css" rel="stylesheet" type="text/css" />
 <link href="editor.css" rel="stylesheet" type="text/css"/>
-<!-- block added for inline editing support -->
-<script type="text/javascript" src="Markdown.Converter.js"></script>
-<script type="text/javascript" src="Markdown.Sanitizer.js"></script>
-<script type="text/javascript" src="Markdown.DoxyConverter.js"></script>
-<script type="text/javascript" src="Markdown.Editor.js"></script>
-<script type="text/javascript" src="Markdown.DoxyEditor.js"></script>
-<!-- end of block added for inline editing support -->
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
-   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
+   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust-purple.png" height="56"/></div>
    <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
@@ -244,16 +237,24 @@ Public Member Functions</h2></td></tr>
 <p><a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a> timer delays and intervals use milliseconds. IDs are positive and local to each scene. onTimeout(callback, delayMs) and onInterval(callback, intervalMs) return cancellable handles. Callbacks receive the timer event synchronously. Repeating intervals must be positive; zero-delay one-shots wait for the next update. Timers fire before animation at an update boundary, at most once per step, and newly created timers wait for a later boundary. <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a> pause includes timers created while paused. <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a> resume preserves individually paused timers. Scaling affects logical deadlines; getWhenTimerFiresNext(id) returns the logical deadline in milliseconds, or -1 for an absent or paused timer.</p>
 <p>subscribe(emitter, eventType, callback) returns a cancellable external registration and disconnects it on explicit <a class="el" href="#ab44a1b8b83b94c7ee4d64b3b0f1ae118">dispose()</a>. Pause does not suppress raw external events. Async work and sound servicing continue independently; applications decide when to apply late results and pause gameplay voices.</p>
 <dl class="section note"><dt>Note</dt><dd>Rendering requires a graphics-capable build. Manual simulation, timers and camera animation are available headlessly. Explicitly dispose scenes when leaving a level; garbage collection is not a lifecycle boundary.</dd></dl>
+<p>The example uses an existing graphics <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> named port. Create the caret in the HUD layer so its timer and rendering belong to the same <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a>. This example uses manual clocks for reproducibility; omit setManual(true) and <a class="el" href="#a488ae9eea9f1a7aeeeaece76b9eb9ff9">advance()</a> calls for normal host-driven animation.</p>
 <div class="fragment"><div class="line">const gameplay = new pdg.Scene();</div>
+<div class="line">gameplay.setManual(true);</div>
 <div class="line">gameplay.setFixedStep(1 / 60);</div>
 <div class="line">gameplay.setInterpolation(true);</div>
 <div class="line">const hud = new pdg.Scene();</div>
+<div class="line">hud.setManual(true);</div>
 <div class="line">const worldLayer = gameplay.createSpriteLayer();</div>
 <div class="line">const hudLayer = hud.createSpriteLayer();</div>
 <div class="line">worldLayer.setSpritePort(port);</div>
 <div class="line">hudLayer.setSpritePort(port);</div>
+<div class="line">const caret = hudLayer.createSprite();</div>
 <div class="line">hud.onInterval(function () { caret.setOpacity(caret.getOpacity() ? 0 : 1); }, 500);</div>
 <div class="line">gameplay.pause();     // HUD continues above the held gameplay image.</div>
+<div class="line">gameplay.advance(0.25); // Paused: simulation time remains zero.</div>
+<div class="line">hud.advance(0.25);</div>
+<div class="line">hud.advance(0.25);     // HUD reaches 500 ms and toggles the caret.</div>
+<div class="line">console.log(caret.getOpacity()); // 0</div>
 <div class="line">gameplay.resume();</div>
 <div class="line">// On leaving this level:</div>
 <div class="line">gameplay.dispose();</div>
@@ -1914,9 +1915,7 @@ var disqus_shortname = 'pdgdocs';
 </script>
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated by &#160;<a href="http://www.doxygen.org/index.html">
-<img class="footer" src="doxygen.png" alt="doxygen"/>
-</a> and a whole mess of custom scripts.
+Generated by &#160;<a href="https://www.doxygen.org/index.html">Doxygen 1.18.0</a> and a whole mess of custom scripts.
 </small></address>
 </body>
 </html>

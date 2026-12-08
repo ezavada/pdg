@@ -69,12 +69,6 @@ C6FF00 - fluorescent
     z-index: 102;
 }
 
-.doxyedit-button:after {
-    background-color: #356E30 !important;
-}
-.doxyedit-button:hover:after {
-    background-color: #40813B !important;
-}
 
 body, table, div, p, dl {
 	font: 400 14px/19px Roboto,sans-serif;
