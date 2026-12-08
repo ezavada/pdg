@@ -213,8 +213,10 @@ describe("FileManager", function() {
     });
 
     it("can find files with absolute paths", function() {
-      var files = fileManager.findFiles('/*');
+      var directory = fileManager.getApplicationDirectory().replace(/[\\\/]$/, '');
+      var files = fileManager.findFiles(directory + '/spec/*.js');
       expect(files.length).toBeGreaterThan(0);
+      expect(files).toContain('filemanager.spec.js');
     });
 
     it("returns empty array for non-existent patterns", function() {
