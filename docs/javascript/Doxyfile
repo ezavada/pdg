@@ -1417,16 +1417,7 @@ HTML_EXTRA_STYLESHEET  = ../editor/editor.css
 # files will be copied as-is; there are no commands or markers available.
 # This tag requires that the tag GENERATE_HTML is set to YES.
 
-HTML_EXTRA_FILES       = ../editor/Markdown.Converter.js \
-                         ../editor/Markdown.Sanitizer.js \
-                         ../editor/Markdown.DoxyConverter.js \
-                         ../editor/Markdown.Editor.js \
-                         ../editor/Markdown.DoxyEditor.js \
-                         ../editor/edit.gif \
-                         ../editor/wmd-buttons.png \
-                         ../editor/getdoc.php \
-                         ../editor/savedoc.php \
-                         ../editor/git.php
+HTML_EXTRA_FILES       =
 
 # The HTML_COLORSTYLE tag can be used to specify if the generated HTML output
 # should be rendered with a dark or light theme.
@@ -2952,8 +2943,3 @@ MSCFILE_DIRS           =
 INPUT += ../physics/solver-comparison.dox
 EXAMPLE_PATH += ../../test/perf_tests/cpp-collider
 HTML_EXTRA_FILES += ../physics/collider-viewer.html
-
-# The inline editor needs jQuery independently of Doxygen's own scripts.
-# Reuse the pinned, licensed copy already bundled with libjpeg-turbo.
-HTML_EXTRA_FILES += ../../deps/libjpeg-turbo/java/doc/jquery/jquery-3.6.1.min.js \
-                    ../../deps/libjpeg-turbo/java/doc/legal/jquery.md
