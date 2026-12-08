@@ -544,9 +544,6 @@
                  }
                },
              },
-             'library_dirs': [
-               '<(node_root_dir)/out/$(ConfigurationName)/lib',
-             ],
              'libraries': [
                '-lstrmiids.lib',
                '-lmfplat.lib', '-lmfreadwrite.lib', '-lmfuuid.lib', '-lole32.lib', '-lpropsys.lib',
@@ -560,7 +557,6 @@
                '-lncrypt.lib',
                '-lcrypt32.lib',
                '-luserenv.lib',
-               '-lv8_libplatform.lib',
              ],
              'msvs_settings': {
                'VCCLCompilerTool': {
