@@ -128,6 +128,42 @@ function Set-TemporaryEnvironment {
     return $previousValues
 }
 
+function Initialize-NodeGypSdk {
+    # node-gyp expects headers and $(Configuration)/node.lib under one root.
+    # Keep this view outside the source submodule and share the cached headers
+    # and static libraries. Recreate the small import library from the exact
+    # executable, so a cache hit does not require Node's intermediate outputs.
+    $sdkRoot = Join-Path $nodeModuleBuildRoot 'node-sdk'
+    New-Item -ItemType Directory -Path $sdkRoot -Force | Out-Null
+    foreach ($name in @('src', 'deps')) {
+        $link = Join-Path $sdkRoot $name
+        if (-not (Test-Path $link)) {
+            New-Item -ItemType Junction -Path $link -Target (Join-Path $repoRoot "deps/node/$name") | Out-Null
+        }
+    }
+    Copy-Item -LiteralPath (Join-Path $repoRoot 'deps/node/common.gypi') -Destination $sdkRoot -Force
+    $configurationDirectory = Join-Path $sdkRoot $Config
+    New-Item -ItemType Directory -Path $configurationDirectory -Force | Out-Null
+    $libraryDirectory = Join-Path $sdkRoot "out/$Config/lib"
+    New-Item -ItemType Directory -Path (Split-Path $libraryDirectory) -Force | Out-Null
+    if (-not (Test-Path $libraryDirectory)) {
+        New-Item -ItemType Junction -Path $libraryDirectory -Target (Join-Path $nodeOutDir 'Release/lib') | Out-Null
+    }
+    $developerCommand = 'call "' + $vsDevCmd + '" -arch=amd64 -host_arch=amd64 >nul && '
+    $exports = & cmd.exe /d /s /c ($developerCommand + 'dumpbin /nologo /exports "' + $nodeExe + '"')
+    if ($LASTEXITCODE -ne 0) { throw 'Could not read the built Node executable exports.' }
+    $symbols = @($exports | ForEach-Object {
+        if ($_ -match '^\s+\d+\s+[0-9A-Fa-f]+\s+[0-9A-Fa-f]+\s+(\S+)') { $Matches[1] }
+    })
+    if ($symbols.Count -lt 100) { throw 'The built Node executable has no usable export table.' }
+    $definition = Join-Path $configurationDirectory 'node.def'
+    @('LIBRARY node.exe', 'EXPORTS') + $symbols | Set-Content -LiteralPath $definition -Encoding ascii
+    $importLibrary = Join-Path $configurationDirectory 'node.lib'
+    & cmd.exe /d /s /c ($developerCommand + 'lib /nologo /machine:x64 /def:"' + $definition + '" /out:"' + $importLibrary + '"') | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw 'Could not create the built Node executable import library.' }
+    return $sdkRoot
+}
+
 function Restore-TemporaryEnvironment {
     param([hashtable]$PreviousValues)
 
@@ -200,14 +236,15 @@ $nodeExe = Resolve-NodeExecutable -BuildConfig $Config
 $npmCli = Resolve-NpmCli
 $nodeDir = Split-Path -Parent $nodeExe
 $vsDevCmd = Resolve-VsDevCmd
+$vsInstallation = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $vsDevCmd))
 $windowsSdkVersion = Resolve-WindowsSdkVersion
+$nodeGypSdk = Initialize-NodeGypSdk
 New-Item -ItemType Directory -Path $npmCacheDir -Force | Out-Null
 $npmEnvironment = @{
     "npm_config_loglevel" = "error"
-    "npm_config_nodedir" = (Join-Path $repoRoot "deps\node")
+    "npm_config_nodedir" = $nodeGypSdk
     "npm_config_cache" = $npmCacheDir
-    "npm_config_msvs_version" = "2022"
-    "GYP_MSVS_VERSION" = "2022"
+    "npm_config_msvs_version" = $vsInstallation
     "PDG_NODE_BUILD_CONFIG" = $Config
     "PATH" = "$nodeDir;$env:PATH"
 }

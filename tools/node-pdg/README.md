@@ -48,6 +48,12 @@ package version and native `process.versions.pdg` value. The source-copy scripts
 stamp the staged `package.json` before packing, and node-gyp reads the staged
 `VERSION` when compiling. `npm test` checks that all three agree.
 
+The Windows repository helper creates an architecture-scoped `node-sdk` view
+under the Node module build directory. It shares the source headers and cached
+libraries, and regenerates the import library from the exact built `node.exe`.
+This supplies node-gyp's expected layout without writing build outputs into the
+Node source submodule or depending on intermediate files omitted from its cache.
+
 The node plugin version is aimed at game servers, so it leaves out the graphics
 and sound systems. However, it still includes all the Sprite and Physics capabilities
 for server side simulation.
