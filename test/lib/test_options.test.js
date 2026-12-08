@@ -155,6 +155,18 @@ assert.strictEqual(visualPages(parse('demo',['bone-controls']))[0].suite,'bone-c
         calls = [];
         assert.strictEqual(context.runCTest(singleConfig, ['example'], false), 0);
         assert.deepStrictEqual(calls[1].args, ['--build', fixture, '--target', 'test-example']);
+
+        // A clean macOS release is built directly with CMake, without make's
+        // root/test executable links. The release runner selects its app bundle.
+        const bundledExecutable = path.join(fixture, 'src', 'pdg.app', 'Contents', 'MacOS', 'pdg');
+        fs.mkdirSync(path.dirname(bundledExecutable), {recursive:true});
+        fs.writeFileSync(bundledExecutable, 'fixture');
+        context.process.platform = 'darwin';
+        context.process.env.PDG_EXECUTABLE = bundledExecutable;
+        assert.strictEqual(context.nativeExecutable(), bundledExecutable);
+        const bundledBuild = context.currentCTest();
+        assert.strictEqual(bundledBuild.dir, fixture, 'Discover CTest above the macOS app bundle');
+        assert.deepStrictEqual(Array.from(bundledBuild.configArgs), []);
     } finally { fs.rmSync(fixture, {recursive:true, force:true}); }
 }
 
