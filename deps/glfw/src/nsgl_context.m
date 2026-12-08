@@ -28,6 +28,8 @@
 
 #if defined(_GLFW_COCOA)
 
+#include <OpenGL/CGLRenderers.h>
+
 #include <unistd.h>
 #include <math.h>
 
@@ -311,6 +313,18 @@ GLFWbool _glfwCreateContextNSGL(_GLFWwindow* window,
 
     window->context.nsgl.pixelFormat =
         [[NSOpenGLPixelFormat alloc] initWithAttributes:attribs];
+    // PDG local change: hosted Macs and VMs may have no accelerated renderer.
+    // Preserve hardware selection first, then retry legacy OpenGL with Apple's
+    // software renderer and the same framebuffer requirements.
+    if (window->context.nsgl.pixelFormat == nil && ctxconfig->major <= 2)
+    {
+        NSOpenGLPixelFormatAttribute softwareAttribs[41];
+        softwareAttribs[0] = NSOpenGLPFARendererID;
+        softwareAttribs[1] = kCGLRendererGenericFloatID;
+        memcpy(softwareAttribs + 2, attribs + 1, (index - 1) * sizeof(attribs[0]));
+        window->context.nsgl.pixelFormat =
+            [[NSOpenGLPixelFormat alloc] initWithAttributes:softwareAttribs];
+    }
     if (window->context.nsgl.pixelFormat == nil)
     {
         _glfwInputError(GLFW_FORMAT_UNAVAILABLE,

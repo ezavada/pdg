@@ -420,3 +420,9 @@ The fixture mutes sound output and does not play samples. A missing graphics
 display reports skipped (77). In the optional desktop checks, denied/delayed
 activation also reports skipped after the normal checks pass; this is not proof
 of successful focus transfers. Neither mode forces a rendering driver.
+
+On macOS, `pdg-retina-placement` checks framebuffer, clipping and text placement
+on the attached displays. `pdg-retina-placement-software` runs the same pixel
+checks and creates an offscreen framebuffer after simulating unavailable
+hardware acceleration. The latter requires the real Apple software renderer;
+it reports the renderer used and fails if software context creation fails.

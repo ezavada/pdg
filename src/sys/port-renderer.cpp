@@ -959,7 +959,10 @@ namespace pdg {
             }
             const std::vector<Point>& triangles = fillPolygon.tessellatedPoints();
             glBegin(GL_TRIANGLES);
-            const Rect clipBounds = port.drawableRect();
+            // Bound oversized geometry to the viewport. The scissor test owns
+            // fractional user clips: cutting triangles at those pixel centers
+            // would also apply the rasterizer's edge-inclusion rules.
+            const Rect clipBounds = port.getDrawingArea();
             for (size_t i = 0; i + 2 < triangles.size(); i += 3) {
                 drawClippedTriangle(triangles[i], triangles[i+1], triangles[i+2], clipBounds);
             }
