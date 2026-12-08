@@ -9,22 +9,23 @@ speech timing is estimated; use supplied boundaries and a listening review for
 dialogue that needs accurate alignment. The inspector requires graphics and sound;
 the parser and geometry checks also run under ordinary Node.js.
 
-Open **ipa-viseme-chart.html**, or use the printable **ipa-viseme-chart.pdf**.
+Open the [interactive IPA pose chart](ipa-viseme-chart.html), or use the
+[printable IPA pose chart (PDF)](ipa-viseme-chart.pdf).
 The chart pairs each shared mouth pose with all the IPA symbols that use it.
 Front, 45-degree and side views have matching pose IDs.
 
 ## Contents
 
-- `IPA_chart_2020.svg`: supplied phonetic inventory, retained unchanged.
-- `ipa-viseme-chart.html`: browser reference and print layout.
-- `ipa-viseme-chart.pdf`: printable version of the browser chart.
-- `ipa-viseme-map.json`: segments, pose image paths, modifiers, prosody and motion rules.
-- `ipa-viseme-map.csv`: flat segment lookup for spreadsheets or asset pipelines.
+- [`IPA_chart_2020.svg`](IPA_chart_2020.svg): supplied phonetic inventory, retained unchanged.
+- [`ipa-viseme-chart.html`](ipa-viseme-chart.html): browser reference and print layout.
+- [`ipa-viseme-chart.pdf`](ipa-viseme-chart.pdf): printable version of the browser chart.
+- [`ipa-viseme-map.json`](ipa-viseme-map.json): segments, pose image paths, modifiers, prosody and motion rules.
+- [`ipa-viseme-map.csv`](ipa-viseme-map.csv): flat segment lookup for spreadsheets or asset pipelines.
 - `mouth-atlas-{front,45deg,side}.png`: the three original artwork atlases.
-- `atlas-layout.json`: reviewed pixel rectangles for each pose in each atlas.
-- `poses/P01-front.png`, etc.: individual reusable images; 12 poses, three angles each.
-- `artwork-prompts.json`: image generation prompts and provenance.
-- `asset-provenance.json`: asset license scopes, recording hashes and retained generation information.
+- [`atlas-layout.json`](atlas-layout.json): reviewed pixel rectangles for each pose in each atlas.
+- [`poses/P01-front.png`](poses/P01-front.png), etc.: individual reusable images; 12 poses, three angles each.
+- [`artwork-prompts.json`](artwork-prompts.json): image generation prompts and provenance.
+- [`asset-provenance.json`](asset-provenance.json): asset license scopes, recording hashes and retained generation information.
 - `build-chart.py`: source of truth for the mappings and generated HTML, JSON and CSV.
 - `package-atlas.cjs`: exports the atlas cells as individual PNGs (requires `sharp`).
 
@@ -76,7 +77,7 @@ The oblique and side views are external references, not anatomical cutaways.
 
 ## Sources
 
-- Local `IPA_chart_2020.svg` (the requested inventory).
+- [Supplied IPA chart](IPA_chart_2020.svg) (the reference inventory).
 - [International Phonetic Association chart archive](https://www.internationalphoneticassociation.org/content/ipa-chart-archive).
 - [Official interactive IPA chart](https://www.internationalphoneticassociation.org/IPAcharts/IPA_charts_EI/IPA_charts_EI.html).
 

@@ -260,6 +260,9 @@ fi
     "$SITE_DIR/cxx/html" "$SITE_DIR/javascript/html"
 for reference in cxx javascript typescript; do
     "${PDG_DOCS_PYTHON:-python3}" "$PDG_ROOT/tools/typescript/check-doc-links.py" "$SITE_DIR/$reference/html"
+    if [[ "$reference" != typescript ]]; then
+        "${PDG_DOCS_PYTHON:-python3}" "$PDG_ROOT/tools/check-kit-docs.py" "$SITE_DIR/$reference/html"
+    fi
 done
 
 "${PDG_DOCS_PYTHON:-python3}" "$PDG_ROOT/tools/typescript/check-doc-links.py" "$KIT_REFERENCE_DIR"

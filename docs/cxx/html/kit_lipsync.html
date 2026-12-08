@@ -90,20 +90,20 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="textblock"><h1 class="doxsection"><a class="anchor" id="autotoc_md23"></a>
 PDG lip-sync kit</h1>
 <p><b>Status: experimental, version 0.1.0. Requires native PDG 1.3.0.</b> The kit provides configurable animated mouths, a Kokoro/Misaki phoneme inspector, and an IPA pose reference. Its API and artwork formats may change. Bundled speech timing is estimated; use supplied boundaries and a listening review for dialogue that needs accurate alignment. The inspector requires graphics and sound; the parser and geometry checks also run under ordinary Node.js.</p>
-<p>Open <b>ipa-viseme-chart.html</b>, or use the printable <b>ipa-viseme-chart.pdf</b>. The chart pairs each shared mouth pose with all the IPA symbols that use it. Front, 45-degree and side views have matching pose IDs.</p>
+<p>Open the <a href="../../kits/lipsync/ipa-viseme-chart.html">interactive IPA pose chart</a>, or use the <a href="../../kits/lipsync/ipa-viseme-chart.pdf">printable IPA pose chart (PDF)</a>. The chart pairs each shared mouth pose with all the IPA symbols that use it. Front, 45-degree and side views have matching pose IDs.</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md24"></a>
 Contents</h2>
 <ul>
-<li><span class="tt">IPA_chart_2020.svg</span>: supplied phonetic inventory, retained unchanged.</li>
-<li><span class="tt">ipa-viseme-chart.html</span>: browser reference and print layout.</li>
-<li><span class="tt">ipa-viseme-chart.pdf</span>: printable version of the browser chart.</li>
-<li><span class="tt">ipa-viseme-map.json</span>: segments, pose image paths, modifiers, prosody and motion rules.</li>
-<li><span class="tt">ipa-viseme-map.csv</span>: flat segment lookup for spreadsheets or asset pipelines.</li>
+<li><a href="../../kits/lipsync/IPA_chart_2020.svg"><span class="tt">IPA_chart_2020.svg</span></a>: supplied phonetic inventory, retained unchanged.</li>
+<li><a href="../../kits/lipsync/ipa-viseme-chart.html"><span class="tt">ipa-viseme-chart.html</span></a>: browser reference and print layout.</li>
+<li><a href="../../kits/lipsync/ipa-viseme-chart.pdf"><span class="tt">ipa-viseme-chart.pdf</span></a>: printable version of the browser chart.</li>
+<li><a href="../../kits/lipsync/ipa-viseme-map.json"><span class="tt">ipa-viseme-map.json</span></a>: segments, pose image paths, modifiers, prosody and motion rules.</li>
+<li><a href="../../kits/lipsync/ipa-viseme-map.csv"><span class="tt">ipa-viseme-map.csv</span></a>: flat segment lookup for spreadsheets or asset pipelines.</li>
 <li><span class="tt">mouth-atlas-{front,45deg,side}.png</span>: the three original artwork atlases.</li>
-<li><span class="tt">atlas-layout.json</span>: reviewed pixel rectangles for each pose in each atlas.</li>
-<li><span class="tt">poses/P01-front.png</span>, etc.: individual reusable images; 12 poses, three angles each.</li>
-<li><span class="tt">artwork-prompts.json</span>: image generation prompts and provenance.</li>
-<li><span class="tt">asset-provenance.json</span>: asset license scopes, recording hashes and retained generation information.</li>
+<li><a href="../../kits/lipsync/atlas-layout.json"><span class="tt">atlas-layout.json</span></a>: reviewed pixel rectangles for each pose in each atlas.</li>
+<li><a href="../../kits/lipsync/poses/P01-front.png"><span class="tt">poses/P01-front.png</span></a>, etc.: individual reusable images; 12 poses, three angles each.</li>
+<li><a href="../../kits/lipsync/artwork-prompts.json"><span class="tt">artwork-prompts.json</span></a>: image generation prompts and provenance.</li>
+<li><a href="../../kits/lipsync/asset-provenance.json"><span class="tt">asset-provenance.json</span></a>: asset license scopes, recording hashes and retained generation information.</li>
 <li><span class="tt">build-chart.py</span>: source of truth for the mappings and generated HTML, JSON and CSV.</li>
 <li><span class="tt">package-atlas.cjs</span>: exports the atlas cells as individual PNGs (requires <span class="tt">sharp</span>).</li>
 </ul>
@@ -123,7 +123,7 @@ Interpretation</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md27"></a>
 Sources</h2>
 <ul>
-<li>Local <span class="tt">IPA_chart_2020.svg</span> (the requested inventory).</li>
+<li><a href="../../kits/lipsync/IPA_chart_2020.svg">Supplied IPA chart</a> (the reference inventory).</li>
 <li><a href="https://www.internationalphoneticassociation.org/content/ipa-chart-archive">International Phonetic Association chart archive</a>.</li>
 <li><a href="https://www.internationalphoneticassociation.org/IPAcharts/IPA_charts_EI/IPA_charts_EI.html">Official interactive IPA chart</a>.</li>
 </ul>

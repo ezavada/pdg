@@ -10,28 +10,28 @@ kit_lipsync \- Lip-sync kit
 \fBStatus: experimental, version 0\&.1\&.0\&. Requires native PDG 1\&.3\&.0\&.\fP The kit provides configurable animated mouths, a Kokoro/Misaki phoneme inspector, and an IPA pose reference\&. Its API and artwork formats may change\&. Bundled speech timing is estimated; use supplied boundaries and a listening review for dialogue that needs accurate alignment\&. The inspector requires graphics and sound; the parser and geometry checks also run under ordinary Node\&.js\&.
 
 .PP
-Open \fBipa-viseme-chart\&.html\fP, or use the printable \fBipa-viseme-chart\&.pdf\fP\&. The chart pairs each shared mouth pose with all the IPA symbols that use it\&. Front, 45-degree and side views have matching pose IDs\&.
+Open the \fRinteractive IPA pose chart\fP, or use the \fRprintable IPA pose chart (PDF)\fP\&. The chart pairs each shared mouth pose with all the IPA symbols that use it\&. Front, 45-degree and side views have matching pose IDs\&.
 .SS "Contents"
 .IP "\(bu" 2
-\fRIPA_chart_2020\&.svg\fP: supplied phonetic inventory, retained unchanged\&.
+\fR\fRIPA_chart_2020\&.svg\fP\fP: supplied phonetic inventory, retained unchanged\&.
 .IP "\(bu" 2
-\fRipa-viseme-chart\&.html\fP: browser reference and print layout\&.
+\fR\fRipa-viseme-chart\&.html\fP\fP: browser reference and print layout\&.
 .IP "\(bu" 2
-\fRipa-viseme-chart\&.pdf\fP: printable version of the browser chart\&.
+\fR\fRipa-viseme-chart\&.pdf\fP\fP: printable version of the browser chart\&.
 .IP "\(bu" 2
-\fRipa-viseme-map\&.json\fP: segments, pose image paths, modifiers, prosody and motion rules\&.
+\fR\fRipa-viseme-map\&.json\fP\fP: segments, pose image paths, modifiers, prosody and motion rules\&.
 .IP "\(bu" 2
-\fRipa-viseme-map\&.csv\fP: flat segment lookup for spreadsheets or asset pipelines\&.
+\fR\fRipa-viseme-map\&.csv\fP\fP: flat segment lookup for spreadsheets or asset pipelines\&.
 .IP "\(bu" 2
 \fRmouth-atlas-{front,45deg,side}\&.png\fP: the three original artwork atlases\&.
 .IP "\(bu" 2
-\fRatlas-layout\&.json\fP: reviewed pixel rectangles for each pose in each atlas\&.
+\fR\fRatlas-layout\&.json\fP\fP: reviewed pixel rectangles for each pose in each atlas\&.
 .IP "\(bu" 2
-\fRposes/P01-front\&.png\fP, etc\&.: individual reusable images; 12 poses, three angles each\&.
+\fR\fRposes/P01-front\&.png\fP\fP, etc\&.: individual reusable images; 12 poses, three angles each\&.
 .IP "\(bu" 2
-\fRartwork-prompts\&.json\fP: image generation prompts and provenance\&.
+\fR\fRartwork-prompts\&.json\fP\fP: image generation prompts and provenance\&.
 .IP "\(bu" 2
-\fRasset-provenance\&.json\fP: asset license scopes, recording hashes and retained generation information\&.
+\fR\fRasset-provenance\&.json\fP\fP: asset license scopes, recording hashes and retained generation information\&.
 .IP "\(bu" 2
 \fRbuild-chart\&.py\fP: source of truth for the mappings and generated HTML, JSON and CSV\&.
 .IP "\(bu" 2
@@ -68,7 +68,7 @@ This is an authored \fBanimation approximation\fP, not an official IPA viseme st
 Trills, taps, clicks, stops, releases, affricates and glides need motion\&. Voicing, nasality and hidden tongue/throat gestures often need no new lip image\&. The oblique and side views are external references, not anatomical cutaways\&.
 .SS "Sources"
 .IP "\(bu" 2
-Local \fRIPA_chart_2020\&.svg\fP (the requested inventory)\&.
+\fRSupplied IPA chart\fP (the reference inventory)\&.
 .IP "\(bu" 2
 \fRInternational Phonetic Association chart archive\fP\&.
 .IP "\(bu" 2

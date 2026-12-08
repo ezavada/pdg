@@ -154,10 +154,8 @@ through the existing JavaScriptCore module loader after initializing PDG.
 ## Game kits
 
 The public source repository also includes experimental TypeScript tilegrid and
-hexgrid kits and CommonJS planets, mapview and lip-sync kits. Start with
-`kits/README.md` in a source checkout or the
-{@link !game_kits | Game kits catalog} in the bundled
-reference. The catalog links the complete guides and lists compiler commands,
+hexgrid kits and CommonJS planets, mapview and lip-sync kits. The
+{@link !game_kits | Game kits catalog} contains the complete formatted guides. The catalog links the complete guides and lists compiler commands,
 module paths and runtime requirements. Kits export their own APIs; they are not
 part of the engine declaration package or installed by the `pdg` npm package.
 
