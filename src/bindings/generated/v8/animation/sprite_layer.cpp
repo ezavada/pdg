@@ -6602,7 +6602,12 @@ namespace pdg
     }
 
 #ifdef PDG_USING_JAVASCRIPT_CORE
-    void CleanupSpriteLayerScriptObject(JSObjectRef obj) { if(obj)JSObjectSetPrivate(obj,nullptr); }
+    void CleanupSpriteLayerScriptObject(JSObjectRef obj)
+    {
+        if(!obj)return;
+        JSObjectSetPrivate(obj,nullptr);
+        JSValueUnprotect(gMainContext,obj);
+    }
 #else
     void CleanupSpriteLayerScriptObject(v8::UniquePersistent<v8::Object>& obj)
     {

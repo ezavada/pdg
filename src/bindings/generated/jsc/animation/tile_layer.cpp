@@ -40,7 +40,7 @@ namespace pdg
     {
         JSObjectRef obj = JSObjectMake(ctx, TileLayer_class(), cppObj);
         JSC_SetObjectClassConstructor(ctx, obj, TileLayer_class());
-        cppObj->mEventEmitterScriptObj = obj; cppObj->mSpriteLayerScriptObj = obj; cppObj->mTileLayerScriptObj = obj;
+        cppObj->mEventEmitterScriptObj = obj; cppObj->mSpriteLayerScriptObj = obj; cppObj->mTileLayerScriptObj = obj; JSValueProtect(ctx, obj);
         return obj;
     }
 

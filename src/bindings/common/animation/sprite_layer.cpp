@@ -38,7 +38,7 @@ namespace pdg {
 
 WRAPPER_INITIALIZER_IMPL_FACTORY_ONLY(SpriteLayer, "createSpriteLayer", 
     OBJECT_SAVE(cppObj->mEventEmitterScriptObj, obj);
-    OBJECT_SAVE(cppObj->mSpriteLayerScriptObj, obj) )
+    LAYER_WRAPPER_SAVE(cppObj->mSpriteLayerScriptObj, obj) )
       EXPORT_CLASS_SYMBOLS("SpriteLayer", SpriteLayer, , ,
           // method section
           HAS_EMITTER_METHODS(SpriteLayer)
@@ -403,7 +403,11 @@ WRAPPER_INITIALIZER_IMPL_FACTORY_ONLY(SpriteLayer, "createSpriteLayer",
       END
   
   %#ifdef PDG_USING_JAVASCRIPT_CORE
-void CleanupSpriteLayerScriptObject(JSObjectRef obj) { if(obj)JSObjectSetPrivate(obj,nullptr); }
+void CleanupSpriteLayerScriptObject(JSObjectRef obj) {
+    if(!obj)return;
+    JSObjectSetPrivate(obj,nullptr);
+    JSValueUnprotect(gMainContext,obj);
+}
 %#else
 void CleanupSpriteLayerScriptObject(v8::UniquePersistent<v8::Object>& obj) {
     if(!obj.IsEmpty()) {

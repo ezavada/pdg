@@ -40,7 +40,7 @@ DECLARE_SYMBOL(facing);
 WRAPPER_INITIALIZER_IMPL_FACTORY_ONLY(TileLayer, "createTileLayer", 
   OBJECT_SAVE(cppObj->mEventEmitterScriptObj, obj);
   OBJECT_SAVE(cppObj->mSpriteLayerScriptObj, obj);
-  OBJECT_SAVE(cppObj->mTileLayerScriptObj, obj) )
+  LAYER_WRAPPER_SAVE(cppObj->mTileLayerScriptObj, obj) )
     EXPORT_CLASS_SYMBOLS("TileLayer", TileLayer, , ,
     	// method section
 		HAS_EMITTER_METHODS(TileLayer)

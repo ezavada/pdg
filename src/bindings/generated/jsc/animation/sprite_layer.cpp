@@ -37,7 +37,7 @@ namespace pdg
     {
         JSObjectRef obj = JSObjectMake(ctx, SpriteLayer_class(), cppObj);
         JSC_SetObjectClassConstructor(ctx, obj, SpriteLayer_class());
-        cppObj->mEventEmitterScriptObj = obj; cppObj->mSpriteLayerScriptObj = obj;
+        cppObj->mEventEmitterScriptObj = obj; cppObj->mSpriteLayerScriptObj = obj; JSValueProtect(ctx, obj);
         return obj;
     }
 
@@ -3892,7 +3892,12 @@ namespace pdg
     }
 
 #ifdef PDG_USING_JAVASCRIPT_CORE
-    void CleanupSpriteLayerScriptObject(JSObjectRef obj) { if(obj)JSObjectSetPrivate(obj,nullptr); }
+    void CleanupSpriteLayerScriptObject(JSObjectRef obj)
+    {
+        if(!obj)return;
+        JSObjectSetPrivate(obj,nullptr);
+        JSValueUnprotect(gMainContext,obj);
+    }
 #else
     void CleanupSpriteLayerScriptObject(v8::UniquePersistent<v8::Object>& obj)
     {
