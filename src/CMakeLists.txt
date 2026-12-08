@@ -834,7 +834,7 @@ IF( WIN32 )
 	SET_PROPERTY(TARGET pdg-lib PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 	TARGET_COMPILE_DEFINITIONS(pdg-lib INTERFACE _ITERATOR_DEBUG_LEVEL=0)
 	IF(PDG_WITH_GLFW)
-		TARGET_LINK_LIBRARIES ( pdg-lib PUBLIC glfw3 )
+		TARGET_LINK_LIBRARIES(pdg-lib PUBLIC "${GLFW_LINK_DIRS}/$<CONFIG>/glfw3.lib")
 	ENDIF()
 ENDIF( WIN32 )
 
@@ -935,7 +935,13 @@ TARGET_INCLUDE_DIRECTORIES(pdg-lib-debug PRIVATE ${PDG_SOURCE_DIR}/deps/libtess2
 # External CMake consumers must compile those headers with the library's layout.
 GET_DIRECTORY_PROPERTY(PDG_NATIVE_COMPILE_DEFINITIONS COMPILE_DEFINITIONS)
 FOREACH(pdg_native_target pdg-lib pdg-lib-debug)
-    TARGET_COMPILE_DEFINITIONS(${pdg_native_target} INTERFACE PDG_NO_NETWORK=1 PDG_NO_SLEEP=1)
+    # Legacy access gates also affect MSVC's decorated member names.
+    TARGET_COMPILE_DEFINITIONS(${pdg_native_target} INTERFACE
+        PDG_INTERNAL_LIB=1 PDG_NO_NETWORK=1 PDG_NO_SLEEP=1)
+    IF(WIN32)
+        TARGET_LINK_LIBRARIES(${pdg_native_target} PUBLIC
+            imm32 psapi winmm user32 strmiids bcrypt advapi32 crypt32 userenv ${OPENGL_LIBRARIES})
+    ENDIF()
     FOREACH(pdg_feature PDG_NO_GUI PDG_NO_SOUND)
         IF(pdg_feature IN_LIST PDG_NATIVE_COMPILE_DEFINITIONS)
             TARGET_COMPILE_DEFINITIONS(${pdg_native_target} INTERFACE ${pdg_feature})
@@ -980,7 +986,7 @@ IF( WIN32 )
 	SET_PROPERTY(TARGET pdg-lib-debug PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 	TARGET_COMPILE_DEFINITIONS(pdg-lib-debug INTERFACE _ITERATOR_DEBUG_LEVEL=0)
 	IF(PDG_WITH_GLFW)
-		TARGET_LINK_LIBRARIES ( pdg-lib-debug PUBLIC glfw3 )
+		TARGET_LINK_LIBRARIES(pdg-lib-debug PUBLIC "${GLFW_LINK_DIRS}/$<CONFIG>/glfw3.lib")
 	ENDIF()
 ENDIF( WIN32 )
 
