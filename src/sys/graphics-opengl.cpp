@@ -650,6 +650,17 @@ void graphics_startDrawing(Port* port) {
 #endif
     if (useSurface) {
         offscreenFrames[port]=std::make_unique<ScopedOffscreenDrawing>(port);
+        // These framebuffers retain depth storage, including iOS window canvases.
+        // Old sphere geometry must not occlude the following frame. Ignore the
+        // previous draw's scissor and depth-write mask while resetting it.
+        const GLboolean scissorEnabled = glIsEnabled(GL_SCISSOR_TEST);
+        GLboolean depthWrite;
+        glGetBooleanv(GL_DEPTH_WRITEMASK, &depthWrite);
+        glDisable(GL_SCISSOR_TEST);
+        glDepthMask(GL_TRUE);
+        glClear(GL_DEPTH_BUFFER_BIT);
+        glDepthMask(depthWrite);
+        if (scissorEnabled) glEnable(GL_SCISSOR_TEST);
         port->clear(); offscreenPort->beginCameraFrame(); return;
     }
 	pdg::PortImpl* thePort = dynamic_cast<pdg::PortImpl*>(port);

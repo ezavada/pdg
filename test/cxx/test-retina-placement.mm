@@ -16,6 +16,47 @@ namespace {
 void expect(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
+void checkSurfaceFrameDepth() {
+    using namespace pdg;
+    auto& manager = GraphicsManager::instance();
+    auto* surface = manager.createOffscreenPort(pdg::Rect(64, 64));
+    expect(surface != nullptr, "sphere frame surface created");
+    auto render = [](Port* target, float rotation, bool masked = false) {
+        graphics_startDrawing(target);
+        if (masked) {
+            GLboolean writable;
+            glGetBooleanv(GL_DEPTH_WRITEMASK, &writable);
+            expect(!writable, "frame depth reset preserves the caller's depth-write mask");
+            glDepthMask(GL_TRUE);
+        }
+        Attributes attributes;
+        attributes.fillColor(PDG_WHITE_COLOR).sphereRotation(rotation);
+        target->drawSphere(pdg::Point(32, 32), 24, attributes);
+        graphics_flushText();
+        std::vector<unsigned char> pixels(64 * 64 * 4);
+        glReadPixels(0, 0, 64, 64, GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+        graphics_finishDrawing(target);
+        return pixels;
+    };
+    // Reusing the depth attachment must render the same image as a fresh one,
+    // both for an unchanged sphere and as its tessellated geometry rotates.
+    for (float rotation : {0.0f, 0.0f, 0.3f, 1.0f, 2.0f}) {
+        auto* reference = manager.createOffscreenPort(pdg::Rect(64, 64));
+        const auto expected = render(reference, rotation);
+        const auto actual = render(surface, rotation);
+        unsigned visible = 0;
+        for (size_t i = 0; i < expected.size(); i += 4) visible += expected[i] > 16;
+        expect(visible > 1000, "reference sphere occupies its expected area");
+        expect(actual == expected, "surface frames discard stale sphere depth as rotation changes");
+        glEnable(GL_SCISSOR_TEST);
+        glScissor(0, 0, 1, 1);
+        glDepthMask(GL_FALSE);
+        expect(render(surface, rotation, true) == expected,
+            "frame depth reset covers the surface despite the previous scissor and write mask");
+        manager.closeGraphicsPort(reference);
+    }
+    manager.closeGraphicsPort(surface);
+}
 void checkWindow(NSPoint position, int scale) {
     using namespace pdg;
     auto& manager = GraphicsManager::instance();
@@ -169,6 +210,7 @@ void checkWindow(NSPoint position, int scale) {
         }
     }
     expect(count > 20 * scale, "evicted label renders correctly when reused");
+    checkSurfaceFrameDepth();
     std::cout << "Placement passed at " << scale << "x (" << drawableWidth << "x" << drawableHeight << ")\n";
     manager.closeGraphicsPort(port);
     glfwDefaultWindowHints();

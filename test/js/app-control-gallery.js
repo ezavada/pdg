@@ -8,7 +8,7 @@ if (typeof pdg === 'undefined') global.pdg = require('pdg');
 // This gallery is a diagnostic executable, so keep the evidence in its output.
 global.PDG_CONTROL_DRAW_DIAGNOSTICS = { maxDrawsPerButton: automatedGalleryDiagnosticCount() };
 function automatedGalleryDiagnosticCount() { return process.argv.includes("--ui-test") ? 3 : 0; }
-const framework = require('../../src/js/mvc-app');
+const framework = require(process.ios ? '../src/js/mvc-app' : '../../src/js/mvc-app');
 const { Application } = framework.Application;
 const { Controller } = framework.Controller;
 const { View } = framework.View;

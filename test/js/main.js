@@ -71,7 +71,7 @@ var gEarthFilename = dataDir + "earthmap2.png";
 var gHeroFilename = path.resolve(dataDir, "animation-demo/wonkyskeleton.scml");
 var gOriginalHeroFilename = samplesDir + "wonkyskeleton/wonkyskeleton.scml";
 var gGreyGuyFilename = samplesDir + "greyguy/player.scml";
-var gRockFilename = testDir + "perf_tests/canvasmark2013/images/asteroid1.png";
+var gRockFilename = dataDir + "asteroid1-frame0.png";
 var gStepFilename = process.cwd() + "/" + dataDir + "step.wav";
 var gClink1Filename = process.cwd() + "/" + dataDir + "clink1.mp3";
 var gClink2Filename = process.cwd() + "/" + dataDir + "clink2.mp3";
@@ -522,9 +522,8 @@ function SetUpGreyGuyIK(sprite, worldScale) {
     // ankle with the same lift, rather than putting the ankle on the rock.
     var groundY = footArt.y + 15 * worldScale;
     var contactX = footArt.x + 4 * worldScale;
-    // CanvasMark stores 180 square frames vertically. Use only its first frame.
-    var sheet = new pdg.Image(gRockFilename);
-    var image = sheet.getSubsection(new pdg.Rect(0, 0, 64, 64));
+    // Frame 0 exported at 64x64 so the rock needs only a small texture.
+    var image = new pdg.Image(gRockFilename);
     // Frame 0 has its top at pixel 3 and bottom at 61. Flatten the rock so its
     // visible bottom rests on the ground and its top supports the lifted sole.
     var width = 64 * worldScale;
