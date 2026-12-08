@@ -33,7 +33,6 @@ Features
   luminance transitions and whip pans.
 - **Sprites and tile maps:** composable Sprite-owned Parts, attachments, artwork
   and colliders, plus repeating tile maps rendered through the camera transform.
-  Experimental packed square/hex grids add sparse chunks and composited layers.
 - **Skeletal animation:** [Spriter](https://brashmonkey.com/spriter-pro/) SCML
   playback, editable poses, blending, live Bone controls and IK. Procedural
   FABRIK solves longer chains; jiggle adds chain springs or filtered IK targets.
@@ -56,8 +55,6 @@ Features
 - **Application services:** input, events, timers, logging and sound on supported
   targets, plus MVC views, controllers, controls, dialogs and themes in C++,
   JavaScript and a separate TypeScript implementation.
-- **Input actions:** contexts, rebinding, camera-aware pointer picking and
-  input-stream recording/replay.
 - **Sound:** independent playback voices, hierarchical groups, animated emitters,
   duration-preserving pitch, scene listeners, spatial attenuation/pan/Doppler,
   and sound definitions in shared Drawings. Sound controls support C++ and
@@ -219,10 +216,11 @@ What's missing?
 PDG still has gaps in authoring tools and specialized runtime support:
 
 - An integrated tile-map editor.
-- Dedicated isometric tile layers and completion of the experimental grid APIs.
+- Dedicated isometric and hex-grid tile layers.
 - Fluid simulation and gravitational-attraction layers.
 - An Android port.
 - Spriter SCON/JSON loading, atlas loading and authored soundline playback.
+- Input management to simplify mapping keyboard/mouse/control inputs to actions.
 - Sound occlusion, reverb and audio capture.
 
 Some existing features also have limits. Portable snapshots reject runtime
@@ -243,11 +241,12 @@ games, such as AI, pathfinding, dialog trees, tooltips, character classes, dynam
 generation, segmented loading of large maps, etc.. You should be able to build those 
 things as needed for your game.
 
-Reusable kits are available for experimental [tile transitions](kits/tilegrid/README.md),
-[hex maps](kits/hexgrid/README.md), [planet textures](kits/planets/README.md),
-[vector atlas maps](kits/mapview/README.md), and the experimental
-[lip-sync kit](kits/lipsync/README.md). See each kit's guide for its status,
-examples and tests.
+We do plan to build Game Kits for a variety of game genres on top of PDG, so check to
+see if they are available and have what you need.
+
+The experimental [lip-sync kit](kits/lipsync/README.md) includes configurable
+mouths with transparent compositing, a native phoneme inspector, an IPA/CSV
+reference and sample recordings. It requires PDG 1.3; bundled timing is estimated.
 
 
 Building From Source
@@ -313,7 +312,7 @@ Visual Studio C++ toolchain with C++20 standard-library support. In a developer
 PowerShell session:
 
 ```powershell
-git clone --recurse-submodules git@github.com:ezavada/pdg.git pdg
+git -c core.longpaths=true clone --recurse-submodules git@github.com:ezavada/pdg.git pdg
 cd pdg
 .\configure.ps1
 .\make pdg
@@ -321,6 +320,10 @@ cd pdg
 .\test\ui.ps1
 .\test\demo.ps1
 ```
+
+The Windows clone command enables Git's long-path handling for Node's vendored
+Rust files. Use `git -c core.longpaths=true submodule update --init --recursive`
+if an existing checkout needs its submodules populated under a long parent path.
 
 **macOS**:
 

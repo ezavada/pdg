@@ -1,0 +1,113 @@
+name: Clean consumers
+on:
+  workflow_dispatch:
+    inputs:
+      windows_run:
+        description: Successful Release workflow run supplying Windows ZIPs
+        required: true
+        default: '47966330489'
+        type: string
+      linux_run:
+        description: Successful Release workflow run supplying Linux ZIPs
+        required: true
+        default: '47969103116'
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  sdk-node:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2022
+            arch: x86_64
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Verify untouched source checkout
+        shell: bash
+        run: |
+          test -z "$(git status --porcelain)"
+          git submodule status
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install Windows compiler dependencies
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: choco install nasm --yes --no-progress
+      - name: Install Linux development dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake pkg-config libatomic1 nasm libgl1-mesa-dev \
+            libglu1-mesa-dev libx11-dev libxcursor-dev libxi-dev libxinerama-dev \
+            libxrandr-dev libwayland-dev libxkbcommon-dev wayland-protocols \
+            libfreetype-dev libfontconfig-dev libjpeg-dev libasound2-dev libssl-dev \
+            zlib1g-dev libopenal-dev libavformat-dev libavcodec-dev libavutil-dev libswresample-dev
+      - name: Prepare pinned WebTransport sources for configuration
+        env:
+          PDG_WEBTRANSPORT_DESTINATION: ${{ github.workspace }}/build/webtransport/sources
+        run: node tools/node-pdg/prepare-webtransport.js
+      - name: Restore compiler dependency cache and configure fresh checkout
+        uses: ./.github/actions/node-build
+        with:
+          runner-image: ${{ matrix.runner }}
+      - name: Install source tarball and execute an independent Node and TypeScript application
+        run: node test/release-consumers/check.js node "${{ runner.temp }}/pdg-consumers/npm"
+      - name: Build and execute an external C++20 application
+        if: ${{ !cancelled() }}
+        run: node test/release-consumers/check.js cpp "${{ runner.temp }}/pdg-consumers/cpp"
+      - name: Upload packed source package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clean-node-${{ matrix.runner }}
+          path: ${{ runner.temp }}/pdg-consumers/npm/*.tgz
+          if-no-files-found: ignore
+  runtime:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2022
+            asset: windows-release-assets
+            source: windows_run
+          - runner: ubuntu-24.04
+            asset: linux-x86_64-release-assets
+            source: linux_run
+          - runner: ubuntu-24.04-arm
+            asset: linux-arm64-release-assets
+            source: linux_run
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          run-id: ${{ inputs[matrix.source] }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/pdg-release-assets
+      - name: Verify ZIP checksums, extract packages and compile standalone TypeScript/MVC consumers
+        run: node test/release-consumers/check.js native-prepare "${{ runner.temp }}/pdg-runtime" "${{ runner.temp }}/pdg-release-assets"
+      - name: Execute Windows packages with system-only PATH and verify loaded DLL locations
+        if: runner.os == 'Windows'
+        run: node test/release-consumers/check.js native-windows "${{ runner.temp }}/pdg-runtime"
+      - name: Execute Linux packages in runtime-only Ubuntu containers
+        if: runner.os == 'Linux'
+        run: node test/release-consumers/check.js native-linux "${{ runner.temp }}/pdg-runtime"

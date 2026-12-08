@@ -931,6 +931,28 @@ ENDIF( USE_CHIPMUNK )
 # Add libtess2 include directories
 TARGET_INCLUDE_DIRECTORIES(pdg-lib-debug PRIVATE ${PDG_SOURCE_DIR}/deps/libtess2/Include)
 
+# Public headers contain feature-dependent class members (notably Sprite).
+# External CMake consumers must compile those headers with the library's layout.
+GET_DIRECTORY_PROPERTY(PDG_NATIVE_COMPILE_DEFINITIONS COMPILE_DEFINITIONS)
+FOREACH(pdg_native_target pdg-lib pdg-lib-debug)
+    TARGET_COMPILE_DEFINITIONS(${pdg_native_target} INTERFACE PDG_NO_NETWORK=1 PDG_NO_SLEEP=1)
+    FOREACH(pdg_feature PDG_NO_GUI PDG_NO_SOUND)
+        IF(pdg_feature IN_LIST PDG_NATIVE_COMPILE_DEFINITIONS)
+            TARGET_COMPILE_DEFINITIONS(${pdg_native_target} INTERFACE ${pdg_feature})
+        ENDIF()
+    ENDFOREACH()
+    IF(USE_CHIPMUNK)
+        TARGET_COMPILE_DEFINITIONS(${pdg_native_target} INTERFACE
+            "$<$<NOT:$<BOOL:$<TARGET_PROPERTY:PDG_DISABLE_CHIPMUNK_PHYSICS>>>:PDG_USE_CHIPMUNK_PHYSICS>")
+        TARGET_INCLUDE_DIRECTORIES(${pdg_native_target} SYSTEM INTERFACE ${PDG_SOURCE_DIR}/deps/chipmunk/include)
+    ENDIF()
+    IF(USE_SPRITER)
+        TARGET_COMPILE_DEFINITIONS(${pdg_native_target} INTERFACE PDG_SPRITER_SUPPORT)
+        TARGET_INCLUDE_DIRECTORIES(${pdg_native_target} SYSTEM INTERFACE
+            ${PDG_SOURCE_DIR}/deps/SpriterPlusPlus ${PDG_SOURCE_DIR}/deps/SpriterPlusPlus/tinyxml2)
+    ENDIF()
+ENDFOREACH()
+
 # Link pdg-lib-debug dependencies (same as optimized version)
 IF(WIN32)
 	TARGET_LINK_LIBRARIES(pdg-lib-debug PUBLIC

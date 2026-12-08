@@ -74,7 +74,10 @@ const jobs = configuredJobs || makeJobs || defaultJobCount();
 try { if (process.env.PDG_GYP_WEBTRANSPORT !== '0') require('./prepare-webtransport').prepare(); }
 catch(error) { console.error('[pdg] '+error.message); process.exit(1); }
 const nodeGyp = resolveNodeGypCommand();
-const args = nodeGyp.args.concat(['rebuild', '--jobs', String(jobs)]);
+// Official Node binaries can expose their own PGO build settings through
+// process.config. Their private node.profdata is not an addon build input.
+const args = nodeGyp.args.concat(['rebuild', '--jobs', String(jobs),
+    '--enable_pgo_generate=false', '--enable_pgo_use=false']);
 // A Node source checkout has no installed-header config.gypi. Explicitly use
 // the running Node's configuration, which node-gyp otherwise falls back to
 // after printing an ENOENT warning. Installed header distributions keep theirs.

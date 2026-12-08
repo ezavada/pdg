@@ -53,6 +53,8 @@ under the Node module build directory. It shares the source headers and cached
 libraries, and regenerates the import library from the exact built `node.exe`.
 This supplies node-gyp's expected layout without writing build outputs into the
 Node source submodule or depending on intermediate files omitted from its cache.
+Addon installation disables Node's inherited profile-guided optimization flags:
+official Node's private profiling data is not distributed with its headers.
 
 The node plugin version is aimed at game servers, so it leaves out the graphics
 and sound systems. However, it still includes all the Sprite and Physics capabilities
