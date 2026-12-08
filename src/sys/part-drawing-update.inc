@@ -22,7 +22,7 @@ Part& Part::setDrawingUpdater(DrawingUpdater callback, const std::vector<BoneId>
     return invalidateDrawing();
 }
 Part& Part::clearDrawingUpdater() {
-    if (AnimationPipeline::isInsideCallback()) throw std::logic_error("Clear drawing updaters outside callbacks");
+    if (!mDetaching && AnimationPipeline::isInsideCallback()) throw std::logic_error("Clear drawing updaters outside callbacks");
     mDrawingUpdater={};mDrawingBones.clear();mDrawingSamples.clear();mDrawingRig.reset();
     mDrawingUpdateError.clear();mDrawingInitial=true;mDrawingDirty=true;
     return *this;

@@ -340,6 +340,7 @@ private:
     Part(Sprite* sprite, PartId id, const std::string& name);
     void validateSnapshot(bool layerGraph) const;
     void detach();
+    bool mDetaching = false;
     bool mPublishingPhysics = false;
     bool mRigPhysicsBody = false;
     void initializeRigPhysicsBody(PhysicsBody& body);

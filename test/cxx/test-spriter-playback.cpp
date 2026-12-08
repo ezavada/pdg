@@ -1621,9 +1621,37 @@ void animatedIKEndpoint() {
     target.moveTo(pdg::Point(999,999),1);target.release();
 }
 
+void callbackFinalization() {
+    pdg::Sprite active;
+    auto* activePart=active.createPart("active");
+    auto sprite=std::make_unique<pdg::Sprite>();
+    auto* parent=sprite->createPart("parent");
+    auto* child=sprite->createPart("child");
+    child->setParentPart(parent).setupPhysicsBody();
+    child->addRef();
+    auto& body=static_cast<pdg::PhysicsBody&>(child->physics);body.addRef();
+    child->setDrawingUpdater([](const auto&){},{},pdg::Rect(0,0,10,10));
+    {
+        pdg::AnimationCallbackScope callback;
+        bool rejected=false;
+        try { sprite->clearParts(); } catch(const std::logic_error&) { rejected=true; }
+        expect(rejected && sprite->getPartCount()==2,"callbacks still reject public Part ownership edits");
+        // V8 may collect an unrelated Sprite while a pose/drawing callback runs.
+        sprite.reset();
+        expect(!child->isAttached() && !child->getParentPart(),"callback finalization detaches retained Parts");
+        expect(!child->hasDrawingUpdater() && !body.isAttached(),"callback finalization clears callbacks and physics");
+        rejected=false;
+        try { activePart->moveTo(1,2); } catch(const std::logic_error&) { rejected=true; }
+        expect(rejected,"finalization preserves callback guards for live Parts");
+        child->release();
+    }
+    body.release();
+}
+
 int main(int argc, char** argv) {
     expect(argc == 2, "fixture path supplied");
     expect(pdg::main_initManagers() == 0, "managers initialize");
+    callbackFinalization();
     lateJointJiggle();
     animatedIKEndpoint();
     #ifdef PDG_NO_GUI

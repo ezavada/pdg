@@ -3584,6 +3584,7 @@ void Part::removeCollider() {
 }
 
 Part::~Part() {
+    mDetaching=true;
     if(mIKControl){mIKControl->invalidate();mIKControl->release();mIKControl=nullptr;}
 #ifndef PDG_NO_SOUND
     detachOwnedSounds();
@@ -3666,6 +3667,7 @@ void Part::initializeRigPhysicsBody(PhysicsBody& body) {
     body.addRef();physics.mBody = &body;mRigPhysicsBody = true;
 }
 void Part::validateTransformEdit() const {
+    if(mDetaching)return;
     if(mSprite&&mSprite->mIKChainSolving&&!mApplyingProcedural)throw std::logic_error("Edit Part transforms outside IK solver callbacks");
     if (AnimationPipeline::isInsideCallback()) throw std::logic_error("Part transforms cannot change inside drawing/pose callbacks");
     if (mRigPhysicsBody)
@@ -3748,6 +3750,10 @@ Part::Part(Sprite* sprite, PartId id, const std::string& name)
 #endif
 }
 void Part::detach() {
+    // Native ownership teardown enters after edit validation or owner destruction.
+    // GC can invoke it while an unrelated Sprite is inside a script callback.
+    mDetaching=true;
+    struct Reset { bool& flag; ~Reset(){flag=false;} } reset{mDetaching};
     if(mIKControl){mIKControl->invalidate();mIKControl->release();mIKControl=nullptr;}
     if(mConnection)mConnection->disconnect();
     clearDrawingUpdater();
@@ -4121,6 +4127,9 @@ void Sprite::clearParts() {
     if (mParts.empty()) return;
     if (AnimationPipeline::isInsideCallback()) throw std::logic_error("Part ownership cannot change inside drawing/pose callbacks");
     for (auto* part : mParts) part->validateTransformEdit();
+    detachParts();
+}
+void Sprite::detachParts() {
     std::vector<Part*> parts;
     parts.swap(mParts);
     // Unlink while every parent is alive; creation order need not be tree order.
@@ -4276,7 +4285,7 @@ Sprite::~Sprite() {
     releaseRigPhysics();
 #endif
     for(auto* part:mParts)part->mRigPhysicsBody=false; // Also permits cleanup of an incomplete staged record.
-    clearParts();
+    detachParts();
     removePhysicsBody();
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
     mRigPhysics.reset();mAnimationDesired.reset();

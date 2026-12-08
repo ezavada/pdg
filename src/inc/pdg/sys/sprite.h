@@ -121,6 +121,7 @@ class Sprite : public EventEmitter, public Animated<Sprite> {
     friend class AnimationRig;
     /// @endcond
     std::vector<Part*> mParts;
+    void detachParts();
     friend class IKController;
     friend class IKTarget;
     struct IKChainTarget {IKController* controller;size_t count;Point target;int space;IKResult result;std::optional<Point> worldTarget;std::optional<double> orientation;};
