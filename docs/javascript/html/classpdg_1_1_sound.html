@@ -131,7 +131,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a38d4e565bd945c8f28bd5075b7228d71"><td class="mdescLeft">&#160;</td><td class="mdescRight">change the left/right positioning of the sound's origin over time  <br /></td></tr>
 <tr class="memitem:aab7a716a8a249f7e6374fc2f88527707" id="r_aab7a716a8a249f7e6374fc2f88527707"><td class="memItemLeft"><a class="el" href="#acfeeb60c97971efcc57ecf06ee3641fe">Sound</a>&#160;</td><td class="memItemRight"><a class="el" href="#aab7a716a8a249f7e6374fc2f88527707">changePan</a> (number pan, number durationSeconds, int easing=<a class="el" href="namespacepdg.html#a7bcfd1177fc1c9a7d8550e89e3776fed">linearTween</a>)</td></tr>
 <tr class="memitem:a84f1d9461e0b417343836b6d91e6cf38" id="r_a84f1d9461e0b417343836b6d91e6cf38"><td class="memItemLeft"><a class="el" href="#acfeeb60c97971efcc57ecf06ee3641fe">Sound</a>&#160;</td><td class="memItemRight"><a class="el" href="#a84f1d9461e0b417343836b6d91e6cf38">changePitch</a> (number targetOffset, number durationSeconds, int easing=<a class="el" href="namespacepdg.html#a65995f8e145befd5e1885d9856a086a5">easeInOutQuad</a>)</td></tr>
-<tr class="memdesc:a84f1d9461e0b417343836b6d91e6cf38"><td class="mdescLeft">&#160;</td><td class="mdescRight">change the pitch of a sound over time (NOT IMPLEMENTED)  <br /></td></tr>
+<tr class="memdesc:a84f1d9461e0b417343836b6d91e6cf38"><td class="mdescLeft">&#160;</td><td class="mdescRight">Animate the sound's pitch to a supported offset over time.  <br /></td></tr>
 <tr class="memitem:a9af218f3bfa05dac93f4ea1114bf2c18" id="r_a9af218f3bfa05dac93f4ea1114bf2c18"><td class="memItemLeft"><a class="el" href="#acfeeb60c97971efcc57ecf06ee3641fe">Sound</a>&#160;</td><td class="memItemRight"><a class="el" href="#a9af218f3bfa05dac93f4ea1114bf2c18">changeVolume</a> (number level, number durationSeconds, int easing=<a class="el" href="namespacepdg.html#a7bcfd1177fc1c9a7d8550e89e3776fed">linearTween</a>)</td></tr>
 <tr class="memdesc:a9af218f3bfa05dac93f4ea1114bf2c18"><td class="mdescLeft">&#160;</td><td class="mdescRight">change sounds volume to target level over time  <br /></td></tr>
 <tr class="memitem:a20eacf2f1c31a0e5dcabbf8899bcb974" id="r_a20eacf2f1c31a0e5dcabbf8899bcb974"><td class="memItemLeft"><a class="el" href="#acfeeb60c97971efcc57ecf06ee3641fe">Sound</a>&#160;</td><td class="memItemRight"><a class="el" href="#a20eacf2f1c31a0e5dcabbf8899bcb974">fadeBy</a> (number delta, number durationSeconds, int easing=<a class="el" href="namespacepdg.html#a7bcfd1177fc1c9a7d8550e89e3776fed">linearTween</a>)</td></tr>
@@ -186,7 +186,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:af7126ff975f0702c8a49f5ac7f941b50" id="r_af7126ff975f0702c8a49f5ac7f941b50"><td class="memItemLeft"><a class="el" href="#acfeeb60c97971efcc57ecf06ee3641fe">Sound</a>&#160;</td><td class="memItemRight"><a class="el" href="#af7126ff975f0702c8a49f5ac7f941b50">setPausePolicy</a> (int policy)</td></tr>
 <tr class="memdesc:af7126ff975f0702c8a49f5ac7f941b50"><td class="mdescLeft">&#160;</td><td class="mdescRight">Select <a class="el" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time.">Scene</a> pause behavior for retained and future independent voices.  <br /></td></tr>
 <tr class="memitem:a65ed079af73c54359351bb67e7833d25" id="r_a65ed079af73c54359351bb67e7833d25"><td class="memItemLeft"><a class="el" href="#acfeeb60c97971efcc57ecf06ee3641fe">Sound</a>&#160;</td><td class="memItemRight"><a class="el" href="#a65ed079af73c54359351bb67e7833d25">setPitch</a> (number pitchOffset)</td></tr>
-<tr class="memdesc:a65ed079af73c54359351bb67e7833d25"><td class="mdescLeft">&#160;</td><td class="mdescRight">set the pitch of a sound  <br /></td></tr>
+<tr class="memdesc:a65ed079af73c54359351bb67e7833d25"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the sound's pitch offset in octaves.  <br /></td></tr>
 <tr class="memitem:ae9a116d3351c9f0126de6ad2267c5d32" id="r_ae9a116d3351c9f0126de6ad2267c5d32"><td class="memItemLeft"><a class="el" href="#acfeeb60c97971efcc57ecf06ee3641fe">Sound</a>&#160;</td><td class="memItemRight"><a class="el" href="#ae9a116d3351c9f0126de6ad2267c5d32">setPlaybackRange</a> (number fromSeconds=0, number lengthSeconds=-1)</td></tr>
 <tr class="memitem:a5796de41cc375ad8493a834f3539fc25" id="r_a5796de41cc375ad8493a834f3539fc25"><td class="memItemLeft"><a class="el" href="#acfeeb60c97971efcc57ecf06ee3641fe">Sound</a>&#160;</td><td class="memItemRight"><a class="el" href="#a5796de41cc375ad8493a834f3539fc25">setPlaybackRate</a> (number rate)</td></tr>
 <tr class="memdesc:a5796de41cc375ad8493a834f3539fc25"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set audible playback speed independently of octave pitch.  <br /></td></tr>
@@ -372,10 +372,21 @@ Easing</dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p>change the pitch of a sound over time (NOT IMPLEMENTED) </p>
+<p>Animate the sound's pitch to a supported offset over time. </p>
 <dl class="section note"><dt>Note</dt><dd>Parameter <code>easing:</code> <a class="el" href="group___structured_data_types.html#structpdg_1_1_easing_function" title="EasingFunction">EasingFunction</a>.</dd></dl>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000009">Todo</a></b></dt><dd>NOT IMPLEMENTED</dd></dl>
-<dl class="section return"><dt>Returns</dt><dd>this <a class="el" href="classpdg_1_1_sound.html" title="handles both short sounds and music (GUI Only)">Sound</a> for chaining </dd></dl>
+<p>The target is an octave offset, with zero preserving the original pitch. A duration of zero applies the target immediately. Use <a class="el" href="#a1b13208c55e8ff28d715a5739e88541b">supportsPitch()</a> to check the target against the loaded sound's backend capabilities.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">targetOffset</td><td>Target pitch offset in octaves. </td></tr>
+    <tr><td class="paramname">durationSeconds</td><td>Finite, nonnegative transition duration in seconds. </td></tr>
+    <tr><td class="paramname">easing</td><td>Easing constant; defaults to easeInOutQuad when omitted. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_sound.html" title="handles both short sounds and music (GUI Only)">Sound</a> for chaining. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a65ed079af73c54359351bb67e7833d25" title="Set the sound&#39;s pitch offset in octaves.">setPitch()</a> </dd>
+<dd>
+<a class="el" href="#a1b13208c55e8ff28d715a5739e88541b">supportsPitch()</a> </dd></dl>
 
 <p class="reference">References <a class="el" href="#acfeeb60c97971efcc57ecf06ee3641fe">Sound()</a>, and <a class="el" href="namespacepdg.html#a65995f8e145befd5e1885d9856a086a5">pdg::easeInOutQuad</a>.</p>
 
@@ -1223,17 +1234,20 @@ Easing </dd>
       </table>
 </div><div class="memdoc">
 
-<p>set the pitch of a sound </p>
-<p>Raise or lower the pitch of a sound by up to an octave.</p>
+<p>Set the sound's pitch offset in octaves. </p>
+<p>Zero preserves the original pitch, -1 lowers it by an octave and +1 raises it by an octave. Call <a class="el" href="#a1b13208c55e8ff28d715a5739e88541b">supportsPitch()</a> before selecting an offset: support depends on the loaded sound's backend. The portable PCM backend supports finite offsets from -2 through +2, including on Windows. The legacy Windows DirectShow fallback supports only zero and rejects nonzero offsets.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">pitchOffset</td><td>a value between -1.0 and 1.0, with -1.0 meaning down an octave, and +1.0 being up an octave.</td></tr>
+    <tr><td class="paramname">pitchOffset</td><td>Desired pitch offset in octaves, supported by this sound. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a84f1d9461e0b417343836b6d91e6cf38" title="change the pitch of a sound over time (NOT IMPLEMENTED)">changePitch</a></dd></dl>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000010">Todo</a></b></dt><dd>Not implemented on Windows</dd></dl>
-<dl class="section return"><dt>Returns</dt><dd>this <a class="el" href="classpdg_1_1_sound.html" title="handles both short sounds and music (GUI Only)">Sound</a> for chaining </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_sound.html" title="handles both short sounds and music (GUI Only)">Sound</a> for chaining. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a1b13208c55e8ff28d715a5739e88541b">supportsPitch()</a> </dd>
+<dd>
+<a class="el" href="#ab876306d759217a52d81ca0145d6a9c8" title="Inspect the selected duration-preserving pitch path.">getPitchCapabilities()</a> </dd>
+<dd>
+<a class="el" href="#a84f1d9461e0b417343836b6d91e6cf38" title="Animate the sound&#39;s pitch to a supported offset over time.">changePitch()</a> </dd></dl>
 
 <p class="reference">References <a class="el" href="#acfeeb60c97971efcc57ecf06ee3641fe">Sound()</a>.</p>
 

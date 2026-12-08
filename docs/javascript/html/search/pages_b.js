@@ -2,7 +2,7 @@ var searchData=
 [
   ['language_20and_20drawing_20integration_0',['Language and Drawing integration',['../classpdg_1_1_animated_attributes.html#animated_attributes_types',1,'']]],
   ['layer_20composition_1',['Packed tile grids and layer composition',['../tilegrid.html',1,'']]],
-  ['list_2',['List',['../bug.html',1,'Bug List'],['../deprecated.html',1,'Deprecated List'],['../todo.html',1,'Todo List']]],
+  ['list_2',['List',['../bug.html',1,'Bug List'],['../deprecated.html',1,'Deprecated List']]],
   ['listbox_3',['ListBox.ListBox',['../javascript_mvc_inventory.html#mvc_export_ListBox_ListBox',1,'']]],
   ['listbox_20listbox_4',['ListBox.ListBox',['../javascript_mvc_inventory.html#mvc_export_ListBox_ListBox',1,'']]],
   ['listbox_20listboxline_5',['ListBox.ListBoxLine',['../javascript_mvc_inventory.html#mvc_export_ListBox_ListBoxLine',1,'']]],

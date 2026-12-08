@@ -1,12 +1,16 @@
 namespace pdg { /**
 
 \struct pdg::MouseTrackingEvent
+\brief Mouse pointer enter or leave notification.
 
-\brief the mouse entered or left a tracking region (*NOT IMPLEMENTED*)
+Window-leave notifications use a trackingRef of zero.
+Nonzero references are reserved for rectangular tracking regions; those regions
+are not currently implemented. Raw port-enter notifications are also unfinished.
+Sprite hover notifications use SpriteTouchEvent instead.
 
-\todo NOT IMPLEMENTED
-
-\related pdg::GraphicsManager
+\todo Generate notifications for registered Port.startTrackingMouse() rectangles.
+\see Port.startTrackingMouse()
+\see SpriteTouchEvent
 \ingroup Events
 
 **/ }

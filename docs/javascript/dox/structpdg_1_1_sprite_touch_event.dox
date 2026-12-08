@@ -41,7 +41,9 @@ A single click may generate up to three separate events, each with a different t
 
 \note If no Sprite was hit by a mouse event, the original #pdg.eventType_MouseDown or #pdg.eventType_MouseUp is passed on through the EventManager
 
-\bug will emit touch_MouseClick event if one button was clicked inside a sprite and a different button then released in the same Sprite.
+A touch_MouseClick requires a matching press and release from the same pointer
+and button on the same sprite. A release from another button or contact cannot
+complete the click. Cancelling the pointer sequence clears its pending click.
 
 `mousePos` remains in port coordinates. `camera` is the effective camera of
 `inLayer`, which can differ from the raw event's frontmost camera. `cameraPos`

@@ -97,7 +97,7 @@ Inherited by \fBImageStrip\fP\&.
 .ti -1c
 .RI "\fBImage\fP \fBsetEdgeClamping\fP (boolean inUseEdgeClamp)"
 .br
-.RI "set whether image uses edge clamping or not "
+.RI "Select whether image sampling is inset from the texture edges\&. "
 .ti -1c
 .RI "\fBImage\fP \fBsetOpacity\fP (number opacity)"
 .br
@@ -605,36 +605,28 @@ Save this image with pixels or a resolvable resource reference\&.
 .SS "\fBImage\fP setEdgeClamping (boolean inUseEdgeClamp)"
 
 .PP
-set whether image uses edge clamping or not Edge Clamping is useful for applications where you want a single copy of the texture to appear on a large surface\&. It makes the edges on a large surface align more cleanly with the edges of the image\&. You should turn off edge clamping with images you intend to use as repeating textures, such as with calls to Port\&.drawTexture() or Port\&.drawTexturedSphere()\&.
+Select whether image sampling is inset from the texture edges\&. Edge clamping uses a half-texel inset to reduce seams when drawing an image or sprite frame\&. It is enabled by default\&. This is a supported manual sampling control; drawing an image as a repeating texture does not automatically change the setting\&. Disable it when edge insets would introduce seams between repeats\&.
 
 .PP
-Fig\&. 1: Edge Clamping Off vs Edge Clamping On**
+Edge clamping off (left) and on (right)**
 
 .PP
     
 
 .PP
-In the example above you can see faint diagonal white lines on the left hand image (no edge clamping)\&. Those lines are not present in the right hand image after edge clamping is turned on\&.
-
-.PP
 \fBParameters\fP
 .RS 4
-\fIinUseEdgeClamp\fP true to use it, false to not
+\fIinUseEdgeClamp\fP True to enable edge insets; false to sample the full texture extent\&. 
 .RE
 .PP
-\fBNote\fP
+\fBReturns\fP
 .RS 4
-Edge Clamping is on by default for images, so you shouldn't need to change this setting in most cases\&.
+This \fBImage\fP for chaining\&.
 .RE
 .PP
-
-.PP
-\fBSee also\fP
+\fBTodo\fP
 .RS 4
-Port\&.drawTexture() 
-
-.PP
-Port\&.drawTexturedSphere() 
+Select edge sampling automatically for repeated versus individual image draws; callers currently choose the image's setting explicitly\&.
 .RE
 .PP
 

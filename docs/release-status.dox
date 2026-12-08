@@ -1,0 +1,28 @@
+
+/**
+\page todo TODO
+Known incomplete behavior in the APIs documented by this reference.
+
+\htmlonly[block]
+<p class="status-empty">No TODO entries are currently recorded in this reference.</p>
+\endhtmlonly
+*/
+
+/**
+\page deprecated Deprecated List
+APIs explicitly marked as deprecated, with migration guidance where available.
+
+\htmlonly[block]
+<p class="status-empty">No APIs are currently marked as deprecated in this reference.</p>
+\endhtmlonly
+*/
+
+/**
+\page bug Bug List
+Known defects recorded in the API documentation. This list does not replace the
+project's issue tracker.
+
+\htmlonly[block]
+<p class="status-empty">No open bug entries are currently recorded in this reference.</p>
+\endhtmlonly
+*/

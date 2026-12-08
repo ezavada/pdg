@@ -490,11 +490,11 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .ti -1c
 .RI "\fBIEventHandler\fP \fBonMouseEnter\fP (function func)"
 .br
-.RI "set event handler for mouse pointer entering this sprite (\fINOT IMPLEMENTED\fP) "
+.RI "Register a handler for the mouse pointer entering this sprite\&. "
 .ti -1c
 .RI "\fBIEventHandler\fP \fBonMouseLeave\fP (function func)"
 .br
-.RI "set event handler for mouse pointer leaving this sprite (\fINOT IMPLEMENTED\fP) "
+.RI "Register a handler for the mouse pointer leaving this sprite\&. "
 .ti -1c
 .RI "\fBIEventHandler\fP \fBonMouseMove\fP (function func)"
 .br
@@ -4033,15 +4033,25 @@ if you are just looking for a click on a sprite-base button, see \fBonMouseClick
 .SS "\fBIEventHandler\fP onMouseEnter (function func)"
 
 .PP
-set event handler for mouse pointer entering this sprite (\fINOT IMPLEMENTED\fP) 
+Register a handler for the mouse pointer entering this sprite\&. 
 .PP
 \fBNote\fP
 .RS 4
 Parameter \fRfunc:\fP \fBSpriteTouchNotificationCallback\fP\&.
 .RE
 .PP
-Only works if you first call setWantsMouseOverEvents(true)\&.
+The handler receives a \fBSpriteTouchEvent\fP\&. Enable hover on the \fBSpriteLayer\fP with SpriteLayer\&.setHoverEnabled(true) and on this sprite with setWantsMouseOverEvents(true)\&. For scene-owned layers, scene input and hover must also be enabled; both are enabled by default\&. \fBCamera\fP and layer input gates still apply\&. Touch contacts do not generate mouse-hover events\&.
 
+.PP
+\fBParameters\fP
+.RS 4
+\fIfunc\fP Function receiving the \fBSpriteTouchEvent\fP\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+The registered \fBIEventHandler\fP, for use when removing the handler\&. 
+.RE
 .PP
 \fBSee also\fP
 .RS 4
@@ -4052,24 +4062,31 @@ Only works if you first call setWantsMouseOverEvents(true)\&.
 
 .PP
 \fBSpriteTouchEvent\fP 
-
-.PP
-\fBIEventHandler\fP
 .RE
 .PP
 
 .SS "\fBIEventHandler\fP onMouseLeave (function func)"
 
 .PP
-set event handler for mouse pointer leaving this sprite (\fINOT IMPLEMENTED\fP) 
+Register a handler for the mouse pointer leaving this sprite\&. 
 .PP
 \fBNote\fP
 .RS 4
 Parameter \fRfunc:\fP \fBSpriteTouchNotificationCallback\fP\&.
 .RE
 .PP
-Only works if you first call setWantsMouseOverEvents(true)\&.
+The handler receives a \fBSpriteTouchEvent\fP\&. Enable hover on the \fBSpriteLayer\fP with SpriteLayer\&.setHoverEnabled(true) and on this sprite with setWantsMouseOverEvents(true)\&. For scene-owned layers, scene input and hover must also be enabled; both are enabled by default\&. \fBCamera\fP and layer input gates still apply\&. Touch contacts do not generate mouse-hover events\&.
 
+.PP
+\fBParameters\fP
+.RS 4
+\fIfunc\fP Function receiving the \fBSpriteTouchEvent\fP\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+The registered \fBIEventHandler\fP, for use when removing the handler\&. 
+.RE
 .PP
 \fBSee also\fP
 .RS 4
@@ -4080,9 +4097,6 @@ Only works if you first call setWantsMouseOverEvents(true)\&.
 
 .PP
 \fBSpriteTouchEvent\fP 
-
-.PP
-\fBIEventHandler\fP
 .RE
 .PP
 

@@ -1,9 +1,17 @@
 namespace pdg { /**
 
-\fn pdg::Port::setCursor
+\fn pdg::Port::setCursor(Image cursorImage, Point hotSpot)
+\brief Use an image as this port's software cursor.
 
-\brief NOT IMPLEMENTED
+The port retains the image until resetCursor() or another setCursor() call.
+The operating system cursor is hidden while the custom cursor is selected.
+The image is drawn during normal windowed rendering with its hot spot at the
+mouse position.
 
-\todo NOT IMPLEMENTED
+\param cursorImage A valid Image; use resetCursor() to restore the system cursor.
+\param hotSpot Offset in image pixels from the image's top-left corner to the pointer location.
+\return This Port for chaining.
+\see getCursor()
+\see resetCursor()
 
 **/ }

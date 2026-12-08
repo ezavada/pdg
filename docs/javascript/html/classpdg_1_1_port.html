@@ -157,7 +157,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a66907738fb56b2255740d24e7406948f" id="r_a66907738fb56b2255740d24e7406948f"><td class="memItemLeft"><a class="el" href="classpdg_1_1_font.html">Font</a>&#160;</td><td class="memItemRight"><a class="el" href="#a66907738fb56b2255740d24e7406948f">getCurrentFont</a> (uint style=<a class="el" href="namespacepdg.html#af77d050299c3f450c1f65342edf5202c">textStyle_Plain</a>)</td></tr>
 <tr class="memdesc:a66907738fb56b2255740d24e7406948f"><td class="mdescLeft">&#160;</td><td class="mdescRight">returns the current font for the specified style  <br /></td></tr>
 <tr class="memitem:a5838547c66ec2c94eb8e36ddf651c7fd" id="r_a5838547c66ec2c94eb8e36ddf651c7fd"><td class="memItemLeft"><a class="el" href="classpdg_1_1_image.html">Image</a>&#160;</td><td class="memItemRight"><a class="el" href="#a5838547c66ec2c94eb8e36ddf651c7fd">getCursor</a> ()</td></tr>
-<tr class="memdesc:a5838547c66ec2c94eb8e36ddf651c7fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">get the <a class="el" href="classpdg_1_1_image.html" title="A bitmap image that can be blitted onto the screen.">Image</a> that is being used as the cursor <em>NOT IMPLEMENTED</em>  <br /></td></tr>
+<tr class="memdesc:a5838547c66ec2c94eb8e36ddf651c7fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the image selected as this port's software cursor.  <br /></td></tr>
 <tr class="memitem:ac1475b21a8896e8cbaf2743a5e34e724" id="r_ac1475b21a8896e8cbaf2743a5e34e724"><td class="memItemLeft"><a class="el" href="classpdg_1_1_rect.html">Rect</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac1475b21a8896e8cbaf2743a5e34e724">getDrawingArea</a> ()</td></tr>
 <tr class="memdesc:ac1475b21a8896e8cbaf2743a5e34e724"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the total drawing area rectangle for this port.  <br /></td></tr>
 <tr class="memitem:a3dc00b1ee49d0c4e0bc658c39434ce87" id="r_a3dc00b1ee49d0c4e0bc658c39434ce87"><td class="memItemLeft"><a class="el" href="classpdg_1_1_sprite.html">Sprite</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3dc00b1ee49d0c4e0bc658c39434ce87">getSpriteAt</a> (<a class="el" href="classpdg_1_1_point.html">Point</a> point, <a class="el" href="classpdg_1_1_camera.html">Camera</a> camera, uint index=0)</td></tr>
@@ -169,7 +169,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a696f03fd5c3eb17f0a1306ad5d4ab3b0" id="r_a696f03fd5c3eb17f0a1306ad5d4ab3b0"><td class="memItemLeft"><a class="el" href="classpdg_1_1_port.html">Port</a>&#160;</td><td class="memItemRight"><a class="el" href="#a696f03fd5c3eb17f0a1306ad5d4ab3b0">resetClipRect</a> ()</td></tr>
 <tr class="memdesc:a696f03fd5c3eb17f0a1306ad5d4ab3b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restore the clipping rectangle to the full drawing area.  <br /></td></tr>
 <tr class="memitem:a0de7ec914c6bef990f65c183311acf7e" id="r_a0de7ec914c6bef990f65c183311acf7e"><td class="memItemLeft"><a class="el" href="classpdg_1_1_port.html">Port</a>&#160;</td><td class="memItemRight"><a class="el" href="#a0de7ec914c6bef990f65c183311acf7e">resetCursor</a> ()</td></tr>
-<tr class="memdesc:a0de7ec914c6bef990f65c183311acf7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">NOT IMPLEMENTED.  <br /></td></tr>
+<tr class="memdesc:a0de7ec914c6bef990f65c183311acf7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Release this port's custom cursor and show the system cursor.  <br /></td></tr>
 <tr class="memitem:a377c70a3b975929d8218e6fbec63e606" id="r_a377c70a3b975929d8218e6fbec63e606"><td class="memItemLeft"><a class="el" href="classpdg_1_1_port.html">Port</a>&#160;</td><td class="memItemRight"><a class="el" href="#a377c70a3b975929d8218e6fbec63e606">setCameraAnchor</a> (<a class="el" href="classpdg_1_1_point.html">Point</a> inCameraAnchor)</td></tr>
 <tr class="memdesc:a377c70a3b975929d8218e6fbec63e606"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the Port-owned camera's anchor within its full-port viewport.  <br /></td></tr>
 <tr class="memitem:ad35332ab7a92237a733d2aae24a151de" id="r_ad35332ab7a92237a733d2aae24a151de"><td class="memItemLeft"><a class="el" href="classpdg_1_1_port.html">Port</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad35332ab7a92237a733d2aae24a151de">setCameraDrawingEnabled</a> (boolean inCameraDrawingEnabled)</td></tr>
@@ -177,7 +177,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a7028af221a3d6d3533de4c0ba1b6461b" id="r_a7028af221a3d6d3533de4c0ba1b6461b"><td class="memItemLeft"><a class="el" href="classpdg_1_1_port.html">Port</a>&#160;</td><td class="memItemRight"><a class="el" href="#a7028af221a3d6d3533de4c0ba1b6461b">setClipRect</a> (<a class="el" href="classpdg_1_1_rect.html">Rect</a> inClipRect)</td></tr>
 <tr class="memdesc:a7028af221a3d6d3533de4c0ba1b6461b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Replace the single clipping rectangle for all drawing operations.  <br /></td></tr>
 <tr class="memitem:a3f29454b641c7f4c3975580782602059" id="r_a3f29454b641c7f4c3975580782602059"><td class="memItemLeft"><a class="el" href="classpdg_1_1_port.html">Port</a>&#160;</td><td class="memItemRight"><a class="el" href="#a3f29454b641c7f4c3975580782602059">setCursor</a> (<a class="el" href="classpdg_1_1_image.html">Image</a> cursorImage, <a class="el" href="classpdg_1_1_point.html">Point</a> hotSpot)</td></tr>
-<tr class="memdesc:a3f29454b641c7f4c3975580782602059"><td class="mdescLeft">&#160;</td><td class="mdescRight">NOT IMPLEMENTED.  <br /></td></tr>
+<tr class="memdesc:a3f29454b641c7f4c3975580782602059"><td class="mdescLeft">&#160;</td><td class="mdescRight">Use an image as this port's software cursor.  <br /></td></tr>
 <tr class="memitem:aa85578476210260c119d06aafb7f6f6c" id="r_aa85578476210260c119d06aafb7f6f6c"><td class="memItemLeft"><a class="el" href="classpdg_1_1_port.html">Port</a>&#160;</td><td class="memItemRight"><a class="el" href="#aa85578476210260c119d06aafb7f6f6c">setDrawingOrigin</a> (<a class="el" href="classpdg_1_1_point.html">Point</a> origin)</td></tr>
 <tr class="memdesc:aa85578476210260c119d06aafb7f6f6c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> coordinate at the top left of an offscreen surface.  <br /></td></tr>
 <tr class="memitem:a1e297fc0545fd684d6d3d06a3289db28" id="r_a1e297fc0545fd684d6d3d06a3289db28"><td class="memItemLeft"><a class="el" href="classpdg_1_1_port.html">Port</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1e297fc0545fd684d6d3d06a3289db28">setFont</a> (<a class="el" href="classpdg_1_1_font.html">Font</a> font=DEFAULT_FONT)</td></tr>
@@ -187,9 +187,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a26fc20c240def732a3d8a8d55fde4dd1" id="r_a26fc20c240def732a3d8a8d55fde4dd1"><td class="memItemLeft"><a class="el" href="classpdg_1_1_port.html">Port</a>&#160;</td><td class="memItemRight"><a class="el" href="#a26fc20c240def732a3d8a8d55fde4dd1">setFontScalingFactor</a> (number scaleBy)</td></tr>
 <tr class="memdesc:a26fc20c240def732a3d8a8d55fde4dd1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set a scaling factor to adjust the size of all rendered text.  <br /></td></tr>
 <tr class="memitem:a1d2914ff8a88b88ec75ba6f1caad08a5" id="r_a1d2914ff8a88b88ec75ba6f1caad08a5"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#a1d2914ff8a88b88ec75ba6f1caad08a5">startTrackingMouse</a> (<a class="el" href="classpdg_1_1_rect.html">Rect</a> rect)</td></tr>
-<tr class="memdesc:a1d2914ff8a88b88ec75ba6f1caad08a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">NOT IMPLEMENTED.  <br /></td></tr>
+<tr class="memdesc:a1d2914ff8a88b88ec75ba6f1caad08a5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reserved rectangular mouse-tracking API; currently returns zero.  <br /></td></tr>
 <tr class="memitem:acdf630ae7e755194144abfdd80ae79ef" id="r_acdf630ae7e755194144abfdd80ae79ef"><td class="memItemLeft"><a class="el" href="classpdg_1_1_port.html">Port</a>&#160;</td><td class="memItemRight"><a class="el" href="#acdf630ae7e755194144abfdd80ae79ef">stopTrackingMouse</a> (int trackingRef)</td></tr>
-<tr class="memdesc:acdf630ae7e755194144abfdd80ae79ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">NOT IMPLEMENTED.  <br /></td></tr>
+<tr class="memdesc:acdf630ae7e755194144abfdd80ae79ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reserved mouse-tracking cleanup API; currently does nothing.  <br /></td></tr>
 <tr class="memitem:a60cdf7ccba82e73e36ba79dd6071ebe7" id="r_a60cdf7ccba82e73e36ba79dd6071ebe7"><td class="memItemLeft"><a class="el" href="classpdg_1_1_point.html">Point</a>&#160;</td><td class="memItemRight"><a class="el" href="#a60cdf7ccba82e73e36ba79dd6071ebe7">worldToPort</a> (<a class="el" href="classpdg_1_1_point.html">Point</a> point)</td></tr>
 <tr class="memdesc:a60cdf7ccba82e73e36ba79dd6071ebe7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Project a world point using this port's camera and anchor.  <br /></td></tr>
 </table>
@@ -1000,8 +1000,11 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>get the <a class="el" href="classpdg_1_1_image.html" title="A bitmap image that can be blitted onto the screen.">Image</a> that is being used as the cursor <em>NOT IMPLEMENTED</em> </p>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000004">Todo</a></b></dt><dd>NOT IMPLEMENTED</dd></dl>
+<p>Get the image selected as this port's software cursor. </p>
+<dl class="section return"><dt>Returns</dt><dd>The selected <a class="el" href="classpdg_1_1_image.html" title="A bitmap image that can be blitted onto the screen.">Image</a>, or null when no custom cursor is selected. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a3f29454b641c7f4c3975580782602059" title="Use an image as this port&#39;s software cursor.">setCursor()</a> </dd>
+<dd>
+<a class="el" href="#a0de7ec914c6bef990f65c183311acf7e" title="Release this port&#39;s custom cursor and show the system cursor.">resetCursor()</a> </dd></dl>
 
 </div>
 </div>
@@ -1165,8 +1168,11 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>NOT IMPLEMENTED. </p>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000005">Todo</a></b></dt><dd>NOT IMPLEMENTED</dd></dl>
+<p>Release this port's custom cursor and show the system cursor. </p>
+<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> for chaining. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a3f29454b641c7f4c3975580782602059" title="Use an image as this port&#39;s software cursor.">setCursor()</a> </dd>
+<dd>
+<a class="el" href="#a5838547c66ec2c94eb8e36ddf651c7fd" title="Get the image selected as this port&#39;s software cursor.">getCursor()</a> </dd></dl>
 
 </div>
 </div>
@@ -1273,8 +1279,19 @@ Public Member Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>NOT IMPLEMENTED. </p>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000006">Todo</a></b></dt><dd>NOT IMPLEMENTED</dd></dl>
+<p>Use an image as this port's software cursor. </p>
+<p>The port retains the image until <a class="el" href="#a0de7ec914c6bef990f65c183311acf7e" title="Release this port&#39;s custom cursor and show the system cursor.">resetCursor()</a> or another <a class="el" href="#a3f29454b641c7f4c3975580782602059" title="Use an image as this port&#39;s software cursor.">setCursor()</a> call. The operating system cursor is hidden while the custom cursor is selected. The image is drawn during normal windowed rendering with its hot spot at the mouse position.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">cursorImage</td><td>A valid <a class="el" href="classpdg_1_1_image.html" title="A bitmap image that can be blitted onto the screen.">Image</a>; use <a class="el" href="#a0de7ec914c6bef990f65c183311acf7e" title="Release this port&#39;s custom cursor and show the system cursor.">resetCursor()</a> to restore the system cursor. </td></tr>
+    <tr><td class="paramname">hotSpot</td><td><a class="el" href="classpdg_1_1_offset.html" title="offset within a 2D coordinate system">Offset</a> in image pixels from the image's top-left corner to the pointer location. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> for chaining. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a5838547c66ec2c94eb8e36ddf651c7fd" title="Get the image selected as this port&#39;s software cursor.">getCursor()</a> </dd>
+<dd>
+<a class="el" href="#a0de7ec914c6bef990f65c183311acf7e" title="Release this port&#39;s custom cursor and show the system cursor.">resetCursor()</a> </dd></dl>
 
 </div>
 </div>
@@ -1383,8 +1400,19 @@ API stability: 2 — Evolving. </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p>NOT IMPLEMENTED. </p>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000007">Todo</a></b></dt><dd>NOT IMPLEMENTED</dd></dl>
+<p>Reserved rectangular mouse-tracking API; currently returns zero. </p>
+<p>No tracking region is registered and no enter or leave events are generated for this rectangle. <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> hover handlers work independently of this API.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">rect</td><td>Requested tracking rectangle in port coordinates. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Zero; no valid tracking reference is created.</dd></dl>
+<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000003">Todo</a></b></dt><dd>Implement rectangular mouse tracking and return usable tracking references. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classpdg_1_1_sprite.html#a6b7ca49bf1e91f1f0274bda1a056ad38" title="Register a handler for the mouse pointer entering this sprite.">Sprite.onMouseEnter()</a> </dd>
+<dd>
+<a class="el" href="#acdf630ae7e755194144abfdd80ae79ef" title="Reserved mouse-tracking cleanup API; currently does nothing.">stopTrackingMouse()</a> </dd></dl>
 
 </div>
 </div>
@@ -1403,8 +1431,16 @@ API stability: 2 — Evolving. </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p>NOT IMPLEMENTED. </p>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000008">Todo</a></b></dt><dd>NOT IMPLEMENTED</dd></dl>
+<p>Reserved mouse-tracking cleanup API; currently does nothing. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">trackingRef</td><td>Requested tracking reference. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> for chaining.</dd></dl>
+<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000004">Todo</a></b></dt><dd>Remove a registered tracking rectangle when rectangular mouse tracking is implemented. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a1d2914ff8a88b88ec75ba6f1caad08a5" title="Reserved rectangular mouse-tracking API; currently returns zero.">startTrackingMouse()</a> </dd></dl>
 
 </div>
 </div>

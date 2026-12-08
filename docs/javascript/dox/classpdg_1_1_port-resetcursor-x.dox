@@ -1,9 +1,9 @@
 namespace pdg { /**
 
-\fn pdg::Port::resetCursor
-
-\brief NOT IMPLEMENTED
-
-\todo NOT IMPLEMENTED
+\fn pdg::Port::resetCursor()
+\brief Release this port's custom cursor and show the system cursor.
+\return This Port for chaining.
+\see setCursor()
+\see getCursor()
 
 **/ }

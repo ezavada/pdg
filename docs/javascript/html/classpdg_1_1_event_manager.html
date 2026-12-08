@@ -128,7 +128,7 @@ Collaboration diagram for EventManager:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a06e88b00d64484ee52dd6a23464173a4" id="r_a06e88b00d64484ee52dd6a23464173a4"><td class="memItemLeft"><a class="el" href="group___structured_data_types.html#structpdg_1_1_device_orientation">DeviceOrientation</a>&#160;</td><td class="memItemRight"><a class="el" href="#a06e88b00d64484ee52dd6a23464173a4">getDeviceOrientation</a> (boolean absolute=false)</td></tr>
-<tr class="memdesc:a06e88b00d64484ee52dd6a23464173a4"><td class="mdescLeft">&#160;</td><td class="mdescRight"><em>NOT IMPLEMENTED</em> get the roll, pitch and yaw of the device  <br /></td></tr>
+<tr class="memdesc:a06e88b00d64484ee52dd6a23464173a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a device-orientation record; currently all three values are zero.  <br /></td></tr>
 <tr class="memitem:aa2bd55590e79e13cfa85c677640d71a9" id="r_aa2bd55590e79e13cfa85c677640d71a9"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#aa2bd55590e79e13cfa85c677640d71a9">isButtonDown</a> (int buttonNumber=0)</td></tr>
 <tr class="memdesc:aa2bd55590e79e13cfa85c677640d71a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">check if button is down  <br /></td></tr>
 <tr class="memitem:a7773e0b5ac46e46550554de3cd983871" id="r_a7773e0b5ac46e46550554de3cd983871"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#a7773e0b5ac46e46550554de3cd983871">isKeyDown</a> (string unicodeChar)</td></tr>
@@ -180,16 +180,16 @@ Related Symbols</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p><em>NOT IMPLEMENTED</em> get the roll, pitch and yaw of the device </p>
-<p>On mobile devices which allow the screen to be oriented different ways, this reports the current relative roll, pitch and yaw of the device. If absolute is if absolute is true, then yaw is compass direction from north around vertical axis, pitch is rotation around E -&gt; W axis, and roll is rotation around N -&gt; S axis</p>
+<p>Get a device-orientation record; currently all three values are zero. </p>
+<p>Current native platform backends and the browser wrapper return zero for roll, pitch and yaw. This API cannot currently be used to read device sensors.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">absolute</td><td>flag to indicate if roll, pitch and yaw are around compass directions (true) or relative (false) </td></tr>
+    <tr><td class="paramname">absolute</td><td>Requested compass-relative (true) or relative (false) readings; currently has no effect. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>object with roll, pitch and yaw values</dd></dl>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000001">Todo</a></b></dt><dd>NOT IMPLEMENTED</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>A record with numeric roll, pitch and yaw fields, all zero.</dd></dl>
+<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000001">Todo</a></b></dt><dd>Connect device-orientation readings to the platform sensors and define the reported axes and units.</dd></dl>
 
 </div>
 </div>

@@ -37,7 +37,7 @@ var searchData=
   ['linestyle_5fsolid_34',['lineStyle_Solid',['../namespacepdg.html#a867434e4d8ef4e6e858a554015aa66ef',1,'pdg']]],
   ['linethickness_35',['lineThickness',['../classpdg_1_1_animation_script.html#a509921770ebf3614e1ae55a0ae0f7ba5',1,'pdg::AnimationScript::lineThickness()'],['../classpdg_1_1_attributes.html#a58d68cf0d0650d5f14df8fa4df851107',1,'pdg::Attributes::lineThickness()'],['../classpdg_1_1_troupe.html#a20d5436ad10b1cd069ef4bf134d59958',1,'pdg::Troupe::lineThickness()']]],
   ['linewidth_36',['lineWidth',['../group___structured_data_types.html#adb36086f05c339ddd2ff72b3bc605bf8',1,'pdg::TwistArmDrawingOptions']]],
-  ['list_37',['List',['../bug.html',1,'Bug List'],['../deprecated.html',1,'Deprecated List'],['../todo.html',1,'Todo List']]],
+  ['list_37',['List',['../bug.html',1,'Bug List'],['../deprecated.html',1,'Deprecated List']]],
   ['list_38',['list',['../group___structured_data_types.html#af6106e149567630173192ae1e2df6a5c',1,'pdg::JointIKSolverSet::list'],['../classpdg_1_1_joint_solvers.html#ad31ccbcb03c12bb9d5967fcfc6e94b00',1,'pdg::JointSolvers::list()']]],
   ['listbox_39',['ListBox.ListBox',['../javascript_mvc_inventory.html#mvc_export_ListBox_ListBox',1,'']]],
   ['listbox_20listbox_40',['ListBox.ListBox',['../javascript_mvc_inventory.html#mvc_export_ListBox_ListBox',1,'']]],

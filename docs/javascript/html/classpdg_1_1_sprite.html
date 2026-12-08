@@ -381,9 +381,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a88074f905c83cb79eca26418b7f05a96" id="r_a88074f905c83cb79eca26418b7f05a96"><td class="memItemLeft"><a class="el" href="classpdg_1_1_i_event_handler.html">IEventHandler</a>&#160;</td><td class="memItemRight"><a class="el" href="#a88074f905c83cb79eca26418b7f05a96">onMouseDown</a> (function func)</td></tr>
 <tr class="memdesc:a88074f905c83cb79eca26418b7f05a96"><td class="mdescLeft">&#160;</td><td class="mdescRight">set event handler for finger down or mouse down in this sprite  <br /></td></tr>
 <tr class="memitem:a6b7ca49bf1e91f1f0274bda1a056ad38" id="r_a6b7ca49bf1e91f1f0274bda1a056ad38"><td class="memItemLeft"><a class="el" href="classpdg_1_1_i_event_handler.html">IEventHandler</a>&#160;</td><td class="memItemRight"><a class="el" href="#a6b7ca49bf1e91f1f0274bda1a056ad38">onMouseEnter</a> (function func)</td></tr>
-<tr class="memdesc:a6b7ca49bf1e91f1f0274bda1a056ad38"><td class="mdescLeft">&#160;</td><td class="mdescRight">set event handler for mouse pointer entering this sprite (<em>NOT IMPLEMENTED</em>)  <br /></td></tr>
+<tr class="memdesc:a6b7ca49bf1e91f1f0274bda1a056ad38"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register a handler for the mouse pointer entering this sprite.  <br /></td></tr>
 <tr class="memitem:a8e0a81fbd01b34e7b7f935d395c38eec" id="r_a8e0a81fbd01b34e7b7f935d395c38eec"><td class="memItemLeft"><a class="el" href="classpdg_1_1_i_event_handler.html">IEventHandler</a>&#160;</td><td class="memItemRight"><a class="el" href="#a8e0a81fbd01b34e7b7f935d395c38eec">onMouseLeave</a> (function func)</td></tr>
-<tr class="memdesc:a8e0a81fbd01b34e7b7f935d395c38eec"><td class="mdescLeft">&#160;</td><td class="mdescRight">set event handler for mouse pointer leaving this sprite (<em>NOT IMPLEMENTED</em>)  <br /></td></tr>
+<tr class="memdesc:a8e0a81fbd01b34e7b7f935d395c38eec"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register a handler for the mouse pointer leaving this sprite.  <br /></td></tr>
 <tr class="memitem:a43a77be9b84063ce6e0a7c4c050ea1f4" id="r_a43a77be9b84063ce6e0a7c4c050ea1f4"><td class="memItemLeft"><a class="el" href="classpdg_1_1_i_event_handler.html">IEventHandler</a>&#160;</td><td class="memItemRight"><a class="el" href="#a43a77be9b84063ce6e0a7c4c050ea1f4">onMouseMove</a> (function func)</td></tr>
 <tr class="memdesc:a43a77be9b84063ce6e0a7c4c050ea1f4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Subscribe to hover movement over this <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a>.  <br /></td></tr>
 <tr class="memitem:afbabd82c4e9c7661cabf6725c451e41d" id="r_afbabd82c4e9c7661cabf6725c451e41d"><td class="memItemLeft"><a class="el" href="classpdg_1_1_i_event_handler.html">IEventHandler</a>&#160;</td><td class="memItemRight"><a class="el" href="#afbabd82c4e9c7661cabf6725c451e41d">onMouseUp</a> (function func)</td></tr>
@@ -2998,7 +2998,7 @@ myOtherSprite.wait(2000).fadeTo(0.5, 1000);  // wait 2 seconds, then fade to 50%
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Record size in bytes, excluding the stream header and enclosing object tag/length. Uses the owning layer's serialization flags, or <span class="tt"><a class="el" href="namespacepdg.html#a93d805b417aac89da565923ff1a05938" title="sprite layer serialization mode for recreating layer">pdg.ser_Full</a></span> off-layer. Initial records validate supported state and image availability during sizing. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Record size in bytes, excluding the stream header and enclosing object tag/length. Uses the owning layer's serialization flags, or <span class="tt"><a class="el" href="namespacepdg.html#a93d805b417aac89da565923ff1a05938" title="Serialize the state needed to recreate a sprite layer.">pdg.ser_Full</a></span> off-layer. Initial records validate supported state and image availability during sizing. </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a989ddd0d78458165319cc2100b755de5" title="Write selected Sprite state to a data stream.">Sprite::serialize()</a>, <a class="el" href="classpdg_1_1_sprite_layer.html#ada3c45061a56ac81fe38e9a8815296b6" title="set the mode for sprite layer serialization">SpriteLayer::setSerializationFlags()</a> </dd></dl>
 
 </div>
@@ -4115,17 +4115,21 @@ myOtherSprite.wait(2000).fadeTo(0.5, 1000);  // wait 2 seconds, then fade to 50%
       </table>
 </div><div class="memdoc">
 
-<p>set event handler for mouse pointer entering this sprite (<em>NOT IMPLEMENTED</em>) </p>
+<p>Register a handler for the mouse pointer entering this sprite. </p>
 <dl class="section note"><dt>Note</dt><dd>Parameter <code>func:</code> <a class="el" href="namespacepdg.html#structpdg_1_1_sprite_touch_notification_callback" title="SpriteTouchNotificationCallback">SpriteTouchNotificationCallback</a>.</dd></dl>
-<p>Only works if you first call setWantsMouseOverEvents(true).</p>
+<p>The handler receives a <a class="el" href="group___structured_data_types.html#structpdg_1_1_sprite_touch_event" title="SpriteTouchEvent.">SpriteTouchEvent</a>. Enable hover on the <a class="el" href="classpdg_1_1_sprite_layer.html" title="creates and tracks collections of sprites">SpriteLayer</a> with SpriteLayer.setHoverEnabled(true) and on this sprite with setWantsMouseOverEvents(true). For scene-owned layers, scene input and hover must also be enabled; both are enabled by default. <a class="el" href="classpdg_1_1_camera.html" title="Animated view owned by a Port or shared by layers.">Camera</a> and layer input gates still apply. Touch contacts do not generate mouse-hover events.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">func</td><td>Function receiving the <a class="el" href="group___structured_data_types.html#structpdg_1_1_sprite_touch_event" title="SpriteTouchEvent.">SpriteTouchEvent</a>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The registered <a class="el" href="classpdg_1_1_i_event_handler.html" title="Interface for any class which handles events.">IEventHandler</a>, for use when removing the handler. </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a8dbb89dd876399b679683f23e8d58177" title="enables or disables mouse over event generation for this sprite">setWantsMouseOverEvents()</a> </dd>
 <dd>
-<a class="el" href="#a8e0a81fbd01b34e7b7f935d395c38eec" title="set event handler for mouse pointer leaving this sprite (NOT IMPLEMENTED)">onMouseLeave()</a> </dd>
+<a class="el" href="#a8e0a81fbd01b34e7b7f935d395c38eec" title="Register a handler for the mouse pointer leaving this sprite.">onMouseLeave()</a> </dd>
 <dd>
-<a class="el" href="group___structured_data_types.html#structpdg_1_1_sprite_touch_event" title="SpriteTouchEvent.">SpriteTouchEvent</a> </dd>
-<dd>
-<a class="el" href="classpdg_1_1_i_event_handler.html" title="Interface for any class which handles events.">IEventHandler</a></dd></dl>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000013">Todo</a></b></dt><dd>NOT IMPLEMENTED</dd></dl>
+<a class="el" href="group___structured_data_types.html#structpdg_1_1_sprite_touch_event" title="SpriteTouchEvent.">SpriteTouchEvent</a> </dd></dl>
 
 </div>
 </div>
@@ -4144,17 +4148,21 @@ myOtherSprite.wait(2000).fadeTo(0.5, 1000);  // wait 2 seconds, then fade to 50%
       </table>
 </div><div class="memdoc">
 
-<p>set event handler for mouse pointer leaving this sprite (<em>NOT IMPLEMENTED</em>) </p>
+<p>Register a handler for the mouse pointer leaving this sprite. </p>
 <dl class="section note"><dt>Note</dt><dd>Parameter <code>func:</code> <a class="el" href="namespacepdg.html#structpdg_1_1_sprite_touch_notification_callback" title="SpriteTouchNotificationCallback">SpriteTouchNotificationCallback</a>.</dd></dl>
-<p>Only works if you first call setWantsMouseOverEvents(true).</p>
+<p>The handler receives a <a class="el" href="group___structured_data_types.html#structpdg_1_1_sprite_touch_event" title="SpriteTouchEvent.">SpriteTouchEvent</a>. Enable hover on the <a class="el" href="classpdg_1_1_sprite_layer.html" title="creates and tracks collections of sprites">SpriteLayer</a> with SpriteLayer.setHoverEnabled(true) and on this sprite with setWantsMouseOverEvents(true). For scene-owned layers, scene input and hover must also be enabled; both are enabled by default. <a class="el" href="classpdg_1_1_camera.html" title="Animated view owned by a Port or shared by layers.">Camera</a> and layer input gates still apply. Touch contacts do not generate mouse-hover events.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">func</td><td>Function receiving the <a class="el" href="group___structured_data_types.html#structpdg_1_1_sprite_touch_event" title="SpriteTouchEvent.">SpriteTouchEvent</a>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The registered <a class="el" href="classpdg_1_1_i_event_handler.html" title="Interface for any class which handles events.">IEventHandler</a>, for use when removing the handler. </dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a8dbb89dd876399b679683f23e8d58177" title="enables or disables mouse over event generation for this sprite">setWantsMouseOverEvents()</a> </dd>
 <dd>
-<a class="el" href="#a6b7ca49bf1e91f1f0274bda1a056ad38" title="set event handler for mouse pointer entering this sprite (NOT IMPLEMENTED)">onMouseEnter()</a> </dd>
+<a class="el" href="#a6b7ca49bf1e91f1f0274bda1a056ad38" title="Register a handler for the mouse pointer entering this sprite.">onMouseEnter()</a> </dd>
 <dd>
-<a class="el" href="group___structured_data_types.html#structpdg_1_1_sprite_touch_event" title="SpriteTouchEvent.">SpriteTouchEvent</a> </dd>
-<dd>
-<a class="el" href="classpdg_1_1_i_event_handler.html" title="Interface for any class which handles events.">IEventHandler</a></dd></dl>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000014">Todo</a></b></dt><dd>NOT IMPLEMENTED</dd></dl>
+<a class="el" href="group___structured_data_types.html#structpdg_1_1_sprite_touch_event" title="SpriteTouchEvent.">SpriteTouchEvent</a> </dd></dl>
 
 </div>
 </div>
@@ -4196,7 +4204,7 @@ myOtherSprite.wait(2000).fadeTo(0.5, 1000);  // wait 2 seconds, then fade to 50%
 <div class="line">scene.setHoverEnabled(false); // Suppress all owned layers.</div>
 <div class="line">scene.setHoverEnabled(true);  // Restore their individual preferences.</div>
 </div><!-- fragment --> </dd></dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a6b7ca49bf1e91f1f0274bda1a056ad38" title="set event handler for mouse pointer entering this sprite (NOT IMPLEMENTED)">onMouseEnter()</a>, <a class="el" href="#a8e0a81fbd01b34e7b7f935d395c38eec" title="set event handler for mouse pointer leaving this sprite (NOT IMPLEMENTED)">onMouseLeave()</a>, <a class="el" href="classpdg_1_1_sprite_layer.html#a43a77be9b84063ce6e0a7c4c050ea1f4" title="Subscribe to unconsumed Sprite hover movement bubbling through this layer.">SpriteLayer.onMouseMove()</a> </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a6b7ca49bf1e91f1f0274bda1a056ad38" title="Register a handler for the mouse pointer entering this sprite.">onMouseEnter()</a>, <a class="el" href="#a8e0a81fbd01b34e7b7f935d395c38eec" title="Register a handler for the mouse pointer leaving this sprite.">onMouseLeave()</a>, <a class="el" href="classpdg_1_1_sprite_layer.html#a43a77be9b84063ce6e0a7c4c050ea1f4" title="Subscribe to unconsumed Sprite hover movement bubbling through this layer.">SpriteLayer.onMouseMove()</a> </dd></dl>
 
 </div>
 </div>
@@ -4694,7 +4702,7 @@ myOtherSprite.wait(2000).fadeTo(0.5, 1000);  // wait 2 seconds, then fade to 50%
 <p>Write selected <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> state to a data stream. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">serializer</td><td>Destination writer. A <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> in a layer uses <a class="el" href="classpdg_1_1_sprite_layer.html#ada3c45061a56ac81fe38e9a8815296b6" title="set the mode for sprite layer serialization">SpriteLayer::setSerializationFlags()</a>; an off-layer <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> uses <span class="tt"><a class="el" href="namespacepdg.html#a93d805b417aac89da565923ff1a05938" title="sprite layer serialization mode for recreating layer">pdg.ser_Full</a></span>. Initial frame records include images, collision masks, frame layout and the fractional playback cursor when the corresponding animation and image flags are selected. Shared images retain their identity within the record. <a class="el" href="classpdg_1_1_serializer.html#a325aa50fd8cd9b644dbb4c29b1735491" title="Choose embedded image resources or permit external resource references.">Serializer::setResourceMode()</a> chooses embedded pixels or external image references. Programmed transforms/tweens and <a class="el" href="classpdg_1_1_physics_body.html" title="Optional physical motion for a Sprite or Part, using seconds.">PhysicsBody</a> state, including active drives, are included by the matching state flags. Timing values use floating-point seconds.</td></tr>
+    <tr><td class="paramname">serializer</td><td>Destination writer. A <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> in a layer uses <a class="el" href="classpdg_1_1_sprite_layer.html#ada3c45061a56ac81fe38e9a8815296b6" title="set the mode for sprite layer serialization">SpriteLayer::setSerializationFlags()</a>; an off-layer <a class="el" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn">Sprite</a> uses <span class="tt"><a class="el" href="namespacepdg.html#a93d805b417aac89da565923ff1a05938" title="Serialize the state needed to recreate a sprite layer.">pdg.ser_Full</a></span>. Initial frame records include images, collision masks, frame layout and the fractional playback cursor when the corresponding animation and image flags are selected. Shared images retain their identity within the record. <a class="el" href="classpdg_1_1_serializer.html#a325aa50fd8cd9b644dbb4c29b1735491" title="Choose embedded image resources or permit external resource references.">Serializer::setResourceMode()</a> chooses embedded pixels or external image references. Programmed transforms/tweens and <a class="el" href="classpdg_1_1_physics_body.html" title="Optional physical motion for a Sprite or Part, using seconds.">PhysicsBody</a> state, including active drives, are included by the matching state flags. Timing values use floating-point seconds.</td></tr>
   </table>
   </dd>
 </dl>

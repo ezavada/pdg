@@ -157,7 +157,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a989ddd0d78458165319cc2100b755de5" id="r_a989ddd0d78458165319cc2100b755de5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a989ddd0d78458165319cc2100b755de5">serialize</a> (<a class="el" href="classpdg_1_1_serializer.html">Serializer</a> serializer)</td></tr>
 <tr class="memdesc:a989ddd0d78458165319cc2100b755de5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Save this image with pixels or a resolvable resource reference.  <br /></td></tr>
 <tr class="memitem:aaa3dbf39ef032743065b1cbb9c2c33bd" id="r_aaa3dbf39ef032743065b1cbb9c2c33bd"><td class="memItemLeft"><a class="el" href="#a04cfc2b9718880b9670ef1be1f9395bc">Image</a>&#160;</td><td class="memItemRight"><a class="el" href="#aaa3dbf39ef032743065b1cbb9c2c33bd">setEdgeClamping</a> (boolean inUseEdgeClamp)</td></tr>
-<tr class="memdesc:aaa3dbf39ef032743065b1cbb9c2c33bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">set whether image uses edge clamping or not  <br /></td></tr>
+<tr class="memdesc:aaa3dbf39ef032743065b1cbb9c2c33bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Select whether image sampling is inset from the texture edges.  <br /></td></tr>
 <tr class="memitem:a85007c25cc437b852456f294e356e5d7" id="r_a85007c25cc437b852456f294e356e5d7"><td class="memItemLeft"><a class="el" href="#a04cfc2b9718880b9670ef1be1f9395bc">Image</a>&#160;</td><td class="memItemRight"><a class="el" href="#a85007c25cc437b852456f294e356e5d7">setOpacity</a> (number opacity)</td></tr>
 <tr class="memdesc:a85007c25cc437b852456f294e356e5d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">set opacity of this image  <br /></td></tr>
 <tr class="memitem:ab4cde36d67b8f8cccb784a05a6771f71" id="r_ab4cde36d67b8f8cccb784a05a6771f71"><td class="memItemLeft"><a class="el" href="#a04cfc2b9718880b9670ef1be1f9395bc">Image</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab4cde36d67b8f8cccb784a05a6771f71">setTransparentColor</a> (<a class="el" href="classpdg_1_1_color.html">Color</a> inTransparentColor)</td></tr>
@@ -748,26 +748,21 @@ API stability: 2 — Evolving.</dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p>set whether image uses edge clamping or not </p>
-<dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000001">Deprecated</a></b></dt><dd>Edge clamping should be on for images except when they are used as repeating textures. In a forthcoming release the drawing engine will automatically do the right thing with edge clamping, and this function will be removed from the image API.</dd></dl>
-<p>Edge Clamping is useful for applications where you want a single copy of the texture to appear on a large surface. It makes the edges on a large surface align more cleanly with the edges of the image. You should turn off edge clamping with images you intend to use as repeating textures, such as with calls to Port.drawTexture() or Port.drawTexturedSphere().</p>
-<p>Fig. 1: Edge Clamping Off vs Edge Clamping On**</p>
+<p>Select whether image sampling is inset from the texture edges. </p>
+<p>Edge clamping uses a half-texel inset to reduce seams when drawing an image or sprite frame. It is enabled by default. This is a supported manual sampling control; drawing an image as a repeating texture does not automatically change the setting. Disable it when edge insets would introduce seams between repeats.</p>
+<p>Edge clamping off (left) and on (right)**</p>
 <div class="image">
 <img src="edge-clamping.png" alt=""/>
 <div class="caption">
-Fig. 1: Edge Clamping</div></div>
-    <p>In the example above you can see faint diagonal white lines on the left hand image (no edge clamping). Those lines are not present in the right hand image after edge clamping is turned on.</p>
-<dl class="params"><dt>Parameters</dt><dd>
+Edge clamping comparison</div></div>
+    <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">inUseEdgeClamp</td><td>true to use it, false to not</td></tr>
+    <tr><td class="paramname">inUseEdgeClamp</td><td>True to enable edge insets; false to sample the full texture extent. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section note"><dt>Note</dt><dd>Edge Clamping is on by default for images, so you shouldn't need to change this setting in most cases.</dd></dl>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000002">Todo</a></b></dt><dd>Automatically turn off Edge Clamping for images when they are used as textures so setEdgeClamping can be removed from the API.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd>Port.drawTexture() </dd>
-<dd>
-Port.drawTexturedSphere() </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_image.html" title="A bitmap image that can be blitted onto the screen.">Image</a> for chaining.</dd></dl>
+<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000002">Todo</a></b></dt><dd>Select edge sampling automatically for repeated versus individual image draws; callers currently choose the image's setting explicitly.</dd></dl>
 
 <p class="reference">References <a class="el" href="#a04cfc2b9718880b9670ef1be1f9395bc">Image()</a>.</p>
 

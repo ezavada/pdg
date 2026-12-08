@@ -27,7 +27,7 @@ Inherits \fBEventEmitter\fP\&.
 .ti -1c
 .RI "\fBSound\fP \fBchangePitch\fP (number targetOffset, number durationSeconds, int easing=\fBeaseInOutQuad\fP)"
 .br
-.RI "change the pitch of a sound over time (NOT IMPLEMENTED) "
+.RI "Animate the sound's pitch to a supported offset over time\&. "
 .ti -1c
 .RI "\fBSound\fP \fBchangeVolume\fP (number level, number durationSeconds, int easing=\fBlinearTween\fP)"
 .br
@@ -154,7 +154,7 @@ Inherits \fBEventEmitter\fP\&.
 .ti -1c
 .RI "\fBSound\fP \fBsetPitch\fP (number pitchOffset)"
 .br
-.RI "set the pitch of a sound "
+.RI "Set the sound's pitch offset in octaves\&. "
 .ti -1c
 .RI "\fBSound\fP \fBsetPlaybackRange\fP (number fromSeconds=0, number lengthSeconds=\-1)"
 .br
@@ -350,18 +350,36 @@ References \fBSound()\fP, and \fBpdg::linearTween\fP\&.
 .SS "\fBSound\fP changePitch (number targetOffset, number durationSeconds, int easing = \fR\fBeaseInOutQuad\fP\fP)"
 
 .PP
-change the pitch of a sound over time (NOT IMPLEMENTED) 
+Animate the sound's pitch to a supported offset over time\&. 
 .PP
 \fBNote\fP
 .RS 4
 Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
+The target is an octave offset, with zero preserving the original pitch\&. A duration of zero applies the target immediately\&. Use \fBsupportsPitch()\fP to check the target against the loaded sound's backend capabilities\&.
 
+.PP
+\fBParameters\fP
+.RS 4
+\fItargetOffset\fP Target pitch offset in octaves\&. 
+.br
+\fIdurationSeconds\fP Finite, nonnegative transition duration in seconds\&. 
+.br
+\fIeasing\fP Easing constant; defaults to easeInOutQuad when omitted\&. 
+.RE
 .PP
 \fBReturns\fP
 .RS 4
-this \fBSound\fP for chaining 
+This \fBSound\fP for chaining\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetPitch()\fP 
+
+.PP
+\fBsupportsPitch()\fP 
 .RE
 .PP
 
@@ -824,24 +842,28 @@ References \fBSound()\fP\&.
 .SS "\fBSound\fP setPitch (number pitchOffset)"
 
 .PP
-set the pitch of a sound Raise or lower the pitch of a sound by up to an octave\&.
+Set the sound's pitch offset in octaves\&. Zero preserves the original pitch, -1 lowers it by an octave and +1 raises it by an octave\&. Call \fBsupportsPitch()\fP before selecting an offset: support depends on the loaded sound's backend\&. The portable PCM backend supports finite offsets from -2 through +2, including on Windows\&. The legacy Windows DirectShow fallback supports only zero and rejects nonzero offsets\&.
 
 .PP
 \fBParameters\fP
 .RS 4
-\fIpitchOffset\fP a value between -1\&.0 and 1\&.0, with -1\&.0 meaning down an octave, and +1\&.0 being up an octave\&.
+\fIpitchOffset\fP Desired pitch offset in octaves, supported by this sound\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBSound\fP for chaining\&. 
 .RE
 .PP
 \fBSee also\fP
 .RS 4
-\fBchangePitch\fP
-.RE
-.PP
+\fBsupportsPitch()\fP 
 
 .PP
-\fBReturns\fP
-.RS 4
-this \fBSound\fP for chaining 
+\fBgetPitchCapabilities()\fP 
+
+.PP
+\fBchangePitch()\fP 
 .RE
 .PP
 

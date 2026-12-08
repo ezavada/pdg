@@ -2640,7 +2640,7 @@ Sprite.setCollisionHelper() </dd></dl>
 <p>Save selected Layer state and its ordered sprites. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">serializer</td><td>Destination writer; select its resource mode before writing. <a class="el" href="#ada3c45061a56ac81fe38e9a8815296b6" title="set the mode for sprite layer serialization">setSerializationFlags()</a> selects state. The default <span class="tt"><a class="el" href="namespacepdg.html#a93d805b417aac89da565923ff1a05938" title="sprite layer serialization mode for recreating layer">pdg.ser_Full</a></span> includes Layer draw transforms, initial identities, frame artwork, playback, programmed tweens, root and <a class="el" href="classpdg_1_1_part.html" title="An independently animated part owned by a Sprite.">Part</a> <a class="el" href="classpdg_1_1_physics_body.html" title="Optional physical motion for a Sprite or Part, using seconds.">PhysicsBody</a> state and active drives. Remaining Layer fade completion delays are stored in seconds. Shared images are written once and use the writer's embedded-resource or external-reference policy.</td></tr>
+    <tr><td class="paramname">serializer</td><td>Destination writer; select its resource mode before writing. <a class="el" href="#ada3c45061a56ac81fe38e9a8815296b6" title="set the mode for sprite layer serialization">setSerializationFlags()</a> selects state. The default <span class="tt"><a class="el" href="namespacepdg.html#a93d805b417aac89da565923ff1a05938" title="Serialize the state needed to recreate a sprite layer.">pdg.ser_Full</a></span> includes Layer draw transforms, initial identities, frame artwork, playback, programmed tweens, root and <a class="el" href="classpdg_1_1_part.html" title="An independently animated part owned by a Sprite.">Part</a> <a class="el" href="classpdg_1_1_physics_body.html" title="Optional physical motion for a Sprite or Part, using seconds.">PhysicsBody</a> state and active drives. Remaining Layer fade completion delays are stored in seconds. Shared images are written once and use the writer's embedded-resource or external-reference policy.</td></tr>
   </table>
   </dd>
 </dl>
@@ -2977,7 +2977,7 @@ Sprite.setCollisionHelper() </dd></dl>
 <dd>
 <a class="el" href="namespacepdg.html#a95408747ee34d88454a8b9f2de2d8902" title="sprite layer serialization mode for regular updates">ser_Update</a> </dd>
 <dd>
-<a class="el" href="namespacepdg.html#a93d805b417aac89da565923ff1a05938" title="sprite layer serialization mode for recreating layer">ser_Full</a> </dd></dl>
+<a class="el" href="namespacepdg.html#a93d805b417aac89da565923ff1a05938" title="Serialize the state needed to recreate a sprite layer.">ser_Full</a> </dd></dl>
 
 </div>
 </div>

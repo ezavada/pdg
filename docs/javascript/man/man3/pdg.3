@@ -1781,11 +1781,11 @@ pdg
 .ti -1c
 .RI "const \fBeventType_MouseEnter\fP = 22"
 .br
-.RI "the user moved the mouse into a tracking area (\fINOT IMPLEMENTED\fP) "
+.RI "Reserved raw event for the mouse pointer entering a port\&. "
 .ti -1c
 .RI "const \fBeventType_MouseLeave\fP = 23"
 .br
-.RI "the user moved the mouse out of a tracking area (\fINOT IMPLEMENTED\fP) "
+.RI "The mouse pointer leaves a port's window\&. "
 .ti -1c
 .RI "const \fBeventType_MouseMove\fP = 9"
 .br
@@ -2315,7 +2315,7 @@ pdg
 .ti -1c
 .RI "const \fBser_Full\fP = 18431"
 .br
-.RI "sprite layer serialization mode for recreating layer "
+.RI "Serialize the state needed to recreate a sprite layer\&. "
 .ti -1c
 .RI "const \fBser_HelperObjs\fP = 8192"
 .br
@@ -5128,7 +5128,7 @@ Referenced by \fBPhysicsBody::setDriveTarget()\fP, and \fBPhysicsScript::setDriv
 .SS "const ser_Full = 18431"
 
 .PP
-sprite layer serialization mode for recreating layer Everything needed to completely recreate the sprite layer\&.
+Serialize the state needed to recreate a sprite layer\&. Full snapshots support ordinary sprites and SCML-based rigs, including their animation pose, parts and supported physics state\&. Built-in serializable controllers are restored\&. Referenced artwork and rig assets must be available when deserializing; arbitrary JavaScript callbacks and custom runtime helpers must be reattached by the application\&.
 
 .PP
 \fBSee also\fP
@@ -5139,12 +5139,7 @@ sprite layer serialization mode for recreating layer Everything needed to comple
 \fBser_Update\fP 
 
 .PP
-\fBSpriteLayer\&.setSerializationFlags()\fP
-.RE
-.PP
-\fBWarning\fP
-.RS 4
-Helpers are not recreated\&.
+\fBSpriteLayer\&.setSerializationFlags()\fP 
 .RE
 .PP
 

@@ -1,9 +1,9 @@
 namespace pdg { /**
 
-\fn pdg::Port::getCursor
-
-\brief get the Image that is being used as the cursor *NOT IMPLEMENTED*
-
-\todo NOT IMPLEMENTED
+\fn pdg::Port::getCursor()
+\brief Get the image selected as this port's software cursor.
+\return The selected Image, or null when no custom cursor is selected.
+\see setCursor()
+\see resetCursor()
 
 **/ }

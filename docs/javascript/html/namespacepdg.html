@@ -900,9 +900,9 @@ Variables</h2></td></tr>
 <tr class="memitem:gaebeab1853c73382d76ab71a74bf0f090" id="r_gaebeab1853c73382d76ab71a74bf0f090"><td class="memItemLeft">const&#160;</td><td class="memItemRight"><a class="el" href="group___events.html#gaebeab1853c73382d76ab71a74bf0f090">eventType_MouseDown</a> = 7</td></tr>
 <tr class="memdesc:gaebeab1853c73382d76ab71a74bf0f090"><td class="mdescLeft">&#160;</td><td class="mdescRight">the user pressed a mouse button  <br /></td></tr>
 <tr class="memitem:ga2b1b313a3e9b151dbd65968fd3ea4a40" id="r_ga2b1b313a3e9b151dbd65968fd3ea4a40"><td class="memItemLeft">const&#160;</td><td class="memItemRight"><a class="el" href="group___events.html#ga2b1b313a3e9b151dbd65968fd3ea4a40">eventType_MouseEnter</a> = 22</td></tr>
-<tr class="memdesc:ga2b1b313a3e9b151dbd65968fd3ea4a40"><td class="mdescLeft">&#160;</td><td class="mdescRight">the user moved the mouse into a tracking area (<em>NOT IMPLEMENTED</em>)  <br /></td></tr>
+<tr class="memdesc:ga2b1b313a3e9b151dbd65968fd3ea4a40"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reserved raw event for the mouse pointer entering a port.  <br /></td></tr>
 <tr class="memitem:gacc4ca5566eb8c0c2f1ee0763c5d2c78d" id="r_gacc4ca5566eb8c0c2f1ee0763c5d2c78d"><td class="memItemLeft">const&#160;</td><td class="memItemRight"><a class="el" href="group___events.html#gacc4ca5566eb8c0c2f1ee0763c5d2c78d">eventType_MouseLeave</a> = 23</td></tr>
-<tr class="memdesc:gacc4ca5566eb8c0c2f1ee0763c5d2c78d"><td class="mdescLeft">&#160;</td><td class="mdescRight">the user moved the mouse out of a tracking area (<em>NOT IMPLEMENTED</em>)  <br /></td></tr>
+<tr class="memdesc:gacc4ca5566eb8c0c2f1ee0763c5d2c78d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The mouse pointer leaves a port's window.  <br /></td></tr>
 <tr class="memitem:ga6aacf7141d698a783bf2d39388f6dca7" id="r_ga6aacf7141d698a783bf2d39388f6dca7"><td class="memItemLeft">const&#160;</td><td class="memItemRight"><a class="el" href="group___events.html#ga6aacf7141d698a783bf2d39388f6dca7">eventType_MouseMove</a> = 9</td></tr>
 <tr class="memdesc:ga6aacf7141d698a783bf2d39388f6dca7"><td class="mdescLeft">&#160;</td><td class="mdescRight">the user moved the mouse  <br /></td></tr>
 <tr class="memitem:ga201274869b43ec8f42125e6b56583dda" id="r_ga201274869b43ec8f42125e6b56583dda"><td class="memItemLeft">const&#160;</td><td class="memItemRight"><a class="el" href="group___events.html#ga201274869b43ec8f42125e6b56583dda">eventType_MouseUp</a> = 8</td></tr>
@@ -1104,7 +1104,7 @@ Variables</h2></td></tr>
 <tr class="memitem:a53b7869d166171b3e9817d487cb4853a" id="r_a53b7869d166171b3e9817d487cb4853a"><td class="memItemLeft">const&#160;</td><td class="memItemRight"><a class="el" href="#a53b7869d166171b3e9817d487cb4853a">ser_Animations</a> = 8</td></tr>
 <tr class="memitem:a28fae3488ae16ace7533718bbfbd9152" id="r_a28fae3488ae16ace7533718bbfbd9152"><td class="memItemLeft">const&#160;</td><td class="memItemRight"><a class="el" href="#a28fae3488ae16ace7533718bbfbd9152">ser_Forces</a> = 32</td></tr>
 <tr class="memitem:a93d805b417aac89da565923ff1a05938" id="r_a93d805b417aac89da565923ff1a05938"><td class="memItemLeft">const&#160;</td><td class="memItemRight"><a class="el" href="#a93d805b417aac89da565923ff1a05938">ser_Full</a> = 18431</td></tr>
-<tr class="memdesc:a93d805b417aac89da565923ff1a05938"><td class="mdescLeft">&#160;</td><td class="mdescRight">sprite layer serialization mode for recreating layer  <br /></td></tr>
+<tr class="memdesc:a93d805b417aac89da565923ff1a05938"><td class="mdescLeft">&#160;</td><td class="mdescRight">Serialize the state needed to recreate a sprite layer.  <br /></td></tr>
 <tr class="memitem:aabf26dc9fbf766095cfdb902e8049d22" id="r_aabf26dc9fbf766095cfdb902e8049d22"><td class="memItemLeft">const&#160;</td><td class="memItemRight"><a class="el" href="#aabf26dc9fbf766095cfdb902e8049d22">ser_HelperObjs</a> = 8192</td></tr>
 <tr class="memitem:ab0d4e58652b8c956f7d11a8b7f16449a" id="r_ab0d4e58652b8c956f7d11a8b7f16449a"><td class="memItemLeft">const&#160;</td><td class="memItemRight"><a class="el" href="#ab0d4e58652b8c956f7d11a8b7f16449a">ser_HelperRefs</a> = 1024</td></tr>
 <tr class="memitem:a1f2dccbbf8a08ab8d4ad6dccb3e685ab" id="r_a1f2dccbbf8a08ab8d4ad6dccb3e685ab"><td class="memItemLeft">const&#160;</td><td class="memItemRight"><a class="el" href="#a1f2dccbbf8a08ab8d4ad6dccb3e685ab">ser_ImageRefs</a> = 256</td></tr>
@@ -6751,15 +6751,13 @@ SpriteLayer.createSpriteFromSCMLEntity() </dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p>sprite layer serialization mode for recreating layer </p>
-<p>Everything needed to completely recreate the sprite layer.</p>
+<p>Serialize the state needed to recreate a sprite layer. </p>
+<p>Full snapshots support ordinary sprites and SCML-based rigs, including their animation pose, parts and supported physics state. Built-in serializable controllers are restored. Referenced artwork and rig assets must be available when deserializing; arbitrary JavaScript callbacks and custom runtime helpers must be reattached by the application.</p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a1e3fa345316ca1ad42e00ab8f3088fa7" title="sprite layer serialization mode for minimal size">ser_Micro</a> </dd>
 <dd>
 <a class="el" href="#a95408747ee34d88454a8b9f2de2d8902" title="sprite layer serialization mode for regular updates">ser_Update</a> </dd>
 <dd>
-<a class="el" href="classpdg_1_1_sprite_layer.html#ada3c45061a56ac81fe38e9a8815296b6" title="set the mode for sprite layer serialization">SpriteLayer.setSerializationFlags()</a></dd></dl>
-<dl class="section warning"><dt>Warning</dt><dd>Helpers are not recreated.</dd></dl>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000018">Todo</a></b></dt><dd>Support serialization of SCML-based sprites</dd></dl>
+<a class="el" href="classpdg_1_1_sprite_layer.html#ada3c45061a56ac81fe38e9a8815296b6" title="set the mode for sprite layer serialization">SpriteLayer.setSerializationFlags()</a> </dd></dl>
 
 </div>
 </div>
@@ -6849,7 +6847,7 @@ SpriteLayer.createSpriteFromSCMLEntity() </dd></dl>
 <p>Only sends position and z-order updates. Ideal for sprite layers that do no animation of their own and are completely driven frame by frame from a master sprite layer, or perhaps for recording the paths of objects in a sprite layer for a rewind/replay.</p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a95408747ee34d88454a8b9f2de2d8902" title="sprite layer serialization mode for regular updates">ser_Update</a> </dd>
 <dd>
-<a class="el" href="#a93d805b417aac89da565923ff1a05938" title="sprite layer serialization mode for recreating layer">ser_Full</a> </dd>
+<a class="el" href="#a93d805b417aac89da565923ff1a05938" title="Serialize the state needed to recreate a sprite layer.">ser_Full</a> </dd>
 <dd>
 <a class="el" href="classpdg_1_1_sprite_layer.html#ada3c45061a56ac81fe38e9a8815296b6" title="set the mode for sprite layer serialization">SpriteLayer.setSerializationFlags()</a> </dd></dl>
 
@@ -6941,7 +6939,7 @@ SpriteLayer.createSpriteFromSCMLEntity() </dd></dl>
 <p>Used to update sprite layers that were created to be identical. Unlike the micro update, the updated info includes all the currently acting animations and forces, so it does not need to be updated every frame like the micro updates.</p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#a1e3fa345316ca1ad42e00ab8f3088fa7" title="sprite layer serialization mode for minimal size">ser_Micro</a> </dd>
 <dd>
-<a class="el" href="#a93d805b417aac89da565923ff1a05938" title="sprite layer serialization mode for recreating layer">ser_Full</a> </dd>
+<a class="el" href="#a93d805b417aac89da565923ff1a05938" title="Serialize the state needed to recreate a sprite layer.">ser_Full</a> </dd>
 <dd>
 <a class="el" href="classpdg_1_1_sprite_layer.html#ada3c45061a56ac81fe38e9a8815296b6" title="set the mode for sprite layer serialization">SpriteLayer.setSerializationFlags()</a> </dd></dl>
 

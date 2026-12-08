@@ -1,16 +1,18 @@
 namespace pdg { /**
 
-\fn pdg::Sprite::onMouseEnter
+\fn pdg::Sprite::onMouseEnter(function func)
+\brief Register a handler for the mouse pointer entering this sprite.
 
-\brief set event handler for mouse pointer entering this sprite (*NOT IMPLEMENTED*)
+The handler receives a SpriteTouchEvent. Enable hover on the SpriteLayer with
+SpriteLayer.setHoverEnabled(true) and on this sprite with
+setWantsMouseOverEvents(true). For scene-owned layers, scene input and hover must
+also be enabled; both are enabled by default. Camera and layer input gates still
+apply. Touch contacts do not generate mouse-hover events.
 
-Only works if you first call setWantsMouseOverEvents(true).
-
-\sa setWantsMouseOverEvents()
-\sa onMouseLeave()
-\sa SpriteTouchEvent
-\sa IEventHandler
-
-\todo NOT IMPLEMENTED
+\param func Function receiving the SpriteTouchEvent.
+\return The registered IEventHandler, for use when removing the handler.
+\see setWantsMouseOverEvents()
+\see onMouseLeave()
+\see SpriteTouchEvent
 
 **/ }

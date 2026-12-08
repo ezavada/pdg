@@ -121,7 +121,7 @@ Port \- area in which drawing is done, a viewport (\fIGUI Only\fP)
 .ti -1c
 .RI "\fBImage\fP \fBgetCursor\fP ()"
 .br
-.RI "get the \fBImage\fP that is being used as the cursor \fINOT IMPLEMENTED\fP "
+.RI "Get the image selected as this port's software cursor\&. "
 .ti -1c
 .RI "\fBRect\fP \fBgetDrawingArea\fP ()"
 .br
@@ -145,7 +145,7 @@ Port \- area in which drawing is done, a viewport (\fIGUI Only\fP)
 .ti -1c
 .RI "\fBPort\fP \fBresetCursor\fP ()"
 .br
-.RI "NOT IMPLEMENTED\&. "
+.RI "Release this port's custom cursor and show the system cursor\&. "
 .ti -1c
 .RI "\fBPort\fP \fBsetCameraAnchor\fP (\fBPoint\fP inCameraAnchor)"
 .br
@@ -161,7 +161,7 @@ Port \- area in which drawing is done, a viewport (\fIGUI Only\fP)
 .ti -1c
 .RI "\fBPort\fP \fBsetCursor\fP (\fBImage\fP cursorImage, \fBPoint\fP hotSpot)"
 .br
-.RI "NOT IMPLEMENTED\&. "
+.RI "Use an image as this port's software cursor\&. "
 .ti -1c
 .RI "\fBPort\fP \fBsetDrawingOrigin\fP (\fBPoint\fP origin)"
 .br
@@ -181,11 +181,11 @@ Port \- area in which drawing is done, a viewport (\fIGUI Only\fP)
 .ti -1c
 .RI "number \fBstartTrackingMouse\fP (\fBRect\fP rect)"
 .br
-.RI "NOT IMPLEMENTED\&. "
+.RI "Reserved rectangular mouse-tracking API; currently returns zero\&. "
 .ti -1c
 .RI "\fBPort\fP \fBstopTrackingMouse\fP (int trackingRef)"
 .br
-.RI "NOT IMPLEMENTED\&. "
+.RI "Reserved mouse-tracking cleanup API; currently does nothing\&. "
 .ti -1c
 .RI "\fBPoint\fP \fBworldToPort\fP (\fBPoint\fP point)"
 .br
@@ -491,7 +491,22 @@ References \fBpdg::textStyle_Plain\fP\&.
 .SS "\fBImage\fP getCursor ()"
 
 .PP
-get the \fBImage\fP that is being used as the cursor \fINOT IMPLEMENTED\fP 
+Get the image selected as this port's software cursor\&. 
+.PP
+\fBReturns\fP
+.RS 4
+The selected \fBImage\fP, or null when no custom cursor is selected\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetCursor()\fP 
+
+.PP
+\fBresetCursor()\fP 
+.RE
+.PP
+
 .SS "\fBRect\fP getDrawingArea ()"
 
 .PP
@@ -580,7 +595,22 @@ Nothing\&.
 .SS "\fBPort\fP resetCursor ()"
 
 .PP
-NOT IMPLEMENTED\&. 
+Release this port's custom cursor and show the system cursor\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This \fBPort\fP for chaining\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetCursor()\fP 
+
+.PP
+\fBgetCursor()\fP 
+.RE
+.PP
+
 .SS "\fBPort\fP setCameraAnchor (\fBPoint\fP anchor)"
 
 .PP
@@ -648,7 +678,30 @@ This \fBPort\fP, for chaining\&.
 .SS "\fBPort\fP setCursor (\fBImage\fP cursorImage, \fBPoint\fP hotSpot)"
 
 .PP
-NOT IMPLEMENTED\&. 
+Use an image as this port's software cursor\&. The port retains the image until \fBresetCursor()\fP or another \fBsetCursor()\fP call\&. The operating system cursor is hidden while the custom cursor is selected\&. The image is drawn during normal windowed rendering with its hot spot at the mouse position\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fIcursorImage\fP A valid \fBImage\fP; use \fBresetCursor()\fP to restore the system cursor\&. 
+.br
+\fIhotSpot\fP \fBOffset\fP in image pixels from the image's top-left corner to the pointer location\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBPort\fP for chaining\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBgetCursor()\fP 
+
+.PP
+\fBresetCursor()\fP 
+.RE
+.PP
+
 .SS "\fBPort\fP setDrawingOrigin (\fBPoint\fP origin)"
 
 .PP
@@ -690,11 +743,59 @@ Set a scaling factor to adjust the size of all rendered text\&.
 .SS "number startTrackingMouse (\fBRect\fP rect)"
 
 .PP
-NOT IMPLEMENTED\&. 
+Reserved rectangular mouse-tracking API; currently returns zero\&. No tracking region is registered and no enter or leave events are generated for this rectangle\&. \fBSprite\fP hover handlers work independently of this API\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fIrect\fP Requested tracking rectangle in port coordinates\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Zero; no valid tracking reference is created\&.
+.RE
+.PP
+\fBTodo\fP
+.RS 4
+Implement rectangular mouse tracking and return usable tracking references\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBSprite\&.onMouseEnter()\fP 
+
+.PP
+\fBstopTrackingMouse()\fP 
+.RE
+.PP
+
 .SS "\fBPort\fP stopTrackingMouse (int trackingRef)"
 
 .PP
-NOT IMPLEMENTED\&. 
+Reserved mouse-tracking cleanup API; currently does nothing\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItrackingRef\fP Requested tracking reference\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBPort\fP for chaining\&.
+.RE
+.PP
+\fBTodo\fP
+.RS 4
+Remove a registered tracking rectangle when rectangular mouse tracking is implemented\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBstartTrackingMouse()\fP 
+.RE
+.PP
+
 .SS "\fBPoint\fP worldToPort (\fBPoint\fP point)"
 
 .PP

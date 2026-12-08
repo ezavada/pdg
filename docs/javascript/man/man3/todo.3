@@ -1,0 +1,59 @@
+.TH "todo" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+todo \- TODO 
+.PP
+Known incomplete behavior in the APIs documented by this reference\&.
+
+.PP
+
+.PP
+
+.PP
+.IP "\fBMember \fBEventManager::getDeviceOrientation\fP (boolean absolute=false)
+.IP "" 1c
+Connect device-orientation readings to the platform sensors and define the reported axes and units\&. 
+
+.PP
+.IP "\fBMember \fBImage::setEdgeClamping\fP (boolean inUseEdgeClamp)
+.IP "" 1c
+Select edge sampling automatically for repeated versus individual image draws; callers currently choose the image's setting explicitly\&. 
+
+.PP
+.IP "\fBStruct \fBMouseTrackingEvent\fP 
+.IP "" 1c
+Generate notifications for registered Port\&.startTrackingMouse() rectangles\&.  
+
+.PP
+.IP "\fBMember \fBpdg::action_CollideWall\fP 
+.IP "" 1c
+Calculate wall-collision impulse, force and kinetic energy\&. These event fields currently contain zero; they are not measured collision results\&. 
+
+.PP
+.IP "\fBMember \fBpdg::eventType_MouseEnter\fP 
+.IP "" 1c
+Emit raw port-enter notifications; rectangular tracking regions also remain unimplemented\&.  
+
+.PP
+.IP "\fBMember \fBPort::startTrackingMouse\fP (\fBRect\fP rect)
+.IP "" 1c
+Implement rectangular mouse tracking and return usable tracking references\&.  
+
+.PP
+.IP "\fBMember \fBPort::stopTrackingMouse\fP (int trackingRef)
+.IP "" 1c
+Remove a registered tracking rectangle when rectangular mouse tracking is implemented\&.  
+
+.PP
+.IP "\fBStruct \fBShutdownEvent\fP 
+.IP "" 1c
+Populate exitReason with a meaningful shutdown reason\&. 
+
+.PP
+
+.PP
+Provide a supported engine API to request a nonzero exitCode; pdg\&.abort(exitCode) is not exposed\&.
+
+.PP
+

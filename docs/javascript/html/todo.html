@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixel Dust Game Engine: Todo List</title>
+<title>Pixel Dust Game Engine: TODO</title>
 <script type="text/javascript" src="codefolding.js"></script>
 <script type="text/javascript" src="clipboard.js"></script>
 <script type="text/javascript" src="cookie.js"></script>
@@ -82,53 +82,32 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 </div><!-- top -->
 <div id="doc-content">
 <div><div class="header">
-  <div class="headertitle"><div class="title">Todo List </div></div>
+  <div class="headertitle"><div class="title">TODO </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><dl class="reflist">
+<div class="textblock"><p>Known incomplete behavior in the APIs documented by this reference.</p>
+
+<p class="status-empty">No TODO entries are currently recorded in this reference.</p>
+<dl class="reflist">
 <dt>Member <a class="el" href="classpdg_1_1_event_manager.html#a06e88b00d64484ee52dd6a23464173a4">EventManager::getDeviceOrientation</a>  (boolean absolute=false)</dt>
-<dd><a class="anchor" id="_todo000001"></a>NOT IMPLEMENTED </dd>
+<dd><a class="anchor" id="_todo000001"></a>Connect device-orientation readings to the platform sensors and define the reported axes and units. </dd>
 <dt>Member <a class="el" href="classpdg_1_1_image.html#aaa3dbf39ef032743065b1cbb9c2c33bd">Image::setEdgeClamping</a>  (boolean inUseEdgeClamp)</dt>
-<dd><a class="anchor" id="_todo000002"></a>Automatically turn off Edge Clamping for images when they are used as textures so setEdgeClamping can be removed from the API. </dd>
+<dd><a class="anchor" id="_todo000002"></a>Select edge sampling automatically for repeated versus individual image draws; callers currently choose the image's setting explicitly. </dd>
 <dt>Struct <a class="el" href="group___events.html">MouseTrackingEvent</a>  </dt>
-<dd><a class="anchor" id="_todo000019"></a>NOT IMPLEMENTED </dd>
-<dt>Member <a class="el" href="classpdg_1_1_net_connection.html#a06b4fe3647aaac0f6f9c4eb4ea2f405f">NetConnection::onClose</a>  (function callback)</dt>
-<dd><a class="anchor" id="_todo000003"></a>no parameters are passed to the onClose callback but we should probably indicate if it was an error and pass a reference to the connection object </dd>
+<dd><a class="anchor" id="_todo000007"></a>Generate notifications for registered Port.startTrackingMouse() rectangles.  </dd>
 <dt>Member <a class="el" href="group___physics.html#ga174cfb2a928460f46177e25cf9c6296d">pdg::action_CollideWall</a>  </dt>
-<dd><a class="anchor" id="_todo000015"></a>the impulse, force and kinetic energy values for the event are not calculated </dd>
+<dd><a class="anchor" id="_todo000005"></a>Calculate wall-collision impulse, force and kinetic energy. These event fields currently contain zero; they are not measured collision results. </dd>
 <dt>Member <a class="el" href="group___events.html#ga2b1b313a3e9b151dbd65968fd3ea4a40">pdg::eventType_MouseEnter</a>  </dt>
-<dd><a class="anchor" id="_todo000016"></a>NOT IMPLEMENTED </dd>
-<dt>Member <a class="el" href="group___events.html#gacc4ca5566eb8c0c2f1ee0763c5d2c78d">pdg::eventType_MouseLeave</a>  </dt>
-<dd><a class="anchor" id="_todo000017"></a>NOT IMPLEMENTED </dd>
-<dt>Member <a class="el" href="namespacepdg.html#a93d805b417aac89da565923ff1a05938">pdg::ser_Full</a>  </dt>
-<dd><a class="anchor" id="_todo000018"></a>Support serialization of SCML-based sprites </dd>
-<dt>Member <a class="el" href="classpdg_1_1_port.html#a5838547c66ec2c94eb8e36ddf651c7fd">Port::getCursor</a>  ()</dt>
-<dd><a class="anchor" id="_todo000004"></a>NOT IMPLEMENTED </dd>
-<dt>Member <a class="el" href="classpdg_1_1_port.html#a0de7ec914c6bef990f65c183311acf7e">Port::resetCursor</a>  ()</dt>
-<dd><a class="anchor" id="_todo000005"></a>NOT IMPLEMENTED </dd>
-<dt>Member <a class="el" href="classpdg_1_1_port.html#a3f29454b641c7f4c3975580782602059">Port::setCursor</a>  (<a class="el" href="classpdg_1_1_image.html" title="A bitmap image that can be blitted onto the screen.">Image</a> cursorImage, <a class="el" href="classpdg_1_1_point.html" title="point for 2D coordinate system">Point</a> hotSpot)</dt>
-<dd><a class="anchor" id="_todo000006"></a>NOT IMPLEMENTED </dd>
+<dd><a class="anchor" id="_todo000006"></a>Emit raw port-enter notifications; rectangular tracking regions also remain unimplemented.  </dd>
 <dt>Member <a class="el" href="classpdg_1_1_port.html#a1d2914ff8a88b88ec75ba6f1caad08a5">Port::startTrackingMouse</a>  (<a class="el" href="classpdg_1_1_rect.html" title="Rectangle for 2D coordinate system.">Rect</a> rect)</dt>
-<dd><a class="anchor" id="_todo000007"></a>NOT IMPLEMENTED </dd>
+<dd><a class="anchor" id="_todo000003"></a>Implement rectangular mouse tracking and return usable tracking references.  </dd>
 <dt>Member <a class="el" href="classpdg_1_1_port.html#acdf630ae7e755194144abfdd80ae79ef">Port::stopTrackingMouse</a>  (int trackingRef)</dt>
-<dd><a class="anchor" id="_todo000008"></a>NOT IMPLEMENTED </dd>
+<dd><a class="anchor" id="_todo000004"></a>Remove a registered tracking rectangle when rectangular mouse tracking is implemented.  </dd>
 <dt>Struct <a class="el" href="group___structured_data_types.html">ShutdownEvent</a>  </dt>
-<dd><p class="startdd"><a class="anchor" id="_todo000020"></a>Implement exitReason </p>
+<dd><p class="startdd"><a class="anchor" id="_todo000008"></a>Populate exitReason with a meaningful shutdown reason. </p>
 <p class="interdd"></p>
-<p class="enddd">Implement exitCode and pdg.abort( exitCode ) </p>
+<p class="enddd">Provide a supported engine API to request a nonzero exitCode; pdg.abort(exitCode) is not exposed.</p>
 </dd>
-<dt>Member <a class="el" href="classpdg_1_1_sound.html#a84f1d9461e0b417343836b6d91e6cf38">Sound::changePitch</a>  (number targetOffset, number durationSeconds, int easing=easeInOutQuad)</dt>
-<dd><a class="anchor" id="_todo000009"></a>NOT IMPLEMENTED </dd>
-<dt>Member <a class="el" href="classpdg_1_1_sound.html#a65ed079af73c54359351bb67e7833d25">Sound::setPitch</a>  (number pitchOffset)</dt>
-<dd><a class="anchor" id="_todo000010"></a>Not implemented on Windows </dd>
-<dt>Member <a class="el" href="classpdg_1_1_sound_manager.html#a3051eeeee3bac618fdf64b3e1fa7d18d">SoundManager::setMute</a>  (boolean muted)</dt>
-<dd><a class="anchor" id="_todo000011"></a>NOT IMPLEMENTED </dd>
-<dt>Member <a class="el" href="classpdg_1_1_sound_manager.html#a1c0ef56572d36247e5bfe341e19b9144">SoundManager::setVolume</a>  (number level)</dt>
-<dd><a class="anchor" id="_todo000012"></a>NOT IMPLEMENTED </dd>
-<dt>Member <a class="el" href="classpdg_1_1_sprite.html#a6b7ca49bf1e91f1f0274bda1a056ad38">Sprite::onMouseEnter</a>  (function func)</dt>
-<dd><a class="anchor" id="_todo000013"></a>NOT IMPLEMENTED </dd>
-<dt>Member <a class="el" href="classpdg_1_1_sprite.html#a8e0a81fbd01b34e7b7f935d395c38eec">Sprite::onMouseLeave</a>  (function func)</dt>
-<dd><a class="anchor" id="_todo000014"></a>NOT IMPLEMENTED</dd>
 </dl>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->

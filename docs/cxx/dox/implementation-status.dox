@@ -1,0 +1,48 @@
+
+/**
+\fn int pdg::Port::startTrackingMouse(const Rect& rect, void* userData)
+\brief Reserved rectangular mouse-tracking API; currently returns zero.
+No region is registered. Sprite hover handling works independently of this API.
+\param rect Requested tracking rectangle in port coordinates.
+\param userData Reserved application data; currently unused.
+\return Zero; no usable tracking reference is created.
+\todo Implement rectangular mouse tracking and return usable tracking references.
+*/
+
+/**
+\fn pdg::Port& pdg::Port::stopTrackingMouse(int trackingRef)
+\brief Reserved mouse-tracking cleanup API; currently does nothing.
+\param trackingRef Requested tracking reference.
+\return This Port for chaining.
+\todo Remove a registered tracking rectangle when rectangular mouse tracking is implemented.
+*/
+
+/**
+\class pdg::Sprite
+\todo Calculate impulse, force and kinetic energy for action_CollideWall notifications; these fields currently contain zero.
+*/
+
+/**
+\struct pdg::ShutdownInfo
+The normal engine shutdown path currently sets exitReason to zero. exitCode is
+initialized to zero and has no supported engine API for requesting a different value.
+\todo Populate exitReason with a meaningful shutdown reason and expose an engine API for requesting a nonzero exitCode.
+*/
+
+/**
+\fn pdg::Image& pdg::Image::setEdgeClamping(bool inUseEdgeClamp)
+\brief Select whether image sampling is inset from the texture edges.
+Edge clamping uses a half-texel inset to reduce image and sprite-frame seams.
+It is enabled by default. Repeated drawing does not automatically change this
+setting; disable it when insets would introduce seams between repeats.
+\param inUseEdgeClamp True for edge insets; false for the full texture extent.
+\return This Image for chaining.
+\todo Select edge sampling automatically for repeated versus individual image draws; callers currently choose the image's setting explicitly.
+*/
+
+/**
+\struct pdg::MouseTrackingInfo
+Window-leave notifications use trackingRef zero. Sprite hover notifications use
+SpriteTouchInfo independently of rectangular mouse tracking.
+\todo Emit raw port-enter notifications and notifications for registered tracking rectangles.
+*/
