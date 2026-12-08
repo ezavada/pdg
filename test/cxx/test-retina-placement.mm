@@ -7,6 +7,7 @@
 #include "pdg-main.h"
 #include "pdg/sys/initializer.h"
 #include "pdg/sys/attributes.h"
+#include "pdg/sys/image.h"
 #include <iostream>
 #include <cstring>
 #include <cmath>
@@ -43,6 +44,37 @@ struct SoftwareRendererFixture {
         if (initializer) method_setImplementation(initializer, reinterpret_cast<IMP>(originalPixelFormatInitializer));
     }
 };
+void checkOffscreenTargets() {
+    using namespace pdg;
+    auto& manager = GraphicsManager::instance();
+    auto* a = manager.createOffscreenPort(pdg::Rect(32,32));
+    auto* b = manager.createOffscreenPort(pdg::Rect(17,23));
+    expect(a && b, "alternating offscreen targets created");
+    auto fill = [](Port* port, Color color) {
+        port->drawRect(port->getDrawingArea(), Attributes().fillColor(color).lineStyle(lineStyle_None));
+    };
+    a->setClipRect(pdg::Rect(2,3,12,14));
+    fill(a,Color(1.f,0.f,0.f)); fill(b,Color(0.f,0.f,1.f)); fill(a,Color(0.f,128.0f/255,0.f));
+    auto check = [](Port* port, Color color, pdg::Rect clip) {
+        auto* image = Image::createImageFromOffscreenPort(port,true);
+        expect(image != nullptr, "offscreen snapshot created");
+        for (int y=0;y<port->getDrawingArea().height();++y) for (int x=0;x<port->getDrawingArea().width();++x) {
+            const auto actual = image->getPixel(x,y);
+            const bool inside = x>=clip.left && x<clip.right && y>=clip.top && y<clip.bottom;
+            expect(std::abs(actual.red-(inside?color.red:0))<.025f &&
+                std::abs(actual.green-(inside?color.green:0))<.025f &&
+                std::abs(actual.blue-(inside?color.blue:0))<.025f &&
+                std::abs(actual.alpha-(inside?1:0))<.025f,
+                "alternating offscreen targets preserve every clipped pixel");
+        }
+        image->release();
+    };
+    check(a,Color(0.f,128.0f/255,0.f),pdg::Rect(2,3,12,14));
+    check(b,Color(0.f,0.f,1.f),b->getDrawingArea());
+    a->resetClipRect(); fill(a,Color(1.f,0.f,0.f));
+    check(a,Color(1.f,0.f,0.f),a->getDrawingArea());
+    manager.closeGraphicsPort(a); manager.closeGraphicsPort(b);
+}
 void checkWindow(NSPoint position, int scale, bool softwareRenderer) {
     using namespace pdg;
     auto& manager = GraphicsManager::instance();
@@ -232,6 +264,7 @@ int main(int argc, char** argv) { @autoreleasepool {
             std::cerr << "GLFW error " << code << ": " << description << '\n';
         });
         expect(pdg::main_initManagers() == 0, "managers initialized");
+        checkOffscreenTargets();
         if (softwareRenderer) {
             auto& manager = pdg::GraphicsManager::instance();
             auto* surface = manager.createOffscreenPort(pdg::Rect(16, 16));

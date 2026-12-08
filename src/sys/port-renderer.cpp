@@ -959,10 +959,15 @@ namespace pdg {
             }
             const std::vector<Point>& triangles = fillPolygon.tessellatedPoints();
             glBegin(GL_TRIANGLES);
-            // Bound oversized geometry to the viewport. The scissor test owns
-            // fractional user clips: cutting triangles at those pixel centers
-            // would also apply the rasterizer's edge-inclusion rules.
-            const Rect clipBounds = port.getDrawingArea();
+            // Keep triangles near the scissor; Apple's software renderer can
+            // drop an unclipped offscreen triangle. Leave a framebuffer pixel
+            // around the user clip so scissoring alone owns fractional coverage.
+            const auto userClip = port.drawableRect();
+            const bool offscreen = port.mOffscreen || port.mCameraCaptureDepth;
+            const float dx = 1.0f / (offscreen ? 1.0f : port.mDrawableScaleX);
+            const float dy = 1.0f / (offscreen ? 1.0f : port.mDrawableScaleY);
+            const Rect clipBounds = Rect(userClip.left-dx, userClip.top-dy,
+                userClip.right+dx, userClip.bottom+dy).intersection(port.getDrawingArea());
             for (size_t i = 0; i + 2 < triangles.size(); i += 3) {
                 drawClippedTriangle(triangles[i], triangles[i+1], triangles[i+2], clipBounds);
             }

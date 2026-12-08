@@ -426,3 +426,4 @@ on the attached displays. `pdg-retina-placement-software` runs the same pixel
 checks and creates an offscreen framebuffer after simulating unavailable
 hardware acceleration. The latter requires the real Apple software renderer;
 it reports the renderer used and fails if software context creation fails.
+Both variants check every pixel when alternating clipped offscreen targets.
