@@ -51,6 +51,9 @@ if(mode==='node') {
     // No nodedir override or development addon: fetch official headers and build
     // the package's source via its real npm installation script.
     npm(['install','--foreground-scripts','--no-audit','--no-fund',path.join(work,archive)],directory);
+    // The package's smoke test forces immediate ELF symbol resolution and
+    // checks normal child-process shutdown, beyond the app's exercised subset.
+    npm(['test'],path.join(directory,'node_modules/pdg'));
     run(process.execPath,[path.join(directory,'node_modules/typescript/bin/tsc'),'-p','.'],directory);
     run(process.execPath,['app.js'],directory);
     console.log('PASS: packed source installed, compiled and ran with ordinary Node '+process.version);
