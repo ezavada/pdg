@@ -48,8 +48,16 @@ stagger(intervalSeconds, options) offsets the selected whole operation, batch or
 origin is 'first' (default), 'last', 'center', or a zero-based member index. Delay is Euclidean distance from that cell or geometric grid center, with the minimum occupied distance subtracted so the nearest members start immediately. easing is a builtin easing constant, default linearTween. It remaps normalized distance, clamped to [0,1], before multiplication by the total delay span. intervalSeconds remains seconds per grid-distance unit. A singleton starts immediately. A successor placed with andThen() waits for the final member; until() also cancels pending starts. Single live owners ignore stagger delays. Configurations with builtin easing and pending or active collective schedules support snapshots.
 
 \code{.js}
+const scene = new pdg.Scene();
+scene.setManual(true); // Omit this for normal host-driven animation.
+const layer = scene.createSpriteLayer();
+const troupe = layer.createTroupe();
+for (let i = 0; i < 12; ++i) troupe.add(layer.createSprite());
 troupe.moveBy(0, 30, 0.4)
     .stagger(0.08, {rows: 3, columns: 4, origin: 'center', easing: pdg.easeInQuad});
+// Advance a manual Scene in updates of at most 0.25 seconds.
+for (let step = 0; step < 4; ++step) scene.advance(0.25);
+// Dispose the Scene when the level ends.
 \endcode
 
 \par Example

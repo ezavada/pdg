@@ -18,11 +18,14 @@ AnimatedBase::registerAnimatedValue(name, float&) borrows a float that must rema
 Change bindings only while the schedule is empty; cancelSchedule() ends pending work first. Owners containing bindings reject copying and snapshots until bindings are unregistered. Raw pointers and accessor callbacks are never serialized. Definition commands retain names and builtin easing according to normal script argument persistence rules.
 
 \code{.cpp}
+pdg::Scene scene;
+scene.setManual(true);
 float heat=0;
 pdg::Animated<> control;
+scene.addAnimated(control);
 control.registerAnimatedValue("heat", heat);
 control.animateValueTo("heat", 1, .5, pdg::linearTween);
-control.animate(.25); // heat == .5
+scene.advance(.25); // heat == .5
 control.cancelSchedule().unregisterAnimatedValue("heat");
 \endcode
 
@@ -31,11 +34,19 @@ control.cancelSchedule().unregisterAnimatedValue("heat");
 stagger(seconds, StaggerOptions) preserves the scalar overload and offsets the selected whole block. rows and columns specify a row-major grid in member order; zero infers a dimension, and both zero select a single row. Explicit dimensions must contain all members. origin is First, Last, Center or Index with a zero-based index. Delays use Euclidean grid distance, subtracting the nearest occupied distance. easing remaps the normalized distribution, clamped to [0,1]; the interval is seconds per distance unit. Nearest members and singletons start immediately. Successors join the final member. Builtin easing configurations are portable in snapshots; custom easing remains a runtime resource.
 
 \code{.cpp}
+pdg::Scene scene;
+scene.setManual(true); // Omit this for normal host-driven animation.
+auto& layer = *scene.createSpriteLayer();
+auto& troupe = *layer.createTroupe();
+for (int i = 0; i < 12; ++i) troupe.add(*layer.createSprite());
 pdg::StaggerOptions stagger;
 stagger.rows=3; stagger.columns=4;
 stagger.origin=pdg::StaggerOptions::Center;
 stagger.easing=pdg::easeInQuad;
 troupe.moveBy(0,30,.4).stagger(.08,stagger);
+// Advance a manual Scene in updates of at most 0.25 seconds.
+for (int step = 0; step < 4; ++step) scene.advance(.25);
+// The Scene owns its layers and Troupes for the level lifetime.
 \endcode
 
 \par Example

@@ -9,6 +9,9 @@ Bone controls, IK and physical bodies remain per Sprite and are not in the asset
 Attached Spriter definitions may be inspected or exported, but not edited.
 
 \par Example
+The example uses an existing Sprite named sprite in a Scene-owned SpriteLayer.
+The Scene advances the attached Sprite and its Bone controls automatically.
+
 \code{.cpp}
 pdg::AnimationRig asset;
 asset.createBone("torso", "", {}, 40);

@@ -20,10 +20,16 @@ without copying Spriter clips or artwork. setupRig() rejects a Sprite which stil
 has an imported entity; use another Sprite for the native copy.
 
 \par Example
+The example uses a SpriteLayer named layer owned by a live Scene. The Scene
+advances the attached Sprite and its Bone controls automatically.
+
 \code{.js}
 const rig = new pdg.AnimationRig();
 rig.createBone('torso', {length: 40});
 rig.createBone('arm', {parent: 'torso', x: 40, length: 25});
+const armDrawing = pdg.createDrawing();
+armDrawing.addRect(new pdg.Rect(0, -2, 25, 2),
+    new pdg.Attributes().fillColor('white'));
 const character = layer.createSprite();
 character.setupRig(rig);
 character.createPart('sleeve').setDrawing(armDrawing)

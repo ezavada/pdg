@@ -23,14 +23,15 @@ bodies. An accessory keeps its own body control, responding through its joints.
 \param parent Attached Part used for assembly hierarchy; optional, default null.
 \return This Sprite, for chaining.
 
-\note Requires an enabled rig from setupRigPhysics() or
-setupRigPhysics(), and a Chipmunk layer. Use transferPart() to move a foreign Part into this Sprite before registering it. Call outside animation modifiers and locked physics callbacks. Finish
+\note Requires an enabled rig from setupRigPhysics() and a Chipmunk layer. Use transferPart() to move a foreign Part into this Sprite before registering it. Call outside animation modifiers and locked physics callbacks. Finish
 or cancel active recovery first. Explicitly release manual/Part-IK drives before
 reattaching skeletal bodies. Invalid edits throw before changing membership.
 Membership edits cancel pending mode-completion notices. The example assumes a
 rig with a hand Part and layer coordinates measured in centimeters.
 \par Example
 \code{.js}
+// Start with an enabled pose in a Chipmunk layer, without an active physical rig.
+sprite.setupRigPhysics(50);
 const hand = sprite.findPart('hand');
 const weight = sprite.createPart('weight');
 const body = weight.setupPhysicsBody(10, 400); // kg and kg*cm^2
