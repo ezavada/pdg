@@ -1,0 +1,14 @@
+# Shared public kit guides. Keep this list explicit: development checkouts may
+# contain additional kits that are not included in the public release.
+INPUT += ../../kits/README.md \
+         ../../kits/tilegrid/README.md \
+         ../../kits/hexgrid/README.md \
+         ../../kits/planets/README.md \
+         ../../kits/mapview/README.md \
+         ../../kits/lipsync/README.md \
+         ../../kits/mapview/assets/README.md \
+         ../../kits/mapview/tools/map-reader/README.md
+
+# Use repository-relative directory names in generated manual filenames.
+FULL_PATH_NAMES = YES
+STRIP_FROM_PATH += ../..

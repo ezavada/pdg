@@ -1,3 +1,5 @@
+<!--! \page kit_lipsync Lip-sync kit -->
+
 # PDG lip-sync kit
 
 **Status: experimental, version 0.1.0. Requires native PDG 1.3.0.**
@@ -85,7 +87,8 @@ authored materials; the IPA does not endorse this mapping. Mouth art was made
 with the built-in imagegen tool; exact prompts are in `artwork-prompts.json`.
 
 Kit-authored code, pose mappings, mouth artwork and contributed speech samples
-use the [PDG repository license](../../LICENSE). The supplied IPA chart retains
+use the PDG repository license (`LICENSE` at the repository or documentation
+archive root). The supplied IPA chart retains
 its separate CC BY-SA 4.0 license and attribution above.
 `asset-provenance.json` identifies each recording and its phoneme input by SHA-256.
 The original recordings were contributed as Kokoro output; their exact model

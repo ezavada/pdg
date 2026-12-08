@@ -1,6 +1,36 @@
+<!--! \page kit_hexgrid Hex grid storage and transition kit -->
+
 # Hex grid storage and transition kit
 
 **Status: experimental / unstable.** Native packed tile and hex layers, shared grid composition, and these kit APIs and storage formats may change without backward compatibility.
+
+## First use
+
+From the repository root, install the shared compiler tooling once and build:
+
+```sh
+npm ci --prefix tools/typescript
+npm run build --prefix kits/hexgrid
+```
+
+Save this as a JavaScript file at the repository root and run it with Node:
+
+```js
+const {HexMap} = require('./kits/hexgrid/dist/hexgrid/src/map');
+const map = new HexMap();
+map.set(-1, 2, 0); // Occupied cell with word zero; it is not a hole.
+map.set(0, 2, 17);
+const bytes = map.save();
+const restored = HexMap.load(bytes);
+console.log(restored.get(-1, 2)); // 0
+console.log(restored.get(1, 2));  // undefined: a hole
+```
+
+`restored.upload(layer)` clears and repopulates an existing, configured native
+HexLayer. Configure its layout, cell size and sheet encoding before uploading.
+The saved cell stream does not configure artwork or create a layer.
+
+## Storage and native projection
 
 Native PDG supplies HexCoord/HexLayout and HexLayer rendering. This TypeScript kit
 owns map cells and persistence without importing PDG or initializing graphics.

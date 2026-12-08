@@ -1,4 +1,7 @@
 var searchData=
 [
-  ['watch_20the_20solvers_20side_20by_20side_0',['Watch the solvers side by side',['../group___physics.html#physics_solver_viewer',1,'']]]
+  ['updating_20and_20replacing_20control_20attributes_0',['Updating and replacing control attributes',['../control_attribute_updates.html',1,'']]],
+  ['use_1',['use',['../kit_tilegrid.html#autotoc_md5',1,'First use'],['../kit_hexgrid.html#autotoc_md8',1,'First use']]],
+  ['use_20and_20checks_2',['First use and checks',['../game_kits.html#autotoc_md2',1,'']]],
+  ['use_20in_20pdg_3',['Use in PDG',['../kit_planets.html#autotoc_md13',1,'']]]
 ];

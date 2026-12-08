@@ -3,6 +3,7 @@ lib-cov
 *.log
 *.csv
 !/kits/lipsync/ipa-viseme-map.csv
+!/docs/kits/lipsync/ipa-viseme-map.csv
 *.dat
 *.out
 *.pid

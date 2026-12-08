@@ -2945,3 +2945,6 @@ MSCFILE_DIRS           =
 INPUT += ../physics/solver-comparison.dox
 EXAMPLE_PATH += ../../test/perf_tests/cpp-collider
 HTML_EXTRA_FILES += ../physics/collider-viewer.html
+
+# Include the source-owned guides for the five public game kits.
+@INCLUDE = ../kits.Doxyfile

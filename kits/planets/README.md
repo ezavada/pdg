@@ -1,3 +1,5 @@
+<!--! \page kit_planets Planet and spherical moon texture kit -->
+
 # Planet and spherical moon texture kit
 
 `src/planet-textures.js` creates seeded, opaque, unlit 2:1 equirectangular maps using PDG `Port.drawRect` operations. The two styles are `realistic` (continuous material color, multiscale detail) and `anime` (discrete material regions and simplified detail). Both describe the same kind of world. No light direction, terminator, specular highlight, rim glow, cast shadow, crater wall shadow or emission is painted into a texture. Cel shading of illumination belongs to the sphere renderer; this kit supplies the anime material palette.
@@ -52,7 +54,7 @@ Phobos, Deimos, small irregular moons, and artificial modifications are outside 
 ## Use in PDG
 
 ```js
-// From a script at the pdg-devel repository root:
+// From a script at the PDG repository root:
 const Planets = require('./kits/planets');
 const texture = Planets.createTexture({
     preset: 'jupiter', seed: 'system-17/planet-2', style: 'anime',

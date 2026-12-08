@@ -401,3 +401,8 @@ p > code, li > code, td > code, p > span.tt, li > span.tt, td > span.tt {
 .contents:has(dl.reflist) .status-empty {
     display: none;
 }
+
+/* Keep short kit names intact in the overview's wide comparison table. */
+.kit-name {
+    white-space: nowrap;
+}

@@ -1,3 +1,5 @@
+<!--! \page kit_map_reader Mapview map reader -->
+
 # Map reader
 
 An editable, offline conversion pipeline for historical map scans. It emits a

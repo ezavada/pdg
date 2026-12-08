@@ -1,10 +1,12 @@
 var searchData=
 [
-  ['factories_0',['Exact Chipmunk joint factories',['../group___physics.html',1,'']]],
-  ['fades_20and_20transitions_1',['Camera visibility, fades and transitions',['../camera_output.html',1,'']]],
-  ['fading_20point_20fountain_2',['A fading point fountain',['../_particle_effects.html#particle_example',1,'']]],
-  ['fits_20together_3',['How an application fits together',['../index.html#cxx_model',1,'']]],
-  ['following_20effects_20and_20split_20screen_4',['Camera following, effects and split-screen',['../camera_controllers.html',1,'']]],
-  ['for_20ik_5',['Shared geometry for IK',['../mechanical_joints.html#mechanical_joint_ik',1,'']]],
-  ['fountain_6',['A fading point fountain',['../_particle_effects.html#particle_example',1,'']]]
+  ['edit_0',['Review and edit',['../kit_map_reader.html#autotoc_md40',1,'']]],
+  ['effects_1',['Particle effects',['../_particle_effects.html',1,'']]],
+  ['effects_20and_20split_20screen_2',['Camera following, effects and split-screen',['../camera_controllers.html',1,'']]],
+  ['element_20animation_20and_20polygon_20morphing_3',['Drawing element animation and polygon morphing',['../drawing_element_animator.html',1,'']]],
+  ['encoding_20and_20geometry_4',['Encoding and geometry',['../native_tilegrid.html#native_grid_encoding',1,'']]],
+  ['engine_20pdg_5',['Pixel Dust Game Engine (PDG)',['../index.html',1,'']]],
+  ['events_6',['Animation events',['../group___animation.html#animation_events',1,'']]],
+  ['exact_20chipmunk_20joint_20factories_7',['Exact Chipmunk joint factories',['../group___physics.html',1,'']]],
+  ['explore_8',['Build and explore',['../index.html#cxx_examples',1,'']]]
 ];

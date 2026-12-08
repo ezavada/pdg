@@ -238,16 +238,17 @@ Examples, demos and automated tests are included in the repository. Start with
 Game Kits
 ---------
 
-PDG doesn't provide any implementation of higher level functionality commonly used in 
-games, such as AI, pathfinding, dialog trees, tooltips, character classes, dynamic map 
-generation, segmented loading of large maps, etc.. You should be able to build those 
-things as needed for your game.
+The public source repository includes five experimental reusable kits:
+[tile transitions](kits/tilegrid/README.md), [hex-map storage](kits/hexgrid/README.md),
+[planet textures](kits/planets/README.md), [vector atlas maps](kits/mapview/README.md),
+and [lip-sync](kits/lipsync/README.md). Start with the
+[Game kits catalog](kits/README.md) for setup, module paths, runtime requirements
+and checks. The complete guides are included in the generated API documentation.
 
-Reusable kits are available for experimental [tile transitions](kits/tilegrid/README.md),
-[hex maps](kits/hexgrid/README.md), [planet textures](kits/planets/README.md),
-[vector atlas maps](kits/mapview/README.md), and the experimental
-[lip-sync kit](kits/lipsync/README.md). See each kit's guide for its status,
-examples and tests.
+These JavaScript/TypeScript modules build on PDG's engine APIs. Their APIs and
+formats are experimental; they are not installed automatically with an engine
+binary or the `pdg` npm package. Game-specific AI, rules, pathfinding and other
+higher-level systems remain application concerns.
 
 
 Building From Source

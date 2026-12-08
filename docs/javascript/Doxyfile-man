@@ -2944,3 +2944,6 @@ MSCFILE_DIRS           =
 # Shared native-solver comparison and self-contained recorded viewer.
 INPUT += ../physics/solver-comparison.dox
 EXAMPLE_PATH += ../../test/perf_tests/cpp-collider
+
+# Include the source-owned guides for the five public game kits.
+@INCLUDE = ../kits.Doxyfile

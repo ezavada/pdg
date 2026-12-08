@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="line"><span class="keyword">const</span> element = drawing.addPolygon(closed, attributes);</div>
 <div class="line">scene.addAnimated(element.animator);</div>
 <div class="line">element.animator.morph(wide, .08).andThen().morph(rounded, .10);</div>
-<div class="ttc" id="anamespacepdg_html"><div class="ttname"><a href="namespacepdg.html">pdg</a></div><div class="ttdef"><b>Definition</b> net/network.h:12</div></div>
+<div class="ttc" id="anamespacepdg_html"><div class="ttname"><a href="namespacepdg.html">pdg</a></div><div class="ttdef"><b>Definition</b> network.h:12</div></div>
 </div><!-- fragment --><p> Library AnimationScript.morph() definitions accept Polygon destination snapshots. Live controller calls, including controller series construction, accept Polygon, polygon ElementRef and ElementController destinations.</p>
 <p>Performance: prepare correspondence once outside playback. Native interpolation caches endpoint deltas and skips publishing unchanged geometry. Polygon, ElementRef and ElementController destinations are snapshotted directly in native code, without reconstructing JavaScript Point arrays. Rendering retessellates changed outlines using the robust existing fill rule, including changes in concavity or self intersections; fixed triangle indices are not assumed safe. </p>
 </div></div><!-- contents -->

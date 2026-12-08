@@ -1,3 +1,5 @@
+<!--! \page kit_tilegrid Tile grid transition kit -->
+
 # Tile grid transition kit
 
 **Status: experimental / unstable.** Native packed tile and hex layers, shared grid composition, and these kit APIs and storage formats may change without backward compatibility.
@@ -6,6 +8,34 @@ Binary terrain transitions for composited PDG layers. Use a coarse ocean/backgro
 layer, a finer coastline overlay and separate terrain-detail layers in one native
 LayerGroup. Source artwork size and world cell size are independent. Avoid baking
 all terrain/detail combinations into one catalog.
+
+## First use
+
+From the repository root, install the shared compiler tooling once and build:
+
+```sh
+npm ci --prefix tools/typescript
+npm run build --prefix kits/tilegrid
+```
+
+Save this as a JavaScript file at the repository root and run it with Node:
+
+```js
+const {createTransitionTemplate} = require('./kits/tilegrid/dist/tilegrid/src/transitions');
+const {autotile} = require('./kits/tilegrid/dist/tilegrid/src/autotile');
+const template = createTransitionTemplate('square-blob', 'rotation-flip');
+const cells = autotile([
+    {q: 0, r: 0, userData: 3},
+    {q: 1, r: 0, userData: 3}
+], template);
+console.log(cells); // Two {q, r, word} records; userData survives in the word.
+```
+
+To display these words, configure a native TileLayer with the matching 8x8 sheet
+encoding and rasterized template artwork, then pass each record to
+`layer.setGridCell(q, r, word)`. Computation alone needs no PDG runtime.
+
+## Templates and verification
 
 Run `npm test` here to compile and exhaustively check mask transforms, shared edges
 and hex-map packing. Run `npm run templates` to write SVG sheets, labeled artist

@@ -1,3 +1,5 @@
+<!--! \page kit_mapview_assets Mapview geography and asset provenance -->
+
 # Atlas geography
 
 `world.json` contains land polygon rings, including holes, in longitude/latitude
@@ -61,7 +63,7 @@ upper-right exhibition legend is explicitly excluded. The map date is 1862.
 The drawing uses the same approximate source-pixel registration described above.
 
 The source of truth for conversion is
-[profiles/london-1862.json](../profiles/london-1862.json): source hash and dimensions,
+`kits/mapview/profiles/london-1862.json`: source hash and dimensions,
 crop/exclusions, configurable detection settings, selected source names and
 placements, principal road centerlines/widths, generalized water/park outlines,
 and optional reviewed overrides. Generated drawing JSON should be regenerated,

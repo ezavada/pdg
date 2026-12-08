@@ -94,6 +94,9 @@ Try the engine</h1>
 <div class="line">./test/demo mvc</div>
 </div><!-- fragment --><p>The first is the animation showcase: ordinary and blended skeleton playback, mouse aiming, a <a class="el" href="classpdg_1_1_drawing.html" title="Container for drawing elements (lines, shapes, images, text) that can be rendered to a Port.">Drawing</a> sword with spring recoil, and foot IK following a rising, sliding rock. Let the opening zoom finish, move the pointer to a character's facing side, and press <b>I</b> to toggle foot IK. The second is an interactive gallery of MVC views, controls, dialogs, and drawing styles.</p>
 <p>To run your own script, use <span class="tt">./pdg path/to/main.js</span>. Load the API with <span class="tt">const <a class="el" href="namespacepdg.html">pdg</a> = require('<a class="el" href="namespacepdg.html">pdg</a>')</span> in the desktop runtime. Use ordinary Node.js modules for services such as filesystem access, networking, and process management. PDG supplies its own graphics, event dispatch, timers, and logging.</p>
+<h1 class="doxsection"><a class="anchor" id="js_kits"></a>
+Reusable game kits</h1>
+<p>The <a class="el" href="game_kits.html" title="Game kits">Game kits</a> guide covers the five experimental kits shipped in the public source repository: tile transitions, hex-map storage, planet textures, vector atlas maps and lip-sync. The kits are JavaScript/TypeScript application modules; C++ applications use the underlying native engine APIs. Each guide includes its setup, examples, capabilities and verification commands.</p>
 <h1 class="doxsection"><a class="anchor" id="js_find"></a>
 Find the right API</h1>
 <table class="markdownTable">

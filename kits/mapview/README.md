@@ -1,3 +1,5 @@
+<!--! \page kit_mapview Mapview kit -->
+
 # Mapview kit
 
 Experimental, reusable map camera and vector atlas renderer for PDG 1.3. The

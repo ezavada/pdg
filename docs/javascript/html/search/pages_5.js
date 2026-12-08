@@ -1,15 +1,18 @@
 var searchData=
 [
-  ['fades_20and_20transitions_0',['Camera visibility, fades and transitions',['../camera_output.html',1,'']]],
-  ['fading_20trail_1',['An emitter with a fading trail',['../_particle_effects.html#particle_example',1,'']]],
-  ['file_20format_2',['Strings Resource File Format',['../classpdg_1_1_resource_manager.html#autotoc_md15',1,'']]],
-  ['find_20the_20right_20api_3',['Find the right API',['../index.html#js_find',1,'']]],
-  ['fire_20and_20forget_20playback_4',['Fire and Forget Playback',['../classpdg_1_1_sound.html#autotoc_md17',1,'']]],
-  ['following_20effects_20and_20split_20screen_5',['Camera following, effects and split-screen',['../camera_controllers.html',1,'']]],
-  ['font_20metrics_3a_6',['Font Metrics:',['../classpdg_1_1_font.html#autotoc_md1',1,'']]],
-  ['forget_20playback_7',['Fire and Forget Playback',['../classpdg_1_1_sound.html#autotoc_md17',1,'']]],
-  ['format_8',['Strings Resource File Format',['../classpdg_1_1_resource_manager.html#autotoc_md15',1,'']]],
-  ['framework_9',['framework',['../javascript_mvc_guide.html#mvc_imports',1,'Importing the framework'],['../javascript_mvc_guide.html',1,'JavaScript application framework']]],
-  ['full_20screen_10',['Full Screen',['../classpdg_1_1_graphics_manager.html#autotoc_md2',1,'']]],
-  ['function_3a_11',['Function:',['../classpdg_1_1_i_animation_helper.html#autotoc_md5',1,'Your Custom Function:'],['../classpdg_1_1_i_event_handler.html#autotoc_md6',1,'Your Custom Function:'],['../classpdg_1_1_i_sprite_draw_helper.html#autotoc_md8',1,'Your Custom Function:']]]
+  ['eased_20stagger_0',['Grid and eased stagger',['../animation_scripts.html#animated_grid_stagger',1,'']]],
+  ['edit_1',['Review and edit',['../kit_map_reader.html#autotoc_md65',1,'']]],
+  ['edittext_2',['EditText.EditText',['../javascript_mvc_inventory.html#mvc_export_EditText_EditText',1,'']]],
+  ['edittext_20edittext_3',['EditText.EditText',['../javascript_mvc_inventory.html#mvc_export_EditText_EditText',1,'']]],
+  ['effects_4',['Particle effects',['../_particle_effects.html',1,'']]],
+  ['effects_20and_20split_20screen_5',['Camera following, effects and split-screen',['../camera_controllers.html',1,'']]],
+  ['element_20animator_6',['Drawing element animator',['../element_animator.html',1,'']]],
+  ['emitter_20with_20a_20fading_20trail_7',['An emitter with a fading trail',['../_particle_effects.html#particle_example',1,'']]],
+  ['engine_8',['Try the engine',['../index.html#js_start',1,'']]],
+  ['engine_20pdg_9',['Pixel Dust Game Engine (PDG)',['../index.html',1,'']]],
+  ['entry_3a_10',['Anatomy of a Log Entry:',['../classpdg_1_1_log_manager.html#autotoc_md10',1,'']]],
+  ['events_11',['Events',['../classpdg_1_1_sprite.html#autotoc_md19',1,'Events'],['../classpdg_1_1_sprite_layer.html#autotoc_md22',1,'Events']]],
+  ['events_12',['Drawing, sprites, and events',['../index.html#js_model',1,'']]],
+  ['example_13',['Example',['../classpdg_1_1_i_serializable.html#autotoc_md7',1,'']]],
+  ['examples_3a_14',['Usage Examples:',['../classpdg_1_1_log_manager.html#autotoc_md11',1,'']]]
 ];

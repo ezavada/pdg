@@ -33,6 +33,14 @@ To run your own script, use `./pdg path/to/main.js`. Load the API with
 for services such as filesystem access, networking, and process management.
 PDG supplies its own graphics, event dispatch, timers, and logging.
 
+\section js_kits Reusable game kits
+
+The \ref game_kits guide covers the five experimental kits shipped in the public
+source repository: tile transitions, hex-map storage, planet textures, vector
+atlas maps and lip-sync. The kits are JavaScript/TypeScript application modules;
+C++ applications use the underlying native engine APIs. Each guide includes its
+setup, examples, capabilities and verification commands.
+
 \section js_find Find the right API
 
 | What you want to do | Where to start |

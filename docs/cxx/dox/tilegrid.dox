@@ -99,4 +99,6 @@ hex->setDrawTileCallback([](const TileDrawContext& context) {
 });
 hex->setGridCell(0, 0, 0xffff);
 \endcode
+\see \ref kit_tilegrid for transition templates and autotiling, and \ref kit_hexgrid for map storage and native uploads. See \ref game_kits for kit setup and distribution details.
+
 */

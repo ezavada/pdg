@@ -10,7 +10,7 @@ usage() {
     echo
     echo "Doxygen always regenerates C++ HTML, JavaScript HTML, and JavaScript man pages."
     echo "--refresh-api also refreshes JavaScript API declarations using the built pdg executable."
-    echo "Generated pages also replace docs/cxx/html, docs/javascript/html, docs/javascript/man, and docs/typescript/html."
+    echo "Generated pages also replace the local C++, JavaScript, TypeScript, and kit reference trees."
     echo "--no-local-copy keeps the generated pages only in the artifact site."
     echo "Artifacts default to artifacts/docs/; Doxygen logs are in its work/ directory."
 }
@@ -175,6 +175,8 @@ run_doxygen "$PDG_ROOT/docs/cxx" Doxyfile "$SITE_DIR/cxx" "$WORK_DIR/cxx-warning
 run_doxygen "$PDG_ROOT/docs/javascript" Doxyfile "$SITE_DIR/javascript" "$WORK_DIR/javascript-warnings.log" "JavaScript HTML"
 run_doxygen "$PDG_ROOT/docs/javascript" Doxyfile-man "$SITE_DIR/javascript" "$WORK_DIR/man-warnings.log" "JavaScript manual pages"
 
+"${PDG_DOCS_PYTHON:-python3}" "$PDG_ROOT/tools/fix-doxygen-man-paths.py" "$SITE_DIR/javascript/man"
+
 {
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8">'
     echo '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -187,6 +189,19 @@ run_doxygen "$PDG_ROOT/docs/javascript" Doxyfile-man "$SITE_DIR/javascript" "$WO
     done < <(find "$SITE_DIR/javascript/man" -type f ! -name index.html | sort)
     echo '</ul></body></html>'
 } > "$SITE_DIR/javascript/man/index.html"
+
+# Publish the existing IPA reference once for all language references. Keep
+# runtime code, speech recordings and unrelated development kits out of this tree.
+KIT_REFERENCE_DIR="$SITE_DIR/kits/lipsync"
+cmake -E make_directory "$KIT_REFERENCE_DIR"
+for reference_file in ipa-viseme-chart.html ipa-viseme-chart.pdf ipa-viseme-map.csv \
+    ipa-viseme-map.json IPA_chart_2020.svg atlas-layout.json \
+    artwork-prompts.json asset-provenance.json; do
+    cmake -E copy "$PDG_ROOT/kits/lipsync/$reference_file" "$KIT_REFERENCE_DIR/$reference_file"
+done
+cmake -E copy_directory "$PDG_ROOT/kits/lipsync/poses" "$KIT_REFERENCE_DIR/poses"
+# The directory entry and named chart use the same authored reference.
+cmake -E copy "$PDG_ROOT/kits/lipsync/ipa-viseme-chart.html" "$KIT_REFERENCE_DIR/index.html"
 
 cmake -E copy_directory "$PDG_ROOT/docs/chipmunk" "$SITE_DIR/third-party/chipmunk"
 cmake -E copy_directory "$PDG_ROOT/docs/libjpeg-turbo" "$SITE_DIR/third-party/libjpeg-turbo"
@@ -215,6 +230,7 @@ cat > "$SITE_DIR/index.html" <<EOF
     <li><a href="cxx/html/index.html">C++ API</a></li>
     <li><a href="javascript/html/index.html">JavaScript API</a></li>
     <li><a href="typescript/html/index.html">TypeScript API and MVC</a></li>
+    <li><a href="javascript/html/game_kits.html">Game kits and guides</a></li>
     <li><a href="javascript/man/">JavaScript manual pages</a></li>
     <li><a href="third-party/chipmunk/API-Reference/index.html">Chipmunk reference</a></li>
     <li><a href="third-party/libjpeg-turbo/">libjpeg-turbo reference</a></li>
@@ -246,10 +262,12 @@ for reference in cxx javascript typescript; do
     "${PDG_DOCS_PYTHON:-python3}" "$PDG_ROOT/tools/typescript/check-doc-links.py" "$SITE_DIR/$reference/html"
 done
 
+"${PDG_DOCS_PYTHON:-python3}" "$PDG_ROOT/tools/typescript/check-doc-links.py" "$KIT_REFERENCE_DIR"
+
 if [[ $UPDATE_LOCAL_DOCS -eq 1 ]]; then
     echo "Refreshing the generated documentation under docs/..."
     # Replace each generated tree so removed API pages cannot survive a rebuild.
-    for generated_tree in cxx/html javascript/html javascript/man typescript/html; do
+    for generated_tree in cxx/html javascript/html javascript/man typescript/html kits/lipsync; do
         cmake -E remove_directory "$PDG_ROOT/docs/$generated_tree"
         cmake -E copy_directory "$SITE_DIR/$generated_tree" "$PDG_ROOT/docs/$generated_tree"
     done

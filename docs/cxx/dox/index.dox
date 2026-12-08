@@ -24,6 +24,14 @@ This is the **C++ API reference** for the current source tree. Start with
 | Save or transmit structured state | pdg::ISerializable, pdg::Serializer, pdg::Deserializer, \ref Serialization |
 | Add simulation or native networking | \ref Physics and \ref Network; optional \ref native_network |
 
+\section cxx_kits Reusable game kits
+
+The \ref game_kits guide covers the five experimental kits shipped in the public
+source repository: tile transitions, hex-map storage, planet textures, vector
+atlas maps and lip-sync. The kits are JavaScript/TypeScript application modules;
+C++ applications use the underlying native engine APIs. Each guide includes its
+setup, examples, capabilities and verification commands.
+
 \section cxx_model How an application fits together
 
 A pdg::Port is a drawing surface. For custom graphics, respond to

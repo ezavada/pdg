@@ -29,6 +29,7 @@ async function main() {
         entryPoints:[path.join(work,'index.d.ts'),path.join(work,'mvc-app/index.ts')],
         tsconfig:path.join(work,'mvc-app/tsconfig.json'),
         readme:path.join(root,'docs/typescript/README.md'),
+        externalSymbolLinkMappings:{global:{game_kits:'../../javascript/html/game_kits.html'}},
         excludePrivate:true, excludeProtected:true, disableSources:true,
         includeVersion:false, sort:['source-order'],
         validation:{notExported:false,invalidLink:true,notDocumented:false},
