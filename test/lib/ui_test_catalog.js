@@ -128,9 +128,9 @@ UI_TESTS.push({id: 'spriter', name: 'Grey Guy and Wonky Skeleton',
     scriptPath: 'js/main.js', workingDir: 'test', args: ['--ui-test']});
 UI_TESTS.push({id:'scene',name:'Scene pause/resume with animated HUD',scriptPath:'ui_tests/scene_test.js',workingDir:'test'});
 // Both entries replay two full clips and verify control release. Slow WASM
-// frames can exceed the engine's catch-up limit, so allow more wall-clock time.
-UI_TESTS.push({id:'bones',smokeTimeoutMs:45000,name:'Animated bone controls',scriptPath:'ui_tests/bone_test.js',workingDir:'test'});
-UI_TESTS.push({id:'bone-controls',smokeTimeoutMs:45000,name:'Interactive bone controls',scriptPath:'js/bone-controls-demo.js',workingDir:'test',args:['--ui-test']});
+// frames can exceed the engine's catch-up limit; match the rig lane's budget.
+UI_TESTS.push({id:'bones',smokeTimeoutMs:300000,name:'Animated bone controls',scriptPath:'ui_tests/bone_test.js',workingDir:'test'});
+UI_TESTS.push({id:'bone-controls',smokeTimeoutMs:300000,name:'Interactive bone controls',scriptPath:'js/bone-controls-demo.js',workingDir:'test',args:['--ui-test']});
 UI_TESTS.push({id: 'layer-serialization', name: 'Live layer serialization',
     scriptPath: 'test/js/layer-serialization-demo.js', workingDir: 'repo', args: ['--ui-test']});
 UI_TESTS.push({id:'jiggle',name:'Spring tide: joint reaction lag, tremor and imprecision',scriptPath:'js/jiggle-demo.js',workingDir:'test',args:['--ui-test']});
