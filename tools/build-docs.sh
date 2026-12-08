@@ -240,7 +240,11 @@ if ! find "$SITE_DIR/javascript/man" -type f -print -quit | grep -q .; then
     exit 1
 fi
 
-"${PDG_DOCS_PYTHON:-python3}" "$PDG_ROOT/tools/typescript/check-doc-links.py" "$SITE_DIR/typescript/html"
+"${PDG_DOCS_PYTHON:-python3}" "$PDG_ROOT/tools/fix-doxygen-index-links.py" \
+    "$SITE_DIR/cxx/html" "$SITE_DIR/javascript/html"
+for reference in cxx javascript typescript; do
+    "${PDG_DOCS_PYTHON:-python3}" "$PDG_ROOT/tools/typescript/check-doc-links.py" "$SITE_DIR/$reference/html"
+done
 
 if [[ $UPDATE_LOCAL_DOCS -eq 1 ]]; then
     echo "Refreshing the generated documentation under docs/..."

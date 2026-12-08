@@ -2958,3 +2958,8 @@ MSCFILE_DIRS           =
 INPUT += ../physics/solver-comparison.dox
 EXAMPLE_PATH += ../../test/perf_tests/cpp-collider
 HTML_EXTRA_FILES += ../physics/collider-viewer.html
+
+# The inline editor needs jQuery independently of Doxygen's own scripts.
+# Reuse the pinned, licensed copy already bundled with libjpeg-turbo.
+HTML_EXTRA_FILES += ../../deps/libjpeg-turbo/java/doc/jquery/jquery-3.6.1.min.js \
+                    ../../deps/libjpeg-turbo/java/doc/legal/jquery.md

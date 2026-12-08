@@ -294,9 +294,10 @@ target.series().moveBy(100, 0, 2).andAlso().rotateBy(1, 2)
 \see batch(), until(), series()
 */
 /**
-\fn pdg::Animated::stagger(number intervalSeconds)
+\fn pdg::Animated::stagger(number intervalSeconds, StaggerOptions options)
 \brief Offset the selected block's start across successive Troupe members.
-\param intervalSeconds Finite nonnegative interval in seconds. The first member starts immediately, the second after one interval, and the third after two.
+\param intervalSeconds Finite nonnegative interval in seconds. Without options, the first member starts immediately, the second after one interval, and the third after two.
+\param options Optional grid dimensions, origin and easing; see \ref animated_grid_stagger. Omission keeps member-index timing.
 \return This object for chaining.
 Offsets the whole selected operation, batch, series or script per member. Members use flattened insertion order; duplicate targets appear once. andThen() waits for the last member. until() governs all members, including pending starts. On one Animated target it adds no delay. Apply before activation; a missing operand throws. Named definitions can retain the modifier for later Troupe playback.
 \see andThen(), until(), Troupe
