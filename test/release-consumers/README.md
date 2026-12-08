@@ -5,6 +5,9 @@ Each job uses a fresh hosted VM and checkout. The inputs identify the successful
 Release runs whose uploaded ZIPs should be tested; this workflow never publishes.
 It also runs when its harness or SDK inputs change on `pdg-1.3`, using the
 recorded successful Release runs as package inputs.
+Manual `sdk_runner` selection reruns one SDK/npm source job while retaining
+earlier package-runtime results. Linux setup preserves Ubuntu's repository
+signatures and replaces regional EC2 mirrors with the primary Ubuntu archive.
 
 SDK jobs build a separate C++20 CMake application against `pdg-lib`. Only the
 third-party Node compiler dependency cache is reused; PDG and the application

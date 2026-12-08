@@ -9,6 +9,12 @@ on:
       - tools/node-pdg/install.js
   workflow_dispatch:
     inputs:
+      sdk_runner:
+        description: All checks, or one source-consumer job without repeating runtime checks
+        required: true
+        default: all
+        type: choice
+        options: [all, windows-2022, ubuntu-24.04, ubuntu-24.04-arm]
       windows_run:
         description: Successful Release workflow run supplying Windows ZIPs
         required: true
@@ -27,13 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - runner: windows-2022
-            arch: x86_64
-          - runner: ubuntu-24.04
-            arch: x86_64
-          - runner: ubuntu-24.04-arm
-            arch: arm64
+        runner: ${{ fromJSON((!inputs.sdk_runner || inputs.sdk_runner == 'all') && '["windows-2022","ubuntu-24.04","ubuntu-24.04-arm"]' || format('["{0}"]', inputs.sdk_runner)) }}
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -57,8 +57,15 @@ jobs:
       - name: Install Linux development dependencies
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
+          # Regional EC2 mirrors can stall package downloads on fresh runners.
+          # Keep Ubuntu's signing configuration and use its primary archive.
+          for source_file in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources; do
+            if test -f "$source_file"; then
+              sudo sed -i -E 's|https?://[^/]+\.ec2\.archive\.ubuntu\.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' "$source_file"
+            fi
+          done
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends \
             build-essential cmake pkg-config libatomic1 nasm libgl1-mesa-dev \
             libglu1-mesa-dev libx11-dev libxcursor-dev libxi-dev libxinerama-dev \
             libxrandr-dev libwayland-dev libxkbcommon-dev wayland-protocols \
@@ -85,6 +92,7 @@ jobs:
           path: ${{ runner.temp }}/pdg-consumers/npm/*.tgz
           if-no-files-found: ignore
   runtime:
+    if: github.event_name != 'workflow_dispatch' || inputs.sdk_runner == 'all'
     strategy:
       fail-fast: false
       matrix:
