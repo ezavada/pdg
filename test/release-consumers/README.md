@@ -1,8 +1,10 @@
 # Clean release consumers
 
-The manual `Clean consumers` workflow checks Windows x86_64 and Linux x86_64/arm64.
+The `Clean consumers` workflow checks Windows x86_64 and Linux x86_64/arm64.
 Each job uses a fresh hosted VM and checkout. The inputs identify the successful
 Release runs whose uploaded ZIPs should be tested; this workflow never publishes.
+It also runs when its harness or SDK inputs change on `pdg-1.3`, using the
+recorded successful Release runs as package inputs.
 
 SDK jobs build a separate C++20 CMake application against `pdg-lib`. Only the
 third-party Node compiler dependency cache is reused; PDG and the application
