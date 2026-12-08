@@ -65,6 +65,9 @@ ExternalProject_Add(pdg-native-network-build
     CMAKE_ARGS ${pdg_net_args}
     # The default recursive build inherits Make's jobserver.
     BUILD_ALWAYS TRUE INSTALL_COMMAND "" BUILD_BYPRODUCTS "${pdg_net_archive}" "${pdg_net_backend}")
+if(DEFINED pdg_net_cache_file)
+    ExternalProject_Add_StepDependencies(pdg-native-network-build configure "${pdg_net_cache_file}")
+endif()
 add_library(pdg-net STATIC IMPORTED GLOBAL)
 if(CMAKE_CONFIGURATION_TYPES)
     foreach(config IN LISTS CMAKE_CONFIGURATION_TYPES)
