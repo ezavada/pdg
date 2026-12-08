@@ -98,12 +98,16 @@ function Resolve-VsDevCmd {
 }
 
 function Resolve-WindowsSdkVersion {
-    $sdkRoot = "C:\Program Files (x86)\Windows Kits\10\Lib"
-    if (-not (Test-Path $sdkRoot)) {
+    param([string]$SdkRoot = "C:\Program Files (x86)\Windows Kits\10\Lib")
+    if (-not (Test-Path $SdkRoot)) {
         return $null
     }
 
-    $sdkDirectory = Get-ChildItem -LiteralPath $sdkRoot -Directory |
+    $sdkDirectory = Get-ChildItem -LiteralPath $SdkRoot -Directory |
+        Where-Object {
+            $parsedVersion = $null
+            [version]::TryParse($_.Name, [ref]$parsedVersion)
+        } |
         Sort-Object { [version]$_.Name } -Descending |
         Select-Object -First 1
     if ($sdkDirectory) {

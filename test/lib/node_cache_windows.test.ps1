@@ -103,6 +103,18 @@ $env:PDG_TEST_VSINSTALLATION
     $env:VSINSTALLDIR = $enterprise
     if ((Resolve-VsDevCmd -VsWhere 'unused') -ne $devCmd) { throw 'Configured developer installation was ignored' }
     Write-Output 'PASS: Node module discovers Enterprise C++ tools and configured developer environments'
+    $sdkDiscovery = $moduleAst.Find({ param($node)
+        $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Resolve-WindowsSdkVersion'
+    }, $true)
+    Invoke-Expression $sdkDiscovery.Extent.Text
+    $sdkRoot = Join-Path $temporary 'Windows Kits/10/Lib'
+    foreach ($sdkName in @('wdf', '10.0.9.0', '10.0.26100.0')) {
+        New-Item -ItemType Directory -Path (Join-Path $sdkRoot $sdkName) -Force | Out-Null
+    }
+    if ((Resolve-WindowsSdkVersion -SdkRoot $sdkRoot) -ne '10.0.26100.0') {
+        throw 'SDK discovery must ignore driver directories and sort version numbers numerically'
+    }
+    Write-Output 'PASS: Windows SDK discovery ignores non-version directories'
 } finally {
     Pop-Location
     $env:PDG_NODE_BUILD_TIMEOUT_MINUTES = $originalTimeout
