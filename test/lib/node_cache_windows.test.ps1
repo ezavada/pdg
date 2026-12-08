@@ -110,7 +110,7 @@ $env:PDG_TEST_VSINSTALLATION
     $env:LINK = $originalLink
     $env:VSINSTALLDIR = $originalVsInstall
     $env:PDG_TEST_VSINSTALLATION = $originalTestVsInstall
-    $temporaryRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\') + '\'
+    $temporaryRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
     if (-not [IO.Path]::GetFullPath($temporary).StartsWith($temporaryRoot, [StringComparison]::OrdinalIgnoreCase)) {
         throw 'Refusing cleanup outside the temporary directory'
     }
