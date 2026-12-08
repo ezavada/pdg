@@ -959,15 +959,7 @@ namespace pdg {
             }
             const std::vector<Point>& triangles = fillPolygon.tessellatedPoints();
             glBegin(GL_TRIANGLES);
-            // Keep triangles near the scissor; Apple's software renderer can
-            // drop an unclipped offscreen triangle. Leave a framebuffer pixel
-            // around the user clip so scissoring alone owns fractional coverage.
-            const auto userClip = port.drawableRect();
-            const bool offscreen = port.mOffscreen || port.mCameraCaptureDepth;
-            const float dx = 1.0f / (offscreen ? 1.0f : port.mDrawableScaleX);
-            const float dy = 1.0f / (offscreen ? 1.0f : port.mDrawableScaleY);
-            const Rect clipBounds = Rect(userClip.left-dx, userClip.top-dy,
-                userClip.right+dx, userClip.bottom+dy).intersection(port.getDrawingArea());
+            const Rect clipBounds = port.drawableRect();
             for (size_t i = 0; i + 2 < triangles.size(); i += 3) {
                 drawClippedTriangle(triangles[i], triangles[i+1], triangles[i+2], clipBounds);
             }

@@ -181,7 +181,6 @@ for package_dir in "$STAGE_DIR" "$DEBUG_STAGE_DIR"; do
     cmake -E copy "$PDG_ROOT/src/sys/webtransport/THIRD_PARTY_NOTICES.txt" "$notices_dir/webtransport.txt"
     cmake -E copy "$PDG_ROOT/deps/chipmunk/LICENSE.txt" "$notices_dir/chipmunk.txt"
     cmake -E copy "$PDG_ROOT/deps/glfw/LICENSE.md" "$notices_dir/glfw.txt"
-    cmake -E copy "$PDG_ROOT/deps/PDG_GLFW_CHANGES.md" "$notices_dir/glfw-pdg-changes.txt"
     cmake -E copy "$PDG_ROOT/deps/glm/copying.txt" "$notices_dir/glm.txt"
     cmake -E copy "$PDG_ROOT/deps/libjpeg-turbo/LICENSE.md" "$notices_dir/libjpeg-turbo.txt"
     cmake -E copy "$PDG_ROOT/deps/libjpeg-turbo/README.ijg" "$notices_dir/libjpeg-turbo-IJG.txt"

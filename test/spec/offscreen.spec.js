@@ -17,12 +17,7 @@ if (pdg.hasGraphics) describe('Offscreen ports', function() {
     }
     function pixel(img, x, y, rgba) {
         var actual = img.getPixel(x, y);
-        var channels = ['red', 'green', 'blue', 'alpha'];
-        if (channels.some(function(channel, i) { return Math.abs(actual[channel] - rgba[i]) >= 0.025; })) {
-            console.error('Offscreen pixel mismatch: ' + JSON.stringify({x:x, y:y,
-                actual:channels.map(function(channel) { return actual[channel]; }), expected:rgba}));
-        }
-        channels.forEach(function(channel, i) {
+        ['red', 'green', 'blue', 'alpha'].forEach(function(channel, i) {
             expect(Math.abs(actual[channel] - rgba[i]) < 0.025).toBe(true);
         });
     }

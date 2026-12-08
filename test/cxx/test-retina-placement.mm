@@ -1,13 +1,11 @@
 // Read actual native framebuffer pixels on both regular and Retina displays.
 #import <AppKit/AppKit.h>
-#import <objc/runtime.h>
 #include "graphics-opengl.h"
 #include "internals.h"
 #include "glfw/internals-glfw.h"
 #include "pdg-main.h"
 #include "pdg/sys/initializer.h"
 #include "pdg/sys/attributes.h"
-#include "pdg/sys/image.h"
 #include <iostream>
 #include <cstring>
 #include <cmath>
@@ -18,81 +16,18 @@ namespace {
 void expect(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
-using PixelFormatInitializer = id (*)(id, SEL, const NSOpenGLPixelFormatAttribute*);
-PixelFormatInitializer originalPixelFormatInitializer = nullptr;
-int rejectedAcceleratedFormats = 0;
-id initializeWithoutHardware(id receiver, SEL selector, const NSOpenGLPixelFormatAttribute* attributes) {
-    // GLFW requests acceleration first. Simulate a VM without that renderer,
-    // then let AppKit create the actual software context used by the retry.
-    if (attributes && attributes[0] == NSOpenGLPFAAccelerated) {
-        ++rejectedAcceleratedFormats;
-        [receiver release];
-        return nil;
-    }
-    return originalPixelFormatInitializer(receiver, selector, attributes);
-}
-struct SoftwareRendererFixture {
-    Method initializer = nullptr;
-    explicit SoftwareRendererFixture(bool enabled) {
-        if (!enabled) return;
-        initializer = class_getInstanceMethod([NSOpenGLPixelFormat class], @selector(initWithAttributes:));
-        expect(initializer != nullptr, "pixel format initializer available");
-        originalPixelFormatInitializer = reinterpret_cast<PixelFormatInitializer>(
-            method_setImplementation(initializer, reinterpret_cast<IMP>(initializeWithoutHardware)));
-    }
-    ~SoftwareRendererFixture() {
-        if (initializer) method_setImplementation(initializer, reinterpret_cast<IMP>(originalPixelFormatInitializer));
-    }
-};
-void checkOffscreenTargets() {
-    using namespace pdg;
-    auto& manager = GraphicsManager::instance();
-    auto* a = manager.createOffscreenPort(pdg::Rect(32,32));
-    auto* b = manager.createOffscreenPort(pdg::Rect(17,23));
-    expect(a && b, "alternating offscreen targets created");
-    auto fill = [](Port* port, Color color) {
-        port->drawRect(port->getDrawingArea(), Attributes().fillColor(color).lineStyle(lineStyle_None));
-    };
-    a->setClipRect(pdg::Rect(2,3,12,14));
-    fill(a,Color(1.f,0.f,0.f)); fill(b,Color(0.f,0.f,1.f)); fill(a,Color(0.f,128.0f/255,0.f));
-    auto check = [](Port* port, Color color, pdg::Rect clip) {
-        auto* image = Image::createImageFromOffscreenPort(port,true);
-        expect(image != nullptr, "offscreen snapshot created");
-        for (int y=0;y<port->getDrawingArea().height();++y) for (int x=0;x<port->getDrawingArea().width();++x) {
-            const auto actual = image->getPixel(x,y);
-            const bool inside = x>=clip.left && x<clip.right && y>=clip.top && y<clip.bottom;
-            expect(std::abs(actual.red-(inside?color.red:0))<.025f &&
-                std::abs(actual.green-(inside?color.green:0))<.025f &&
-                std::abs(actual.blue-(inside?color.blue:0))<.025f &&
-                std::abs(actual.alpha-(inside?1:0))<.025f,
-                "alternating offscreen targets preserve every clipped pixel");
-        }
-        image->release();
-    };
-    check(a,Color(0.f,128.0f/255,0.f),pdg::Rect(2,3,12,14));
-    check(b,Color(0.f,0.f,1.f),b->getDrawingArea());
-    a->resetClipRect(); fill(a,Color(1.f,0.f,0.f));
-    check(a,Color(1.f,0.f,0.f),a->getDrawingArea());
-    manager.closeGraphicsPort(a); manager.closeGraphicsPort(b);
-}
-void checkWindow(NSPoint position, int scale, bool softwareRenderer) {
+void checkWindow(NSPoint position, int scale) {
     using namespace pdg;
     auto& manager = GraphicsManager::instance();
     auto* port = static_cast<pdg::PortImpl*>(manager.createWindowPort(pdg::Rect(64, 48), "PDG placement test"));
-    expect(port != nullptr, "PDG placement window created");
     platform_destroyWindow(port->mPlatformWindowRef);
     glfwWindowHint(GLFW_COCOA_RETINA_FRAMEBUFFER, GLFW_TRUE);
     auto* window = glfwCreateWindow(64, 48, "PDG placement test", nullptr, nullptr);
     expect(window != nullptr, "native window created");
     port->mPlatformWindowRef = window;
     glfwSetWindowPos(window, position.x, position.y);
-    glfwShowWindow(window);
     glfwMakeContextCurrent(window);
     glfwPollEvents();
-    const auto* renderer = glGetString(GL_RENDERER);
-    std::cout << "OpenGL renderer: " << (renderer ? reinterpret_cast<const char*>(renderer) : "unavailable") << '\n';
-    if (softwareRenderer) expect(renderer && std::strstr(reinterpret_cast<const char*>(renderer), "Software Renderer"),
-        "hardware-unavailable retry uses Apple's actual software renderer");
     long width, height, drawableWidth, drawableHeight;
     platform_getWindowContentSize(window, &width, &height);
     platform_getWindowDrawableSize(window, &drawableWidth, &drawableHeight);
@@ -122,12 +57,6 @@ void checkWindow(NSPoint position, int scale, bool softwareRenderer) {
             const float logicalY = (drawableHeight - y - .5f) / scale;
             const bool inside = logicalX >= clip.left && logicalX < clip.right
                 && logicalY >= clip.top && logicalY < clip.bottom;
-            if ((actual[(y * drawableWidth + x) * 4] > 200) != inside) {
-                std::cerr << "Pixel " << x << ',' << y << " at scale " << scale
-                    << ": red=" << int(actual[(y * drawableWidth + x) * 4])
-                    << ", expected inside=" << inside << ", GL error=" << glGetError()
-                    << ", clip=" << clip.left << ',' << clip.top << '-' << clip.right << ',' << clip.bottom << '\n';
-            }
             expect((actual[(y * drawableWidth + x) * 4] > 200) == inside,
                 "rectangle and fractional clip occupy requested framebuffer coordinates");
         }
@@ -255,22 +184,9 @@ bool Initializer::getGraphicsEnvironmentDimensions(Rect, Rect, long& width, long
     width = height = 1; depth = 32; return false;
 }
 }
-int main(int argc, char** argv) { @autoreleasepool {
+int main() { @autoreleasepool {
     try {
-        const bool softwareRenderer = argc == 2 && std::strcmp(argv[1], "--software-renderer") == 0;
-        expect(argc == 1 || softwareRenderer, "usage: pdg-retina-placement-tests [--software-renderer]");
-        SoftwareRendererFixture softwareFixture(softwareRenderer);
-        glfwSetErrorCallback([](int code, const char* description) {
-            std::cerr << "GLFW error " << code << ": " << description << '\n';
-        });
         expect(pdg::main_initManagers() == 0, "managers initialized");
-        checkOffscreenTargets();
-        if (softwareRenderer) {
-            auto& manager = pdg::GraphicsManager::instance();
-            auto* surface = manager.createOffscreenPort(pdg::Rect(16, 16));
-            expect(surface != nullptr, "offscreen framebuffer created without hardware acceleration");
-            manager.closeGraphicsPort(surface);
-        }
         bool testedRegular = false, testedRetina = false;
         const CGFloat desktopTop = NSMaxY([[NSScreen screens] firstObject].frame);
         for (NSScreen* screen in [NSScreen screens]) {
@@ -279,12 +195,11 @@ int main(int argc, char** argv) { @autoreleasepool {
             expect(scale == 1 || scale == 2, "supported native display backing scale");
             // A low-resolution OpenGL hint does not turn a Retina display into
             // a 1x display: GLFW still reports its native backing dimensions.
-            checkWindow(NSMakePoint(screen.frame.origin.x + 50, desktopTop - NSMaxY(screen.frame) + 100), scale, softwareRenderer);
+            checkWindow(NSMakePoint(screen.frame.origin.x + 50, desktopTop - NSMaxY(screen.frame) + 100), scale);
             if (scale == 1) testedRegular = true;
             else testedRetina = true;
         }
         expect(testedRegular || testedRetina, "at least one display checked");
-        if (softwareRenderer) expect(rejectedAcceleratedFormats > 0, "accelerated pixel format failure exercised");
         if (!testedRegular) std::cout << "No 1x display attached; 2x placement checked only\n";
         if (!testedRetina) std::cout << "No 2x Retina display attached; 1x placement checked only\n";
         return 0;

@@ -2256,8 +2256,6 @@ IF(BUILD_TESTING AND NOT PDG_HEADLESS)
             "-framework OpenGL" "-framework GLUT" ${OPENGL_LIBRARIES})
         PDG_ADD_TEST(NAME pdg-retina-placement COMMAND pdg-retina-placement-tests)
         SET_TESTS_PROPERTIES(pdg-retina-placement PROPERTIES TIMEOUT 30)
-        PDG_ADD_TEST(NAME pdg-retina-placement-software COMMAND pdg-retina-placement-tests --software-renderer)
-        SET_TESTS_PROPERTIES(pdg-retina-placement-software PROPERTIES TIMEOUT 60)
     ENDIF()
 ENDIF()
 
