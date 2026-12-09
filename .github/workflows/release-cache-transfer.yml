@@ -7,9 +7,14 @@ on:
         options: [export, import]
         required: true
       source_run:
-        description: Successful export run ID for import
+        description: Export run ID with the selected platform artifacts
         type: string
         required: false
+      target:
+        type: choice
+        options: [all, linux, macos, windows]
+        default: all
+        required: true
 permissions:
   contents: read
   actions: read
@@ -18,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, windows-2022]
+        image: ${{ fromJSON(inputs.target == 'linux' && '["ubuntu-24.04","ubuntu-24.04-arm"]' || inputs.target == 'macos' && '["macos-15"]' || inputs.target == 'windows' && '["windows-2022"]' || '["ubuntu-24.04","ubuntu-24.04-arm","macos-15","windows-2022"]') }}
     runs-on: ${{ matrix.image }}
     timeout-minutes: 45
     env:
@@ -67,6 +72,14 @@ jobs:
       - name: Verify and archive compiler cache
         if: inputs.mode == 'export'
         run: |
+          node <<'JS'
+          if(process.platform==='linux'){
+            const fs=require('fs'),path=require('path');
+            const layout=require('./.github/actions/node-build/cache.js').layout();
+            const link=path.resolve('deps/node/out'),target=path.dirname(path.resolve(layout.release));
+            if(!fs.existsSync(link))fs.symlinkSync(target,link,'dir');
+          }
+          JS
           node .github/actions/node-build/cache.js verify
           mkdir -p "$RUNNER_TEMP/pdg-cache-transfer"
           node <<'JS'
@@ -123,6 +136,14 @@ jobs:
           })().catch(error=>{console.error(error);process.exitCode=1;});
           JS
           tar -xzf - < "$RUNNER_TEMP/pdg-cache-transfer/bundle.tar.gz"
+          node <<'JS'
+          if(process.platform==='linux'){
+            const fs=require('fs'),path=require('path');
+            const layout=require('./.github/actions/node-build/cache.js').layout();
+            const link=path.resolve('deps/node/out'),target=path.dirname(path.resolve(layout.release));
+            if(!fs.existsSync(link))fs.symlinkSync(target,link,'dir');
+          }
+          JS
           node .github/actions/node-build/cache.js verify
           test -z "$(git status --porcelain)"
       - name: Save exact verified compiler cache on main
