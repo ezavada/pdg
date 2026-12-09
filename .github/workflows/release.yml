@@ -215,6 +215,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
+      - name: Install pinned documentation generator
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends graphviz
+          PDG_DOCS_TOOLS_DIR="$RUNNER_TEMP/pdg-doxygen"
+          mkdir -p "$PDG_DOCS_TOOLS_DIR"
+          curl --fail --location --retry 3 \
+            https://github.com/doxygen/doxygen/releases/download/Release_1_18_0/doxygen-1.18.0.linux.bin.tar.gz \
+            --output "$PDG_DOCS_TOOLS_DIR/doxygen.tar.gz"
+          echo "14fa81bdc34171edb5f1f02b1d60e74802f0439b77fa44e592565d517d72df90  $PDG_DOCS_TOOLS_DIR/doxygen.tar.gz" | sha256sum --check
+          tar -xzf "$PDG_DOCS_TOOLS_DIR/doxygen.tar.gz" -C "$PDG_DOCS_TOOLS_DIR" --strip-components=1
+          "$PDG_DOCS_TOOLS_DIR/bin/doxygen" --version
+          echo "$PDG_DOCS_TOOLS_DIR/bin" >> "$GITHUB_PATH"
       - name: Build and package documentation
         run: ./tools/build-docs.sh --tag "$RELEASE_TAG"
       - uses: actions/upload-artifact@v4
