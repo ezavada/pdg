@@ -18,7 +18,7 @@ AnimationPose Part::proceduralPose(const std::vector<Part*>& parts,AnimationTran
         if(!std::isfinite(sx+sy)||sx==0||sy==0||std::abs(std::abs(sx)-std::abs(sy))>1e-5*std::max(std::abs(sx),std::abs(sy)))throw std::invalid_argument("Procedural Part scales must be nonsingular and uniform");
         AnimationTransform t;t.x=p->mLocation.x;t.y=p->mLocation.y;t.rotation=p->mFacing;t.scaleX=sx;t.scaleY=sy;
         bones.push_back({p->mName,i?AnimationBoneId(i-1):animation_NoBone,t,0});}
-    return AnimationPose(AnimationRig::create(std::move(bones)));
+    return AnimationPose(AnimationRigDefinition::create(std::move(bones)));
 }
 void Part::applyProceduralPose(const std::vector<Part*>& parts,const AnimationPose& pose,size_t count) {
     for(size_t i=0;i<count;++i){auto* p=parts[i];p->mApplyingProcedural=true;p->setRotation(pose.getLocalTransform(i).rotation);p->mApplyingProcedural=false;}
@@ -29,7 +29,11 @@ void Part::claimProcedural(const std::vector<Part*>& parts) {
     releaseProcedural();for(auto* p:parts){p->mProceduralBase=p->mFacing;p->mProceduralOwner=this;}
 }
 void Part::releaseProcedural(){if(mSprite)for(auto* p:mSprite->mParts)if(p->mProceduralOwner==this){p->mFacing=p->mProceduralBase;p->mProceduralOwner=nullptr;p->syncPhysicsTransform();}}
-void Part::restoreProceduralBase(){if(mProceduralOwner)mFacing=mProceduralBase;}
+void Part::restoreProceduralBase(){
+    if(mProceduralOwner)mFacing=mProceduralBase;
+    if(!hasCurrentRig() && (physics==PhysicsBody::NoPhysics || physics.getMode()!=physicsBody_Dynamic))
+        if(auto* joint=getJoint())if(auto desired=joint->savedDesiredAngle()){mFacing=float(*desired);if(!joint->hasJiggle())joint->resetJiggle();}
+}
 AnimationFABRIKResult Part::solveFABRIK(const std::vector<Part*>& following,const Point& target,const AnimationFABRIK& options) {
     if(mJiggle&&mJiggle->config.mode==jiggleMode_Chain)throw std::logic_error("FABRIK overlaps chain jiggle");
     std::vector<Part*> parts{this};parts.insert(parts.end(),following.begin(),following.end());AnimationTransform root;auto pose=proceduralPose(parts,root);auto c=options;c.chain.clear();c.minimum.clear();c.maximum.clear();

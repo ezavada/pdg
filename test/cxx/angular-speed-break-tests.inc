@@ -21,7 +21,7 @@ void angularSpeedBreaks() {
         sprite.addHandler(&handler,eventType_SpriteBreak);
         body.setBreakHandler([&](const PhysicsBodyBreakInfo& info) { ++nativeCalls;near(info.body->getAngularVelocity(),2,"source survives owner removal through native callback"); });
         body.setBreakAngularSpeed(1).setAngularVelocity(2);
-        part->animate(.01);
+        pdg_test::AnimationClock::advance(*(part), .01);
         expect(handler.events.size()==1 && nativeCalls==1 && !body.isAttached(),"direct Part.animate allows its own removal");
         sprite.removeHandler(&handler,eventType_SpriteBreak);body.release();
     }
@@ -37,7 +37,7 @@ void angularSpeedBreaks() {
         bool removedLayer=false;
         auto tick=[&] {
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-            if(native)manager->stepAnimationPhysics(10);
+            if(native)manager->stepRigPhysics(10);
 #endif
             if(!removedLayer)layer->animateLayer(10);
         };

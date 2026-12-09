@@ -5,7 +5,7 @@ Camera follows world-space Animated targets with optional exponential smoothing,
 
 Creating a Camera registers two reusable native script presets if their names are not already defined: shake (horizontal six-unit oscillation diminishing over 0.6 seconds) and impulse (twelve-unit upward kick and return over 0.08 seconds). They use the same Animated recording and playback API as application definitions. Use getEffects().playScript(name) to apply them without changing persistent controller pose; modifiers and playback controls apply to that stage. Custom presets may be defined before creating cameras.
 
-Split-screen uses Camera-owned port-coordinate viewports. Attach each view's layers to its camera; the rendering engine clips the content and composites flash once within each camera output, before output opacity and crossfade composition. Managed offscreen layers also receive runtime frames. Unattached cameras require manual animate(seconds) updates. A single layer has one effective camera, so separate simultaneous views use separate layers.
+Split-screen uses Camera-owned port-coordinate viewports. Attach each view's layers to its camera; the rendering engine clips the content and composites flash once within each camera output, before output opacity and crossfade composition. Managed offscreen layers also receive runtime frames. Unattached cameras can use Scene::addAnimated() to supply a clock. A single layer has one effective camera, so separate simultaneous views use separate layers.
 
 See \ref camera_output for visibility, composed fades and crossfades.
 
@@ -172,7 +172,7 @@ Uses the stored viewport. Port-owned cameras use the Port anchor; explicit layer
 \brief Access the camera-owned transient animation stage.
 
 \return The same retained Camera stage on repeated calls. C++ returns a borrowed reference; JavaScript receives a retained handle.
-The owner advances this stage once on each animate() call. It cannot be attached to a port/layer or own nested effects. Play ordinary scripts here to preserve controller position. The stage is composed into rendering around the view anchor before bounds and pixel snapping. Its script controls operate independently; do not additionally animate it while its owner is updating. Its native playback state is included in camera snapshots.
+The owner advances this stage once per Scene update. It cannot be attached to a port/layer or own nested effects. Play ordinary scripts here to preserve controller position. The stage is composed into rendering around the view anchor before bounds and pixel snapping. Its script controls operate independently; do not additionally animate it while its owner is updating. Its native playback state is included in camera snapshots.
 \see \ref camera_controllers
 */
 

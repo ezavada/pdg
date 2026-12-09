@@ -66,7 +66,7 @@ function classToDoxFilename(className) {
 
 /**
  * Convert a method name to the expected dox filename format
- * Based on funcPrototypeToMangledName() from Markdown.DoxyEditor.js
+ * Preserve the declaration-to-filename convention used by the .dox sources.
  */
 function methodToDoxFilename(className, methodName, params = []) {
     // Convert class name to lowercase with underscores

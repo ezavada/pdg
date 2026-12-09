@@ -1,0 +1,15 @@
+<map id="IKInput" name="IKInput">
+<area shape="rect" id="Node000001" title=" " alt="" coords="514,112,578,138"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="169,5,396,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="411,26,453,38,492,56,521,82,540,112,535,111,517,86,489,60,451,43,412,31"/>
+<area shape="rect" id="Node000003" href="$structpdg_1_1_animation_transform.html" title=" " alt="" coords="214,59,352,84"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="367,75,429,84,491,98,521,111,515,111,490,103,428,89,368,81"/>
+<area shape="rect" id="Node000004" href="$classpdg_1_1_point_t.html" title=" " alt="" coords="228,112,337,138"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="352,122,516,124,511,126,353,127"/>
+<area shape="rect" id="Node000005" href="$classpdg_1_1_offset_t.html" title=" " alt="" coords="5,112,120,138"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="134,122,230,123,226,126,135,127"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="223,187,342,212"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="357,198,423,191,457,183,489,171,513,155,532,139,536,137,517,159,492,176,459,188,424,196,358,203"/>
+<area shape="rect" id="Node000007" href="$structpdg_1_1_i_k_options.html" title=" " alt="" coords="243,240,322,266"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="338,254,374,253,413,248,453,237,489,219,508,201,522,179,539,140,543,137,527,181,512,204,492,223,455,242,414,254,374,259,338,260"/>
+</map>

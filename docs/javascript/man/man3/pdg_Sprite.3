@@ -1,4 +1,4 @@
-.TH "Sprite" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "Sprite" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -30,18 +30,6 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .br
 .RI "choose or create artwork for an animation bone during drawing "
 .ti -1c
-.RI "uint \fBaddAnimationFABRIK\fP (\fBAnimationFABRIKOptions\fP options, number order=undefined)"
-.br
-.RI "Register a procedural pose modifier; requires an enabled animation pose\&. "
-.ti -1c
-.RI "uint \fBaddAnimationIK\fP (\fBAnimationIKOptions\fP config, int order=0)"
-.br
-.RI "Register a two-bone inverse-kinematics controller\&. "
-.ti -1c
-.RI "uint \fBaddAnimationJiggle\fP (\fBAnimationJiggleOptions\fP options, number order=undefined)"
-.br
-.RI "Register a procedural pose modifier; requires an enabled animation pose\&. "
-.ti -1c
 .RI "uint \fBaddAnimationModifier\fP (function callback, int stage=\fBanimationStage_PreConstraint\fP, int order=0)"
 .br
 .RI "Register a procedural pose modifier\&. "
@@ -58,7 +46,7 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .br
 .RI "returns true if spriter events are enabled for this sprite "
 .ti -1c
-.RI "\fBSprite\fP \fBattachAnimationPhysicsPart\fP (\fBPart\fP part, \fBPart\fP parent=null)"
+.RI "\fBSprite\fP \fBattachRigPhysicsPart\fP (\fBPart\fP part, \fBPart\fP parent=null)"
 .br
 .RI "Register a physical \fBPart\fP in a physical rig's mass assembly\&. "
 .ti -1c
@@ -90,33 +78,45 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .br
 .RI "Remove all modifiers and IK controllers\&. "
 .ti -1c
-.RI "\fBSprite\fP \fBclearAnimationPhysicsRoot\fP ()"
-.br
-.RI "Restore automatic physical root selection\&. "
-.ti -1c
 .RI "\fBclearParts\fP ()"
 .br
 .RI "Remove all owned Parts\&. "
+.ti -1c
+.RI "\fBSprite\fP \fBclearRigPhysicsRoot\fP ()"
+.br
+.RI "Restore automatic physical root selection\&. "
+.ti -1c
+.RI "\fBBone\fP \fBcreateBone\fP (string name, \fBProceduralBoneOptions\fP options=undefined)"
+.br
+.RI "Append a \fBBone\fP to a procedural rig\&. "
+.ti -1c
+.RI "\fBIKController\fP \fBcreateIK\fP (object chain, function solver=undefined, \fBIKOptions\fP options=undefined)"
+.br
+.RI "Register a contiguous root-to-tip chain with a solver callback\&. "
 .ti -1c
 .RI "\fBPart\fP \fBcreatePart\fP (string name)"
 .br
 .RI "Create an independently animated \fBPart\fP\&. "
 .ti -1c
+.RI "\fBSprite\fP \fBcreateRig\fP ()"
+.br
+.RI "Initialize an empty native skeleton on this \fBSprite\fP\&. "
+.ti -1c
+.RI "\fBSprite\fP \fBcreateRigAsset\fP ()"
+.br
+.RI "Create a reusable reference-pose \fBSprite\fP containing this procedural rig\&. "
+.ti -1c
 .RI "\fBdeserialize\fP (\fBDeserializer\fP deserializer)"
 .br
 .RI "Restore selected state from a \fBSprite\fP record\&. "
 .ti -1c
-.RI "\fBSprite\fP \fBdetachAnimationPhysicsPart\fP (\fBPart\fP part, boolean includeDescendants=true)"
+.RI "\fBSprite\fP \fBdetachRigPhysicsPart\fP (\fBPart\fP part, boolean includeDescendants=true)"
 .br
 .RI "Release a \fBPart\fP or subtree from the physics assembly\&. "
 .ti -1c
 .RI "\fBdetachSprite\fP (\fBSprite\fP sprite)"
 .br
 .RI "detaches the specified sprite from this sprite "
-.ti -1c
-.RI "\fBdisableAnimationPhysics\fP (number recoveryTime=0\&.5, int direction=\fBrotationDirection_AsSpecified\fP)"
-.br
-.RI "Recover animation control before removing the physical rig\&. "
 .ti -1c
 .RI "\fBdisableAnimationPose\fP ()"
 .br
@@ -144,15 +144,6 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .ti -1c
 .RI "\fBPart\fP \fBfindPart\fP (string name)"
 .br
-.RI "Find an owned \fBPart\fP by name\&. "
-.ti -1c
-.RI "Array \fBgetAnimationBindingNames\fP ()"
-.br
-.RI "List current binding names\&. "
-.ti -1c
-.RI "\fBAnimationTransform\fP \fBgetAnimationBindingTransform\fP (string name, int space=\fBanimationSpace_Local\fP)"
-.br
-.RI "Copy an evaluated binding transform\&. "
 .ti -1c
 .RI "Array \fBgetAnimationBoneNames\fP ()"
 .br
@@ -174,53 +165,9 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .br
 .RI "Copy the evaluated animation drawing bounds\&. "
 .ti -1c
-.RI "\fBFABRIKResult\fP \fBgetAnimationFABRIKResult\fP (uint id)"
-.br
-.RI "Return the latest FABRIK solve diagnostics\&. "
-.ti -1c
-.RI "\fBAnimationIKResult\fP \fBgetAnimationIKResult\fP (uint id)"
-.br
-.RI "Copy the latest IK solve result\&. "
-.ti -1c
-.RI "\fBAnimationJiggleOptions\fP \fBgetAnimationJiggleOptions\fP (uint id)"
-.br
-.RI "Return an independent configuration record\&. "
-.ti -1c
-.RI "\fBJiggleResult\fP \fBgetAnimationJiggleResult\fP (uint id)"
-.br
-.RI "Return the most recently evaluated jiggle diagnostics\&. "
-.ti -1c
-.RI "\fBJiggleState\fP \fBgetAnimationJiggleState\fP (uint id)"
-.br
-.RI "Return an independent numerical state snapshot\&. "
-.ti -1c
 .RI "string \fBgetAnimationModifierError\fP (uint id)"
 .br
 .RI "Read a modifier failure diagnostic\&. "
-.ti -1c
-.RI "\fBAnimationPhysicsDriveSettings\fP \fBgetAnimationPhysicsDriveSettings\fP (string bone)"
-.br
-.RI "Copy one physical bone's configured drive settings\&. "
-.ti -1c
-.RI "\fBAnimationPhysicsDriveSettings\fP \fBgetAnimationPhysicsDriveSettings\fP (uint bone)"
-.br
-.RI "Copy one physical bone's configured drive settings\&. "
-.ti -1c
-.RI "int \fBgetAnimationPhysicsMode\fP (string bone=undefined, boolean includeDescendants=false)"
-.br
-.RI "Query the actual control mode of a skeleton selection\&. "
-.ti -1c
-.RI "int \fBgetAnimationPhysicsMode\fP (uint bone=undefined, boolean includeDescendants=false)"
-.br
-.RI "Query the actual control mode of a skeleton selection\&. "
-.ti -1c
-.RI "uint \fBgetAnimationPhysicsRoot\fP ()"
-.br
-.RI "Read the selected physical root bone ID\&. "
-.ti -1c
-.RI "Array \fBgetAnimationPhysicsSetupWarnings\fP ()"
-.br
-.RI "Copy diagnostics from the last successful generated setup\&. "
 .ti -1c
 .RI "\fBAnimationPose\fP \fBgetAnimationPose\fP ()"
 .br
@@ -270,6 +217,10 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .br
 .RI "Get animated controls for a bone in the current rig\&. "
 .ti -1c
+.RI "\fBCameraFacing\fP \fBgetCameraFacing\fP ()"
+.br
+.RI "Read this \fBSprite\fP's apparent artwork viewpoint\&. "
+.ti -1c
 .RI "number \fBgetCurrentFrame\fP ()"
 .br
 .RI "which frame of animation the sprite is currently showing "
@@ -285,6 +236,10 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .RI "\fBRotatedRect\fP \fBgetFrameRotatedBounds\fP (int frameNum=\-1)"
 .br
 .RI "get the bounds of the sprite, including rotation, for a given frame, in layer coordinates\&. If no frameNum is passed in, or the frame is not present, the bounds of the current frame are returned\&. "
+.ti -1c
+.RI "object \fBgetIKControllers\fP ()"
+.br
+.RI "Enumerate current registrations, including restored built-in chains\&. "
 .ti -1c
 .RI "\fBSpriteLayer\fP \fBgetLayer\fP ()"
 .br
@@ -304,7 +259,6 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .ti -1c
 .RI "\fBPart\fP \fBgetPart\fP (uint id)"
 .br
-.RI "Find an owned \fBPart\fP by ID\&. "
 .ti -1c
 .RI "uint \fBgetPartCount\fP ()"
 .br
@@ -313,6 +267,42 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .RI "Array \fBgetPartNames\fP ()"
 .br
 .RI "List owned \fBPart\fP names\&. "
+.ti -1c
+.RI "Array \fBgetRigObjectNames\fP ()"
+.br
+.RI "List current binding names\&. "
+.ti -1c
+.RI "\fBAnimationTransform\fP \fBgetRigObjectTransform\fP (string name, int space=\fBanimationSpace_Local\fP)"
+.br
+.RI "Copy an evaluated binding transform\&. "
+.ti -1c
+.RI "\fBRigPhysicsDriveSettings\fP \fBgetRigPhysicsDriveSettings\fP (string bone)"
+.br
+.RI "Copy one physical bone's configured drive settings\&. "
+.ti -1c
+.RI "\fBRigPhysicsDriveSettings\fP \fBgetRigPhysicsDriveSettings\fP (uint bone)"
+.br
+.RI "Copy one physical bone's configured drive settings\&. "
+.ti -1c
+.RI "int \fBgetRigPhysicsMode\fP (string bone=undefined, boolean includeDescendants=false)"
+.br
+.RI "Query the actual control mode of a skeleton selection\&. "
+.ti -1c
+.RI "int \fBgetRigPhysicsMode\fP (uint bone=undefined, boolean includeDescendants=false)"
+.br
+.RI "Query the actual control mode of a skeleton selection\&. "
+.ti -1c
+.RI "uint \fBgetRigPhysicsRoot\fP ()"
+.br
+.RI "Read the selected physical root bone ID\&. "
+.ti -1c
+.RI "int \fBgetRigPhysicsRootMode\fP ()"
+.br
+.RI "Read the physical root's frame policy\&. "
+.ti -1c
+.RI "Array \fBgetRigPhysicsSetupWarnings\fP ()"
+.br
+.RI "Copy diagnostics from the last successful generated setup\&. "
 .ti -1c
 .RI "uint \fBgetSerializedSize\fP (\fBSerializer\fP serializer)"
 .br
@@ -370,25 +360,25 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .br
 .RI "returns true if the sprite has the specified attach point "
 .ti -1c
+.RI "boolean \fBhasProceduralRig\fP ()"
+.br
+.RI "Report whether this \fBSprite\fP owns a native procedural skeleton\&. "
+.ti -1c
+.RI "boolean \fBhasRigPhysics\fP ()"
+.br
+.RI "Test whether this \fBSprite\fP has a physical rig assembly\&. "
+.ti -1c
+.RI "boolean \fBhitTestInCamera\fP (\fBPoint\fP point, \fBCamera\fP camera)"
+.br
+.RI "Test this \fBSprite\fP's geometry through its effective camera\&. "
+.ti -1c
 .RI "boolean \fBisAnimationDrawingSupported\fP ()"
 .br
 .RI "Test whether this build supports animation drawing\&. "
 .ti -1c
-.RI "boolean \fBisAnimationJiggleEnabled\fP (uint id)"
-.br
-.RI "Return whether jiggle is enabled\&. "
-.ti -1c
 .RI "boolean \fBisAnimationPaused\fP ()"
 .br
 .RI "returns true if the animation is currently paused "
-.ti -1c
-.RI "boolean \fBisAnimationPhysicsEnabled\fP ()"
-.br
-.RI "Test for an active physical animation rig\&. "
-.ti -1c
-.RI "boolean \fBisAnimationPhysicsPartAttached\fP (\fBPart\fP part)"
-.br
-.RI "Check whether a \fBPart\fP contributes to this \fBSprite\fP's physical assembly\&. "
 .ti -1c
 .RI "boolean \fBisAnimationPlaying\fP ()"
 .br
@@ -410,13 +400,13 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .br
 .RI "returns true if the sprite is currently blending between animations "
 .ti -1c
+.RI "boolean \fBisRigPhysicsPartAttached\fP (\fBPart\fP part)"
+.br
+.RI "Check whether a \fBPart\fP contributes to this \fBSprite\fP's physical assembly\&. "
+.ti -1c
 .RI "boolean \fBisSpriterCollisionActive\fP (string boxName)"
 .br
 .RI "check if a Spriter collision box is active "
-.ti -1c
-.RI "void \fBkickAnimationJiggle\fP (uint id, \fBAnimationJiggleKick\fP kick)"
-.br
-.RI "Add angular or target velocity\&. "
 .ti -1c
 .RI "\fBSprite\fP \fBmoveBehind\fP (\fBSprite\fP sprite)"
 .br
@@ -458,10 +448,6 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .br
 .RI "set event handler for sprite animation loop events "
 .ti -1c
-.RI "\fBIEventHandler\fP \fBonAnimationPhysicsRecoveryComplete\fP (function func)"
-.br
-.RI "Register a callback for completed physical recovery selections\&. "
-.ti -1c
 .RI "\fBIEventHandler\fP \fBonCollideSprite\fP (function func)"
 .br
 .RI "Register a \fBSprite\fP collision event handler for imported physical rigs\&. "
@@ -486,6 +472,14 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .br
 .RI "set event handler for sprite fade out event "
 .ti -1c
+.RI "\fBIEventHandler\fP \fBonIKTargetObstructed\fP (function func)"
+.br
+.RI "Receive an endpoint obstruction transition\&. "
+.ti -1c
+.RI "\fBIEventHandler\fP \fBonIKTargetReached\fP (function func)"
+.br
+.RI "Receive an endpoint arrival transition\&. "
+.ti -1c
 .RI "\fBIEventHandler\fP \fBonMouseClick\fP (function func)"
 .br
 .RI "set event handler for tap or mouse click in this sprite "
@@ -496,11 +490,15 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .ti -1c
 .RI "\fBIEventHandler\fP \fBonMouseEnter\fP (function func)"
 .br
-.RI "set event handler for mouse pointer entering this sprite (\fINOT IMPLEMENTED\fP) "
+.RI "Register a handler for the mouse pointer entering this sprite\&. "
 .ti -1c
 .RI "\fBIEventHandler\fP \fBonMouseLeave\fP (function func)"
 .br
-.RI "set event handler for mouse pointer leaving this sprite (\fINOT IMPLEMENTED\fP) "
+.RI "Register a handler for the mouse pointer leaving this sprite\&. "
+.ti -1c
+.RI "\fBIEventHandler\fP \fBonMouseMove\fP (function func)"
+.br
+.RI "Subscribe to hover movement over this \fBSprite\fP\&. "
 .ti -1c
 .RI "\fBIEventHandler\fP \fBonMouseUp\fP (function func)"
 .br
@@ -514,6 +512,10 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .br
 .RI "set event handler for sprite onscreen event "
 .ti -1c
+.RI "\fBIEventHandler\fP \fBonRigPhysicsRecoveryComplete\fP (function func)"
+.br
+.RI "Register a callback for completed physical recovery selections\&. "
+.ti -1c
 .RI "\fBpauseAnimation\fP ()"
 .br
 .RI "pauses the current animation playback "
@@ -526,13 +528,13 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .br
 .RI "Remove a custom drawing registration\&. "
 .ti -1c
-.RI "void \fBremoveAnimationJiggle\fP (uint id)"
-.br
-.RI "Remove a jiggle controller\&. "
-.ti -1c
 .RI "\fBremoveAnimationModifier\fP (uint id)"
 .br
 .RI "Remove a modifier or IK controller\&. "
+.ti -1c
+.RI "\fBremoveBone\fP (string name, boolean includeDescendants=false)"
+.br
+.RI "Remove a procedural \fBBone\fP and optionally its descendants\&. "
 .ti -1c
 .RI "\fBremoveCharacterMap\fP (string mapName)"
 .br
@@ -550,9 +552,13 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .br
 .RI "Detach the optional physics body\&. "
 .ti -1c
-.RI "void \fBresetAnimationJiggle\fP (uint id)"
+.RI "\fBremoveRig\fP ()"
 .br
-.RI "Reseed jiggle from the desired pose or target\&. "
+.RI "Remove the pose rig, physics, and associated Bone/IK controls\&. "
+.ti -1c
+.RI "\fBremoveRigPhysics\fP (number recoveryTime=0\&.5, int direction=\fBrotationDirection_AsSpecified\fP)"
+.br
+.RI "Recover animation control before removing the physical rig\&. "
 .ti -1c
 .RI "\fBresumeAnimation\fP ()"
 .br
@@ -582,53 +588,17 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .br
 .RI "Enable or hide a registered drawing\&. "
 .ti -1c
-.RI "\fBsetAnimationIKTarget\fP (uint id, number x, number y, int space=\fBanimationSpace_Rig\fP)"
-.br
-.RI "Change an IK controller's target\&. "
-.ti -1c
-.RI "void \fBsetAnimationJiggleEnabled\fP (uint id, boolean enabled)"
-.br
-.RI "Enable or freeze jiggle; reenabling reseeds from the current pose\&. "
-.ti -1c
-.RI "void \fBsetAnimationJiggleInfluence\fP (uint id, number influence, number seconds=undefined)"
-.br
-.RI "Set or linearly fade influence using simulation seconds\&. "
-.ti -1c
-.RI "void \fBsetAnimationJiggleSettings\fP (uint id, \fBAnimationJiggleSettings\fP settings)"
-.br
-.RI "Patch tuning without changing topology\&. "
-.ti -1c
-.RI "void \fBsetAnimationJiggleState\fP (uint id, \fBJiggleState\fP state)"
-.br
-.RI "Restore validated numerical state on the same topology\&. "
-.ti -1c
-.RI "\fBSprite\fP \fBsetAnimationPhysicsDriveSettings\fP (\fBAnimationPhysicsDriveOptions\fP settings, string bone=undefined, boolean includeDescendants=false)"
-.br
-.RI "Replace drive settings for a skeleton selection\&. "
-.ti -1c
-.RI "\fBSprite\fP \fBsetAnimationPhysicsDriveSettings\fP (\fBAnimationPhysicsDriveOptions\fP settings, uint bone=undefined, boolean includeDescendants=false)"
-.br
-.RI "Replace drive settings for a skeleton selection\&. "
-.ti -1c
-.RI "\fBSprite\fP \fBsetAnimationPhysicsMode\fP (int mode, string bone=undefined, boolean includeDescendants=false, number recoveryTime=0\&.5, int direction=\fBrotationDirection_AsSpecified\fP)"
-.br
-.RI "Select animation control for a physical rig or its bones\&. "
-.ti -1c
-.RI "\fBSprite\fP \fBsetAnimationPhysicsMode\fP (int mode, uint bone=undefined, boolean includeDescendants=false, number recoveryTime=0\&.5, int direction=\fBrotationDirection_AsSpecified\fP)"
-.br
-.RI "Select animation control for a physical rig or its bones\&.    "
-.ti -1c
-.RI "\fBSprite\fP \fBsetAnimationPhysicsRoot\fP (number bone)"
-.br
-.RI "Select the bone receiving whole-Sprite impulses and root follow\&. "
-.ti -1c
-.RI "\fBSprite\fP \fBsetAnimationPhysicsRoot\fP (string bone)"
-.br
-.RI "Select a physical root by its exact bone name\&. "
-.ti -1c
 .RI "\fBsetAnimationSource\fP (int source)"
 .br
 .RI "Select the starting pose for evaluation\&. "
+.ti -1c
+.RI "\fBBone\fP \fBsetBoneDefinition\fP (string name, \fBProceduralBoneOptions\fP options)"
+.br
+.RI "Replace a procedural \fBBone\fP's complete reference definition\&. "
+.ti -1c
+.RI "\fBSprite\fP \fBsetCameraFacing\fP (\fBCameraFacing\fP facing)"
+.br
+.RI "Set the apparent viewpoint used by this \fBSprite\fP's artwork\&. "
 .ti -1c
 .RI "\fBsetDrawHelper\fP (\fBISpriteDrawHelper\fP helper)"
 .br
@@ -654,13 +624,37 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .br
 .RI "sets a helper that draws additional content after the sprite is rendered "
 .ti -1c
+.RI "\fBSprite\fP \fBsetRigPhysicsDriveSettings\fP (\fBRigPhysicsDriveOptions\fP settings, string bone=undefined, boolean includeDescendants=false)"
+.br
+.RI "Replace drive settings for a skeleton selection\&. "
+.ti -1c
+.RI "\fBSprite\fP \fBsetRigPhysicsDriveSettings\fP (\fBRigPhysicsDriveOptions\fP settings, uint bone=undefined, boolean includeDescendants=false)"
+.br
+.RI "Replace drive settings for a skeleton selection\&. "
+.ti -1c
+.RI "\fBSprite\fP \fBsetRigPhysicsMode\fP (int mode, string bone=undefined, boolean includeDescendants=false, number recoveryTime=0\&.5, int direction=\fBrotationDirection_AsSpecified\fP)"
+.br
+.RI "Select animation control for a physical rig or its bones\&. "
+.ti -1c
+.RI "\fBSprite\fP \fBsetRigPhysicsMode\fP (int mode, uint bone=undefined, boolean includeDescendants=false, number recoveryTime=0\&.5, int direction=\fBrotationDirection_AsSpecified\fP)"
+.br
+.RI "Select animation control for a physical rig or its bones\&.    "
+.ti -1c
+.RI "\fBSprite\fP \fBsetRigPhysicsRoot\fP (number bone)"
+.br
+.RI "Select the bone receiving whole-Sprite impulses and root follow\&. "
+.ti -1c
+.RI "\fBSprite\fP \fBsetRigPhysicsRoot\fP (string bone)"
+.br
+.RI "Select a physical root by its exact bone name\&. "
+.ti -1c
+.RI "\fBSprite\fP \fBsetRigPhysicsRootMode\fP (int mode)"
+.br
+.RI "Select whether the \fBSprite\fP frame follows its physical root\&. "
+.ti -1c
 .RI "\fBCollider\fP \fBsetupAnimationCollider\fP ()"
 .br
 .RI "Set up collision geometry that follows active authored animation boxes\&. "
-.ti -1c
-.RI "\fBsetupAnimationPhysics\fP (\fBAnimationPhysicsDefinition\fP definition)"
-.br
-.RI "Create a physical rig for the current pose\&. "
 .ti -1c
 .RI "\fBCollider\fP \fBsetupCollider\fP ()"
 .br
@@ -674,7 +668,11 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .br
 .RI "Set up the optional physics body with the specified mass and inertia\&. "
 .ti -1c
-.RI "\fBSprite\fP \fBsetupPhysicsFromAnimationRig\fP (number totalMass, number unitsPerMeter=1)"
+.RI "\fBAnimationRig\fP \fBsetupRig\fP (\fBAnimationRig\fP rig=undefined)"
+.br
+.RI "Create an independent rig association from an optional definition asset\&. "
+.ti -1c
+.RI "\fBSprite\fP \fBsetupRigPhysics\fP (number totalMass, number unitsPerMeter=1)"
 .br
 .RI "Generate a dynamic physical rig from the reference skeleton\&. "
 .ti -1c
@@ -722,10 +720,6 @@ Inherits \fBAnimated\fP, \fBEventEmitter\fP, and \fBISerializable\fP\&.
 .br
 .RI "stops all frame animation, keeping the current frame as the sprite's image "
 .ti -1c
-.RI "boolean \fBsupportsAnimationPhysics\fP ()"
-.br
-.RI "Test this build's physical-animation support\&. "
-.ti -1c
 .RI "\fBPart\fP \fBtransferPart\fP (\fBPart\fP part, boolean includeDescendants=true)"
 .br
 .RI "Transfer an existing \fBPart\fP and optional subtree into this \fBSprite\fP\&. "
@@ -753,9 +747,13 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Start the next timed operation after the most recently scheduled operation finishes\&. "
 .ti -1c
-.RI "boolean \fBanimate\fP (number deltaSeconds)"
+.RI "\fBAnimated\fP \fBanimateValueBy\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
 .br
-.RI "Advance programmed animation by elapsed seconds\&. "
+.RI "Tween a registered property by a relative numeric amount\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBanimateValueTo\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Tween a registered property to an absolute numeric value\&. "
 .ti -1c
 .RI "\fBAnimated\fP \fBbatch\fP ()"
 .br
@@ -868,6 +866,9 @@ Public Member Functions inherited from \fBAnimated\fP
 .RI "\fBOffset\fP \fBgetCenterOffset\fP ()"
 .br
 .RI "Read the rotation-center offset\&. "
+.ti -1c
+.RI "\fBSoundEmitter\fP \fBgetDrawingSoundEmitter\fP (string name, uint occurrence=0)"
+.br
 .ti -1c
 .RI "number \fBgetHeight\fP ()"
 .br
@@ -1005,6 +1006,14 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Instantiate a named animation script on this target\&. "
 .ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, function getter, function setter)"
+.br
+.RI "Bind a named numeric property to synchronous accessors\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, object object, string property)"
+.br
+.RI "Bind a named numeric property on an application object\&. "
+.ti -1c
 .RI "\fBAnimated\fP \fBremoveAnimationHelper\fP (\fBIAnimationHelper\fP helper)"
 .br
 .RI "Retire a specific animation helper\&. "
@@ -1120,7 +1129,7 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Increase the preceding block playback rate\&. "
 .ti -1c
-.RI "\fBAnimated\fP \fBstagger\fP (number intervalSeconds)"
+.RI "\fBAnimated\fP \fBstagger\fP (number intervalSeconds, \fBStaggerOptions\fP options=undefined)"
 .br
 .RI "\fBOffset\fP the selected block's start across successive \fBTroupe\fP members\&. "
 .ti -1c
@@ -1151,6 +1160,10 @@ Public Member Functions inherited from \fBAnimated\fP
 .RI "\fBAnimated\fP \fBtriggerEvent\fP (string name)"
 .br
 .RI "Emit a custom named animation event or record an event step\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBunregisterAnimatedValue\fP (string name)"
+.br
+.RI "Release a runtime property binding while the schedule is empty\&. "
 .ti -1c
 .RI "\fBAnimated\fP \fBuntil\fP (function evaluator)"
 .br
@@ -1212,6 +1225,9 @@ Public Member Functions inherited from \fBISerializable\fP
 .ti -1c
 .RI "\fBPhysicsBody\fP \fBphysics\fP"
 .br
+.ti -1c
+.RI "\fBAnimationRig\fP \fBrig\fP"
+.br
 .in -1c
 .SS "Additional Inherited Members"
 
@@ -1256,7 +1272,7 @@ translating events to JavaScript and running them through numerous handlers is e
 .RE
 .PP
 .SS "Inverse kinematics"
-Use \fBaddAnimationIK()\fP to register a two-bone constraint on a supported animation rig\&. Update its target with \fBsetAnimationIKTarget()\fP and inspect the latest solve with \fBgetAnimationIKResult()\fP\&. The returned constraint ID is a pose modifier ID; use \fBremoveAnimationModifier()\fP to remove the constraint\&.
+Use \fBcreateIK()\fP to register an ordered \fBPart\fP chain with a built-in or custom solver\&. Set its target through the receiving \fBPart\fP's setIKTarget() or the \fBIKController\fP\&. The chain reads shared \fBJoint\fP limits and uses configured physical drives for dynamic Parts\&. Dispose the controller to release its registration\&.
 .SS "Helpers"
 You can add helper functions or classes to do specialized animation behavior, and add visual effects during drawing\&.
 
@@ -1269,7 +1285,41 @@ setAnimationHelper()
 \fBsetDrawHelper()\fP 
 
 .PP
-\fBsetPostDrawHelper()\fP 
+\fBsetPostDrawHelper()\fP
+.RE
+.PP
+ 
+.PP
+\fBBone and Part references\fP
+.RS 4
+\fBBone\fP selectors accept an authored name, a current rig ID where documented, or an existing \fBBone\fP or directly bone-bound \fBPart\fP\&. Handles must belong to the receiving \fBSprite\fP's current enabled rig\&. A \fBPart\fP selects its followed bone, including when its \fBPart\fP name differs from the bone name\&. Foreign, removed, stale and unbound handles throw before the operation changes state\&. Plain pose snapshots and other objects with a name field are not handles\&.
+.RE
+.PP
+\fBcreateIK()\fP accepts an array mixing \fBBone\fP handles, \fBPart\fP handles and names\&. Each \fBPart\fP must belong to this \fBSprite\fP; independent \fBPart\fP chains need no animation rig\&. \fBgetPart()\fP and \fBfindPart()\fP also accept same-owner \fBPart\fP handles directly, including unbound Parts, and return that \fBPart\fP\&. A \fBBone\fP selects the \fBPart\fP named for that bone; these lookup methods return null when no such \fBPart\fP exists\&.
+
+.PP
+Animation drawable options\&.bone, drawing updater options\&.bones and pose modifier view bone arguments follow the same selection rules\&. Updater dependencies must be unique after resolution: a \fBBone\fP and a \fBPart\fP following it count as one dependency\&. References resolve when a command or registration is applied\&. Replacing the rig invalidates \fBBone\fP handles and the existing registration lifetime rules still apply\&.
+
+.PP
+\fBNote\fP
+.RS 4
+Enable the pose before obtaining \fBBone\fP handles\&. The example assumes an arm rig with shoulder, forearm and hand Parts\&. 
+.PP
+.nf
+const arm = {
+    shoulder: sprite\&.findPart('shoulder'),
+    forearm: sprite\&.findPart('forearm'),
+    hand: sprite\&.findPart('hand')
+};
+sprite\&.createIK([arm\&.shoulder, arm\&.forearm, arm\&.hand]);
+arm\&.hand\&.ik\&.moveTo(new pdg\&.Point(12, 8), 0\&.5);
+const handBone = sprite\&.getBone(arm\&.hand);
+const marker = sprite\&.createPart('hand_marker')\&.bindToBone(handBone);
+const pose = sprite\&.getAnimationBoneTransform(arm\&.hand);
+
+.fi
+.PP
+  
 .RE
 .PP
 
@@ -1278,7 +1328,7 @@ setAnimationHelper()
 .SS "Sprite ()"
 
 .PP
-Referenced by \fBattachAnimationPhysicsPart()\fP, \fBattachSprite()\fP, \fBclearAnimationPhysicsRoot()\fP, \fBdetachAnimationPhysicsPart()\fP, \fBdetachSprite()\fP, \fBfadeIn()\fP, \fBfadeOut()\fP, \fBfadeTo()\fP, \fBgetAttachedSprite()\fP, \fBisBehind()\fP, \fBmoveBehind()\fP, \fBmoveInFrontOf()\fP, \fBmoveToBack()\fP, \fBmoveToFront()\fP, \fBon()\fP, \fBsetAnimationPhysicsDriveSettings()\fP, \fBsetAnimationPhysicsDriveSettings()\fP, \fBsetAnimationPhysicsMode()\fP, \fBsetAnimationPhysicsMode()\fP, \fBsetAnimationPhysicsRoot()\fP, \fBsetAnimationPhysicsRoot()\fP, \fBsetFrame()\fP, \fBsetFrameCollisionMask()\fP, \fBsetMouseDetectMode()\fP, \fBsetOpacity()\fP, \fBsetupPhysicsFromAnimationRig()\fP, \fBsetWantsAnimEndEvents()\fP, \fBsetWantsAnimLoopEvents()\fP, \fBsetWantsClickEvents()\fP, \fBsetWantsCollideWallEvents()\fP, \fBsetWantsMouseOverEvents()\fP, and \fBsetWantsOffscreenEvents()\fP\&.
+Referenced by \fBattachRigPhysicsPart()\fP, \fBattachSprite()\fP, \fBclearRigPhysicsRoot()\fP, \fBcreateRig()\fP, \fBcreateRigAsset()\fP, \fBdetachRigPhysicsPart()\fP, \fBdetachSprite()\fP, \fBfadeIn()\fP, \fBfadeOut()\fP, \fBfadeTo()\fP, \fBgetAttachedSprite()\fP, \fBisBehind()\fP, \fBmoveBehind()\fP, \fBmoveInFrontOf()\fP, \fBmoveToBack()\fP, \fBmoveToFront()\fP, \fBon()\fP, \fBsetCameraFacing()\fP, \fBsetFrame()\fP, \fBsetFrameCollisionMask()\fP, \fBsetMouseDetectMode()\fP, \fBsetOpacity()\fP, \fBsetRigPhysicsDriveSettings()\fP, \fBsetRigPhysicsDriveSettings()\fP, \fBsetRigPhysicsMode()\fP, \fBsetRigPhysicsMode()\fP, \fBsetRigPhysicsRoot()\fP, \fBsetRigPhysicsRoot()\fP, \fBsetRigPhysicsRootMode()\fP, \fBsetupRigPhysics()\fP, \fBsetWantsAnimEndEvents()\fP, \fBsetWantsAnimLoopEvents()\fP, \fBsetWantsClickEvents()\fP, \fBsetWantsCollideWallEvents()\fP, \fBsetWantsMouseOverEvents()\fP, and \fBsetWantsOffscreenEvents()\fP\&.
 .SH "Member Function Documentation"
 .PP 
 .SS "activateSubEntity (string entityName, string animationName = \fR'idle'\fP)"
@@ -1373,7 +1423,7 @@ const drawableId = sprite\&.addAnimationDrawable(artwork, {
 });
 
 // A later edit appears on the next draw; no new registration is needed\&.
-marker\&.setAttributes(new pdg\&.Attributes()\&.fillColor('cyan'));
+marker\&.resetAttributes(new pdg\&.Attributes()\&.fillColor('cyan'));
 
 // When the marker is no longer needed:
 // sprite\&.removeAnimationDrawable(drawableId);
@@ -1385,7 +1435,7 @@ marker\&.setAttributes(new pdg\&.Attributes()\&.fillColor('cyan'));
 .PP
 \fBDrawing options (both overloads)\fP
 .RS 4
-Both overloads accept the following \fRoptions\fP fields\&. Only \fRbone\fP is always required\&. Use the numeric \fRpdg\fP constants for placement and stroke space; strings such as \fR"afterAll"\fP or \fR"local"\fP are not accepted\&.
+Both overloads accept the following \fRoptions\fP fields\&. Only \fRbone\fP is always required\&. It accepts a bone name, ID, \fBBone\fP or bound \fBPart\fP; see \fBrig_bone_references\fP\&. Use the numeric \fRpdg\fP constants for placement and stroke space; strings such as \fR"afterAll"\fP or \fR"local"\fP are not accepted\&.
 .RE
 .PP
 See \fBAnimationDrawableOptions\fP for the generated field types, required fields, and defaults, and \fBAnimationDrawingBounds\fP for the bounds record\&. The following sections describe how those settings interact\&.
@@ -1589,165 +1639,6 @@ Headless builds retain callbacks without invoking them\&. Use \fBisAnimationDraw
 .RE
 .PP
 
-.SS "uint addAnimationFABRIK (\fBAnimationFABRIKOptions\fP options, number order = \fRundefined\fP)"
-
-.PP
-Register a procedural pose modifier; requires an enabled animation pose\&. See \fBprocedural_fabrik_options\fP\&.
-
-.PP
-Use setAnimationIKTarget(id, x, y, space) to update the scheduled target\&. 
-.PP
-\fBParameters\fP
-.RS 4
-\fIoptions\fP Configuration described in the shared options reference\&. 
-.br
-\fIorder\fP Ordering within the modifier stage; default zero\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-Controller ID\&. 
-.RE
-.PP
-
-.SS "uint addAnimationIK (\fBAnimationIKOptions\fP config, int order = \fR0\fP)"
-
-.PP
-Register a two-bone inverse-kinematics controller\&. Validates a trial solve before registration\&. The controller runs in animationStage_Constraint on each evaluation, using the freshly sampled joint offsets\&. Inspect its result to distinguish unreachable, limited, and stretched solutions\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIconfig\fP Configuration object described below\&. 
-.br
-\fIorder\fP Signed integer ordering within the constraint stage; default 0\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-A modifier ID usable with \fBsetAnimationIKTarget()\fP, \fBgetAnimationIKResult()\fP, and \fBremoveAnimationModifier()\fP\&.
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Call \fBenableAnimationPose()\fP successfully before using this method\&. The example assumes the rig has a contiguous shoulder/forearm/hand chain\&.
-.RE
-.PP
-\fBExample\fP
-.RS 4
-
-.PP
-.nf
-const ikId = sprite\&.addAnimationIK({
-    root: 'shoulder', middle: 'forearm', tip: 'hand',
-    targetX: 12, targetY: 8, space: pdg\&.animationSpace_Rig
-});
-sprite\&.setAnimationIKTarget(ikId, 14, 6, pdg\&.animationSpace_Rig);
-
-.fi
-.PP
-.RE
-.PP
-
-.PP
-\fBTwo-bone IK configuration\fP
-.RS 4
-Field  Default  Meaning  \fRroot\fP, \fRmiddle\fP, \fRtip\fP  Required  \fBBone\fP names or IDs forming a contiguous parent-child-child chain\&.  \fRtargetX\fP, \fRtargetY\fP  0  Finite target position in the selected space\&.  \fRspace\fP  animationSpace_Rig  Local uses the root bone's parent frame; World uses the owning layer\&.  \fRrootLength\fP, \fRmiddleLength\fP  0  Zero derives length from the rig or child offset\&. Explicit positive lengths must match the joint offsets\&. Display widths are ignored\&.  \fRinfluence\fP  1  Finite blend weight from 0 to 1\&.  \fRbendDirection\fP  1  Integer +1 or -1 selecting the elbow side\&.  \fR\fBstretch\fP\fP  animationIK_NoStretch  Use animationIK_Stretch to allow extending toward out-of-reach targets\&.  \fRmatchOrientation\fP  false  Whether to aim the tip rotation as well as its position\&.  \fRtargetRotation\fP  0  Finite clockwise target angle in radians\&.  \fRrootMin\fP, \fRmiddleMin\fP  -Math\&.PI  Minimum local joint angles in radians\&.  \fRrootMax\fP, \fRmiddleMax\fP  Math\&.PI  Maximum local joint angles in radians\&.  
-.RE
-.PP
-Nonuniform scales and reflections are supported when effective scales are nonsingular\&. Zero-length segments, incompatible offsets, invalid limits, and singular transforms are rejected atomically\&.
-
-.PP
-
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetAnimationIKTarget()\fP, \fBgetAnimationIKResult()\fP, \fBremoveAnimationModifier()\fP 
-.RE
-.PP
-
-.SS "uint addAnimationJiggle (\fBAnimationJiggleOptions\fP options, number order = \fRundefined\fP)"
-
-.PP
-Register a procedural pose modifier; requires an enabled animation pose\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBNote\fP
-.RS 4
-Enable the animation pose and register the two-bone IK before decorating its target\&. 
-.RE
-.PP
-\fBExample\fP
-.RS 4
-
-.PP
-.nf
-const ik = sprite\&.addAnimationIK({root: 'shoulder', middle: 'forearm',
-    tip: 'hand', targetX: 15, targetY: 4});
-const spring = sprite\&.addAnimationJiggle({mode: pdg\&.jiggleMode_IKTarget,
-    ik, frequency: 3, dampingRatio: 0\&.35});
-sprite\&.setAnimationIKTarget(ik, 8, 12);
-// The desired target stays (8,12); the effective target moves toward it\&.
-
-.fi
-.PP
- 
-.RE
-.PP
-\fBParameters\fP
-.RS 4
-\fIoptions\fP Configuration described in the shared options reference\&. 
-.br
-\fIorder\fP Ordering within the modifier stage; default zero\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-Controller ID\&.
-.RE
-.PP
- 
-.PP
-\fBJiggle configuration\fP
-.RS 4
-
-.RE
-.PP
-All numbers are finite\&. Angles use radians, frequency uses Hz, and durations use seconds\&. \fRmode\fP is required: \fR\fBjiggleMode_Chain\fP\fP rotates individual joints; \fR\fBjiggleMode_IKTarget\fP\fP filters an existing two-bone IK target in world coordinates\&. Chain entries are contiguous, ordered from root to tip\&. \fBSprite\fP entries accept bone names or IDs and include the root\&. \fBPart\fP entries are Parts from the same \fBSprite\fP and exclude the receiver\&. Independent Parts must have uniform, nonsingular scales; dynamic Parts use target jiggle through setIKDriveTarget(), rather than chain jiggle\&.
-
-.PP
-Field  Default  Meaning  \fRmode\fP  Required  Chain or IK target mode\&.  \fRchain\fP  Empty  Chain entries; omit for IK target mode\&.  \fRik\fP  0  Existing \fBSprite\fP two-bone IK modifier ID; required for \fBSprite\fP target mode\&.  \fRfrequency\fP  3  Positive spring frequency, at most 60 Hz\&.  \fRdampingRatio\fP  0\&.4  Damping in [0,4]; below 1 oscillates, 1 is critical damping\&.  \fRinfluence\fP  1  Applied effect in [0,1]; zero keeps simulation running\&.  \fRinertia\fP  0\&.5  Chain response to pivot acceleration in [0,1]\&.  \fRlength\fP  0  Positive lever length, or infer from authored length/next joint\&. Supply for a terminal \fBPart\fP\&.  \fRmaxAngle\fP  pi/3  Positive maximum chain deviation, at most pi\&.  \fRgravityX\fP, \fRgravityY\fP  0  World acceleration in engine units/second squared\&.  \fRmaxAngularSpeed\fP  20  Positive chain speed cap in radians/second\&.  \fRmaxDistance\fP  32  Positive target lag cap in world units\&.  \fRmaxSpeed\fP  1000  Positive target speed cap in world units/second\&.  \fRmaxStepSeconds\fP  1/120  Positive maximum simulation substep; at most 1/30 second\&.  \fRmaxSubsteps\fP  16  Integer from 1 through 64\&. Longer steps reseed\&.  \fRteleportDistance\fP  128  Positive world displacement threshold for reseeding\&.  \fRteleportAngle\fP  pi/2  Positive chain base-angle threshold, at most pi\&.  \fRenabled\fP  true  False bypasses the effect and freezes state; reenabling reseeds\&.  \fRresetOnSeek\fP  true  \fBSprite\fP jiggle reseeds when the animation is explicitly sought\&.  \fRresetOnTeleport\fP  true  Reseed following large base/target changes\&.  \fRjoints\fP  Empty  Sparse per-joint overrides in chain mode\&.  
-
-.PP
-Each joint override identifies a \fBSprite\fP \fRbone\fP by name/ID or a \fBPart\fP by \fRpart\fP (or its stable \fRbone\fP ID returned by getJiggleOptions())\&. It may override \fRlength\fP, \fRfrequency\fP, \fRdampingRatio\fP, \fRinertia\fP, \fRmaxAngle\fP, \fRmaxAngularSpeed\fP, \fRgravityX\fP and \fRgravityY\fP\&. Omitted fields inherit controller tuning\&. Joint IDs must be unique and belong to the chain\&. Settings patches replace the \fRjoints\fP array as a whole\&. Unknown settings and attempts to change topology through settings throw\&.
-
-.PP
-Modifiers execute by stage, then order, then registration\&. IK target jiggle runs inside its associated solve; its registration order must be zero\&. Chain jiggle runs in the post-constraint stage\&. Built-in controllers reject overlapping rotation ownership\&. Custom pose callbacks may compose explicitly\&. Jiggle does not perform obstacle queries: existing physical bodies and colliders handle contact in the physics step, with physical IK drives receiving the filtered target\&.
-
-.PP
-\fBFABRIK configuration and results\fP
-.RS 4
-
-.RE
-.PP
-\fBSprite\fP \fRchain\fP contains at least three contiguous bone names/IDs; the last is the endpoint\&. \fBPart\fP \fRchain\fP excludes the receiver and contains at least two descendants\&. Solvers change rotating-joint angles and preserve link offsets, scale and endpoint local orientation\&. \fBPart\fP FABRIK uses live setIKLimits() limits\&.
-
-.PP
-Field  Default  Meaning  \fRtargetX\fP, \fRtargetY\fP  0  \fBSprite\fP target; \fBPart\fP methods accept a \fBPoint\fP separately\&.  \fRspace\fP  Rig / \fBSprite\fP  animationSpace_* for \fBSprite\fP; partSpace_* for \fBPart\fP\&.  \fRinfluence\fP  1  Applied solve influence in [0,1]\&.  \fRtolerance\fP  0\&.01  Positive acceptable endpoint error in world units\&.  \fRmaxIterations\fP  16  Integer from 1 through 256\&.  \fRbendDirection\fP  1  Exactly 1 or -1; deterministic initial bend direction\&.  \fRminimum\fP, \fRmaximum\fP  Empty  \fBSprite\fP local angle limits; one entry per rotating joint\&.  
-
-.PP
-\fR\fBFABRIKResult\fP\fP contains \fRsolveError\fP (full solve), \fRreachError\fP (after influence), \fRiterations\fP, \fRconverged\fP, \fRreached\fP, \fRlimited\fP, and \fRwithinGeometricReach\fP\&. Unreachable or constrained targets return a bounded best effort\&. \fRconverged\fP refers to full solve tolerance; \fRreached\fP refers to the applied endpoint\&. Invalid chains, limits or nonfinite settings throw before modifying the pose\&.
-
-.PP
-\fBJiggle results and state\fP
-.RS 4
-
-.RE
-.PP
-\fR\fBJiggleResult\fP\fP contains \fRlagDistance\fP, applied \fRinfluence\fP, \fRsimulatedSeconds\fP, \fRsubsteps\fP, \fRlimited\fP, and \fRreset\fP\&. Target mode additionally reports world-space \fRdesiredTarget\fP, \fRfilteredTarget\fP, and \fReffectiveTarget\fP records with x/y fields\&. Chain mode leaves target diagnostics at zero\&. Results describe the last evaluation\&.
-
-.PP
-\fR\fBJiggleState\fP\fP is an independent numerical snapshot: \fRversion: 1\fP, \fRmode\fP, \fRchain\fP, associated \fRik\fP, \fRrigRevision\fP, \fRinitialized\fP, \fRx\fP, \fRy\fP, \fRvelocityX\fP, \fRvelocityY\fP, and \fRjoints\fP\&. Each joint contains world \fRangle\fP, angular \fRvelocity\fP, desired world heading \fRdesired\fP, \fRpivotX\fP, \fRpivotY\fP, \fRpivotVelocityX\fP, and \fRpivotVelocityY\fP\&. Restore only to the same mode and topology; state restore does not replace settings, programmed base motion or fades\&. Full Sprite/Layer snapshots preserve settings, fades and underlying \fBPart\fP rotations; incremental updates transfer state while requiring unchanged controller topology\&. Getters do not advance simulation\&. Springs use simulation time even while the clip playback is paused, and simulation pause freezes them\&.  
 .SS "uint addAnimationModifier (function callback, int stage = \fR\fBanimationStage_PreConstraint\fP\fP, int order = \fR0\fP)"
 
 .PP
@@ -1797,7 +1688,7 @@ const modifierId = sprite\&.addAnimationModifier(function(view, context) {
 .PP
 \fBModifier callback arguments\fP
 .RS 4
-Argument / operation  Meaning  \fRview\&.copy()\fP  Return an owned pose snapshot (\fBanimation_pose_snapshot\fP)\&.  \fRview\&.getLocalTransform(bone)\fP  Copy a bone's parent-local transform\&. \fBBone\fP arguments accept a name or numeric ID\&.  \fRview\&.getTransform(bone, space)\fP  Copy a Local, Rig, or World transform; Local is the default\&.  \fRview\&.setLocalTransform(bone, transform)\fP  Replace all six finite parent-local components; alpha must be from 0 to 1\&.  \fRview\&.rotateLocal(bone, radians)\fP  Add a finite clockwise rotation in radians\&.  \fRcontext\&.deltaSeconds\fP  Elapsed seconds; zero for explicit reevaluation\&.  \fRcontext\&.root\fP  \fBSprite\fP root transform in owning-layer coordinates\&.  \fRcontext\&.revision\fP  Pipeline revision as a decimal string\&.  
+Argument / operation  Meaning  \fRview\&.copy()\fP  Return an owned pose snapshot (\fBanimation_pose_snapshot\fP)\&.  \fRview\&.getLocalTransform(bone)\fP  Copy a bone's parent-local transform\&. \fBBone\fP arguments accept a name, numeric ID, \fBBone\fP or bound \fBPart\fP; see \fBrig_bone_references\fP\&.  \fRview\&.getTransform(bone, space)\fP  Copy a Local, Rig, or World transform; Local is the default\&.  \fRview\&.setLocalTransform(bone, transform)\fP  Replace all six finite parent-local components; alpha must be from 0 to 1\&.  \fRview\&.rotateLocal(bone, radians)\fP  Add a finite clockwise rotation in radians\&.  \fRcontext\&.deltaSeconds\fP  Elapsed seconds; zero for explicit reevaluation\&.  \fRcontext\&.root\fP  \fBSprite\fP root transform in owning-layer coordinates\&.  \fRcontext\&.revision\fP  Pipeline revision as a decimal string\&.  
 .RE
 .PP
 The view expires when the synchronous callback returns\&. Keep copies, not the view\&. The context is read-only\&. Return values are ignored, but returning a Promise is an error\&. An exception or invalid edit rolls back that callback's changes, disables it, and records a diagnostic\&. Registration/removal/source changes requested during evaluation take effect afterward\&.
@@ -1807,7 +1698,7 @@ The view expires when the synchronous callback returns\&. Keep copies, not the v
 .PP
 \fBSee also\fP
 .RS 4
-\fBremoveAnimationModifier()\fP, \fBgetAnimationModifierError()\fP, \fBaddAnimationIK()\fP 
+\fBremoveAnimationModifier()\fP, \fBgetAnimationModifierError()\fP, \fBcreateIK()\fP 
 .RE
 .PP
 
@@ -1827,7 +1718,7 @@ applies a character map to the sprite for visual customization
 
 .PP
 returns true if spriter events are enabled for this sprite 
-.SS "\fBSprite\fP attachAnimationPhysicsPart (\fBPart\fP part, \fBPart\fP parent = \fRnull\fP)"
+.SS "\fBSprite\fP attachRigPhysicsPart (\fBPart\fP part, \fBPart\fP parent = \fRnull\fP)"
 
 .PP
 Register a physical \fBPart\fP in a physical rig's mass assembly\&. Adds the \fBPart\fP's existing mass to physics\&.getMass()\&. No other body's mass or inertia changes\&. The \fBPart\fP must belong to this \fBSprite\fP and already have a body\&. An accessory must have no \fBPart\fP parent, bone/slot/socket binding, or mounted \fBSprite\fP\&. Its current control mode is retained\&. Skeletal Parts previously detached from this rig can be registered again; they start Dynamic\&.
@@ -1853,7 +1744,7 @@ This \fBSprite\fP, for chaining\&.
 .PP
 \fBNote\fP
 .RS 4
-Requires an enabled rig from \fBsetupPhysicsFromAnimationRig()\fP or \fBsetupAnimationPhysics()\fP, and a Chipmunk layer\&. Use \fBtransferPart()\fP to move a foreign \fBPart\fP into this \fBSprite\fP before registering it\&. Call outside animation modifiers and locked physics callbacks\&. Finish or cancel active recovery first\&. Explicitly release manual/Part-IK drives before reattaching skeletal bodies\&. Invalid edits throw before changing membership\&. Membership edits cancel pending mode-completion notices\&. The example assumes a rig with a hand \fBPart\fP and layer coordinates measured in centimeters\&. 
+Requires an enabled rig from \fBsetupRigPhysics()\fP and a Chipmunk layer\&. Use \fBtransferPart()\fP to move a foreign \fBPart\fP into this \fBSprite\fP before registering it\&. Call outside animation modifiers and locked physics callbacks\&. Finish or cancel active recovery first\&. Explicitly release manual/Part-IK drives before reattaching skeletal bodies\&. Invalid edits throw before changing membership\&. Membership edits cancel pending mode-completion notices\&. The example assumes a rig with a hand \fBPart\fP and layer coordinates measured in centimeters\&. 
 .RE
 .PP
 \fBExample\fP
@@ -1861,17 +1752,18 @@ Requires an enabled rig from \fBsetupPhysicsFromAnimationRig()\fP or \fBsetupAni
 
 .PP
 .nf
+// Start with an enabled pose in a Chipmunk layer, without an active physical rig\&.
+sprite\&.setupRigPhysics(50);
 const hand = sprite\&.findPart('hand');
 const weight = sprite\&.createPart('weight');
 const body = weight\&.setupPhysicsBody(10, 400); // kg and kg*cm^2
 const grip = hand\&.physics\&.getState();
 body\&.teleport(new pdg\&.Point(grip\&.x, grip\&.y), grip\&.rotation);
 weight\&.setupCollider()\&.setBox(new pdg\&.Rect(\-10, \-5, 10, 5));
-sprite\&.attachAnimationPhysicsPart(weight, hand);
-hand\&.physics\&.createPivotJoint(body); // body\-local origins coincide
-hand\&.physics\&.createGear(body, 1, 0); // retain their relative angle
+sprite\&.attachRigPhysicsPart(weight, hand);
+hand\&.physics\&.createJoint(body, pdg\&.fixedJoint()); // fix the body\-local frames together
 // A 50 kg character now reports 60 kg\&.
-sprite\&.detachAnimationPhysicsPart(weight); // drops it; total returns to 50 kg
+sprite\&.detachRigPhysicsPart(weight); // drops it; total returns to 50 kg
 
 .fi
 .PP
@@ -1879,7 +1771,7 @@ sprite\&.detachAnimationPhysicsPart(weight); // drops it; total returns to 50 kg
 .PP
 \fBSee also\fP
 .RS 4
-\fBdetachAnimationPhysicsPart()\fP, \fBisAnimationPhysicsPartAttached()\fP, \fBsetupPhysicsFromAnimationRig()\fP 
+\fBdetachRigPhysicsPart()\fP, \fBisRigPhysicsPartAttached()\fP, \fBsetupRigPhysics()\fP 
 .RE
 .PP
 
@@ -2031,28 +1923,10 @@ No value\&.
 .RE
 .PP
 
-.SS "\fBSprite\fP clearAnimationPhysicsRoot ()"
-
-.PP
-Restore automatic physical root selection\&. Applies the same live-mapping validation as \fBsetAnimationPhysicsRoot()\fP\&. 
-.PP
-\fBReturns\fP
-.RS 4
-This \fBSprite\fP, for chaining\&. 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetAnimationPhysicsRoot()\fP 
-.RE
-.PP
-
-.PP
-References \fBSprite()\fP\&.
 .SS "clearParts ()"
 
 .PP
-Remove all owned Parts\&. Detaches mounts, authored bindings, and physics bodies\&. Retained \fBPart\fP references remain usable with their local state, but no longer update with the \fBSprite\fP\&. If any \fBPart\fP belongs to the active physical rig, throws before removing anything; call \fBdisableAnimationPhysics()\fP first\&.
+Remove all owned Parts\&. Detaches mounts, authored bindings, and physics bodies\&. Retained \fBPart\fP references remain usable with their local state, but no longer update with the \fBSprite\fP\&. If any \fBPart\fP belongs to the active physical rig, throws before removing anything; call \fBremoveRigPhysics()\fP first\&.
 
 .PP
 \fBReturns\fP
@@ -2063,6 +1937,85 @@ No value\&.
 \fBSee also\fP
 .RS 4
 \fBremovePart()\fP, \fBPart::isAttached()\fP 
+.RE
+.PP
+
+.SS "\fBSprite\fP clearRigPhysicsRoot ()"
+
+.PP
+Restore automatic physical root selection\&. Applies the same live-mapping validation as \fBsetRigPhysicsRoot()\fP\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This \fBSprite\fP, for chaining\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetRigPhysicsRoot()\fP 
+.RE
+.PP
+
+.PP
+References \fBSprite()\fP\&.
+.SS "\fBBone\fP createBone (string name, \fBProceduralBoneOptions\fP options = \fRundefined\fP)"
+
+.PP
+Append a \fBBone\fP to a procedural rig\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP Unique \fBBone\fP name\&. 
+.br
+\fIoptions\fP Optional reference definition; see \fBprocedural_bone_options\fP\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+The new \fBBone\fP\&.
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Topology changes detach existing \fBBone\fP handles and dispose IK controllers\&. Reacquire Bones by name after each edit\&. Artwork Parts survive and rebind by name; artwork attached to a removed \fBBone\fP becomes unbound\&. Remove rig physics before editing topology\&. Edit outside animation callbacks\&.
+.RE
+.PP
+ 
+.PP
+\fBReference definition\fP
+.RS 4
+
+.RE
+.PP
+Field  Default  Meaning  parent  null  Parent name or attached \fBBone\fP from this \fBSprite\fP; null creates a root\&.  x, y  0  Reference position in parent-local pixels\&.  rotation  0  Reference rotation in radians\&.  scaleX, scaleY  1  Reference scale factors\&.  alpha  1  Reference opacity in [0, 1]\&.  length  0  Nonnegative \fBBone\fP length in pixels; used by physical capsule generation\&.  
+
+.PP
+All numeric fields must be finite\&. Unknown option fields, duplicate names, missing parents and cycles throw\&. A \fBBone\fP is a real pose/Joint control; procedural rig creation does not author animation clips\&.  
+.SS "\fBIKController\fP createIK (object chain, function solver = \fRundefined\fP, \fBIKOptions\fP options = \fRundefined\fP)"
+
+.PP
+Register a contiguous root-to-tip chain with a solver callback\&. 
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRchain:\fP Array of \fR\fBPart\fP\fP or \fR\fBBone\fP\fP or \fRstring\fP\&. 
+
+.PP
+Parameter \fRsolver:\fP \fBIKSolverCallback\fP\&.
+.RE
+.PP
+\fBParameters\fP
+.RS 4
+\fIchain\fP Ordered Parts, bone handles or names belonging to this \fBSprite\fP\&. 
+.br
+\fIsolver\fP Synchronous callback; defaults to \fBpdg\&.solverFABRIK\fP\&. 
+.br
+\fIoptions\fP Optional tolerance and iteration settings in \fBik_controller_contract\fP\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Retained controller\&. 
 .RE
 .PP
 
@@ -2100,6 +2053,76 @@ hand\&.moveTo(new pdg\&.Point(12, 0), 0\&.25, pdg\&.easeInOutQuad);
 .RE
 .PP
 
+.SS "\fBSprite\fP createRig ()"
+
+.PP
+Initialize an empty native skeleton on this \fBSprite\fP\&. Creates a rig without an imported animation file\&. Add Bones incrementally with \fBcreateBone()\fP, then bind artwork Parts to them\&. Available without Spriter support\&. An existing rig or imported entity cannot be replaced with this call\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This \fBSprite\fP\&.
+.RE
+.PP
+\fBExample\fP
+.RS 4
+
+.PP
+.nf
+const character = new pdg\&.Sprite();
+character\&.createRig();
+character\&.createBone('torso', {length: 40});
+character\&.createBone('arm', {parent: 'torso', x: 40, length: 25});
+const sleeve = character\&.createPart('sleeve');
+sleeve\&.setDrawing(armDrawing); // Drawing authored by the application
+sleeve\&.bindToBone(character\&.getBone('arm'));
+
+.fi
+.PP
+ 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBcreateBone()\fP, \fBcreateRigAsset()\fP 
+.RE
+.PP
+
+.PP
+References \fBSprite()\fP\&.
+.SS "\fBSprite\fP createRigAsset ()"
+
+.PP
+Create a reusable reference-pose \fBSprite\fP containing this procedural rig\&. Copies the skeleton, artwork Parts, mounts and authored \fBJoint\fP settings\&. \fBDrawing\fP content is shared until serialization\&. Active \fBBone\fP schedules, IK controllers and live physics bodies are excluded\&. Full \fBSprite\fP serialization instead preserves current \fBBone\fP controls, builtin IK and rig-physics state as well as the definition\&. Custom callbacks retain the existing serialization restrictions\&. 
+.PP
+\fBReturns\fP
+.RS 4
+A new \fBSprite\fP managed by the JavaScript runtime\&.
+.RE
+.PP
+\fBExample\fP
+.RS 4
+
+.PP
+.nf
+const writer = new pdg\&.Serializer();
+writer\&.serialize_obj(character\&.createRigAsset());
+const reader = new pdg\&.Deserializer();
+reader\&.setDataPtr(writer\&.getDataPtr());
+const editableCharacter = reader\&.deserialize_obj();
+
+.fi
+.PP
+ 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBcreateRig()\fP, \fBserialize()\fP, \fBdeserialize()\fP 
+.RE
+.PP
+
+.PP
+References \fBSprite()\fP\&.
 .SS "deserialize (\fBDeserializer\fP deserializer)"
 
 .PP
@@ -2116,7 +2139,7 @@ Restore selected state from a \fBSprite\fP record\&.
 .RE
 .PP
 
-.SS "\fBSprite\fP detachAnimationPhysicsPart (\fBPart\fP part, boolean includeDescendants = \fRtrue\fP)"
+.SS "\fBSprite\fP detachRigPhysicsPart (\fBPart\fP part, boolean includeDescendants = \fRtrue\fP)"
 
 .PP
 Release a \fBPart\fP or subtree from the physics assembly\&. Removes the selected members' masses from the \fBSprite\fP total without redistributing any mass or inertia\&. Skeletal bodies become Dynamic and stop following animation; artwork continues following their physical bones\&. Body identity, pose, velocity, collider geometry and collision filters are retained\&. Joints within the selected set remain intact; every joint crossing its boundary is disconnected, including connections to external bodies\&. Retained disconnected constraint handles are safe to inspect but report inactive\&.
@@ -2125,7 +2148,7 @@ Release a \fBPart\fP or subtree from the physics assembly\&. Removes the selecte
 Descendants follow assembly hierarchy, including registered accessories\&. With includeDescendants false, surviving children are logically reparented to the nearest surviving ancestor; no replacement physical joints are created\&. Detached bodies are excluded from whole-rig control, recovery and aggregate mass edits\&. Address them directly through their \fBPart\fP's physics object\&.
 
 .PP
-If the selected root leaves, the remaining attached skeletal bone named root is preferred, otherwise the one with the most assembly descendants (ties use body definition order)\&. Whole-Sprite impulses and root follow use this replacement\&. At least one skeletal body must remain; \fBdisableAnimationPhysics()\fP tears down the whole rig\&. Detaching a nonmember is a no-op\&.
+If the selected root leaves, the remaining attached skeletal bone named root is preferred, otherwise the one with the most assembly descendants (ties use body definition order)\&. Whole-Sprite impulses and root follow use this replacement\&. At least one skeletal body must remain; \fBremoveRigPhysics()\fP tears down the whole rig\&. Detaching a nonmember is a no-op\&.
 
 .PP
 This releases assembly membership, not \fBSprite\fP ownership\&. Parts and bodies remain alive while this Sprite/rig does\&. Disabling the rig removes all originally mapped bodies, including detached ones\&. Ordinary accessory Parts retain their bodies but stop contributing to the aggregate\&. Removing an accessory \fBPart\fP or its body also removes its membership\&. Mapped \fBPart\fP removal still requires rig disable; \fBtransferPart()\fP can instead release mapped bodies into another \fBSprite\fP\&.
@@ -2145,12 +2168,12 @@ This \fBSprite\fP, for chaining\&.
 .PP
 \fBNote\fP
 .RS 4
-The same rig, callback and recovery restrictions as \fBattachAnimationPhysicsPart()\fP apply\&. Release manual/Part-IK drives on selected skeletal bodies first\&. Reattachment does not restore disconnected joints or snap the piece into place; restore the desired pose/constraints explicitly\&. 
+The same rig, callback and recovery restrictions as \fBattachRigPhysicsPart()\fP apply\&. Release manual/Part-IK drives on selected skeletal bodies first\&. Reattachment does not restore disconnected joints or snap the piece into place; restore the desired pose/constraints explicitly\&. 
 .RE
 .PP
 \fBSee also\fP
 .RS 4
-\fBattachAnimationPhysicsPart()\fP, \fBisAnimationPhysicsPartAttached()\fP, \fBdisableAnimationPhysics()\fP 
+\fBattachRigPhysicsPart()\fP, \fBisRigPhysicsPartAttached()\fP, \fBremoveRigPhysics()\fP 
 .RE
 .PP
 
@@ -2162,40 +2185,6 @@ References \fBSprite()\fP\&.
 detaches the specified sprite from this sprite 
 .PP
 References \fBSprite()\fP\&.
-.SS "disableAnimationPhysics (number recoveryTime = \fR0\&.5\fP, int direction = \fR\fBrotationDirection_AsSpecified\fP\fP)"
-
-.PP
-Recover animation control before removing the physical rig\&. Uses the same collision-aware recovery as \fBsetAnimationPhysicsMode()\fP, defaulting to 0\&.5 seconds\&. The rig and its colliders remain active until recovery actually completes; \fBisAnimationPhysicsEnabled()\fP remains true meanwhile\&. Blocked or force-limited recovery may take longer than the requested duration\&. A new mode command cancels pending disable\&. Zero removes the rig immediately\&.
-
-.PP
-On completion, restores the \fBSprite\fP body's saved mode and collision filter and transfers the selected root body's linear/angular velocity\&. The explicit or generated rig's current total mass transfers to the single \fBSprite\fP body, keeping that body's previous single-body inertia\&. This is not a momentum-conserving merge\&. Mapped colliders and joints detach; retained mapped Parts remain body-free, and retained body handles stop contributing mass\&. Emits action_AnimationPhysicsRecoveryComplete with disabled true after teardown\&. Calling without an active rig is harmless\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIrecoveryTime\fP Finite nonnegative seconds; default 0\&.5, zero for immediate teardown\&. 
-.br
-\fIdirection\fP Rotation route; default rotationDirection_AsSpecified\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Call outside animation modifiers and locked physics callbacks\&. Release any manual or \fBPart\fP IK drives explicitly before disabling\&. 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetAnimationPhysicsMode()\fP, \fBisAnimationPhysicsEnabled()\fP 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-No value\&. 
-.RE
-.PP
-
-.PP
-References \fBpdg::rotationDirection_AsSpecified\fP\&.
 .SS "disableAnimationPose ()"
 
 .PP
@@ -2222,6 +2211,9 @@ Call outside animation callbacks\&.
 
 .PP
 Enable pose access using a reference clip\&. Builds a stable rig from the selected Spriter entity and reference clip\&. The rig requires compatible bone, image, point, and box tracks with a fixed hierarchy\&. Nested entities and changing hierarchies are unsupported\&. On success, clears previous bone overrides, modifiers, IK controllers, custom drawings, and debug flags\&. A failed attempt preserves the previous enabled pose and records a diagnostic\&.
+
+.PP
+Creates a bone-named \fBPart\fP for each bone and a pose-only parent \fBJoint\fP for each non-root bone\&. Existing unparented, nonphysical Parts with matching names are reused\&. A conflict rejects the request before replacing the rig\&. No physical bodies are created\&. See \fBShared rig connections\fP\&.
 
 .PP
 \fBParameters\fP
@@ -2388,7 +2380,56 @@ References \fBSprite()\fP, and \fBpdg::linearTween\fP\&.
 .SS "\fBPart\fP findPart (string name)"
 
 .PP
-Find an owned \fBPart\fP by name\&. 
+Find an owned \fBPart\fP by name\&.
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRname:\fP \fRstring\fP or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&.
+.RE
+.PP
+Find an owned \fBPart\fP by name\&.
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRname:\fP \fRstring\fP or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&.
+.RE
+.PP
+\fBHandle selection\fP
+.RS 4
+See \fBrig_bone_references\fP for ownership and lifetime rules\&.
+.RE
+.PP
+\fBHandle selection\fP
+.RS 4
+Also accepts \fBBone\fP and same-owner \fBPart\fP handles; see \fBrig_bone_references\fP\&. 
+.RE
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP The exact name passed to \fBcreatePart()\fP\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+The matching \fBPart\fP, or null if no \fBPart\fP has that name\&.
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBcreatePart()\fP, \fBgetPart()\fP    
+.RE
+.PP
+\fBHandle selection\fP
+.RS 4
+See \fBrig_bone_references\fP for ownership and lifetime rules\&.
+.RE
+.PP
+\fBHandle selection\fP
+.RS 4
+Also accepts \fBBone\fP and same-owner \fBPart\fP handles; see \fBrig_bone_references\fP\&. 
+.RE
 .PP
 \fBParameters\fP
 .RS 4
@@ -2406,53 +2447,6 @@ The matching \fBPart\fP, or null if no \fBPart\fP has that name\&.
 .RE
 .PP
 
-.SS "Array getAnimationBindingNames ()"
-
-.PP
-List current binding names\&. 
-.PP
-\fBReturns\fP
-.RS 4
-A new array of strings in binding-ID order, or an empty array when pose access is disabled\&. IDs belong to this rig and should not be reused after replacing it\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBenableAnimationPose()\fP, \fBgetAnimationBindingTransform()\fP 
-.RE
-.PP
-
-.SS "\fBAnimationTransform\fP getAnimationBindingTransform (string name, int space = \fR\fBanimationSpace_Local\fP\fP)"
-
-.PP
-Copy an evaluated binding transform\&. Evaluates the current pose, including overrides and controllers\&. Unknown names, unavailable poses, and invalid spaces throw\&. Returned values are independent of the live \fBSprite\fP\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIname\fP Exact binding name returned by \fBgetAnimationBindingNames()\fP\&. 
-.br
-\fIspace\fP Integer coordinate-space constant: \fR\fBpdg\&.animationSpace_Local\fP\fP (parent frame), \fR\fBpdg\&.animationSpace_Rig\fP\fP, or \fR\fBpdg\&.animationSpace_World\fP\fP (owning layer)\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-An object with x, y, rotation, scaleX, scaleY, and alpha; see \fBanimation_pose_snapshot\fP\&.
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Call \fBenableAnimationPose()\fP successfully before using this method\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBgetAnimationBindingNames()\fP, \fBgetAnimationPose()\fP 
-.RE
-.PP
-
-.PP
-References \fBpdg::animationSpace_Local\fP\&.
 .SS "Array getAnimationBoneNames ()"
 
 .PP
@@ -2472,12 +2466,20 @@ A new array of strings in bone-ID order, or an empty array when pose access is d
 .SS "\fBAnimationTransform\fP getAnimationBoneTransform (string name, int space = \fR\fBanimationSpace_Local\fP\fP)"
 
 .PP
-Copy an evaluated bone transform\&. Evaluates the current pose, including overrides and controllers\&. Unknown names, unavailable poses, and invalid spaces throw\&. Returned values are independent of the live \fBSprite\fP\&.
+Copy an evaluated bone transform\&. Copy an evaluated bone transform\&.   
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRname:\fP \fRstring\fP or \fRnumber\fP uint or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&.
+.RE
+.PP
+Evaluates the current pose, including overrides and controllers\&. Unknown names, unavailable poses, and invalid spaces throw\&. Returned values are independent of the live \fBSprite\fP\&.
 
 .PP
 \fBParameters\fP
 .RS 4
-\fIname\fP Exact bone name returned by \fBgetAnimationBoneNames()\fP\&. 
+\fIname\fP \fBBone\fP name, ID, \fBBone\fP or bound \fBPart\fP in this \fBSprite\fP's current rig (\fBrig_bone_references\fP)\&. 
 .br
 \fIspace\fP Integer coordinate-space constant: \fR\fBpdg\&.animationSpace_Local\fP\fP (parent frame), \fR\fBpdg\&.animationSpace_Rig\fP\fP, or \fR\fBpdg\&.animationSpace_World\fP\fP (owning layer)\&.
 .RE
@@ -2494,7 +2496,86 @@ Call \fBenableAnimationPose()\fP successfully before using this method\&.
 .PP
 \fBSee also\fP
 .RS 4
-\fBgetAnimationBoneNames()\fP, \fBgetAnimationPose()\fP 
+\fBgetAnimationBoneNames()\fP, \fBgetAnimationPose()\fP
+.RE
+.PP
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRname:\fP \fRstring\fP or \fRnumber\fP uint or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&.
+.RE
+.PP
+Evaluates the current pose, including overrides and controllers\&. Unknown names, unavailable poses, and invalid spaces throw\&. Returned values are independent of the live \fBSprite\fP\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP \fBBone\fP name, ID, \fBBone\fP or bound \fBPart\fP in this \fBSprite\fP's current rig (\fBrig_bone_references\fP)\&. 
+.br
+\fIspace\fP Integer coordinate-space constant: \fR\fBpdg\&.animationSpace_Local\fP\fP (parent frame), \fR\fBpdg\&.animationSpace_Rig\fP\fP, or \fR\fBpdg\&.animationSpace_World\fP\fP (owning layer)\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+An object with x, y, rotation, scaleX, scaleY, and alpha; see \fBanimation_pose_snapshot\fP\&.
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Call \fBenableAnimationPose()\fP successfully before using this method\&.
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBgetAnimationBoneNames()\fP, \fBgetAnimationPose()\fP
+.RE
+.PP
+\fBHandle selection\fP
+.RS 4
+See \fBrig_bone_references\fP for ownership and lifetime rules\&.
+.RE
+.PP
+\fBHandle selection\fP
+.RS 4
+See \fBrig_bone_references\fP for ownership and lifetime rules\&.
+.RE
+.PP
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRname:\fP \fRstring\fP or \fRnumber\fP uint or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&.
+.RE
+.PP
+Evaluates the current pose, including overrides and controllers\&. Unknown names, unavailable poses, and invalid spaces throw\&. Returned values are independent of the live \fBSprite\fP\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP \fBBone\fP name, ID, \fBBone\fP or bound \fBPart\fP in this \fBSprite\fP's current rig (\fBrig_bone_references\fP)\&. 
+.br
+\fIspace\fP Integer coordinate-space constant: \fR\fBpdg\&.animationSpace_Local\fP\fP (parent frame), \fR\fBpdg\&.animationSpace_Rig\fP\fP, or \fR\fBpdg\&.animationSpace_World\fP\fP (owning layer)\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+An object with x, y, rotation, scaleX, scaleY, and alpha; see \fBanimation_pose_snapshot\fP\&.
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Call \fBenableAnimationPose()\fP successfully before using this method\&.
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBgetAnimationBoneNames()\fP, \fBgetAnimationPose()\fP
+.RE
+.PP
+\fBHandle selection\fP
+.RS 4
+See \fBrig_bone_references\fP for ownership and lifetime rules\&.
 .RE
 .PP
 
@@ -2559,105 +2640,6 @@ Call \fBenableAnimationPose()\fP successfully before using this method\&.
 .RE
 .PP
 
-.SS "\fBFABRIKResult\fP getAnimationFABRIKResult (uint id)"
-
-.PP
-Return the latest FABRIK solve diagnostics\&. See \fBprocedural_fabrik_options\fP\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIid\fP Controller ID returned by registration\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-An independent value describing the controller\&. 
-.RE
-.PP
-
-.SS "\fBAnimationIKResult\fP getAnimationIKResult (uint id)"
-
-.PP
-Copy the latest IK solve result\&. Refreshes the pose first\&. Throws for an unknown IK ID or a controller whose last evaluation failed; \fBgetAnimationModifierError()\fP exposes the diagnostic\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIid\fP ID returned by \fBaddAnimationIK()\fP\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-An independent result object described below\&.
-.RE
-.PP
-
-.PP
-\fBIK result fields\fP
-.RS 4
-Field  Meaning  \fRreachError\fP  Remaining target distance in the owning-layer coordinates\&.  \fRreachable\fP  Whether the resulting tip reaches the target within tolerance\&.  \fRclamped\fP  Whether the target was clamped to available reach\&.  \fRlimited\fP  Whether joint-angle limits constrained the solve\&.  \fRstretched\fP  Whether allowed stretch extended a segment\&.  
-.RE
-.PP
-
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetAnimationIKTarget()\fP, \fBgetAnimationModifierError()\fP 
-.RE
-.PP
-
-.SS "\fBAnimationJiggleOptions\fP getAnimationJiggleOptions (uint id)"
-
-.PP
-Return an independent configuration record\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIid\fP Controller ID returned by registration\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-An independent value describing the controller\&. 
-.RE
-.PP
-
-.SS "\fBJiggleResult\fP getAnimationJiggleResult (uint id)"
-
-.PP
-Return the most recently evaluated jiggle diagnostics\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIid\fP Controller ID returned by registration\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-An independent value describing the controller\&. 
-.RE
-.PP
-
-.SS "\fBJiggleState\fP getAnimationJiggleState (uint id)"
-
-.PP
-Return an independent numerical state snapshot\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIid\fP Controller ID returned by registration\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-An independent value describing the controller\&. 
-.RE
-.PP
-
 .SS "string getAnimationModifierError (uint id)"
 
 .PP
@@ -2676,126 +2658,6 @@ An empty string if no failure is recorded, otherwise the failure text\&. Throws 
 \fBSee also\fP
 .RS 4
 \fBaddAnimationModifier()\fP, \fBremoveAnimationModifier()\fP 
-.RE
-.PP
-
-.SS "\fBAnimationPhysicsDriveSettings\fP getAnimationPhysicsDriveSettings (string bone)"
-
-.PP
-Copy one physical bone's configured drive settings\&. 
-.PP
-\fBParameters\fP
-.RS 4
-\fIbone\fP Required included bone name or ID; no subtree or whole-rig query\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-Independent \fRsettings record\fP, or null when unconfigured\&. Stored settings remain available in every mode\&. Missing rigs or unmapped bones throw\&. 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetAnimationPhysicsDriveSettings()\fP 
-.RE
-.PP
-
-.SS "\fBAnimationPhysicsDriveSettings\fP getAnimationPhysicsDriveSettings (uint bone)"
-
-.PP
-Copy one physical bone's configured drive settings\&. 
-.PP
-\fBParameters\fP
-.RS 4
-\fIbone\fP Required included bone name or ID; no subtree or whole-rig query\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-Independent \fRsettings record\fP, or null when unconfigured\&. Stored settings remain available in every mode\&. Missing rigs or unmapped bones throw\&. 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetAnimationPhysicsDriveSettings()\fP 
-.RE
-.PP
-
-.SS "int getAnimationPhysicsMode (string bone = \fRundefined\fP, boolean includeDescendants = \fRfalse\fP)"
-
-.PP
-Query the actual control mode of a skeleton selection\&. 
-.PP
-\fBParameters\fP
-.RS 4
-\fIbone\fP \fBBone\fP name or ID; omit for the whole rig\&. 
-.br
-\fIincludeDescendants\fP Include descendants; default false\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-Common AnimationPhysicsMode, or animationPhysics_Mixed\&. Recovery reports Driven until it completes\&. A manual drive remains Dynamic in this rig query\&. Missing rigs and empty selections throw\&. 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetAnimationPhysicsMode()\fP 
-.RE
-.PP
-
-.SS "int getAnimationPhysicsMode (uint bone = \fRundefined\fP, boolean includeDescendants = \fRfalse\fP)"
-
-.PP
-Query the actual control mode of a skeleton selection\&. 
-.PP
-\fBParameters\fP
-.RS 4
-\fIbone\fP \fBBone\fP name or ID; omit for the whole rig\&. 
-.br
-\fIincludeDescendants\fP Include descendants; default false\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-Common AnimationPhysicsMode, or animationPhysics_Mixed\&. Recovery reports Driven until it completes\&. A manual drive remains Dynamic in this rig query\&. Missing rigs and empty selections throw\&. 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetAnimationPhysicsMode()\fP 
-.RE
-.PP
-
-.SS "uint getAnimationPhysicsRoot ()"
-
-.PP
-Read the selected physical root bone ID\&. 
-.PP
-\fBReturns\fP
-.RS 4
-Current rig bone ID, using automatic selection when no override exists\&. Requires an enabled pose; does not require a physical rig\&. 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetAnimationPhysicsRoot()\fP 
-.RE
-.PP
-
-.SS "Array getAnimationPhysicsSetupWarnings ()"
-
-.PP
-Copy diagnostics from the last successful generated setup\&. Reports reference-artwork inference, missing artwork, skipped segments and any 1 mm root fallback\&. Geometry remains inspectable through each \fBPart\fP's \fBCollider\fP\&. Failed setup preserves the previous diagnostics\&. Rig replacement clears them\&. 
-.PP
-\fBReturns\fP
-.RS 4
-Independent array of diagnostic strings; empty before generated setup\&. 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetupPhysicsFromAnimationRig()\fP 
 .RE
 .PP
 
@@ -2940,9 +2802,14 @@ returns the progress of the current animation blend (0\&.0 to 1\&.0) The value i
 .PP
 Get animated controls for a bone in the current rig\&. 
 .PP
+\fBNote\fP
+.RS 4
+Parameter \fRname:\fP \fRstring\fP or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&.
+.RE
+.PP
 \fBParameters\fP
 .RS 4
-\fIname\fP Authored bone name; unknown names throw\&. 
+\fIname\fP Authored bone name, \fBBone\fP or directly bound \fBPart\fP in this \fBSprite\fP; unknown names and invalid handles throw\&. See \fBrig_bone_references\fP\&. 
 .RE
 .PP
 \fBReturns\fP
@@ -2984,6 +2851,22 @@ Enable the \fBSprite\fP's animation pose first\&. Handles become invalid when th
 \fBSee also\fP
 .RS 4
 \fBBone\fP, \fBgetAnimationBoneNames()\fP 
+.RE
+.PP
+
+.SS "\fBCameraFacing\fP getCameraFacing ()"
+
+.PP
+Read this \fBSprite\fP's apparent artwork viewpoint\&. 
+.PP
+\fBReturns\fP
+.RS 4
+An independent object containing yaw and pitch in radians\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetCameraFacing()\fP 
 .RE
 .PP
 
@@ -3042,6 +2925,17 @@ use \fBSpriteLayer\&.layerToPortRect()\fP to convert to drawing coordinates\&.
 .RE
 .PP
 
+.SS "object getIKControllers ()"
+
+.PP
+Enumerate current registrations, including restored built-in chains\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Independent array of retained controller handles\&. 
+.RE
+.PP
+
 .SS "\fBSpriteLayer\fP getLayer ()"
 
 .PP
@@ -3089,7 +2983,56 @@ opacity, 1\&.0 being complete opaque and 0\&.0 being completely transparent
 .SS "\fBPart\fP getPart (uint id)"
 
 .PP
-Find an owned \fBPart\fP by ID\&. 
+Find an owned \fBPart\fP by ID\&.
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRid:\fP \fRnumber\fP uint or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&.
+.RE
+.PP
+Find an owned \fBPart\fP by ID\&.
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRid:\fP \fRnumber\fP uint or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&.
+.RE
+.PP
+\fBHandle selection\fP
+.RS 4
+See \fBrig_bone_references\fP for ownership and lifetime rules\&.
+.RE
+.PP
+\fBHandle selection\fP
+.RS 4
+Also accepts \fBBone\fP and same-owner \fBPart\fP handles; see \fBrig_bone_references\fP\&. 
+.RE
+.PP
+\fBParameters\fP
+.RS 4
+\fIid\fP ID returned by \fBPart\&.getId()\fP, scoped to this \fBSprite\fP\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+The matching \fBPart\fP, or null if the ID is absent\&.
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBfindPart()\fP, \fBgetPartNames()\fP    
+.RE
+.PP
+\fBHandle selection\fP
+.RS 4
+See \fBrig_bone_references\fP for ownership and lifetime rules\&.
+.RE
+.PP
+\fBHandle selection\fP
+.RS 4
+Also accepts \fBBone\fP and same-owner \fBPart\fP handles; see \fBrig_bone_references\fP\&. 
+.RE
 .PP
 \fBParameters\fP
 .RS 4
@@ -3136,6 +3079,194 @@ A new array of strings in \fBPart\fP creation order\&. Editing it does not renam
 \fBSee also\fP
 .RS 4
 \fBfindPart()\fP, \fBgetPartCount()\fP 
+.RE
+.PP
+
+.SS "Array getRigObjectNames ()"
+
+.PP
+List current binding names\&. 
+.PP
+\fBReturns\fP
+.RS 4
+A new array of strings in binding-ID order, or an empty array when pose access is disabled\&. IDs belong to this rig and should not be reused after replacing it\&.
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBenableAnimationPose()\fP, \fBgetRigObjectTransform()\fP 
+.RE
+.PP
+
+.SS "\fBAnimationTransform\fP getRigObjectTransform (string name, int space = \fR\fBanimationSpace_Local\fP\fP)"
+
+.PP
+Copy an evaluated binding transform\&. Evaluates the current pose, including overrides and controllers\&. Unknown names, unavailable poses, and invalid spaces throw\&. Returned values are independent of the live \fBSprite\fP\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP Exact binding name returned by \fBgetRigObjectNames()\fP\&. 
+.br
+\fIspace\fP Integer coordinate-space constant: \fR\fBpdg\&.animationSpace_Local\fP\fP (parent frame), \fR\fBpdg\&.animationSpace_Rig\fP\fP, or \fR\fBpdg\&.animationSpace_World\fP\fP (owning layer)\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+An object with x, y, rotation, scaleX, scaleY, and alpha; see \fBanimation_pose_snapshot\fP\&.
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Call \fBenableAnimationPose()\fP successfully before using this method\&.
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBgetRigObjectNames()\fP, \fBgetAnimationPose()\fP 
+.RE
+.PP
+
+.PP
+References \fBpdg::animationSpace_Local\fP\&.
+.SS "\fBRigPhysicsDriveSettings\fP getRigPhysicsDriveSettings (string bone)"
+
+.PP
+Copy one physical bone's configured drive settings\&. 
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRbone:\fP \fRstring\fP or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&.
+.RE
+.PP
+\fBParameters\fP
+.RS 4
+\fIbone\fP Required included bone name, ID, \fBBone\fP or bound \fBPart\fP (\fBrig_bone_references\fP); no subtree or whole-rig query\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Independent \fRsettings record\fP, or null when unconfigured\&. Stored settings remain available in every mode\&. Missing rigs or unmapped bones throw\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetRigPhysicsDriveSettings()\fP 
+.RE
+.PP
+
+.SS "\fBRigPhysicsDriveSettings\fP getRigPhysicsDriveSettings (uint bone)"
+
+.PP
+Copy one physical bone's configured drive settings\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIbone\fP Required included bone name, ID, \fBBone\fP or bound \fBPart\fP (\fBrig_bone_references\fP); no subtree or whole-rig query\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Independent \fRsettings record\fP, or null when unconfigured\&. Stored settings remain available in every mode\&. Missing rigs or unmapped bones throw\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetRigPhysicsDriveSettings()\fP 
+.RE
+.PP
+
+.SS "int getRigPhysicsMode (string bone = \fRundefined\fP, boolean includeDescendants = \fRfalse\fP)"
+
+.PP
+Query the actual control mode of a skeleton selection\&. 
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRbone:\fP \fRstring\fP or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&.
+.RE
+.PP
+\fBParameters\fP
+.RS 4
+\fIbone\fP \fBBone\fP name, ID, \fBBone\fP or bound \fBPart\fP (\fBrig_bone_references\fP); omit for the whole rig\&. 
+.br
+\fIincludeDescendants\fP Include descendants; default false\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Common RigPhysicsMode, or rigPhysics_Mixed\&. Recovery reports Driven until it completes\&. A manual drive remains Dynamic in this rig query\&. Missing rigs and empty selections throw\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetRigPhysicsMode()\fP 
+.RE
+.PP
+
+.SS "int getRigPhysicsMode (uint bone = \fRundefined\fP, boolean includeDescendants = \fRfalse\fP)"
+
+.PP
+Query the actual control mode of a skeleton selection\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIbone\fP \fBBone\fP name, ID, \fBBone\fP or bound \fBPart\fP (\fBrig_bone_references\fP); omit for the whole rig\&. 
+.br
+\fIincludeDescendants\fP Include descendants; default false\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Common RigPhysicsMode, or rigPhysics_Mixed\&. Recovery reports Driven until it completes\&. A manual drive remains Dynamic in this rig query\&. Missing rigs and empty selections throw\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetRigPhysicsMode()\fP 
+.RE
+.PP
+
+.SS "uint getRigPhysicsRoot ()"
+
+.PP
+Read the selected physical root bone ID\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Current rig bone ID, using automatic selection when no override exists\&. Requires an enabled pose; does not require a physical rig\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetRigPhysicsRoot()\fP 
+.RE
+.PP
+
+.SS "int getRigPhysicsRootMode ()"
+
+.PP
+Read the physical root's frame policy\&. 
+.PP
+\fBReturns\fP
+.RS 4
+rigRoot_Fixed or rigRoot_Follow\&. Throws without an enabled physical rig\&. 
+.RE
+.PP
+
+.SS "Array getRigPhysicsSetupWarnings ()"
+
+.PP
+Copy diagnostics from the last successful generated setup\&. Reports reference-artwork inference, missing artwork, skipped segments and any 1 mm root fallback\&. Geometry remains inspectable through each \fBPart\fP's \fBCollider\fP\&. Failed setup preserves the previous diagnostics\&. Rig replacement clears them\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Independent array of diagnostic strings; empty before generated setup\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetupRigPhysics()\fP 
 .RE
 .PP
 
@@ -3238,6 +3369,58 @@ check if a sprite has a particular SCML animation by name
 
 .PP
 returns true if the sprite has the specified attach point 
+.SS "boolean hasProceduralRig ()"
+
+.PP
+Report whether this \fBSprite\fP owns a native procedural skeleton\&. 
+.PP
+\fBReturns\fP
+.RS 4
+True for a procedural rig, false otherwise\&. 
+.RE
+.PP
+
+.SS "boolean hasRigPhysics ()"
+
+.PP
+Test whether this \fBSprite\fP has a physical rig assembly\&. 
+.PP
+\fBReturns\fP
+.RS 4
+True while a physical rig is attached, including in Kinematic mode and during recovery before removal\&. The \fBSprite\fP's own physics body may be present without a physical rig\&.
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetupRigPhysics()\fP, \fBremoveRigPhysics()\fP 
+.RE
+.PP
+
+.SS "boolean hitTestInCamera (\fBPoint\fP point, \fBCamera\fP camera)"
+
+.PP
+Test this \fBSprite\fP's geometry through its effective camera\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIpoint\fP Pointer location in the \fBSprite\fP's \fBPort\fP coordinates\&. 
+.br
+\fIcamera\fP Explicit camera; must be the layer's effective camera\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+True for an eligible geometric hit; false for a detached \fBSprite\fP, another camera, disabled input, hidden layer/view, or a point outside the Port/viewport\&.
+.RE
+.PP
+Uses the existing mouse-detection mode and authoritative geometry, including layer transforms, camera zoom/rotation and layer parallax\&. Click subscriptions and scene/layer hover gates do not affect queries\&. Nonfinite points and an invalid camera throw\&. The query does not emit events or alter hover/pressed targets\&. 
+.PP
+\fBSee also\fP
+.RS 4
+\fBPort\&.getSpriteAt()\fP, \fBSprite\&.setMouseDetectMode()\fP 
+.RE
+.PP
+
 .SS "boolean isAnimationDrawingSupported ()"
 
 .PP
@@ -3254,64 +3437,10 @@ True in GUI-capable builds; false in headless builds\&. This does not test wheth
 .RE
 .PP
 
-.SS "boolean isAnimationJiggleEnabled (uint id)"
-
-.PP
-Return whether jiggle is enabled\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIid\fP Controller ID returned by registration\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-An independent value describing the controller\&. 
-.RE
-.PP
-
 .SS "boolean isAnimationPaused ()"
 
 .PP
 returns true if the animation is currently paused 
-.SS "boolean isAnimationPhysicsEnabled ()"
-
-.PP
-Test for an active physical animation rig\&. 
-.PP
-\fBReturns\fP
-.RS 4
-True while a physical rig is attached to this \fBSprite\fP\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetupAnimationPhysics()\fP, \fBdisableAnimationPhysics()\fP 
-.RE
-.PP
-
-.SS "boolean isAnimationPhysicsPartAttached (\fBPart\fP part)"
-
-.PP
-Check whether a \fBPart\fP contributes to this \fBSprite\fP's physical assembly\&. 
-.PP
-\fBParameters\fP
-.RS 4
-\fIpart\fP \fBPart\fP to query\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-True for a registered skeletal or accessory \fBPart\fP; false for a detached \fBPart\fP, another \fBSprite\fP's \fBPart\fP, or a disabled rig\&. 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBattachAnimationPhysicsPart()\fP, \fBdetachAnimationPhysicsPart()\fP 
-.RE
-.PP
-
 .SS "boolean isAnimationPlaying ()"
 
 .PP
@@ -3368,24 +3497,31 @@ References \fBSprite()\fP\&.
 
 .PP
 returns true if the sprite is currently blending between animations 
+.SS "boolean isRigPhysicsPartAttached (\fBPart\fP part)"
+
+.PP
+Check whether a \fBPart\fP contributes to this \fBSprite\fP's physical assembly\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIpart\fP \fBPart\fP to query\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+True for a registered skeletal or accessory \fBPart\fP; false for a detached \fBPart\fP, another \fBSprite\fP's \fBPart\fP, or a disabled rig\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBattachRigPhysicsPart()\fP, \fBdetachRigPhysicsPart()\fP 
+.RE
+.PP
+
 .SS "boolean isSpriterCollisionActive (string boxName)"
 
 .PP
 check if a Spriter collision box is active 
-.SS "void kickAnimationJiggle (uint id, \fBAnimationJiggleKick\fP kick)"
-
-.PP
-Add angular or target velocity\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIid\fP Controller ID returned by registration\&. 
-.br
-\fIkick\fP Chain joint plus angularVelocity, or target velocityX/velocityY in world units/second\&. 
-.RE
-.PP
-
 .SS "\fBSprite\fP moveBehind (\fBSprite\fP sprite)"
 
 .PP
@@ -3632,32 +3768,6 @@ These happen when this sprite finishes a particular frame animation sequence and
 .RE
 .PP
 
-.SS "\fBIEventHandler\fP onAnimationPhysicsRecoveryComplete (function func)"
-
-.PP
-Register a callback for completed physical recovery selections\&. 
-.PP
-\fBNote\fP
-.RS 4
-Parameter \fRfunc:\fP \fBSpriteRecoveryEventCallback\fP\&.
-.RE
-.PP
-\fBParameters\fP
-.RS 4
-\fIfunc\fP Synchronous callback receiving the animation event with actingSprite, inLayer, id, bone, wholeRig, includeDescendants, mode, bodyCount and disabled\&. Return true to mark handled; false permits further propagation\&. Retain the returned handler to remove it with removeHandler(handler, eventType_SpriteAnimate)\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-Registered \fBIEventHandler\fP\&. 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetAnimationPhysicsMode()\fP, \fBdisableAnimationPhysics()\fP 
-.RE
-.PP
-
 .SS "\fBIEventHandler\fP onCollideSprite (function func)"
 
 .PP
@@ -3817,6 +3927,48 @@ This happens whenever this sprite completes a fade out over time done by a call 
 .RE
 .PP
 
+.SS "\fBIEventHandler\fP onIKTargetObstructed (function func)"
+
+.PP
+Receive an endpoint obstruction transition\&. 
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRfunc:\fP \fBSpriteIKTargetEventCallback\fP\&.
+.RE
+.PP
+\fBParameters\fP
+.RS 4
+\fIfunc\fP Synchronous event callback; the fields match \fBonIKTargetReached()\fP\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+An event handler subscription\&.
+.RE
+.PP
+Reason 1 denotes a limiting \fBJoint\fP, 2 denotes joints locked by shorter active IK prefixes, and 3 denotes physical contact with no positional progress for at least 0\&.25 simulation seconds\&. Sensors do not count as physical contact\&. This is a transition event rather than a per-frame contact notification\&. 
+.SS "\fBIEventHandler\fP onIKTargetReached (function func)"
+
+.PP
+Receive an endpoint arrival transition\&. 
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRfunc:\fP \fBSpriteIKTargetEventCallback\fP\&.
+.RE
+.PP
+\fBParameters\fP
+.RS 4
+\fIfunc\fP Synchronous callback receiving the \fBSprite\fP animation event plus partId, targetX, targetY, positionError and reason\&. Return true if handled\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+An event handler subscription\&.
+.RE
+.PP
+Reason 0 denotes arrival\&. Target coordinates and error use world units\&. Events are generated only when the \fBSprite\fP has animation-event handlers\&. Subscribe before starting motion\&. Arrival follows the resulting pose, independently of a completed target trajectory\&. 
 .SS "\fBIEventHandler\fP onMouseClick (function func)"
 
 .PP
@@ -3881,15 +4033,25 @@ if you are just looking for a click on a sprite-base button, see \fBonMouseClick
 .SS "\fBIEventHandler\fP onMouseEnter (function func)"
 
 .PP
-set event handler for mouse pointer entering this sprite (\fINOT IMPLEMENTED\fP) 
+Register a handler for the mouse pointer entering this sprite\&. 
 .PP
 \fBNote\fP
 .RS 4
 Parameter \fRfunc:\fP \fBSpriteTouchNotificationCallback\fP\&.
 .RE
 .PP
-Only works if you first call setWantsMouseOverEvents(true)\&.
+The handler receives a \fBSpriteTouchEvent\fP\&. Enable hover on the \fBSpriteLayer\fP with SpriteLayer\&.setHoverEnabled(true) and on this sprite with setWantsMouseOverEvents(true)\&. For scene-owned layers, scene input and hover must also be enabled; both are enabled by default\&. \fBCamera\fP and layer input gates still apply\&. Touch contacts do not generate mouse-hover events\&.
 
+.PP
+\fBParameters\fP
+.RS 4
+\fIfunc\fP Function receiving the \fBSpriteTouchEvent\fP\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+The registered \fBIEventHandler\fP, for use when removing the handler\&. 
+.RE
 .PP
 \fBSee also\fP
 .RS 4
@@ -3900,24 +4062,31 @@ Only works if you first call setWantsMouseOverEvents(true)\&.
 
 .PP
 \fBSpriteTouchEvent\fP 
-
-.PP
-\fBIEventHandler\fP
 .RE
 .PP
 
 .SS "\fBIEventHandler\fP onMouseLeave (function func)"
 
 .PP
-set event handler for mouse pointer leaving this sprite (\fINOT IMPLEMENTED\fP) 
+Register a handler for the mouse pointer leaving this sprite\&. 
 .PP
 \fBNote\fP
 .RS 4
 Parameter \fRfunc:\fP \fBSpriteTouchNotificationCallback\fP\&.
 .RE
 .PP
-Only works if you first call setWantsMouseOverEvents(true)\&.
+The handler receives a \fBSpriteTouchEvent\fP\&. Enable hover on the \fBSpriteLayer\fP with SpriteLayer\&.setHoverEnabled(true) and on this sprite with setWantsMouseOverEvents(true)\&. For scene-owned layers, scene input and hover must also be enabled; both are enabled by default\&. \fBCamera\fP and layer input gates still apply\&. Touch contacts do not generate mouse-hover events\&.
 
+.PP
+\fBParameters\fP
+.RS 4
+\fIfunc\fP Function receiving the \fBSpriteTouchEvent\fP\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+The registered \fBIEventHandler\fP, for use when removing the handler\&. 
+.RE
 .PP
 \fBSee also\fP
 .RS 4
@@ -3928,9 +4097,66 @@ Only works if you first call setWantsMouseOverEvents(true)\&.
 
 .PP
 \fBSpriteTouchEvent\fP 
+.RE
+.PP
+
+.SS "\fBIEventHandler\fP onMouseMove (function func)"
 
 .PP
-\fBIEventHandler\fP
+Subscribe to hover movement over this \fBSprite\fP\&. 
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRfunc:\fP \fBSpriteTouchNotificationCallback\fP\&.
+.RE
+.PP
+\fBParameters\fP
+.RS 4
+\fIfunc\fP Synchronous callback receiving a \fBSpriteTouchNotification\fP\&. Return true to consume pointer delivery, or false to permit propagation\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Handler token; removeHandler(token, eventType_SpriteTouch) disconnects it\&.
+.RE
+.PP
+\fBPointer delivery and propagation\fP
+.RS 4
+Eligible hits are visited front to back across scenes, layers and Sprites, with legacy layers behind scenes\&. For each hit, SpriteTouch handlers run on the \fBSprite\fP, then its layer, then its \fBScene\fP, then global \fBEventManager\fP SpriteTouch handlers\&. The first handler returning true stops bubbling and delivery to lower hits\&. When every handler returns false, the raw event remains unconsumed\&. Raw handlers retain their existing registration order; ones reached before \fBSprite\fP routing can consume it\&. \fBInputManager\fP normalized samples are fed before raw dispatch, so \fBSprite\fP consumption does not cancel action-context input\&.
+.RE
+.PP
+Hover requires the scene gate, explicit layer gate and \fBSprite\fP mouse-over opt-in\&. The first eligible mouse sample sends touch_MouseEnter followed by touch_MouseMove; continuing samples send only touch_MouseMove\&. Moving off, \fBPort\fP exit, view changes, disabled gates and newly consuming foreground hits cause touch_MouseLeave\&. Previously hovered lower targets receive leave cleanup even when a foreground hit consumes the new sample\&. Leave return values do not block that cleanup\&. Each draw reconciles stationary hover without generating extra move notifications\&. Layer preferences survive scene gate changes\&. Touch contacts do not synthesize hover\&. Focus loss/suspension closes hover with cancelled:true and clears pressed targets\&.
+
+.PP
+Mouse down/up recipients follow the same hit order and consumption rules\&. Clicks require matching Sprite/layer/camera, source \fBPort\fP, button and touch contact across down/up\&. A release without a matching press or a cancelled release cannot click\&. There is no implicit drag capture; release outside the target clears the press without a click\&. Enter/move and up/click pairs complete for the current recipient; consumption prevents delivery to later hits\&. Callback removal/disposal is checked before delivering to queued targets\&. New targets introduced during a callback participate in subsequent samples\&.
+
+.PP
+Both generic and convenience handlers receive mousePos in \fBPort\fP coordinates, cameraPos through the hit camera, layerPos with layer parallax, the camera, source port, touchedSprite/inLayer, button/modifiers and cancellation/contact fields\&. Leave uses the exiting pointer position; when a layer changes camera its previous hover association supplies the camera and last layer position\&.
+
+.PP
+\fBNote\fP
+.RS 4
+Requires graphics\&. Enable the layer and \fBSprite\fP opt-ins before expecting hover\&. 
+.PP
+.nf
+const layer = scene\&.createSpriteLayer();
+layer\&.setHoverEnabled(true);
+const sprite = layer\&.createSprite()\&.setSize(40, 40);
+sprite\&.setWantsMouseOverEvents(true);
+sprite\&.onMouseEnter(function(event) { console\&.log('enter'); return false; });
+sprite\&.onMouseMove(function(event) { console\&.log(event\&.layerPos); return true; });
+sprite\&.onMouseLeave(function(event) { console\&.log('leave'); return false; });
+scene\&.setHoverEnabled(false); // Suppress all owned layers\&.
+scene\&.setHoverEnabled(true);  // Restore their individual preferences\&.
+
+.fi
+.PP
+ 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBonMouseEnter()\fP, \fBonMouseLeave()\fP, \fBSpriteLayer\&.onMouseMove()\fP 
 .RE
 .PP
 
@@ -4018,6 +4244,32 @@ This happens whenever this sprite moves into the visible area of the port the la
 .RE
 .PP
 
+.SS "\fBIEventHandler\fP onRigPhysicsRecoveryComplete (function func)"
+
+.PP
+Register a callback for completed physical recovery selections\&. 
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRfunc:\fP \fBSpriteRecoveryEventCallback\fP\&.
+.RE
+.PP
+\fBParameters\fP
+.RS 4
+\fIfunc\fP Synchronous callback receiving the animation event with actingSprite, inLayer, id, bone, wholeRig, includeDescendants, mode, bodyCount and disabled\&. Return true to mark handled; false permits further propagation\&. Retain the returned handler to remove it with removeHandler(handler, eventType_SpriteAnimate)\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Registered \fBIEventHandler\fP\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetRigPhysicsMode()\fP, \fBremoveRigPhysics()\fP 
+.RE
+.PP
+
 .SS "pauseAnimation ()"
 
 .PP
@@ -4048,18 +4300,6 @@ No value\&.
 .RE
 .PP
 
-.SS "void removeAnimationJiggle (uint id)"
-
-.PP
-Remove a jiggle controller\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIid\fP Controller ID returned by registration\&. 
-.RE
-.PP
-
 .SS "removeAnimationModifier (uint id)"
 
 .PP
@@ -4068,7 +4308,7 @@ Remove a modifier or IK controller\&. Releases its callback and diagnostic\&. Un
 .PP
 \fBParameters\fP
 .RS 4
-\fIid\fP ID returned by \fBaddAnimationModifier()\fP or \fBaddAnimationIK()\fP\&.
+\fIid\fP ID returned by \fBaddAnimationModifier()\fP\&.
 .RE
 .PP
 \fBReturns\fP
@@ -4082,6 +4322,19 @@ No value\&.
 .RE
 .PP
 
+.SS "removeBone (string name, boolean includeDescendants = \fRfalse\fP)"
+
+.PP
+Remove a procedural \fBBone\fP and optionally its descendants\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP Existing \fBBone\fP name\&. 
+.br
+\fIincludeDescendants\fP Default false; without it, removing a \fBBone\fP with children throws\&.
+.RE
+.PP
+The topology-edit lifetime and physics restrictions of \fBcreateBone()\fP apply\&. 
 .SS "removeCharacterMap (string mapName)"
 
 .PP
@@ -4093,7 +4346,7 @@ Remove this owner’s collider\&. Idempotent\&. Restores shared NoCollider, remo
 .SS "boolean removePart (uint id)"
 
 .PP
-Remove an owned \fBPart\fP\&. Detaches any mounted Sprites in this \fBPart\fP's descendant chain\&. Direct child Parts stay owned by the \fBSprite\fP and lose this explicit parent\&. Retained references to the removed \fBPart\fP remain valid, keep local state, and stop automatic updates; its bindings and physics body are detached\&. Removing a mapped physical-rig \fBPart\fP requires \fBdisableAnimationPhysics()\fP first; otherwise this operation throws without changing the graph\&.
+Remove an owned \fBPart\fP\&. Detaches any mounted Sprites in this \fBPart\fP's descendant chain\&. Direct child Parts stay owned by the \fBSprite\fP and lose this explicit parent\&. Retained references to the removed \fBPart\fP remain valid, keep local state, and stop automatic updates; its bindings and physics body are detached\&. Removing a mapped physical-rig \fBPart\fP requires \fBremoveRigPhysics()\fP first; otherwise this operation throws without changing the graph\&.
 
 .PP
 \fBParameters\fP
@@ -4115,7 +4368,7 @@ True if the \fBPart\fP existed and was removed; false for an absent ID\&.
 .SS "removePhysicsBody ()"
 
 .PP
-Detach the optional physics body\&. Restores the physics property to \fBPhysicsBody\&.NoPhysics\fP\&. A retained body keeps its state, loses its owner/solver, and can be advanced with \fBPhysicsBody\&.step()\fP\&. Calling when no body exists is harmless\&.
+Detach the optional physics body\&. Restores the physics property to \fBPhysicsBody\&.NoPhysics\fP\&. A retained body keeps its state and loses its owner, solver and simulation clock\&. It no longer advances\&. Calling when no body exists is harmless\&.
 
 .PP
 \fBReturns\fP
@@ -4125,22 +4378,48 @@ No value\&.
 .PP
 \fBSee also\fP
 .RS 4
-\fBsetupPhysicsBody()\fP, \fBPhysicsBody::step()\fP 
+\fBsetupPhysicsBody()\fP, \fBScene::advance()\fP 
 .RE
 .PP
 
-.SS "void resetAnimationJiggle (uint id)"
+.SS "removeRig ()"
 
 .PP
-Reseed jiggle from the desired pose or target\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
+Remove the pose rig, physics, and associated Bone/IK controls\&. Artwork Parts survive unbound\&. Retained \fBAnimationRig\fP handles become detached assets; edits to them no longer affect the \fBSprite\fP\&. \fBSprite::rig\fP returns \fBpdg\&.NoRig\fP\&. Removing a Spriter pose rig leaves its original imported entity playback intact\&. 
+.SS "removeRigPhysics (number recoveryTime = \fR0\&.5\fP, int direction = \fR\fBrotationDirection_AsSpecified\fP\fP)"
+
+.PP
+Recover animation control before removing the physical rig\&. Uses the same collision-aware recovery as \fBsetRigPhysicsMode()\fP, defaulting to 0\&.5 seconds\&. The rig and its colliders remain active until recovery actually completes; \fBhasRigPhysics()\fP remains true meanwhile\&. Blocked or force-limited recovery may take longer than the requested duration\&. A new mode command cancels pending removal\&. Zero removes the rig immediately\&.
+
+.PP
+On completion, restores the \fBSprite\fP body's saved mode and collision filter and transfers the selected root body's linear/angular velocity\&. The explicit or generated rig's current total mass transfers to the single \fBSprite\fP body, keeping that body's previous single-body inertia\&. This is not a momentum-conserving merge\&. Mapped colliders and joints detach; retained mapped Parts remain body-free, and retained body handles stop contributing mass\&. Emits action_RigPhysicsRecoveryComplete with disabled true after teardown\&. Calling without an active rig is harmless\&.
 
 .PP
 \fBParameters\fP
 .RS 4
-\fIid\fP Controller ID returned by registration\&. 
+\fIrecoveryTime\fP Finite nonnegative seconds; default 0\&.5, zero for immediate teardown\&. 
+.br
+\fIdirection\fP Rotation route; default rotationDirection_AsSpecified\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Call outside animation modifiers and locked physics callbacks\&. Release any manual or \fBPart\fP IK drives explicitly before removal\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetRigPhysicsMode()\fP, \fBhasRigPhysics()\fP 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+No value\&. 
 .RE
 .PP
 
+.PP
+References \fBpdg::rotationDirection_AsSpecified\fP\&.
 .SS "resumeAnimation ()"
 
 .PP
@@ -4254,7 +4533,7 @@ Imported SCML animations retain their shared model, selected entity/clip, floati
 Complete saves embed the imported document and its images and can load without the source files\&. Embedded XML is compressed losslessly with zlib when that makes it smaller; decompression is automatic\&. Documents are limited to 64 MiB before compression, and corrupt payloads or mismatched lengths cause a load error\&. External-reference saves omit the XML, resolve the original document path and verify that its contents have not changed; images use the selected resource policy\&. Missing or changed dependencies cause a load error\&.
 
 .PP
-Initial records preserve \fBCollider\fP shapes and shape IDs, frame/animation-source options, material overrides, collision filters, sensor/enabled state and contact-event opt-in\&. Compound-body associations, all \fBPhysicsConstraint\fP types, linked IK limits and active physical \fBPart\fP IK controllers resolve after all owners exist\&. Captured IK offsets and sampled drives survive; offsets are not recaptured from a deformed pose\&. Geometry is stored in both resource modes; frame images follow the resource policy\&. Restored colliders receive new process-wide IDs\&. Body angular-speed break thresholds, reference identities and notification latches also survive\&. Relative references must belong to the saved graph; a reported excursion does not repeat on restore\&. Native \fBPhysicsBody\fP break callbacks must be cleared before saving\&.
+Initial records preserve \fBCollider\fP shapes and shape IDs, frame/animation-source options, material overrides, collision filters, sensor/enabled state and contact-event opt-in\&. Compound-body associations, all \fBJoint\fP types, linked IK limits and active physical \fBPart\fP IK controllers resolve after all owners exist\&. Captured IK offsets and sampled drives survive; offsets are not recaptured from a deformed pose\&. Geometry is stored in both resource modes; frame images follow the resource policy\&. Restored colliders receive new process-wide IDs\&. Body angular-speed break thresholds, reference identities and notification latches also survive\&. Relative references must belong to the saved graph; a reported excursion does not repeat on restore\&. Native \fBPhysicsBody\fP break callbacks must be cleared before saving\&.
 
 .PP
 Initial records also preserve active physical rigs created from explicit configurations or generated skeletons\&. They save edited body/collider/constraint components, bone mappings, root selection, attached/detached membership, aggregate mass, desired poses, Kinematic/Dynamic/Driven modes, manual drive targets, rig drive settings and recovery progress\&. A pending recovery or disable resumes with its remaining duration and completion notification; a completed recovery is not reported again\&. Load into a Chipmunk-capable build and use a physics-enabled layer to continue simulation\&. A standalone restored \fBSprite\fP can be inspected before adding it to a layer\&. These records preserve engine state, not application callbacks; re-register application logic after loading\&. Save at an unlocked physics boundary\&. Layer initial restores validate the staged graph before replacing the live scene\&. Incremental motion updates are not rig checkpoints\&.
@@ -4290,8 +4569,21 @@ const restored = reader\&.deserialize_obj();  // a new pdg\&.Sprite
 .SS "setAnimationBoneTransform (string name, \fBAnimationTransform\fP transform)"
 
 .PP
-Override a bone's parent-local transform\&. Replaces all six transform components; this is an absolute local override, not an accumulated offset\&. It persists across updates and clip changes until cleared or the rig is replaced\&. Invalid names or nonfinite values throw\&.
+Override a bone's parent-local transform\&. Override a bone's parent-local transform\&.   
 
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRname:\fP \fRstring\fP or \fRnumber\fP uint or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&.
+.RE
+.PP
+Replaces all six transform components; this is an absolute local override, not an accumulated offset\&. It persists across updates and clip changes until cleared or the rig is replaced\&. Invalid names or nonfinite values throw\&.
+
+.PP
+\fBBone selection\fP
+.RS 4
+Names, IDs, \fBBone\fP and bound \fBPart\fP handles are accepted; see \fBrig_bone_references\fP\&.
+.RE
 .PP
 \fBParameters\fP
 .RS 4
@@ -4325,7 +4617,122 @@ sprite\&.setAnimationBoneTransform('hand', hand);
 .PP
 \fBSee also\fP
 .RS 4
-\fBclearAnimationBoneTransforms()\fP, \fBaddAnimationModifier()\fP 
+\fBclearAnimationBoneTransforms()\fP, \fBaddAnimationModifier()\fP
+.RE
+.PP
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRname:\fP \fRstring\fP or \fRnumber\fP uint or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&.
+.RE
+.PP
+Replaces all six transform components; this is an absolute local override, not an accumulated offset\&. It persists across updates and clip changes until cleared or the rig is replaced\&. Invalid names or nonfinite values throw\&.
+
+.PP
+\fBBone selection\fP
+.RS 4
+Names, IDs, \fBBone\fP and bound \fBPart\fP handles are accepted; see \fBrig_bone_references\fP\&.
+.RE
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP Exact bone name in the current rig\&. 
+.br
+\fItransform\fP An object containing finite \fRx\fP, \fRy\fP, \fRrotation\fP (radians), \fRscaleX\fP, \fRscaleY\fP, and \fRalpha\fP (0 to 1) values\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+No value\&.
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Call \fBenableAnimationPose()\fP successfully before using this method\&. Call outside modifiers; use their borrowed view to edit a pose during evaluation\&.
+.RE
+.PP
+\fBExample\fP
+.RS 4
+
+.PP
+.nf
+const hand = sprite\&.getAnimationBoneTransform('hand');
+hand\&.rotation += 0\&.2;
+sprite\&.setAnimationBoneTransform('hand', hand);
+
+.fi
+.PP
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBclearAnimationBoneTransforms()\fP, \fBaddAnimationModifier()\fP
+.RE
+.PP
+\fBHandle selection\fP
+.RS 4
+See \fBrig_bone_references\fP for ownership and lifetime rules\&.
+.RE
+.PP
+\fBHandle selection\fP
+.RS 4
+See \fBrig_bone_references\fP for ownership and lifetime rules\&.
+.RE
+.PP
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRname:\fP \fRstring\fP or \fRnumber\fP uint or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&.
+.RE
+.PP
+Replaces all six transform components; this is an absolute local override, not an accumulated offset\&. It persists across updates and clip changes until cleared or the rig is replaced\&. Invalid names or nonfinite values throw\&.
+
+.PP
+\fBBone selection\fP
+.RS 4
+Names, IDs, \fBBone\fP and bound \fBPart\fP handles are accepted; see \fBrig_bone_references\fP\&.
+.RE
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP Exact bone name in the current rig\&. 
+.br
+\fItransform\fP An object containing finite \fRx\fP, \fRy\fP, \fRrotation\fP (radians), \fRscaleX\fP, \fRscaleY\fP, and \fRalpha\fP (0 to 1) values\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+No value\&.
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Call \fBenableAnimationPose()\fP successfully before using this method\&. Call outside modifiers; use their borrowed view to edit a pose during evaluation\&.
+.RE
+.PP
+\fBExample\fP
+.RS 4
+
+.PP
+.nf
+const hand = sprite\&.getAnimationBoneTransform('hand');
+hand\&.rotation += 0\&.2;
+sprite\&.setAnimationBoneTransform('hand', hand);
+
+.fi
+.PP
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBclearAnimationBoneTransforms()\fP, \fBaddAnimationModifier()\fP
+.RE
+.PP
+\fBHandle selection\fP
+.RS 4
+See \fBrig_bone_references\fP for ownership and lifetime rules\&.
 .RE
 .PP
 
@@ -4386,349 +4793,6 @@ No value\&.
 .RE
 .PP
 
-.SS "setAnimationIKTarget (uint id, number x, number y, int space = \fR\fBanimationSpace_Rig\fP\fP)"
-
-.PP
-Change an IK controller's target\&. Invalidates the pose so the next evaluation uses the new target\&. Unknown IDs, nonfinite coordinates, and invalid spaces throw\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIid\fP ID returned by \fBaddAnimationIK()\fP\&. 
-.br
-\fIx\fP Finite target x coordinate\&. 
-.br
-\fIy\fP Finite target y coordinate\&. 
-.br
-\fIspace\fP Integer coordinate-space constant: \fR\fBpdg\&.animationSpace_Local\fP\fP (parent frame), \fR\fBpdg\&.animationSpace_Rig\fP\fP, or \fR\fBpdg\&.animationSpace_World\fP\fP (owning layer)\&. Local uses the root bone's parent frame\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-No value\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBaddAnimationIK()\fP, \fBgetAnimationIKResult()\fP 
-.RE
-.PP
-
-.PP
-References \fBpdg::animationSpace_Rig\fP\&.
-.SS "void setAnimationJiggleEnabled (uint id, boolean enabled)"
-
-.PP
-Enable or freeze jiggle; reenabling reseeds from the current pose\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIid\fP Controller ID returned by registration\&. 
-.br
-\fIenabled\fP Whether to apply and simulate the controller\&. 
-.RE
-.PP
-
-.SS "void setAnimationJiggleInfluence (uint id, number influence, number seconds = \fRundefined\fP)"
-
-.PP
-Set or linearly fade influence using simulation seconds\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIid\fP Controller ID returned by registration\&. 
-.br
-\fIinfluence\fP Influence in [0,1]\&. 
-.br
-\fIseconds\fP Linear fade duration in simulation seconds; omitted or zero applies immediately\&. 
-.RE
-.PP
-
-.SS "void setAnimationJiggleSettings (uint id, \fBAnimationJiggleSettings\fP settings)"
-
-.PP
-Patch tuning without changing topology\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIid\fP Controller ID returned by registration\&. 
-.br
-\fIsettings\fP Sparse tuning patch; omitted fields retain their current values\&. 
-.RE
-.PP
-
-.SS "void setAnimationJiggleState (uint id, \fBJiggleState\fP state)"
-
-.PP
-Restore validated numerical state on the same topology\&. See \fBprocedural_jiggle_options\fP and \fBprocedural_jiggle_state\fP\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIid\fP Controller ID returned by registration\&. 
-.br
-\fIstate\fP Previously captured state for the same mode and topology\&. 
-.RE
-.PP
-
-.SS "\fBSprite\fP setAnimationPhysicsDriveSettings (\fBAnimationPhysicsDriveOptions\fP settings, string bone = \fRundefined\fP, boolean includeDescendants = \fRfalse\fP)"
-
-.PP
-Replace drive settings for a skeleton selection\&. 
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIsettings\fP Complete five-field drive configuration, with optional response defaults\&. 
-.br
-\fIbone\fP \fBBone\fP name or current bone ID; omit or pass undefined for the whole rig\&. 
-.br
-\fIincludeDescendants\fP Include descendants; default false\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-This \fBSprite\fP, for chaining\&. Invalid settings or selections throw without changes\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Requires an active rig\&. Call outside animation modifiers and locked solver callbacks\&. 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBgetAnimationPhysicsDriveSettings()\fP, \fBsetAnimationPhysicsMode()\fP 
-.RE
-.PP
-
-.PP
-References \fBSprite()\fP\&.
-.SS "\fBSprite\fP setAnimationPhysicsDriveSettings (\fBAnimationPhysicsDriveOptions\fP settings, uint bone = \fRundefined\fP, boolean includeDescendants = \fRfalse\fP)"
-
-.PP
-Replace drive settings for a skeleton selection\&. See the \fRdrive settings record\fP\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIsettings\fP Complete five-field drive configuration, with optional response defaults\&. 
-.br
-\fIbone\fP \fBBone\fP name or current bone ID; omit or pass undefined for the whole rig\&. 
-.br
-\fIincludeDescendants\fP Include descendants; default false\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-This \fBSprite\fP, for chaining\&. Invalid settings or selections throw without changes\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Requires an active rig\&. Call outside animation modifiers and locked solver callbacks\&. 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBgetAnimationPhysicsDriveSettings()\fP, \fBsetAnimationPhysicsMode()\fP 
-.RE
-.PP
-
-.PP
-References \fBSprite()\fP\&.
-.SS "\fBSprite\fP setAnimationPhysicsMode (int mode, string bone = \fRundefined\fP, boolean includeDescendants = \fRfalse\fP, number recoveryTime = \fR0\&.5\fP, int direction = \fR\fBrotationDirection_AsSpecified\fP\fP)"
-
-.PP
-Select animation control for a physical rig or its bones\&. Kinematic follows the desired animation/IK pose using swept bodies\&. Dynamic releases rig tracking and lets physics determine the pose\&. Driven keeps dynamic bodies and applies bounded tracking forces and torques\&. Mixed is query-only\&. Changing control preserves body, collider and joint identities, mass, velocities and independent scheduled loads\&. Kinematic-to-kinematic joints remain configured but dormant\&. A single selected body can still be restrained by its neighbors\&.
-
-.PP
-Selections use the skeleton hierarchy, including skipped bones\&. An included bone may be selected alone; a skipped bone may select included descendants\&. Missing bones or selections with no physical bodies throw\&. The entire selection is validated before any control changes\&. Driven requires configured drive settings on every selected body\&.
-
-.PP
-A body has one controller\&. Before rig tracking takes over, release a manual drive with \fBPhysicsBody::clearDrive()\fP, or release a physical \fBPart\fP IK chain with \fBPart::clearIKTarget()\fP\&. To release rig tracking, select Dynamic\&. Raw clearDrive() and manual setDriveTarget() cannot replace rig-owned control\&. Repeated manual setDriveTarget() calls are allowed after release: the last valid call wins\&. Direct mapped-body physics\&.setMode() uses the same coordinator: Dynamic releases rig tracking, Kinematic requests default recovery, and Static throws\&.
-
-.PP
-Driven limbs track their desired transform relative to the nearest included physical ancestor\&. Reaction forces and torques act on dynamic parents; free limbs are not independently pinned to world coordinates\&. Bodies without an included ancestor track an animation root target in world coordinates\&. Solver-followed \fBSprite\fP translation does not move that target\&. Rotations use physical body frames, including the reflected reference pose\&. Resolved angular routes persist across ticks; AsSpecified preserves unwrapped turns\&. Physical joint limits remain binding\&.
-
-.PP
-Positive recoveryTime blends the requested target from the current physical pose\&. During recovery, the affected bodies remain dynamic and \fBgetAnimationPhysicsMode()\fP reports Driven, including when the destination is Kinematic\&. The requested time is a minimum transition duration: completion waits until position error is within 0\&.1% of segment length (at least 0\&.000001 layer units) and angular error is within 0\&.001 radians\&. Contacts, joint limits or insufficient force may delay completion indefinitely\&. \fBPhysicsBody::getDriveState()\fP reports the target and actual error; normal collision events report contacts\&. There are no recovery-start or blocked events\&. Pausing animation does not pause physical recovery\&.
-
-.PP
-Recovery uses bounded integral correction to remove steady gravity/load error, within the same force and torque caps\&. Recovery uses stored drive settings if available\&. For an unconfigured transition to Kinematic only, a temporary 4 Hz, critically damped servo uses force capped at mass * max(segment length, 0\&.001) * (2*pi*4)^2 and torque capped at inertia * (2*pi*4)^2\&. This does not configure the persistent drive-settings record\&. Configure settings explicitly to tune those bounds\&. Zero recoveryTime takes control immediately; Kinematic moves to the requested pose, while Driven starts its bounded drive immediately\&. Dynamic release is always immediate\&.
-
-.PP
-Overlapping mode commands cancel the old selection's completion notification; unaffected bodies can finish their existing recovery\&. Any new mode command cancels a pending disable\&. A completed selection emits one Sprite::action_AnimationPhysicsRecoveryComplete event on eventType_SpriteAnimate, with SpriteAnimationPhysicsRecoveryInfo: actingSprite, inLayer, id, bone, wholeRig, includeDescendants, mode, bodyCount and disabled\&. wholeRig means bone is animation_NoBone\&. Immediate takeover completes at the next physics update; disableAnimationPhysics(0) completes synchronously after teardown\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fImode\fP animationPhysics_Kinematic, animationPhysics_Dynamic or animationPhysics_Driven\&. 
-.br
-\fIbone\fP \fBBone\fP name or current rig bone ID\&. Omit or pass undefined to select the whole rig; explicit null is invalid\&. 
-.br
-\fIincludeDescendants\fP Include skeletal descendants; default false\&. Whole-rig selection always includes all bodies\&. 
-.br
-\fIrecoveryTime\fP Finite nonnegative seconds; default 0\&.5\&. 
-.br
-\fIdirection\fP Rotation route for recovery; default rotationDirection_AsSpecified\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-This \fBSprite\fP, for chaining\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Requires an active physical rig\&. Call outside pose modifiers and locked solver callbacks\&. Initial Sprite/Layer snapshots preserve active control and recovery state\&. The example assumes a forearm bone\&. 
-.RE
-.PP
-\fBExample\fP
-.RS 4
-
-.PP
-.nf
-sprite\&.setAnimationPhysicsDriveSettings({maxForce: 120, maxTorque: 35}, 'forearm', true);
-sprite\&.setAnimationPhysicsMode(pdg\&.animationPhysics_Driven, 'forearm', true);
-// Release rig tracking before installing a manual world\-space target\&.
-sprite\&.setAnimationPhysicsMode(pdg\&.animationPhysics_Dynamic, 'forearm');
-sprite\&.findPart('forearm')\&.physics\&.setDriveTarget(new pdg\&.Point(20, 10), 0, 120, 35);
-
-.fi
-.PP
- 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBgetAnimationPhysicsMode()\fP, \fBsetAnimationPhysicsDriveSettings()\fP, \fBdisableAnimationPhysics()\fP 
-.RE
-.PP
-
-.PP
-References \fBSprite()\fP, and \fBpdg::rotationDirection_AsSpecified\fP\&.
-.SS "\fBSprite\fP setAnimationPhysicsMode (int mode, uint bone = \fRundefined\fP, boolean includeDescendants = \fRfalse\fP, number recoveryTime = \fR0\&.5\fP, int direction = \fR\fBrotationDirection_AsSpecified\fP\fP)"
-
-.PP
-Select animation control for a physical rig or its bones\&.    Kinematic follows the desired animation/IK pose using swept bodies\&. Dynamic releases rig tracking and lets physics determine the pose\&. Driven keeps dynamic bodies and applies bounded tracking forces and torques\&. Mixed is query-only\&. Changing control preserves body, collider and joint identities, mass, velocities and independent scheduled loads\&. Kinematic-to-kinematic joints remain configured but dormant\&. A single selected body can still be restrained by its neighbors\&.
-
-.PP
-Selections use the skeleton hierarchy, including skipped bones\&. An included bone may be selected alone; a skipped bone may select included descendants\&. Missing bones or selections with no physical bodies throw\&. The entire selection is validated before any control changes\&. Driven requires configured drive settings on every selected body\&.
-
-.PP
-A body has one controller\&. Before rig tracking takes over, release a manual drive with \fBPhysicsBody::clearDrive()\fP, or release a physical \fBPart\fP IK chain with \fBPart::clearIKTarget()\fP\&. To release rig tracking, select Dynamic\&. Raw clearDrive() and manual setDriveTarget() cannot replace rig-owned control\&. Repeated manual setDriveTarget() calls are allowed after release: the last valid call wins\&. Direct mapped-body physics\&.setMode() uses the same coordinator: Dynamic releases rig tracking, Kinematic requests default recovery, and Static throws\&.
-
-.PP
-Driven limbs track their desired transform relative to the nearest included physical ancestor\&. Reaction forces and torques act on dynamic parents; free limbs are not independently pinned to world coordinates\&. Bodies without an included ancestor track an animation root target in world coordinates\&. Solver-followed \fBSprite\fP translation does not move that target\&. Rotations use physical body frames, including the reflected reference pose\&. Resolved angular routes persist across ticks; AsSpecified preserves unwrapped turns\&. Physical joint limits remain binding\&.
-
-.PP
-Positive recoveryTime blends the requested target from the current physical pose\&. During recovery, the affected bodies remain dynamic and \fBgetAnimationPhysicsMode()\fP reports Driven, including when the destination is Kinematic\&. The requested time is a minimum transition duration: completion waits until position error is within 0\&.1% of segment length (at least 0\&.000001 layer units) and angular error is within 0\&.001 radians\&. Contacts, joint limits or insufficient force may delay completion indefinitely\&. \fBPhysicsBody::getDriveState()\fP reports the target and actual error; normal collision events report contacts\&. There are no recovery-start or blocked events\&. Pausing animation does not pause physical recovery\&.
-
-.PP
-Recovery uses bounded integral correction to remove steady gravity/load error, within the same force and torque caps\&. Recovery uses stored drive settings if available\&. For an unconfigured transition to Kinematic only, a temporary 4 Hz, critically damped servo uses force capped at mass * max(segment length, 0\&.001) * (2*pi*4)^2 and torque capped at inertia * (2*pi*4)^2\&. This does not configure the persistent drive-settings record\&. Configure settings explicitly to tune those bounds\&. Zero recoveryTime takes control immediately; Kinematic moves to the requested pose, while Driven starts its bounded drive immediately\&. Dynamic release is always immediate\&.
-
-.PP
-Overlapping mode commands cancel the old selection's completion notification; unaffected bodies can finish their existing recovery\&. Any new mode command cancels a pending disable\&. A completed selection emits one Sprite::action_AnimationPhysicsRecoveryComplete event on eventType_SpriteAnimate, with SpriteAnimationPhysicsRecoveryInfo: actingSprite, inLayer, id, bone, wholeRig, includeDescendants, mode, bodyCount and disabled\&. wholeRig means bone is animation_NoBone\&. Immediate takeover completes at the next physics update; disableAnimationPhysics(0) completes synchronously after teardown\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fImode\fP animationPhysics_Kinematic, animationPhysics_Dynamic or animationPhysics_Driven\&. 
-.br
-\fIbone\fP \fBBone\fP name or current rig bone ID\&. Omit or pass undefined to select the whole rig; explicit null is invalid\&. 
-.br
-\fIincludeDescendants\fP Include skeletal descendants; default false\&. Whole-rig selection always includes all bodies\&. 
-.br
-\fIrecoveryTime\fP Finite nonnegative seconds; default 0\&.5\&. 
-.br
-\fIdirection\fP Rotation route for recovery; default rotationDirection_AsSpecified\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-This \fBSprite\fP, for chaining\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Requires an active physical rig\&. Call outside pose modifiers and locked solver callbacks\&. Initial Sprite/Layer snapshots preserve active control and recovery state\&. The example assumes a forearm bone\&. 
-.RE
-.PP
-\fBExample\fP
-.RS 4
-
-.PP
-.nf
-sprite\&.setAnimationPhysicsDriveSettings({maxForce: 120, maxTorque: 35}, 'forearm', true);
-sprite\&.setAnimationPhysicsMode(pdg\&.animationPhysics_Driven, 'forearm', true);
-// Release rig tracking before installing a manual world\-space target\&.
-sprite\&.setAnimationPhysicsMode(pdg\&.animationPhysics_Dynamic, 'forearm');
-sprite\&.findPart('forearm')\&.physics\&.setDriveTarget(new pdg\&.Point(20, 10), 0, 120, 35);
-
-.fi
-.PP
- 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBgetAnimationPhysicsMode()\fP, \fBsetAnimationPhysicsDriveSettings()\fP, \fBdisableAnimationPhysics()\fP    
-.RE
-.PP
-
-.PP
-References \fBSprite()\fP, and \fBpdg::rotationDirection_AsSpecified\fP\&.
-.SS "\fBSprite\fP setAnimationPhysicsRoot (number bone)"
-
-.PP
-Select the bone receiving whole-Sprite impulses and root follow\&. Selection normally prefers the exact name root, otherwise the bone with the most skeletal descendants; ties use the lowest bone ID\&. This call takes precedence\&. Before setup, selecting a zero-length bone gives it the 1 mm fallback on setup\&. For a live generated rig, the bone must have an attached component; disable and select the root before rebuilding if it was previously skipped\&. Live changes preserve component identities and mass\&. Explicitly authored rigs keep the root specified by their definition\&. Invalid selection throws without changing it\&. Root overrides are runtime configuration and are not yet included in snapshots\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIbone\fP \fBBone\fP selector in the current enabled animation rig\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-This \fBSprite\fP, for chaining\&. 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBclearAnimationPhysicsRoot()\fP, \fBgetAnimationPhysicsRoot()\fP 
-.RE
-.PP
-
-.PP
-References \fBSprite()\fP\&.
-.SS "\fBSprite\fP setAnimationPhysicsRoot (string bone)"
-
-.PP
-Select a physical root by its exact bone name\&. 
-.PP
-\fBParameters\fP
-.RS 4
-\fIbone\fP Name in the current enabled animation rig\&. 
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-This \fBSprite\fP, for chaining\&. 
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetAnimationPhysicsRoot(number)\fP 
-.RE
-.PP
-
-.PP
-References \fBSprite()\fP\&.
 .SS "setAnimationSource (int source)"
 
 .PP
@@ -4756,6 +4820,74 @@ Call \fBenableAnimationPose()\fP successfully before using this method\&.
 .RE
 .PP
 
+.SS "\fBBone\fP setBoneDefinition (string name, \fBProceduralBoneOptions\fP options)"
+
+.PP
+Replace a procedural \fBBone\fP's complete reference definition\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIname\fP Existing \fBBone\fP name\&. 
+.br
+\fIoptions\fP Complete definition using \fBprocedural_bone_options\fP; omitted fields reset to defaults\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+The replacement \fBBone\fP handle\&.
+.RE
+.PP
+The topology-edit lifetime and physics restrictions of \fBcreateBone()\fP apply\&. 
+.SS "\fBSprite\fP setCameraFacing (\fBCameraFacing\fP facing)"
+
+.PP
+Set the apparent viewpoint used by this \fBSprite\fP's artwork\&. Both fields are required finite angles in radians, initially zero\&. Zero denotes the authored reference view\&. Positive yaw moves the viewer toward the rig's right; positive pitch moves the viewer above it\&. Values remain unwrapped, so artwork can interpret repeated turns\&. There is no roll field\&.
+
+.PP
+\fBDrawing\fP updaters receive the angles as context\&.cameraFacing and refresh when either changes, including with an empty bones dependency array\&. Artwork decides how to deform contours, choose directional images or represent depth\&. Setting these angles alone does not reconstruct other views of flat images\&. Gameplay transforms, skeletal poses, colliders and physics keep their existing frames\&. Screen-plane rotation remains independent\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fIfacing\fP Object containing required numeric yaw and pitch fields\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBSprite\fP for chaining\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Set the viewpoint outside pose and drawing callbacks\&. Each \fBSprite\fP has its own viewpoint; full initial snapshots preserve it\&. The example assumes an attached \fBPart\fP and a retained line \fBElementRef\fP whose rest endpoint is (20, 0)\&. 
+.RE
+.PP
+\fBExample\fP
+.RS 4
+
+.PP
+.nf
+sprite\&.setCameraFacing({yaw: Math\&.PI / 4, pitch: 0});
+part\&.setDrawingUpdater(context => {
+    // Illustrative orthographic foreshortening of a retained rest\-shape line\&.
+    const view = context\&.cameraFacing;
+    line\&.changeControlPoint(1, new pdg\&.Point(
+        20 * Math\&.cos(view\&.yaw), \-20 * Math\&.sin(view\&.yaw) * Math\&.sin(view\&.pitch)));
+}, {bones: [], bounds: new pdg\&.Rect(\-21, \-1, 21, 1)});
+
+.fi
+.PP
+ 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBgetCameraFacing()\fP, \fBPart::setDrawingUpdater()\fP 
+.RE
+.PP
+
+.PP
+References \fBSprite()\fP\&.
 .SS "setDrawHelper (\fBISpriteDrawHelper\fP helper)"
 
 .PP
@@ -4871,6 +5003,304 @@ Sprite::setPreDrawHelper()
 .RE
 .PP
 
+.SS "\fBSprite\fP setRigPhysicsDriveSettings (\fBRigPhysicsDriveOptions\fP settings, string bone = \fRundefined\fP, boolean includeDescendants = \fRfalse\fP)"
+
+.PP
+Replace drive settings for a skeleton selection\&. 
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRbone:\fP \fRstring\fP or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&.
+.RE
+.PP
+
+.PP
+\fBParameters\fP
+.RS 4
+\fIsettings\fP Complete five-field drive configuration, with optional response defaults\&. 
+.br
+\fIbone\fP \fBBone\fP name, current ID, \fBBone\fP or bound \fBPart\fP (\fBrig_bone_references\fP); omit or pass undefined for the whole rig\&. 
+.br
+\fIincludeDescendants\fP Include descendants; default false\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBSprite\fP, for chaining\&. Invalid settings or selections throw without changes\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Requires an active rig\&. Call outside animation modifiers and locked solver callbacks\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBgetRigPhysicsDriveSettings()\fP, \fBsetRigPhysicsMode()\fP 
+.RE
+.PP
+
+.PP
+References \fBSprite()\fP\&.
+.SS "\fBSprite\fP setRigPhysicsDriveSettings (\fBRigPhysicsDriveOptions\fP settings, uint bone = \fRundefined\fP, boolean includeDescendants = \fRfalse\fP)"
+
+.PP
+Replace drive settings for a skeleton selection\&. See the \fRdrive settings record\fP\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fIsettings\fP Complete five-field drive configuration, with optional response defaults\&. 
+.br
+\fIbone\fP \fBBone\fP name, current ID, \fBBone\fP or bound \fBPart\fP (\fBrig_bone_references\fP); omit or pass undefined for the whole rig\&. 
+.br
+\fIincludeDescendants\fP Include descendants; default false\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBSprite\fP, for chaining\&. Invalid settings or selections throw without changes\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Requires an active rig\&. Call outside animation modifiers and locked solver callbacks\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBgetRigPhysicsDriveSettings()\fP, \fBsetRigPhysicsMode()\fP 
+.RE
+.PP
+
+.PP
+References \fBSprite()\fP\&.
+.SS "\fBSprite\fP setRigPhysicsMode (int mode, string bone = \fRundefined\fP, boolean includeDescendants = \fRfalse\fP, number recoveryTime = \fR0\&.5\fP, int direction = \fR\fBrotationDirection_AsSpecified\fP\fP)"
+
+.PP
+Select animation control for a physical rig or its bones\&. 
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRbone:\fP \fRstring\fP or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&.
+.RE
+.PP
+Kinematic follows the desired animation/IK pose using swept bodies\&. Dynamic releases rig tracking and lets physics determine the pose\&. Driven keeps dynamic bodies and applies bounded tracking forces and torques\&. Mixed is query-only\&. Changing control preserves body, collider and joint identities, mass, velocities and independent scheduled loads\&. Kinematic-to-kinematic joints remain configured but dormant\&. A single selected body can still be restrained by its neighbors\&.
+
+.PP
+Selections use the skeleton hierarchy, including skipped bones\&. An included bone may be selected alone; a skipped bone may select included descendants\&. Missing bones or selections with no physical bodies throw\&. The entire selection is validated before any control changes\&. Driven requires configured drive settings on every selected body\&.
+
+.PP
+A body has one controller\&. Before rig tracking takes over, release a manual drive with \fBPhysicsBody::clearDrive()\fP, or release a physical \fBPart\fP IK chain with Part::clearIKTarget()\&. To release rig tracking, select Dynamic\&. Raw clearDrive() and manual setDriveTarget() cannot replace rig-owned control\&. Repeated manual setDriveTarget() calls are allowed after release: the last valid call wins\&. Direct mapped-body physics\&.setMode() uses the same coordinator: Dynamic releases rig tracking, Kinematic requests default recovery, and Static throws\&.
+
+.PP
+Driven limbs track their desired transform relative to the nearest included physical ancestor\&. Reaction forces and torques act on dynamic parents; free limbs are not independently pinned to world coordinates\&. Bodies without an included ancestor track an animation root target in world coordinates\&. Solver-followed \fBSprite\fP translation does not move that target\&. Rotations use physical body frames, including the reflected reference pose\&. Resolved angular routes persist across ticks; AsSpecified preserves unwrapped turns\&. Physical joint limits remain binding\&.
+
+.PP
+Positive recoveryTime blends the requested target from the current physical pose\&. During recovery, the affected bodies remain dynamic and \fBgetRigPhysicsMode()\fP reports Driven, including when the destination is Kinematic\&. The requested time is a minimum transition duration: completion waits until position error is within 0\&.1% of segment length (at least 0\&.000001 layer units) and angular error is within 0\&.001 radians\&. Contacts, joint limits or insufficient force may delay completion indefinitely\&. \fBPhysicsBody::getDriveState()\fP reports the target and actual error; normal collision events report contacts\&. There are no recovery-start or blocked events\&. Pausing animation does not pause physical recovery\&.
+
+.PP
+Recovery uses bounded integral correction to remove steady gravity/load error, within the same force and torque caps\&. Recovery uses stored drive settings if available\&. For an unconfigured transition to Kinematic only, a temporary 4 Hz, critically damped servo uses force capped at mass * max(segment length, 0\&.001) * (2*pi*4)^2 and torque capped at inertia * (2*pi*4)^2\&. This does not configure the persistent drive-settings record\&. Configure settings explicitly to tune those bounds\&. Zero recoveryTime takes control immediately; Kinematic moves to the requested pose, while Driven starts its bounded drive immediately\&. Dynamic release is always immediate\&.
+
+.PP
+Overlapping mode commands cancel the old selection's completion notification; unaffected bodies can finish their existing recovery\&. Any new mode command cancels a pending disable\&. A completed selection emits one Sprite::action_RigPhysicsRecoveryComplete event on eventType_SpriteAnimate, with SpriteRigPhysicsRecoveryInfo: actingSprite, inLayer, id, bone, wholeRig, includeDescendants, mode, bodyCount and disabled\&. wholeRig means bone is animation_NoBone\&. Immediate takeover completes at the next physics update; removeRigPhysics(0) completes synchronously after teardown\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fImode\fP rigPhysics_Kinematic, rigPhysics_Dynamic or rigPhysics_Driven\&. 
+.br
+\fIbone\fP \fBBone\fP name, current rig ID, \fBBone\fP or bound \fBPart\fP (\fBrig_bone_references\fP)\&. Omit or pass undefined to select the whole rig; explicit null is invalid\&. 
+.br
+\fIincludeDescendants\fP Include skeletal descendants; default false\&. Whole-rig selection always includes all bodies\&. 
+.br
+\fIrecoveryTime\fP Finite nonnegative seconds; default 0\&.5\&. 
+.br
+\fIdirection\fP Rotation route for recovery; default rotationDirection_AsSpecified\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBSprite\fP, for chaining\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Requires an active physical rig\&. Call outside pose modifiers and locked solver callbacks\&. Initial Sprite/Layer snapshots preserve active control and recovery state\&. The example assumes a forearm bone\&. 
+.RE
+.PP
+\fBExample\fP
+.RS 4
+
+.PP
+.nf
+sprite\&.setRigPhysicsDriveSettings({maxForce: 120, maxTorque: 35}, 'forearm', true);
+sprite\&.setRigPhysicsMode(pdg\&.rigPhysics_Driven, 'forearm', true);
+// Release rig tracking before installing a manual world\-space target\&.
+sprite\&.setRigPhysicsMode(pdg\&.rigPhysics_Dynamic, 'forearm');
+sprite\&.findPart('forearm')\&.physics\&.setDriveTarget(new pdg\&.Point(20, 10), 0, 120, 35);
+
+.fi
+.PP
+ 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBgetRigPhysicsMode()\fP, \fBsetRigPhysicsDriveSettings()\fP, \fBremoveRigPhysics()\fP 
+.RE
+.PP
+
+.PP
+References \fBSprite()\fP, and \fBpdg::rotationDirection_AsSpecified\fP\&.
+.SS "\fBSprite\fP setRigPhysicsMode (int mode, uint bone = \fRundefined\fP, boolean includeDescendants = \fRfalse\fP, number recoveryTime = \fR0\&.5\fP, int direction = \fR\fBrotationDirection_AsSpecified\fP\fP)"
+
+.PP
+Select animation control for a physical rig or its bones\&.    
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRbone:\fP \fRstring\fP or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&.
+.RE
+.PP
+Kinematic follows the desired animation/IK pose using swept bodies\&. Dynamic releases rig tracking and lets physics determine the pose\&. Driven keeps dynamic bodies and applies bounded tracking forces and torques\&. Mixed is query-only\&. Changing control preserves body, collider and joint identities, mass, velocities and independent scheduled loads\&. Kinematic-to-kinematic joints remain configured but dormant\&. A single selected body can still be restrained by its neighbors\&.
+
+.PP
+Selections use the skeleton hierarchy, including skipped bones\&. An included bone may be selected alone; a skipped bone may select included descendants\&. Missing bones or selections with no physical bodies throw\&. The entire selection is validated before any control changes\&. Driven requires configured drive settings on every selected body\&.
+
+.PP
+A body has one controller\&. Before rig tracking takes over, release a manual drive with \fBPhysicsBody::clearDrive()\fP, or release a physical \fBPart\fP IK chain with Part::clearIKTarget()\&. To release rig tracking, select Dynamic\&. Raw clearDrive() and manual setDriveTarget() cannot replace rig-owned control\&. Repeated manual setDriveTarget() calls are allowed after release: the last valid call wins\&. Direct mapped-body physics\&.setMode() uses the same coordinator: Dynamic releases rig tracking, Kinematic requests default recovery, and Static throws\&.
+
+.PP
+Driven limbs track their desired transform relative to the nearest included physical ancestor\&. Reaction forces and torques act on dynamic parents; free limbs are not independently pinned to world coordinates\&. Bodies without an included ancestor track an animation root target in world coordinates\&. Solver-followed \fBSprite\fP translation does not move that target\&. Rotations use physical body frames, including the reflected reference pose\&. Resolved angular routes persist across ticks; AsSpecified preserves unwrapped turns\&. Physical joint limits remain binding\&.
+
+.PP
+Positive recoveryTime blends the requested target from the current physical pose\&. During recovery, the affected bodies remain dynamic and \fBgetRigPhysicsMode()\fP reports Driven, including when the destination is Kinematic\&. The requested time is a minimum transition duration: completion waits until position error is within 0\&.1% of segment length (at least 0\&.000001 layer units) and angular error is within 0\&.001 radians\&. Contacts, joint limits or insufficient force may delay completion indefinitely\&. \fBPhysicsBody::getDriveState()\fP reports the target and actual error; normal collision events report contacts\&. There are no recovery-start or blocked events\&. Pausing animation does not pause physical recovery\&.
+
+.PP
+Recovery uses bounded integral correction to remove steady gravity/load error, within the same force and torque caps\&. Recovery uses stored drive settings if available\&. For an unconfigured transition to Kinematic only, a temporary 4 Hz, critically damped servo uses force capped at mass * max(segment length, 0\&.001) * (2*pi*4)^2 and torque capped at inertia * (2*pi*4)^2\&. This does not configure the persistent drive-settings record\&. Configure settings explicitly to tune those bounds\&. Zero recoveryTime takes control immediately; Kinematic moves to the requested pose, while Driven starts its bounded drive immediately\&. Dynamic release is always immediate\&.
+
+.PP
+Overlapping mode commands cancel the old selection's completion notification; unaffected bodies can finish their existing recovery\&. Any new mode command cancels a pending disable\&. A completed selection emits one Sprite::action_RigPhysicsRecoveryComplete event on eventType_SpriteAnimate, with SpriteRigPhysicsRecoveryInfo: actingSprite, inLayer, id, bone, wholeRig, includeDescendants, mode, bodyCount and disabled\&. wholeRig means bone is animation_NoBone\&. Immediate takeover completes at the next physics update; removeRigPhysics(0) completes synchronously after teardown\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fImode\fP rigPhysics_Kinematic, rigPhysics_Dynamic or rigPhysics_Driven\&. 
+.br
+\fIbone\fP \fBBone\fP name, current rig ID, \fBBone\fP or bound \fBPart\fP (\fBrig_bone_references\fP)\&. Omit or pass undefined to select the whole rig; explicit null is invalid\&. 
+.br
+\fIincludeDescendants\fP Include skeletal descendants; default false\&. Whole-rig selection always includes all bodies\&. 
+.br
+\fIrecoveryTime\fP Finite nonnegative seconds; default 0\&.5\&. 
+.br
+\fIdirection\fP Rotation route for recovery; default rotationDirection_AsSpecified\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBSprite\fP, for chaining\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Requires an active physical rig\&. Call outside pose modifiers and locked solver callbacks\&. Initial Sprite/Layer snapshots preserve active control and recovery state\&. The example assumes a forearm bone\&. 
+.RE
+.PP
+\fBExample\fP
+.RS 4
+
+.PP
+.nf
+sprite\&.setRigPhysicsDriveSettings({maxForce: 120, maxTorque: 35}, 'forearm', true);
+sprite\&.setRigPhysicsMode(pdg\&.rigPhysics_Driven, 'forearm', true);
+// Release rig tracking before installing a manual world\-space target\&.
+sprite\&.setRigPhysicsMode(pdg\&.rigPhysics_Dynamic, 'forearm');
+sprite\&.findPart('forearm')\&.physics\&.setDriveTarget(new pdg\&.Point(20, 10), 0, 120, 35);
+
+.fi
+.PP
+ 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBgetRigPhysicsMode()\fP, \fBsetRigPhysicsDriveSettings()\fP, \fBremoveRigPhysics()\fP    
+.RE
+.PP
+
+.PP
+References \fBSprite()\fP, and \fBpdg::rotationDirection_AsSpecified\fP\&.
+.SS "\fBSprite\fP setRigPhysicsRoot (number bone)"
+
+.PP
+Select the bone receiving whole-Sprite impulses and root follow\&. Selection normally prefers the exact name root, otherwise the bone with the most skeletal descendants; ties use the lowest bone ID\&. This call takes precedence\&. Before setup, selecting a zero-length bone gives it the 1 mm fallback on setup\&. For a live generated rig, the bone must have an attached component; disable and select the root before rebuilding if it was previously skipped\&. Live changes preserve component identities and mass\&. Explicitly authored rigs keep the root specified by their definition\&. Invalid selection throws without changing it\&. Root overrides are runtime configuration and are not yet included in snapshots\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fIbone\fP \fBBone\fP name, ID, \fBBone\fP or directly bound \fBPart\fP in the current enabled rig (\fBrig_bone_references\fP)\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBSprite\fP, for chaining\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBclearRigPhysicsRoot()\fP, \fBgetRigPhysicsRoot()\fP 
+.RE
+.PP
+
+.PP
+References \fBSprite()\fP\&.
+.SS "\fBSprite\fP setRigPhysicsRoot (string bone)"
+
+.PP
+Select a physical root by its exact bone name\&. 
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRbone:\fP \fRstring\fP or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&.
+.RE
+.PP
+\fBParameters\fP
+.RS 4
+\fIbone\fP Name in the current enabled animation rig\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBSprite\fP, for chaining\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetRigPhysicsRoot(number)\fP 
+.RE
+.PP
+
+.PP
+References \fBSprite()\fP\&.
+.SS "\fBSprite\fP setRigPhysicsRootMode (int mode)"
+
+.PP
+Select whether the \fBSprite\fP frame follows its physical root\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fImode\fP rigRoot_Fixed or rigRoot_Follow\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBSprite\fP for chaining\&.
+.RE
+.PP
+Requires an enabled physical rig\&. Follow updates the \fBSprite\fP's position from the selected root while preserving its current physical pose\&. Fixed keeps the \fBSprite\fP frame independent of resulting body motion\&. Switching does not move bodies or rebuild geometry\&. The policy survives physical-rig snapshots\&. 
+.PP
+References \fBSprite()\fP\&.
 .SS "\fBCollider\fP setupAnimationCollider ()"
 
 .PP
@@ -4880,85 +5310,6 @@ Set up collision geometry that follows active authored animation boxes\&. Reuses
 \fBReturns\fP
 .RS 4
 The \fBSprite\fP's \fBCollider\fP, for chaining\&. 
-.RE
-.PP
-
-.SS "setupAnimationPhysics (\fBAnimationPhysicsDefinition\fP definition)"
-
-.PP
-Create a physical rig for the current pose\&. Validates the definition before creating bodies and joints\&. Creates an ordinary root \fBPhysicsBody\fP if needed, temporarily makes it kinematic, and suspends its collision filter\&. Clip/controller evaluation supplies the desired pose; physical bodies then supply the displayed result\&.
-
-.PP
-Each configured bone has a \fBPart\fP named exactly after the bone\&. Obtain it with \fBfindPart()\fP and operate on its \fBPhysicsBody\fP through the read-only \fR\&.\fBphysics\fP\fP property\&. The \fBPart\fP's local transform is the capsule offset from the bone; its world transform follows the solved body\&. Positions and application points use owning-layer coordinates, and velocities use distance units or radians per second\&.
-
-.PP
-A pre-existing \fBPart\fP with that name is reused only if it is bound directly to the same bone, has the same capsule offset and unit unreflected scale, has no parent \fBPart\fP, and has neither a \fBPhysicsBody\fP nor a \fBCollider\fP\&. Conflicts reject the configuration without replacing caller-owned Parts\&. While enabled, body mass, inertia, materials, velocities, impulses, forces, torque, damping and drive targets are available through \fR\&.\fBphysics\fP\fP\&. The definition fixes bone bindings and capsule offsets: disable the physical rig before changing those or removing a mapped Part/body\&. Disable keeps the Parts and their names/IDs but returns their \fR\&.\fBphysics\fP\fP properties to NoPhysics\&. Independently retained bodies keep their last state and detach to the basic solver\&.
-
-.PP
-Capsules and pivot/rotary-limit joints are shared \fBCollider\fP and \fBPhysicsConstraint\fP components, available through each \fBPart\fP's collider and physics properties\&. The \fBSprite\fP's physics\&.getMass() reports attached component mass; setMass() scales those components proportionally\&. \fBPart\fP mass edits and explicit attach/detach operations update the total without redistributing other masses\&. Whole-Sprite impulses target the selected physical root\&. Contact notifications use the shared \fBColliderContact\fP event; enable them with collider\&.setWantsContactEvents(true)\&. Initial Sprite/Layer snapshots preserve the active rig and its control state\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIdefinition\fP Physical rig object described below\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-No value\&.
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Call \fBenableAnimationPose()\fP successfully before using this method\&. The \fBSprite\fP must belong to a physics-enabled \fBSpriteLayer\fP, and \fBsupportsAnimationPhysics()\fP must be true\&. The example assumes a bone named shoulder\&.
-.RE
-.PP
-\fBExample\fP
-.RS 4
-
-.PP
-.nf
-sprite\&.setupAnimationPhysics({
-    bodies: [{ bone: 'shoulder', mass: 1, length: 10, radius: 1 }],
-    rootMode: pdg\&.animationRoot_Fixed
-});
-const shoulder = sprite\&.findPart('shoulder');
-const body = shoulder\&.physics;
-const state = body\&.getState();
-body\&.applyImpulse(new pdg\&.Vector(2, 0), new pdg\&.Point(state\&.x, state\&.y));
-body\&.applyTorque(0\&.5, 0\&.25); // torque integrated over a quarter second
-
-.fi
-.PP
-.RE
-.PP
-
-.PP
-\fBPhysical animation definition\fP
-.RS 4
-Top-level field  Default  Meaning  \fRversion\fP  1  Definition format; only integer version 1 is supported\&.  \fRbodies\fP  Required  Nonempty array of body objects (at most 65,536), described below\&. Array indices identify bodies\&.  \fRjoints\fP  []  Array of joint objects (at most 65,536), described below\&.  \fRrootMode\fP  animationRoot_Fixed  Fixed keeps the \fBSprite\fP frame independent; Follow publishes the selected body's translation to the \fBSprite\fP\&. Both support mixed body modes\&.  \fRrootBody\fP  0  Body index used for root follow and release velocity\&.  \fRselfCollisions\fP  false  Whether physical animation bodies may collide with one another\&.  
-.RE
-.PP
-Body field  Default  Meaning  \fRbone\fP  Required  \fBBone\fP name or ID in the current rig; one body per driven bone\&.  \fRmass\fP, \fRlength\fP, \fRradius\fP  Required  Finite mass > 0, capsule length >= 0, and radius > 0 in rig distance units\&.  \fRmode\fP  animationBody_Dynamic  Dynamic simulation or animationBody_Kinematic following the desired pose\&.  \fRoffsetX\fP, \fRoffsetY\fP, \fRoffsetRotation\fP  0  Bone-local placement; rotation is in radians\&.  \fRfriction\fP  0\&.7  Finite nonnegative contact friction\&.  \fRelasticity\fP  0  Finite bounce coefficient from 0 to 1\&.  \fRcategories\fP, \fRmask\fP  4294967295  Unsigned 32-bit collision category and mask bits\&.  
-
-.PP
-Joint field  Default  Meaning  \fRparent\fP, \fRchild\fP  Required  Body indices connected by the joint\&.  \fRparentX\fP, \fRparentY\fP, \fRchildX\fP, \fRchildY\fP  0  Joint anchor positions in the respective body frames\&.  \fRminAngle\fP, \fRmaxAngle\fP  -Math\&.PI, Math\&.PI  Finite relative angular limits in radians\&.  \fRmaxForce\fP  1000000  Finite positive joint force limit\&.  \fRcollide\fP  false  Whether the connected bodies may collide\&.  
-
-.PP
-Fixed-root mode keeps the \fBSprite\fP frame authoritative\&. Follow-root mode publishes the selected body's translation while preserving the \fBSprite\fP's rotation and scale\&. The selected body can be Kinematic, Dynamic or Driven\&. \fBSprite\fP movement and rotation edit the animation target frame: controlled root bodies sweep or drive toward it, and dynamic descendants react through their joints\&. Dynamic bodies are not teleported\&. Pose/Part queries between an edit and the next solve do not discard the target, and followed translation does not feed back into a drive target\&. Use scheduled movement/rotation or an animation helper for a continuous path\&.
-
-.PP
-The \fBSprite\fP and driven bones require unit effective scale magnitudes; reflection is supported\&. \fR\fBsetFlipX()\fP\fP/\fR\fBsetFlipY()\fP\fP also reflect an active rig about the \fBSprite\fP's local axes through its origin\&. Positions, linear/angular velocities, collider frames, internal anchors, rotary limits and rig recovery state follow the flip\&. Body, collider, shape and constraint identities and mass/inertia are preserved\&. Detached parts remain independent\&. Bone/Part queries, artwork and mounts use the same reflected frames\&. World-space manual drives, IK targets, forces and torques retain their world targets; gravity is unchanged\&.
-
-.PP
-External linear joints retain their outside anchors\&. Disconnect external angular joints before flipping; an unsupported boundary joint, a locked solver, or a pose callback rejects the flip without changing it\&. Arbitrary live scaling does not resize physical bodies\&. Create the rig outside callbacks and a locked physics step; existing \fBSprite\fP joints and a second enabled rig are rejected\&.
-
-.PP
-
-.PP
-\fBSee also\fP
-.RS 4
-\fBdisableAnimationPhysics()\fP, \fBfindPart()\fP, \fBPhysicsBody::getState()\fP, \fBsupportsAnimationPhysics()\fP 
 .RE
 .PP
 
@@ -5065,19 +5416,40 @@ body\&.applyImpulse(new pdg\&.Vector(4, 0));
 .RE
 .PP
 
-.SS "\fBSprite\fP setupPhysicsFromAnimationRig (number totalMass, number unitsPerMeter = \fR1\fP)"
+.SS "\fBAnimationRig\fP setupRig (\fBAnimationRig\fP rig = \fRundefined\fP)"
 
 .PP
-Generate a dynamic physical rig from the reference skeleton\&. Creates bone-named Parts with shared PhysicsBodies, capsule Colliders and pivot PhysicsConstraints\&. Bodies start dynamic; the \fBSprite\fP follows the selected root's translation\&. Its coordinating body stays kinematic and does not add simulated mass\&. The initial body pose and velocity come from the current \fBSprite\fP pose/motion\&.
+Create an independent rig association from an optional definition asset\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIrig\fP Omit to create an empty rig; \fBpdg\&.NoRig\fP removes the rig\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+The newly associated rig, also available as \fBSprite::rig\fP\&.
+.RE
+.PP
+Copies reference geometry and \fBJoint\fP defaults, retaining existing artwork Parts and rebinding surviving attachments by \fBBone\fP name\&. Replaces Bone/IK controls\&. Remove rig physics first\&. Sprites with imported entities reject native setup\&. 
+.PP
+References \fBrig\fP\&.
+.SS "\fBSprite\fP setupRigPhysics (number totalMass, number unitsPerMeter = \fR1\fP)"
+
+.PP
+Generate a dynamic physical rig from the reference skeleton\&. Creates bone-named Parts with shared PhysicsBodies, capsule Colliders and the rig’s shared \fBJoint\fP connections\&. Bodies start dynamic; the \fBSprite\fP follows the selected root's translation\&. Its coordinating body stays kinematic and does not add simulated mass\&. The initial body pose and velocity come from the current \fBSprite\fP pose/motion\&.
 
 .PP
 Geometry uses the pose chosen by \fBenableAnimationPose()\fP\&. A branching bone spans its farthest child connection points; one child gives the span from the bone's own joint to that child\&. A leaf uses the longer axis of its image bounds' union in bone-local coordinates, including reference transforms and pivots\&. Bounds use authored SCML image dimensions\&. Missing artwork is diagnosed and skipped\&. Other zero-length segments are skipped, except the selected root: it receives a 1 mm physical segment converted with unitsPerMeter\&. The authored skeleton is unchanged\&. Lengths are measured after reference bone scaling\&. Capsule radius is 10% of that physical length\&. Generated Parts expose a rigid body frame in layer distance units, so nonuniform bone display scales do not deform the capsules\&. Local/Sprite transform queries convert that same rigid frame into the requested space\&. Included segment lengths determine mass fractions; the coordinating body and unrelated Parts are excluded\&.
 
 .PP
-Each included child connects to its nearest included ancestor at the child's current joint location\&. Distinct skeletal trees remain separate components\&. Pivots have unlimited strength, no break threshold and free rotation\&. Components share a nonzero collision group to suppress internal contacts; callers can edit their filters\&. There are no automatically inferred angular limits or drives\&.
+While rig physics is enabled, desired translations are projected onto the shared \fBJoint\fP mounting geometry\&. An animation cannot stretch a hinge away from its anchor\&. Edit that \fBJoint\fP's anchors to change a physical mounting point; disabling rig physics restores the animation's unconstrained translation requests\&.
 
 .PP
-Repeated setup requires the original membership (all generated Parts, no added accessories); edited membership must first be restored\&. It reapplies the original mass fractions, scaling inertia proportionally while keeping bodies, colliders, joints, edited geometry, velocity and independent loads\&. Changing unitsPerMeter or switching from an explicit definition requires \fBdisableAnimationPhysics()\fP first\&. Ordinary physics\&.setMass() preserves the current, possibly tuned, mass fractions instead\&. An existing bone-named \fBPart\fP must have the same binding/offset, no parent, unit unreflected local scale, and no body or collider\&. Conflicts throw before replacing caller-owned associations\&. Mapped offsets/bindings and \fBPart\fP removal remain fixed until disabled\&. Change body control with \fBsetAnimationPhysicsMode()\fP\&. Edit physical properties and geometry through the \fBPart\fP's physics/collider objects; changing geometry does not recalculate inertia\&.
+Each included child connects to its nearest included ancestor at the child's current joint location\&. Distinct skeletal trees remain separate components\&. New connections default to unlimited strength, no break threshold and free rotation\&. Existing \fBJoint\fP attributes supply authored angular limits, response/effort settings and break thresholds\&. Components share a nonzero collision group to suppress internal contacts; callers can edit their filters\&. There are no automatically inferred angular limits or drives\&.
+
+.PP
+Repeated setup requires the original membership (all generated Parts, no added accessories); edited membership must first be restored\&. It reapplies the original mass fractions, scaling inertia proportionally while keeping bodies, colliders, joints, edited geometry, velocity and independent loads\&. Changing unitsPerMeter or switching from an explicit definition requires \fBremoveRigPhysics()\fP first\&. Ordinary physics\&.setMass() preserves the current, possibly tuned, mass fractions instead\&. An existing bone-named \fBPart\fP must have the same binding/offset, no parent, unit unreflected local scale, and no body or collider\&. Conflicts throw before replacing caller-owned associations\&. Mapped offsets/bindings and \fBPart\fP removal remain fixed until disabled\&. Change body control with \fBsetRigPhysicsMode()\fP\&. Edit physical properties and geometry through the \fBPart\fP's physics/collider objects; changing geometry does not recalculate inertia\&.
 
 .PP
 The \fBSprite\fP's physics\&.getMass() reports component mass; physics\&.setMass() scales all component masses and inertia atomically\&. Individual mass edits change the total without redistributing\&. Whole-Sprite linear/angular impulses target the selected root, including the world-point lever arm\&. Velocities, continuous forces/torques and manual drives should be applied to the component bodies\&. Single-body setupPhysicsBody(mass, inertia) and aggregate setMomentOfInertia() reject while this rig is active\&. Inertia/angular-momentum queries on the \fBSprite\fP still describe its coordinating body, not a pose-dependent assembly sum\&.
@@ -5105,7 +5477,7 @@ Requires an enabled animation pose, Chipmunk support and a physics-enabled \fBSp
 
 .PP
 .nf
-sprite\&.setupPhysicsFromAnimationRig(70);
+sprite\&.setupRigPhysics(70);
 sprite\&.findPart('forearm')\&.physics\&.setMass(3); // changes the total
 sprite\&.physics\&.setMass(80); // scales the current distribution
 sprite\&.physics\&.applyImpulse(new pdg\&.Vector(20, 0));
@@ -5116,7 +5488,7 @@ sprite\&.physics\&.applyImpulse(new pdg\&.Vector(20, 0));
 .PP
 \fBSee also\fP
 .RS 4
-\fBfindPart()\fP, \fBsetAnimationPhysicsRoot()\fP, \fBgetAnimationPhysicsSetupWarnings()\fP, \fBdisableAnimationPhysics()\fP 
+\fBfindPart()\fP, \fBsetRigPhysicsRoot()\fP, \fBgetRigPhysicsSetupWarnings()\fP, \fBremoveRigPhysics()\fP 
 .RE
 .PP
 
@@ -5180,37 +5552,16 @@ stops the current animation and pauses playback For compatibility, stopAnimation
 
 .PP
 stops all frame animation, keeping the current frame as the sprite's image 
-.SS "boolean supportsAnimationPhysics ()"
-
-.PP
-Test this build's physical-animation support\&. 
-.PP
-\fBNote\fP
-.RS 4
-Animation physics requires Chipmunk\&. The Basic solver supports simple shared-body physics but is intentionally not a backend for animation rigs; expanding it to complex animation physics is not planned\&. Enable Chipmunk on the \fBSpriteLayer\fP before rig setup\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-True when built with Chipmunk physics support\&. This does not test the \fBSprite\fP's current layer, rig, or scale\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBsetupAnimationPhysics()\fP, \fBisAnimationPhysicsEnabled()\fP 
-.RE
-.PP
-
 .SS "\fBPart\fP transferPart (\fBPart\fP part, boolean includeDescendants = \fRtrue\fP)"
 
 .PP
-Transfer an existing \fBPart\fP and optional subtree into this \fBSprite\fP\&. Moves the same \fBPart\fP objects; retained \fBPart\fP, \fBPhysicsBody\fP, \fBCollider\fP and internal \fBPhysicsConstraint\fP handles remain valid\&. Names and Part-owned Image/Drawing content are retained\&. The destination assigns fresh per-Sprite IDs and appends the moved Parts in their source order\&. Read getId() again after transfer\&. Transferring a \fBPart\fP already owned by this \fBSprite\fP is a no-op\&.
+Transfer an existing \fBPart\fP and optional subtree into this \fBSprite\fP\&. Moves the same \fBPart\fP objects; retained \fBPart\fP, \fBPhysicsBody\fP, \fBCollider\fP and internal \fBJoint\fP handles remain valid\&. Names and Part-owned Image/Drawing content are retained\&. The destination assigns fresh per-Sprite IDs and appends the moved Parts in their source order\&. Read getId() again after transfer\&. Transferring a \fBPart\fP already owned by this \fBSprite\fP is a no-op\&.
 
 .PP
 World transforms, body mass/inertia, velocities, loads, manual world-space drives and collision settings are preserved\&. The moved root loses its old \fBPart\fP parent; parents inside the transferred set are retained\&. With includeDescendants false, children left behind keep their world placement and nearest remaining \fBPart\fP ancestor\&. Movement, rotation and scale programming is canceled on Parts whose parent frame changes\&. Logical size animation and other local state remain\&.
 
 .PP
-Descendants include ordinary \fBPart\fP children, physical-rig bone descendants and registered assembly children\&. Joints within the selected set survive\&. Joints to any body outside it disconnect; retained handles report inactive\&. Source assembly mass decreases by the transferred member masses without redistributing the others\&. The destination does not automatically register the transferred bodies in its rig: use \fBattachAnimationPhysicsPart()\fP and create any new joints explicitly\&.
+Descendants include ordinary \fBPart\fP children, physical-rig bone descendants and registered assembly children\&. Joints within the selected set survive\&. Joints to any body outside it disconnect; retained handles report inactive\&. Source assembly mass decreases by the transferred member masses without redistributing the others\&. The destination does not automatically register the transferred bodies in its rig: use \fBattachRigPhysicsPart()\fP and create any new joints explicitly\&.
 
 .PP
 Mapped rig bodies are released from the source controller and become ordinary Dynamic \fBPart\fP bodies\&. At least one attached skeletal body must remain in the source rig; transferring its selected root chooses a remaining root using the usual rule\&. Source bone/artwork/socket bindings are cleared rather than rebound by name\&. The source skeleton, animation clips, imported artwork and animation-drawing registrations remain source-owned; use \fBPart\&.setDrawing()\fP/setImage() for artwork that moves with the \fBPart\fP\&. The source rig can subsequently be disabled or destroyed without removing the transferred bodies\&. Layer snapshots preserve the resulting ownership and joints\&.
@@ -5240,8 +5591,8 @@ Both Sprites must share a layer, or both be off-layer\&. Names must be unique in
 .nf
 const weight = receiver\&.transferPart(donor\&.findPart('weight'));
 const hand = receiver\&.findPart('hand');
-receiver\&.attachAnimationPhysicsPart(weight, hand);
-hand\&.physics\&.createPivotJoint(weight\&.physics);
+receiver\&.attachRigPhysicsPart(weight, hand);
+hand\&.physics\&.createJoint(weight\&.physics, pdg\&.hingeJoint());
 
 .fi
 .PP
@@ -5249,7 +5600,7 @@ hand\&.physics\&.createPivotJoint(weight\&.physics);
 .PP
 \fBSee also\fP
 .RS 4
-\fBcreatePart()\fP, \fBPart::getId()\fP, \fBattachAnimationPhysicsPart()\fP, \fBdetachAnimationPhysicsPart()\fP 
+\fBcreatePart()\fP, \fBPart::getId()\fP, \fBattachRigPhysicsPart()\fP, \fBdetachRigPhysicsPart()\fP 
 .RE
 .PP
 
@@ -5311,6 +5662,10 @@ Read-only \fBCollider\fP association, or shared \fBCollider::NoCollider\fP\&. Re
 
 .SS "\fBPhysicsBody\fP physics"
 Read-only property\&. 
+.SS "\fBAnimationRig\fP rig"
+Read-only property\&. 
+.PP
+Referenced by \fBsetupRig()\fP\&.
 
 .SH "Author"
 .PP 

@@ -146,6 +146,10 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> UnblockEvent_Tpl =
             v8::FunctionTemplate::New(isolate, UnblockEvent, v8::Local<v8::Value>(), UnblockEvent_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "unblockEvent").ToLocalChecked(), UnblockEvent_Tpl);
+        v8::Local<v8::Signature> InputCommand_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> InputCommand_Tpl =
+            v8::FunctionTemplate::New(isolate, InputCommand, v8::Local<v8::Value>(), InputCommand_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "_inputCommand").ToLocalChecked(), InputCommand_Tpl);
         v8::Local<v8::Signature> IsKeyDown_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> IsKeyDown_Tpl =
             v8::FunctionTemplate::New(isolate, IsKeyDown, v8::Local<v8::Value>(), IsKeyDown_Sig);
@@ -182,11 +186,11 @@ namespace pdg
         REQUIRE_CPP_OBJECT_OR_SUBCLASS_ARG(1, inHandler, IEventHandler);
         SCRIPT_DEBUG_ONLY( if (args[0].IsEmpty())
         {
-            std::cerr << __func__<<":"<< 44 << " - NIL JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<")\n";
+            std::cerr << __func__<<":"<< 45 << " - NIL JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<")\n";
         }
         else if (!args[0]->IsObject())
         {
-            std::cerr << __func__<<":"<< 44 << " - NOT JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<") : " << (args[0].IsEmpty() ? "empty" : args[0]->IsArray() ? "array" : args[0]->IsFunction() ? "function" : args[0]->IsStringObject() ? "string (object)" : args[0]->IsString() ? "string" : args[0]->IsNull() ? "null" : args[0]->IsUndefined() ? "undefined" : args[0]->IsNumberObject() ? "number (object)" : args[0]->IsNumber() ? "number" : args[0]->IsBoolean() ? "boolean" : args[0]->IsDate() ? "date" : args[0]->IsRegExp() ? "regexp" : args[0]->IsNativeError() ? "error" : args[0]->IsObject() ? "object" : "unknown") << "\n";
+            std::cerr << __func__<<":"<< 45 << " - NOT JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<") : " << (args[0].IsEmpty() ? "empty" : args[0]->IsArray() ? "array" : args[0]->IsFunction() ? "function" : args[0]->IsStringObject() ? "string (object)" : args[0]->IsString() ? "string" : args[0]->IsNull() ? "null" : args[0]->IsUndefined() ? "undefined" : args[0]->IsNumberObject() ? "number (object)" : args[0]->IsNumber() ? "number" : args[0]->IsBoolean() ? "boolean" : args[0]->IsDate() ? "date" : args[0]->IsRegExp() ? "regexp" : args[0]->IsNativeError() ? "error" : args[0]->IsObject() ? "object" : "unknown") << "\n";
         }
         else
         {
@@ -204,17 +208,17 @@ namespace pdg
                 }
                 if (obj__)
                 {
-                    std::cout << __func__<<":"<< 44 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - is a subclass of C++ ""IEventHandler""\n";
+                    std::cout << __func__<<":"<< 45 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - is a subclass of C++ ""IEventHandler""\n";
                 }
                 else
                 {
-                    std::cout << __func__<<":"<< 44 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - does not wrap ""IEventHandler""\n";
+                    std::cout << __func__<<":"<< 45 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - does not wrap ""IEventHandler""\n";
                 }
             }
             else
             {
                 IEventHandler* obj = dynamic_cast<IEventHandler*>(obj__->getCppObject());
-                    std::cout << __func__<<":"<< 44 << " - JS Object (""args[0]""|" << *((void**)&(args[0])) << "): " << objName<<" - wraps C++ ""IEventHandler"" ("<<(void*)obj<<")\n";
+                    std::cout << __func__<<":"<< 45 << " - JS Object (""args[0]""|" << *((void**)&(args[0])) << "): " << objName<<" - wraps C++ ""IEventHandler"" ("<<(void*)obj<<")\n";
             }
         } );
         if (args.Length() >= 2 && !args[2 -1]->IsNumber())
@@ -337,6 +341,29 @@ namespace pdg
         }
         long buttonNumber = (args.Length()<1) ? 0 : args[1 -1]->Int32Value(isolate->GetCurrentContext()).ToChecked();;
         { args.GetReturnValue().Set( v8::Boolean::New(isolate, OS::isButtonDown(buttonNumber)) ); return; };
+    }
+
+    void EventManagerWrap::InputCommand(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        EventManagerWrap* objWrapper = jswrap::ObjectWrap::Unwrap<EventManagerWrap>(args.This());
+        EventManager* self = dynamic_cast<EventManager*>(objWrapper->cppPtr_);
+
+        ;
+        if (args.Length() != 1)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 1);
+            return;
+        };
+        if (!args[1 -1]->IsString())
+        {
+            v8_ThrowArgTypeException(isolate, 1, "a string  (""command"")");
+            return;
+        }
+        v8::String::Utf8Value command_Str(isolate, args[1 -1]->ToString(isolate->GetCurrentContext()).ToLocalChecked());
+        const char* command = *command_Str;;
+        std::string result = self->_inputCommand(command);
+        { args.GetReturnValue().Set( v8::String::NewFromUtf8(isolate, result.c_str()).ToLocalChecked() ); return; };
     }
 
     EventManagerWrap::EventManagerWrap(const v8::FunctionCallbackInfo<v8::Value>& args) : cppPtr_(NULL)

@@ -1,4 +1,4 @@
-.TH "AnimatedAttributes" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "AnimatedAttributes" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -11,16 +11,14 @@ AnimatedAttributes \- \fBDrawing\fP attributes with programmed movement and appe
 \fR#include <pdg\-js\&.h>\fP
 .PP
 Inherits \fBAnimated\fP, and \fBAttributes\fP\&.
+.PP
+Inherited by \fBElementController\fP\&.
 .SS "Public Member Functions"
 
 .in +1c
 .ti -1c
 .RI "\fBAnimatedAttributes\fP (\fBAttributes\fP initial=undefined)"
 .br
-.ti -1c
-.RI "boolean \fBanimate\fP (number deltaSeconds)"
-.br
-.RI "Advance appearance and transform animation\&. "
 .ti -1c
 .RI "\fBAnimatedAttributes\fP \fBchangeAmbientLight\fP (\fBColor\fP target, number seconds, int easing=\fBlinearTween\fP)"
 .br
@@ -175,9 +173,13 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Start the next timed operation after the most recently scheduled operation finishes\&. "
 .ti -1c
-.RI "boolean \fBanimate\fP (number deltaSeconds)"
+.RI "\fBAnimated\fP \fBanimateValueBy\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
 .br
-.RI "Advance programmed animation by elapsed seconds\&. "
+.RI "Tween a registered property by a relative numeric amount\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBanimateValueTo\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Tween a registered property to an absolute numeric value\&. "
 .ti -1c
 .RI "\fBAnimated\fP \fBbatch\fP ()"
 .br
@@ -290,6 +292,9 @@ Public Member Functions inherited from \fBAnimated\fP
 .RI "\fBOffset\fP \fBgetCenterOffset\fP ()"
 .br
 .RI "Read the rotation-center offset\&. "
+.ti -1c
+.RI "\fBSoundEmitter\fP \fBgetDrawingSoundEmitter\fP (string name, uint occurrence=0)"
+.br
 .ti -1c
 .RI "number \fBgetHeight\fP ()"
 .br
@@ -427,6 +432,14 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Instantiate a named animation script on this target\&. "
 .ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, function getter, function setter)"
+.br
+.RI "Bind a named numeric property to synchronous accessors\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, object object, string property)"
+.br
+.RI "Bind a named numeric property on an application object\&. "
+.ti -1c
 .RI "\fBAnimated\fP \fBremoveAnimationHelper\fP (\fBIAnimationHelper\fP helper)"
 .br
 .RI "Retire a specific animation helper\&. "
@@ -542,7 +555,7 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Increase the preceding block playback rate\&. "
 .ti -1c
-.RI "\fBAnimated\fP \fBstagger\fP (number intervalSeconds)"
+.RI "\fBAnimated\fP \fBstagger\fP (number intervalSeconds, \fBStaggerOptions\fP options=undefined)"
 .br
 .RI "\fBOffset\fP the selected block's start across successive \fBTroupe\fP members\&. "
 .ti -1c
@@ -573,6 +586,10 @@ Public Member Functions inherited from \fBAnimated\fP
 .RI "\fBAnimated\fP \fBtriggerEvent\fP (string name)"
 .br
 .RI "Emit a custom named animation event or record an event step\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBunregisterAnimatedValue\fP (string name)"
+.br
+.RI "Release a runtime property binding while the schedule is empty\&. "
 .ti -1c
 .RI "\fBAnimated\fP \fBuntil\fP (function evaluator)"
 .br
@@ -922,7 +939,7 @@ Static Public Member Functions inherited from \fBAnimated\fP
 \fBAPI Stability: 2 — Evolving\fP\&. This API is implemented and supported, but its contract is still settling\&. Compatibility is preserved where practical; breaking changes are documented in release notes\&. See \fBAPI stability\fP\&.
 .RE
 .PP
-\fBAnimatedAttributes\fP combines \fBAnimated\fP and \fBAttributes\fP\&. Construct it without a \fBDrawing\fP or \fBElementRef\fP; an optional \fBAttributes\fP argument seeds a snapshot of the initial values\&. Animation tracks are not copied\&. Call animate(deltaSeconds) once per update; MVC controllers already advance their Views\&. All durations, waits and update steps are floating-point seconds\&. It has no physics body and does not animate stored geometry\&.
+\fBAnimatedAttributes\fP combines \fBAnimated\fP and \fBAttributes\fP\&. Construct it without a \fBDrawing\fP or \fBElementRef\fP; an optional \fBAttributes\fP argument seeds a snapshot of the initial values\&. Animation tracks are not copied\&. Use \fBScene::addAnimated()\fP for standalone sources; MVC controllers already advance their Views\&. All durations, waits and update steps are floating-point seconds\&. It has no physics body and does not animate stored geometry\&.
 .SH "Appearance channels"
 .PP
 The \fBchangeLineColor()\fP, \fBchangeLineThickness()\fP, \fBchangeLineOpacity()\fP, \fBchangeFillColor()\fP, \fBchangeFillOpacity()\fP, \fBchangeFillGradient()\fP, \fBchangeFillRadialGradient()\fP, \fBchangeRoundedCorners()\fP, \fBchangeTextSize()\fP, \fBchangeSubsection()\fP, \fBchangeSphereRotation()\fP, \fBchangePolarOffset()\fP, \fBchangeLightOffset()\fP and \fBchangeAmbientLight()\fP methods take their target values, an explicit duration in seconds and an optional easing constant (linearTween by default)\&. Sphere rotation also accepts an integer rotationDirection constant after easing\&.
@@ -940,7 +957,7 @@ Immediate setters interrupt their matching tracks\&. Independent channels contin
 The initial logical size is 1 by 1, independent of \fBDrawing\fP geometry\&. Separate x/y transform scale defaults to (1,1); scaling leaves logical size unchanged\&. \fBAnimated\fP movement, rotation, size and scale share one affine transform with the appearance attributes\&. Its composition is translation, pivot, rotation, shear, logical size, independent scale, inverse-pivot\&. The inherited \fBAttributes\fP methods \fBtranslation()\fP, \fBrotation()\fP, \fBscale()\fP, \fBskew()\fP and \fBtransform()\fP postmultiply the current matrix; \fBsetTransform()\fP replaces it\&. Matrix edits and matrix tweens preserve logical width and height and update \fBAnimated\fP position, rotation and independent scale\&. Shear and singular matrices are retained\&. For example, setScale(2) followed by scale(3) leaves \fBgetScale()\fP at (6,6), without changing logical size\&. \fBgrow()\fP and \fBstretch()\fP change logical size while preserving scale\&.
 
 .PP
-Use the inherited \fBAnimated\fP methods for position, rotation, size and scale: \fBmoveTo()\fP sets an absolute location, \fBrotateTo()\fP sets an absolute angle with optional rotation direction, \fBresizeTo()\fP sets logical width/height, and \fBchangeScaleTo()\fP sets independent x/y scale\&. \fBmoveBy()\fP, \fBrotateBy()\fP, \fBresizeBy()\fP, \fBgrow()\fP and \fBstretch()\fP make relative changes\&. Their timed overloads use easeInOutQuad by default; pass linearTween explicitly for constant interpolation\&. \fBsetLocation()\fP, \fBsetRotation()\fP, \fBsetSize()\fP and \fBsetScale()\fP apply immediate changes\&. Programmed movement, spin and growth update the same matrix on each \fBanimate()\fP step\&. These changes are visible through \fBgetTransform()\fP and in \fBAttributes\fP snapshots passed to \fBDrawing\fP\&. A component request interrupts a whole-matrix tween at its current sample\&. \fBchangeSkew()\fP postmultiplies a shear onto the current matrix and interpolates to that result\&. \fBchangeTransform()\fP replaces the matrix by interpolating its six affine coefficients\&. Such interpolation can pass through a singular matrix and does not select an angular route: use \fBrotateBy()\fP/rotateTo() for rotations\&. Matrices use column-major arrays of nine numbers in JavaScript and glm::mat3 in C++\&.
+Use the inherited \fBAnimated\fP methods for position, rotation, size and scale: \fBmoveTo()\fP sets an absolute location, \fBrotateTo()\fP sets an absolute angle with optional rotation direction, \fBresizeTo()\fP sets logical width/height, and \fBchangeScaleTo()\fP sets independent x/y scale\&. \fBmoveBy()\fP, \fBrotateBy()\fP, \fBresizeBy()\fP, \fBgrow()\fP and \fBstretch()\fP make relative changes\&. Their timed overloads use easeInOutQuad by default; pass linearTween explicitly for constant interpolation\&. \fBsetLocation()\fP, \fBsetRotation()\fP, \fBsetSize()\fP and \fBsetScale()\fP apply immediate changes\&. Programmed movement, spin and growth update the same matrix on each \fBScene\fP update\&. These changes are visible through \fBgetTransform()\fP and in \fBAttributes\fP snapshots passed to \fBDrawing\fP\&. A component request interrupts a whole-matrix tween at its current sample\&. \fBchangeSkew()\fP postmultiplies a shear onto the current matrix and interpolates to that result\&. \fBchangeTransform()\fP replaces the matrix by interpolating its six affine coefficients\&. Such interpolation can pass through a singular matrix and does not select an angular route: use \fBrotateBy()\fP/rotateTo() for rotations\&. Matrices use column-major arrays of nine numbers in JavaScript and glm::mat3 in C++\&.
 
 .PP
 The \fBAttributes\fP composition calls are immediate drawing-transform operations\&. \fBtranslation()\fP adds an offset along the current transformed axes; \fBrotation()\fP adds a rotation around the supplied local center; \fBscale()\fP multiplies the current transform around its supplied center\&. \fBsetLocation()\fP, \fBrotateTo()\fP and \fBchangeScaleTo()\fP instead target individual \fBAnimated\fP components\&. Both APIs keep the same matrix and \fBAnimated\fP state synchronized\&. Composition replaces transform tracks and stops programmed transform rates at the current sample\&. Like other immediate edits, \fBtranslation()\fP, \fBrotation()\fP and \fBscale()\fP reject a pending \fBwait()\fP or \fBandThen()\fP\&.
@@ -961,13 +978,13 @@ const style = new pdg\&.AnimatedAttributes();
 style\&.fillColor(new pdg\&.Color(1, 0, 0));
 style\&.changeFillColor(new pdg\&.Color(0, 0, 1), 0\&.5, pdg\&.easeInOutQuad);
 style\&.changeFillOpacity(0\&.25, 0\&.5);
-style\&.animate(0\&.25);
+scene\&.addAnimated(style); scene\&.advance(0\&.25);
 // This Drawing element captures the current sample; it is not a live association\&.
 const drawing = pdg\&.createDrawing();
 const element = drawing\&.addRect(new pdg\&.Rect(0, 0, 100, 40), style);
 // Explicitly applying a later sample remains possible:
-style\&.animate(0\&.25);
-element\&.setAttributes(style);
+scene\&.addAnimated(style); scene\&.advance(0\&.25);
+element\&.resetAttributes(style);
 .fi
 .PP
  
@@ -988,33 +1005,6 @@ References \fBAttributes::Attributes()\fP\&.
 Referenced by \fBchangeAmbientLight()\fP, \fBchangeAmbientLight()\fP, \fBchangeAmbientLight()\fP, \fBchangeFillColor()\fP, \fBchangeFillColor()\fP, \fBchangeFillColor()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillOpacity()\fP, \fBchangeFillRadialGradient()\fP, \fBchangeFillRadialGradient()\fP, \fBchangeFillRadialGradient()\fP, \fBchangeFillRadialGradient()\fP, \fBchangeFillRadialGradient()\fP, \fBchangeFillRadialGradient()\fP, \fBchangeFillRadialGradient()\fP, \fBchangeFillRadialGradient()\fP, \fBchangeFillRadialGradient()\fP, \fBchangeFrames()\fP, \fBchangeLightOffset()\fP, \fBchangeLineColor()\fP, \fBchangeLineColor()\fP, \fBchangeLineColor()\fP, \fBchangeLineOpacity()\fP, \fBchangeLineThickness()\fP, \fBchangePolarOffset()\fP, \fBchangeRoundedCorners()\fP, \fBchangeSkew()\fP, \fBchangeSphereRotation()\fP, \fBchangeSubsection()\fP, \fBchangeTextSize()\fP, and \fBchangeTransform()\fP\&.
 .SH "Member Function Documentation"
 .PP 
-.SS "boolean animate (number deltaSeconds)"
-
-.PP
-Advance appearance and transform animation\&. Advances programmed movement, scheduled transitions, frame sequences, and animation helpers\&. Tween pause affects transitions and delays; constant rates still run\&.
-
-.PP
-\fBParameters\fP
-.RS 4
-\fIdeltaSeconds\fP Finite nonnegative elapsed time in seconds\&.
-.RE
-.PP
-\fBReturns\fP
-.RS 4
-True if the update changed animation values; false otherwise\&.
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Advance a standalone object with animate(deltaSeconds)\&. \fBDrawing\fP and \fBElementRef\fP copy a sample of \fBAttributes\fP; use \fBElementRef\&.setLiveAttributes()\fP to follow later samples\&. MVC controllers advance their Views automatically\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBAnimated::pauseSchedule()\fP, \fBchangeFillColor()\fP 
-.RE
-.PP
-
 .SS "\fBAnimatedAttributes\fP changeAmbientLight (\fBColor\fP target, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
 
 .PP
@@ -1044,7 +1034,7 @@ This object, for chaining\&.
 .PP
 \fBSee also\fP
 .RS 4
-\fBambientLight()\fP, \fBAnimated::wait()\fP, \fBanimate()\fP 
+\fBambientLight()\fP, \fBAnimated::wait()\fP, \fBScene::addAnimated()\fP 
 .RE
 .PP
 
@@ -1101,7 +1091,7 @@ This object, for chaining\&.
 .PP
 \fBNote\fP
 .RS 4
-Advance a standalone object with animate(deltaSeconds)\&. \fBDrawing\fP and \fBElementRef\fP copy a sample of \fBAttributes\fP; use \fBElementRef\&.setLiveAttributes()\fP to follow later samples\&. MVC controllers advance their Views automatically\&.
+Register a standalone object with \fBScene::addAnimated()\fP\&. \fBDrawing\fP and \fBElementRef\fP copy a sample of \fBAttributes\fP; use \fBElementRef\&.setLiveAttributes()\fP to follow later samples\&. MVC controllers advance their Views automatically\&.
 .RE
 .PP
 \fBExample\fP
@@ -1112,11 +1102,11 @@ Advance a standalone object with animate(deltaSeconds)\&. \fBDrawing\fP and \fBE
 const style = new pdg\&.AnimatedAttributes();
 style\&.fillColor(new pdg\&.Color(1, 0, 0));
 style\&.changeFillColor(new pdg\&.Color(0, 0, 1), 0\&.5);
-style\&.animate(0\&.25);
+scene\&.addAnimated(style); scene\&.advance(0\&.25);
 const drawing = pdg\&.createDrawing();
 const element = drawing\&.addRect(new pdg\&.Rect(0, 0, 20, 10), style);
-style\&.animate(0\&.25);
-element\&.setAttributes(style);
+scene\&.addAnimated(style); scene\&.advance(0\&.25);
+element\&.resetAttributes(style);
 
 .fi
 .PP
@@ -1124,7 +1114,7 @@ element\&.setAttributes(style);
 .PP
 \fBSee also\fP
 .RS 4
-\fBfillColor()\fP, \fBAnimated::wait()\fP, \fBanimate()\fP 
+\fBfillColor()\fP, \fBAnimated::wait()\fP, \fBScene::addAnimated()\fP 
 .RE
 .PP
 
@@ -1322,7 +1312,7 @@ This object, for chaining\&.
 .PP
 \fBSee also\fP
 .RS 4
-\fBfillOpacity()\fP, \fBAnimated::wait()\fP, \fBanimate()\fP 
+\fBfillOpacity()\fP, \fBAnimated::wait()\fP, \fBScene::addAnimated()\fP 
 .RE
 .PP
 
@@ -1492,7 +1482,7 @@ This object, for chaining\&.
 .PP
 .nf
 style\&.changeFrames(0, 7, 0\&.8);
-// Call style\&.animate(deltaSeconds) and reapply it each update\&.
+// Register style with scene\&.addAnimated(style), then reapply it when drawing\&.
 
 .fi
 .PP
@@ -1535,7 +1525,7 @@ This object, for chaining\&.
 .PP
 \fBSee also\fP
 .RS 4
-\fBlightOffset()\fP, \fBAnimated::wait()\fP, \fBanimate()\fP 
+\fBlightOffset()\fP, \fBAnimated::wait()\fP, \fBScene::addAnimated()\fP 
 .RE
 .PP
 
@@ -1570,12 +1560,12 @@ This object, for chaining\&.
 .PP
 \fBNote\fP
 .RS 4
-Advance a standalone object with animate(deltaSeconds)\&. \fBDrawing\fP and \fBElementRef\fP copy a sample of \fBAttributes\fP; use \fBElementRef\&.setLiveAttributes()\fP to follow later samples\&. MVC controllers advance their Views automatically\&.
+Register a standalone object with \fBScene::addAnimated()\fP\&. \fBDrawing\fP and \fBElementRef\fP copy a sample of \fBAttributes\fP; use \fBElementRef\&.setLiveAttributes()\fP to follow later samples\&. MVC controllers advance their Views automatically\&.
 .RE
 .PP
 \fBSee also\fP
 .RS 4
-\fBlineColor()\fP, \fBAnimated::wait()\fP, \fBanimate()\fP 
+\fBlineColor()\fP, \fBAnimated::wait()\fP, \fBScene::addAnimated()\fP 
 .RE
 .PP
 
@@ -1632,7 +1622,7 @@ This object, for chaining\&.
 .PP
 \fBSee also\fP
 .RS 4
-\fBlineOpacity()\fP, \fBAnimated::wait()\fP, \fBanimate()\fP 
+\fBlineOpacity()\fP, \fBAnimated::wait()\fP, \fBScene::addAnimated()\fP 
 .RE
 .PP
 
@@ -1667,7 +1657,7 @@ This object, for chaining\&.
 .PP
 \fBSee also\fP
 .RS 4
-\fBlineThickness()\fP, \fBAnimated::wait()\fP, \fBanimate()\fP 
+\fBlineThickness()\fP, \fBAnimated::wait()\fP, \fBScene::addAnimated()\fP 
 .RE
 .PP
 
@@ -1702,7 +1692,7 @@ This object, for chaining\&.
 .PP
 \fBSee also\fP
 .RS 4
-\fBpolarOffset()\fP, \fBAnimated::wait()\fP, \fBanimate()\fP 
+\fBpolarOffset()\fP, \fBAnimated::wait()\fP, \fBScene::addAnimated()\fP 
 .RE
 .PP
 
@@ -1737,7 +1727,7 @@ This object, for chaining\&.
 .PP
 \fBSee also\fP
 .RS 4
-\fBroundedCorners()\fP, \fBAnimated::wait()\fP, \fBanimate()\fP 
+\fBroundedCorners()\fP, \fBAnimated::wait()\fP, \fBScene::addAnimated()\fP 
 .RE
 .PP
 
@@ -1858,7 +1848,7 @@ This object, for chaining\&.
 .PP
 \fBSee also\fP
 .RS 4
-\fBsubsection()\fP, \fBAnimated::wait()\fP, \fBanimate()\fP 
+\fBsubsection()\fP, \fBAnimated::wait()\fP, \fBScene::addAnimated()\fP 
 .RE
 .PP
 
@@ -1893,7 +1883,7 @@ This object, for chaining\&.
 .PP
 \fBSee also\fP
 .RS 4
-\fBtextSize()\fP, \fBAnimated::wait()\fP, \fBanimate()\fP 
+\fBtextSize()\fP, \fBAnimated::wait()\fP, \fBScene::addAnimated()\fP 
 .RE
 .PP
 

@@ -1,0 +1,14 @@
+/**
+\fn pdg::GraphicsManager::requestWindowFocus(Port port)
+\brief Request input focus for an application window.
+
+The desktop or browser may deny or delay activation. Poll events before checking
+actual application focus with isApplicationFocused().
+
+\param port Open window/fullscreen port. Omit to use the main port.
+\return True when a request was issued, not a guarantee of focus. False for a
+missing/offscreen port or an unsupported platform (including iOS).
+\note Requires graphics support and the application event thread. Browser
+activation may require a user gesture.
+\see isApplicationFocused()
+*/

@@ -134,7 +134,7 @@ describe("Animated", function() {
       expect(location.x).toBe(0);
       expect(location.y).toBe(0);
       
-      animated.animate(0.1);
+      advanceTestAnimation(animated,0.1);
       location = animated.getLocation();
       expect(location.x).toBe(20);
       expect(location.y).toBe(30);
@@ -286,7 +286,7 @@ describe("Animated", function() {
 
   describe("Programmed movement", function() {
     it("stops a programmed rate without requiring a body", function() {
-      animated.setMovement(10,20); animated.stopMovement(); animated.animate(0.5);
+      animated.setMovement(10,20); animated.stopMovement(); advanceTestAnimation(animated,0.5);
       expect(animated.getLocation().x).toBe(0);
       expect(animated.getMovement().y).toBe(0);
     });
@@ -346,8 +346,9 @@ describe("Animated", function() {
 
     it("can animate with elapsed time", function() {
       animated.moveTo([10, 10], 0.1);
-      var result = animated.animate(0.05);
-      expect(typeof result).toBe('boolean');
+      advanceTestAnimation(animated,0.05);
+      expect(animated.animate).toBeUndefined();
+      expect(animated.getLocation().x).toBeGreaterThan(0);
     });
 
 	// Explicit durations allow sequencing.
@@ -401,7 +402,7 @@ describe("Animated", function() {
       animated.resizeTo(100, 100, 0.1);
       
       for (var i = 0; i < 10; i++) {
-        animated.animate(0.01);
+        advanceTestAnimation(animated,0.01);
       }
     });
   });
@@ -421,7 +422,7 @@ describe("Animated", function() {
       
       // Animate through the sequence
       for (var i = 0; i < 20; i++) {
-        animated.animate(0.025);
+        advanceTestAnimation(animated,0.025);
       }
     });
 

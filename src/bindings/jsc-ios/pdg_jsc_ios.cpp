@@ -12,6 +12,10 @@
 
 #include "pdg_project.h"
 #include "pdg_ios_network.h"
+#include <TargetConditionals.h>
+#if defined(PDG_IOS_TEST_APP) && TARGET_OS_SIMULATOR
+#include <dlfcn.h>
+#endif
 
 #include "pdg_jsc_ios.h"
 #include "pdg_javascript.h"
@@ -162,9 +166,35 @@ extern "C" void scriptSetupCompleted() {
 
 // Sets up a process object in global namespace similar to the one provided
 // by Node.js
+#if defined(PDG_IOS_TEST_APP) && TARGET_OS_SIMULATOR
+// JSGarbageCollect only schedules collection. The simulator test app uses JSC's
+// synchronous debugging entry point to prove wrapper lifetimes deterministically.
+static JSValueRef JSC_IOS_CollectGarbage(JSContextRef context, JSObjectRef, JSObjectRef,
+    size_t, const JSValueRef[], JSValueRef* exception) {
+    auto collect = reinterpret_cast<void (*)(JSContextRef)>(
+        dlsym(RTLD_DEFAULT, "JSSynchronousGarbageCollectForDebugging"));
+    if (!collect) {
+        JSStringRef text = JSStringCreateWithUTF8CString("Synchronous JSC collection unavailable in simulator");
+        JSValueRef message = JSValueMakeString(context, text);
+        *exception = JSObjectMakeError(context, 1, &message, nullptr);
+        JSStringRelease(text);
+        return JSValueMakeUndefined(context);
+    }
+    collect(context);
+    return JSValueMakeUndefined(context);
+}
+#endif
+
 static void JSC_IOS_SetupProcessObject(int argc, const char* argv[]) {
 	JSValueRef* exception = 0;
 	process = JSC_ObjectCreateEmpty(ctx);
+#if defined(PDG_IOS_TEST_APP) && TARGET_OS_SIMULATOR
+    JSStringRef collectName = JSStringCreateWithUTF8CString("_collectGarbage");
+    JSObjectSetProperty(ctx, process, collectName,
+        JSObjectMakeFunctionWithCallback(ctx, collectName, JSC_IOS_CollectGarbage),
+        kJSPropertyAttributeDontEnum, exception);
+    JSStringRelease(collectName);
+#endif
 	JSObjectSetProperty(ctx, process, _JSC_STR("version"), 
 		STR2VAL("JavaScriptCore v" JSC_VERSION), kJSPropertyAttributeNone, exception);
 	JSObjectSetProperty(ctx, process, _JSC_STR("title"), 

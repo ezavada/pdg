@@ -31,11 +31,17 @@
 #include "pdg_project.h"
 #include <numbers>
 #include "snapshot-codec.h"
+#include <set>
 
 #include "pdg/sys/animated.h"
 #include "pdg/sys/color.h"
 #include "pdg/sys/iserializer.h"
 #include "pdg/sys/ideserializer.h"
+#ifndef PDG_NO_SOUND
+#include "pdg/sys/soundemitter.h"
+#include "pdg/sys/soundgroup.h"
+#include "drawing-audio.h"
+#endif
 
 #include <algorithm>
 #include <cmath>  // for sin() and cos()
@@ -56,27 +62,29 @@ uint32 AnimatedBase::getSerializedSize(ISerializer* serializer) const {
     // state supply their own complete object records.
     SnapshotWriter out(serializer, false);
     out.flag(mSchedulePaused); out.flag(mFlipX); out.flag(mFlipY);
-    const auto fields = tweenFields();
+    const auto fields = animationFields();
     for (size_t i=0;i<fields.size();++i) out.floating(*fields[i], (i==animationChannel_ScaleX || i==animationChannel_ScaleY) ? 1 : 0);
     return 5 + out.size() + tweenSerializedSize(serializer);
 }
 void AnimatedBase::serialize(ISerializer* serializer) const {
+    if(!mAnimatedValues.empty()) throw std::runtime_error("Runtime animated property bindings cannot be saved; unregister them first");
     serializer->serialize_4u(0x414e494d); // ANIM
     serializer->serialize_1u(2);
     SnapshotWriter out(serializer, true);
     out.flag(mSchedulePaused); out.flag(mFlipX); out.flag(mFlipY);
-    const auto fields = tweenFields();
+    const auto fields = animationFields();
     for (size_t i=0;i<fields.size();++i) out.floating(*fields[i], (i==animationChannel_ScaleX || i==animationChannel_ScaleY) ? 1 : 0);
     serializeTweens(serializer);
 }
 void AnimatedBase::deserialize(IDeserializer* deserializer) {
+    if(!mAnimatedValues.empty()) throw std::runtime_error("Unregister runtime animated properties before restoring an owner");
     validateTransformEdit();
     validateProgrammedTransform();
     if (deserializer->deserialize_4u() != 0x414e494d || deserializer->deserialize_1u() != 2)
         throw std::runtime_error("Unsupported Animated snapshot");
     SnapshotReader in(deserializer);
     const bool paused=in.flag(), reflectedX=in.flag(), reflectedY=in.flag();
-    const auto fields = tweenFields();
+    const auto fields = animationFields();
     std::vector<float> values;
     for (size_t i = 0; i < fields.size(); ++i) {
         const auto value = in.floating((i==animationChannel_ScaleX || i==animationChannel_ScaleY) ? 1 : 0);
@@ -116,8 +124,90 @@ std::vector<const float*> AnimatedBase::tweenFields() const {
     return fields;
 }
 
+namespace {
+thread_local std::set<const AnimatedBase*> animatedValueCallbacks;
+struct AnimatedValueCallbackGuard {
+    const AnimatedBase* owner;
+    explicit AnimatedValueCallbackGuard(const AnimatedBase* value):owner(value) {
+        if(!animatedValueCallbacks.insert(owner).second) throw std::logic_error("Animated property callbacks cannot reenter their owner");
+    }
+    ~AnimatedValueCallbackGuard(){animatedValueCallbacks.erase(owner);}
+};
+}
+std::vector<const float*> AnimatedBase::animationFields() const {
+    auto fields=tweenFields();
+    for(const auto& binding:mAnimatedValues) fields.push_back(&binding->value);
+    return fields;
+}
+void AnimatedBase::readAnimatedValues() {
+    if (mAnimatedValues.empty()) return;
+    AnimatedValueCallbackGuard guard(this);
+    for(const auto& binding:mAnimatedValues) {
+        const float value=binding->getter();
+        if(!std::isfinite(value)) throw std::runtime_error("Animated property getter must return a finite float");
+        binding->value=value;
+    }
+}
+void AnimatedBase::writeAnimatedValues() {
+    if (mAnimatedValues.empty()) return;
+    AnimatedValueCallbackGuard guard(this);
+    for(const auto& binding:mAnimatedValues) {
+        if(!std::isfinite(binding->value)) throw std::runtime_error("Animated property produced a nonfinite value");
+        binding->setter(binding->value);
+    }
+}
+void AnimatedBase::validateAnimatedValueRegistration() const {
+    validateUnrecordedOperation("registerAnimatedValue");
+    validateScriptControl();
+    if(mAnimating || mWaitPending || mDelaySeconds>0 || hasScheduledAnimations() || isRecordingOperation())
+        throw std::logic_error("Change animated property registrations only while the schedule is empty");
+}
+AnimatedBase& AnimatedBase::registerAnimatedValue(const std::string& name,float& value) {
+    return registerAnimatedValue(name,[&value]{return value;},[&value](float next){value=next;});
+}
+AnimatedBase& AnimatedBase::registerAnimatedValue(const std::string& name,std::function<float()> getter,std::function<void(float)> setter) {
+    validateAnimatedValueRegistration();
+    if(name.empty() || !getter || !setter) throw std::invalid_argument("Animated property needs a name, getter and setter");
+    for(const auto& binding:mAnimatedValues) if(binding->name==name) throw std::invalid_argument("Animated property already registered: "+name);
+    AnimatedValueCallbackGuard guard(this);
+    const float value=getter();
+    if(!std::isfinite(value)) throw std::invalid_argument("Animated property must be a finite float");
+    auto binding=std::make_unique<AnimatedValueBinding>();
+    binding->name=name; binding->value=value; binding->getter=std::move(getter); binding->setter=std::move(setter);
+    mScripts.reset();
+    mAnimatedValues.push_back(std::move(binding)); return *this;
+}
+AnimatedBase& AnimatedBase::unregisterAnimatedValue(const std::string& name) {
+    validateAnimatedValueRegistration();
+    cancelScripts();
+    std::erase_if(mAnimatedValues,[&](const auto& binding){return binding->name==name;}); return *this;
+}
+AnimatedBase& AnimatedBase::animateValueTo(const std::string& name,float value,double seconds,EasingFunc easing) {
+    validateDuration(seconds);
+    if(name.empty() || !std::isfinite(value) || !easing) throw std::invalid_argument("Invalid animated property request");
+    if(recordOperation("animateValueTo",captureAnimationArguments(name,value,seconds,easing))) return *this;
+    auto found=std::find_if(mAnimatedValues.begin(),mAnimatedValues.end(),[&](const auto& binding){return binding->name==name;});
+    if(found==mAnimatedValues.end()) throw std::invalid_argument("Unknown animated property: "+name);
+    validateAnimationDuration(seconds); readAnimatedValues();
+    beginAnimationRequest(); scheduleAnimation(&(*found)->value,value,seconds,easing); finishAnimationRequest();
+    writeAnimatedValues(); return *this;
+}
+AnimatedBase& AnimatedBase::animateValueBy(const std::string& name,float value,double seconds,EasingFunc easing) {
+    validateDuration(seconds);
+    if(name.empty() || !std::isfinite(value) || !easing) throw std::invalid_argument("Invalid animated property request");
+    if(recordOperation("animateValueBy",captureAnimationArguments(name,value,seconds,easing))) return *this;
+    auto found=std::find_if(mAnimatedValues.begin(),mAnimatedValues.end(),[&](const auto& binding){return binding->name==name;});
+    if(found==mAnimatedValues.end()) throw std::invalid_argument("Unknown animated property: "+name);
+    validateAnimationDuration(seconds); readAnimatedValues();
+    const bool relative=mAppendAnimation || (mScriptAcquiring && seconds>0);
+    beginAnimationRequest(); scheduleAnimation(&(*found)->value,relative?value:(*found)->value+value,seconds,easing);
+    if(relative) setRelativeAnimationTargets(animationMode_Add);
+    finishAnimationRequest(); writeAnimatedValues(); return *this;
+}
+
 void AnimatedBase::copyAnimationStateFrom(const AnimatedBase& source) {
-    const auto from = source.tweenFields(), to = tweenFields();
+    if(!source.mAnimatedValues.empty()) throw std::runtime_error("Runtime animated property bindings cannot be copied");
+    const auto from = source.animationFields(), to = animationFields();
     if (from.size() != to.size()) throw std::logic_error("Incompatible animation template");
     auto tracks = source.mAnimations;
     for (auto& track : tracks) {
@@ -137,6 +227,7 @@ void AnimatedBase::copyAnimationStateFrom(const AnimatedBase& source) {
 }
 
 uint32 AnimatedBase::tweenSerializedSize(ISerializer* serializer) const {
+    if(!mAnimatedValues.empty()) throw std::runtime_error("Runtime animated property bindings cannot be saved; unregister them first");
     const bool hasWait = mWaitPending || mDelaySeconds > 0;
     uint32 flagsSize = serializer->sizeof_bool(hasWait);
     flagsSize += serializer->sizeof_bool(mAppendAnimation);
@@ -150,7 +241,8 @@ uint32 AnimatedBase::tweenSerializedSize(ISerializer* serializer) const {
         + serializer->sizeof_uint(mAnimations.size()) + static_cast<uint32>(mAnimations.size()) * 4 + out.size() + scriptSerializedSize(serializer);
 }
 void AnimatedBase::serializeTweens(ISerializer* serializer) const {
-    const auto fields = tweenFields();
+    if(!mAnimatedValues.empty()) throw std::runtime_error("Runtime animated property bindings cannot be saved; unregister them first");
+    const auto fields = animationFields();
     serializer->serialize_1u(6); // collective integration credits and symbolic scripts follow
     const bool hasWait = mWaitPending || mDelaySeconds > 0;
     serializer->serialize_bool(hasWait);
@@ -173,6 +265,7 @@ void AnimatedBase::serializeTweens(ISerializer* serializer) const {
     serializeScripts(serializer);
 }
 void AnimatedBase::deserializeTweens(IDeserializer* deserializer) {
+    if(!mAnimatedValues.empty()) throw std::runtime_error("Unregister runtime animated properties before restoring an owner");
     const auto revision = deserializer->deserialize_1u();
     if (revision < 1 || revision > 6) throw std::runtime_error("Unsupported animation tween record");
     const bool hasWait = revision == 1 || deserializer->deserialize_bool();
@@ -181,7 +274,7 @@ void AnimatedBase::deserializeTweens(IDeserializer* deserializer) {
     const auto count = deserializer->deserialize_uint();
     if (!std::isfinite(delay) || delay < 0 || count > 1000000)
         throw std::runtime_error("Invalid animation tween state");
-    const auto fields = tweenFields();
+    const auto fields = animationFields();
     std::vector<Animation> tracks;
     tracks.reserve(count);
     for (uint32 i = 0; i < count; ++i) {
@@ -635,17 +728,25 @@ AnimatedBase::clearAnimationHelpersImpl() {
 
 // called by subclasses to do the actual work of animating
 // returns true if anything changed
+namespace {
+double snapAnimationBoundary(double elapsed,double duration) {
+    const double tolerance=32*std::numeric_limits<double>::epsilon()*std::max({1.0,std::abs(elapsed),std::abs(duration)});
+    return std::abs(duration-elapsed)<=tolerance?duration:elapsed;
+}
+}
 bool
 AnimatedBase::animate(double deltaSeconds) {
     if (!std::isfinite(deltaSeconds) || deltaSeconds < 0) {
         throw std::invalid_argument("animate requires finite nonnegative seconds");
     }
+    if(animatedValueCallbacks.contains(this)) throw std::logic_error("Animated property callbacks cannot reenter their owner");
     if (mAnimating) throw std::logic_error("Animated update cannot be reentered");
     struct AnimationUpdateGuard { bool& flag; ~AnimationUpdateGuard() { flag=false; } } animationUpdateGuard{mAnimating};
     // Stored programmed rates are per millisecond; all public timing is seconds.
 
 	// inside the animate call
-	mAnimating = true;	
+	mAnimating = true;
+    readAnimatedValues();
 
 	// save current info
 	PointT<float> savedLocation = mLocation;
@@ -724,11 +825,11 @@ AnimatedBase::animate(double deltaSeconds) {
             for (size_t i=0; i<mAnimations.size();) {
                 Animation& a = mAnimations[i];
                 if (a.delaySeconds > 0) {
-                    a.delaySeconds = std::max(0.0,a.delaySeconds-step);
+                    a.delaySeconds = snapAnimationBoundary(std::max(0.0,a.delaySeconds-step),0);
                     ++i; continue;
                 }
                 const double before = a.elapsedSeconds;
-                a.elapsedSeconds = std::min(a.durationSeconds, before+step);
+                a.elapsedSeconds = snapAnimationBoundary(std::min(a.durationSeconds, before+step),a.durationSeconds);
                 float* position = a.value == &mDeltaXPerMs ? &mLocation.x :
                     a.value == &mDeltaYPerMs ? &mLocation.y :
                     a.value == &mDeltaFacingPerMs ? &mFacing :
@@ -794,6 +895,7 @@ AnimatedBase::animate(double deltaSeconds) {
 	}
 
 	mAnimating = false;
+    writeAnimatedValues();
 	return changes;
 }
 
@@ -856,6 +958,9 @@ std::weak_ptr<AnimatedBase*> AnimatedBase::animationLifetime() const {
 }
 
 AnimatedBase::~AnimatedBase() {
+#ifndef PDG_NO_SOUND
+    detachOwnedSounds();
+#endif
     if (mLifetime && *mLifetime==this) *mLifetime=nullptr;
     mScripts.reset();
     finishAnimationRequest();
@@ -865,6 +970,14 @@ AnimatedBase::~AnimatedBase() {
 	CleanupAnimatedBaseScriptObject(mAnimatedScriptObj);
 #endif
 }
+#ifndef PDG_NO_SOUND
+void AnimatedBase::detachOwnedSounds() {
+    if(mDrawingAudio)mDrawingAudio->suspend();
+    const auto sounds=mAttachedSounds;
+    for(const auto& sound:sounds)sound->ownerDisposed();
+    mAttachedSounds.clear();
+}
+#endif
 
 /*
 C++ Easing Equations based on:

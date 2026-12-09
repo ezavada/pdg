@@ -11,11 +11,13 @@ Adjust the apparent left/right positioning of the sound over a period of time to
 \warning On Mac OS X this only works if the sound is in stereo, and the OS is version 10.7 (aka Lion) or later. It will fail silently on earlier versions or with mono or multichannel sounds; and the sound will play with center balance.
 
 \param targetOffset the target X offset from the center of the main view port
-\param msDuration the amount of time to get there
+\param durationSeconds the amount of time to get there
 \param easing the function for calculating the movement rate. Defaults to linearTween (smooth movement with no acceleration or deceleration).
 
 \sa setOffsetX
 \sa GraphicsManager.getMainPort
 \sa Easing
+
+\return this Sound for chaining
 
 **/ }

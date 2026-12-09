@@ -20,7 +20,7 @@ registered assembly children. Joints within the selected set survive. Joints to
 any body outside it disconnect; retained handles report inactive. Source assembly
 mass decreases by the transferred member masses without redistributing the others.
 The destination does not automatically register the transferred bodies in its rig:
-use attachAnimationPhysicsPart() and create any new joints explicitly.
+use attachRigPhysicsPart() and create any new joints explicitly.
 
 Mapped rig bodies are released from the source controller and become ordinary
 Dynamic Part bodies. At least one attached skeletal body must remain in the source
@@ -51,9 +51,9 @@ in the receiving Sprite's active rig.
 \code{.cpp}
 auto* weight = receiver.transferPart(donor.findPart("weight"));
 auto* hand = receiver.findPart("hand");
-receiver.attachAnimationPhysicsPart(weight, hand);
-hand->physics.createPivotJoint(weight->physics);
+receiver.attachRigPhysicsPart(weight, hand);
+hand->physics.createJoint(weight->physics, pdg::hingeJoint());
 \endcode
 
-\see createPart(), Part::getId(), attachAnimationPhysicsPart(), detachAnimationPhysicsPart()
+\see createPart(), Part::getId(), attachRigPhysicsPart(), detachRigPhysicsPart()
 */

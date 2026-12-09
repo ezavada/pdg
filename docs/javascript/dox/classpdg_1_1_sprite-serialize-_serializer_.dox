@@ -59,7 +59,7 @@ Missing or changed dependencies cause a load error.
 
 Initial records preserve Collider shapes and shape IDs, frame/animation-source options,
 material overrides, collision filters, sensor/enabled state and contact-event
-opt-in. Compound-body associations, all PhysicsConstraint types, linked IK limits
+opt-in. Compound-body associations, all Joint types, linked IK limits
 and active physical Part IK controllers resolve after all owners exist. Captured
 IK offsets and sampled drives survive; offsets are not recaptured from a deformed
 pose. Geometry is stored in both resource modes; frame images follow the resource

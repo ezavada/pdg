@@ -1,0 +1,26 @@
+namespace pdg { /**
+\var pdg::eventType_QuitRequest
+\brief Let the application handle a user request to quit before shutdown.
+
+Desktop window-close and OS Quit requests send this event through the global
+EventManager. The event has only the usual `eventType` and `emitter` fields;
+there is no additional payload. Return `true` synchronously from the registered
+IEventHandler to cancel or defer the request, for example while presenting a
+save decision or completing asynchronous writes. The application remains alive
+until it explicitly calls `pdg.quit()` after accepting the request. Canceling a
+decision requires no engine call, and a later user request can be handled again.
+
+If no handler returns `true`, PDG performs its ordinary shutdown. Explicit
+`pdg.quit()` is final acceptance and does not generate another QuitRequest.
+Shutdown remains a final notification and cannot veto termination. This event
+does not intercept forced process termination, browser unload, or operating
+system suspension on mobile platforms.
+
+\note Return `true` before beginning asynchronous work. An async handler's
+Promise is not a deferred decision protocol. Handle this event on the normal
+application event thread.
+
+\see pdg::eventType_Shutdown
+\see pdg::EventManager::addHandler()
+\ingroup Events
+**/ }

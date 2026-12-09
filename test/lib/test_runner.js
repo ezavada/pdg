@@ -21,22 +21,91 @@ function nativeExecutable() {
     if (!executable) throw Error('No current PDG build. Run configure and make pdg, or choose --node, --web, or --ios.');
     return executable;
 }
+function executableDigest(filename) {
+    const hash = require('crypto').createHash('sha256');
+    const buffer = Buffer.alloc(1024 * 1024);
+    const fd = fs.openSync(filename, 'r');
+    try {
+        let count;
+        while ((count = fs.readSync(fd, buffer, 0, buffer.length, null))) hash.update(buffer.subarray(0, count));
+        return hash.digest('hex');
+    } finally { fs.closeSync(fd); }
+}
+function copiedWindowsBuild(executable) {
+    if (process.platform !== 'win32' || !['test/pdg-run.exe', 'pdg.exe', 'pdg-debug.exe', 'test/pdg.exe']
+        .some(name => path.resolve(root, name).toLowerCase() === executable.toLowerCase())) return null;
+    const buildRoot = path.join(root, 'build', 'win32');
+    if (!fs.existsSync(buildRoot)) return null;
+    // Include the older unscoped build layout, as well as current architecture directories.
+    const dirs = [path.join(buildRoot, 'pdg'), ...fs.readdirSync(buildRoot, {withFileTypes:true})
+        .filter(entry => entry.isDirectory()).map(entry => path.join(buildRoot, entry.name, 'pdg'))]
+        .filter(dir => fs.existsSync(path.join(dir, 'CMakeCache.txt')));
+    const size = fs.statSync(executable).size;
+    let digest;
+    const matches = [];
+    for (const dir of dirs) {
+        const cache = fs.readFileSync(path.join(dir, 'CMakeCache.txt'), 'utf8');
+        const configs = (cache.match(/^CMAKE_CONFIGURATION_TYPES:STRING=(.+)$/m) || [null, ''])[1].trim();
+        const buildType = (cache.match(/^CMAKE_BUILD_TYPE:STRING=(.+)$/m) || [null, ''])[1].trim();
+        for (const config of configs ? configs.split(';') : ['']) {
+            const filename = path.join(dir, 'src', config, (config || buildType) === 'Debug' ? 'pdg-debug.exe' : 'pdg.exe');
+            if (!fs.existsSync(filename) || fs.statSync(filename).size !== size) continue;
+            if (!digest) digest = executableDigest(executable);
+            if (executableDigest(filename) === digest) matches.push({dir, config});
+        }
+    }
+    if (matches.length === 1) return matches[0];
+    if (dirs.length) throw Error('Cannot uniquely match the copied PDG executable to a Windows build. ' +
+        'Run make.ps1 -Target pdg for the desired build, or set PDG_TEST_BUILD_DIR and PDG_TEST_CONFIG.');
+    return null;
+}
 function currentCTest() {
     let dir = process.env.PDG_TEST_BUILD_DIR && path.resolve(process.env.PDG_TEST_BUILD_DIR);
+    let copiedConfig;
     if (!dir) {
         try { dir = path.dirname(fs.realpathSync(nativeExecutable())); } catch (_) { return null; }
         while (!fs.existsSync(path.join(dir, 'CMakeCache.txt'))) {
             const parent = path.dirname(dir);
-            if (parent === dir) return null;
+            if (parent === dir) {
+                const copied = copiedWindowsBuild(fs.realpathSync(nativeExecutable()));
+                if (!copied) return null;
+                dir = copied.dir;
+                copiedConfig = copied.config;
+                break;
+            }
             dir = parent;
         }
     }
     const cache = fs.readFileSync(path.join(dir, 'CMakeCache.txt'), 'utf8');
     if (!/^BUILD_TESTING:BOOL=ON$/m.test(cache)) return null;
     const ctest = (cache.match(/^CMAKE_CTEST_COMMAND:INTERNAL=(.+)$/m) || [null, 'ctest'])[1].trim();
-    const result = cp.spawnSync(ctest, ['--test-dir', dir, '--show-only=json-v1'], {encoding: 'utf8'});
+    const cmake = (cache.match(/^CMAKE_COMMAND:INTERNAL=(.+)$/m) || [null, 'cmake'])[1].trim();
+    const sourceDir = (cache.match(/^CMAKE_HOME_DIRECTORY:INTERNAL=(.+)$/m) || [null, root])[1].trim();
+    const configurations = (cache.match(/^CMAKE_CONFIGURATION_TYPES:STRING=(.+)$/m) || [null, ''])[1].trim().split(';').filter(Boolean);
+    let config = process.env.PDG_TEST_CONFIG || process.env.CTEST_CONFIGURATION_TYPE;
+    if (!config && configurations.length) {
+        const parts = fs.realpathSync(nativeExecutable()).split(path.sep);
+        config = copiedConfig || configurations.find(name => parts.includes(name)) || 'Release';
+    }
+    const configArgs = config ? ['-C', config] : [];
+    const result = cp.spawnSync(ctest, ['--test-dir', dir, ...configArgs, '--show-only=json-v1'], {encoding: 'utf8'});
     if (result.error || result.status) throw Error('Could not list C++ tests: ' + (result.error || result.stderr));
-    return {dir, ctest, names: JSON.parse(result.stdout).tests.map(t => t.name)};
+    return {dir, ctest, cmake, sourceDir, config, configArgs, names: JSON.parse(result.stdout).tests.map(t => t.name)};
+}
+function runCTest(cpp, names, noBuild) {
+    if (!noBuild) {
+        console.log('Building selected C++ tests...');
+        // Refresh existing build trees so newly registered test targets are
+        // available. Keep the generator, toolchain and options from the cache.
+        let status = run(cpp.cmake, ['-S', cpp.sourceDir, '-B', cpp.dir]);
+        if (status) return status;
+        status = run(cpp.cmake, ['--build', cpp.dir,
+            ...(cpp.config ? ['--config', cpp.config] : []),
+            '--target', ...names.map(name => 'test-' + name)]);
+        if (status) return status;
+    }
+    return run(cpp.ctest, ['--test-dir', cpp.dir, ...cpp.configArgs, '--output-on-failure', '-R',
+        '^(' + names.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')$']);
 }
 function unitSuites(target) {
     if (target === 'web' || target === 'ios') return require('./unit_spec_catalog')[target];
@@ -131,7 +200,7 @@ async function web(options, env, suites, pages) {
     try {
         host = await networkHost(options, env, new URL(base).origin, suites);
         if (options.automated) {
-            const urls = options.kind === 'unit' ? [base + 'unit.html?specs=' + encodeURIComponent(suites.join(',')) + (host ? '&webSocketEndpoint='+encodeURIComponent(host.endpoint)+'&webTransportEndpoint='+encodeURIComponent(JSON.stringify(host.webTransport)) : '')]
+            const urls = options.kind === 'unit' ? [base + 'unit.html?specs=' + encodeURIComponent(suites.join(',')) + (process.env.PDG_MVC_MODULE ? '&mvc=typescript' : '') + (host ? '&webSocketEndpoint='+encodeURIComponent(host.endpoint)+'&webTransportEndpoint='+encodeURIComponent(JSON.stringify(host.webTransport)) : '')]
                 : suites.map(id => base + 'ui.html?test=' + encodeURIComponent(id) + '&automated=1');
             let failed = 0;
             for (let i = 0; i < urls.length; ++i) {
@@ -139,7 +208,7 @@ async function web(options, env, suites, pages) {
                 const entry = options.kind === 'unit' ? null : pages.find(page => page.suite === suites[i]).entry;
                 const timeout = Math.max(120000, entry && entry.smokeTimeoutMs ? entry.smokeTimeoutMs + 30000 : 0);
                 const code = await spawnAsync(process.execPath, [path.join(testDir, 'emscripten/run_ui_browser.js'),
-                    browserPath(), urls[i], report, options.kind === 'unit' ? 'pdg-result-json' : 'pdg-ui-result-json', String(timeout), ...(host ? ['--certificate-spki='+host.spki] : [])]);
+                    browserPath(), urls[i], report, options.kind === 'unit' ? 'pdg-result-json' : 'pdg-ui-result-json', String(timeout), ...(entry && entry.browserAudio ? ['--audio-no-gesture'] : []), ...(host ? ['--certificate-spki='+host.spki] : [])]);
                 console.log((code ? 'FAIL ' : 'PASS ') + (options.kind === 'unit' ? 'browser unit suites' : suites[i]) + '\nReport: ' + report);
                 failed = failed || code;
             }
@@ -170,7 +239,7 @@ async function main(args) {
         console.log('Usage: test/' + options.kind + ' [--web | --ios | --node] [--list] [suite ...]' +
             (options.kind === 'unit' ? '' : ' [--page number|name]') + '\n' +
             'Default: current native build. --web/--ios build incrementally when needed.\n' +
-            '--no-build skips the web/iOS build. --verbose prints spec progress.\n' +
+            '--no-build skips C++ test and web/iOS builds. --verbose prints spec progress.\n' +
             (options.kind === 'unit' ? 'Includes JavaScript specs and configured CTest suites (cpp:name) in the current native build.\n' +
                 '--web opens browser results; --automated runs headlessly, saves a report, and exits with the test status.\n' :
                 'Left/Right: previous/next page; Space/background click: pause/resume; Escape: quit.\n--automated runs the selected suites as smoke checks instead of interactive pages.\n') +
@@ -227,8 +296,7 @@ async function main(args) {
     }
     let failed = 0;
     const cppNames = suites.filter(n => n.startsWith('cpp:')).map(n => n.slice(4));
-    if (cppNames.length) failed = run(cpp.ctest, ['--test-dir', cpp.dir, '--output-on-failure', '-R',
-        '^(' + cppNames.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')$']);
+    if (cppNames.length) failed = runCTest(cpp, cppNames, options['no-build']);
     const jsNames = suites.filter(n => !n.startsWith('cpp:'));
     if (jsNames.length) {
         const echo = cp.spawn(process.execPath, [path.join(root, 'tools/echo_tcp.js')], {cwd: root, stdio: 'ignore'});

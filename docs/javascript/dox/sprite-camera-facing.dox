@@ -1,0 +1,39 @@
+/**
+\fn pdg::Sprite::setCameraFacing(object facing)
+\brief Set the apparent viewpoint used by this Sprite's artwork.
+
+Both fields are required finite angles in radians, initially zero. Zero denotes
+the authored reference view. Positive yaw moves the viewer toward the rig's
+right; positive pitch moves the viewer above it. Values remain unwrapped, so
+artwork can interpret repeated turns. There is no roll field.
+
+Drawing updaters receive the angles as context.cameraFacing and refresh when
+either changes, including with an empty bones dependency array. Artwork decides
+how to deform contours, choose directional images or represent depth. Setting
+these angles alone does not reconstruct other views of flat images. Gameplay
+transforms, skeletal poses, colliders and physics keep their existing frames.
+Screen-plane rotation remains independent.
+
+\param facing Object containing required numeric yaw and pitch fields.
+\return This Sprite for chaining.
+\note Set the viewpoint outside pose and drawing callbacks. Each Sprite has its
+own viewpoint; full initial snapshots preserve it. The example assumes an attached
+Part and a retained line ElementRef whose rest endpoint is (20, 0).
+\par Example
+\code{.js}
+sprite.setCameraFacing({yaw: Math.PI / 4, pitch: 0});
+part.setDrawingUpdater(context => {
+    // Illustrative orthographic foreshortening of a retained rest-shape line.
+    const view = context.cameraFacing;
+    line.changeControlPoint(1, new pdg.Point(
+        20 * Math.cos(view.yaw), -20 * Math.sin(view.yaw) * Math.sin(view.pitch)));
+}, {bones: [], bounds: new pdg.Rect(-21, -1, 21, 1)});
+\endcode
+\see getCameraFacing(), Part::setDrawingUpdater()
+*/
+/**
+\fn pdg::Sprite::getCameraFacing()
+\brief Read this Sprite's apparent artwork viewpoint.
+\return An independent object containing yaw and pitch in radians.
+\see setCameraFacing()
+*/

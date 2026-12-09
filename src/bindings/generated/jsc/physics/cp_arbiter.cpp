@@ -85,7 +85,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "CpArbiter";
-            definition.staticFunctions = cpArbiter_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("CpArbiter", cpArbiter_staticFunctions);
             definition.staticValues = cpArbiter_staticValues;
             definition.callAsConstructor = cpArbiter_new;
             jsClass = JSClassCreate(&definition);

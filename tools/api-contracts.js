@@ -216,7 +216,8 @@ function inventoryModule(exports, name) {
 }
 
 function typeText(contract) {
-    let text = contract.items ? 'Array of ' + typeText(contract.items) :
+    let text = contract.promise ? 'Promise of ' + typeText(contract.promise) :
+        contract.items ? 'Array of ' + typeText(contract.items) :
         contract.values ? 'Dictionary of ' + typeText(contract.values) :
         contract.builtin ? '\\c ' + contract.builtin :
         contract.one_of ? contract.one_of.map(typeText).join(' or ') :
@@ -253,7 +254,10 @@ function builtinDocumentationType(contract, schemas, seen = new Set()) {
     if (!contract) return null;
     let result;
     if (contract.one_of) {
-        const choices = contract.one_of.map(choice => builtinDocumentationType(choice, schemas, seen));
+        const optional = contract.one_of.some(choice => choice.type === 'undefined' || choice.type === 'null');
+        const choices = contract.one_of.map(choice => builtinDocumentationType(choice, schemas, seen) ||
+            (optional && ['number', 'number int', 'number uint', 'boolean', 'string', 'undefined', 'null'].includes(choice.type)
+                ? choice.type.replace('number int', 'int').replace('number uint', 'uint') : null));
         if (choices.some(choice => choice === null)) return null;
         // Doxygen's C++ parser drops a literal | in pseudo-header return types.
         result = choices.join(' or ');
@@ -363,7 +367,10 @@ function schemaDocumentation(schemas) {
             out += '/** \\brief ' + (info.description || field) + '\nType: ' + typeText(info) + '.\n' +
                 (info.optional ? 'Optional.' : 'Required.') +
                 (info.default_value !== undefined ? ' Default: \\c ' + info.default_value + '.' : '') + '\n*/\n';
-            const type = info.one_of || info.items || info.values ? 'object' : info.schema || (info.type || 'object').replace(/^object /, '').replace('number int', 'int');
+            const builtin = info.one_of && info.one_of.some(choice => choice.type === 'undefined' || choice.type === 'null') &&
+                builtinDocumentationType(info, schemas);
+            const type = builtin ? builtin.split(' or ')[0] :
+                info.one_of || info.items || info.values ? 'object' : info.schema || (info.type || 'object').replace(/^object /, '').replace('number int', 'int');
             out += type + ' ' + field + ';\n';
         }
         out += '};\n';

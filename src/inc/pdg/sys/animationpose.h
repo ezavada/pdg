@@ -17,10 +17,10 @@ namespace pdg {
 
 using AnimationBoneId = uint32_t;
 using AnimationSocketId = uint32_t;
-using AnimationBindingId = uint32_t;
+using RigObjectId = uint32_t;
 constexpr AnimationBoneId animation_NoBone = std::numeric_limits<AnimationBoneId>::max();
 constexpr AnimationSocketId animation_NoSocket = std::numeric_limits<AnimationSocketId>::max();
-constexpr AnimationBindingId animation_NoBinding = std::numeric_limits<AnimationBindingId>::max();
+constexpr RigObjectId rigObject_None = std::numeric_limits<RigObjectId>::max();
 
 // Rigid-part transform, using radians and Spriter's reflected-angle rule.
 // This is not a general affine transform: composition does not introduce shear.
@@ -64,12 +64,12 @@ enum AnimationDebugDraw : int {
     animationDebug_None = 0, animationDebug_Bones = 1,
     animationDebug_Sockets = 2, animationDebug_Boxes = 4, animationDebug_All = 7
 };
-enum AnimationBindingKind : int { animationBinding_Image = 0, animationBinding_Point = 1, animationBinding_Box = 2 };
+enum RigObjectKind : int { rigObject_Image = 0, rigObject_Point = 1, rigObject_Box = 2 };
 enum AnimationVariableType : int { animationVariable_Float = 0, animationVariable_Int = 1, animationVariable_String = 2 };
-struct AnimationBinding {
+struct RigObject {
     std::string name;
     AnimationBoneId bone = animation_NoBone;
-    AnimationBindingKind kind = animationBinding_Image;
+    RigObjectKind kind = rigObject_Image;
     AnimationTransform reference;
     // Reference image bounds from authored file metadata, independent of GUI
     // texture loading. Used for physical geometry, never inferred IK lengths.
@@ -81,22 +81,22 @@ struct AnimationSocket {
     std::string name;
     AnimationBoneId bone = animation_NoBone; // No bone means relative to the rig root.
     AnimationTransform local;
-    AnimationBindingId binding = animation_NoBinding; // Optional animated point binding.
+    RigObjectId rigObject = rigObject_None; // Optional animated point RigObject.
 };
 
 // IDs are vector indices, scoped to this immutable rig and its source revision.
 // Construction validates all input before publishing the shared instance.
-class AnimationRig {
+class AnimationRigDefinition {
 public:
-    static std::shared_ptr<const AnimationRig> create(std::vector<AnimationBone> bones,
+    static std::shared_ptr<const AnimationRigDefinition> create(std::vector<AnimationBone> bones,
         std::vector<AnimationSocket> sockets = {}, uint64_t revision = 1,
-        std::vector<AnimationBinding> bindings = {});
+        std::vector<RigObject> rigObjects = {});
     uint64_t getRevision() const { return mRevision; }
     size_t getBoneCount() const { return mBones.size(); }
     size_t getSocketCount() const { return mSockets.size(); }
-    size_t getBindingCount() const { return mBindings.size(); }
-    AnimationBindingId findBinding(const std::string& name) const;
-    const AnimationBinding& getBinding(AnimationBindingId id) const;
+    size_t getRigObjectCount() const { return mBindings.size(); }
+    RigObjectId findRigObject(const std::string& name) const;
+    const RigObject& getRigObject(RigObjectId id) const;
     AnimationBoneId findBone(const std::string& name) const;
     AnimationSocketId findSocket(const std::string& name) const;
     const AnimationBone& getBone(AnimationBoneId id) const;
@@ -104,13 +104,13 @@ public:
 
 private:
     friend class AnimationPose;
-    AnimationRig(std::vector<AnimationBone> bones, std::vector<AnimationSocket> sockets, uint64_t revision,
-        std::vector<AnimationBinding> bindings);
+    AnimationRigDefinition(std::vector<AnimationBone> bones, std::vector<AnimationSocket> sockets, uint64_t revision,
+        std::vector<RigObject> rigObjects);
     uint64_t mRevision;
     std::vector<AnimationBone> mBones;
     std::vector<AnimationSocket> mSockets;
-    std::vector<AnimationBinding> mBindings;
-    std::unordered_map<std::string, AnimationBindingId> mBindingNames;
+    std::vector<RigObject> mBindings;
+    std::unordered_map<std::string, RigObjectId> mBindingNames;
     std::unordered_map<std::string, AnimationBoneId> mBoneNames;
     std::unordered_map<std::string, AnimationSocketId> mSocketNames;
     std::vector<AnimationBoneId> mEvaluationOrder;
@@ -121,8 +121,8 @@ private:
 // sprite-root transform in the owning layer's coordinates. No port or physics dependency.
 class AnimationPose {
 public:
-    explicit AnimationPose(std::shared_ptr<const AnimationRig> rig);
-    const std::shared_ptr<const AnimationRig>& getRig() const { return mRig; }
+    explicit AnimationPose(std::shared_ptr<const AnimationRigDefinition> rig);
+    const std::shared_ptr<const AnimationRigDefinition>& getRig() const { return mRig; }
     AnimationTransform getLocalTransform(AnimationBoneId id) const;
     void setLocalTransform(AnimationBoneId id, const AnimationTransform& transform);
     void setLocalTransforms(const std::vector<AnimationTransform>& transforms);
@@ -131,10 +131,10 @@ public:
     AnimationTransform getWorldTransform(AnimationBoneId id, const AnimationTransform& root) const;
     AnimationTransform getSocketTransform(AnimationSocketId id) const;
     AnimationTransform getWorldSocketTransform(AnimationSocketId id, const AnimationTransform& root) const;
-    AnimationTransform getBindingLocalTransform(AnimationBindingId id) const;
-    void setBindingLocalTransform(AnimationBindingId id, const AnimationTransform& transform);
-    AnimationTransform getBindingTransform(AnimationBindingId id) const;
-    AnimationTransform getWorldBindingTransform(AnimationBindingId id, const AnimationTransform& root) const;
+    AnimationTransform getRigObjectLocalTransform(RigObjectId id) const;
+    void setRigObjectLocalTransform(RigObjectId id, const AnimationTransform& transform);
+    AnimationTransform getRigObjectTransform(RigObjectId id) const;
+    AnimationTransform getWorldRigObjectTransform(RigObjectId id, const AnimationTransform& root) const;
     const AnimationMetadata& getMetadata() const { return mMetadata; }
     void setMetadata(AnimationMetadata metadata);
     AnimationPose copy() const { return *this; }
@@ -146,7 +146,7 @@ private:
     void markDescendantsDirty(AnimationBoneId id);
     void rebuild() const;
     AnimationMetadata mMetadata;
-    std::shared_ptr<const AnimationRig> mRig;
+    std::shared_ptr<const AnimationRigDefinition> mRig;
     std::vector<AnimationTransform> mLocal;
     std::vector<AnimationTransform> mBindingLocal;
     mutable std::vector<AnimationTransform> mGlobal;

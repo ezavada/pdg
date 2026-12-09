@@ -1,0 +1,147 @@
+/**
+\fn Bone* pdg::Sprite::getBone(Bone* bone)
+\brief Get animated controls for an existing bone reference.
+\param bone Bone or directly bound Part in this Sprite's enabled rig.
+\return Borrowed Bone pointer with stable identity in the current rig. Retain with addRef()/release() if keeping it across rig replacement or Sprite destruction.
+\note Enable the Sprite's animation pose first.
+\par Handle selection
+The pointer must refer to this Sprite's current rig. Parts must directly follow a bone. Null, foreign, detached and stale references throw std::invalid_argument before changing state.
+*/
+/**
+\fn Bone* pdg::Sprite::getBone(Part* bone)
+\brief Get animated controls for an existing bone reference.
+\param bone Bone or directly bound Part in this Sprite's enabled rig.
+\return Borrowed Bone pointer with stable identity in the current rig. Retain with addRef()/release() if keeping it across rig replacement or Sprite destruction.
+\note Enable the Sprite's animation pose first.
+\par Handle selection
+The pointer must refer to this Sprite's current rig. Parts must directly follow a bone. Null, foreign, detached and stale references throw std::invalid_argument before changing state.
+*/
+/**
+\fn AnimationTransform pdg::Sprite::getAnimationBoneTransform(Bone* bone, int space) const
+\brief Copy an evaluated bone transform from an existing reference.
+\param bone Bone or directly bound Part in this Sprite's enabled rig.
+\param space animationSpace_Local (default), animationSpace_Rig or animationSpace_World.
+\return Independent transform including overrides and controllers.
+\see getAnimationBoneTransform(const char*,int) const
+\par Handle selection
+The pointer must refer to this Sprite's current rig. Parts must directly follow a bone. Null, foreign, detached and stale references throw std::invalid_argument before changing state.
+*/
+/**
+\fn AnimationTransform pdg::Sprite::getAnimationBoneTransform(Part* bone, int space) const
+\brief Copy an evaluated bone transform from an existing reference.
+\param bone Bone or directly bound Part in this Sprite's enabled rig.
+\param space animationSpace_Local (default), animationSpace_Rig or animationSpace_World.
+\return Independent transform including overrides and controllers.
+\see getAnimationBoneTransform(const char*,int) const
+\par Handle selection
+The pointer must refer to this Sprite's current rig. Parts must directly follow a bone. Null, foreign, detached and stale references throw std::invalid_argument before changing state.
+*/
+/**
+\fn void pdg::Sprite::setAnimationBoneTransform(Bone* bone, const AnimationTransform& transform)
+\brief Replace a bone's persistent parent-local transform override.
+\param bone Bone or directly bound Part in this Sprite's enabled rig.
+\param transform Complete finite local transform, with alpha in [0,1].
+\see setAnimationBoneTransform(const char*,const AnimationTransform&), clearAnimationBoneTransforms()
+\par Handle selection
+The pointer must refer to this Sprite's current rig. Parts must directly follow a bone. Null, foreign, detached and stale references throw std::invalid_argument before changing state.
+*/
+/**
+\fn void pdg::Sprite::setAnimationBoneTransform(Part* bone, const AnimationTransform& transform)
+\brief Replace a bone's persistent parent-local transform override.
+\param bone Bone or directly bound Part in this Sprite's enabled rig.
+\param transform Complete finite local transform, with alpha in [0,1].
+\see setAnimationBoneTransform(const char*,const AnimationTransform&), clearAnimationBoneTransforms()
+\par Handle selection
+The pointer must refer to this Sprite's current rig. Parts must directly follow a bone. Null, foreign, detached and stale references throw std::invalid_argument before changing state.
+*/
+/**
+\fn Sprite& pdg::Sprite::setRigPhysicsRoot(Bone* bone)
+\copydoc pdg::Sprite::setRigPhysicsRoot(AnimationBoneId)
+\par Handle selection
+The pointer must refer to this Sprite's current rig. Parts must directly follow a bone. Null, foreign, detached and stale references throw std::invalid_argument before changing state.
+*/
+/**
+\fn Sprite& pdg::Sprite::setRigPhysicsRoot(Part* bone)
+\copydoc pdg::Sprite::setRigPhysicsRoot(AnimationBoneId)
+\par Handle selection
+The pointer must refer to this Sprite's current rig. Parts must directly follow a bone. Null, foreign, detached and stale references throw std::invalid_argument before changing state.
+*/
+/**
+\fn Sprite& pdg::Sprite::setRigPhysicsMode(int mode, Bone* bone, bool includeDescendants, double recoveryTime, int direction)
+\copydoc pdg::Sprite::setRigPhysicsMode(int,AnimationBoneId,bool,double,int)
+\par Handle selection
+The pointer must refer to this Sprite's current rig. Parts must directly follow a bone. Null, foreign, detached and stale references throw std::invalid_argument before changing state.
+*/
+/**
+\fn Sprite& pdg::Sprite::setRigPhysicsMode(int mode, Part* bone, bool includeDescendants, double recoveryTime, int direction)
+\copydoc pdg::Sprite::setRigPhysicsMode(int,AnimationBoneId,bool,double,int)
+\par Handle selection
+The pointer must refer to this Sprite's current rig. Parts must directly follow a bone. Null, foreign, detached and stale references throw std::invalid_argument before changing state.
+*/
+/**
+\fn int pdg::Sprite::getRigPhysicsMode(Bone* bone, bool includeDescendants) const
+\copydoc pdg::Sprite::getRigPhysicsMode(AnimationBoneId,bool) const
+\par Handle selection
+The pointer must refer to this Sprite's current rig. Parts must directly follow a bone. Null, foreign, detached and stale references throw std::invalid_argument before changing state.
+*/
+/**
+\fn int pdg::Sprite::getRigPhysicsMode(Part* bone, bool includeDescendants) const
+\copydoc pdg::Sprite::getRigPhysicsMode(AnimationBoneId,bool) const
+\par Handle selection
+The pointer must refer to this Sprite's current rig. Parts must directly follow a bone. Null, foreign, detached and stale references throw std::invalid_argument before changing state.
+*/
+/**
+\fn Sprite& pdg::Sprite::setRigPhysicsDriveSettings(const RigPhysicsDriveSettings& settings, Bone* bone, bool includeDescendants)
+\copydoc pdg::Sprite::setRigPhysicsDriveSettings(const RigPhysicsDriveSettings&,AnimationBoneId,bool)
+\par Handle selection
+The pointer must refer to this Sprite's current rig. Parts must directly follow a bone. Null, foreign, detached and stale references throw std::invalid_argument before changing state.
+*/
+/**
+\fn Sprite& pdg::Sprite::setRigPhysicsDriveSettings(const RigPhysicsDriveSettings& settings, Part* bone, bool includeDescendants)
+\copydoc pdg::Sprite::setRigPhysicsDriveSettings(const RigPhysicsDriveSettings&,AnimationBoneId,bool)
+\par Handle selection
+The pointer must refer to this Sprite's current rig. Parts must directly follow a bone. Null, foreign, detached and stale references throw std::invalid_argument before changing state.
+*/
+/**
+\fn std::optional<RigPhysicsDriveSettings> pdg::Sprite::getRigPhysicsDriveSettings(Bone* bone) const
+\copydoc pdg::Sprite::getRigPhysicsDriveSettings(AnimationBoneId) const
+\par Handle selection
+The pointer must refer to this Sprite's current rig. Parts must directly follow a bone. Null, foreign, detached and stale references throw std::invalid_argument before changing state.
+*/
+/**
+\fn std::optional<RigPhysicsDriveSettings> pdg::Sprite::getRigPhysicsDriveSettings(Part* bone) const
+\copydoc pdg::Sprite::getRigPhysicsDriveSettings(AnimationBoneId) const
+\par Handle selection
+The pointer must refer to this Sprite's current rig. Parts must directly follow a bone. Null, foreign, detached and stale references throw std::invalid_argument before changing state.
+*/
+/**
+\fn Part& pdg::Part::bindToBone(Bone* bone)
+\copydoc pdg::Part::bindToBone(BoneId)
+\par Bone selection
+Handles must belong to the same Sprite and current rig; Part handles must be directly bone-bound. Invalid references throw std::invalid_argument. The integer overload requires a nonnegative bone ID.
+*/
+/**
+\fn Part& pdg::Part::bindToBone(Part* bone)
+\copydoc pdg::Part::bindToBone(BoneId)
+\par Bone selection
+Handles must belong to the same Sprite and current rig; Part handles must be directly bone-bound. Invalid references throw std::invalid_argument. The integer overload requires a nonnegative bone ID.
+*/
+/**
+\fn Part& pdg::Part::bindToBone(int bone)
+\copydoc pdg::Part::bindToBone(BoneId)
+\par Bone selection
+Handles must belong to the same Sprite and current rig; Part handles must be directly bone-bound. Invalid references throw std::invalid_argument. The integer overload requires a nonnegative bone ID.
+*/
+/**
+\fn IKController* pdg::Sprite::createIK(const std::vector<Bone*>& chain, IKSolver solver, const IKOptions& options)
+\brief Register an IK chain from current rig Bone pointers.
+\param chain At least two distinct contiguous bones, ordered root to tip, in this Sprite's current rig. Each must have a corresponding named Part. Null, stale and foreign bones throw std::invalid_argument.
+\param solver Synchronous solver; default pdg::solverFABRIK.
+\param options Solver tolerance and iteration settings; same defaults as the Part chain overload.
+\return Sprite-owned controller; retain with addRef()/release() across disposal.
+\see createIK(const std::vector<Part*>&,IKSolver,const IKOptions&)
+*/
+/**
+\fn IKController* pdg::Sprite::createIK(std::initializer_list<Part*> chain, IKSolver solver, const IKOptions& options)
+\copydoc pdg::Sprite::createIK(const std::vector<Part*>&,IKSolver,const IKOptions&)
+*/

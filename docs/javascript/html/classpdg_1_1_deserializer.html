@@ -1,32 +1,25 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <!-- custom header for pdg js docs -->
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" class="pdg-javascript">
 <head>
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Dust Game Engine: Deserializer Class Reference</title>
-<script type="text/javascript" src="jquery.js"></script>
-<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
 <script type="text/javascript" src="cookie.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen_js.css" rel="stylesheet" type="text/css" />
 <link href="editor.css" rel="stylesheet" type="text/css"/>
-<!-- block added for inline editing support -->
-<script type="text/javascript" src="Markdown.Converter.js"></script>
-<script type="text/javascript" src="Markdown.Sanitizer.js"></script>
-<script type="text/javascript" src="Markdown.DoxyConverter.js"></script>
-<script type="text/javascript" src="Markdown.Editor.js"></script>
-<script type="text/javascript" src="Markdown.DoxyEditor.js"></script>
-<!-- end of block added for inline editing support -->
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
-   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust-purple.png" height="56"/></div>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -164,6 +157,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a490effa284405dc1b18bf20b3cd44140"><td class="mdescLeft">&#160;</td><td class="mdescRight">deserialize an unsigned number  <br /></td></tr>
 <tr class="memitem:a1f9a3d34e9973a71caa0495204577668" id="r_a1f9a3d34e9973a71caa0495204577668"><td class="memItemLeft"><a class="el" href="classpdg_1_1_vector.html">Vector</a>&#160;</td><td class="memItemRight"><a class="el" href="#a1f9a3d34e9973a71caa0495204577668">deserialize_vector</a> ()</td></tr>
 <tr class="memdesc:a1f9a3d34e9973a71caa0495204577668"><td class="mdescLeft">&#160;</td><td class="mdescRight">deserialize a <a class="el" href="classpdg_1_1_vector.html" title="vector (magnitude and direction) within a 2D coordinate system.">Vector</a>  <br /></td></tr>
+<tr class="memitem:ac789632e6367aac50838f0fdddeaab46" id="r_ac789632e6367aac50838f0fdddeaab46"><td class="memItemLeft"><a class="el" href="classpdg_1_1_drawing.html">Drawing</a>&#160;</td><td class="memItemRight"><a class="el" href="#ac789632e6367aac50838f0fdddeaab46">deserializeDrawing</a> ()</td></tr>
+<tr class="memdesc:ac789632e6367aac50838f0fdddeaab46"><td class="mdescLeft">&#160;</td><td class="mdescRight">Restore a retained drawing from the current stream position.  <br /></td></tr>
 <tr class="memitem:adf0b2fc3b2851a3b38247bebdabeb7c5" id="r_adf0b2fc3b2851a3b38247bebdabeb7c5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#adf0b2fc3b2851a3b38247bebdabeb7c5">setDataPtr</a> (<a class="el" href="classpdg_1_1_mem_block.html">MemBlock</a> data)</td></tr>
 <tr class="memdesc:adf0b2fc3b2851a3b38247bebdabeb7c5"><td class="mdescLeft">&#160;</td><td class="mdescRight">set the serialized data  <br /></td></tr>
 <tr class="memitem:a00191b16b625e6455e665a3066d79d8a" id="r_a00191b16b625e6455e665a3066d79d8a"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a00191b16b625e6455e665a3066d79d8a">setDataPtr</a> (Uint8Array data)</td></tr>
@@ -782,6 +777,28 @@ Method Groups</h2>
 
 </div>
 </div>
+<a id="ac789632e6367aac50838f0fdddeaab46" name="ac789632e6367aac50838f0fdddeaab46"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac789632e6367aac50838f0fdddeaab46">&#9670;&#160;</a></span>deserializeDrawing()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classpdg_1_1_drawing.html">Drawing</a> deserializeDrawing </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Restore a retained drawing from the current stream position. </p>
+<dl class="section return"><dt>Returns</dt><dd>A <a class="el" href="classpdg_1_1_drawing.html" title="Container for drawing elements (lines, shapes, images, text) that can be rendered to a Port.">Drawing</a> whose lifetime is managed by JavaScript, or null for a null record. Throws for corrupt or incompatible drawing data. The result retains its contents independently of the <a class="el" href="classpdg_1_1_deserializer.html" title="deserialize data from a serialized data stream">Deserializer</a>. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Requires a GUI build and fonts matching the saved descriptors. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="classpdg_1_1_serializer.html#ae7d653bd8b98969ac539be1d34ea8555" title="Serialize a retained drawing, including text and images.">Serializer::serializeDrawing()</a> </dd></dl>
+
+</div>
+</div>
 <a id="adf0b2fc3b2851a3b38247bebdabeb7c5" name="adf0b2fc3b2851a3b38247bebdabeb7c5"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#adf0b2fc3b2851a3b38247bebdabeb7c5">&#9670;&#160;</a></span>setDataPtr() <span class="overload">[1/2]</span></h2>
 
@@ -838,23 +855,9 @@ Method Groups</h2>
 </div>
 </div>
 </div><!-- contents -->
-<div class="contents">
-	<h2 class="groupheader">User Comments</h2>
-	<div id="disqus_thread"></div>
-</div>
-<script type="text/javascript">
-var disqus_shortname = 'pdgdocs';
-(function() {
-	var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-	dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-	(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-})();
-</script>
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated by &#160;<a href="http://www.doxygen.org/index.html">
-<img class="footer" src="doxygen.png" alt="doxygen"/>
-</a> and a whole mess of custom scripts.
+Generated by &#160;<a href="https://www.doxygen.org/index.html">Doxygen 1.18.0</a> and a whole mess of custom scripts.
 </small></address>
 </body>
 </html>

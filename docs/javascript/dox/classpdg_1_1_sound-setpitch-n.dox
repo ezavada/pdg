@@ -1,15 +1,18 @@
 namespace pdg { /**
 
-\fn pdg::Sound::setPitch
+\fn pdg::Sound::setPitch(number pitchOffset)
+\brief Set the sound's pitch offset in octaves.
 
-\brief set the pitch of a sound
+Zero preserves the original pitch, -1 lowers it by an octave and +1 raises it by
+an octave. Call supportsPitch() before selecting an offset: support depends on
+the loaded sound's backend. The portable PCM backend supports finite offsets
+from -2 through +2, including on Windows. The legacy Windows DirectShow fallback
+supports only zero and rejects nonzero offsets.
 
-Raise or lower the pitch of a sound by up to an octave.
-
-\param pitchOffset a value between -1.0 and 1.0, with -1.0 meaning down an octave, and +1.0 being up an octave.
-
-\sa changePitch
-
-\todo Not implemented on Windows
+\param pitchOffset Desired pitch offset in octaves, supported by this sound.
+\return This Sound for chaining.
+\see supportsPitch()
+\see getPitchCapabilities()
+\see changePitch()
 
 **/ }

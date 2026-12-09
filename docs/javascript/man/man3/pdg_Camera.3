@@ -1,4 +1,4 @@
-.TH "Camera" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "Camera" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -16,9 +16,6 @@ Inherits \fBAnimated\fP, and \fBEventEmitter\fP\&.
 .in +1c
 .ti -1c
 .RI "\fBCamera\fP ()"
-.br
-.ti -1c
-.RI "boolean \fBanimate\fP (number seconds)"
 .br
 .ti -1c
 .RI "\fBCamera\fP \fBclearViewBounds\fP ()"
@@ -65,6 +62,10 @@ Inherits \fBAnimated\fP, and \fBEventEmitter\fP\&.
 .br
 .RI "Read the following target offset\&. "
 .ti -1c
+.RI "boolean \fBgetInputEnabled\fP ()"
+.br
+.RI "Read the stored input preference\&. "
+.ti -1c
 .RI "number \fBgetLookAhead\fP ()"
 .br
 .RI "Read the following prediction horizon\&. "
@@ -107,6 +108,10 @@ Inherits \fBAnimated\fP, and \fBEventEmitter\fP\&.
 .br
 .RI "Read camera output visibility\&. "
 .ti -1c
+.RI "boolean \fBisInputEnabled\fP ()"
+.br
+.RI "Test the camera's input preference and visibility\&. "
+.ti -1c
 .RI "\fBCamera\fP \fBlumaFadeTo\fP (\fBCamera\fP destination, number seconds, \fBImage\fP mask=null, number softness=0\&.1, boolean darkFirst=false, int easing=\fBeaseInOutQuad\fP)"
 .br
 .RI "Reveal a live destination using a frozen luminance mask\&. "
@@ -130,6 +135,10 @@ Inherits \fBAnimated\fP, and \fBEventEmitter\fP\&.
 .RI "\fBCamera\fP \fBsetFollowOffset\fP (\fBOffset\fP offset)"
 .br
 .RI "\fBOffset\fP the world-space point tracked by following\&. "
+.ti -1c
+.RI "\fBCamera\fP \fBsetInputEnabled\fP (boolean enabled)"
+.br
+.RI "Set this camera's input preference\&. "
 .ti -1c
 .RI "\fBCamera\fP \fBsetLookAhead\fP (number seconds)"
 .br
@@ -210,9 +219,13 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Start the next timed operation after the most recently scheduled operation finishes\&. "
 .ti -1c
-.RI "boolean \fBanimate\fP (number deltaSeconds)"
+.RI "\fBAnimated\fP \fBanimateValueBy\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
 .br
-.RI "Advance programmed animation by elapsed seconds\&. "
+.RI "Tween a registered property by a relative numeric amount\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBanimateValueTo\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Tween a registered property to an absolute numeric value\&. "
 .ti -1c
 .RI "\fBAnimated\fP \fBbatch\fP ()"
 .br
@@ -325,6 +338,9 @@ Public Member Functions inherited from \fBAnimated\fP
 .RI "\fBOffset\fP \fBgetCenterOffset\fP ()"
 .br
 .RI "Read the rotation-center offset\&. "
+.ti -1c
+.RI "\fBSoundEmitter\fP \fBgetDrawingSoundEmitter\fP (string name, uint occurrence=0)"
+.br
 .ti -1c
 .RI "number \fBgetHeight\fP ()"
 .br
@@ -462,6 +478,14 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Instantiate a named animation script on this target\&. "
 .ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, function getter, function setter)"
+.br
+.RI "Bind a named numeric property to synchronous accessors\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, object object, string property)"
+.br
+.RI "Bind a named numeric property on an application object\&. "
+.ti -1c
 .RI "\fBAnimated\fP \fBremoveAnimationHelper\fP (\fBIAnimationHelper\fP helper)"
 .br
 .RI "Retire a specific animation helper\&. "
@@ -577,7 +601,7 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Increase the preceding block playback rate\&. "
 .ti -1c
-.RI "\fBAnimated\fP \fBstagger\fP (number intervalSeconds)"
+.RI "\fBAnimated\fP \fBstagger\fP (number intervalSeconds, \fBStaggerOptions\fP options=undefined)"
 .br
 .RI "\fBOffset\fP the selected block's start across successive \fBTroupe\fP members\&. "
 .ti -1c
@@ -608,6 +632,10 @@ Public Member Functions inherited from \fBAnimated\fP
 .RI "\fBAnimated\fP \fBtriggerEvent\fP (string name)"
 .br
 .RI "Emit a custom named animation event or record an event step\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBunregisterAnimatedValue\fP (string name)"
+.br
+.RI "Release a runtime property binding while the schedule is empty\&. "
 .ti -1c
 .RI "\fBAnimated\fP \fBuntil\fP (function evaluator)"
 .br
@@ -679,7 +707,7 @@ See \fBCamera visibility, fades and transitions\fP for camera visibility, compos
 \fBCamera\fP inherits \fBEventEmitter\fP event handling and \fBAnimated\fP movement, rotation, scale, reflection, pivots, helpers, timed chains and schedule controls\&. Moving its location right moves visible world content left\&. Rotation uses radians and is inverted in the view; zoom and scale magnify content\&. \fBCamera\fP size is animation metadata and does not resize a viewport\&. For a Port-owned camera, location + centerOffset maps to the \fBPort\fP anchor, in port coordinates\&. Anchors default to (0,0)\&. An explicit layer camera maps its focus to the center of its stored viewport\&.
 
 .PP
-A layer's explicit camera overrides its \fBScene\fP camera and port camera\&. Clearing the explicit camera restores inheritance from its \fBScene\fP, or from the current \fBPort\fP for a legacy layer\&. Every \fBPort\fP owns its camera\&. Attachments retain cameras; getCamera()/getEffectiveCamera() preserve shared JavaScript identity\&. Attached cameras advance once per runtime tick regardless of attachment count or whether a layer is paused or hidden\&. Scene-owned cameras advance on scene time and stop when their scene pauses\&. animate(seconds) additionally advances state, and is intended for manual/detached animation\&.
+A layer's explicit camera overrides its \fBScene\fP camera and port camera\&. Clearing the explicit camera restores inheritance from its \fBScene\fP, or from the current \fBPort\fP for a legacy layer\&. Every \fBPort\fP owns its camera\&. Attachments retain cameras; getCamera()/getEffectiveCamera() preserve shared JavaScript identity\&. Attached cameras advance once per runtime tick regardless of attachment count or whether a layer is paused or hidden\&. Scene-owned cameras advance on \fBScene\fP time and stop when their \fBScene\fP pauses\&. Standalone cameras can be registered with \fBScene::addAnimated()\fP\&.
 
 .PP
 Direct \fBPort\fP Renderer drawing applies the camera once outside local \fBAttributes\fP transforms, including nested Drawings\&. Layers project sprites, Parts, particles and tiles through their effective camera once\&. \fBPort\fP clipping and clear operations remain in port coordinates\&. MVC Views automatically draw in screen space\&. For direct screen drawing, disable camera drawing temporarily and restore it in finally\&. \fBPort\fP conversions still use the camera while drawing is disabled\&.
@@ -707,11 +735,9 @@ camera\&.setLocation(100, 200)\&.zoomTo(2, 0\&.5, pdg\&.linearTween);
 .SS "Camera ()"
 
 .PP
-Referenced by \fBclearViewBounds()\fP, \fBcutTo()\fP, \fBfadeIn()\fP, \fBfadeOut()\fP, \fBfadeTo()\fP, \fBflash()\fP, \fBfollow()\fP, \fBgetEffects()\fP, \fBhide()\fP, \fBlumaFadeTo()\fP, \fBmatchCutTo()\fP, \fBmatchFadeTo()\fP, \fBsetDeadzone()\fP, \fBsetFollowOffset()\fP, \fBsetLookAhead()\fP, \fBsetOpacity()\fP, \fBsetPixelSnapping()\fP, \fBsetSmoothing()\fP, \fBsetViewBounds()\fP, \fBsetViewport()\fP, \fBsetZoom()\fP, \fBshow()\fP, \fBstopFollowing()\fP, \fBtransitionTo()\fP, \fBwhipPanTo()\fP, \fBzoom()\fP, and \fBzoomTo()\fP\&.
+Referenced by \fBclearViewBounds()\fP, \fBcutTo()\fP, \fBfadeIn()\fP, \fBfadeOut()\fP, \fBfadeTo()\fP, \fBflash()\fP, \fBfollow()\fP, \fBgetEffects()\fP, \fBhide()\fP, \fBlumaFadeTo()\fP, \fBmatchCutTo()\fP, \fBmatchFadeTo()\fP, \fBsetDeadzone()\fP, \fBsetFollowOffset()\fP, \fBsetInputEnabled()\fP, \fBsetLookAhead()\fP, \fBsetOpacity()\fP, \fBsetPixelSnapping()\fP, \fBsetSmoothing()\fP, \fBsetViewBounds()\fP, \fBsetViewport()\fP, \fBsetZoom()\fP, \fBshow()\fP, \fBstopFollowing()\fP, \fBtransitionTo()\fP, \fBwhipPanTo()\fP, \fBzoom()\fP, and \fBzoomTo()\fP\&.
 .SH "Member Function Documentation"
 .PP 
-.SS "boolean animate (number seconds)"
-
 .SS "\fBCamera\fP clearViewBounds ()"
 
 .PP
@@ -955,7 +981,7 @@ Access the camera-owned transient animation stage\&.
 .PP
 \fBReturns\fP
 .RS 4
-The same retained \fBCamera\fP stage on repeated calls\&. C++ returns a borrowed reference; JavaScript receives a retained handle\&. The owner advances this stage once on each \fBanimate()\fP call\&. It cannot be attached to a port/layer or own nested effects\&. Play ordinary scripts here to preserve controller position\&. The stage is composed into rendering around the view anchor before bounds and pixel snapping\&. Its script controls operate independently; do not additionally animate it while its owner is updating\&. Its native playback state is included in camera snapshots\&. 
+The same retained \fBCamera\fP stage on repeated calls\&. C++ returns a borrowed reference; JavaScript receives a retained handle\&. The owner advances this stage once per \fBScene\fP update\&. It cannot be attached to a port/layer or own nested effects\&. Play ordinary scripts here to preserve controller position\&. The stage is composed into rendering around the view anchor before bounds and pixel snapping\&. Its script controls operate independently; do not additionally animate it while its owner is updating\&. Its native playback state is included in camera snapshots\&. 
 .RE
 .PP
 \fBSee also\fP
@@ -995,6 +1021,22 @@ A copy of the world-space offset\&.
 \fBSee also\fP
 .RS 4
 \fBCamera following, effects and split-screen\fP 
+.RE
+.PP
+
+.SS "boolean getInputEnabled ()"
+
+.PP
+Read the stored input preference\&. 
+.PP
+\fBReturns\fP
+.RS 4
+The preference, including while hidden\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetInputEnabled()\fP, \fBisInputEnabled()\fP 
 .RE
 .PP
 
@@ -1143,6 +1185,22 @@ True when output is hidden, otherwise false\&.
 \fBSee also\fP
 .RS 4
 \fBCamera visibility, fades and transitions\fP 
+.RE
+.PP
+
+.SS "boolean isInputEnabled ()"
+
+.PP
+Test the camera's input preference and visibility\&. 
+.PP
+\fBReturns\fP
+.RS 4
+True when enabled and not hidden\&. \fBScene\fP, layer-group and transition eligibility must also hold for pointer delivery\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBgetInputEnabled()\fP, \fBPort\&.getCameraAt()\fP 
 .RE
 .PP
 
@@ -1416,6 +1474,46 @@ This camera for chaining\&.
 \fBSee also\fP
 .RS 4
 \fBCamera following, effects and split-screen\fP 
+.RE
+.PP
+
+.PP
+References \fBCamera()\fP\&.
+.SS "\fBCamera\fP setInputEnabled (boolean enabled)"
+
+.PP
+Set this camera's input preference\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIenabled\fP Whether visible views through this camera may receive pointer input\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This camera for chaining\&.
+.RE
+.PP
+New cameras enable input\&. Hidden cameras always reject input, even when this preference is true\&. Showing a camera restores eligibility according to the stored preference\&. Disabling input leaves rendering and simulation running, useful for a spectator view, decorative minimap or gameplay view behind a pause menu\&.
+
+.PP
+This is an immediate runtime setting; it is not scheduled or saved in camera snapshots\&. \fBScene\fP and layer-group input switches also gate their layers\&. Active transition destinations remain ineligible until the existing transition handoff\&. The switch controls \fBSprite\fP picking and camera-under-pointer queries\&. Global raw pointer events and \fBInputManager\fP action contexts remain independent\&.
+
+.PP
+.PP
+.nf
+const camera = scene\&.getCamera();
+camera\&.setInputEnabled(false); // Keep drawing while a menu handles input\&.
+camera\&.hide()\&.setInputEnabled(true);
+// The preference is true, but the hidden camera still cannot receive input\&.
+camera\&.show();
+.fi
+.PP
+ 
+.PP
+\fBSee also\fP
+.RS 4
+\fBgetInputEnabled()\fP, \fBisInputEnabled()\fP, \fBhide()\fP, \fBPort\&.getCameraAt()\fP 
 .RE
 .PP
 

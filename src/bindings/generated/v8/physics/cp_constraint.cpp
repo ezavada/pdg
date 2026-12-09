@@ -79,7 +79,7 @@ namespace pdg
             return v8::Local<v8::Object>();
         }
         v8::Local<v8::Object> instance = maybeInstance.ToLocalChecked();
-        v8::Persistent<v8::Object> obj(isolate, instance);
+        v8::Global<v8::Object> obj(isolate, instance);
         cpConstraintWrap* objWrapper = jswrap::ObjectWrap::Unwrap<cpConstraintWrap>(instance);
         {
             [[maybe_unused]] v8::Local<v8::Object> obj = instance;
@@ -322,7 +322,18 @@ namespace pdg
             return;
         };
 
-        const char* theType = (const char*)cpConstraintGetUserData(self);
+        const char* theType = "MechanicalJoint";
+        if (cpConstraintIsPinJoint(self)) theType = "PinJoint";
+        else if (cpConstraintIsSlideJoint(self)) theType = "SlideJoint";
+        else if (cpConstraintIsPivotJoint(self)) theType = "PivotJoint";
+        else if (cpConstraintIsGrooveJoint(self)) theType = "GrooveJoint";
+        else if (cpConstraintIsDampedSpring(self)) theType = "SpringJoint";
+        else if (cpConstraintIsDampedRotarySpring(self)) theType = "RotarySpring";
+        else if (cpConstraintIsRotaryLimitJoint(self)) theType = "RotaryLimit";
+        else if (cpConstraintIsRatchetJoint(self)) theType = "Ratchet";
+        else if (cpConstraintIsGearJoint(self)) theType = "Gear";
+        else if (cpConstraintIsSimpleMotor(self)) theType = "Motor";
+        ;
         { args.GetReturnValue().Set( v8::String::NewFromUtf8(isolate, theType).ToLocalChecked() ); return; };
     };
 
@@ -563,7 +574,7 @@ namespace pdg
         }
         else
         {
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         }
         pdg::Offset theAnchor(anchor.x, anchor.y);
         { args.GetReturnValue().Set( v8_MakeJavascriptOffset(isolate, theAnchor) ); return; };
@@ -665,7 +676,7 @@ namespace pdg
         }
         else
         {
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         }
         pdg::Offset theOtherAnchor(anchor.x, anchor.y);
         { args.GetReturnValue().Set( v8_MakeJavascriptOffset(isolate, theOtherAnchor) ); return; };
@@ -750,7 +761,7 @@ namespace pdg
 
         if (!cpConstraintIsPinJoint(self))
         {
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpFloat thePinDist = cpPinJointGetDist(self);
         { args.GetReturnValue().Set( v8::Number::New(isolate, thePinDist) ); return; };
@@ -785,7 +796,7 @@ namespace pdg
                     return maybe.IsEmpty() ?
                     v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
             }())));
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpPinJointSetDist(self, thePinDist);
         { args.GetReturnValue().Set( args.This() ); return; };
@@ -806,7 +817,7 @@ namespace pdg
 
         if (!cpConstraintIsSlideJoint(self))
         {
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpFloat theSlideMinDist = cpSlideJointGetMin(self);
         { args.GetReturnValue().Set( v8::Number::New(isolate, theSlideMinDist) ); return; };
@@ -841,7 +852,7 @@ namespace pdg
                     return maybe.IsEmpty() ?
                     v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
             }())));
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpSlideJointSetMin(self, theSlideMinDist);
         { args.GetReturnValue().Set( args.This() ); return; };
@@ -862,7 +873,7 @@ namespace pdg
 
         if (!cpConstraintIsSlideJoint(self))
         {
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpFloat theSlideMaxDist = cpSlideJointGetMax(self);
         { args.GetReturnValue().Set( v8::Number::New(isolate, theSlideMaxDist) ); return; };
@@ -897,7 +908,7 @@ namespace pdg
                     return maybe.IsEmpty() ?
                     v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
             }())));
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpSlideJointSetMax(self, theSlideMaxDist);
         { args.GetReturnValue().Set( args.This() ); return; };
@@ -918,7 +929,7 @@ namespace pdg
 
         if (!cpConstraintIsGrooveJoint(self))
         {
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpVect v = cpGrooveJointGetGrooveA(self);
         pdg::Offset theGrooveStart(v.x, v.y);
@@ -961,7 +972,7 @@ namespace pdg
                     return maybe.IsEmpty() ?
                     v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
             }())));
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpGrooveJointSetGrooveA(self, cpv(theGrooveStart.x, theGrooveStart.y));
         { args.GetReturnValue().Set( args.This() ); return; };
@@ -982,7 +993,7 @@ namespace pdg
 
         if (!cpConstraintIsGrooveJoint(self))
         {
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpVect v = cpGrooveJointGetGrooveB(self);
         pdg::Offset theGrooveEnd(v.x, v.y);
@@ -1025,7 +1036,7 @@ namespace pdg
                     return maybe.IsEmpty() ?
                     v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
             }())));
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpGrooveJointSetGrooveB(self, cpv(theGrooveEnd.x, theGrooveEnd.y));
         { args.GetReturnValue().Set( args.This() ); return; };
@@ -1046,7 +1057,7 @@ namespace pdg
 
         if (!cpConstraintIsDampedSpring(self))
         {
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpFloat theSpringRestLength = cpDampedSpringGetRestLength(self);
         { args.GetReturnValue().Set( v8::Number::New(isolate, theSpringRestLength) ); return; };
@@ -1081,7 +1092,7 @@ namespace pdg
                     return maybe.IsEmpty() ?
                     v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
             }())));
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpDampedSpringSetRestLength(self, theSpringRestLength);
         { args.GetReturnValue().Set( args.This() ); return; };
@@ -1102,7 +1113,7 @@ namespace pdg
 
         if (!cpConstraintIsDampedRotarySpring(self))
         {
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpFloat theRotarySpringRestAngle = cpDampedRotarySpringGetRestAngle(self);
         { args.GetReturnValue().Set( v8::Number::New(isolate, theRotarySpringRestAngle) ); return; };
@@ -1137,7 +1148,7 @@ namespace pdg
                     return maybe.IsEmpty() ?
                     v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
             }())));
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpDampedRotarySpringSetRestAngle(self, theRotarySpringRestAngle);
         { args.GetReturnValue().Set( args.This() ); return; };
@@ -1158,7 +1169,7 @@ namespace pdg
 
         if (!cpConstraintIsRotaryLimitJoint(self))
         {
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpFloat theMinAngle = cpRotaryLimitJointGetMin(self);
         { args.GetReturnValue().Set( v8::Number::New(isolate, theMinAngle) ); return; };
@@ -1193,7 +1204,7 @@ namespace pdg
                     return maybe.IsEmpty() ?
                     v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
             }())));
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpRotaryLimitJointSetMin(self, theMinAngle);
         { args.GetReturnValue().Set( args.This() ); return; };
@@ -1214,7 +1225,7 @@ namespace pdg
 
         if (!cpConstraintIsRotaryLimitJoint(self))
         {
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpFloat theMaxAngle = cpRotaryLimitJointGetMax(self);
         { args.GetReturnValue().Set( v8::Number::New(isolate, theMaxAngle) ); return; };
@@ -1249,7 +1260,7 @@ namespace pdg
                     return maybe.IsEmpty() ?
                     v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
             }())));
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpRotaryLimitJointSetMax(self, theMaxAngle);
         { args.GetReturnValue().Set( args.This() ); return; };
@@ -1270,7 +1281,7 @@ namespace pdg
 
         if (!cpConstraintIsRatchetJoint(self))
         {
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpFloat theRatchetAngle = cpRatchetJointGetAngle(self);
         { args.GetReturnValue().Set( v8::Number::New(isolate, theRatchetAngle) ); return; };
@@ -1305,7 +1316,7 @@ namespace pdg
                     return maybe.IsEmpty() ?
                     v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
             }())));
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpRatchetJointSetAngle(self, theRatchetAngle);
         { args.GetReturnValue().Set( args.This() ); return; };
@@ -1326,7 +1337,7 @@ namespace pdg
 
         if (!cpConstraintIsRatchetJoint(self))
         {
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpFloat theRatchetPhase = cpRatchetJointGetPhase(self);
         { args.GetReturnValue().Set( v8::Number::New(isolate, theRatchetPhase) ); return; };
@@ -1361,7 +1372,7 @@ namespace pdg
                     return maybe.IsEmpty() ?
                     v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
             }())));
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpRatchetJointSetPhase(self, theRatchetPhase);
         { args.GetReturnValue().Set( args.This() ); return; };
@@ -1382,7 +1393,7 @@ namespace pdg
 
         if (!cpConstraintIsRatchetJoint(self))
         {
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpFloat theRatchetInterval = cpRatchetJointGetRatchet(self);
         { args.GetReturnValue().Set( v8::Number::New(isolate, theRatchetInterval) ); return; };
@@ -1417,7 +1428,7 @@ namespace pdg
                     return maybe.IsEmpty() ?
                     v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
             }())));
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpRatchetJointSetRatchet(self, theRatchetInterval);
         { args.GetReturnValue().Set( args.This() ); return; };
@@ -1438,7 +1449,7 @@ namespace pdg
 
         if (!cpConstraintIsGearJoint(self))
         {
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpFloat theGearRatio = cpGearJointGetRatio(self);
         { args.GetReturnValue().Set( v8::Number::New(isolate, theGearRatio) ); return; };
@@ -1473,7 +1484,7 @@ namespace pdg
                     return maybe.IsEmpty() ?
                     v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
             }())));
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpGearJointSetRatio(self, theGearRatio);
         { args.GetReturnValue().Set( args.This() ); return; };
@@ -1494,7 +1505,7 @@ namespace pdg
 
         if (!cpConstraintIsGearJoint(self))
         {
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpFloat theGearInitialAngle = cpGearJointGetPhase(self);
         { args.GetReturnValue().Set( v8::Number::New(isolate, theGearInitialAngle) ); return; };
@@ -1529,7 +1540,7 @@ namespace pdg
                     return maybe.IsEmpty() ?
                     v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
             }())));
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpGearJointSetPhase(self, theGearInitialAngle);
         { args.GetReturnValue().Set( args.This() ); return; };
@@ -1550,7 +1561,7 @@ namespace pdg
 
         if (!cpConstraintIsSimpleMotor(self))
         {
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpFloat theMotorSpinRate = cpSimpleMotorGetRate(self);
         { args.GetReturnValue().Set( v8::Number::New(isolate, theMotorSpinRate) ); return; };
@@ -1585,7 +1596,7 @@ namespace pdg
                     return maybe.IsEmpty() ?
                     v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
             }())));
-            args.GetReturnValue().SetUndefined();
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         cpSimpleMotorSetRate(self, theMotorSpinRate);
         { args.GetReturnValue().Set( args.This() ); return; };
@@ -1615,10 +1626,7 @@ namespace pdg
         }
         else
         {
-            args.GetReturnValue().SetUndefined();
-#ifndef PDG_USING_JAVASCRIPT_CORE
-            return;
-#endif
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         { args.GetReturnValue().Set( v8::Number::New(isolate, theSpringStiffness) ); return; };
     }
@@ -1691,10 +1699,7 @@ namespace pdg
         }
         else
         {
-            args.GetReturnValue().SetUndefined();
-#ifndef PDG_USING_JAVASCRIPT_CORE
-            return;
-#endif
+            { args.GetReturnValue().SetUndefined(); return; };
         };
         { args.GetReturnValue().Set( v8::Number::New(isolate, theSpringDamping) ); return; };
     }

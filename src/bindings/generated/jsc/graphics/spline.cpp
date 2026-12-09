@@ -87,7 +87,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "Spline";
-            definition.staticFunctions = Spline_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("Spline", Spline_staticFunctions);
             definition.staticValues = Spline_staticValues;
             definition.callAsConstructor = Spline_new;
             jsClass = JSClassCreate(&definition);

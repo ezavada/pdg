@@ -1,32 +1,25 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <!-- custom header for pdg js docs -->
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" class="pdg-javascript">
 <head>
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Dust Game Engine: Class Members - Functions</title>
-<script type="text/javascript" src="jquery.js"></script>
-<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
 <script type="text/javascript" src="cookie.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen_js.css" rel="stylesheet" type="text/css" />
 <link href="editor.css" rel="stylesheet" type="text/css"/>
-<!-- block added for inline editing support -->
-<script type="text/javascript" src="Markdown.Converter.js"></script>
-<script type="text/javascript" src="Markdown.Sanitizer.js"></script>
-<script type="text/javascript" src="Markdown.DoxyConverter.js"></script>
-<script type="text/javascript" src="Markdown.Editor.js"></script>
-<script type="text/javascript" src="Markdown.DoxyEditor.js"></script>
-<!-- end of block added for inline editing support -->
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
-   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust-purple.png" height="56"/></div>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -94,7 +87,6 @@ document.addEventListener('DOMContentLoaded', codefold.init);
       <li><a href="functions_func_h.html#index_h"><span>h</span></a></li>
       <li><a href="functions_func_i.html#index_i"><span>i</span></a></li>
       <li><a href="functions_func_j.html#index_j"><span>j</span></a></li>
-      <li><a href="functions_func_k.html#index_k"><span>k</span></a></li>
       <li><a href="functions_func_l.html#index_l"><span>l</span></a></li>
       <li><a href="functions_func_m.html#index_m"><span>m</span></a></li>
       <li><a href="functions_func_n.html#index_n"><span>n</span></a></li>
@@ -162,35 +154,27 @@ window.addEventListener('hashchange', updateNavHighlight);
 <div class="textblock">Here is a list of all functions with links to the classes they belong to:</div>
 
 <h3 class="doxsection"><a id="index_b" name="index_b"></a>- b -</h3><ul>
-<li>batch()&#160;:&#160;<a class="el" href="classpdg_1_1_animated.html#ac5f77cb4d8473a4a18f3dadd45942b31">Animated</a></li>
+<li>batch()&#160;:&#160;<a class="el" href="classpdg_1_1_animated.html#ac5f77cb4d8473a4a18f3dadd45942b31">Animated</a>, <a class="el" href="classpdg_1_1_physics_script.html#ab5d304421498c28601f4887697f6baf8">PhysicsScript</a></li>
+<li>beginCapture()&#160;:&#160;<a class="el" href="classpdg_1_1_input_manager.html#ae5551d7b908c722e6f542c48ac424fb5">InputManager</a></li>
+<li>beginRecording()&#160;:&#160;<a class="el" href="classpdg_1_1_input_manager.html#a8a32f5c367a43d857b661a947db6202b">InputManager</a></li>
+<li>beginReplay()&#160;:&#160;<a class="el" href="classpdg_1_1_input_manager.html#a7d6894be2984a5bbf3ff3fe3128ecf0c">InputManager</a></li>
 <li>binaryDump()&#160;:&#160;<a class="el" href="classpdg_1_1_log_manager.html#a83f4b6c17a9ce6ee3c690b59f95027a3">LogManager</a></li>
-<li>bindToAnimationBinding()&#160;:&#160;<a class="el" href="classpdg_1_1_animation_script.html#a87354b8ff17701f580ab46843eb57d77">AnimationScript</a>, <a class="el" href="classpdg_1_1_part.html#a1c18dcbd0f5703f0a81644de1739bc48">Part</a>, <a class="el" href="classpdg_1_1_troupe.html#acd129179488b73fcd3175a14bfa44893">Troupe</a></li>
-<li>bindToAnimationSocket()&#160;:&#160;<a class="el" href="classpdg_1_1_animation_script.html#a7cb490dab0498114627df45899cc373e">AnimationScript</a>, <a class="el" href="classpdg_1_1_part.html#ab6fb2f80e70cad6b132332cecbaa3a99">Part</a>, <a class="el" href="classpdg_1_1_troupe.html#adbd9b3f1db623a16e250235bde14050c">Troupe</a></li>
-<li>bindToBone()&#160;:&#160;<a class="el" href="classpdg_1_1_animation_script.html#ab1d3c0512637520d35073eec1df4ec46">AnimationScript</a>, <a class="el" href="classpdg_1_1_part.html#aad927b94c3ec779bb0f0196c5c8e1be0">Part</a>, <a class="el" href="classpdg_1_1_troupe.html#a655e8dee60bdb4820b35f2058e2c78e2">Troupe</a></li>
+<li>bind()&#160;:&#160;<a class="el" href="classpdg_1_1_input_context.html#a9bb8d5a1a5bb28056ac2fd97eb79c354">InputContext</a></li>
+<li>bindingLabel()&#160;:&#160;<a class="el" href="classpdg_1_1_input_manager.html#ad0b53cbc25924dcfcaffcd48e1d76e16">InputManager</a></li>
+<li>bindToBone()&#160;:&#160;<a class="el" href="classpdg_1_1_animation_script.html#ab1d3c0512637520d35073eec1df4ec46">AnimationScript</a>, <a class="el" href="classpdg_1_1_part.html#aad927b94c3ec779bb0f0196c5c8e1be0">Part</a></li>
+<li>bindToRigObject()&#160;:&#160;<a class="el" href="classpdg_1_1_animation_script.html#acf5321943e34858d5102cc26d2a0263a">AnimationScript</a>, <a class="el" href="classpdg_1_1_part.html#a10e4e0e3e08d04807e5dc38bed78fee5">Part</a></li>
+<li>bindToSocket()&#160;:&#160;<a class="el" href="classpdg_1_1_animation_script.html#ae519452903b47314746fa7505d2aca53">AnimationScript</a>, <a class="el" href="classpdg_1_1_part.html#acbcb376012e2170a3ebf51d34a22372b">Part</a></li>
 <li>blendMode()&#160;:&#160;<a class="el" href="classpdg_1_1_animation_script.html#a1c0665159ae56c475c2be8a24ce1ec15">AnimationScript</a>, <a class="el" href="classpdg_1_1_attributes.html#a1ab21e0a24b1b143e2703c427edb3572">Attributes</a>, <a class="el" href="classpdg_1_1_troupe.html#a2fd8fa0d507a620ddaa5265d43c5bab3">Troupe</a></li>
 <li>blendToAnimation()&#160;:&#160;<a class="el" href="classpdg_1_1_sprite.html#a724307bd243e32dd651811e462653917">Sprite</a></li>
 <li>blockEvent()&#160;:&#160;<a class="el" href="classpdg_1_1_event_emitter.html#aba429c2b717331bb7e04dd9b923a55f4">EventEmitter</a></li>
+<li>BoneJointAttributes()&#160;:&#160;<a class="el" href="classpdg_1_1_bone_joint_attributes.html#abfa8f1caec94f8fbce04a4d71bcf7f63">BoneJointAttributes</a></li>
 <li>breakTrail()&#160;:&#160;<a class="el" href="classpdg_1_1_animation_script.html#a859405eab1918a5410f530d9bf3c3382">AnimationScript</a>, <a class="el" href="classpdg_1_1_particle.html#ae254d0c15b8ef04c2bda93393e11c602">Particle</a>, <a class="el" href="classpdg_1_1_troupe.html#acf436b59495f8c6a0609ed05ed0924ff">Troupe</a></li>
 <li>broadcast()&#160;:&#160;<a class="el" href="classpdg_1_1_net_server.html#ad0937d20b0e60e2f8b2742d1eb1cd67b">NetServer</a></li>
 </ul>
 </div><!-- contents -->
-<div class="contents">
-	<h2 class="groupheader">User Comments</h2>
-	<div id="disqus_thread"></div>
-</div>
-<script type="text/javascript">
-var disqus_shortname = 'pdgdocs';
-(function() {
-	var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-	dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-	(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-})();
-</script>
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated by &#160;<a href="http://www.doxygen.org/index.html">
-<img class="footer" src="doxygen.png" alt="doxygen"/>
-</a> and a whole mess of custom scripts.
+Generated by &#160;<a href="https://www.doxygen.org/index.html">Doxygen 1.18.0</a> and a whole mess of custom scripts.
 </small></address>
 </body>
 </html>

@@ -1,0 +1,21 @@
+<map id="TwistArmDrawing" name="TwistArmDrawing">
+<area shape="rect" id="Node000001" title="TwistArmDrawing." alt="" coords="112,294,236,320"/>
+<area shape="rect" id="Node000002" href="$namespacepdg.html#structpdg_1_1_dispose_callback" title="DisposeCallback." alt="" coords="9,177,129,203"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="81,214,97,242,118,268,151,293,146,294,114,272,93,245,79,219"/>
+<area shape="rect" id="Node000003" href="$classpdg_1_1_part.html" title="An independently animated part owned by a Sprite." alt="" coords="153,177,198,203"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="177,217,177,295,172,293,173,220"/>
+<area shape="rect" id="Node000004" href="$classpdg_1_1_animated.html" title="something that can be automatically moved, spun or resized over time." alt="" coords="5,5,82,31"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="41,44,45,76,55,105,76,130,102,151,155,179,150,181,99,155,72,134,51,107,40,77,41,49"/>
+<area shape="rect" id="Node000006" href="$classpdg_1_1_i_k_target.html" title="Animate a registered IK endpoint&#39;s desired position and orientation. Obtain through Part::ik...." alt="" coords="64,80,135,106"/>
+<area shape="poly" id="edge7_Node000006_Node000004" title=" " alt="" coords="62,41,93,79,88,81,62,46"/>
+<area shape="rect" id="Node000005" href="$classpdg_1_1_collider.html" title="Optional shapes, filtering, sensors and contacts for a Sprite, Part or Particle." alt="" coords="220,80,286,106"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="236,116,187,178,184,175,232,120"/>
+<area shape="poly" id="edge5_Node000005_Node000005" title=" " alt="" coords="301,85,312,93,304,101,287,103,285,98,302,96,307,93,301,90"/>
+<area shape="poly" id="edge6_Node000003_Node000006" title=" " alt="" coords="119,115,168,176,163,177,118,121"/>
+<area shape="poly" id="edge8_Node000006_Node000006" title=" " alt="" coords="150,85,161,93,153,101,137,103,134,98,151,96,156,93,151,90"/>
+<area shape="rect" id="Node000007" href="$classpdg_1_1_physics_body.html" title="Optional physical motion for a Sprite or Part, using seconds." alt="" coords="402,80,501,106"/>
+<area shape="poly" id="edge9_Node000003_Node000007" title=" " alt="" coords="400,114,200,183,198,178,403,109"/>
+<area shape="poly" id="edge10_Node000007_Node000007" title=" " alt="" coords="516,85,527,93,519,101,502,103,500,98,517,96,522,93,516,90"/>
+<area shape="rect" id="Node000008" href="$classpdg_1_1_drawing.html" title="Container for drawing elements (lines, shapes, images, text) that can be rendered to a Port." alt="" coords="222,177,292,203"/>
+<area shape="poly" id="edge11_Node000001_Node000008" title=" " alt="" coords="253,216,245,245,230,272,200,296,198,291,225,268,240,243,249,219"/>
+</map>

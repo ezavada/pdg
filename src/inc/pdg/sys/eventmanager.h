@@ -32,6 +32,7 @@
 #define PDG_EVENT_MANAGER_H_INCLUDED
 
 #include "pdg_project.h"
+#include <string>
 
 #include "pdg/msvcfix.h"  // fix non-standard MSVC
 
@@ -73,6 +74,7 @@ class UserData;
 class EventManager : public EventEmitter, public Singleton<EventManager> {
 friend class Singleton<EventManager>;
 public:
+    std::string _inputCommand(const std::string& command);
 	//! remove all handlers and also removes unprocessed enqueued events
 	// if doRelease is false then release is not called on handlers
 	virtual void clear(bool doRelease = true);

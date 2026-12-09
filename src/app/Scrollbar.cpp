@@ -82,6 +82,7 @@ Scrollbar::Scrollbar(Controller* controller, const Rect& scrollBarRect, Orientat
             .lineStyle(lineStyle_Solid).lineColor(Color(123,141,165)).roundedCorners(4))
         .stateAttributes(ControlState::Thumb, Attributes().fillColor(Color(124,144,170))
             .lineStyle(lineStyle_Solid).lineColor(Color(94,114,140)).roundedCorners(4));
+	mDefaultAttributes = mAttributes;
 	mAttributes.merge(controller->getTopController().getControlAttributes(
 		ControlType::Scrollbar, static_cast<int>(mOrientation)));
 	calcClickableAreas();
@@ -98,10 +99,15 @@ Scrollbar::~Scrollbar()
 	mEventMgr.removeHandler(this, eventType_Timer);    // remove ourselves from the handler queue
 }
 
-void Scrollbar::setAttributes(const ControlAttributes& attributes)
+void Scrollbar::updateAttributes(const ControlAttributes& attributes)
 {
 	mAttributes.merge(attributes);
 	calcClickableAreas();
+}
+
+void Scrollbar::resetAttributes(const ControlAttributes& attributes) {
+    mAttributes = mDefaultAttributes;
+    mAttributes.merge(attributes);
 }
 
 float Scrollbar::decrementExtent() const

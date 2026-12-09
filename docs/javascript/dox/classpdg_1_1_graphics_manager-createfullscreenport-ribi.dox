@@ -12,7 +12,8 @@ If no is screen specified, the primary screen will be used. If no depth is speci
 \param screenNum which screen to work with (optional) 
 \param allowResChange pass false to prevent monitor resolution from changing (optional)
 \param bpp the depth of the drawing buffer in bits per pixel (optional)
-\return the newly created Port
+\return The newly created Port, or null if the display/window cannot be created.
+Failed creation does not register a port or change the main port.
 
 \sa getNumScreens
 \sa createWindowPort

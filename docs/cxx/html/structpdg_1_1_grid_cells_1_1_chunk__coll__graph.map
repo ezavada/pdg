@@ -1,0 +1,7 @@
+<map id="GridCells::Chunk" name="GridCells::Chunk">
+<area shape="rect" id="Node000001" title=" " alt="" coords="100,102,222,128"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,5,162,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="104,41,153,101,148,102,101,45"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="186,5,291,31"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="221,42,172,103,169,99,216,44"/>
+</map>

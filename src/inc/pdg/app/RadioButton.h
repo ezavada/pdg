@@ -30,7 +30,10 @@ public:
 	void setSelectedIndex(int selected) { mSelectedIndex = selected; }
 	void doClick(int part);
 	bool doLeftClick(const MouseInfo* mi, int id, int part) override;
-	void setAttributes(const ControlAttributes& attributes);
+	/** Merge copied settings; unspecified fields retain their values. */
+    void updateAttributes(const ControlAttributes& attributes);
+    /** Replace overrides using built-in defaults, discarding prior overrides and theme. */
+    void resetAttributes(const ControlAttributes& attributes);
 	void setClickSound(Sound* clickSound) { mAttributes.clickSound(clickSound); }
 	const ControlAttributes& getAttributes() const { return mAttributes; }
 
@@ -40,6 +43,7 @@ private:
 	std::string* mStrings;
 	int   mMaxStrings;
 	ControlAttributes mAttributes;
+    ControlAttributes mDefaultAttributes;
 
 };
 

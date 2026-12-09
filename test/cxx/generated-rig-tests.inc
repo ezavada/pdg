@@ -3,18 +3,18 @@ void generatedRigGeometry() {
     std::vector<AnimationBone> bones{
         {"trunk",animation_NoBone,{},0}, {"left",0,{-3,0},0}, {"right",0,{5,0},0},
         {"helper",1,{},0}, {"tip",3,{},0}, {"root",animation_NoBone,{},0}};
-    AnimationBinding art{"leaf",4,animationBinding_Image,{2,1,.5},true,6,2,.25,.5};
-    auto rig=AnimationRig::create(bones,{},1,{art});AnimationPose pose(rig);
-    expect(selectAnimationPhysicsRoot(*rig)==5,"exact root name wins over descendant count");
-    expect(selectAnimationPhysicsRoot(*rig,1)==1,"explicit root wins");
+    RigObject art{"leaf",4,rigObject_Image,{2,1,.5},true,6,2,.25,.5};
+    auto rig=AnimationRigDefinition::create(bones,{},1,{art});AnimationPose pose(rig);
+    expect(selectRigPhysicsRoot(*rig)==5,"exact root name wins over descendant count");
+    expect(selectRigPhysicsRoot(*rig,1)==1,"explicit root wins");
     bones[5].name="island";
-    rig=AnimationRig::create(bones,{},1,{art});pose=AnimationPose(rig);
-    expect(selectAnimationPhysicsRoot(*rig)==0,"all descendants count for automatic root");
-    auto tied=AnimationRig::create({{"childA",2,{},0},{"childB",3,{},0},
+    rig=AnimationRigDefinition::create(bones,{},1,{art});pose=AnimationPose(rig);
+    expect(selectRigPhysicsRoot(*rig)==0,"all descendants count for automatic root");
+    auto tied=AnimationRigDefinition::create({{"childA",2,{},0},{"childB",3,{},0},
         {"treeA",animation_NoBone,{},0},{"treeB",animation_NoBone,{},0}});
-    expect(selectAnimationPhysicsRoot(*tied)==2,"equal descendant counts select the lowest stable bone ID");
+    expect(selectRigPhysicsRoot(*tied)==2,"equal descendant counts select the lowest stable bone ID");
     std::vector<std::string> warnings;
-    auto def=generateAnimationPhysicsDefinition(pose,{},80,5,1000,warnings);
+    auto def=generateRigPhysicsDefinition(pose,{},80,5,1000,warnings);
     expect(def.bodies.size()==3,"zero connection bones skip while artwork and designated root survive");
     expect(def.bodies[0].bone==0 && def.bodies[1].bone==4 && def.bodies[2].bone==5,"stable bone order");
     near(def.bodies[0].length,8,"branch uses farthest child connection points");
@@ -29,25 +29,25 @@ void generatedRigGeometry() {
     near(total,80,"only included segments receive mass");
     expect(!warnings.empty(),"inference and skipped bones produce diagnostics");
     bones[0].name="root";bones[5].name="other";
-    auto positive=AnimationRig::create(bones,{},1,{art});
-    def=generateAnimationPhysicsDefinition(AnimationPose(positive),{},80,animation_NoBone,100000,warnings);
+    auto positive=AnimationRigDefinition::create(bones,{},1,{art});
+    def=generateRigPhysicsDefinition(AnimationPose(positive),{},80,animation_NoBone,100000,warnings);
     near(def.bodies[0].length,8,"positive root length is not clamped by fallback");
     AnimationTransform reflected{0,0,0,-2,2};
-    def=generateAnimationPhysicsDefinition(pose,reflected,80,5,1000,warnings);
+    def=generateRigPhysicsDefinition(pose,reflected,80,5,1000,warnings);
     near(def.bodies.back().length,1,"fallback stays one millimeter in physical body units after owner scaling");
     bool rejected=false;
-    try { generateAnimationPhysicsDefinition(pose,{0,0,0,2,1},80,5,1000,warnings); }
+    try { generateRigPhysicsDefinition(pose,{0,0,0,2,1},80,5,1000,warnings); }
     catch(const std::invalid_argument&) { rejected=true; }
     expect(rejected,"unsupported nonuniform physical scale is explicit");
-    auto stretched=AnimationRig::create({{"base",animation_NoBone,{0,0,0,2,1},0},{"tip",0,{3,4},0}}, {}, 1,
-        {{"tipArt",1,animationBinding_Image,{},true,2,1,0,.5}});
-    def=generateAnimationPhysicsDefinition(AnimationPose(stretched),{},10,animation_NoBone,1,warnings);
+    auto stretched=AnimationRigDefinition::create({{"base",animation_NoBone,{0,0,0,2,1},0},{"tip",0,{3,4},0}}, {}, 1,
+        {{"tipArt",1,rigObject_Image,{},true,2,1,0,.5}});
+    def=generateRigPhysicsDefinition(AnimationPose(stretched),{},10,animation_NoBone,1,warnings);
     near(def.bodies[0].length,std::hypot(6,4),"nonuniform authored bone scales measure physical connection distance");
     near(def.bodies[0].radius,def.bodies[0].length*.1,"physical capsule thickness is independent of bone display scale");
     near(def.joints[0].parentX,def.bodies[0].length/2,"pivot uses rigid body coordinates after nonuniform bone scaling");
     near(def.joints[0].parentY,0,"pivot aligns with capsule axis after nonuniform bone scaling");
-    auto single=AnimationRig::create({{"root",animation_NoBone,{},0}});
-    def=generateAnimationPhysicsDefinition(AnimationPose(single),{},12,animation_NoBone,1,warnings);
+    auto single=AnimationRigDefinition::create({{"root",animation_NoBone,{},0}});
+    def=generateRigPhysicsDefinition(AnimationPose(single),{},12,animation_NoBone,1,warnings);
     near(def.bodies[0].length,.001,"default meter units give one millimeter root");
     near(def.bodies[0].mass,12,"fallback root alone receives entire mass");
     PhysicsBody body(2,6);body.setVelocity(3,4).setAngularVelocity(5);body.setMass(4);

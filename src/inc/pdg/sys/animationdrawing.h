@@ -60,7 +60,7 @@ class AnimationDrawings {
   public:
     using Callback = std::function<std::shared_ptr<Drawing>(AnimationDrawingContext)>;
     AnimationDrawableId add(const AnimationDrawableOptions &options, Callback callback,
-                            const AnimationRig &rig);
+                            const AnimationRigDefinition &rig);
     void remove(AnimationDrawableId id);
     void clear();
     void setEnabled(AnimationDrawableId id, bool enabled);

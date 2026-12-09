@@ -29,6 +29,12 @@ var pdg = require('pdg');
 var fs = require('fs');
 var specRunner = require('../lib/spec_runner');
 
+// Optional runtime API capture for simulator and desktop type inventories.
+if (process.env.PDG_TEST_API_INVENTORY) {
+    fs.writeFileSync(process.env.PDG_TEST_API_INVENTORY,
+        JSON.stringify(pdg.getInterfaceMetadata(), null, 2) + '\n');
+}
+
 if( !process.env.NODE_ENV ) process.env.NODE_ENV = 'test';
 
 if( !process.env.PDG_ROOT && process.ios ) {

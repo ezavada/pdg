@@ -104,6 +104,7 @@ void Button::finishInitButton() {
 		.stateForeground(ControlState::Normal, PDG_WHITE_COLOR)
 		.stateForeground(ControlState::Pressed, PDG_WHITE_COLOR)
 		.stateForeground(ControlState::Disabled, PDG_GRAY_30_COLOR);
+	mDefaultAttributes = mAttributes;
 	mAttributes.merge(mController->getTopController().getControlAttributes(ControlType::Button, mStyleId));
 	updateLayout();
 }
@@ -135,9 +136,14 @@ void Button::setClickSound(Sound* clickSound)
     mAttributes.clickSound(clickSound);
 }
 
-void Button::setAttributes(const ControlAttributes& attributes)
+void Button::updateAttributes(const ControlAttributes& attributes)
 {
 	mAttributes.merge(attributes);
+}
+
+void Button::resetAttributes(const ControlAttributes& attributes) {
+    mAttributes = mDefaultAttributes;
+    mAttributes.merge(attributes);
 }
 
 void Button::setTextFromResource(int resourceID, short substring)

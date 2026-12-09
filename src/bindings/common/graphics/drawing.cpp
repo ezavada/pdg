@@ -10,6 +10,7 @@
 
 #include "pdg_script_macros.h"
 #include "graphics_macros.h"
+#include "sound_definition_macros.h"
 
 %#include "pdg_project.h"
 
@@ -28,10 +29,14 @@ namespace pdg {
 // ===== Drawing Bindings =====
 
 WRAPPER_INITIALIZER_IMPL_CUSTOM(Drawing,
-    OBJECT_SAVE(cppObj->mDrawingScriptObj, obj)
+    OBJECT_SAVE_WEAK(cppObj->mDrawingScriptObj, obj)
 )
     EXPORT_CLASS_SYMBOLS("Drawing", Drawing, , ,
         // method section
+        HAS_METHOD(Drawing, "addSoundEmitter", AddSoundEmitter)
+%#ifndef PDG_NO_SOUND CR
+        HAS_METHOD(Drawing, "createSoundInstance", CreateSoundInstance)
+%#endif CR
         HAS_METHOD(Drawing, "addText", AddText)
         HAS_METHOD(Drawing, "addLine", AddLine)
         HAS_METHOD(Drawing, "addSpline", AddSpline)
@@ -228,6 +233,29 @@ METHOD_IMPL(Drawing, Empty)
     RETURN_BOOL(empty);
     END
 
+
+%#ifndef PDG_NO_SOUND
+METHOD_IMPL(Drawing, CreateSoundInstance)
+    METHOD_SIGNATURE("Create an independent runtime audio instance of this Drawing", [object Animated*], 0, ([object Scene*] scene = null));
+    try {Scene* scene=nullptr;if(ARGC>0 && !VALUE_IS_NULL(ARGV[0])){REQUIRE_CPP_OBJECT_ARG(1,selected,Scene);scene=selected;}auto* instance=self->createSoundInstance(scene);
+%#ifdef PDG_USING_V8
+        RETURN_OBJECT(AnimatedBaseWrap::NewFromCpp(isolate,instance));
+%#else
+        RETURN_OBJECT(AnimatedBase_newFromCpp(ctx,instance));
+%#endif
+    }
+    catch(const std::exception& error){THROW_ERR(error.what());}
+END
+%#endif
+// @pdg-member {"name":"Drawing.createSoundInstance","native_binding":{"return_policy":"take_ownership","allow_raw_pointers":true}}
+// @pdg-contract {"name":"Drawing.createSoundInstance","value":{"params":{"scene":{"type":"object Scene","nullable":true}}}}
+
+METHOD_IMPL(Drawing, AddSoundEmitter)
+    METHOD_SIGNATURE("Add an audio definition; rendering does not start playback.", [object ElementRef*], 1, ([object SoundEmitterDefinition const&] definition));
+    try {REQUIRE_ARG_COUNT(1);REQUIRE_SOUND_DEFINITION_ARG(1,definition);auto* result=self->addSoundEmitter(definition);RETURN_CPP_OBJECT(result,ElementRef);}
+    catch(const std::exception& error){THROW_ERR(error.what());}
+END
+
 } // namespace pdg
 
 // @pdg-class {"name":"Drawing","construction":{"kind":"factory","factory":"pdg.createDrawing"},"native_binding":{"browser":{"generate":true,"base":null}}}
@@ -252,3 +280,5 @@ METHOD_IMPL(Drawing, Empty)
 // @pdg-member {"name":"Drawing.getElement","native_binding":{"allow_raw_pointers":true}}
 
 // @pdg-member {"name":"Drawing.getElementHitBy","native_binding":{"allow_raw_pointers":true}}
+
+// @pdg-schema {"name": "SoundEmitterDefinition", "value": {"kind": "record", "native_binding": {"type": "pdg::SoundEmitterDefinition"}, "fields": {"name": {"type": "string", "optional": false}, "resource": {"type": "string", "optional": false}, "group": {"type": "string", "optional": true}, "script": {"type": "string", "optional": true}, "x": {"type": "number", "optional": true}, "y": {"type": "number", "optional": true}, "volume": {"type": "number", "optional": true}, "pitch": {"type": "number", "optional": true}, "pan": {"type": "number", "optional": true}, "from": {"type": "number", "optional": true}, "length": {"type": "number", "optional": true}, "pausePolicy": {"type": "number", "optional": true}, "spatialMode": {"type": "number", "optional": true}, "looping": {"type": "boolean", "optional": true}, "startOnActivation": {"type": "boolean", "optional": true}, "distanceGain": {"type": "boolean", "optional": true}, "automaticPan": {"type": "boolean", "optional": true}, "doppler": {"type": "boolean", "optional": true}, "finishOneShot": {"type": "boolean", "optional": true}, "playbackRate": {"type": "number", "optional": true}, "followAnimClock": {"type": "boolean", "optional": true}}}}

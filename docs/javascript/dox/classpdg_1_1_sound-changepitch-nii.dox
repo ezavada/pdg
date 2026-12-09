@@ -1,9 +1,17 @@
 namespace pdg { /**
 
-\fn pdg::Sound::changePitch
+\fn pdg::Sound::changePitch(number targetOffset, number durationSeconds, int easing)
+\brief Animate the sound's pitch to a supported offset over time.
 
-\brief change the pitch of a sound over time (NOT IMPLEMENTED)
+The target is an octave offset, with zero preserving the original pitch.
+A duration of zero applies the target immediately. Use supportsPitch() to check
+the target against the loaded sound's backend capabilities.
 
-\todo NOT IMPLEMENTED
+\param targetOffset Target pitch offset in octaves.
+\param durationSeconds Finite, nonnegative transition duration in seconds.
+\param easing Easing constant; defaults to easeInOutQuad when omitted.
+\return This Sound for chaining.
+\see setPitch()
+\see supportsPitch()
 
 **/ }

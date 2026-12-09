@@ -1,0 +1,104 @@
+/**
+\page native_tilegrid Packed Tile and Hex Layers
+
+\warning The modern 16-bit TileLayer API, HexLayer, and shared LayerGroup grid composition are experimental and unstable. APIs, rendering behavior, and kit storage formats may change without backward compatibility. The existing byte-based TileLayer API is outside this experimental designation.
+
+TileLayer and HexLayer are peers under SpriteLayer. The inherited modern grid
+methods configure an optional native grid projection, while inherited sprites
+render above terrain. Existing byte TileLayer APIs remain available until modern
+configuration is selected. Reconfiguration replaces cells, resources and callbacks.
+
+\section native_grid_encoding Encoding and geometry
+
+TileEncoding packs a complete cell into sixteen bits: horizontal/vertical flips
+in bits 15/14, square quarter turns in bits 13–12 or hex sixth turns in bits 13–11.
+Hex rotations 6/7 are invalid in sheet mode. Apply flips before clockwise rotation.
+Supported sheet index grids are 8x8, 16x16, 32x32 and square-only 64x64. Source
+width/height must be independently positive powers of two. Destination square
+cell size and regular HexLayout radius are independent of source pixels.
+
+The index defaults to the low 6/8/10/12 bits. setGridIndexShift() can relocate it
+within the low payload bits; remaining bits are packed into callback userData.
+Raw accessors preserve every bit. getGridCell() returns -1 for a hole and returns
+zero for an occupied index-zero cell. loadGridRegion() copies row-major uint16
+words, validates lengths/coordinates/rotations and accepts at most 1,048,576 cells. loadGridChunk() replaces one chunk from a 2176-byte occupancy/word payload.
+
+HexCoord uses signed axial q/r with s=-q-r, widened distance arithmetic and six
+neighbors in order (1,0),(0,1),(-1,1),(-1,0),(0,-1),(1,-1). Offset conversions handle
+negative rows/columns. Ranges/rings are returned in q/r iteration order; radius is
+bounded at 512. Lines include both endpoints and are bounded at one million steps.
+Cube rounding corrects q first on equal errors, then r. HexLayout supports regular
+pointy/flat hexagons, corner-radius world units and a world origin. Coordinate
+conversion does not test occupancy; layer picking combines portToLayer() with
+worldToGrid() and getGridCell(). World geometry follows PDG's coordinate precision.
+
+\section native_grid_composition Composition and ownership
+
+A Scene owns ordered entries, each a standalone layer or LayerGroup. Groups own
+ordered leaf layers and occupy one contiguous scene position, including while
+empty. Use getLayerEntryCount()/getLayerEntry()/getLayerGroup() for root entries;
+getLayerCount()/getLayer() remain flattened leaf queries. moveLayerGroup() reorders
+root entries and LayerGroup::moveLayer() reorders children without changing physics.
+
+Use independently sized layers for ocean, finer coastline and terrain details.
+One group establishes their composition association; scene simulation and physics
+are shared. A group camera default resolves after explicit child cameras and
+before the scene camera. Group visibility/input gates preserve local child settings.
+Groups do not add another transform, clock, active physics world or offscreen compositor.
+A detached group retains one shared, unstepped storage world for its children;
+joints wholly within the group survive transfer. External links reject transfer
+before any body or membership changes.
+
+Scene takes one retained group reference on adoption. Scene::removeLayerGroup()
+transfers that reference to the C++ caller; release it after reattaching or disposing
+it as appropriate. An additional caller reference must be balanced independently.
+Layers use existing scene-owned, non-reference-counted lifetime rules. Removed
+layers survive until reattached or cleanupLayer() is called. Native groups are
+heap-owned when adopted by a scene. Changes to membership/order during traversal
+throw. Joints wholly inside a transferred group survive in shared unstepped storage;
+links crossing its boundary reject transfer before mutation.
+
+Opaque coverage rejection supports aligned square grids and matching hex
+footprints within a group. Holes, transparent frames, incompatible views, rendering hooks and callbacks
+keep lower rendering. Matching hex footprints use polygon equality; mixed layouts/resolutions draw
+normally until more general containment is available. Alpha classifications are captured from the sheet. Tracked image
+changes invalidate coverage; redefine resources using defineGridSheet()
+to reclassify after modifications. Live offscreen images do not supply coverage.
+Mutating retained raw pixel pointers also requires explicit sheet redefinition.
+
+\section native_grid_callbacks Callbacks and animation
+
+TileDrawCallback receives a borrowed TileDrawContext containing the full word,
+userData, coordinate, port, four/six already transformed port corners and the view.
+Sheet-free draw callbacks own interpretation of all sixteen bits. Post-draw callbacks
+add detail after native base drawing and deliberately break batches. Both are
+synchronous drawing operations; configure, uploads and callback replacement during
+traversal throw. Padding for artwork outside cells defaults to zero world units.
+Port clipping and camera-drawing enable state are restored after each callback.
+
+TileGrid::Frame records reference source slots with positive durations in seconds.
+setGridAnimation() replaces/removes a slot's sequence. Frames use layer/scene time,
+not drawing time; source references are not recursively animated. Different cells
+using a slot share phase. Native snapshots of configured grids are unsupported;
+persist authoritative cells and resource/encoding metadata in the owning model.
+
+\par Example
+\code{.cpp}
+auto* terrain = scene.createLayerGroup(); // scene retains the group
+TileLayer* ocean = createTileLayer(port);
+ocean->configureTileGrid(128, 128);
+ocean->defineGridSheet(sheet, 32, 32); // 8x8 slots in a 256x256 image
+terrain->addLayer(ocean);
+ocean->setGridCell(0, 0, 1);
+
+HexLayer* hex = createHexLayer(port);
+scene.addLayer(hex);
+hex->configureHexGrid(true, 24);
+hex->setDrawTileCallback([](const TileDrawContext& context) {
+    // Draw custom artwork using context.port and context.corners.
+});
+hex->setGridCell(0, 0, 0xffff);
+\endcode
+\see \ref kit_tilegrid for transition templates and autotiling, and \ref kit_hexgrid for map storage and native uploads. See \ref game_kits for kit setup and distribution details.
+
+*/

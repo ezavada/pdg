@@ -1,0 +1,130 @@
+.TH "kit_map_reader" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+kit_map_reader \- Mapview map reader 
+.PP
+
+.SH "Map reader"
+.PP
+An editable, offline conversion pipeline for historical map scans\&. It emits a small drawing vocabulary that PDG renders directly: rotated rectangles/squares, a few simple polygons, pairs of road-edge polylines, selected area curves, and positioned text strings\&. It does not turn printed letters into contour artwork\&.
+
+.PP
+The London recipe is for John Dower's \fB1862\fP sheet\&. Its upper-right exhibition title, legend, scale and compass are excluded\&. The date drives the main map title\&.
+.SS "Run the London conversion"
+The reader is a development tool; its Python packages are not runtime dependencies of the PDG demo or the standalone preview\&. Use Python \fB3\&.9–3\&.12\fP and a separate environment\&. On this Mac, \fR/usr/bin/python3\fP provides a compatible Python:
+
+.PP
+.PP
+.nf
+/usr/bin/python3 \-m venv /tmp/pdg\-map\-reader\-env
+/tmp/pdg\-map\-reader\-env/bin/pip install \-r kits/mapview/tools/map\-reader/requirements\&.txt
+/tmp/pdg\-map\-reader\-env/bin/python kits/mapview/tools/map\-reader/read\-map\&.py convert \\
+  kits/mapview/profiles/london\-1862\&.json \\
+  \-\-out kits/mapview/assets/london\-1862\-drawing\&.json \\
+  \-\-review /tmp/pdg\-map\-reader\&.html
+open /tmp/pdg\-map\-reader\&.html
+.fi
+.PP
+
+.PP
+The recipe and source scan, not the output drawing, are the source of truth\&. The converter checks the scan's dimensions and SHA-256\&. It prints counts by primitive type, so a parameter change can be compared with the previous result\&. \fR--review\fP is optional and produces a single offline HTML file containing the source comparison and editable interpreted drawing\&.
+.SS "How the reader works"
+.IP "1." 4
+Crop the sheet and mask exclusion polygons\&. Legend lettering is never sent to the block or road detector\&.
+.IP "2." 4
+Normalize paper/fold shading, blur fine engraving, and find dark urban regions\&. Distance peaks seed a watershed so neighbouring blocks can be separated\&.
+.IP "3." 4
+Fit oriented rectangles, recognize near-squares, and inset them to preserve street gaps\&. A configurable budget permits a few valid, low-vertex irregular polygons\&. Further inset passes reduce overlapping fitted blocks\&. Water, parks and excluded regions cannot contain output blocks\&.
+.IP "4." 4
+Outside dense urban blocks, pair approximately parallel Hough line segments\&. Require a plausible separation, overlap and bright road interior\&. Emit two joined offset polylines\&. Explicit source annotations cover principal streets and bridges and can be changed in the recipe\&.
+.IP "5." 4
+Use reviewed area outlines for parks/water and selected source names as real text objects\&. Only explicitly curved areas can emit Bézier commands, and only for gentle bends; straight sections stay line segments\&.
+.IP "6." 4
+Apply saved removals and feature overrides, regenerate road edges and bounds, and write \fRpdg\&.map-drawing/1\fP JSON\&. Runtime rendering needs no scan or OCR engine\&.
+.PP
+
+.PP
+This is assisted reconstruction\&. Raster segmentation cannot reliably distinguish every letter, hatch, road, railway or building in a low-resolution engraving\&. Automatically detected blocks/outer road segments are proposals\&. London's principal road paths, generalized Thames channel, parks and selected names are editable source annotations, not automatically inferred semantic facts\&. Their registration inherits the scan's approximate landmark fit\&. The drawing is a cartographic generalization, not a street survey or a routable road graph\&.
+.SS "Review and edit"
+.IP "\(bu" 2
+Use the \fBSource\fP slider to compare the source scan with the drawing\&. Wheel zooms; drag empty space or Shift-drag to pan\&.
+.IP "\(bu" 2
+Click a feature to edit its JSON\&. Text strings, angle, size, width, position, rectangle dimensions and polygon vertices remain editable\&. Drag selected features to reposition them\&. \fBMake rectangle\fP changes a selected block to an axis-aligned rectangle; its angle can then be edited\&.
+.IP "\(bu" 2
+\fBAdd text\fP takes one click\&. New roads, rectangles and exclusions take two clicks\&. A road's editable \fRpoints\fP can contain further bends; the converter regenerates both edges from the centerline and width\&.
+.IP "\(bu" 2
+\fBSave recipe\fP preserves labels, annotations, additions, removals and overrides\&. Save it at the original profile location so relative source/registration paths resolve, then rerun \fRconvert\fP to repeat detection\&. Detector settings are edited in the recipe's \fRreader\fP object\&.
+.IP "\(bu" 2
+\fBSave drawing\fP exports current geometry directly, useful for immediate PDG review\&. Use the recipe for edits that must survive regeneration\&. Detection IDs derive from geometry; changing source/detection settings can change IDs and requires reviewing earlier overrides\&.
+.PP
+.SS "Start another map"
+.PP
+.nf
+/tmp/pdg\-map\-reader\-env/bin/python kits/mapview/tools/map\-reader/read\-map\&.py init \\
+  /path/to/another\-map\&.png \-\-profile /path/to/another\-map\&.json \\
+  \-\-title 'Another town' \-\-date 1844
+/tmp/pdg\-map\-reader\-env/bin/python kits/mapview/tools/map\-reader/read\-map\&.py convert \\
+  /path/to/another\-map\&.json \-\-out /path/to/another\-map\-drawing\&.json \\
+  \-\-review /tmp/another\-map\-reader\&.html
+.fi
+.PP
+
+.PP
+Supported image decoding comes from OpenCV\&. The review page embeds JPEG/PNG/WebP sources directly and makes a PNG preview for other decodable formats, including TIFF\&. The original source is unchanged\&.
+
+.PP
+Set the crop, exclusions, thresholds, block sizes and road criteria for the new sheet\&. Add/correct text and named areas in the review editor\&. The default detector is tuned to London's gray block hatching; other drawing styles need different settings\&. All settings are in \fRdefaults\&.json\fP / the recipe, while the stages are plain functions in \fRread-map\&.py\fP and \fRgeometry\&.py\fP\&.
+.SS "Optional text recognition"
+OCR is a separate \fBcandidate\fP step\&. It never publishes guessed names\&. The London drawing uses explicit source-name annotations because whole-sheet OCR failed to recover the small street lettering reliably\&. Exclusion/crop masks also remove OCR candidates from the discarded legend and margins\&.
+
+.PP
+On macOS with Xcode command-line tools, Apple Vision runs on-device:
+
+.PP
+.PP
+.nf
+/tmp/pdg\-map\-reader\-env/bin/python kits/mapview/tools/map\-reader/read\-map\&.py ocr \\
+  kits/mapview/profiles/london\-1862\&.json \-\-backend vision \-\-out /tmp/london\-text\&.json
+.fi
+.PP
+
+.PP
+For another platform, install the Tesseract CLI separately and use \fR--backend tesseract\fP\&. Import the candidates JSON in the review page; confirm a candidate against the scan before using its text, then correct its placement\&. Neither OCR engine is needed for ordinary recipe regeneration or for PDG\&.
+.SS "Drawing and geographic registration"
+A drawing uses source-pixel coordinates, with x right and y down:
+
+.PP
+Collection  Geometry  \fRblocks\fP  \fRkind\fP, \fRcenter\fP, \fRsize\fP, \fRangle\fP for rectangles/squares; \fRpoints\fP for all shapes  \fRroads\fP  Editable centerline \fRpoints\fP, \fRwidth\fP, and two generated \fRedges\fP arrays; optional \fRbridge\fP  \fRareas\fP  Reviewed \fRpoints\fP; generated \fRM/L/C/Z\fP commands for water/park fills  \fRlabels\fP  Unicode \fRtext\fP, \fRposition\fP, angle in degrees, source \fRsize\fP, kind, priority, minimum zoom  \fRexclude\fP  Closed exclusion polygon points and reason  
+
+.PP
+Rectangles and polygons also have conservative bounds for runtime culling\&. \fRdate\fP, \fRtitle\fP, \fRcredit\fP, source checksum and summary statistics travel with the output\&. \fRMapDrawing\fP in \fRsrc/map-drawing\&.js\fP applies the registration, culls and projects geometry, samples the selected curves and draws text through the painter\&. The PDG painter uses \fRPort\&.drawText\fP and rotated Attributes for labels\&. No glyph outline paths, raster tiles or image decoder are used by that layer\&.
+
+.PP
+To put a new drawing on the geographic map, supply a registration descriptor with an origin and at least three non-collinear scan-pixel / geographic control pairs\&. \fRassets/london-1862\&.json\fP illustrates the descriptor\&. Fit or check any descriptor:
+
+.PP
+.PP
+.nf
+node kits/mapview/tools/map\-reader/register\&.cjs /path/registration\&.json
+node kits/mapview/tools/map\-reader/register\&.cjs /path/registration\&.json \-\-check
+.fi
+.PP
+
+.PP
+The fitter assumes a local map in spherical azimuthal equidistant space\&. Global charts can require a different registration transform\&.
+
+.PP
+Pass that descriptor and the drawing to \fRnew MapDrawing(registration,drawing)\fP\&. Keep enough independent controls to assess positional accuracy; fitted residuals alone do not measure map accuracy\&.
+.SS "Checks"
+.PP
+.nf
+/tmp/pdg\-map\-reader\-env/bin/python kits/mapview/tools/map\-reader/test_reader\&.py
+node kits/mapview/test/mapview\&.cjs
+node kits/mapview/test/review\&.cjs
+\&./pdg kits/mapview/demo\&.js \-\-smoke
+.fi
+.PP
+
+.PP
+Reader checks include a different synthetic scan initialized through the CLI, automatically detected parallel roads, source integrity, saved corrections, London regeneration, exclusions and the absence of blocks in water/parks\&. 

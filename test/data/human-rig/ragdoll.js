@@ -2,7 +2,7 @@
 'use strict';
 const {bones,femaleRig}=require('./human');
 const {totalMass,armNames}=require('./arm-blocker');
-const {installJointLimits,limitPose}=require('./joint-limits');
+const {installJointLimits}=require('./joint-limits');
 const {createArmTwist}=require('./arm-twist');
 // Extend past both sides of the viewport: a full-height sideways fall must
 // still land on the platform, including at either end of its tilt sweep.
@@ -97,15 +97,15 @@ function createRagdoll(pdg,layer,sprite,ground,blocker,origin,scale,clock) {
         if(armNames.includes(name)) {
             // Preserve angular tracking stiffness (inertia * frequency squared)
             // after reshaping a driven arm segment, with the same torque budget.
-            const settings=sprite.getAnimationPhysicsDriveSettings(name);
+            const settings=sprite.getRigPhysicsDriveSettings(name);
             settings.frequency*=Math.sqrt(previousInertia/inertia);
-            sprite.setAnimationPhysicsDriveSettings(settings,name);
+            sprite.setRigPhysicsDriveSettings(settings,name);
         }
     }
     // Size recovery drives after the mass/geometry edits so their budgets use
     // the final distribution and moments of inertia.
-    for(const {bone,body} of parts)if(!armNames.includes(bone.name)) {
-        const pivot=sprite.getAnimationBoneTransform(bone.name,pdg.animationSpace_World);
+    for(const {bone,part,body} of parts)if(!armNames.includes(bone.name)) {
+        const pivot=sprite.getAnimationBoneTransform(part,pdg.animationSpace_World);
         let supportedMass=0,supportedMoment=0;
         for(const child of parts) {
             let ancestor=child.bone;
@@ -115,12 +115,12 @@ function createRagdoll(pdg,layer,sprite,ground,blocker,origin,scale,clock) {
             supportedMass+=mass;
             supportedMoment+=mass*Math.hypot(center.x-pivot.x,center.y-pivot.y);
         }
-        sprite.setAnimationPhysicsDriveSettings({
+        sprite.setRigPhysicsDriveSettings({
             maxForce:supportedMass*gravity*3,
             maxTorque:Math.max(supportedMoment*gravity*3,body.getMomentOfInertia()*2000,
                 bone.name.endsWith('_foot')?totalMass*gravity*15*scale*2:
                 bone.name.endsWith('_thigh')?totalMass*gravity*100*scale:0),
-            frequency:8,dampingRatio:3.5},bone.name);
+            frequency:8,dampingRatio:3.5},part);
     }
     const platform=layer.createSprite();
     platform.setLocation(origin);
@@ -150,18 +150,18 @@ function createRagdoll(pdg,layer,sprite,ground,blocker,origin,scale,clock) {
         // The torso support supplies world-space lift and the pivots retain
         // bone lengths. Restore the pose with joint rotation, without a second
         // set of position servos compressing the legs against the platform.
-        for(const p of parts)if(sprite.isAnimationPhysicsPartAttached(p.part)) {
-            p.driveSettings=sprite.getAnimationPhysicsDriveSettings(p.bone.name);
-            sprite.setAnimationPhysicsDriveSettings({...p.driveSettings,maxForce:0},p.bone.name);
+        for(const p of parts)if(sprite.isRigPhysicsPartAttached(p.part)) {
+            p.driveSettings=sprite.getRigPhysicsDriveSettings(p.part);
+            sprite.setRigPhysicsDriveSettings({...p.driveSettings,maxForce:0},p.part);
         }
         sprite.getAnimationPose();
         sprite.setLocation(origin);
-        sprite.setAnimationPhysicsMode(pdg.animationPhysics_Kinematic,undefined,false,poseSeconds,pdg.rotationDirection_Shortest);
+        sprite.setRigPhysicsMode(pdg.rigPhysics_Kinematic,undefined,false,poseSeconds,pdg.rotationDirection_Shortest);
     };
     const restoreSettings=()=> {
-        for(const p of parts)if(sprite.isAnimationPhysicsPartAttached(p.part)) {
+        for(const p of parts)if(sprite.isRigPhysicsPartAttached(p.part)) {
             p.body.setLinearDamping(p.linearDamping).setAngularDamping(p.angularDamping);
-            if(p.driveSettings){sprite.setAnimationPhysicsDriveSettings(p.driveSettings,p.bone.name);p.driveSettings=null;}
+            if(p.driveSettings){sprite.setRigPhysicsDriveSettings(p.driveSettings,p.part);p.driveSettings=null;}
             if(p.bone.name.endsWith('_foot'))p.part.collider.setFriction(.7);
         }
     };
@@ -176,8 +176,8 @@ function createRagdoll(pdg,layer,sprite,ground,blocker,origin,scale,clock) {
         sprite.transitionToAnimation('weight_shift',0,poseSeconds);sprite.resumeAnimation();
         sprite.getAnimationPose(); // Apply the captured physical pose at weight 1.
         sprite.setLocation(origin);
-        if(sprite.getAnimationPhysicsMode()!==pdg.animationPhysics_Kinematic)
-            sprite.setAnimationPhysicsMode(pdg.animationPhysics_Kinematic,undefined,false,0,pdg.rotationDirection_Shortest);
+        if(sprite.getRigPhysicsMode()!==pdg.rigPhysics_Kinematic)
+            sprite.setRigPhysicsMode(pdg.rigPhysics_Kinematic,undefined,false,0,pdg.rotationDirection_Shortest);
         releaseLift();restoreSettings();
     };
     const nearReference=()=> {
@@ -186,7 +186,7 @@ function createRagdoll(pdg,layer,sprite,ground,blocker,origin,scale,clock) {
             const actual=sprite.getAnimationBoneTransform(bone.name,pdg.animationSpace_World),target=referencePose[i];
             return {name:bone.name,cm:Math.hypot(actual.x-target.x,actual.y-target.y)/scale,
                 degrees:Math.abs(Math.atan2(Math.sin(actual.rotation-target.rotation),Math.cos(actual.rotation-target.rotation)))*180/Math.PI};
-        }).filter(e=>sprite.isAnimationPhysicsPartAttached(sprite.findPart(e.name)));
+        }).filter(e=>sprite.isRigPhysicsPartAttached(sprite.findPart(e.name)));
         return state.poseErrors.every(e=>e.cm<2 && e.degrees<5);
     };
     // Sweep kinematic supports within the actual physics step. A render/timer
@@ -220,7 +220,7 @@ function createRagdoll(pdg,layer,sprite,ground,blocker,origin,scale,clock) {
             if(state.phase==='lowering' && clearance===0 && nearReference())startBlend();
         }
     };
-    state.joints=installJointLimits(pdg,sprite,blocker.elbowLimits);
+    state.joints=installJointLimits(pdg,sprite);
     state.armTwist=createArmTwist(pdg,sprite,state.joints);
     state.modifierIds.push(sprite.addAnimationModifier(view=> {
         state.armTwist.update(view,state.mode==='recovering');
@@ -238,9 +238,8 @@ function createRagdoll(pdg,layer,sprite,ground,blocker,origin,scale,clock) {
     },pdg.animationStage_PreConstraint,-100));
     state.modifierIds.push(sprite.addAnimationModifier(view=> {
         if(state.mode==='standing' && !state.hasRecovered)return;
-        // Recovery targets must lie inside the physical limits or completion
-        // would be impossible, especially at the almost-straight bind elbows.
-        limitPose(view,state.joints);
+        // The native constraint pass has bounded this desired pose before
+        // publication of recovery targets, including almost-straight elbows.
         if(clearance) {
             const root=view.getLocalTransform('root');root.y-=clearance;view.setLocalTransform('root',root);
         }
@@ -251,8 +250,8 @@ function createRagdoll(pdg,layer,sprite,ground,blocker,origin,scale,clock) {
             return {x:origin.x+t.x*scale,y:origin.y+t.y*scale,rotation:t.rotation};
         });
     },pdg.animationStage_PostConstraint,1));
-    sprite.onAnimationPhysicsRecoveryComplete(event=> {
-        if(state.mode!=='recovering' || !event.wholeRig || event.disabled || event.mode!==pdg.animationPhysics_Kinematic)return false;
+    sprite.onRigPhysicsRecoveryComplete(event=> {
+        if(state.mode!=='recovering' || !event.wholeRig || event.disabled || event.mode!==pdg.rigPhysics_Kinematic)return false;
         state.recoveryEvents++;
         if(state.phase==='posing')startLowering();
         return true;
@@ -269,25 +268,25 @@ function createRagdoll(pdg,layer,sprite,ground,blocker,origin,scale,clock) {
         blocker.setEnabled(false);blocker.driven=false;
         sprite.pauseAnimation();
         state.mode='ragdoll';state.phase=null;state.physicsWeight=1;clearance=0;
-        for(const p of parts)if(sprite.isAnimationPhysicsPartAttached(p.part))p.body.setLinearDamping(1).setAngularDamping(6);
+        for(const p of parts)if(sprite.isRigPhysicsPartAttached(p.part))p.body.setLinearDamping(1).setAngularDamping(6);
         for(const p of parts)if(p.bone.name.endsWith('_foot'))p.part.collider.setFriction(.7);
-        sprite.setAnimationPhysicsMode(pdg.animationPhysics_Dynamic);
+        sprite.setRigPhysicsMode(pdg.rigPhysics_Dynamic);
     };
     state.recover=(seconds=state.recoveryTime)=> {
         releaseLift();
         restoreSettings();
         blocker.setEnabled(false);blocker.driven=false;
-        sprite.setAnimationPhysicsMode(pdg.animationPhysics_Dynamic);
+        sprite.setRigPhysicsMode(pdg.rigPhysics_Dynamic);
         state.mode='recovering';state.phase='lifting';state.physicsWeight=1;state.recoveryStarted=clock();poseSeconds=Math.max(.01,seconds);
         clearance=liftClearance;
-        for(const p of parts)if(sprite.isAnimationPhysicsPartAttached(p.part))p.body.setLinearDamping(2).setAngularDamping(8);
+        for(const p of parts)if(sprite.isRigPhysicsPartAttached(p.part))p.body.setLinearDamping(2).setAngularDamping(8);
         for(const p of parts)if(p.bone.name.endsWith('_foot'))p.part.collider.setFriction(.05);
         sprite.startAnimation('reference');sprite.pauseAnimation();
         sprite.getAnimationPose(); // Sample the limited reference and ground IK.
         liftStart=worldLiftPoint();
         liftDuration=Math.max(seconds,Math.hypot(targetPoint.x-liftStart.x,targetPoint.y-liftStart.y)/(60*scale));
         lift.setLocation(new pdg.Point(liftStart.x,liftStart.y));
-        liftJoint=liftBody.createPivotJoint(torso,new pdg.Point(0,0),liftPoint).setMaxForce(totalMass*gravity*3);
+        liftJoint=liftBody.createJoint(torso,pdg.hingeJoint(new pdg.Point(0,0),liftPoint)).updateAttributes(new pdg.JointAttributes().setMaxForce(totalMass*gravity*3));
     };
     state.getPlatform=()=>platform;
     state.getLiftPoint=worldLiftPoint;

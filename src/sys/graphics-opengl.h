@@ -130,6 +130,11 @@ public: // public for sys framework implementation, nobody else
     									// and pass it to platform_xxx calls
 
     std::shared_ptr<OffscreenSurface> mOffscreen;
+#ifdef PLATFORM_IOS
+    // A window keeps its requested logical size; only its final copy is scaled.
+    std::shared_ptr<OffscreenSurface> mWindowSurface;
+    void prepareWindowSurface();
+#endif
     // Private frame buffers. They are not registered as Ports or exposed as Images.
     struct CameraPass { Camera* camera; std::shared_ptr<OffscreenSurface> surface; };
     std::vector<CameraPass> mCameraPasses;

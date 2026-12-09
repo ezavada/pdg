@@ -103,6 +103,8 @@ namespace pdg {
 	void platform_getWindowPosition(void* windRef, long* outXPos, long* outYPos);
 	void platform_setWindowPosition(void* windRef, long xPos, long yPos);
 	bool platform_isFullScreen(void* windRef);
+    bool platform_isWindowFocused(void* windRef);
+    bool platform_requestWindowFocus(void* windRef);
 
     int platform_getNumScreens();
     int platform_getPrimaryScreen();

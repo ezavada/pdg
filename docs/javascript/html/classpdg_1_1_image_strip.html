@@ -1,32 +1,25 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <!-- custom header for pdg js docs -->
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" class="pdg-javascript">
 <head>
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Dust Game Engine: ImageStrip Class Reference</title>
-<script type="text/javascript" src="jquery.js"></script>
-<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
 <script type="text/javascript" src="cookie.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen_js.css" rel="stylesheet" type="text/css" />
 <link href="editor.css" rel="stylesheet" type="text/css"/>
-<!-- block added for inline editing support -->
-<script type="text/javascript" src="Markdown.Converter.js"></script>
-<script type="text/javascript" src="Markdown.Sanitizer.js"></script>
-<script type="text/javascript" src="Markdown.DoxyConverter.js"></script>
-<script type="text/javascript" src="Markdown.Editor.js"></script>
-<script type="text/javascript" src="Markdown.DoxyEditor.js"></script>
-<!-- end of block added for inline editing support -->
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
-   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust-purple.png" height="56"/></div>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -186,7 +179,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a989ddd0d78458165319cc2100b755de5 pub_methods_classpdg_1_1_image" id="r_a989ddd0d78458165319cc2100b755de5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_image.html#a989ddd0d78458165319cc2100b755de5">serialize</a> (<a class="el" href="classpdg_1_1_serializer.html">Serializer</a> serializer)</td></tr>
 <tr class="memdesc:a989ddd0d78458165319cc2100b755de5 pub_methods_classpdg_1_1_image"><td class="mdescLeft">&#160;</td><td class="mdescRight">Save this image with pixels or a resolvable resource reference.  <br /></td></tr>
 <tr class="memitem:aaa3dbf39ef032743065b1cbb9c2c33bd pub_methods_classpdg_1_1_image" id="r_aaa3dbf39ef032743065b1cbb9c2c33bd"><td class="memItemLeft"><a class="el" href="classpdg_1_1_image.html#a04cfc2b9718880b9670ef1be1f9395bc">Image</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_image.html#aaa3dbf39ef032743065b1cbb9c2c33bd">setEdgeClamping</a> (boolean inUseEdgeClamp)</td></tr>
-<tr class="memdesc:aaa3dbf39ef032743065b1cbb9c2c33bd pub_methods_classpdg_1_1_image"><td class="mdescLeft">&#160;</td><td class="mdescRight">set whether image uses edge clamping or not  <br /></td></tr>
+<tr class="memdesc:aaa3dbf39ef032743065b1cbb9c2c33bd pub_methods_classpdg_1_1_image"><td class="mdescLeft">&#160;</td><td class="mdescRight">Select whether image sampling is inset from the texture edges.  <br /></td></tr>
 <tr class="memitem:a85007c25cc437b852456f294e356e5d7 pub_methods_classpdg_1_1_image" id="r_a85007c25cc437b852456f294e356e5d7"><td class="memItemLeft"><a class="el" href="classpdg_1_1_image.html#a04cfc2b9718880b9670ef1be1f9395bc">Image</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_image.html#a85007c25cc437b852456f294e356e5d7">setOpacity</a> (number opacity)</td></tr>
 <tr class="memdesc:a85007c25cc437b852456f294e356e5d7 pub_methods_classpdg_1_1_image"><td class="mdescLeft">&#160;</td><td class="mdescRight">set opacity of this image  <br /></td></tr>
 <tr class="memitem:ab4cde36d67b8f8cccb784a05a6771f71 pub_methods_classpdg_1_1_image" id="r_ab4cde36d67b8f8cccb784a05a6771f71"><td class="memItemLeft"><a class="el" href="classpdg_1_1_image.html#a04cfc2b9718880b9670ef1be1f9395bc">Image</a>&#160;</td><td class="memItemRight"><a class="el" href="classpdg_1_1_image.html#ab4cde36d67b8f8cccb784a05a6771f71">setTransparentColor</a> (<a class="el" href="classpdg_1_1_color.html">Color</a> inTransparentColor)</td></tr>
@@ -357,23 +350,9 @@ getFrameHeight() </dd></dl>
 </div>
 </div>
 </div><!-- contents -->
-<div class="contents">
-	<h2 class="groupheader">User Comments</h2>
-	<div id="disqus_thread"></div>
-</div>
-<script type="text/javascript">
-var disqus_shortname = 'pdgdocs';
-(function() {
-	var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-	dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-	(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-})();
-</script>
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated by &#160;<a href="http://www.doxygen.org/index.html">
-<img class="footer" src="doxygen.png" alt="doxygen"/>
-</a> and a whole mess of custom scripts.
+Generated by &#160;<a href="https://www.doxygen.org/index.html">Doxygen 1.18.0</a> and a whole mess of custom scripts.
 </small></address>
 </body>
 </html>

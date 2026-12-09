@@ -18,7 +18,7 @@ async function collectWrappers() {
     helper = null;
     await collectWrappers();
     assert(active.deref(), 'active registration keeps the wrapper alive');
-    owner.animate(.1);
+    const scene=new pdg.Scene();scene.setManual(true);scene.addAnimated(owner);scene.advance(.1);scene.dispose();
     assert.strictEqual(calls, 1);
     await collectWrappers();
     assert.strictEqual(active.deref(), undefined, 'finished registration releases the wrapper');

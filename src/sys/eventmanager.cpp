@@ -1,3 +1,4 @@
+#include "pdg/sys/inputmanager.h"
 // -----------------------------------------------
 // eventmanager.cpp
 // 
@@ -38,6 +39,11 @@
 #include "pdg/sys/eventmanager.h"
 #include "pdg/sys/os.h"
 #include "pdg/sys/events.h"
+#ifndef PDG_NO_GUI
+#include "pdg/sys/graphicsmanager.h"
+#include "pdg/sys/port.h"
+#include "pdg/sys/camera.h"
+#endif
 
 #ifndef PDG_NO_EVENT_QUEUE
 #include <mutex>
@@ -68,6 +74,8 @@ const char* getEventName(long eventType) {
     	return "ALL EVENTS";
 	case eventType_Startup:
 	    return "eventType_Startup";
+    case eventType_QuitRequest:
+        return "eventType_QuitRequest";
     case eventType_Shutdown:
 	    return "eventType_Shutdown";
     case eventType_Timer:
@@ -130,6 +138,64 @@ EventManager::~EventManager() {
 
 bool 
 EventManager::postEvent(long inEventType, void* inEventData, EventEmitter* fromEmitter) {
+#ifndef PDG_NO_GUI
+    // Action and raw handlers can dispose the selected view during dispatch.
+    struct PointerCameraLease {
+        Camera* camera=nullptr;
+        ~PointerCameraLease() {if(camera)camera->release();}
+    } pointerCameraLease;
+#endif
+    if (inEventData && (inEventType==eventType_MouseDown || inEventType==eventType_MouseUp ||
+        inEventType==eventType_MouseMove || inEventType==eventType_MouseEnter || inEventType==eventType_MouseLeave)) {
+        auto& info=*static_cast<MouseInfo*>(inEventData);
+        info.camera=nullptr;
+        info.cameraPos=info.mousePos;
+#ifndef PDG_NO_GUI
+        if (auto* port=info.port ? info.port : GraphicsManager::getSingletonInstance()->getMainPort()) {
+            info.port=port;
+            info.camera=port->getCameraAt(info.mousePos);
+            if (info.camera) {
+                pointerCameraLease.camera=info.camera;info.camera->addRef();
+                info.cameraPos=info.camera->viewToWorld(info.mousePos);
+            }
+        }
+#endif
+    }
+    // Normalize before handler dispatch, including when raw events are blocked or consumed.
+    if (inEventData) {
+        InputSample sample;
+        bool input = true;
+        if (inEventType == eventType_KeyDown || inEventType == eventType_KeyUp) {
+            const auto& info = *static_cast<KeyInfo*>(inEventData);
+            sample.kind = InputSample::Kind::Key; sample.code = info.physicalCode ? info.physicalCode : "";
+            sample.displayLabel = info.displayLabel ? info.displayLabel : "";
+            sample.down = inEventType == eventType_KeyDown; sample.modifiers = info.modifiers;
+            input = !sample.code.empty();
+#ifdef __EMSCRIPTEN__
+            // Browser actions use KeyboardEvent.code; GLFW still dispatches raw keys.
+            input = false;
+#endif
+        } else if (inEventType == eventType_MouseDown || inEventType == eventType_MouseUp || inEventType == eventType_MouseMove) {
+            const auto& info = *static_cast<MouseInfo*>(inEventData);
+            sample.x = info.mousePos.x; sample.y = info.mousePos.y;
+            sample.button = info.buttonNumber; sample.down = inEventType == eventType_MouseDown;
+            sample.modifiers = (info.shift?1:0)|(info.ctrl?2:0)|(info.alt?4:0)|(info.meta?8:0);
+            if (info.deviceKind == 1) {
+                sample.contact = info.contactId;
+                sample.kind = info.cancelled ? InputSample::Kind::TouchCancel : inEventType == eventType_MouseDown ? InputSample::Kind::TouchBegin :
+                    inEventType == eventType_MouseUp ? InputSample::Kind::TouchEnd : InputSample::Kind::TouchMove;
+            } else sample.kind = inEventType == eventType_MouseMove ? InputSample::Kind::Pointer : InputSample::Kind::MouseButton;
+        } else if (inEventType == eventType_ScrollWheel) {
+            const auto& info = *static_cast<ScrollWheelInfo*>(inEventData);
+            sample.kind = InputSample::Kind::Wheel; sample.x = info.horizDelta; sample.y = info.vertDelta;
+            sample.modifiers = (info.shift?1:0)|(info.ctrl?2:0)|(info.alt?4:0)|(info.meta?8:0);
+        } else input = false;
+#ifdef __EMSCRIPTEN__
+        // DOM capture listeners normalize device kinds and feed before GLFW raw dispatch.
+        input = false;
+#endif
+        if (input) InputManager::getSingletonInstance()->feed(sample);
+    }
     if (fromEmitter == 0) {
     	fromEmitter = this;
     }
@@ -144,7 +210,7 @@ EventManager::postEvent(long inEventType, void* inEventData, EventEmitter* fromE
     // handler for it
     bool warnUnhandled = !wasHandled;
     if ((inEventType == eventType_MouseMove) || (inEventType == eventType_KeyUp) 
-      || (inEventType == eventType_SpriteLayer) || (inEventType == eventType_PortDraw) ) {
+      || (inEventType == eventType_SpriteTouch) || (inEventType == eventType_SpriteLayer) || (inEventType == eventType_PortDraw) ) {
         warnUnhandled = false;
     }
     if (warnUnhandled) {
@@ -153,6 +219,10 @@ EventManager::postEvent(long inEventType, void* inEventData, EventEmitter* fromE
     }
     cleanupRemovedHandlers();
     return wasHandled;
+}
+
+std::string EventManager::_inputCommand(const std::string& command) {
+    return InputManager::getSingletonInstance()->scriptCommand(command);
 }
 
 bool 
@@ -255,4 +325,3 @@ EventManager* EventManager::createSingletonInstance() {
 }
 
 } // end namespace pdg
-

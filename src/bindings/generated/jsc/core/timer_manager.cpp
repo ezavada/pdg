@@ -117,7 +117,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "TimerManager";
-            definition.staticFunctions = TimerManager_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("TimerManager", TimerManager_staticFunctions);
             definition.staticValues = TimerManager_staticValues;
             definition.callAsConstructor = TimerManager_new;
             jsClass = JSClassCreate(&definition);

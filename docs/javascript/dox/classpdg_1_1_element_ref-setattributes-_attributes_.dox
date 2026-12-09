@@ -1,9 +1,9 @@
-namespace pdg { /**
-
-\fn pdg::ElementRef::setAttributes(attrs)
-
-\brief sets the attributes of the element
-
-Copies the current values and clears any live association. Later source changes do not affect this element.
+/**
+\fn pdg::ElementRef::resetAttributes(Attributes attrs)
+\brief Replace the element's copied drawing attributes.
+\param attrs Current appearance values to copy. Unspecified fields use Attributes defaults.
+Copies a sample and clears any live-source association. Later source edits do not
+change the element. Removed elements throw. Partial attribute updates are not supported.
+\return Undefined.
 \see setLiveAttributes(), clearLiveAttributes(), getAttributes()
-**/ }
+*/

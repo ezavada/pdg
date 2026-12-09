@@ -1,13 +1,15 @@
 namespace pdg { /**
 
-\fn pdg::NetConnection::onClose
+\fn pdg::NetConnection::onClose(function callback)
+\brief Register a callback for connection closure.
 
-\brief set callback to handle connection closing
+The callback is called as `callback(connection)` with this NetConnection when
+closure is processed, including local closure and remote disconnection. Closure
+is reported at most once per connection. Use onError() to receive error details;
+the close callback does not receive a separate error argument.
 
-Whenever a network connection is dropped by the remote end (whether cleanly or abrubtly), you will get an onClose callback to the function specified.
-
-\param callback the function that should be called
-
-\todo no parameters are passed to the onClose callback but we should probably indicate if it was an error and pass a reference to the connection object
+\param callback Function receiving the closed NetConnection.
+\return This NetConnection for chaining.
+\see onError()
 
 **/ }

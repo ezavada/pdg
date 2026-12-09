@@ -1,0 +1,36 @@
+.TH "element_animator" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+element_animator \- Drawing element animator 
+.PP
+\fRelement\&.animator\fP is a read-only property returning the same retained ElementController across ElementRef aliases and element reordering\&. It inherits AnimatedAttributes, so appearance, transforms and polygon geometry use one scheduler and the existing Scene ownership rules\&. Obtain it from an element; direct construction is unavailable\&.
+
+.PP
+.PP
+.nf
+const [closed, wide] = pdg\&.prepareMorph([closedPolygon, widePolygon], {
+    landmarks: [[0, 8, 16, 24], [0, 6, 12, 18]],
+    maxPoints: 256
+});
+const lip = drawing\&.addPolygon(closed, attributes);
+scene\&.addAnimated(lip\&.animator);
+lip\&.animator\&.morph(wide, \&.08, pdg\&.easeInOutQuad)
+   \&.andThen()\&.changeFillOpacity(\&.5, \&.1);
+.fi
+.PP
+
+.PP
+The controller captures the current effective attributes on first access\&. The original Attributes object is unchanged\&. From then on it owns that element's live attributes exclusively: resetAttributes() changes the controller sample and cancels appearance work while preserving geometry; setLiveAttributes(controller) is idempotent; clearLiveAttributes() or another live source throws\&. Edit/cancel the controller directly\&. Elements without controllers keep their existing rules\&.
+
+.PP
+getPolygon() returns detached current geometry\&. setPolygon(polygon) replaces it immediately and cancels geometry animation\&. morph(target, seconds, easing) supports Polygon, polygon ElementRef or ElementController destinations and defaults to easeInOutQuad\&. Destinations are snapshotted when requested; sources are captured at activation\&. Matching point counts/order are required\&. Zero seconds is supported\&. Operations use local coordinates and preserve attribute transforms\&. Nonpolygon elements support appearance/transforms but reject geometry operations\&. Removed elements invalidate geometry access and stop their controller schedule\&.
+
+.PP
+Sequence, pause, cancel, repeat, yoyo, marks, recorded scripts and speed controls use the existing scheduler\&. Geometry amplitude modifiers increase()/diminish() are rejected\&. Drawing snapshots capture artwork; controller snapshots preserve geometry and its animation schedule\&. Drawing attachment to a Part supplies its Scene clock; standalone controllers use Scene\&.addAnimated()\&.
+
+.PP
+prepareMorph(polygons, options = {}) returns independent compatible Polygon[] in input order\&. It normalizes orientation/start and inserts collinear points while preserving original outlines, including concave/collapsed forms\&. Optional landmarks is one cyclic vertex-index row per form, with corresponding anatomical features at matching array positions\&. Either input winding is accepted\&. maxPoints defaults to 4096; exceeding it throws\&. Without landmarks, alignment is geometric\&. Preparation is intended for loading/build time\&. Use Polygon(array) or the returned prepared Polygons to retain exact/coincident points; addPoint() simplifies nearby vertices and can destroy correspondence\&. Holes and disconnected contour matching require explicit separate shapes\&. Library AnimationScript\&.morph() definitions accept Polygon destination snapshots\&. Live controller calls, including controller series construction, accept Polygon, polygon ElementRef and ElementController destinations\&.
+
+.PP
+Performance: prepare correspondence once outside playback\&. Native interpolation caches endpoint deltas and skips publishing unchanged geometry\&. Polygon, ElementRef and ElementController destinations are snapshotted directly in native code, without reconstructing JavaScript Point arrays\&. Rendering retessellates changed outlines using the robust existing fill rule, including changes in concavity or self intersections; fixed triangle indices are not assumed safe\&. 

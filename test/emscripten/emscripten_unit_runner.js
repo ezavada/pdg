@@ -122,6 +122,7 @@
             failureDetails: specFailures,
             loadedFiles: specs.length + 1
         };
+        if (window.pdgTypeScriptInventory) result.typescriptInventory = window.pdgTypeScriptInventory;
         window.pdgTestResults = result;
         document.documentElement.setAttribute("data-status", result.status);
         document.getElementById("pdg-result-json").textContent = JSON.stringify(result);
@@ -141,6 +142,8 @@
     }
 
     function runSpecs() {
+        if (new URLSearchParams(window.location.search).get("mvc") === "typescript")
+            window.process.env.PDG_MVC_MODULE = "../../build/typescript/mvc-app";
         var base = window.location.href;
         browserRequire("./lib/jasmine_async.js", base)(window);
         setStatus("Loading SpecHelper and " + specs.length + " spec files...");

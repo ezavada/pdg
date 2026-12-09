@@ -49,6 +49,7 @@
 
 - (BOOL)setupRenderer
 {
+        self.contentScaleFactor = [UIScreen mainScreen].scale;
         // Get the layer
         CAEAGLLayer *eaglLayer = (CAEAGLLayer *)self.layer;
         
@@ -69,9 +70,6 @@
 			}
 		}
         
-		// Get the bounds of the main screen
-		screenBounds = [[UIScreen mainScreen] bounds];
-
 		animating = FALSE;
 		displayLinkSupported = FALSE;
 		animationFrameInterval = 2;  // Max 30 FPS
@@ -133,8 +131,32 @@
 
 - (void) layoutSubviews
 {
+	[super layoutSubviews];
 	[renderer resizeFromLayer:(CAEAGLLayer*)self.layer];
-    [self drawView:nil];
+    // The display link draws after UIKit has finished laying out the view.
+}
+
+- (CGSize) drawableSize { return [renderer drawableSize]; }
+
+- (void) presentCanvasTexture:(unsigned)texture width:(long)width height:(long)height
+{
+    CGSize pixels = [self drawableSize];
+    if (self.bounds.size.width <= 0 || self.bounds.size.height <= 0) return;
+    double sx = pixels.width / self.bounds.size.width, sy = pixels.height / self.bounds.size.height;
+    UIEdgeInsets insets = self.safeAreaInsets;
+    canvasLayout = pdgIOSCanvasLayout(width, height, pixels.width, pixels.height,
+        insets.left * sx, insets.top * sy, insets.right * sx, insets.bottom * sy);
+    [renderer presentCanvasTexture:texture layout:canvasLayout];
+}
+
+- (CGPoint) canvasPoint:(CGPoint)point
+{
+    CGSize pixels = [self drawableSize];
+    double x = -1, y = -1;
+    if (self.bounds.size.width > 0 && self.bounds.size.height > 0)
+        pdgIOSCanvasPoint(canvasLayout, point.x * pixels.width / self.bounds.size.width,
+            point.y * pixels.height / self.bounds.size.height, &x, &y);
+    return CGPointMake(x, y);
 }
 
 - (NSInteger) animationFrameInterval

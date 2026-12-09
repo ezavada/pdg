@@ -1,3 +1,45 @@
+// One owner-checked selector for APIs that address bones in a Sprite's rig.
+function rigBoneId(sprite, value, names) {
+    if(!sprite)throw new Error('Bone selection requires an attached Sprite');
+    if(bindings.Bone && value instanceof bindings.Bone){
+        if(!value.isAttached() || value.getSprite()!==sprite)throw new TypeError('Bone must belong to this Sprite and current rig');
+        value=value.getId();
+    }else if(bindings.Part && value instanceof bindings.Part){
+        if(value.getSprite()!==sprite)throw new TypeError('Part must belong to this Sprite');
+        value=value.getBoneId();
+    }
+    names=names || sprite.getAnimationBoneNames();
+    if(typeof value==='string')value=names.indexOf(value);
+    if(!Number.isInteger(value)||value<0||value>=names.length)throw new RangeError('Expected a bone name, ID, Bone or bound Part in this Sprite');
+    return value;
+}
+
+// Native transport functions are kept in closure storage after setup.
+const privateBindingMethods = new WeakMap();
+function privateBindingMethod(receiver, name) {
+    for (let owner=receiver;owner;owner=Object.getPrototypeOf(owner)) {
+        const saved=privateBindingMethods.get(owner);
+        if(saved && saved.has(name))return saved.get(name);
+    }
+    return receiver[name];
+}
+function invokePrivateBinding(receiver, name, ...args) {
+    const method=privateBindingMethod(receiver,name);
+    if(typeof method!=='function')throw new Error('Missing internal binding '+name);
+    return Reflect.apply(method,receiver,args);
+}
+function hidePrivateBinding(owner, name) {
+    if(!owner)return;
+    const descriptor=Object.getOwnPropertyDescriptor(owner,name);
+    if(!descriptor)return;
+    if(typeof descriptor.value==='function'){
+        let saved=privateBindingMethods.get(owner);
+        if(!saved){saved=new Map();privateBindingMethods.set(owner,saved);}
+        saved.set(name,descriptor.value);
+    }
+    if(!Reflect.deleteProperty(owner,name))throw new Error('Cannot hide internal binding '+name);
+}
+
 // -----------------------------------------------
 /* @pdg-contract
 {
@@ -24,6 +66,7 @@
 {
   "name": "AnimationContactTarget.update",
   "type": "function",
+  "instance": true,
   "brief": "update a contact lock or fade its influence",
   "returns": "object AnimationContactState",
   "params": [
@@ -60,11 +103,12 @@
   ]
 }
 */
-// @pdg-member {"name":"AnimationContactTarget.release","type":"function","brief":"release a contact with an optional fade","params":[{"name":"fadeSeconds","type":"number","optional":true,"default_value":"0"}]}
+// @pdg-member {"name":"AnimationContactTarget.release","type":"function","brief":"release a contact with an optional fade","params":[{"name":"fadeSeconds","type":"number","optional":true,"default_value":"0"}],"instance":true}
 /* @pdg-member
 {
   "name": "AnimationContactTarget.lockPlatform",
   "type": "function",
+  "instance": true,
   "brief": "lock a contact to a moving platform",
   "params": [
     {
@@ -86,12 +130,13 @@
   ]
 }
 */
-// @pdg-member {"name":"AnimationContactTarget.lockWorld","type":"function","brief":"lock a contact in world coordinates","params":[{"name":"x","type":"number"},{"name":"y","type":"number"}]}
-// @pdg-member {"name":"AnimationContactTarget.getState","type":"function","brief":"copy contact position and influence","returns":"object AnimationContactState","params":[]}
+// @pdg-member {"name":"AnimationContactTarget.lockWorld","type":"function","brief":"lock a contact in world coordinates","params":[{"name":"x","type":"number"},{"name":"y","type":"number"}],"instance":true}
+// @pdg-member {"name":"AnimationContactTarget.getState","type":"function","brief":"copy contact position and influence","returns":"object AnimationContactState","params":[],"instance":true}
 /* @pdg-member
 {
   "name": "AnimationSpringTarget.update",
   "type": "function",
+  "instance": true,
   "brief": "advance the spring toward a target",
   "returns": "object AnimationSpringState",
   "params": [
@@ -110,8 +155,8 @@
   ]
 }
 */
-// @pdg-member {"name":"AnimationSpringTarget.setState","type":"function","brief":"replace spring position and velocity","params":[{"name":"state","type":"object AnimationSpringState"}]}
-// @pdg-member {"name":"AnimationSpringTarget.getState","type":"function","brief":"copy spring position and velocity","returns":"object AnimationSpringState","params":[]}
+// @pdg-member {"name":"AnimationSpringTarget.setState","type":"function","brief":"replace spring position and velocity","params":[{"name":"state","type":"object AnimationSpringState"}],"instance":true}
+// @pdg-member {"name":"AnimationSpringTarget.getState","type":"function","brief":"copy spring position and velocity","returns":"object AnimationSpringState","params":[],"instance":true}
 // pdg.js
 //
 // main include file for Javascript version of PDG
@@ -186,13 +231,13 @@ if (embedded_pdg || jsc) {
 
     // running in a browser via emscripten
     // everything is crammed into a single binding called pdg_bind
-    
+
     bindings = pdg_bind;
     netconnection = require('netconnection');
     netclient = require('netclient');
     coordinates = require('coordinates');
     color = require('color');
-    
+
     // dump.js installs console.dump from our simulated file system.
     require('dump');
 	Module = require('module');
@@ -251,6 +296,8 @@ bindings.EventManager.superclass = bindings.EventEmitter;
 bindings.TimerManager.superclass = bindings.EventEmitter;
 if (bindings.Particle) bindings.Particle.superclass = [bindings.Animated, bindings.EventEmitter];
 if (bindings.ParticleEmitter) bindings.ParticleEmitter.superclass = bindings.Animated;
+if (bindings.SoundEmitter) bindings.SoundEmitter.superclass = [bindings.Animated,bindings.EventEmitter];
+if (bindings.SoundGroup) bindings.SoundGroup.superclass = [bindings.Animated,bindings.EventEmitter];
 bindings.Sprite.superclass = new Array( bindings.Animated, bindings.EventEmitter, bindings.ISerializable );
 bindings.SpriteLayer.superclass = new Array( bindings.EventEmitter, bindings.ISerializable );
 if (bindings._defineAnimationScript) {
@@ -259,7 +306,7 @@ if (bindings._defineAnimationScript) {
     bindings.Animated.defineScript = function(name) { return bindings._defineAnimationScript(name); };
 // @pdg-member {"name":"Animated.deleteScript","type":"function","native":false,"static":true,"brief":"remove a named definition; running copies continue","returns":"boolean","params":[{"name":"name","type":"string"}]}
     bindings.Animated.deleteScript = function(name) { return bindings._deleteAnimationScript(name); };
-    for (const className of ['AnimationScript','Camera','Sprite','Bone','Part','Particle','ParticleEmitter','AnimatedAttributes','Troupe']) {
+    for (const className of ['AnimationScript','Camera','Sprite','Bone','IKTarget','Part','Particle','ParticleEmitter','AnimatedAttributes','Troupe']) {
         if (bindings[className]) {
             bindings[className].defineScript = bindings.Animated.defineScript;
             bindings[className].deleteScript = bindings.Animated.deleteScript;
@@ -341,13 +388,13 @@ bindings.idle = function() {
 }
 
 if (!jsc && !inbrowser) {
-    
+
     // debugger support
     var _debuggerRunning = false;
     //var exec = require('child_process').exec;
 	//var path = require('path');
-    
-// @pdg-member {"name":"pdg.openDebugger","type":"function","brief":"start node-inspector and open a debugger window in your browser","params":[]}
+
+// @pdg-member {"name":"pdg.openDebugger","type":"function","brief":"start node-inspector and open a debugger window in your browser","params":[],"scope":"host","runtimes":["native","node"]}
     bindings.openDebugger = function() {
 		var exec = require('child_process').exec;
 		var path = require('path');
@@ -368,7 +415,7 @@ if (!jsc && !inbrowser) {
             if (process.platform == 'win32') {
                 openCmd = 'start ';
             }
-            var openChild = exec(openCmd + path.join(dir, 'debug.html'), 
+            var openChild = exec(openCmd + path.join(dir, 'debug.html'),
 			  function (error, stdout, stderr) {
 				pdg._debug_log('stdout: ' + stdout);
 				pdg._debug_log('stderr: ' + stderr);
@@ -378,15 +425,15 @@ if (!jsc && !inbrowser) {
 			  });
         }
     }
-    
+
     bindings._commandPort = 0;
 
     // console support
-// @pdg-member {"name":"pdg.openConsole","type":"function","brief":"open a pdg console window","params":[]}
+// @pdg-member {"name":"pdg.openConsole","type":"function","brief":"open a pdg console window","params":[],"scope":"host","runtimes":["native","node"]}
     bindings.openConsole = function() {
 		var exec = require('child_process').exec;
 		var path = require('path');
-                
+
         if (!bindings._commandPort) {
         	bindings.openCommandPort();
         }
@@ -409,7 +456,7 @@ if (!jsc && !inbrowser) {
 		} else {
 			openCmd = 'xterm '+nodeCmd;
 		}
-		var openChild = exec(openCmd, 
+		var openChild = exec(openCmd,
 		  function (error, stdout, stderr) {
 			pdg._debug_log('stdout: ' + stdout);
 			pdg._debug_log('stderr: ' + stderr);
@@ -418,9 +465,9 @@ if (!jsc && !inbrowser) {
 			}
 		  });
     }
-    
+
     // net/stream stuff not working on JSC yet
-// @pdg-member {"name":"pdg.openCommandPort","type":"function","brief":"start a REPL server on a TCP port","params":[{"name":"port","type":"number int","optional":true,"default_value":"5757"}]}
+// @pdg-member {"name":"pdg.openCommandPort","type":"function","brief":"start a REPL server on a TCP port","params":[{"name":"port","type":"number int","optional":true,"default_value":"5757"}],"scope":"host","runtimes":["native","node"]}
 	bindings.openCommandPort = function (port) {
 
 		if (typeof(port) == 'undefined') {
@@ -546,6 +593,7 @@ bindings.Color = color.Color;
 // Type-level IDL rules supply public values and borrowed argument views before
 // browser adapters and mixins capture these methods. Policies are finalized below.
 var browserGeneratedBindings = inbrowser ? require('pdg_em_generated') : null;
+if(inbrowser)require('pdg_em_runtime').setPrivateBindingLookup(privateBindingMethod);
 if (inbrowser) browserGeneratedBindings.installReturns(bindings);
 
 if (!inbrowser) {
@@ -700,7 +748,7 @@ if (inbrowser && typeof bindings.Polygon !== "undefined") {
         var polygon = new NativePolygon();
         var points = (arguments.length === 1 && Array.isArray(arguments[0]))
             ? arguments[0] : Array.prototype.slice.call(arguments);
-        for (var i = 0; i < points.length; i++) polygon.addPoint(points[i]);
+        for (var i = 0; i < points.length; i++) polygon.insertPoint(i,points[i]);
         return polygon;
     };
     bindings.Polygon.prototype = NativePolygon.prototype;
@@ -1073,6 +1121,31 @@ if (inbrowser && bindings.AnimatedAttributes) {
     })(bindings.AnimatedAttributes);
 }
 
+bindings.prepareMorph=function(polygons,options) {
+    if(!Array.isArray(polygons) || !polygons.length)throw new TypeError("Expected a nonempty Polygon array");
+    options=options===undefined?{}:options;
+    if(!options || typeof options!=="object")throw new TypeError("Expected morph preparation options");
+    if(options.maxPoints!==undefined && (!Number.isInteger(options.maxPoints) || options.maxPoints<3 || options.maxPoints>1000000))throw new RangeError("maxPoints must be an integer between 3 and 1000000");
+    if(options.landmarks!==undefined && (!Array.isArray(options.landmarks) || options.landmarks.length!==polygons.length || options.landmarks.some(row=>!Array.isArray(row) || row.some(i=>!Number.isInteger(i) || i<0 || i>1000000))))throw new TypeError("Expected one array of unsigned landmark indices per Polygon");
+    return invokePrivateBinding(bindings,"_prepareMorph",polygons,options);
+};
+
+if (bindings.ElementRef && bindings.ElementController) {
+    Object.defineProperty(bindings.ElementRef.prototype, "animator", {
+        enumerable: true, get: function() { return this.getAnimator(); }
+    });
+    if (inbrowser) {
+        Object.setPrototypeOf(bindings.ElementController.prototype,bindings.AnimatedAttributes.prototype);
+        // Copy public wrappers so Embind's native inheritance also exposes the
+        // attribute adapters installed on the public AnimatedAttributes prototype.
+        Object.getOwnPropertyNames(bindings.AnimatedAttributes.prototype).forEach(function(name) {
+            if(name!=="constructor")Object.defineProperty(bindings.ElementController.prototype,name,
+                Object.getOwnPropertyDescriptor(bindings.AnimatedAttributes.prototype,name));
+        });
+    }
+
+}
+
 if (inbrowser && typeof bindings.Drawing !== "undefined") {
 
     bindings.ElementRef.prototype.getControlPoints = function() {
@@ -1090,13 +1163,22 @@ if (inbrowser && typeof bindings.SpriteLayer !== "undefined") {
         bindings._emscriptenObjectForIdentity = function(identity) {
             return handles.objectForIdentity(bindings, identity);
         };
+        // Native destruction also covers groups, scenes and deferred cleanup.
+        bindings._invalidateLayer = function(identity) {
+            var layer = handles.objectForIdentity(bindings, identity);
+            if (!layer) return;
+            handles.forgetObject(bindings, identity);
+            layerSprites.delete(layer);
+            // The engine owns this borrowed handle; never call its destructor.
+            layer.$$.ptr = undefined;
+        };
         var nativeCleanupLayer = bindings.cleanupLayer;
         bindings.cleanupLayer = function(layer) {
             if (!layer) return nativeCleanupLayer(layer);
-            var identity = layer._getNativeIdentity();
+            var identity = invokePrivateBinding(layer, "_getNativeIdentity");
             var sprites = layerSprites.get(layer) || [];
             var spriteIdentities = sprites.filter(function(sprite) { return sprite && !sprite.isDeleted(); })
-                .map(function(sprite) { return sprite._getNativeIdentity(); });
+                .map(function(sprite) { return invokePrivateBinding(sprite, "_getNativeIdentity"); });
             nativeCleanupLayer(layer);
             handles.forgetObject(bindings, identity);
             spriteIdentities.forEach(function(id) { handles.forgetObject(bindings, id); });
@@ -1165,14 +1247,14 @@ if (inbrowser && typeof bindings.SpriteLayer !== "undefined") {
                 if (typeof timeSeconds !== "number") throw new TypeError("Sample time must be floating-point seconds");
                 return nativeSampleAnimationPose.call(this, clip, timeSeconds);
             };
-            ["Bone", "Binding"].forEach(function(kind) {
-                spriteProto["getAnimation" + kind + "Transform"] = function(name, space) {
+            ["getAnimationBoneTransform", "getRigObjectTransform"].forEach(function(method) {
+                spriteProto[method] = function(name, space) {
                     if (typeof space === "undefined") space = bindings.animationSpace_Local;
                     if (typeof space !== "number" || (space !== bindings.animationSpace_Local &&
                         space !== bindings.animationSpace_Rig && space !== bindings.animationSpace_World)) {
                         throw new RangeError("Expected an animationSpace integer constant");
                     }
-                    return this["_getAnimation" + kind + "Transform"](name, space);
+                    return invokePrivateBinding(this,"_" + method,name,space);
                 };
             });
 
@@ -1379,7 +1461,9 @@ if (inbrowser && typeof bindings.Serializer !== "undefined") {
 
         if (bindings.Animated) {
             serializableClasses[0xffffff04] = function() { return new bindings.Animated(); };
+            serializableClasses[0xffffff16] = function() { return invokePrivateBinding(bindings,"_createElementControllerSnapshot"); };
         }
+        if(bindings.AnimationRig)serializableClasses[0xffffff15]=function(){return new bindings.AnimationRig();};
         if (bindings.Sprite) {
             serializableClasses[0xffffff01] = function() { return new bindings.Sprite(); };
         }
@@ -1395,7 +1479,7 @@ if (inbrowser && typeof bindings.Serializer !== "undefined") {
             for(var i=0;i<nativeObjects.length;++i) if(!known[i]) known[i]=nativeObjects[i];
             return known;
         }
-        if(bindings.Troupe) serializableClasses[0xffffff0c]=function(){return new bindings.Troupe();};
+        if(bindings.Troupe) serializableClasses[0xffffff0c]=function(){return invokePrivateBinding(bindings,"_restoreTroupe");};
         [bindings.SpriteLayer,bindings.TileLayer].forEach(function(type) {
             if(!type) return;
             ['serialize','deserialize','getSerializedSize'].forEach(function(name) {
@@ -1523,7 +1607,7 @@ function fixManagerConstructorAndToString(instance, ConstructorClass, className)
         writable: true,
         configurable: true
     });
-    
+
     // Set Symbol.toStringTag for proper toString() behavior
     if (typeof Symbol !== 'undefined' && Symbol.toStringTag) {
         // Set it on the actual prototype that the instance uses
@@ -1534,7 +1618,7 @@ function fixManagerConstructorAndToString(instance, ConstructorClass, className)
                 configurable: true
             });
         }
-        
+
         // Also set it on the public constructor's prototype for new instances
         if (ConstructorClass.prototype && !ConstructorClass.prototype.hasOwnProperty(Symbol.toStringTag)) {
             Object.defineProperty(ConstructorClass.prototype, Symbol.toStringTag, {
@@ -1543,17 +1627,17 @@ function fixManagerConstructorAndToString(instance, ConstructorClass, className)
             });
         }
     }
-    
+
     // Fix instanceof by making the public constructor's prototype the same object
     // as the instance's prototype. This ensures instanceof works properly.
     var instanceProto = Object.getPrototypeOf(instance);
     var publicProto = ConstructorClass.prototype;
-    
+
     if (instanceProto && publicProto && instanceProto !== publicProto) {
         // Replace the public constructor's prototype with the instance's prototype
         // This makes instanceof work: instance instanceof Constructor
         ConstructorClass.prototype = instanceProto;
-        
+
         // Ensure the constructor property on the prototype points back to the constructor
         if (!instanceProto.hasOwnProperty('constructor')) {
             Object.defineProperty(instanceProto, 'constructor', {
@@ -1565,7 +1649,7 @@ function fixManagerConstructorAndToString(instance, ConstructorClass, className)
     }
 }
 
-// Fix all manager instances  
+// Fix all manager instances
 fixManagerConstructorAndToString(bindings.fs, bindings.FileManager, 'FileManager');
 fixManagerConstructorAndToString(bindings.tm, bindings.TimerManager, 'TimerManager');
 fixManagerConstructorAndToString(bindings.evt, bindings.EventManager, 'EventManager');
@@ -1624,13 +1708,34 @@ if (bindings.hasGraphics) {
             bindings._emscriptenPortsById = new Map();
             function rememberPort(port) {
                 if (port && typeof port._getNativeIdentity === "function") {
-                    bindings._emscriptenPortsById.set(port._getNativeIdentity(), port);
+                    var identity = invokePrivateBinding(port, "_getNativeIdentity");
+                    bindings._emscriptenPortsById.set(identity, port);
                 }
                 return port;
             }
             var graphicsProto = bindings.GraphicsManager.prototype;
+            var nativeRequestWindowFocus = graphicsProto.requestWindowFocus;
+            graphicsProto.requestWindowFocus = function(port) {
+                return nativeRequestWindowFocus.call(this, arguments.length ? port : null);
+            };
+            var nativeGetMainPort = graphicsProto.getMainPort;
+            graphicsProto.getMainPort = function() {
+                var port = nativeGetMainPort.call(this);
+                return port ? bindings._emscriptenPortsById.get(invokePrivateBinding(port, "_getNativeIdentity")) || rememberPort(port) : null;
+            };
             var nativeCreateWindowPort = graphicsProto._createWindowPort;
+            var nativeCreateOffscreenPort = graphicsProto.createOffscreenPort;
+            graphicsProto.createOffscreenPort = function() {
+                return rememberPort(nativeCreateOffscreenPort.apply(this, arguments));
+            };
             var nativeCreateFont = graphicsProto._createFont;
+            const fontHandles = new Map();
+            function canonicalFont(font) {
+                if (!font) return font;
+                const identity = font.$$.ptr, existing = fontHandles.get(identity)?.deref();
+                if (existing && !existing.isDeleted()) return existing;
+                fontHandles.set(identity, new WeakRef(font));return font;
+            }
             var nativeGetCurrentScreenMode = graphicsProto.getCurrentScreenMode;
             var nativeGetScreenBounds = graphicsProto.getScreenBounds;
             var nativeGetNumSupportedScreenModes = graphicsProto.getNumSupportedScreenModes;
@@ -1643,8 +1748,8 @@ if (bindings.hasGraphics) {
                     typeof bpp === "undefined" ? 0 : bpp));
             };
             graphicsProto.createFont = function(name, scalingFactor) {
-                return nativeCreateFont.call(this, name,
-                    typeof scalingFactor === "undefined" ? 1.0 : scalingFactor);
+                return canonicalFont(nativeCreateFont.call(this, name,
+                    typeof scalingFactor === "undefined" ? 1.0 : scalingFactor));
             };
             graphicsProto.getCurrentScreenMode = function(screenNum) {
                 return nativeGetCurrentScreenMode.call(this,
@@ -1687,8 +1792,8 @@ if (bindings.hasGraphics) {
                     typeof len === "undefined" ? -1 : len);
             };
             portProto.getCurrentFont = function(style) {
-                return nativeGetCurrentFont.call(this,
-                    typeof style === "undefined" ? bindings.textStyle_Plain : style);
+                return canonicalFont(nativeGetCurrentFont.call(this,
+                    typeof style === "undefined" ? bindings.textStyle_Plain : style));
             };
             portProto.setFontForStyle = function(style, font) {
                 nativeSetFontForStyle.call(this, font, style);
@@ -1715,15 +1820,15 @@ if (bindings.hasGraphics) {
         bindings.getGraphicsManager = function() { return bindings.gfx; };
         var nativeCreateSpriteLayer = bindings.createSpriteLayer;
         bindings.createSpriteLayer = function(port) {
-            return typeof port === "undefined"
+            return require("pdg_em_runtime").rememberObject(bindings, typeof port === "undefined"
                 ? nativeCreateSpriteLayer()
-                : bindings._createSpriteLayerForPort(port);
+                : bindings._createSpriteLayerForPort(port));
         };
         var nativeCreateTileLayer = bindings.createTileLayer;
         bindings.createTileLayer = function(port) {
-            return typeof port === "undefined"
+            return require("pdg_em_runtime").rememberObject(bindings, typeof port === "undefined"
                 ? nativeCreateTileLayer()
-                : bindings._createTileLayerForPort(port);
+                : bindings._createTileLayerForPort(port));
         };
     }
 }
@@ -1731,12 +1836,13 @@ if (bindings.hasSound) {
     fixManagerConstructorAndToString(bindings.snd, bindings.SoundManager, 'SoundManager');
     if (inbrowser) {
         bindings.getSoundManager = function() { return bindings.snd; };
-        bindings.Sound.prototype.play = function(volume, offsetX, pitch, fromMs, lengthMs) {
+        bindings.Sound.prototype.play = function(volume, offsetX, pitch, fromSeconds, lengthSeconds) {
             this._play(typeof volume === "undefined" ? 1.0 : volume,
                 typeof offsetX === "undefined" ? 0 : offsetX,
                 typeof pitch === "undefined" ? 0.0 : pitch,
-                typeof fromMs === "undefined" ? 0 : fromMs,
-                typeof lengthMs === "undefined" ? -1 : lengthMs);
+                typeof fromSeconds === "undefined" ? 0 : fromSeconds,
+                typeof lengthSeconds === "undefined" ? -1 : lengthSeconds);
+            return this;
         };
     }
 }
@@ -1854,7 +1960,8 @@ function postEvent(eventType, event) {
         bindings._emscriptenPortsById) {
         event.port = bindings._emscriptenPortsById.get(event.portIdentity) || null;
     }
-            ['inLayer', 'targetSprite'].forEach(function(field) {
+            if (event.camera) event.camera = require('pdg_em_runtime').canonicalRetained(bindings,event.camera);
+            ['inLayer', 'targetSprite', 'touchedSprite'].forEach(function(field) {
                 if (typeof event[field + 'Identity'] !== 'undefined')
                     event[field] = bindings._emscriptenObjectForIdentity(event[field + 'Identity']);
             });
@@ -1952,13 +2059,13 @@ bindings.FileManager.prototype.findFiles = fileManagerProto.findFiles;
 
 // @pdg-member {"name":"FileManager.findDirs","type":"function","brief":"","returns":"string[]","params":[{"name":"name","type":"string"}]}
 fileManagerProto.findDirs = function(name) {
-	var dirs = new Array; 
+	var dirs = new Array;
 	var fileMgr = bindings.getFileManager();
 	var findInfo = fileMgr.findFirst(name);
 	if (findInfo && findInfo.found) {
 		do {
 			if ( (findInfo.isDirectory == true)
-			   && (findInfo.nodeName != '.') 
+			   && (findInfo.nodeName != '.')
 			   && (findInfo.nodeName != '..') ) {
 				dirs.push(findInfo.nodeName);
 			}
@@ -2000,7 +2107,7 @@ bindings.trace = function(msg) {
 }
 
 // replace console log
-// @pdg-member {"name":"pdg.captureConsole","type":"function","brief":"","params":[]}
+// @pdg-member {"name":"pdg.captureConsole","type":"function","brief":"","params":[],"scope":"host","runtimes":["native","node"]}
 bindings.captureConsole = function() {
 	console.log = bindings.log
 	console.info = bindings.info
@@ -2012,7 +2119,7 @@ bindings.captureConsole = function() {
 
 // createSerializableObject(obj, classTag)
 // Creates a pdg.ISerializable object from a JavaScript object with serialization methods
-// 
+//
 // Parameters:
 //   obj - JavaScript object with getSerializedSize, serialize, and deserialize methods
 //   classTag - uint32 class tag for the serializable object
@@ -2048,36 +2155,36 @@ bindings.captureConsole = function() {
 }
 */
 bindings.createSerializableObject = function(obj, classTag) {
-	
+
 	// Validate the object parameter
 	if (obj === null || typeof obj !== 'object') {
 		throw new Error("First parameter must be an object");
 	}
-	
+
 	// Check if the object has the required function properties
 	if (typeof obj.getSerializedSize !== 'function' ||
 		typeof obj.serialize !== 'function' ||
 		typeof obj.deserialize !== 'function') {
 		throw new Error("Object must have getSerializedSize, serialize, and deserialize function properties");
 	}
-	
+
 	// Validate the classTag parameter
 	if (typeof classTag !== 'number') {
 		throw new Error("Class tag must be a number");
 	}
-	
+
 	if (!Number.isInteger(classTag)) {
 		throw new Error("Class tag must be an integer");
 	}
-	
+
 	if (classTag < 0) {
 		throw new Error("Class tag must be a non-negative integer");
 	}
-	
+
 	if (classTag > 0xFFFFFFFF) {
 		throw new Error("Class tag must be a 32-bit unsigned integer (0 to 4294967295)");
 	}
-	
+
 	// Create the underlying ISerializable object
 	var serializable = new bindings.ISerializable(
 		obj.getSerializedSize.bind(obj),
@@ -2091,19 +2198,19 @@ bindings.createSerializableObject = function(obj, classTag) {
 			writable: true
 		});
 	}
-	
+
 	// Add the getMyClassTag method as a property
 	serializable.getMyClassTag = function() {
 		return classTag;
 	};
-	
+
 	// Copy all properties from the original object
 	for (var prop in obj) {
 		if (obj.hasOwnProperty(prop)) {
 			serializable[prop] = obj[prop];
 		}
 	}
-	
+
 	return serializable;
 }
 
@@ -2563,38 +2670,48 @@ if (typeof bindings.Sound != "undefined") {  // might be non-gui build
                                                  if (event.eventCode != eventCode) return false;
                                                  return func(event);
                                                  }.bind(this));
-        this.addHandler(handler, bindings.eventType_SoundEvent);
+        var owner = this.addHandler ? this : bindings.evt;
+        owner.addHandler(handler, bindings.eventType_SoundEvent);
         handler.cancel = function() {
-            this.removeHandler(handler, eventType);
-        }.bind(this);
+            owner.removeHandler(handler, bindings.eventType_SoundEvent);
+        };
         return handler;
     }
 	bindings.Sound.prototype.on = soundManagerProto.on;
-    
+    soundManagerProto.onSound = bindings.Sound.prototype.onSound = soundManagerProto.on;
+    if(bindings.SoundEmitter)bindings.SoundEmitter.prototype.onSound=soundManagerProto.on;
+// @pdg-member {"name":"SoundEmitter.onSound","type":"function","native":false,"brief":"Subscribe to one sound event code; cancel() removes the subscription.","returns":"object IEventHandler","params":[{"name":"eventCode","type":"number int"},{"name":"callback","type":"function"}]}
+// @pdg-member {"name":"SoundEmitter.onDonePlaying","type":"function","native":false,"brief":"Subscribe to audible completion of this emitter's voice.","returns":"object IEventHandler","params":[{"name":"callback","type":"function"}]}
+// @pdg-member {"name":"SoundEmitter.onFailedToPlay","type":"function","native":false,"brief":"Subscribe to a rejected or failed playback request.","returns":"object IEventHandler","params":[{"name":"callback","type":"function"}]}
+// @pdg-member {"name":"SoundEmitter.onLooping","type":"function","native":false,"brief":"Subscribe to source loop boundaries.","returns":"object IEventHandler","params":[{"name":"callback","type":"function"}]}
+
     // Sound.onDonePlaying(function)
 // @pdg-member {"name":"SoundManager.onDonePlaying","type":"function","brief":"","returns":"object IEventHandler","params":[{"name":"func","type":"function"}]}
 // @pdg-member {"name":"Sound.onDonePlaying","type":"function","brief":"","returns":"object IEventHandler","params":[{"name":"func","type":"function"}]}
     soundManagerProto.onDonePlaying = function(func) {
-        return this.on(bindings.soundEvent_DonePlaying, func);
+        return this.onSound(bindings.soundEvent_DonePlaying, func);
     }
 	bindings.Sound.prototype.onDonePlaying = soundManagerProto.onDonePlaying;
+    if(bindings.SoundEmitter)bindings.SoundEmitter.prototype.onDonePlaying=soundManagerProto.onDonePlaying;
 
     // Sound.onLooping(function)
 // @pdg-member {"name":"SoundManager.onLooping","type":"function","brief":"","returns":"object IEventHandler","params":[{"name":"func","type":"function"}]}
 // @pdg-member {"name":"Sound.onLooping","type":"function","brief":"","returns":"object IEventHandler","params":[{"name":"func","type":"function"}]}
     soundManagerProto.onLooping = function(func) {
-        return this.on(bindings.soundEvent_Looping, func);
+        return this.onSound(bindings.soundEvent_Looping, func);
     }
 	bindings.Sound.prototype.onLooping = soundManagerProto.onLooping;
+    if(bindings.SoundEmitter)bindings.SoundEmitter.prototype.onLooping=soundManagerProto.onLooping;
 
     // Sound.onFailedToPlay(function)
 // @pdg-member {"name":"SoundManager.onFailedToPlay","type":"function","brief":"","returns":"object IEventHandler","params":[{"name":"func","type":"function"}]}
 // @pdg-member {"name":"Sound.onFailedToPlay","type":"function","brief":"","returns":"object IEventHandler","params":[{"name":"func","type":"function"}]}
     soundManagerProto.onFailedToPlay = function(func) {
-        return this.on(bindings.soundEvent_FailedToPlay, func);
+        return this.onSound(bindings.soundEvent_FailedToPlay, func);
     }
 	bindings.Sound.prototype.onFailedToPlay = soundManagerProto.onFailedToPlay;
-    
+    if(bindings.SoundEmitter)bindings.SoundEmitter.prototype.onFailedToPlay=soundManagerProto.onFailedToPlay;
+
 } // !sound undefined
 
 
@@ -2861,9 +2978,7 @@ proto.addAnimationDrawable = function(callback, options) {
     if (arguments.length === 1 && callback === null) return nativeDrawing.call(this, null);
     if ((typeof callback !== 'function' && !(bindings.Drawing && callback instanceof bindings.Drawing)) || !options || typeof options !== 'object')
         throw new TypeError('Drawing or callback and options are required');
-    var names = this.getAnimationBoneNames(),
-        bone = typeof options.bone === 'string' ? names.indexOf(options.bone) : options.bone;
-    integer(bone, 0, names.length - 1, 'drawing bone');
+    var bone = rigBoneId(this,options.bone);
     var placement = typeof options.placement === 'undefined' ?
         bindings.animationDraw_AfterAll :
         integer(options.placement, 0, 4, 'drawing placement');
@@ -2931,9 +3046,9 @@ proto.setAnimationDrawableEnabled = function(id, enabled) {
     return nativeDrawingEnabled.call(this, id, enabled);
 };
 
-var nativePhysical = proto.setupAnimationPhysics;
-var nativeGeneratedPhysical = proto.setupPhysicsFromAnimationRig;
-proto.setupPhysicsFromAnimationRig = function(totalMass, unitsPerMeter) {
+
+var nativeGeneratedPhysical = proto.setupRigPhysics;
+proto.setupRigPhysics = function(totalMass, unitsPerMeter) {
     if (arguments.length === 1 && totalMass === null) return nativeGeneratedPhysical.call(this, null);
     unitsPerMeter = typeof unitsPerMeter === 'undefined' ? 1 : unitsPerMeter;
     if (typeof totalMass !== 'number' || !isFinite(totalMass) || totalMass <= 0 ||
@@ -2942,16 +3057,16 @@ proto.setupPhysicsFromAnimationRig = function(totalMass, unitsPerMeter) {
     if (depth) throw new Error('Physical rig changes must occur outside modifiers');
     nativeGeneratedPhysical.call(this,totalMass,unitsPerMeter); return this;
 };
-var nativePhysicalRoot = proto.setAnimationPhysicsRoot;
-var nativeAttachPhysicalPart=proto.attachAnimationPhysicsPart;
-proto.attachAnimationPhysicsPart=function(part,parent) {
+var nativePhysicalRoot = proto.setRigPhysicsRoot;
+var nativeAttachPhysicalPart=proto.attachRigPhysicsPart;
+proto.attachRigPhysicsPart=function(part,parent) {
     if(arguments.length===1 && part===null)return nativeAttachPhysicalPart.call(this,null);
     if(!(part instanceof bindings.Part) || (parent!=null && !(parent instanceof bindings.Part)))throw new TypeError('Expected Part objects');
     if(depth)throw new Error('Change rig membership outside modifiers');
     nativeAttachPhysicalPart.call(this,part,parent==null?null:parent);return this;
 };
-var nativeDetachPhysicalPart=proto.detachAnimationPhysicsPart;
-proto.detachAnimationPhysicsPart=function(part,includeDescendants) {
+var nativeDetachPhysicalPart=proto.detachRigPhysicsPart;
+proto.detachRigPhysicsPart=function(part,includeDescendants) {
     if(arguments.length===1 && part===null)return nativeDetachPhysicalPart.call(this,null);
     if(!(part instanceof bindings.Part))throw new TypeError('Expected a Part');
     if(typeof includeDescendants==='undefined')includeDescendants=true;
@@ -2959,88 +3074,25 @@ proto.detachAnimationPhysicsPart=function(part,includeDescendants) {
     if(depth)throw new Error('Change rig membership outside modifiers');
     nativeDetachPhysicalPart.call(this,part,includeDescendants);return this;
 };
-var nativeIsPhysicalPartAttached=proto.isAnimationPhysicsPartAttached;
-proto.isAnimationPhysicsPartAttached=function(part) {
+var nativeIsPhysicalPartAttached=proto.isRigPhysicsPartAttached;
+proto.isRigPhysicsPartAttached=function(part) {
     if(arguments.length===1 && part===null)return nativeIsPhysicalPartAttached.call(this,null);
     if(!(part instanceof bindings.Part))throw new TypeError('Expected a Part');
     return nativeIsPhysicalPartAttached.call(this,part);
 };
-proto.setAnimationPhysicsRoot = function(bone) {
+proto.setRigPhysicsRoot = function(bone) {
     if (arguments.length === 1 && bone === null) return nativePhysicalRoot.call(this,null);
-    var names = this.getAnimationBoneNames();
-    if (typeof bone === 'string') bone = names.indexOf(bone);
-    integer(bone,0,names.length-1,'physical root bone');
+    bone=rigBoneId(this,bone);
     if (depth) throw new Error('Physical root changes must occur outside modifiers');
     nativePhysicalRoot.call(this,bone); return this;
 };
-var nativeClearPhysicalRoot = proto.clearAnimationPhysicsRoot;
-proto.clearAnimationPhysicsRoot = function() {
+var nativeClearPhysicalRoot = proto.clearRigPhysicsRoot;
+proto.clearRigPhysicsRoot = function() {
     if (arguments.length === 1 && arguments[0] === null) return nativeClearPhysicalRoot.call(this,null);
     if (depth) throw new Error('Physical root changes must occur outside modifiers');
     nativeClearPhysicalRoot.call(this); return this;
 };
-proto.setupAnimationPhysics = function(config) {
-    if (config === null) return nativePhysical.call(this, null);
-    if (!config || typeof config !== 'object')
-        throw new TypeError('Physical rig definition is required');
-    if (!Array.isArray(config.bodies) || !config.bodies.length || config.bodies.length > 65536)
-        throw new RangeError('Physical rig needs bodies');
-    var names = this.getAnimationBoneNames();
-    function number(value, fallback) {
-        if (typeof value === 'undefined') value = fallback;
-        if (typeof value !== 'number' || !isFinite(value))
-            throw new TypeError('Physical values must be finite numbers');
-        return value;
-    }
-    function flag(value) {
-        if (typeof value === 'undefined') return 0;
-        if (typeof value !== 'boolean') throw new TypeError('Physical flags must be boolean');
-        return value ? 1 : 0;
-    }
-    var data = [
-        integer(number(config.version, 1), 1, 1, 'physical version'),
-        integer(number(config.rootMode, 0), 0, 1, 'physical root mode'),
-        integer(number(config.rootBody, 0), 0, config.bodies.length - 1, 'physical root body'),
-        flag(config.selfCollisions), config.bodies.length
-    ];
-    config.bodies.forEach(function(body) {
-        if (!body || typeof body !== 'object')
-            throw new TypeError('Physical body definition required');
-        var bone = typeof body.bone === 'string' ? names.indexOf(body.bone) : body.bone;
-        data.push(
-            integer(bone, 0, names.length - 1, 'physical bone'),
-            integer(number(body.mode, 0), 0, 1, 'physical body mode'));
-        // Shape dimensions are authored explicitly; bone display widths never supply them.
-        ['mass', 'length', 'radius'].forEach(function(key) {
-            data.push(number(body[key]));
-        });
-        ['offsetX', 'offsetY', 'offsetRotation', 'friction', 'elasticity'].forEach(function(key) {
-            data.push(number(body[key], key === 'friction' ? .7 : 0));
-        });
-        data.push(
-            integer(number(body.categories, 4294967295), 0, 4294967295, 'categories'),
-            integer(number(body.mask, 4294967295), 0, 4294967295, 'mask'));
-    });
-    var joints = typeof config.joints === 'undefined' ? [] : config.joints;
-    if (!Array.isArray(joints) || joints.length > 65536)
-        throw new TypeError('Physical joints must be an array');
-    data.push(joints.length);
-    joints.forEach(function(joint) {
-        if (!joint || typeof joint !== 'object')
-            throw new TypeError('Physical joint definition required');
-        data.push(
-            integer(joint.parent, 0, config.bodies.length - 1, 'joint parent'),
-            integer(joint.child, 0, config.bodies.length - 1, 'joint child'));
-        ['parentX', 'parentY', 'childX', 'childY'].forEach(function(key) {
-            data.push(number(joint[key], 0));
-        });
-        data.push(
-            number(joint.minAngle, -Math.PI), number(joint.maxAngle, Math.PI),
-            number(joint.maxForce, 1e6), flag(joint.collide));
-    });
-    if (depth) throw new Error('Physical rig changes must occur outside modifiers');
-    return nativePhysical.call(this, data);
-};
+
 function physicalNumber(value, fallback) {
     if(value===undefined)value=fallback;
     if(typeof value!=='number'||!isFinite(value))throw new TypeError('Physical values must be finite numbers');
@@ -3049,12 +3101,10 @@ function physicalNumber(value, fallback) {
 function physicalSelection(sprite, bone, descendants, required) {
     if (typeof descendants !== 'undefined' && typeof descendants !== 'boolean') throw new TypeError('includeDescendants must be boolean');
     if (bone === undefined && !required) return -1;
-    var names=sprite.getAnimationBoneNames();
-    if (typeof bone === 'string') bone=names.indexOf(bone);
-    return integer(bone,0,names.length-1,'physical animation bone');
+    return rigBoneId(sprite,bone);
 }
-var nativePhysicalMode=proto.setAnimationPhysicsMode;
-proto.setAnimationPhysicsMode=function(mode,bone,descendants,seconds,direction) {
+var nativePhysicalMode=proto.setRigPhysicsMode;
+proto.setRigPhysicsMode=function(mode,bone,descendants,seconds,direction) {
     if(arguments.length===1 && mode===null)return nativePhysicalMode.call(this,null);
     integer(mode,0,2,'animation physics mode');
     bone=physicalSelection(this,bone,descendants,false);
@@ -3064,13 +3114,13 @@ proto.setAnimationPhysicsMode=function(mode,bone,descendants,seconds,direction) 
     if(depth)throw new Error('Physical control changes must occur outside modifiers');
     nativePhysicalMode.call(this,mode,bone,descendants===true,seconds,direction);return this;
 };
-var nativeGetPhysicalMode=proto.getAnimationPhysicsMode;
-proto.getAnimationPhysicsMode=function(bone,descendants) {
+var nativeGetPhysicalMode=proto.getRigPhysicsMode;
+proto.getRigPhysicsMode=function(bone,descendants) {
     if(arguments.length===1 && bone===null)return nativeGetPhysicalMode.call(this,null);
     return nativeGetPhysicalMode.call(this,physicalSelection(this,bone,descendants,false),descendants===true);
 };
-var nativeDriveSettings=proto.setAnimationPhysicsDriveSettings;
-proto.setAnimationPhysicsDriveSettings=function(settings,bone,descendants) {
+var nativeDriveSettings=proto.setRigPhysicsDriveSettings;
+proto.setRigPhysicsDriveSettings=function(settings,bone,descendants) {
     if(arguments.length===1 && settings===null)return nativeDriveSettings.call(this,null);
     if(!settings || typeof settings!=='object' || Array.isArray(settings))throw new TypeError('Drive settings object required');
     bone=physicalSelection(this,bone,descendants,false);
@@ -3080,14 +3130,14 @@ proto.setAnimationPhysicsDriveSettings=function(settings,bone,descendants) {
     if(depth)throw new Error('Physical control changes must occur outside modifiers');
     nativeDriveSettings.call(this,force,torque,frequency,damping,direction,bone,descendants===true);return this;
 };
-var nativeGetDriveSettings=proto.getAnimationPhysicsDriveSettings;
-proto.getAnimationPhysicsDriveSettings=function(bone) {
+var nativeGetDriveSettings=proto.getRigPhysicsDriveSettings;
+proto.getRigPhysicsDriveSettings=function(bone) {
     if(arguments.length===1 && bone===null)return nativeGetDriveSettings.call(this,null);
     var values=nativeGetDriveSettings.call(this,physicalSelection(this,bone,undefined,true));
     return values===null?null:{maxForce:values[0],maxTorque:values[1],frequency:values[2],dampingRatio:values[3],direction:values[4]};
 };
-var nativeDisablePhysical = proto.disableAnimationPhysics;
-proto.disableAnimationPhysics = function(seconds,direction) {
+var nativeDisablePhysical = proto.removeRigPhysics;
+proto.removeRigPhysics = function(seconds,direction) {
     if (arguments.length===1 && seconds === null) return nativeDisablePhysical.call(this, null);
     seconds = typeof seconds === 'undefined' ? 0.5 : seconds;
     if (typeof seconds !== 'number' || !isFinite(seconds) || seconds < 0)
@@ -3096,63 +3146,12 @@ proto.disableAnimationPhysics = function(seconds,direction) {
     if (depth) throw new Error('Physical rig changes must occur outside modifiers');
     return nativeDisablePhysical.call(this, seconds,direction);
 };
-var nativeIK = proto.addAnimationIK;
-proto.addAnimationIK = function(config, order) {
-    if (arguments.length === 1 && config === null) return nativeIK.call(this, null);
-    if (!config || typeof config !== 'object') throw new TypeError('IK configuration is required');
-    var names = this.getAnimationBoneNames(), normalized = {};
-    ['root', 'middle', 'tip'].forEach(function(key) {
-        var value = config[key];
-        if (typeof value === 'string') value = names.indexOf(value);
-        normalized[key] = integer(value, 0, names.length - 1, 'IK ' + key);
-    });
-    var defaults = {
-        rootLength: 0,
-        middleLength: 0,
-        targetX: 0,
-        targetY: 0,
-        influence: 1,
-        space: bindings.animationSpace_Rig,
-        bendDirection: 1,
-        stretch: bindings.animationIK_NoStretch,
-        targetRotation: 0,
-        rootMin: -Math.PI,
-        rootMax: Math.PI,
-        middleMin: -Math.PI,
-        middleMax: Math.PI
-    };
-    Object.keys(defaults).forEach(function(key) {
-        var value = config[key];
-        if (typeof value === 'undefined') value = defaults[key];
-        if (typeof value !== 'number' || !isFinite(value)) throw new TypeError('Invalid IK ' + key);
-        normalized[key] = value;
-    });
-    integer(normalized.space, 0, 2, 'IK space');
-    integer(normalized.bendDirection, -1, 1, 'IK bend direction');
-    if (normalized.bendDirection === 0) throw new RangeError('IK bend direction must be -1 or 1');
-    integer(normalized.stretch, 0, 1, 'IK stretch policy');
-    var orientation = config.matchOrientation;
-    if (typeof orientation !== 'undefined' && typeof orientation !== 'boolean')
-        throw new TypeError('Invalid IK orientation flag');
-    normalized.matchOrientation = orientation ? 1 : 0;
-    order = typeof order === 'undefined' ? 0 : integer(order, -2147483648, 2147483647, 'IK order');
-    return nativeIK.call(this, normalized, order);
-};
-var nativeTarget = proto.setAnimationIKTarget;
-proto.setAnimationIKTarget = function(id, x, y, space) {
-    if (arguments.length === 1 && id === null) return nativeTarget.call(this, null);
-    integer(id, 1, 4294967295, 'IK ID');
-    if (typeof x !== 'number' || !isFinite(x) || typeof y !== 'number' || !isFinite(y))
-        throw new TypeError('Invalid IK target');
-    space = typeof space === 'undefined' ? bindings.animationSpace_Rig :
-                                           integer(space, 0, 2, 'IK space');
-    return nativeTarget.call(this, id, x, y, space);
-};
-var nativeIKResult = proto.getAnimationIKResult;
-proto.getAnimationIKResult = function(id) {
-    if (arguments.length === 1 && id === null) return nativeIKResult.call(this, null);
-    return nativeIKResult.call(this, integer(id, 1, 4294967295, 'IK ID'));
-};
+
+
+
+
+
+
 
 var nativeAdd = proto.addAnimationModifier;
 proto.addAnimationModifier = function(callback, stage, order) {
@@ -3163,6 +3162,7 @@ proto.addAnimationModifier = function(callback, stage, order) {
     order = typeof order === 'undefined' ?
         0 :
         integer(order, -2147483648, 2147483647, 'modifier order');
+    var sprite=this;
     return nativeAdd.call(this, function(snapshot, context) {
         var active = true;
         function valid() {
@@ -3170,12 +3170,7 @@ proto.addAnimationModifier = function(callback, stage, order) {
         }
         function boneId(id) {
             valid();
-            if (typeof id === 'string') {
-                for (var i = 0; i < snapshot.bones.length; ++i)
-                    if (snapshot.bones[i].name === id) return i;
-                throw new RangeError('Unknown bone ' + id);
-            }
-            return integer(id, 0, snapshot.bones.length - 1, 'bone ID');
+            return rigBoneId(sprite,id,snapshot.bones.map(function(bone){return bone.name;}));
         }
         var view = {
             copy: function() {
@@ -3395,33 +3390,11 @@ if (inbrowser && bindings.Part && bindings.PhysicsBody) {
         part.attachSprite = function(child, placement, mount) {
             return canonical(this._attachSprite(child, integer(placement === undefined ? 0 : placement, 0, 1, 'placement'), mount || null));
         };
-        part.solveIK = function(middle, tip, target, targetSpace, bend, influence) {
-            return this._solveIK(middle, tip, target, space(targetSpace === undefined ? 2 : targetSpace),
-                integer(bend === undefined ? 1 : bend, -1, 1, 'bend direction'), influence === undefined ? 1 : influence);
-        };
-        part.setIKTarget = function(middle, tip, target, targetSpace, bend, influence) {
-            this._setIKTarget(middle, tip, target, space(targetSpace === undefined ? 2 : targetSpace),
-                integer(bend === undefined ? 1 : bend, -1, 1, 'bend direction'), influence === undefined ? 1 : influence);
-            return this;
-        };
-        part.setIKLimits = function(lo,hi) {
-            if(arguments.length===1 && lo instanceof bindings.PhysicsConstraint) { this._setIKConstraint(lo);return this; }
-            if(arguments.length!==2) throw new TypeError('Expected a PhysicsConstraint or two limit angles');
-            if(typeof lo!=='number' || typeof hi!=='number' || !Number.isFinite(lo) || !Number.isFinite(hi))
-                throw new TypeError('Expected finite IK limit angles');
-            this._setIKLimits(lo,hi); return this;
-        };
 
-        part.setIKDriveTarget = function(middle,tip,target,force,torque,targetSpace,bend,influence,frequency,damping) {
-            if(arguments.length<5) throw new TypeError('setIKDriveTarget requires a chain, target and both force limits');
-            [force,torque,influence===undefined?1:influence,frequency===undefined?4:frequency,damping===undefined?1:damping].forEach(function(value) {
-                if(typeof value!=='number' || !Number.isFinite(value)) throw new TypeError('Expected finite IK drive numbers');
-            });
-            this._setIKDriveTarget(middle,tip,target,force,torque,space(targetSpace===undefined?2:targetSpace),
-                integer(bend===undefined?1:bend,-1,1,'bend direction'),influence===undefined?1:influence,
-                frequency===undefined?4:frequency,damping===undefined?1:damping);
-            return this;
-        };
+
+
+
+
 
         [sprite, part, bindings.Particle && bindings.Particle.prototype].filter(Boolean).forEach(function(proto) {
             const read = proto._readPhysics;
@@ -3431,7 +3404,7 @@ if (inbrowser && bindings.Part && bindings.PhysicsBody) {
         body.setMode = function(mode) { this._setMode(integer(mode, 1, 3, 'body mode')); return this; };
 
         body.setVelocity = function(x, y) { this._setVelocity(typeof x === 'number' ? { x: x, y: y } : x); return this; };
-// @pdg-member {"name":"AnimationSpringTarget.applyImpulse","type":"function","brief":"apply an impulse to the spring target","params":[{"name":"x","type":"number"},{"name":"y","type":"number"}]}
+// @pdg-member {"name":"AnimationSpringTarget.applyImpulse","type":"function","brief":"apply an impulse to the spring target","params":[{"name":"x","type":"number"},{"name":"y","type":"number"}],"instance":true}
         body.applyImpulse = function(value, point) {
             if (point === undefined) this._applyImpulse(value); else this._applyImpulseAt(value, point);
             return this;
@@ -3446,7 +3419,7 @@ if (inbrowser && bindings.Part && bindings.PhysicsBody) {
 
 if (inbrowser && bindings.Collider) {
     const canonical = bindings._canonicalPhysicsOwner;
-    const collider = bindings.Collider.prototype, constraint = bindings.PhysicsConstraint.prototype;
+    const collider = bindings.Collider.prototype;
     function unsigned(value) {
         if (!Number.isInteger(value) || value < 0 || value > 4294967295)
             throw new RangeError('Expected an unsigned 32-bit integer');
@@ -3508,29 +3481,7 @@ if (inbrowser && bindings.Collider) {
     };
 
 
-    ['getAnchorA','getAnchorB','getGrooveStart','getGrooveEnd'].forEach(function(name) {
-        constraint[name] = function() {
-            if(arguments.length!==0) throw new TypeError('Expected no arguments');
-            return new bindings.Point(this['_'+name]());
-        };
-    });
-    ['setAnchorA','setAnchorB','setAnchors','setGroove'].forEach(function(name) {
-        constraint[name] = function() {
-            const count=(name==='setAnchors'||name==='setGroove')?2:1;
-            if(arguments.length!==count) throw new TypeError('Expected '+count+' Points');
-            for(const p of arguments) {
-                if(!p || typeof p.x!=='number' || typeof p.y!=='number' || !Number.isFinite(p.x) || !Number.isFinite(p.y))
-                    throw new TypeError('Expected finite Point coordinates');
-            }
-            this['_'+name].apply(this,arguments);return this;
-        };
-    });
-    constraint.setAngleLimits = function(lo,hi) {
-        if(arguments.length!==2 || typeof lo!=='number' || typeof hi!=='number' || !Number.isFinite(lo) || !Number.isFinite(hi))
-            throw new TypeError('Expected two finite angle limits');
-        this._setAngleLimits(lo,hi);return this;
-    };
-    const body = bindings.PhysicsBody.prototype;
+
 }
 
 // Particle constructors and factories preserve one identity per live native object.
@@ -3578,6 +3529,21 @@ if (bindings.Collider && bindings.Sprite) {
         });
     });
 }
+// Optional Animated IK endpoint. Reading never registers an IK chain.
+if(bindings.IKTarget && bindings.Part){
+    const owner=new bindings.Sprite(),part=inbrowser?owner._createPart('_NoIK'):owner.createPart('_NoIK');
+    const retainIK=value=>inbrowser?require('pdg_em_runtime').canonicalRetained(bindings,value):value;
+    const noIK=retainIK(invokePrivateBinding(part, "_readIK"));if(inbrowser)owner._removePart(part.getId());else owner.removePart(part.getId());
+    for(const name of ['moveTo','moveBy','rotateTo','rotateBy','setLocation','setRotation','playScript']){
+        const method=bindings.IKTarget.prototype[name];
+        bindings.IKTarget.prototype[name]=function(...args){if(!this.isPresent())return this;const result=method.apply(this,args);invokePrivateBinding(this, "_activate", name==='rotateTo'||name==='rotateBy'||name==='setRotation');return result;};
+    }
+    Object.defineProperty(bindings.IKTarget,'NoIK',{value:noIK,enumerable:true});
+    Object.defineProperty(bindings,'NoIK',{value:noIK,enumerable:true});
+    Object.defineProperty(bindings.Part.prototype,'ik',{get:function(){return retainIK(invokePrivateBinding(this, "_readIK"));},enumerable:true});
+}
+// @pdg-member {"name":"Part.ik","type":"object IKTarget","readonly":true}
+// @pdg-member {"name":"IKTarget.NoIK","type":"object IKTarget","readonly":true,"static":true}
 // Body ownership is deliberately absent from Animated and SpriteLayer.
 if (bindings.PhysicsBody && bindings.Sprite) {
     const noPhysics = new bindings.Sprite()._readPhysics();
@@ -3733,6 +3699,9 @@ if (bindings.Camera) {
     };
 }
 
+if(bindings.AnimationScript){Object.defineProperty(bindings.AnimationScript.prototype,'ik',{get:function(){return invokePrivateBinding(this,'_getIKSelector');},enumerable:true});}
+// @pdg-member {"name":"AnimationScript.ik","type":"object AnimationScript","readonly":true,"brief":"Record actions on the selected Part's optional IK endpoint."}
+
 // Named definitions and collective recorders share the native command inventory.
 // Argument values are captured by C++ before a graph is modified. No live target
 // is manufactured merely to validate or record a subclass operation.
@@ -3743,11 +3712,11 @@ if (bindings.AnimationScript && bindings.Troupe) {
         if (param.kind === 'number' || param.kind === 'EasingFunc') return typeof value === 'number' && Number.isFinite(value);
         if (param.kind === 'boolean' || param.kind === 'string') return typeof value === param.kind;
         if (param.kind === 'Color' && (typeof value === 'string' || typeof value === 'number')) return true;
-        if (['AffineTransform','CameraMatchOptions','AnimationPhysicsDriveSettings','ParticleTrailOptions'].includes(param.kind)) return typeof value === 'object' && value !== null;
+        if (['AffineTransform','CameraMatchOptions','RigPhysicsDriveSettings','ParticleTrailOptions'].includes(param.kind)) return typeof value === 'object' && value !== null;
         return typeof bindings[param.kind] === 'function' && value instanceof bindings[param.kind];
     }
     for (const Type of [bindings.AnimationScript, bindings.Troupe]) {
-        for (const name of new Set(commands.map(command => command.name))) {
+        for (const name of new Set(commands.filter(command=>Type!==bindings.Troupe || command.troupe).map(command => command.name))) {
             if (typeof Type.prototype[name] === 'function') continue;
             const variants = commands.filter(command => command.name === name);
             Type.prototype[name] = function() {
@@ -3760,12 +3729,27 @@ if (bindings.AnimationScript && bindings.Troupe) {
                 if (!command) throw new TypeError(name + ': arguments do not match a recorder overload');
                 if (inbrowser) {
                     const values=args.map((value,i)=>command.params[i].kind==='Color' && (typeof value==='string' || typeof value==='number') ? new bindings.Color(value) : value);
-                    bindings._recordAnimationCommand(this,command.id,values);
-                } else this._recordAnimationCommand.apply(this,[command.id].concat(args));
+                    invokePrivateBinding(bindings,"_recordAnimationCommand",this,command.id,values);
+                } else invokePrivateBinding(this,"_recordAnimationCommand",command.id,...args);
                 return this;
             };
         }
     }
+}
+
+if(bindings.Troupe) {
+    if(inbrowser) {
+        const add=bindings.Troupe.prototype.add;
+        bindings.Troupe.prototype.add=function(member){
+            const result=add.call(this,member);
+            require('pdg_em_runtime').rememberObject(bindings,member);return result;
+        };
+    }
+    Object.defineProperty(bindings.Troupe.prototype,Symbol.iterator,{value:function(){
+        const members=[];
+        for(let i=0,member;(member=this.getNthMember(i))!==null;++i)members.push(member);
+        return members[Symbol.iterator]();
+    }});
 }
 
 // Browser scripts bind the same native graph executor as the native runtimes.
@@ -3805,13 +3789,13 @@ if (inbrowser && bindings.AnimationScript) {
 
 // Apply IDL-generated browser defaults, overload checks and receiver returns.
 if (inbrowser) browserGeneratedBindings.install(bindings);
-if (inbrowser && bindings.Bone) {
-    bindings.Bone.prototype.setIKLimits=function(first,second){
-        if(arguments.length!==1 && arguments.length!==2)throw new TypeError('Expected a rotary limit or minimum and maximum angles');
-        if(arguments.length===1 && !(first instanceof bindings.PhysicsConstraint))throw new TypeError('Expected a PhysicsConstraint');
-        this._setIKLimits(first,second);return this;
+if(inbrowser && bindings.ElementController){
+    const nativeMorph=bindings.ElementController.prototype.morph;
+    bindings.ElementController.prototype.morph=function(target,seconds,easing){
+        return nativeMorph.call(this,target,seconds,easing===undefined?bindings.easeInOutQuad:easing);
     };
 }
+
 
 // Install after all helpers and wrappers have registered their public exports.
 var interfaceMetadata = require((embedded_pdg || jsc || inbrowser) ? 'interface_metadata' : './interface_metadata');
@@ -3819,7 +3803,7 @@ var interfaceMetadataData = require((embedded_pdg || jsc || inbrowser) ? 'interf
 interfaceMetadata.install(bindings, interfaceMetadataData, {
     runtime: inbrowser ? 'browser' : jsc ? 'ios' : embedded_pdg ? 'native' : 'node',
     capabilities: {graphics: bindings.hasGraphics, sound: bindings.hasSound, network: bindings.hasNetwork},
-    scope: 'Root exports and build capabilities of the runtime generating this inventory; instance members are declared contracts.'
+    scope: 'Captured root exports, build capabilities and prototype descriptors; signatures are source-owned contracts.'
 });
 if (typeof module !== 'undefined' && module.exports && module.exports !== bindings) {
     module.exports.getInterfaceMetadata = bindings.getInterfaceMetadata;
@@ -4225,7 +4209,7 @@ if (typeof module !== 'undefined' && module.exports && module.exports !== bindin
 
 /* @pdg-contract
 {
-  "name": "Sprite.onAnimationPhysicsRecoveryComplete",
+  "name": "Sprite.onRigPhysicsRecoveryComplete",
   "value": {
     "params": {
       "func": {
@@ -4779,121 +4763,31 @@ if (typeof module !== 'undefined' && module.exports && module.exports !== bindin
     "params": {
       "transform": {
         "schema": "AnimationTransform"
+      },
+      "name": {
+        "one_of": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number uint"
+          },
+          {
+            "type": "object Bone"
+          },
+          {
+            "type": "object Part"
+          }
+        ]
       }
     }
   }
 }
 */
 
-/* @pdg-schema
-{
-  "name": "AnimationIKOptions",
-  "value": {
-    "kind": "record",
-    "fields": {
-      "root": {
-        "one_of": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "number"
-          }
-        ]
-      },
-      "middle": {
-        "one_of": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "number"
-          }
-        ]
-      },
-      "tip": {
-        "one_of": [
-          {
-            "type": "string"
-          },
-          {
-            "type": "number"
-          }
-        ]
-      },
-      "rootLength": {
-        "type": "number",
-        "optional": true
-      },
-      "middleLength": {
-        "type": "number",
-        "optional": true
-      },
-      "targetX": {
-        "type": "number",
-        "optional": true
-      },
-      "targetY": {
-        "type": "number",
-        "optional": true
-      },
-      "influence": {
-        "type": "number",
-        "optional": true
-      },
-      "space": {
-        "type": "number",
-        "optional": true
-      },
-      "bendDirection": {
-        "type": "number",
-        "optional": true
-      },
-      "stretch": {
-        "type": "number",
-        "optional": true
-      },
-      "targetRotation": {
-        "type": "number",
-        "optional": true
-      },
-      "rootMin": {
-        "type": "number",
-        "optional": true
-      },
-      "rootMax": {
-        "type": "number",
-        "optional": true
-      },
-      "middleMin": {
-        "type": "number",
-        "optional": true
-      },
-      "middleMax": {
-        "type": "number",
-        "optional": true
-      },
-      "matchOrientation": {
-        "type": "boolean",
-        "optional": true
-      }
-    }
-  }
-}
-*/
 
-/* @pdg-contract
-{
-  "name": "Sprite.addAnimationIK",
-  "value": {
-    "params": {
-      "config": {
-        "schema": "AnimationIKOptions"
-      }
-    }
-  }
-}
-*/
+
+
 
 /* @pdg-schema
 {
@@ -4941,6 +4835,12 @@ if (typeof module !== 'undefined' && module.exports && module.exports !== bindin
               },
               {
                 "type": "number"
+              },
+              {
+                "type": "object Bone"
+              },
+              {
+                "type": "object Part"
               }
             ]
           }
@@ -4959,6 +4859,12 @@ if (typeof module !== 'undefined' && module.exports && module.exports !== bindin
               },
               {
                 "type": "number"
+              },
+              {
+                "type": "object Bone"
+              },
+              {
+                "type": "object Part"
               }
             ]
           },
@@ -4981,6 +4887,12 @@ if (typeof module !== 'undefined' && module.exports && module.exports !== bindin
               },
               {
                 "type": "number"
+              },
+              {
+                "type": "object Bone"
+              },
+              {
+                "type": "object Part"
               }
             ]
           },
@@ -5003,6 +4915,12 @@ if (typeof module !== 'undefined' && module.exports && module.exports !== bindin
               },
               {
                 "type": "number"
+              },
+              {
+                "type": "object Bone"
+              },
+              {
+                "type": "object Part"
               }
             ]
           },
@@ -5059,7 +4977,7 @@ if (typeof module !== 'undefined' && module.exports && module.exports !== bindin
 
 /* @pdg-schema
 {
-  "name": "AnimationPhysicsBodyDefinition",
+  "name": "RigPhysicsBodyDefinition",
   "value": {
     "kind": "record",
     "fields": {
@@ -5121,7 +5039,7 @@ if (typeof module !== 'undefined' && module.exports && module.exports !== bindin
 
 /* @pdg-schema
 {
-  "name": "AnimationPhysicsJointDefinition",
+  "name": "RigPhysicsJointDefinition",
   "value": {
     "kind": "record",
     "fields": {
@@ -5170,7 +5088,7 @@ if (typeof module !== 'undefined' && module.exports && module.exports !== bindin
 
 /* @pdg-schema
 {
-  "name": "AnimationPhysicsDefinition",
+  "name": "RigPhysicsDefinition",
   "value": {
     "kind": "record",
     "fields": {
@@ -5192,12 +5110,12 @@ if (typeof module !== 'undefined' && module.exports && module.exports !== bindin
       },
       "bodies": {
         "items": {
-          "schema": "AnimationPhysicsBodyDefinition"
+          "schema": "RigPhysicsBodyDefinition"
         }
       },
       "joints": {
         "items": {
-          "schema": "AnimationPhysicsJointDefinition"
+          "schema": "RigPhysicsJointDefinition"
         },
         "optional": true
       }
@@ -5206,22 +5124,11 @@ if (typeof module !== 'undefined' && module.exports && module.exports !== bindin
 }
 */
 
-/* @pdg-contract
-{
-  "name": "Sprite.setupAnimationPhysics",
-  "value": {
-    "params": {
-      "definition": {
-        "schema": "AnimationPhysicsDefinition"
-      }
-    }
-  }
-}
-*/
+
 
 /* @pdg-schema
 {
-  "name": "AnimationPhysicsDriveOptions",
+  "name": "RigPhysicsDriveOptions",
   "value": {
     "kind": "record",
     "fields": {
@@ -5250,7 +5157,7 @@ if (typeof module !== 'undefined' && module.exports && module.exports !== bindin
 
 /* @pdg-schema
 {
-  "name": "AnimationPhysicsDriveSettings",
+  "name": "RigPhysicsDriveSettings",
   "value": {
     "kind": "record",
     "fields": {
@@ -5276,11 +5183,25 @@ if (typeof module !== 'undefined' && module.exports && module.exports !== bindin
 
 /* @pdg-contract
 {
-  "name": "Sprite.setAnimationPhysicsDriveSettings",
+  "name": "Sprite.setRigPhysicsDriveSettings",
   "value": {
     "params": {
       "settings": {
-        "schema": "AnimationPhysicsDriveOptions"
+        "schema": "RigPhysicsDriveOptions"
+      },
+      "bone": {
+        "when_type": "string",
+        "one_of": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object Bone"
+          },
+          {
+            "type": "object Part"
+          }
+        ]
       }
     }
   }
@@ -5289,11 +5210,27 @@ if (typeof module !== 'undefined' && module.exports && module.exports !== bindin
 
 /* @pdg-contract
 {
-  "name": "Sprite.getAnimationPhysicsDriveSettings",
+  "name": "Sprite.getRigPhysicsDriveSettings",
   "value": {
     "returns": {
-      "schema": "AnimationPhysicsDriveSettings",
+      "schema": "RigPhysicsDriveSettings",
       "nullable": true
+    },
+    "params": {
+      "bone": {
+        "when_type": "string",
+        "one_of": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object Bone"
+          },
+          {
+            "type": "object Part"
+          }
+        ]
+      }
     }
   }
 }
@@ -5596,113 +5533,1259 @@ if (bindings.Scene && bindings.CollisionQueryBuffer) {
 }
 */
 
-// Native procedural animation: public records stay portable across V8, JSC and Wasm.
+// Apparent viewpoint is independent of gameplay and screen-plane transforms.
 (function() {
-    'use strict';
-    var jiggleKeys=['frequency','dampingRatio','influence','inertia','maxAngle','length','gravityX','gravityY','maxDistance','maxSpeed','maxAngularSpeed','maxStepSeconds','teleportDistance','teleportAngle','maxSubsteps','enabled','resetOnSeek','resetOnTeleport'];
-    var jiggleDefaults=[3,.4,1,.5,Math.PI/3,0,0,0,32,1000,20,1/120,128,Math.PI/2,16,true,true,true];
-    bindings.jiggleMode_Chain=0;bindings.jiggleMode_IKTarget=1;
-    if(typeof module!=="undefined"&&module.exports){module.exports.jiggleMode_Chain=0;module.exports.jiggleMode_IKTarget=1;}
-    function number(v, fallback){if(v===undefined)v=fallback;if(typeof v!=='number'||!isFinite(v))throw new TypeError('Expected finite procedural number');return v;}
-    function integer(v, fallback){v=number(v,fallback);if(!Number.isInteger(v)||v<0||v>4294967295)throw new RangeError('Expected procedural ID');return v;}
-    function boolean(v,fallback){if(v===undefined)v=fallback;if(typeof v!=='boolean')throw new TypeError('Expected boolean');return v?1:0;}
-    function members(owner,chain,part){if(!Array.isArray(chain))throw new TypeError('Expected chain array');return chain.map(function(item){if(part){if(!(item instanceof bindings.Part)||item.getSprite()!==owner.getSprite())throw new TypeError('Expected Part from same Sprite');return item.getId();}var names=owner.getAnimationBoneNames();if(typeof item==='string')item=names.indexOf(item);return integer(item);});}
-    var jointKeys=['length','frequency','dampingRatio','inertia','maxAngle','maxAngularSpeed','gravityX','gravityY'];
-    function encodeJ(owner,c,part){if(!c||typeof c!=='object')throw new TypeError('Jiggle options required');Object.keys(c).forEach(function(k){if(jiggleKeys.indexOf(k)<0&&['mode','ik','chain','joints'].indexOf(k)<0)throw new TypeError('Unknown jiggle option '+k);});var mode=integer(c.mode);if(mode>1)throw new RangeError('Invalid jiggle mode');var ids=members(owner,c.chain===undefined?[]:c.chain,part);var data=[mode,integer(c.ik,0),ids.length].concat(ids);jiggleKeys.forEach(function(k,i){data.push(i>=15?boolean(c[k],jiggleDefaults[i]):number(c[k],jiggleDefaults[i]));});var joints=c.joints||[];if(!Array.isArray(joints))throw new TypeError("Expected joint overrides array");data.push(joints.length);joints.forEach(function(j){if(part&&j.part!==undefined&&(!(j.part instanceof bindings.Part)||j.part.getSprite()!==owner.getSprite()))throw new TypeError('Override must use a Part from the same Sprite');Object.keys(j).forEach(function(k){if(jointKeys.indexOf(k)<0&&k!=='bone'&&k!=='part')throw new TypeError('Unknown joint setting '+k);});var id=part?(j.part instanceof bindings.Part?j.part.getId():integer(j.bone)):members(owner,[j.bone],false)[0];data.push(id);jointKeys.forEach(function(k){data.push(j[k]===undefined?0:1);if(j[k]!==undefined)data.push(number(j[k]));});});return data;}
-    function decodeJ(data){var c={mode:data[0],ik:data[1]},n=data[2];c.chain=data.slice(3,3+n);jiggleKeys.forEach(function(k,i){c[k]=i>=15?!!data[3+n+i]:data[3+n+i];});var at=3+n+jiggleKeys.length,count=data[at++];c.joints=[];for(var i=0;i<count;++i){var j={bone:data[at++]};jointKeys.forEach(function(k){if(data[at++])j[k]=data[at++];});c.joints.push(j);}return c;}
-    function encodeF(owner,c,part){if(!c||typeof c!=='object')throw new TypeError('FABRIK options required');Object.keys(c).forEach(function(k){if(['chain','targetX','targetY','space','influence','tolerance','maxIterations','bendDirection'].indexOf(k)<0&&(part||['minimum','maximum'].indexOf(k)<0))throw new TypeError('Unknown FABRIK option '+k);});var ids=members(owner,c.chain,part),lo=c.minimum||[],hi=c.maximum||[];if(!Array.isArray(lo)||!Array.isArray(hi)||lo.length!==hi.length)throw new TypeError('FABRIK limits must be matching arrays');return [number(c.targetX,0),number(c.targetY,0),number(c.influence,1),number(c.tolerance,.01),integer(c.space,part?2:1),integer(c.maxIterations,16),number(c.bendDirection,1),ids.length].concat(ids,[lo.length],lo.map(function(x){return number(x);}),hi.map(function(x){return number(x);}));}
-    function fabrikResult(v){return {solveError:v[0],reachError:v[1],iterations:v[2],converged:!!v[3],reached:!!v[4],limited:!!v[5],withinGeometricReach:!!v[6]};}
-    function jiggleResult(v){return {lagDistance:v[0],influence:v[1],simulatedSeconds:v[2],desiredTarget:{x:v[3],y:v[4]},filteredTarget:{x:v[5],y:v[6]},effectiveTarget:{x:v[7],y:v[8]},substeps:v[9],limited:!!v[10],reset:!!v[11]};}
-    var stateKeys=['angle','velocity','desired','pivotX','pivotY','pivotVelocityX','pivotVelocityY'];
-    function decodeState(v){var state={version:1,initialized:!!v[0],x:v[1],y:v[2],velocityX:v[3],velocityY:v[4],joints:[]};for(var i=0;i<v[5];++i){var j={};stateKeys.forEach(function(k,n){j[k]=v[6+i*7+n];});state.joints.push(j);}return state;}
-    function stateIdentity(owner,c,part){return {mode:c.mode,chain:(part?[owner.getId()].concat(c.chain):c.chain).slice(),ik:c.ik,rigRevision:part?'0':owner.getAnimationPose().rigRevision};}
-    function ownedState(owner,c,v,part){return Object.assign(decodeState(v),stateIdentity(owner,c,part));}
-    function checkedState(owner,c,s,part){var identity=stateIdentity(owner,c,part);if(!s||s.mode!==identity.mode||s.ik!==identity.ik||s.rigRevision!==identity.rigRevision||!Array.isArray(s.chain)||s.chain.length!==identity.chain.length||s.chain.some(function(id,i){return id!==identity.chain[i];}))throw new TypeError('Jiggle state topology mismatch');return encodeState(s);}
-    function encodeState(s){if(!s||s.version!==1||!Array.isArray(s.joints))throw new TypeError('Unsupported jiggle state');var v=[boolean(s.initialized),number(s.x),number(s.y),number(s.velocityX),number(s.velocityY),s.joints.length];s.joints.forEach(function(j){stateKeys.forEach(function(k){v.push(number(j[k]));});});return v;}
-    function patchJ(owner,old,patch,part){if(!patch||typeof patch!=='object')throw new TypeError('Jiggle settings required');Object.keys(patch).forEach(function(k){if(jiggleKeys.indexOf(k)<0&&k!=="joints")throw new TypeError('Unknown or immutable jiggle setting '+k);});var next=Object.assign({},old,patch);if(part)next.chain=next.chain.map(function(id){return owner.getSprite().getPart(id);});return encodeJ(owner,next,part);}
-    if(bindings.Sprite&&bindings.Sprite.prototype._procedural){var s=bindings.Sprite.prototype;
-        s.addAnimationFABRIK=function(c,order){return this._procedural(1,encodeF(this,c,false).concat(number(order,0)))[0];};
-        s.getAnimationFABRIKResult=function(id){return fabrikResult(this._procedural(2,[integer(id)]));};
-        s.addAnimationJiggle=function(c,order){return this._procedural(3,encodeJ(this,c,false).concat(number(order,0)))[0];};
-        s.getAnimationJiggleOptions=function(id){return decodeJ(this._procedural(4,[integer(id)]));};
-        s.setAnimationJiggleSettings=function(id,patch){this._procedural(5,[integer(id)].concat(patchJ(this,this.getAnimationJiggleOptions(id),patch,false)));};
-        s.setAnimationJiggleEnabled=function(id,enabled){this._procedural(6,[integer(id),boolean(enabled)]);};
-        s.isAnimationJiggleEnabled=function(id){return !!this._procedural(7,[integer(id)])[0];};
-        s.setAnimationJiggleInfluence=function(id,influence,seconds){this._procedural(8,[integer(id),number(influence),number(seconds,0)]);};
-        s.resetAnimationJiggle=function(id){this._procedural(9,[integer(id)]);};
-        s.kickAnimationJiggle=function(id,kick){var c=this.getAnimationJiggleOptions(id),joint=-1,x,y;if(c.mode===0){var bone=kick.joint;if(typeof bone==='string')bone=this.getAnimationBoneNames().indexOf(bone);joint=c.chain.indexOf(integer(bone));if(joint<0)throw new RangeError('Unknown jiggle joint');x=number(kick.angularVelocity);y=0;}else{x=number(kick.velocityX,0);y=number(kick.velocityY,0);}this._procedural(10,[integer(id),x,y,joint]);};
-        s.getAnimationJiggleResult=function(id){return jiggleResult(this._procedural(11,[integer(id)]));};
-        s.getAnimationJiggleState=function(id){return ownedState(this,this.getAnimationJiggleOptions(id),this._procedural(12,[integer(id)]),false);};
-        s.setAnimationJiggleState=function(id,state){this._procedural(13,[integer(id)].concat(checkedState(this,this.getAnimationJiggleOptions(id),state,false)));};
-        s.removeAnimationJiggle=function(id){this._procedural(14,[integer(id)]);};
+    if (!bindings.Sprite || !bindings.Sprite.prototype.setCameraFacing) return;
+    var proto=bindings.Sprite.prototype, nativeFacing=proto.setCameraFacing;
+    proto.setCameraFacing=function(facing) {
+        if (arguments.length===1 && facing===null) return nativeFacing.call(this,null);
+        if (arguments.length!==1 || !facing || typeof facing!=='object' ||
+            typeof facing.yaw!=='number' || !Number.isFinite(facing.yaw) ||
+            typeof facing.pitch!=='number' || !Number.isFinite(facing.pitch))
+            throw new TypeError('Camera facing requires finite yaw and pitch radians');
+        return nativeFacing.call(this,facing.yaw,facing.pitch);
+    };
+})();
+// @pdg-schema {"name":"CameraFacing","value":{"kind":"record","fields":{"yaw":{"type":"number"},"pitch":{"type":"number"}}}}
+// @pdg-member {"name":"Sprite.setCameraFacing","native_binding":{"adapter":"browser.emscriptenSpriteSetCameraFacing"}}
+// @pdg-member {"name":"Sprite.getCameraFacing","native_binding":{"adapter":"browser.emscriptenSpriteGetCameraFacing"}}
+
+// Cached twist-driven artwork preparation. Numeric transport stays private.
+(function() {
+    if (!bindings.Part || !bindings.Part.prototype.setDrawingUpdater) return;
+    var proto=bindings.Part.prototype, nativeUpdater=proto.setDrawingUpdater;
+    proto.setDrawingUpdater=function(callback, options) {
+        if(arguments.length===1 && callback===null)return nativeUpdater.call(this,null);
+        if (typeof callback !== 'function' || !options || typeof options !== 'object' || !Array.isArray(options.bones) || !options.bounds)
+            throw new TypeError('Drawing updater requires a callback, bones array and bounds');
+        var part=this, owner=part.getSprite();
+        if (!owner) throw new Error('Drawing updater requires an attached Part');
+        var names=options.bones.length?owner.getAnimationBoneNames():[];
+        var ids=options.bones.map(function(bone) {
+            return rigBoneId(owner,bone,names);
+        });
+        if (new Set(ids).size!==ids.length) throw new RangeError('Drawing dependencies must be unique');
+        var b=options.bounds;
+        ['left','top','right','bottom'].forEach(function(key){if(typeof b[key]!=='number'||!Number.isFinite(b[key]))throw new TypeError('Drawing bounds must be finite');});
+        var envelope=new bindings.Rect(b.left,b.top,b.right,b.bottom);
+        return nativeUpdater.call(this,function(values) {
+            var bones=[];
+            for(var i=5;i<values.length;i+=7)bones.push(Object.freeze({id:values[i],twist:values[i+1],chainTwist:values[i+2],broken:!!values[i+3],previousTwist:values[i+4],previousChainTwist:values[i+5],previousBroken:!!values[i+6]}));
+            var context=Object.freeze({part:part,initial:!!values[0],cameraFacing:Object.freeze({yaw:values[1],pitch:values[2]}),previousCameraFacing:Object.freeze({yaw:values[3],pitch:values[4]}),bones:Object.freeze(bones)});
+            try {
+                var result=callback(context);
+                if(result && typeof result.then==='function') {
+                    if(typeof result.catch==='function')result.catch(function(){});
+                    throw new TypeError('Drawing updaters must be synchronous');
+                }
+                if(typeof result!=='undefined')throw new TypeError('Drawing updaters must return undefined');
+            } catch(error) { return String(error && error.message ? error.message : error); }
+        },ids,envelope);
+    };
+})();
+// @pdg-member {"name":"Part.setDrawingUpdater","brief":"Prepare retained artwork when twist dependencies change.","native_binding":{"adapter":"browser.emscriptenPartSetDrawingUpdater"}}
+// @pdg-schema {"name":"PartDrawingUpdateOptions","value":{"kind":"record","fields":{"bones":{"type":"array","items":{"one_of":[{"type":"string"},{"type":"number uint"},{"type":"object Bone"},{"type":"object Part"}]}},"bounds":{"type":"object Rect"}}}}
+// @pdg-schema {"name":"PartDrawingTwistSample","value":{"kind":"record","fields":{"id":{"type":"number uint"},"twist":{"type":"number"},"chainTwist":{"type":"number"},"broken":{"type":"boolean"},"previousTwist":{"type":"number"},"previousChainTwist":{"type":"number"},"previousBroken":{"type":"boolean"}}}}
+// @pdg-schema {"name":"PartDrawingUpdate","value":{"kind":"record","fields":{"part":{"type":"object Part"},"initial":{"type":"boolean"},"cameraFacing":{"schema":"CameraFacing"},"previousCameraFacing":{"schema":"CameraFacing"},"bones":{"type":"array","items":{"schema":"PartDrawingTwistSample"}}}}}
+// @pdg-schema {"name":"PartDrawingUpdateCallback","value":{"kind":"callback","synchronous":true,"params":[{"name":"context","schema":"PartDrawingUpdate"}],"returns":{"type":"void"}}}
+
+// @pdg-member {"name":"pdg.createTwistArmDrawing","type":"function","native":false,"brief":"Create independent forearm and hand drawings that follow axial twist.","returns":"object TwistArmDrawing","params":[{"name":"sprite","type":"object Sprite"},{"name":"options","type":"object TwistArmDrawingOptions","optional":true}]}
+bindings.createTwistArmDrawing=function(sprite,options){return require((embedded_pdg || jsc || inbrowser)?'twist_drawing':'./twist_drawing').createArmDrawing(bindings,sprite,options);};
+if(typeof module!=='undefined'&&module.exports)module.exports.createTwistArmDrawing=bindings.createTwistArmDrawing;
+// @pdg-schema {"name":"TwistArmDrawingOptions","value":{"kind":"record","fields":{"forearm":{"type":"string","optional":true},"hand":{"type":"string","optional":true},"namePrefix":{"type":"string","optional":true},"forearmLength":{"type":"number","optional":true},"handLength":{"type":"number","optional":true},"forearmRadius":{"type":"number","optional":true},"handRadius":{"type":"number","optional":true},"restAngle":{"type":"number","optional":true},"lineWidth":{"type":"number","optional":true},"skin":{"type":"string","optional":true},"outline":{"type":"string","optional":true}}}}
+// @pdg-schema {"name":"TwistArmDrawing","value":{"kind":"record","fields":{"forearm":{"type":"object Part"},"hand":{"type":"object Part"},"forearmDrawing":{"type":"object Drawing"},"handDrawing":{"type":"object Drawing"},"dispose":{"schema":"DisposeCallback"}}}}
+
+// @pdg-contract {"name":"SoundEmitter.onSound","value":{"params":{"callback":{"schema":"SoundEventCallback"}}}}
+
+// @pdg-contract {"name":"SoundEmitter.onDonePlaying","value":{"params":{"callback":{"schema":"SoundEventCallback"}}}}
+
+// @pdg-contract {"name":"SoundEmitter.onFailedToPlay","value":{"params":{"callback":{"schema":"SoundEventCallback"}}}}
+
+// @pdg-contract {"name":"SoundEmitter.onLooping","value":{"params":{"callback":{"schema":"SoundEventCallback"}}}}
+
+// @pdg-schema {"name":"DisposeCallback","value":{"kind":"callback","params":[],"returns":{"type":"void"}}}
+
+// Named actions resolve in the native core in every runtime. Raw event dispatch
+// feeds that core before handlers; this facade owns only descriptors and snapshots.
+(function() {
+    if (!bindings._inputCommand && (!bindings.EventManager || !bindings.EventManager.prototype._inputCommand)) return;
+    var singleton;
+    function command(data) {
+        var payload=JSON.stringify(data);
+        var response = JSON.parse(bindings._inputCommand ? bindings._inputCommand(payload) : bindings.getEventManager()._inputCommand(payload));
+        if (response.error) throw new TypeError(response.error);
+        return response.result;
     }
-    if(bindings.Part&&bindings.Part.prototype._procedural){var p=bindings.Part.prototype;
-        p.solveFABRIK=function(chain,target,options){return fabrikResult(this._procedural(1,encodeF(this,Object.assign({},options,{chain:chain,targetX:target.x,targetY:target.y}),true)));};
-        p.setFABRIKTarget=function(chain,target,options){this._procedural(2,encodeF(this,Object.assign({},options,{chain:chain,targetX:target.x,targetY:target.y}),true));return this;};
-        p.getFABRIKResult=function(){return fabrikResult(this._procedural(3,[]));};
-        p.setJiggle=function(c){this._procedural(4,encodeJ(this,c,true));return this;};
-        p.clearJiggle=function(){this._procedural(5,[]);return this;};
-        p.hasJiggle=function(){return !!this._procedural(6,[])[0];};
-        p.getJiggleOptions=function(){return decodeJ(this._procedural(7,[]));};
-        p.setJiggleSettings=function(patch){this._procedural(8,patchJ(this,this.getJiggleOptions(),patch,true));return this;};
-        p.setJiggleEnabled=function(enabled){this._procedural(9,[boolean(enabled)]);return this;};
-        p.isJiggleEnabled=function(){return !!this._procedural(10,[])[0];};
-        p.setJiggleInfluence=function(influence,seconds){this._procedural(11,[number(influence),number(seconds,0)]);return this;};
-        p.resetJiggle=function(){this._procedural(12,[]);return this;};
-        p.kickJiggle=function(kick){var c=this.getJiggleOptions(),joint=0,x,y;if(c.mode===0){var ids=[this.getId()].concat(c.chain);joint=kick.joint===undefined?0:ids.indexOf(kick.joint.getId());if(joint<0)throw new RangeError('Unknown jiggle joint');x=number(kick.angularVelocity);y=0;}else{x=number(kick.velocityX,0);y=number(kick.velocityY,0);}this._procedural(13,[x,y,joint]);return this;};
-        p.getJiggleResult=function(){return jiggleResult(this._procedural(14,[]));};
-        p.getJiggleState=function(){return ownedState(this,this.getJiggleOptions(),this._procedural(15,[]),true);};
-        p.setJiggleState=function(state){this._procedural(16,checkedState(this,this.getJiggleOptions(),state,true));return this;};
+    var snapshotRecords=new WeakMap();
+    var zeroState=Object.freeze({held:false,pressed:false,released:false,value:0,vector:Object.freeze({x:0,y:0}),cancellationReason:''});
+    function InputSnapshot(payload) {
+        var states=payload.states;
+        Object.keys(states).forEach(function(name) {Object.freeze(states[name].vector);Object.freeze(states[name]);});
+        snapshotRecords.set(this,{states:Object.freeze(states),names:Object.freeze(payload.names)});
+        Object.freeze(this);
+    }
+    InputSnapshot.prototype.state=function(action) {
+        var record=snapshotRecords.get(this);return record.states[typeof action==='number'?action:record.names[action]] || zeroState;
+    };
+    InputSnapshot.prototype.pressed = function(action) { return this.state(action).pressed; };
+    InputSnapshot.prototype.held = function(action) { return this.state(action).held; };
+    InputSnapshot.prototype.released = function(action) { return this.state(action).released; };
+    InputSnapshot.prototype.axis = function(action) { return this.state(action).value; };
+    InputSnapshot.prototype.vector = function(action) { return this.state(action).vector; };
+    function InputContext(manager, name) { this.manager=manager; Object.defineProperty(this,'name',{value:name,enumerable:true}); }
+    InputContext.prototype.defineAction = function(name, options) {
+        options=options || {};
+        var handle=command({op:'defineAction',context:this.name,action:name,type:options.type,mode:options.mode});
+        this.manager.handles[handle]=this.name+'/'+name; return handle;
+    };
+    InputContext.prototype.bind = function(action, binding) { command({op:'bind',context:this.name,action:action,binding:binding}); return this; };
+    InputContext.prototype.overrideBinding = function(action, slot, binding) {
+        command({op:'overrideBinding',context:this.name,action:action,slot:slot,binding:binding===null?null:Object.assign({},binding,{id:slot})}); return this;
+    };
+    InputContext.prototype.updateBounds = function(action, slot, bounds) {command({op:'updateBounds',context:this.name,action:action,slot:slot,bounds:bounds});return this;};
+    InputContext.prototype.resetOverrides = function(action) {command({op:'resetOverrides',context:this.name,action:action});return this;};
+    var managerToken={};
+    function InputManager(token) { if(token!==managerToken)throw new TypeError('Use pdg.getInputManager()');this.handles=Object.create(null); this.contexts=Object.create(null); }
+    InputManager.prototype.createContext = function(name) {
+        command({op:'createContext',context:name}); var context=new InputContext(this,name);this.contexts[name]=context;return context;
+    };
+    InputManager.prototype.pushContext = function(context, options) {
+        if (!(context instanceof InputContext) || context.manager!==this) throw new TypeError('Expected a context owned by this manager');
+        command({op:'pushContext',context:context.name,modal:options && options.modal});return this;
+    };
+    InputManager.prototype.popContext = function(context) {
+        if (!(context instanceof InputContext) || context.manager!==this) throw new TypeError('Expected a context owned by this manager');
+        command({op:'popContext',context:context.name});return this;
+    };
+    InputManager.prototype.advance = function(deltaSeconds) {return new InputSnapshot(command({op:'advance',deltaSeconds:deltaSeconds}));};
+    InputManager.prototype.beginRecording=function(){command({op:'beginRecording'});return this;};
+    InputManager.prototype.isRecording=function(){return command({op:'isRecording'});};
+    InputManager.prototype.getRecording=function(){return command({op:'getRecording'});};
+    InputManager.prototype.drainRecordedFrames=function(){return command({op:'drainRecordedFrames'});};
+    InputManager.prototype.endRecording=function(){return command({op:'endRecording'});};
+    InputManager.prototype.beginReplay=function(stream){command({op:'beginReplay',stream:typeof stream==='string'?JSON.parse(stream):stream});return this;};
+    InputManager.prototype.cancelReplay=function(reason){command({op:'cancelReplay',reason:reason});return this;};
+    InputManager.prototype.getReplayStatus=function(){return command({op:'getReplayStatus'});};
+    InputManager.prototype.feed = function(sample) {
+        if (!sample || typeof sample !== 'object') throw new TypeError('Expected an input sample');
+        ['x','y','contact','modifiers','button'].forEach(function(key) {
+            if (sample[key]!==undefined && (!Number.isFinite(sample[key]) ||
+                (['contact','modifiers','button'].indexOf(key)>=0 && (!Number.isSafeInteger(sample[key]) || sample[key]<0)))) throw new TypeError('Invalid input '+key);
+        });
+        command(Object.assign({},sample,{op:'feed'}));return this;
+    };
+    InputManager.prototype.submit = function(name, value) {
+        if (typeof value==='boolean') value=value?1:0;
+        return this.feed({kind:'programmatic',name:name,x:typeof value==='number'?value:value.x,y:typeof value==='number'?0:value.y});
+    };
+    InputManager.prototype.cancel = function(reason) {command({op:'cancel',reason:reason});return this;};
+    InputManager.prototype.beginCapture = function(options) {command(Object.assign({},options,{op:'beginCapture'}));return this;};
+    InputManager.prototype.cancelCapture = function() {command({op:'cancelCapture'});return this;};
+    InputManager.prototype.captureResult = function() {return command({op:'captureResult'});};
+    InputManager.prototype.conflicts = function(binding) {return command({op:'conflicts',binding:binding});};
+    InputManager.prototype.bindingLabel = function(binding) {return command({op:'bindingLabel',binding:binding});};
+    InputManager.prototype.exportOverrides = function() {return command({op:'exportOverrides'});};
+    InputManager.prototype.importOverrides = function(data) {return command({op:'importOverrides',data:typeof data==='string'?JSON.parse(data):data});};
+    InputManager.prototype.resetOverrides = function() {command({op:'resetOverrides'});return this;};
+    // Browser contact coordinates match the canvas's port coordinate system.
+    // DOM listeners normalize actions before GLFW dispatches raw browser events.
+    InputManager.prototype.attachBrowser = function(canvas) {
+        if (!canvas || typeof canvas.addEventListener!=='function') throw new TypeError('Expected a canvas');
+        if (this.browserDetach) this.browserDetach();
+        var input=this, attached=[], activeTouches=Object.create(null),activeMouse=Object.create(null),heldKeys=Object.create(null);
+        function position(event){var bounds=canvas.getBoundingClientRect();return {x:(event.clientX-bounds.left)*canvas.width/bounds.width,y:(event.clientY-bounds.top)*canvas.height/bounds.height};}
+        function button(event){return event.button==null || event.button<0?0:event.button===1?2:event.button===2?1:event.button;}
+        function modifiers(e) {return (e.shiftKey?1:0)|(e.ctrlKey?2:0)|(e.altKey?4:0)|(e.metaKey?8:0);}
+        function listen(target,type,fn) { target.addEventListener(type,fn,true);attached.push([target,type,fn]); }
+        function touch(kind) { return function(event) {
+            if(event.pointerType!=='touch') {
+                if(kind==='touchCancel'){if(activeMouse[event.pointerId]){delete activeMouse[event.pointerId];input.cancel('pointerCancelled');}return;}
+                var pt=position(event);
+                var previous=activeMouse[event.pointerId] || 0;
+                var buttons=typeof event.buttons==='number'?event.buttons:previous;
+                if(typeof event.buttons!=='number' && kind!=='touchMove') {
+                    var bit=1<<button(event);
+                    buttons=kind==='touchBegin'?previous|bit:previous&~bit;
+                }
+                if(kind==='touchBegin')canvas.setPointerCapture(event.pointerId);
+                // Chord changes arrive as pointermove, not additional down/up events.
+                if(kind==='touchMove')input.feed({kind:'pointer',x:pt.x,y:pt.y,modifiers:modifiers(event)});
+                if(buttons)activeMouse[event.pointerId]=buttons;else delete activeMouse[event.pointerId];
+                for(var mouseButton=0;mouseButton<32;++mouseButton) {
+                    var mask=1<<mouseButton;
+                    if((previous&mask)!==(buttons&mask))input.feed({kind:'mouseButton',x:pt.x,y:pt.y,
+                        button:mouseButton,down:!!(buttons&mask),modifiers:modifiers(event)});
+                }
+                return;
+            }
+            if(kind!=='touchBegin' && !activeTouches[event.pointerId])return;
+            if(kind==='touchBegin')activeTouches[event.pointerId]=true;
+            if(kind==='touchEnd' || kind==='touchCancel')delete activeTouches[event.pointerId];
+            var bounds=canvas.getBoundingClientRect();
+            if(kind==='touchBegin') canvas.setPointerCapture(event.pointerId);
+            input.feed({kind:kind,contact:event.pointerId,x:(event.clientX-bounds.left)*canvas.width/bounds.width,
+                y:(event.clientY-bounds.top)*canvas.height/bounds.height,coordinateSpace:'port'});
+        }; }
+        listen(canvas,'pointerdown',touch('touchBegin'));listen(canvas,'pointermove',touch('touchMove'));
+        listen(canvas,'pointerup',touch('touchEnd'));listen(canvas,'pointercancel',touch('touchCancel'));
+        listen(canvas,'lostpointercapture',touch('touchCancel'));
+        listen(canvas,'wheel',function(e){input.feed({kind:'wheel',x:e.deltaX,y:e.deltaY,modifiers:modifiers(e)});});
+        var win=canvas.ownerDocument.defaultView;
+        function keyboard(down) {return function(e) {
+            if(!e.code)return;
+            try {
+                if(down && !e.repeat && !heldKeys[e.code])input.feed({kind:'key',code:e.code,down:false,modifiers:modifiers(e)});
+                if(down)heldKeys[e.code]=true;else delete heldKeys[e.code];
+                input.feed({kind:'key',code:e.code,displayLabel:e.key===' '?e.code:e.key.length===1?e.key.toUpperCase():e.code,down:down,modifiers:modifiers(e)});
+            }catch(error){if(error.message.indexOf('Unsupported physical key')<0)throw error;}
+        };}
+        listen(win,'keydown',keyboard(true));listen(win,'keyup',keyboard(false));
+        listen(win,'blur',function(){heldKeys=Object.create(null);if(bindings._cancelPointerInput)bindings._cancelPointerInput();input.cancel('focusLost');input.cancelCapture();});
+        listen(canvas.ownerDocument,'visibilitychange',function(){if(canvas.ownerDocument.hidden){heldKeys=Object.create(null);if(bindings._cancelPointerInput)bindings._cancelPointerInput();input.cancel('suspended');input.cancelCapture();}});
+        var detached=false;
+        var detach=function() {if(detached)return;detached=true;attached.forEach(function(e){e[0].removeEventListener(e[1],e[2],true);});input.cancel('browserDetached');if(input.browserDetach===detach)input.browserDetach=null;};
+        this.browserDetach=detach;return detach;
+    };
+    bindings.InputManager=InputManager; bindings.InputContext=InputContext;bindings.InputSnapshot=InputSnapshot;
+    bindings.getInputManager=function() {
+        if(!singleton){singleton=new InputManager(managerToken);if(typeof window!=='undefined' && bindings.canvas)singleton.attachBrowser(bindings.canvas);}
+        return singleton;
+    };
+    if (typeof module!=='undefined' && module.exports) {
+        ['InputManager','InputContext','InputSnapshot','getInputManager'].forEach(function(name){module.exports[name]=bindings[name];});
     }
 })();
 
-// Procedural animation contracts (consumed by IDL and TypeScript generation).
-// @pdg-schema {"name":"AnimationJiggleJointOptions","value":{"kind":"record","fields":{"length":{"type":"number","optional":true},"frequency":{"type":"number","optional":true},"dampingRatio":{"type":"number","optional":true},"inertia":{"type":"number","optional":true},"maxAngle":{"type":"number","optional":true},"maxAngularSpeed":{"type":"number","optional":true},"gravityX":{"type":"number","optional":true},"gravityY":{"type":"number","optional":true},"bone":{"one_of":[{"type":"string"},{"type":"number uint"}],"optional":true}}}}
-// @pdg-schema {"name":"AnimationJiggleSettings","value":{"kind":"record","fields":{"frequency":{"type":"number","optional":true},"dampingRatio":{"type":"number","optional":true},"influence":{"type":"number","optional":true},"inertia":{"type":"number","optional":true},"maxAngle":{"type":"number","optional":true},"length":{"type":"number","optional":true},"gravityX":{"type":"number","optional":true},"gravityY":{"type":"number","optional":true},"maxDistance":{"type":"number","optional":true},"maxSpeed":{"type":"number","optional":true},"maxAngularSpeed":{"type":"number","optional":true},"maxStepSeconds":{"type":"number","optional":true},"teleportDistance":{"type":"number","optional":true},"teleportAngle":{"type":"number","optional":true},"maxSubsteps":{"type":"number","optional":true},"enabled":{"type":"boolean","optional":true},"resetOnSeek":{"type":"boolean","optional":true},"resetOnTeleport":{"type":"boolean","optional":true},"joints":{"items":{"schema":"AnimationJiggleJointOptions"},"optional":true}}}}
-// @pdg-schema {"name":"AnimationJiggleOptions","value":{"kind":"record","fields":{"frequency":{"type":"number","optional":true},"dampingRatio":{"type":"number","optional":true},"influence":{"type":"number","optional":true},"inertia":{"type":"number","optional":true},"maxAngle":{"type":"number","optional":true},"length":{"type":"number","optional":true},"gravityX":{"type":"number","optional":true},"gravityY":{"type":"number","optional":true},"maxDistance":{"type":"number","optional":true},"maxSpeed":{"type":"number","optional":true},"maxAngularSpeed":{"type":"number","optional":true},"maxStepSeconds":{"type":"number","optional":true},"teleportDistance":{"type":"number","optional":true},"teleportAngle":{"type":"number","optional":true},"maxSubsteps":{"type":"number","optional":true},"enabled":{"type":"boolean","optional":true},"resetOnSeek":{"type":"boolean","optional":true},"resetOnTeleport":{"type":"boolean","optional":true},"joints":{"items":{"schema":"AnimationJiggleJointOptions"},"optional":true},"mode":{"type":"number uint"},"chain":{"items":{"one_of":[{"type":"string"},{"type":"number uint"}]},"optional":true},"ik":{"type":"number uint","optional":true}}}}
-// @pdg-schema {"name":"AnimationJiggleKick","value":{"kind":"record","fields":{"angularVelocity":{"type":"number","optional":true},"velocityX":{"type":"number","optional":true},"velocityY":{"type":"number","optional":true},"joint":{"one_of":[{"type":"string"},{"type":"number uint"}],"optional":true}}}}
-// @pdg-schema {"name":"AnimationFABRIKOptions","value":{"kind":"record","fields":{"influence":{"type":"number","optional":true},"tolerance":{"type":"number","optional":true},"space":{"type":"number","optional":true},"maxIterations":{"type":"number","optional":true},"bendDirection":{"type":"number","optional":true},"chain":{"items":{"one_of":[{"type":"string"},{"type":"number uint"}]}},"targetX":{"type":"number","optional":true},"targetY":{"type":"number","optional":true},"minimum":{"items":{"type":"number"},"optional":true},"maximum":{"items":{"type":"number"},"optional":true}}}}
-// @pdg-schema {"name":"PartJiggleJointOptions","value":{"kind":"record","fields":{"length":{"type":"number","optional":true},"frequency":{"type":"number","optional":true},"dampingRatio":{"type":"number","optional":true},"inertia":{"type":"number","optional":true},"maxAngle":{"type":"number","optional":true},"maxAngularSpeed":{"type":"number","optional":true},"gravityX":{"type":"number","optional":true},"gravityY":{"type":"number","optional":true},"bone":{"type":"number uint","optional":true},"part":{"type":"object Part","optional":true}}}}
-// @pdg-schema {"name":"PartJiggleSettings","value":{"kind":"record","fields":{"frequency":{"type":"number","optional":true},"dampingRatio":{"type":"number","optional":true},"influence":{"type":"number","optional":true},"inertia":{"type":"number","optional":true},"maxAngle":{"type":"number","optional":true},"length":{"type":"number","optional":true},"gravityX":{"type":"number","optional":true},"gravityY":{"type":"number","optional":true},"maxDistance":{"type":"number","optional":true},"maxSpeed":{"type":"number","optional":true},"maxAngularSpeed":{"type":"number","optional":true},"maxStepSeconds":{"type":"number","optional":true},"teleportDistance":{"type":"number","optional":true},"teleportAngle":{"type":"number","optional":true},"maxSubsteps":{"type":"number","optional":true},"enabled":{"type":"boolean","optional":true},"resetOnSeek":{"type":"boolean","optional":true},"resetOnTeleport":{"type":"boolean","optional":true},"joints":{"items":{"schema":"PartJiggleJointOptions"},"optional":true}}}}
-// @pdg-schema {"name":"PartJiggleOptions","value":{"kind":"record","fields":{"frequency":{"type":"number","optional":true},"dampingRatio":{"type":"number","optional":true},"influence":{"type":"number","optional":true},"inertia":{"type":"number","optional":true},"maxAngle":{"type":"number","optional":true},"length":{"type":"number","optional":true},"gravityX":{"type":"number","optional":true},"gravityY":{"type":"number","optional":true},"maxDistance":{"type":"number","optional":true},"maxSpeed":{"type":"number","optional":true},"maxAngularSpeed":{"type":"number","optional":true},"maxStepSeconds":{"type":"number","optional":true},"teleportDistance":{"type":"number","optional":true},"teleportAngle":{"type":"number","optional":true},"maxSubsteps":{"type":"number","optional":true},"enabled":{"type":"boolean","optional":true},"resetOnSeek":{"type":"boolean","optional":true},"resetOnTeleport":{"type":"boolean","optional":true},"joints":{"items":{"schema":"PartJiggleJointOptions"},"optional":true},"mode":{"type":"number uint"},"chain":{"items":{"type":"object Part"},"optional":true}}}}
-// @pdg-schema {"name":"PartJiggleKick","value":{"kind":"record","fields":{"angularVelocity":{"type":"number","optional":true},"velocityX":{"type":"number","optional":true},"velocityY":{"type":"number","optional":true},"joint":{"type":"object Part","optional":true}}}}
-// @pdg-schema {"name":"PartFABRIKOptions","value":{"kind":"record","fields":{"influence":{"type":"number","optional":true},"tolerance":{"type":"number","optional":true},"space":{"type":"number","optional":true},"maxIterations":{"type":"number","optional":true},"bendDirection":{"type":"number","optional":true}}}}
-// @pdg-schema {"name":"FABRIKResult","value":{"kind":"record","fields":{"solveError":{"type":"number"},"reachError":{"type":"number"},"iterations":{"type":"number"},"converged":{"type":"boolean"},"reached":{"type":"boolean"},"limited":{"type":"boolean"},"withinGeometricReach":{"type":"boolean"}}}}
-// @pdg-schema {"name":"JiggleTarget","value":{"kind":"record","fields":{"x":{"type":"number"},"y":{"type":"number"}}}}
-// @pdg-schema {"name":"JiggleResult","value":{"kind":"record","fields":{"lagDistance":{"type":"number"},"influence":{"type":"number"},"simulatedSeconds":{"type":"number"},"substeps":{"type":"number"},"desiredTarget":{"schema":"JiggleTarget"},"filteredTarget":{"schema":"JiggleTarget"},"effectiveTarget":{"schema":"JiggleTarget"},"limited":{"type":"boolean"},"reset":{"type":"boolean"}}}}
-// @pdg-schema {"name":"JiggleJointState","value":{"kind":"record","fields":{"angle":{"type":"number"},"velocity":{"type":"number"},"desired":{"type":"number"},"pivotX":{"type":"number"},"pivotY":{"type":"number"},"pivotVelocityX":{"type":"number"},"pivotVelocityY":{"type":"number"}}}}
-// @pdg-schema {"name":"JiggleState","value":{"kind":"record","fields":{"version":{"literal":1},"initialized":{"type":"boolean"},"x":{"type":"number"},"y":{"type":"number"},"velocityX":{"type":"number"},"velocityY":{"type":"number"},"joints":{"items":{"schema":"JiggleJointState"}},"mode":{"type":"number uint"},"chain":{"items":{"type":"number uint"}},"ik":{"type":"number uint"},"rigRevision":{"type":"string"}}}}
-// @pdg-member {"name":"Sprite.addAnimationFABRIK","type":"function","native":false,"returns":"number uint","params":[{"name":"options","type":"AnimationFABRIKOptions"},{"name":"order","type":"number","optional":true}],"brief":"Register a procedural pose modifier; requires an enabled animation pose."}
-// @pdg-member {"name":"Sprite.addAnimationJiggle","type":"function","native":false,"returns":"number uint","params":[{"name":"options","type":"AnimationJiggleOptions"},{"name":"order","type":"number","optional":true}],"brief":"Register a procedural pose modifier; requires an enabled animation pose."}
-// @pdg-member {"name":"Sprite.getAnimationFABRIKResult","type":"function","native":false,"returns":"FABRIKResult","params":[{"name":"id","type":"number uint"}],"brief":"Return the latest FABRIK solve diagnostics."}
-// @pdg-member {"name":"Sprite.getAnimationJiggleOptions","type":"function","native":false,"returns":"AnimationJiggleOptions","params":[{"name":"id","type":"number uint"}],"brief":"Return an independent configuration record."}
-// @pdg-member {"name":"Sprite.setAnimationJiggleSettings","type":"function","native":false,"returns":"void","params":[{"name":"id","type":"number uint"},{"name":"settings","type":"AnimationJiggleSettings"}],"brief":"Patch tuning without changing topology."}
-// @pdg-member {"name":"Sprite.setAnimationJiggleEnabled","type":"function","native":false,"returns":"void","params":[{"name":"id","type":"number uint"},{"name":"enabled","type":"boolean"}],"brief":"Enable or freeze jiggle; reenabling reseeds from the current pose."}
-// @pdg-member {"name":"Sprite.isAnimationJiggleEnabled","type":"function","native":false,"returns":"boolean","params":[{"name":"id","type":"number uint"}],"brief":"Return whether jiggle is enabled."}
-// @pdg-member {"name":"Sprite.setAnimationJiggleInfluence","type":"function","native":false,"returns":"void","params":[{"name":"id","type":"number uint"},{"name":"influence","type":"number"},{"name":"seconds","type":"number","optional":true}],"brief":"Set or linearly fade influence using simulation seconds."}
-// @pdg-member {"name":"Sprite.resetAnimationJiggle","type":"function","native":false,"returns":"void","params":[{"name":"id","type":"number uint"}],"brief":"Reseed jiggle from the desired pose or target."}
-// @pdg-member {"name":"Sprite.kickAnimationJiggle","type":"function","native":false,"returns":"void","params":[{"name":"id","type":"number uint"},{"name":"kick","type":"AnimationJiggleKick"}],"brief":"Add angular or target velocity."}
-// @pdg-member {"name":"Sprite.getAnimationJiggleResult","type":"function","native":false,"returns":"JiggleResult","params":[{"name":"id","type":"number uint"}],"brief":"Return the most recently evaluated jiggle diagnostics."}
-// @pdg-member {"name":"Sprite.getAnimationJiggleState","type":"function","native":false,"returns":"JiggleState","params":[{"name":"id","type":"number uint"}],"brief":"Return an independent numerical state snapshot."}
-// @pdg-member {"name":"Sprite.setAnimationJiggleState","type":"function","native":false,"returns":"void","params":[{"name":"id","type":"number uint"},{"name":"state","type":"JiggleState"}],"brief":"Restore validated numerical state on the same topology."}
-// @pdg-member {"name":"Sprite.removeAnimationJiggle","type":"function","native":false,"returns":"void","params":[{"name":"id","type":"number uint"}],"brief":"Remove a jiggle controller."}
-// @pdg-member {"name":"Part.solveFABRIK","type":"function","native":false,"returns":"FABRIKResult","params":[{"name":"chain","type":"object Part[]","contract":{"items":{"type":"object Part"}}},{"name":"target","type":"object Point"},{"name":"options","type":"PartFABRIKOptions","optional":true}],"brief":"Solve or schedule a contiguous independent Part chain; chain excludes the receiver."}
-// @pdg-member {"name":"Part.setFABRIKTarget","type":"function","native":false,"returns":"this","params":[{"name":"chain","type":"object Part[]","contract":{"items":{"type":"object Part"}}},{"name":"target","type":"object Point"},{"name":"options","type":"PartFABRIKOptions","optional":true}],"brief":"Solve or schedule a contiguous independent Part chain; chain excludes the receiver."}
-// @pdg-member {"name":"Part.getFABRIKResult","type":"function","native":false,"returns":"FABRIKResult","params":[],"brief":"Return the latest scheduled FABRIK diagnostics."}
-// @pdg-member {"name":"Part.setJiggle","type":"function","native":false,"returns":"this","params":[{"name":"options","type":"PartJiggleOptions"}],"brief":"Install chain jiggle or decorate an existing Part IK target."}
-// @pdg-member {"name":"Part.clearJiggle","type":"function","native":false,"returns":"this","params":[],"brief":"Remove jiggle and restore the underlying programmed rotations."}
-// @pdg-member {"name":"Part.hasJiggle","type":"function","native":false,"returns":"boolean","params":[],"brief":"Return whether this Part owns a jiggle controller."}
-// @pdg-member {"name":"Part.getJiggleOptions","type":"function","native":false,"returns":"PartJiggleOptions","params":[],"brief":"Return an independent configuration record."}
-// @pdg-member {"name":"Part.setJiggleSettings","type":"function","native":false,"returns":"this","params":[{"name":"settings","type":"PartJiggleSettings"}],"brief":"Patch tuning without changing topology."}
-// @pdg-member {"name":"Part.setJiggleEnabled","type":"function","native":false,"returns":"this","params":[{"name":"enabled","type":"boolean"}],"brief":"Enable or freeze jiggle; reenabling reseeds from the current pose."}
-// @pdg-member {"name":"Part.isJiggleEnabled","type":"function","native":false,"returns":"boolean","params":[],"brief":"Return whether jiggle is enabled."}
-// @pdg-member {"name":"Part.setJiggleInfluence","type":"function","native":false,"returns":"this","params":[{"name":"influence","type":"number"},{"name":"seconds","type":"number","optional":true}],"brief":"Set or linearly fade influence using simulation seconds."}
-// @pdg-member {"name":"Part.resetJiggle","type":"function","native":false,"returns":"this","params":[],"brief":"Reseed jiggle from the desired pose or target."}
-// @pdg-member {"name":"Part.kickJiggle","type":"function","native":false,"returns":"this","params":[{"name":"kick","type":"PartJiggleKick"}],"brief":"Add angular or target velocity."}
-// @pdg-member {"name":"Part.getJiggleResult","type":"function","native":false,"returns":"JiggleResult","params":[],"brief":"Return the most recently evaluated jiggle diagnostics."}
-// @pdg-member {"name":"Part.getJiggleState","type":"function","native":false,"returns":"JiggleState","params":[],"brief":"Return an independent numerical state snapshot."}
-// @pdg-member {"name":"Part.setJiggleState","type":"function","native":false,"returns":"this","params":[{"name":"state","type":"JiggleState"}],"brief":"Restore validated numerical state on the same topology."}
+// @pdg-schema {"name":"InputVector","value":{"kind":"record","fields":{"x":{"type":"number","readonly":true},"y":{"type":"number","readonly":true}}}}
+// @pdg-schema {"name":"InputBounds","value":{"kind":"record","fields":{"left":{"type":"number"},"top":{"type":"number"},"right":{"type":"number"},"bottom":{"type":"number"}}}}
+// @pdg-schema {"name":"InputActionOptions","value":{"kind":"record","fields":{"type":{"one_of":[{"literal":"button"},{"literal":"axis"},{"literal":"vector2"}]},"mode":{"one_of":[{"literal":"direction"},{"literal":"position"},{"literal":"delta"}],"optional":true}}}}
+// @pdg-schema {"name":"InputBinding","value":{"kind":"record","fields":{"id":{"type":"string"},"source":{"one_of":[{"literal":"key"},{"literal":"mouseButton"},{"literal":"keyAxis"},{"literal":"keyVector"},{"literal":"pointerPosition"},{"literal":"pointerDelta"},{"literal":"pointerDrag"},{"literal":"wheel"},{"literal":"touchButton"},{"literal":"touchDrag"},{"literal":"touchStick"},{"literal":"programmatic"}]},"code":{"type":"string","optional":true},"negative":{"type":"string","optional":true},"positive":{"type":"string","optional":true},"left":{"type":"string","optional":true},"right":{"type":"string","optional":true},"up":{"type":"string","optional":true},"down":{"type":"string","optional":true},"name":{"type":"string","optional":true},"button":{"one_of":[{"type":"number"},{"one_of":[{"literal":"left"},{"literal":"right"},{"literal":"middle"}]}],"optional":true},"modifiers":{"type":"number","optional":true},"normalize":{"type":"boolean","optional":true},"share":{"type":"boolean","optional":true},"bounds":{"schema":"InputBounds","optional":true},"coordinateSpace":{"one_of":[{"literal":"port"}],"optional":true},"radius":{"type":"number","optional":true},"component":{"one_of":[{"literal":"x"},{"literal":"y"}],"optional":true}}}}
+// @pdg-schema {"name":"InputActionState","value":{"kind":"record","fields":{"held":{"type":"boolean","readonly":true},"pressed":{"type":"boolean","readonly":true},"released":{"type":"boolean","readonly":true},"value":{"type":"number","readonly":true},"vector":{"schema":"InputVector","readonly":true},"cancellationReason":{"type":"string","readonly":true}}}}
+// @pdg-schema {"name":"InputSample","value":{"kind":"record","fields":{"kind":{"one_of":[{"literal":"key"},{"literal":"mouseButton"},{"literal":"pointer"},{"literal":"wheel"},{"literal":"touchBegin"},{"literal":"touchMove"},{"literal":"touchEnd"},{"literal":"touchCancel"},{"literal":"programmatic"},{"literal":"focusLost"}]},"code":{"type":"string","optional":true},"name":{"type":"string","optional":true},"down":{"type":"boolean","optional":true},"x":{"type":"number","optional":true},"y":{"type":"number","optional":true},"button":{"type":"number","optional":true},"contact":{"type":"number","optional":true},"modifiers":{"type":"number","optional":true},"coordinateSpace":{"one_of":[{"literal":"port"}],"optional":true},"displayLabel":{"type":"string","optional":true}}}}
+// @pdg-schema {"name":"InputCaptureOptions","value":{"kind":"record","fields":{"devices":{"items":{"one_of":[{"literal":"keyboard"},{"literal":"mouse"},{"literal":"touch"},{"literal":"programmatic"}]},"optional":true},"timeoutSeconds":{"type":"number","optional":true},"movementThreshold":{"type":"number","optional":true}}}}
+// @pdg-schema {"name":"InputCaptureResult","value":{"kind":"record","fields":{"status":{"one_of":[{"literal":"idle"},{"literal":"waiting"},{"literal":"candidate"},{"literal":"cancelled"},{"literal":"timeout"}]},"binding":{"schema":"InputBinding","nullable":true}}}}
+// @pdg-schema {"name":"InputConflict","value":{"kind":"record","fields":{"context":{"type":"string"},"action":{"type":"string"},"slot":{"type":"string"}}}}
+// @pdg-schema {"name":"InputOverride","value":{"kind":"record","fields":{"context":{"type":"string"},"action":{"type":"string"},"slot":{"type":"string"},"binding":{"schema":"InputBinding","nullable":true}}}}
+// @pdg-schema {"name":"InputOverrides","value":{"kind":"record","fields":{"version":{"literal":1},"overrides":{"items":{"schema":"InputOverride"}}}}}
+// @pdg-schema {"name":"InputContextOptions","value":{"kind":"record","fields":{"modal":{"type":"boolean","optional":true}}}}
+// @pdg-class {"name":"InputManager","construction":{"kind":"singleton","access":"pdg.getInputManager"}}
+// @pdg-class {"name":"InputContext","construction":{"kind":"factory","access":"InputManager.createContext"}}
+// @pdg-class {"name":"InputSnapshot","construction":{"kind":"factory","access":"InputManager.advance"}}
+// @pdg-member {"name":"pdg.getInputManager","type":"function","native":false,"params":[],"returns":"object InputManager"}
+// @pdg-member {"name":"InputManager.createContext","type":"function","native":false,"params":[{"type":"string","name":"name"}],"returns":"object InputContext"}
+// @pdg-member {"name":"InputManager.pushContext","type":"function","native":false,"params":[{"type":"object InputContext","name":"context"},{"name":"options","type":"object","contract":{"schema":"InputContextOptions"},"optional":true}],"returns":"this"}
+// @pdg-member {"name":"InputManager.popContext","type":"function","native":false,"params":[{"type":"object InputContext","name":"context"}],"returns":"this"}
+// @pdg-member {"name":"InputManager.advance","type":"function","native":false,"params":[{"name":"deltaSeconds","type":"number","optional":true}],"returns":"object InputSnapshot"}
+// @pdg-member {"name":"InputManager.feed","type":"function","native":false,"params":[{"name":"sample","type":"object","contract":{"schema":"InputSample"}}],"returns":"this"}
+// @pdg-member {"name":"InputManager.submit","type":"function","native":false,"params":[{"type":"string","name":"name"},{"name":"value","type":"object","contract":{"one_of":[{"type":"number"},{"type":"boolean"},{"schema":"InputVector"}]}}],"returns":"this"}
+// @pdg-member {"name":"InputManager.cancel","type":"function","native":false,"params":[{"type":"string","name":"reason","optional":true}],"returns":"this"}
+// @pdg-member {"name":"InputManager.beginCapture","type":"function","native":false,"params":[{"name":"options","type":"object","contract":{"schema":"InputCaptureOptions"},"optional":true}],"returns":"this"}
+// @pdg-member {"name":"InputManager.cancelCapture","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"InputManager.captureResult","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"schema":"InputCaptureResult"}}
+// @pdg-member {"name":"InputManager.conflicts","type":"function","native":false,"params":[{"name":"binding","type":"object","contract":{"schema":"InputBinding"}}],"returns":"object","returns_contract":{"items":{"schema":"InputConflict"}}}
+// @pdg-member {"name":"InputManager.bindingLabel","type":"function","native":false,"params":[{"name":"binding","type":"object","contract":{"schema":"InputBinding"}}],"returns":"string"}
+// @pdg-member {"name":"InputManager.exportOverrides","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"schema":"InputOverrides"}}
+// @pdg-member {"name":"InputManager.importOverrides","type":"function","native":false,"params":[{"name":"data","type":"object","contract":{"one_of":[{"type":"string"},{"schema":"InputOverrides"}]}}],"returns":"string[]"}
+// @pdg-member {"name":"InputManager.resetOverrides","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"InputManager.attachBrowser","type":"function","native":false,"params":[{"name":"canvas","type":"object","contract":{"builtin":"object"}}],"returns":"function","returns_contract":{"schema":"DisposeCallback"}}
+// @pdg-member {"name":"InputContext.name","type":"string","readonly":true}
+// @pdg-member {"name":"InputContext.defineAction","type":"function","native":false,"params":[{"type":"string","name":"name"},{"name":"options","type":"object","contract":{"schema":"InputActionOptions"}}],"returns":"number"}
+// @pdg-member {"name":"InputContext.bind","type":"function","native":false,"params":[{"type":"string","name":"action"},{"name":"binding","type":"object","contract":{"schema":"InputBinding"}}],"returns":"this"}
+// @pdg-member {"name":"InputContext.overrideBinding","type":"function","native":false,"params":[{"type":"string","name":"action"},{"type":"string","name":"slot"},{"name":"binding","type":"object","contract":{"schema":"InputBinding","nullable":true}}],"returns":"this"}
+// @pdg-member {"name":"InputContext.updateBounds","type":"function","native":false,"params":[{"type":"string","name":"action"},{"type":"string","name":"slot"},{"name":"bounds","type":"object","contract":{"schema":"InputBounds"}}],"returns":"this"}
+// @pdg-member {"name":"InputContext.resetOverrides","type":"function","native":false,"params":[{"type":"string","name":"action","optional":true}],"returns":"this"}
+// @pdg-member {"name":"InputSnapshot.state","type":"function","native":false,"params":[{"name":"action","type":"object","contract":{"one_of":[{"type":"string"},{"type":"number"}]}}],"returns":"object","returns_contract":{"schema":"InputActionState"}}
+// @pdg-member {"name":"InputSnapshot.pressed","type":"function","native":false,"params":[{"name":"action","type":"object","contract":{"one_of":[{"type":"string"},{"type":"number"}]}}],"returns":"boolean"}
+// @pdg-member {"name":"InputSnapshot.held","type":"function","native":false,"params":[{"name":"action","type":"object","contract":{"one_of":[{"type":"string"},{"type":"number"}]}}],"returns":"boolean"}
+// @pdg-member {"name":"InputSnapshot.released","type":"function","native":false,"params":[{"name":"action","type":"object","contract":{"one_of":[{"type":"string"},{"type":"number"}]}}],"returns":"boolean"}
+// @pdg-member {"name":"InputSnapshot.axis","type":"function","native":false,"params":[{"name":"action","type":"object","contract":{"one_of":[{"type":"string"},{"type":"number"}]}}],"returns":"number"}
+// @pdg-member {"name":"InputSnapshot.vector","type":"function","native":false,"params":[{"name":"action","type":"object","contract":{"one_of":[{"type":"string"},{"type":"number"}]}}],"returns":"object","returns_contract":{"schema":"InputVector"}}
+// @pdg-schema {"name":"InputRecordedSample","value":{"kind":"record","fields":{"kind":{"one_of":[{"literal":"key"},{"literal":"mouseButton"},{"literal":"pointer"},{"literal":"wheel"},{"literal":"touchBegin"},{"literal":"touchMove"},{"literal":"touchEnd"},{"literal":"touchCancel"},{"literal":"programmatic"},{"literal":"focusLost"}]},"code":{"type":"string","optional":true},"name":{"type":"string","optional":true},"down":{"type":"boolean","optional":true},"x":{"type":"number","optional":true},"y":{"type":"number","optional":true},"button":{"type":"number","optional":true},"contact":{"one_of":[{"type":"number"},{"type":"string"}],"optional":true},"modifiers":{"type":"number","optional":true},"coordinateSpace":{"one_of":[{"literal":"port"}],"optional":true},"displayLabel":{"type":"string","optional":true}}}}
+// @pdg-schema {"name":"InputRecordedSampleEvent","value":{"kind":"record","fields":{"sample":{"schema":"InputRecordedSample"}}}}
+// @pdg-schema {"name":"InputRecordedCancelEvent","value":{"kind":"record","fields":{"cancel":{"type":"string"}}}}
+// @pdg-schema {"name":"InputRecordedCaptureEvent","value":{"kind":"record","fields":{"captureStatus":{"one_of":[{"literal":"cancelled"},{"literal":"timeout"}]}}}}
+// @pdg-schema {"name":"InputRecordedFrame","value":{"kind":"record","fields":{"deltaSeconds":{"type":"number"},"events":{"items":{"one_of":[{"schema":"InputRecordedSampleEvent"},{"schema":"InputRecordedCancelEvent"},{"schema":"InputRecordedCaptureEvent"}]}}}}}
+// @pdg-schema {"name":"InputStream","value":{"kind":"record","fields":{"format":{"literal":"pdg-input-stream"},"version":{"literal":1},"configuration":{"builtin":"object"},"initial":{"builtin":"object"},"frames":{"items":{"schema":"InputRecordedFrame"}}}}}
+// @pdg-schema {"name":"InputReplayStatus","value":{"kind":"record","fields":{"playing":{"type":"boolean"},"finished":{"type":"boolean"},"frame":{"type":"number"},"totalFrames":{"type":"number"},"deltaSeconds":{"type":"number"}}}}
+// @pdg-member {"name":"InputManager.beginRecording","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"InputManager.isRecording","type":"function","native":false,"params":[],"returns":"boolean"}
+// @pdg-member {"name":"InputManager.getRecording","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"schema":"InputStream"}}
+// @pdg-member {"name":"InputManager.drainRecordedFrames","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"items":{"schema":"InputRecordedFrame"}}}
+// @pdg-member {"name":"InputManager.endRecording","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"schema":"InputStream"}}
+// @pdg-member {"name":"InputManager.beginReplay","type":"function","native":false,"params":[{"name":"stream","type":"object","contract":{"one_of":[{"type":"string"},{"schema":"InputStream"}]}}],"returns":"this"}
+// @pdg-member {"name":"InputManager.cancelReplay","type":"function","native":false,"params":[{"name":"reason","type":"string","optional":true}],"returns":"this"}
+// @pdg-member {"name":"InputManager.getReplayStatus","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"schema":"InputReplayStatus"}}
 
-// @pdg-member {"name":"Part.getJiggleError","native_binding":{"method":"getJiggleError","browser":{"generate":true}}}
-// @pdg-member {"name":"pdg.jiggleMode_Chain","type":"number int","native":false,"readonly":true}
-// @pdg-member {"name":"pdg.jiggleMode_IKTarget","type":"number int","native":false,"readonly":true}
+// BEGIN MECHANICAL JOINT VALUES
+(function(pdg) {
+    'use strict';
+    const motionValues=new WeakMap(), boneValues=new WeakMap(), jointValues=new WeakMap(), jiggleValues=new WeakMap();
+    const motionData=a=>motionValues.get(a), boneData=a=>boneValues.get(a), jointData=a=>jointValues.get(a);
+    const fields=['minimum','maximum','initial','rest','stiffness','damping','friction','speed','maxEffort','ratchetStep','ratchetPhase','motorEffort'];
+    const finite=v=>{if(typeof v!=='number'||!Number.isFinite(v))throw new TypeError('Expected a finite joint value');return v;};
+    const nonnegative=(v,unlimited=false)=>{if(typeof v!=='number'||Number.isNaN(v)||v<0||(!unlimited&&!Number.isFinite(v)))throw new RangeError('Expected a nonnegative joint value');return v;};
+    const point=p=>({x:finite(p.x),y:finite(p.y)});
+    const axis=p=>{const v=point(p),n=Math.hypot(v.x,v.y);if(!n)throw new RangeError('Joint direction must be nonzero');return {x:v.x/n,y:v.y/n};};
+    const jiggleFields=['lag','tremor','tremorFrequency','imprecision','correctionRate','seed','enabled'];
+    class JiggleAttributes {
+        constructor(source){if(source!==undefined&&!(source instanceof JiggleAttributes))throw new TypeError('Expected JiggleAttributes');jiggleValues.set(this,source?{...jiggleValues.get(source)}:{});}
+        setLag(seconds){jiggleValues.get(this).lag=nonnegative(seconds);jiggleValues.get(this).enabled=true;return this;}
+        setTremor(amplitude,frequency=8){nonnegative(amplitude);nonnegative(frequency);Object.assign(jiggleValues.get(this),{tremor:amplitude,tremorFrequency:frequency,enabled:true});return this;}
+        setImprecision(amplitude,correctionRate=4){nonnegative(amplitude);nonnegative(correctionRate);Object.assign(jiggleValues.get(this),{imprecision:amplitude,correctionRate,enabled:true});return this;}
+        setCorrectionRate(rate){jiggleValues.get(this).correctionRate=nonnegative(rate);return this;}
+        setSeed(seed){if(!Number.isInteger(seed)||seed<0||seed>4294967295)throw new RangeError('Expected uint32 jiggle seed');jiggleValues.get(this).seed=seed;return this;}
+        setEnabled(enabled){if(typeof enabled!=='boolean')throw new TypeError('Expected jiggle enabled boolean');jiggleValues.get(this).enabled=enabled;return this;}
+        getLag(){return jiggleValues.get(this).lag;}
+        getTremor(){return jiggleValues.get(this).tremor;}
+        getTremorFrequency(){return jiggleValues.get(this).tremorFrequency;}
+        getImprecision(){return jiggleValues.get(this).imprecision;}
+        getCorrectionRate(){return jiggleValues.get(this).correctionRate;}
+        getSeed(){return jiggleValues.get(this).seed;}
+        getEnabled(){return jiggleValues.get(this).enabled;}
+        clone(){return new JiggleAttributes(this);}
+    }
+    class JointMotionAttributes {
+        constructor(source) {motionValues.set(this,{});if(source){if(!(source instanceof JointMotionAttributes))throw new TypeError('Expected motion attributes');Object.assign(motionData(this),motionData(source));}}
+        getMinimum(){return motionData(this).minimum;}
+        getMaximum(){return motionData(this).maximum;}
+        getPosition(){return motionData(this).initial;}
+        getRestPosition(){return motionData(this).rest;}
+        getStiffness(){return motionData(this).stiffness;}
+        getDamping(){return motionData(this).damping;}
+        getFriction(){return motionData(this).friction;}
+        getMotorSpeed(){return motionData(this).speed;}
+        getMaxEffort(){return motionData(this).maxEffort;}
+        getRatchetStep(){return motionData(this).ratchetStep;}
+        getRatchetPhase(){return motionData(this).ratchetPhase;}
+        getMotorEffort(){return motionData(this).motorEffort;}
+        setLimits(a,b){finite(a);finite(b);if(a>b)throw new RangeError('Unordered joint limits');motionData(this).minimum=a;motionData(this).maximum=b;return this;}
+        clearLimits(){motionData(this).minimum=-Infinity;motionData(this).maximum=Infinity;return this;}
+        setPosition(v){motionData(this).initial=finite(v);return this;}
+        setSpring(r,k,d){finite(r);nonnegative(k);nonnegative(d);motionData(this).rest=r;motionData(this).stiffness=k;motionData(this).damping=d;return this;}
+        disableSpring(){motionData(this).stiffness=0;return this;}
+        setDamping(v){motionData(this).damping=nonnegative(v);return this;}
+        setFriction(v){motionData(this).friction=nonnegative(v);return this;}
+        setMotor(v,b){finite(v);nonnegative(b);motionData(this).speed=v;motionData(this).motorEffort=b;return this;}
+        disableMotor(){motionData(this).motorEffort=0;return this;}
+        setMaxEffort(v){motionData(this).maxEffort=nonnegative(v,true);return this;}
+        setRatchet(s,p=0){finite(s);finite(p);if(!s)throw new RangeError('Ratchet step must be nonzero');motionData(this).ratchetStep=s;motionData(this).ratchetPhase=p;return this;}
+        disableRatchet(){motionData(this).ratchetStep=0;return this;}
+        clone(){return new this.constructor(this);}
+    }
+    class SlideAttributes extends JointMotionAttributes {}
+    class PivotMotionAttributes extends JointMotionAttributes {}
+    const primaryMotion=a=>jointData(a).segments.find(s=>s.kind===1)||jointData(a).segments.find(s=>s.kind===0&&!s.fixed);
+    const primaryPivot=a=>jointData(a).segments.find(s=>s.kind===1)||jointData(a).segments.find(s=>s.kind===-1&&s.id==='@primaryPivot');
+    const setPrimaryPivotAttributes=(a,motion)=>{const pivot=primaryPivot(a);
+        if(pivot)return a.setSegmentAttributes(pivot.id,motion);
+        if(jointData(a).nativeConstraint||jointData(a).segments.some(s=>s.kind>=0))throw new Error('Joint has no angular pivot');
+        return a.setSegmentAttributes('@primaryPivot',motion);
+    };
+    const importLegacyAngles=a=>{const bone=jointData(a).bone;if(!bone)return a;
+        if(a.getMinimumAngle()===undefined&&a.getMaximumAngle()===undefined){
+            if(bone.angleLimitsEnabled===false)a.clearAngleLimits();
+            else if(bone.minimumAngle!==undefined&&bone.maximumAngle!==undefined)a.setAngleLimits(bone.minimumAngle,bone.maximumAngle);
+            else if(bone.minimumAngle!==undefined||bone.maximumAngle!==undefined||bone.angleLimitsEnabled)throw new TypeError('Missing bone angle limits');
+        }
+        delete bone.minimumAngle;delete bone.maximumAngle;delete bone.angleLimitsEnabled;return a;
+    };
+    const legacyBoneValue=(a,k)=>k==='minimumAngle'?(a.getAngleLimitsEnabled()?a.getMinimumAngle():undefined):k==='maximumAngle'?(a.getAngleLimitsEnabled()?a.getMaximumAngle():undefined):k==='angleLimitsEnabled'?a.getAngleLimitsEnabled():boneData(a)[k];
+    const boneFields=['minimumAngle','maximumAngle','minimumTwist','maximumTwist','twistWeight','twistStiffness','twistBreakTorque','angleLimitsEnabled','twistLimitsEnabled','twistChainEnabled'];
+    function segment(id,kind,motion,frame={x:0,y:0,angle:0},direction={x:1,y:0},fixed=false){
+        if(typeof id!=='string'||!id.length||unescape(encodeURIComponent(id)).length>128||id.includes('\0')||id==='closure'||id==='ik'||id==='@primaryMotion'||(id==='@primaryPivot'&&kind!==-1)||(kind!==-1&&(id==='slotA'||id==='slotB')))throw new TypeError('Invalid joint segment ID');
+        if(!(motion instanceof JointMotionAttributes))throw new TypeError('Expected motion attributes');
+        return {id,kind,frame,direction,fixed,motion:motion.clone()};
+    }
+    const copySegment=s=>({...s,frame:{...s.frame},direction:{...s.direction},motion:s.motion.clone()});
+    const copySlot=s=>s && {...s,direction:{...s.direction},motion:s.motion.clone()};
+    class JointAttributes {
+        constructor(source){jointValues.set(this,{segments:[],jiggle:new Map()});if(source){if(!(source instanceof JointAttributes))throw new TypeError("Expected JointAttributes");const d=jointData(source);jointValues.set(this,{...d,segments:d.segments.map(copySegment),anchorA:d.anchorA&&{...d.anchorA},anchorB:d.anchorB&&{...d.anchorB},slotA:copySlot(d.slotA),slotB:copySlot(d.slotB),nativeConstraint:d.nativeConstraint&&d.nativeConstraint.slice(),bone:d.bone&&{...d.bone},jiggle:new Map(Array.from(d.jiggle,([coordinate,settings])=>[coordinate,settings.clone()]))});}}
+        setJiggle(settings,coordinate){
+            if(!(settings instanceof JiggleAttributes))throw new TypeError('Expected JiggleAttributes');
+            if(coordinate===undefined){const primary=primaryMotion(this);
+                if(primary)coordinate=primary.id;
+                else if(jointData(this).nativeConstraint||jointData(this).segments.some(s=>s.kind>=0))throw new TypeError('Joint has no motion for jiggle');
+                else coordinate='@primaryMotion';
+            }
+            if(typeof coordinate!=='string'||coordinate.length===0||coordinate.length>128||coordinate.includes('\0'))throw new TypeError('Invalid jiggle coordinate');
+            let existing=jointData(this).jiggle.get(coordinate);if(!existing){existing=new JiggleAttributes();jointData(this).jiggle.set(coordinate,existing);}
+            Object.assign(jiggleValues.get(existing),jiggleValues.get(settings));return this;
+        }
+        getJiggle(coordinate){
+            let result;
+            if(coordinate===undefined){const pending=jointData(this).jiggle.get('@primaryMotion');if(pending)result=pending.clone();const primary=primaryMotion(this);coordinate=primary?primary.id:'@primaryMotion';}
+            const settings=jointData(this).jiggle.get(coordinate);if(settings){if(!result)result=settings.clone();else Object.assign(jiggleValues.get(result),jiggleValues.get(settings));}return result;
+        }
+        getSegments(){return jointData(this).segments.map(copySegment);}
+        getAnchorA(){return jointData(this).anchorA && new pdg.Point(jointData(this).anchorA.x,jointData(this).anchorA.y);}
+        getAnchorB(){return jointData(this).anchorB && new pdg.Point(jointData(this).anchorB.x,jointData(this).anchorB.y);}
+        getSlotA(){return copySlot(jointData(this).slotA);}
+        getSlotB(){return copySlot(jointData(this).slotB);}
+        getBreakForce(){return jointData(this).breakForce;}
+        getBreakTorque(){return jointData(this).breakTorque;}
+        getMaxForce(){return jointData(this).maxForce;}
+        getMaxTorque(){return jointData(this).maxTorque;}
+        getCollideBodies(){return jointData(this).collideBodies;}
+        addFixed(id,offset,frameAngle=0){const p=point(offset);jointData(this).segments.push(segment(id,0,new JointMotionAttributes().setLimits(0,0).setPosition(0),{...p,angle:finite(frameAngle)},{x:1,y:0},true));return this;}
+        addSlide(id,direction,motion=new JointMotionAttributes(),origin={x:0,y:0},frameAngle=0){const p=point(origin);jointData(this).segments.push(segment(id,0,motion,{...p,angle:finite(frameAngle)},axis(direction)));return this;}
+        addPivot(id,motion=new JointMotionAttributes(),referenceAngle=0){const s=segment(id,1,motion,{x:0,y:0,angle:finite(referenceAngle)}),pivot=primaryPivot(this);
+            if(!pivot||pivot.kind===-1){const pending=jointData(this).segments.findIndex(s=>s.id==='@primaryPivot');if(pending!==-1){s.motion=jointData(this).segments[pending].motion.clone();Object.assign(motionData(s.motion),motionData(motion));jointData(this).segments.splice(pending,1);}}
+            jointData(this).segments.push(s);return this;
+        }
+        setAnchorA(p){jointData(this).anchorA=point(p);return this;}
+        setAnchorB(p){jointData(this).anchorB=point(p);return this;}
+        setSlotA(v,length){return invokePrivateBinding(this, "_slot", 'slotA',v,length);}
+        setSlotB(v,length){return invokePrivateBinding(this, "_slot", 'slotB',v,length);}
+        _slot(k,v,length){const direction=axis(v);nonnegative(length);jointData(this)[k]={direction,length,motion:new JointMotionAttributes().setLimits(0,length).setPosition(0)};return this;}
+        clearSlotA(){delete jointData(this).slotA;return this;}
+        clearSlotB(){delete jointData(this).slotB;return this;}
+        setSlotAttributesA(m){return invokePrivateBinding(this, "_slotMotion", 'slotA',m);}
+        setSlotAttributesB(m){return invokePrivateBinding(this, "_slotMotion", 'slotB',m);}
+        _slotMotion(k,m){if(!(m instanceof JointMotionAttributes))throw new TypeError('Expected motion attributes');if(!jointData(this)[k])return this.setSegmentAttributes(k,m);Object.assign(motionData(jointData(this)[k].motion),motionData(m));if(m.getMinimum()===-Infinity&&m.getMaximum()===Infinity){jointData(this)[k].motion.setLimits(0,jointData(this)[k].length);}return this;}
+        setSegmentAttributes(id,m){if(!(m instanceof JointMotionAttributes))throw new TypeError('Expected motion attributes');const existing=jointData(this).segments.find(s=>s.id===id);if(existing)Object.assign(motionData(existing.motion),motionData(m));else jointData(this).segments.push(segment(id,-1,m));return this;}
+        setBreakForce(v){jointData(this).breakForce=nonnegative(v);return this;}
+        setBreakTorque(v){jointData(this).breakTorque=nonnegative(v);return this;}
+        setMaxForce(v){jointData(this).maxForce=nonnegative(v,true);return this;}
+        setMaxTorque(v){jointData(this).maxTorque=nonnegative(v,true);return this;}
+        setAngleLimits(min,max){return setPrimaryPivotAttributes(this,new PivotMotionAttributes().setLimits(min,max));}
+        clearAngleLimits(){return setPrimaryPivotAttributes(this,new PivotMotionAttributes().clearLimits());}
+        getMinimumAngle(){const pivot=primaryPivot(this);return pivot?pivot.motion.getMinimum():undefined;}
+        getMaximumAngle(){const pivot=primaryPivot(this);return pivot?pivot.motion.getMaximum():undefined;}
+        getAngleLimitsEnabled(){const lo=this.getMinimumAngle(),hi=this.getMaximumAngle();return lo===undefined&&hi===undefined?undefined:(lo!==undefined&&Number.isFinite(lo))||(hi!==undefined&&Number.isFinite(hi));}
+        setCollideBodies(v){if(typeof v!=='boolean')throw new TypeError('Expected boolean');jointData(this).collideBodies=v;return this;}
+        _nativeConstraint(type,values){if(values.length!==9 || values.some(v=>typeof v!=='number'||!Number.isFinite(v)))throw new TypeError('Invalid native constraint values');jointData(this).nativeConstraint=[type,...values];return this;}
+        clone(){return invokePrivateBinding(JointAttributes, "_decode", invokePrivateBinding(this, "_encode"));}
+        _encode(){
+            const v=[5],optional=x=>{v.push(x===undefined?0:1);if(x!==undefined)v.push(x);};
+            const p=x=>{v.push(x?1:0);if(x)v.push(x.x,x.y);};
+            const m=x=>{for(const k of fields)optional(motionData(x)[k]);};
+            p(jointData(this).anchorA);p(jointData(this).anchorB);
+            for(const s of [jointData(this).slotA,jointData(this).slotB]){v.push(s?1:0);if(s){v.push(s.direction.x,s.direction.y,s.length);m(s.motion);}}
+            for(const k of ['breakForce','breakTorque','maxForce','maxTorque'])optional(jointData(this)[k]);optional(jointData(this).collideBodies===undefined?undefined:Number(jointData(this).collideBodies));
+            v.push(jointData(this).segments.length);for(const s of jointData(this).segments){const bytes=unescape(encodeURIComponent(s.id));v.push(bytes.length);for(let i=0;i<bytes.length;++i)v.push(bytes.charCodeAt(i));v.push(s.kind,s.frame.x,s.frame.y,s.frame.angle,s.direction.x,s.direction.y,Number(s.fixed));m(s.motion);}
+            const primitive=jointData(this).nativeConstraint;v.push(primitive?1:0);if(primitive)v.push(...primitive);const bone=jointData(this).bone;v.push(bone?1:0);if(bone)for(const k of boneFields)optional(typeof bone[k]==='boolean'?Number(bone[k]):bone[k]);v.push(jointData(this).jiggle.size);for(const [coordinate,settings] of jointData(this).jiggle){const bytes=unescape(encodeURIComponent(coordinate));v.push(bytes.length,...Array.from(bytes,c=>c.charCodeAt(0)));for(const k of jiggleFields){const x=jiggleValues.get(settings)[k];optional(typeof x==='boolean'?Number(x):x);}}return v;
+        }
+        static _decode(v){
+            let i=0;const n=()=>{if(i===v.length||typeof v[i]!=='number'||Number.isNaN(v[i]))throw new TypeError('Invalid joint packet');return v[i++];};
+            const integer=(lo,hi)=>{const x=n();if(!Number.isInteger(x)||x<lo||x>hi)throw new TypeError('Invalid joint packet integer');return x;};
+            const optional=()=>integer(0,1)?n():undefined;
+            const p=()=>integer(0,1)?{x:finite(n()),y:finite(n())}:undefined;
+            let version;const m=()=>{const a=new JointMotionAttributes();for(const k of (version>=2?fields:fields.slice(0,-1))){const x=optional();if(x!==undefined)motionData(a)[k]=x;}return a;};
+            version=integer(1,5);let a=new JointAttributes();jointData(a).anchorA=p();jointData(a).anchorB=p();
+            for(const k of ['slotA','slotB'])if(integer(0,1))jointData(a)[k]={direction:{x:n(),y:n()},length:n(),motion:m()};
+            for(const k of ['breakForce','breakTorque','maxForce','maxTorque']){const x=optional();if(x!==undefined)jointData(a)[k]=x;}const c=optional();if(c!==undefined){if(c!==0&&c!==1)throw new TypeError('Invalid collision flag');jointData(a).collideBodies=!!c;}
+            const count=integer(0,5);for(let k=0;k<count;++k){let id='';const bytes=integer(1,128);for(let b=0;b<bytes;++b)id+=String.fromCharCode(integer(0,255));id=decodeURIComponent(escape(id));const kind=integer(-1,1),frame={x:n(),y:n(),angle:n()},direction={x:n(),y:n()},fixed=!!integer(0,1);jointData(a).segments.push(segment(id,kind,m(),frame,direction,fixed));}
+            if(version>=3 && integer(0,1)){jointData(a).nativeConstraint=[];for(let k=0;k<10;++k)jointData(a).nativeConstraint.push(n());}
+            if(version>=4&&integer(0,1)){a=new BoneJointAttributes(a);for(const k of boneFields){const x=optional();if(x!==undefined){if(k.endsWith('Enabled')){if(x!==0&&x!==1)throw new TypeError('Invalid bone attribute boolean');boneData(a)[k]=!!x;}else boneData(a)[k]=finite(x);}}}
+            if(version>=5){const count=integer(0,5);for(let index=0;index<count;++index){let coordinate='',length=integer(1,128);while(length--)coordinate+=String.fromCharCode(integer(0,255));coordinate=decodeURIComponent(escape(coordinate));if(jointData(a).jiggle.has(coordinate))throw new TypeError('Duplicate jiggle coordinate');const settings=new JiggleAttributes();for(const k of jiggleFields){const x=optional();if(x!==undefined){if(k==='enabled'){if(x!==0&&x!==1)throw new TypeError('Invalid jiggle enabled flag');jiggleValues.get(settings)[k]=!!x;}else jiggleValues.get(settings)[k]=nonnegative(x);}}a.setJiggle(settings,coordinate);}}
+            if(i!==v.length)throw new TypeError('Trailing joint packet values');return importLegacyAngles(a);
+        }
+    }
+    class BoneJointAttributes extends JointAttributes {
+        constructor(source){super(source);jointData(this).bone=jointData(this).bone||{};boneValues.set(this,jointData(this).bone);}
+        getMinimumTwist(){return boneData(this).minimumTwist;}
+        getMaximumTwist(){return boneData(this).maximumTwist;}
+        getTwistWeight(){return boneData(this).twistWeight;}
+        getTwistStiffness(){return boneData(this).twistStiffness;}
+        getTwistBreakTorque(){return boneData(this).twistBreakTorque;}
+        getTwistLimitsEnabled(){return boneData(this).twistLimitsEnabled;}
+        getTwistChainEnabled(){return boneData(this).twistChainEnabled;}
+        setTwistLimits(a,b){finite(a);finite(b);if(a>b)throw new RangeError('Invalid twist range');boneData(this).minimumTwist=a;boneData(this).maximumTwist=b;boneData(this).twistLimitsEnabled=true;return this;}
+        clearTwistLimits(){boneData(this).twistLimitsEnabled=false;return this;}
+        setTwistChain(weight=1,stiffness=1){nonnegative(weight);finite(stiffness);if(stiffness<=0||!Number.isFinite(weight/stiffness)||!Number.isFinite(1/stiffness))throw new RangeError('Invalid twist stiffness');boneData(this).twistWeight=weight;boneData(this).twistStiffness=stiffness;boneData(this).twistChainEnabled=true;return this;}
+        clearTwistChain(){boneData(this).twistChainEnabled=false;return this;}
+        setTwistBreakTorque(v){boneData(this).twistBreakTorque=nonnegative(v);return this;}
+        clone(){return new BoneJointAttributes(this);}
+        _encodeBone(){const v=[1];for(const k of boneFields){const x=legacyBoneValue(this,k);v.push(x===undefined?0:1);if(x!==undefined)v.push(typeof x==='boolean'?Number(x):x);}return v;}
+        static _decodeBone(v){if(v[0]!==1)throw new TypeError('Invalid bone attribute version');let i=1;const a=new BoneJointAttributes();for(const k of boneFields){const flag=v[i++];if(flag!==0&&flag!==1)throw new TypeError('Invalid bone attribute flag');if(flag){const x=v[i++];finite(x);if(k.endsWith('Enabled')){if(x!==0&&x!==1)throw new TypeError('Invalid bone attribute flag');boneData(a)[k]=!!x;}else boneData(a)[k]=x;}}if(i!==v.length)throw new TypeError('Trailing bone attributes');return importLegacyAngles(a);}
+    }
+    const presets={
+        fixedJoint:(offset=new pdg.Point(),angle=0)=>new JointAttributes().addFixed('fixed',offset,angle),
+        slideJoint:(direction,motion=new SlideAttributes(),origin=new pdg.Point(),angle=0)=>new JointAttributes().addSlide('slide',direction,motion,origin,angle),
+        hingeJoint:(a=new pdg.Point(),b=new pdg.Point(),motion=new PivotMotionAttributes(),angle=0)=>new JointAttributes().addPivot('hinge',motion,angle).setAnchorA(a).setAnchorB(b),
+        armJoint:(arm,motion=new PivotMotionAttributes(),a=new pdg.Point(),angle=0)=>new JointAttributes().addPivot('hinge',motion).addFixed('arm',arm,angle).setAnchorA(a),
+        grooveJoint:(start,direction,length,b=new pdg.Point(),travel=new SlideAttributes(),motion=new PivotMotionAttributes())=>presets.hingeJoint(start,b,motion).setSlotA(direction,length).setSlotAttributesA(travel),
+        swivelJoint:(length,a=new pdg.Point(),b=new pdg.Point(),ma=new PivotMotionAttributes(),mb=new PivotMotionAttributes())=>{finite(length);if(length<=0)throw new RangeError('Swivel length must be positive');return new JointAttributes().addPivot('pivotA',ma).addFixed('connector',new pdg.Point(length,0)).addPivot('pivotB',mb).setAnchorA(a).setAnchorB(b);},
+        slideSwivelJoint:(extension,a=new pdg.Point(),b=new pdg.Point(),ma=new PivotMotionAttributes(),mb=new PivotMotionAttributes())=>{if(!(extension instanceof JointMotionAttributes)||!(extension.getMinimum()>0))throw new RangeError('Swivel extension needs a positive minimum');return new JointAttributes().addPivot('pivotA',ma).addSlide('extension',new pdg.Vector(1,0),extension).addPivot('pivotB',mb).setAnchorA(a).setAnchorB(b);},
+        grooveSwivelJoint:(length,start,direction,track,b=new pdg.Point(),travel=new SlideAttributes(),ma=new PivotMotionAttributes(),mb=new PivotMotionAttributes())=>presets.swivelJoint(length,start,b,ma,mb).setSlotA(direction,track).setSlotAttributesA(travel)
+    };
+    Object.assign(pdg,presets);if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,presets);
+    for(const [key,value] of Object.entries({JointAttributes,JointMotionAttributes,SlideAttributes,PivotMotionAttributes,BoneJointAttributes,JiggleAttributes})){
+        pdg[key]=value;if(typeof module!=='undefined'&&module.exports)module.exports[key]=value;
+    }
+})(typeof bindings==='undefined'?module.exports:bindings);
+
+// END MECHANICAL JOINT VALUES
+
+// BEGIN MECHANICAL JOINT HANDLES
+(function(pdg){
+    'use strict';
+    if(!pdg.PhysicsBody||!pdg.Joint)return;
+    pdg.PhysicsBody.prototype.createJoint=function(other,attributes){
+        if(!(attributes instanceof pdg.JointAttributes))throw new TypeError('Expected JointAttributes');
+        const joint=invokePrivateBinding(this, "_createJoint", other,invokePrivateBinding(attributes, "_encode"));return typeof pdg._emscriptenRememberObject==='function'?pdg._emscriptenRememberObject(joint):joint;
+    };
+    const p=pdg.Joint.prototype,facades=new WeakMap();
+    p.getAttributes=function(){return invokePrivateBinding(pdg.JointAttributes, "_decode", invokePrivateBinding(this, "_command", 0,[]));};
+    p.updateAttributes=function(a){if(!(a instanceof pdg.JointAttributes))throw new TypeError('Expected JointAttributes');invokePrivateBinding(this, "_command", 1,invokePrivateBinding(a, "_encode"));return this;};
+    p.resetAttributes=function(a){if(!(a instanceof pdg.JointAttributes))throw new TypeError('Expected JointAttributes');invokePrivateBinding(this, "_command", 2,invokePrivateBinding(a, "_encode"));return this;};
+    p.getState=function(){const v=invokePrivateBinding(this, "_command", 3,[]),n=v[3];return {active:!!v[0],broken:!!v[1],revision:v[2],coordinates:v.slice(4,4+n),velocities:v.slice(4+n)};};
+    p.isActive=function(){return this.getState().active;};p.isBroken=function(){return this.getState().broken;};
+    p.getDiagnostics=function(){const v=invokePrivateBinding(this, "_command", 4,[]);return {positionError:v[0],angleError:v[1],force:v[2],torque:v[3],rank:v[4],saturated:!!v[5],error:String.fromCharCode(...v.slice(6))};};
+    function jointIKMatch(target,options){if(!target||typeof target!=='object'||!options||typeof options!=='object')throw new TypeError('Expected IK target and options');if(options.matchOrientation!==undefined&&typeof options.matchOrientation!=='boolean')throw new TypeError('Expected matchOrientation boolean');return options.matchOrientation===undefined?(target.angle===undefined?0:1):(options.matchOrientation?1:0);}
+    p.clearSlotA=function(){invokePrivateBinding(this, "_command", 12,[0]);return this;};
+    p.clearSlotB=function(){invokePrivateBinding(this, "_command", 12,[1]);return this;};
+    p.onBreak=function(callback){if(callback===undefined){invokePrivateBinding(this, "_break", undefined);return this;}if(typeof callback!=='function')throw new TypeError('Expected break handler');const joint=this,bodyA=this.getBodyA(),bodyB=this.getBodyB();invokePrivateBinding(this, "_break", (reason,force,torque)=>{try{const a=joint.getAttributes();callback({joint,bodyA,bodyB,reason:reason?'torque':'force',force,torque,threshold:reason?a.breakTorque:a.breakForce});return 0;}catch(error){return NaN;}});return this;};
+    p.resetJiggle=function(){invokePrivateBinding(this, "_command", 15,[]);return this;};
+    p.setLag=function(seconds){return this.updateAttributes(new pdg.JointAttributes().setJiggle(new pdg.JiggleAttributes().setLag(seconds)));};
+    p.setTremor=function(amplitude,frequency=8){return this.updateAttributes(new pdg.JointAttributes().setJiggle(new pdg.JiggleAttributes().setTremor(amplitude,frequency)));};
+    p.setImprecision=function(amplitude,correctionRate=4){return this.updateAttributes(new pdg.JointAttributes().setJiggle(new pdg.JiggleAttributes().setImprecision(amplitude,correctionRate)));};
+    p.setCorrectionRate=function(perSecond){return this.updateAttributes(new pdg.JointAttributes().setJiggle(new pdg.JiggleAttributes().setCorrectionRate(perSecond)));};
+    p.setJiggleSeed=function(seed){return this.updateAttributes(new pdg.JointAttributes().setJiggle(new pdg.JiggleAttributes().setSeed(seed)));};
+    p.setJiggleEnabled=function(enabled){return this.updateAttributes(new pdg.JointAttributes().setJiggle(new pdg.JiggleAttributes().setEnabled(enabled)));};
+    p.disconnect=function(){invokePrivateBinding(this, "_command", 6,[]);return this;};
+    function JointSolvers(joint){if(!(joint instanceof pdg.Joint))throw new TypeError('Solver facade requires a Joint');let rate=.2,iterations=12;Object.assign(this,{
+        list(){const v=invokePrivateBinding(joint, "_command", 8,[]);let i=1;const text=()=>{let s='',n=v[i++];while(n--)s+=String.fromCharCode(v[i++]);return decodeURIComponent(escape(s));};const list=[];for(let k=0;k<v[0];++k)list.push({role:text(),implementation:text(),required:!!v[i++]});return list;},
+        setCorrectionRate(value){invokePrivateBinding(joint, "_command", 7,[value,iterations]);rate=value;return this;},
+        setIterations(value){invokePrivateBinding(joint, "_command", 7,[rate,value]);iterations=value;return this;},
+        setResponse(coordinate,callback){if(typeof callback!=='function')throw new TypeError('Expected response callback');invokePrivateBinding(joint, "_response", coordinate,(position,velocity,seconds)=>{try{return callback({position,velocity,seconds});}catch(error){return NaN;}});return this;},
+        reset(coordinate){invokePrivateBinding(joint, "_response", coordinate,undefined);return this;},
+        replace(coordinate,implementation,parameters=[]){const encode=s=>{if(typeof s!=='string')throw new TypeError('Expected solver name');const b=unescape(encodeURIComponent(s));return [b.length,...Array.from(b,c=>c.charCodeAt(0))];};invokePrivateBinding(joint, "_command", 9,[...encode(coordinate),...encode(implementation),...parameters]);return this;},
+        selectIK(implementation){return this.replace('ik',implementation);}
+    });}
+    Object.defineProperty(p,'solvers',{get:function(){let f=facades.get(this);if(!f){f=new JointSolvers(this);facades.set(this,f);}return f;}});
+    class JointIKChain {
+        constructor(joints){if(!Array.isArray(joints)||!joints.length||joints.length>64)throw new TypeError('Expected one to 64 joints');this.joints=joints.slice();invokePrivateBinding(this, "_validate");this._implementation='pdg.dls.v1';const owner=this;Object.defineProperty(this,'solvers',{value:{select(implementation){if(typeof implementation!=='string')throw new TypeError('Expected solver name');const bytes=unescape(encodeURIComponent(implementation));invokePrivateBinding(owner.joints[0], "_command", 14,[bytes.length,...Array.from(bytes,c=>c.charCodeAt(0))]);owner._implementation=implementation;return this;},list(){return [{role:'ik',implementation:owner._implementation,required:true}];},reset(){return this.select('pdg.dls.v1');}}});}
+        _validate(){for(let i=0;i<this.joints.length;++i){const j=this.joints[i];if(!(j instanceof pdg.Joint)||!j.isActive())throw new TypeError('Expected active mechanical joints');if(i){const a=this.joints[i-1].getBodyB(),b=j.getBodyA();if(a!==b&&!(typeof a.isAliasOf==='function'&&a.isAliasOf(b)))throw new Error('Joint IK chain must be contiguous in A to B order');}}}
+        solve(target,options={}){invokePrivateBinding(this, "_validate");const packet=[target.x,target.y,target.angle===undefined?0:target.angle,jointIKMatch(target,options),options.tolerance===undefined?1e-6:options.tolerance,options.maxIterations===undefined?128:options.maxIterations,this.joints.length];
+            for(const j of this.joints){const a=invokePrivateBinding(j.getAttributes(), "_encode"),q=j.getState().coordinates;packet.push(a.length,...a,q.length,...q);}
+            const bytes=unescape(encodeURIComponent(this._implementation));packet.push(bytes.length,...Array.from(bytes,c=>c.charCodeAt(0)));
+            const v=invokePrivateBinding(this.joints[0], "_command", 10,packet);let i=6;const frames=[],coordinates=[];for(let k=0;k<v[5];++k){frames.push({x:v[i++],y:v[i++],angle:v[i++]});const n=v[i++];coordinates.push(v.slice(i,i+n));i+=n;}return {converged:!!v[0],limited:!!v[1],positionError:v[2],angleError:v[3],iterations:v[4],frames,coordinates};}
+    }
+    pdg.JointSolvers=JointSolvers;if(typeof module!=='undefined'&&module.exports)module.exports.JointSolvers=JointSolvers;
+    pdg.JointIKChain=JointIKChain;if(typeof module!=='undefined'&&module.exports)module.exports.JointIKChain=JointIKChain;
+    if(typeof module!=='undefined'&&module.exports)module.exports.Joint=pdg.Joint;
+})(bindings);
+// END MECHANICAL JOINT HANDLES
+
+// Mechanical joint public contracts. Value objects are copied at creation/update.
+// @pdg-class {"name":"JointAttributes"}
+// @pdg-member {"name":"JointAttributes.JointAttributes","type":"constructor","native":false,"params":[],"returns":"object JointAttributes"}
+// @pdg-class {"name":"JointMotionAttributes"}
+// @pdg-member {"name":"JointMotionAttributes.JointMotionAttributes","type":"constructor","native":false,"params":[],"returns":"object JointMotionAttributes"}
+// @pdg-class {"name":"SlideAttributes"}
+// @pdg-member {"name":"SlideAttributes.SlideAttributes","type":"constructor","native":false,"params":[],"returns":"object SlideAttributes"}
+// @pdg-class {"name":"PivotMotionAttributes"}
+// @pdg-member {"name":"PivotMotionAttributes.PivotMotionAttributes","type":"constructor","native":false,"params":[],"returns":"object PivotMotionAttributes"}
+// @pdg-class {"name":"JointIKChain"}
+// @pdg-class {"name":"JointSolvers","construction":{"kind":"factory","factory":"Joint.solvers"}}
+// @pdg-member {"name":"JointMotionAttributes.setLimits","type":"function","native":false,"params":[{"name":"minimum","type":"number"},{"name":"maximum","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"JointMotionAttributes.setPosition","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"JointMotionAttributes.setSpring","type":"function","native":false,"params":[{"name":"restPosition","type":"number"},{"name":"stiffness","type":"number"},{"name":"damping","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"JointMotionAttributes.setDamping","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"JointMotionAttributes.setFriction","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"JointMotionAttributes.setMotor","type":"function","native":false,"params":[{"name":"speed","type":"number"},{"name":"effort","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"JointMotionAttributes.setMaxEffort","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"JointMotionAttributes.setRatchet","type":"function","native":false,"params":[{"name":"step","type":"number"},{"name":"phase","type":"number","optional":true}],"returns":"this"}
+// @pdg-member {"name":"JointMotionAttributes.disableSpring","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"JointMotionAttributes.disableMotor","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"JointMotionAttributes.disableRatchet","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"JointMotionAttributes.clone","type":"function","native":false,"params":[],"returns":"object JointMotionAttributes"}
+// @pdg-member {"name":"SlideAttributes.setLimits","type":"function","native":false,"params":[{"name":"minimum","type":"number"},{"name":"maximum","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"SlideAttributes.setPosition","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"SlideAttributes.setSpring","type":"function","native":false,"params":[{"name":"restPosition","type":"number"},{"name":"stiffness","type":"number"},{"name":"damping","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"SlideAttributes.setDamping","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"SlideAttributes.setFriction","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"SlideAttributes.setMotor","type":"function","native":false,"params":[{"name":"speed","type":"number"},{"name":"effort","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"SlideAttributes.setMaxEffort","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"SlideAttributes.setRatchet","type":"function","native":false,"params":[{"name":"step","type":"number"},{"name":"phase","type":"number","optional":true}],"returns":"this"}
+// @pdg-member {"name":"SlideAttributes.disableSpring","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"SlideAttributes.disableMotor","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"SlideAttributes.disableRatchet","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"SlideAttributes.clone","type":"function","native":false,"params":[],"returns":"object SlideAttributes"}
+// @pdg-member {"name":"PivotMotionAttributes.setLimits","type":"function","native":false,"params":[{"name":"minimum","type":"number"},{"name":"maximum","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PivotMotionAttributes.setPosition","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PivotMotionAttributes.setSpring","type":"function","native":false,"params":[{"name":"restPosition","type":"number"},{"name":"stiffness","type":"number"},{"name":"damping","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PivotMotionAttributes.setDamping","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PivotMotionAttributes.setFriction","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PivotMotionAttributes.setMotor","type":"function","native":false,"params":[{"name":"speed","type":"number"},{"name":"effort","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PivotMotionAttributes.setMaxEffort","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PivotMotionAttributes.setRatchet","type":"function","native":false,"params":[{"name":"step","type":"number"},{"name":"phase","type":"number","optional":true}],"returns":"this"}
+// @pdg-member {"name":"PivotMotionAttributes.disableSpring","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"PivotMotionAttributes.disableMotor","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"PivotMotionAttributes.disableRatchet","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"PivotMotionAttributes.clone","type":"function","native":false,"params":[],"returns":"object PivotMotionAttributes"}
+// @pdg-member {"name":"JointAttributes.setBreakForce","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"JointAttributes.setBreakTorque","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"JointAttributes.setMaxForce","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"JointAttributes.setMaxTorque","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"JointAttributes.setCollideBodies","type":"function","native":false,"params":[{"name":"value","type":"boolean"}],"returns":"this"}
+// @pdg-member {"name":"JointAttributes.setAnchorA","type":"function","native":false,"params":[{"name":"offset","type":"object Point"}],"returns":"this"}
+// @pdg-member {"name":"JointAttributes.setAnchorB","type":"function","native":false,"params":[{"name":"offset","type":"object Point"}],"returns":"this"}
+// @pdg-member {"name":"JointAttributes.setSlotA","type":"function","native":false,"params":[{"name":"direction","type":"object Vector"},{"name":"length","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"JointAttributes.setSlotB","type":"function","native":false,"params":[{"name":"direction","type":"object Vector"},{"name":"length","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"JointAttributes.setSlotAttributesA","type":"function","native":false,"params":[{"name":"motion","type":"object SlideAttributes"}],"returns":"this"}
+// @pdg-member {"name":"JointAttributes.setSlotAttributesB","type":"function","native":false,"params":[{"name":"motion","type":"object SlideAttributes"}],"returns":"this"}
+// @pdg-member {"name":"JointAttributes.addFixed","type":"function","native":false,"params":[{"name":"id","type":"string"},{"name":"offset","type":"object Point"},{"name":"frameAngle","type":"number","optional":true}],"returns":"this"}
+// @pdg-member {"name":"JointAttributes.addSlide","type":"function","native":false,"params":[{"name":"id","type":"string"},{"name":"axis","type":"object Vector"},{"name":"motion","type":"object SlideAttributes","optional":true},{"name":"origin","type":"object Point","optional":true},{"name":"frameAngle","type":"number","optional":true}],"returns":"this"}
+// @pdg-member {"name":"JointAttributes.addPivot","type":"function","native":false,"params":[{"name":"id","type":"string"},{"name":"motion","type":"object PivotMotionAttributes","optional":true},{"name":"referenceAngle","type":"number","optional":true}],"returns":"this"}
+// @pdg-member {"name":"JointAttributes.setSegmentAttributes","type":"function","native":false,"params":[{"name":"id","type":"string"},{"name":"motion","type":"object JointMotionAttributes"}],"returns":"this"}
+// @pdg-member {"name":"JointAttributes.clone","type":"function","native":false,"params":[],"returns":"object JointAttributes"}
+// @pdg-member {"name":"PhysicsBody.createJoint","type":"function","native":false,"params":[{"name":"other","type":"object PhysicsBody"},{"name":"attributes","type":"object JointAttributes"}],"returns":"object Joint"}
+// @pdg-member {"name":"Joint.updateAttributes","type":"function","native":false,"params":[{"name":"attributes","type":"object JointAttributes"}],"returns":"this"}
+// @pdg-member {"name":"Joint.resetAttributes","type":"function","native":false,"params":[{"name":"attributes","type":"object JointAttributes"}],"returns":"this"}
+// @pdg-member {"name":"Joint.getAttributes","type":"function","native":false,"params":[],"returns":"object JointAttributes"}
+// @pdg-member {"name":"Joint.isActive","type":"function","native":false,"params":[],"returns":"boolean"}
+// @pdg-member {"name":"Joint.isBroken","type":"function","native":false,"params":[],"returns":"boolean"}
+// @pdg-member {"name":"Joint.getState","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"schema":"JointState"}}
+// @pdg-member {"name":"Joint.getDiagnostics","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"schema":"JointDiagnostics"}}
+// @pdg-member {"name":"Joint.disconnect","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"Joint.solvers","type":"object JointSolvers","native":false,"readonly":true}
+// @pdg-member {"name":"JointSolvers.setIterations","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this","instance":true}
+// @pdg-member {"name":"JointSolvers.setCorrectionRate","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this","instance":true}
+// @pdg-member {"name":"JointSolvers.list","type":"function","native":false,"params":[],"returns":"object[]","instance":true,"returns_contract":{"items":{"schema":"JointSolverInfo"}}}
+// @pdg-member {"name":"JointSolvers.reset","type":"function","native":false,"params":[{"name":"coordinate","type":"string"}],"returns":"this","instance":true}
+// @pdg-member {"name":"JointSolvers.replace","type":"function","native":false,"params":[{"name":"coordinate","type":"string"},{"name":"implementation","type":"string"},{"name":"parameters","type":"number[]","optional":true}],"returns":"this","instance":true}
+// @pdg-member {"name":"JointSolvers.selectIK","type":"function","native":false,"params":[{"name":"implementation","type":"string"}],"returns":"this","instance":true}
+// @pdg-member {"name":"JointSolvers.setResponse","type":"function","native":false,"params":[{"name":"coordinate","type":"string"},{"name":"callback","type":"function","contract":{"schema":"JointResponseCallback"}}],"returns":"this","instance":true}
+// @pdg-member {"name":"JointIKChain.JointIKChain","type":"constructor","native":false,"params":[{"name":"joints","type":"object Joint[]"}],"returns":"object JointIKChain"}
+// @pdg-member {"name":"JointIKChain.solve","type":"function","native":false,"params":[{"name":"target","type":"object","contract":{"schema":"JointIKTarget"}},{"name":"options","type":"object","optional":true,"contract":{"schema":"JointIKOptions"}}],"returns":"object","returns_contract":{"schema":"JointChainIKResult"}}
+
+// @pdg-member {"name":"JointIKChain.solvers","type":"object","native":false,"readonly":true,"value_contract":{"schema":"JointIKSolverSet"}}
+
+// @pdg-member {"name":"JointAttributes.clearSlotA","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"JointAttributes.clearSlotB","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"Joint.clearSlotA","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"Joint.clearSlotB","type":"function","native":false,"params":[],"returns":"this"}
+
+// @pdg-member {"name":"Joint.onBreak","type":"function","native":false,"params":[{"name":"callback","type":"function","optional":true,"contract":{"schema":"JointBreakCallback"}}],"returns":"this"}
+// @pdg-schema {"name":"JointFrame","value":{"kind":"record","fields":{"x":{"type":"number"},"y":{"type":"number"},"angle":{"type":"number"}}}}
+// @pdg-schema {"name":"JointIKTarget","value":{"kind":"record","fields":{"x":{"type":"number"},"y":{"type":"number"},"angle":{"type":"number","optional":true}}}}
+// @pdg-schema {"name":"JointIKOptions","value":{"kind":"record","fields":{"matchOrientation":{"type":"boolean","optional":true},"tolerance":{"type":"number","optional":true},"maxIterations":{"type":"number uint","optional":true}}}}
+// @pdg-schema {"name":"JointState","value":{"kind":"record","fields":{"active":{"type":"boolean"},"broken":{"type":"boolean"},"revision":{"type":"number"},"coordinates":{"items":{"type":"number"}},"velocities":{"items":{"type":"number"}}}}}
+// @pdg-schema {"name":"JointDiagnostics","value":{"kind":"record","fields":{"positionError":{"type":"number"},"angleError":{"type":"number"},"force":{"type":"number"},"torque":{"type":"number"},"rank":{"type":"number uint"},"saturated":{"type":"boolean"},"error":{"type":"string"}}}}
+// @pdg-schema {"name":"JointIKResult","value":{"kind":"record","fields":{"frame":{"schema":"JointFrame"},"positionError":{"type":"number"},"angleError":{"type":"number"},"rank":{"type":"number uint"},"iterations":{"type":"number uint"},"converged":{"type":"boolean"},"limited":{"type":"boolean"},"coordinates":{"items":{"type":"number"}}}}}
+// @pdg-schema {"name":"JointChainIKResult","value":{"kind":"record","fields":{"frames":{"items":{"schema":"JointFrame"}},"coordinates":{"items":{"items":{"type":"number"}}},"positionError":{"type":"number"},"angleError":{"type":"number"},"iterations":{"type":"number uint"},"converged":{"type":"boolean"},"limited":{"type":"boolean"}}}}
+// @pdg-schema {"name":"JointCoordinateSample","value":{"kind":"record","fields":{"position":{"type":"number"},"velocity":{"type":"number"},"seconds":{"type":"number"}}}}
+// @pdg-schema {"name":"JointBreakInfo","value":{"kind":"record","fields":{"joint":{"type":"object Joint"},"bodyA":{"type":"object PhysicsBody"},"bodyB":{"type":"object PhysicsBody"},"reason":{"one_of":[{"literal":"force"},{"literal":"torque"}]},"force":{"type":"number"},"torque":{"type":"number"},"threshold":{"type":"number"}}}}
+// @pdg-schema {"name":"JointResponseCallback","value":{"kind":"callback","params":[{"name":"sample","schema":"JointCoordinateSample"}],"returns":{"type":"number"},"synchronous":true}}
+// @pdg-schema {"name":"JointBreakCallback","value":{"kind":"callback","params":[{"name":"sample","schema":"JointBreakInfo"}],"returns":{"type":"void"},"synchronous":true}}
+// @pdg-class {"name":"BoneJointAttributes"}
+// @pdg-member {"name": "BoneJointAttributes.BoneJointAttributes", "type": "constructor", "native": false, "params": [{"name": "source", "type": "object JointAttributes", "optional": true}]}
+// @pdg-member {"name":"BoneJointAttributes.setTwistLimits","type":"function","native":false,"params":[{"name":"minimum","type":"number"},{"name":"maximum","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"BoneJointAttributes.setTwistChain","type":"function","native":false,"params":[{"name":"weight","type":"number","optional":true},{"name":"stiffness","type":"number","optional":true}],"returns":"this"}
+// @pdg-member {"name":"BoneJointAttributes.setTwistBreakTorque","type":"function","native":false,"params":[{"name":"torque","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"JointAttributes.clearAngleLimits","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"BoneJointAttributes.clearTwistLimits","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"BoneJointAttributes.clearTwistChain","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"BoneJointAttributes.clone","type":"function","native":false,"params":[],"returns":"object BoneJointAttributes"}
+// @pdg-member {"name":"JointMotionAttributes.clearLimits","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"SlideAttributes.clearLimits","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"PivotMotionAttributes.clearLimits","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-schema {"name":"JointSegmentDefinition","value":{"kind":"record","fields":{"id":{"type":"string"},"kind":{"type":"number int"},"frame":{"schema":"JointFrame"},"direction":{"schema":"XY"},"fixed":{"type":"boolean"},"motion":{"type":"object JointMotionAttributes"}}}}
+// @pdg-schema {"name":"JointSlotDefinition","value":{"kind":"record","fields":{"direction":{"schema":"XY"},"length":{"type":"number"},"motion":{"type":"object SlideAttributes"}}}}
+// @pdg-schema {"name":"JointSolverInfo","value":{"kind":"record","fields":{"role":{"type":"string"},"implementation":{"type":"string"},"required":{"type":"boolean"}}}}
+// @pdg-member {"name":"JointMotionAttributes.getMinimum","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointMotionAttributes.getMaximum","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointMotionAttributes.getPosition","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointMotionAttributes.getRestPosition","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointMotionAttributes.getStiffness","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointMotionAttributes.getDamping","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointMotionAttributes.getFriction","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointMotionAttributes.getMotorSpeed","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointMotionAttributes.getMaxEffort","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointMotionAttributes.getMotorEffort","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointMotionAttributes.getRatchetStep","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointMotionAttributes.getRatchetPhase","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"SlideAttributes.getMinimum","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"SlideAttributes.getMaximum","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"SlideAttributes.getPosition","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"SlideAttributes.getRestPosition","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"SlideAttributes.getStiffness","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"SlideAttributes.getDamping","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"SlideAttributes.getFriction","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"SlideAttributes.getMotorSpeed","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"SlideAttributes.getMaxEffort","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"SlideAttributes.getMotorEffort","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"SlideAttributes.getRatchetStep","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"SlideAttributes.getRatchetPhase","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"PivotMotionAttributes.getMinimum","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"PivotMotionAttributes.getMaximum","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"PivotMotionAttributes.getPosition","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"PivotMotionAttributes.getRestPosition","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"PivotMotionAttributes.getStiffness","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"PivotMotionAttributes.getDamping","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"PivotMotionAttributes.getFriction","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"PivotMotionAttributes.getMotorSpeed","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"PivotMotionAttributes.getMaxEffort","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"PivotMotionAttributes.getMotorEffort","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"PivotMotionAttributes.getRatchetStep","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"PivotMotionAttributes.getRatchetPhase","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointAttributes.getSegments","type":"function","native":false,"params":[],"returns":"object JointSegmentDefinition[]","returns_contract":{"items":{"schema":"JointSegmentDefinition"}}}
+// @pdg-member {"name":"JointAttributes.getAnchorA","type":"function","native":false,"params":[],"returns":"object Point","returns_contract":{"one_of":[{"type":"object Point"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointAttributes.getAnchorB","type":"function","native":false,"params":[],"returns":"object Point","returns_contract":{"one_of":[{"type":"object Point"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointAttributes.getSlotA","type":"function","native":false,"params":[],"returns":"object JointSlotDefinition","returns_contract":{"one_of":[{"schema":"JointSlotDefinition"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointAttributes.getSlotB","type":"function","native":false,"params":[],"returns":"object JointSlotDefinition","returns_contract":{"one_of":[{"schema":"JointSlotDefinition"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointAttributes.getBreakForce","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointAttributes.getBreakTorque","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointAttributes.getMaxForce","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointAttributes.getMaxTorque","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointAttributes.getCollideBodies","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"boolean"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointAttributes.getMinimumAngle","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointAttributes.getMaximumAngle","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"BoneJointAttributes.getMinimumTwist","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"BoneJointAttributes.getMaximumTwist","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"BoneJointAttributes.getTwistWeight","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"BoneJointAttributes.getTwistStiffness","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"BoneJointAttributes.getTwistBreakTorque","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JointAttributes.getAngleLimitsEnabled","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"boolean"},{"type":"undefined"}]}}
+// @pdg-member {"name":"BoneJointAttributes.getTwistLimitsEnabled","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"boolean"},{"type":"undefined"}]}}
+// @pdg-member {"name":"BoneJointAttributes.getTwistChainEnabled","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"boolean"},{"type":"undefined"}]}}
+// @pdg-schema {"name":"JointIKSolverSet","value":{"kind":"record","fields":{"select":{"schema":"JointIKSelect"},"list":{"schema":"JointIKList"},"reset":{"schema":"JointIKReset"}}}}
+// @pdg-schema {"name":"JointIKSelect","value":{"kind":"callback","params":[{"name":"implementation","type":"string"}],"returns":{"schema":"JointIKSolverSet"}}}
+// @pdg-schema {"name":"JointIKList","value":{"kind":"callback","params":[],"returns":{"items":{"schema":"JointSolverInfo"}}}}
+// @pdg-schema {"name":"JointIKReset","value":{"kind":"callback","params":[],"returns":{"schema":"JointIKSolverSet"}}}
+
+// @pdg-member {"name":"pdg.fixedJoint","type":"function","native":false,"params":[{"name":"offset","type":"object Point","optional":true},{"name":"angle","type":"number","optional":true}],"returns":"object JointAttributes"}
+// @pdg-member {"name":"pdg.slideJoint","type":"function","native":false,"params":[{"name":"axis","type":"object Vector"},{"name":"motion","type":"object SlideAttributes","optional":true},{"name":"origin","type":"object Point","optional":true},{"name":"angle","type":"number","optional":true}],"returns":"object JointAttributes"}
+// @pdg-member {"name":"pdg.hingeJoint","type":"function","native":false,"params":[{"name":"anchorA","type":"object Point","optional":true},{"name":"anchorB","type":"object Point","optional":true},{"name":"motion","type":"object PivotMotionAttributes","optional":true},{"name":"referenceAngle","type":"number","optional":true}],"returns":"object JointAttributes"}
+// @pdg-member {"name":"pdg.armJoint","type":"function","native":false,"params":[{"name":"arm","type":"object Point"},{"name":"motion","type":"object PivotMotionAttributes","optional":true},{"name":"anchorA","type":"object Point","optional":true},{"name":"mountingAngle","type":"number","optional":true}],"returns":"object JointAttributes"}
+// @pdg-member {"name":"pdg.grooveJoint","type":"function","native":false,"params":[{"name":"start","type":"object Point"},{"name":"direction","type":"object Vector"},{"name":"length","type":"number"},{"name":"anchorB","type":"object Point","optional":true},{"name":"travel","type":"object SlideAttributes","optional":true},{"name":"motion","type":"object PivotMotionAttributes","optional":true}],"returns":"object JointAttributes"}
+// @pdg-member {"name":"pdg.swivelJoint","type":"function","native":false,"params":[{"name":"length","type":"number"},{"name":"anchorA","type":"object Point","optional":true},{"name":"anchorB","type":"object Point","optional":true},{"name":"motionA","type":"object PivotMotionAttributes","optional":true},{"name":"motionB","type":"object PivotMotionAttributes","optional":true}],"returns":"object JointAttributes"}
+// @pdg-member {"name":"pdg.slideSwivelJoint","type":"function","native":false,"params":[{"name":"extension","type":"object SlideAttributes"},{"name":"anchorA","type":"object Point","optional":true},{"name":"anchorB","type":"object Point","optional":true},{"name":"motionA","type":"object PivotMotionAttributes","optional":true},{"name":"motionB","type":"object PivotMotionAttributes","optional":true}],"returns":"object JointAttributes"}
+// @pdg-member {"name":"pdg.grooveSwivelJoint","type":"function","native":false,"params":[{"name":"connectorLength","type":"number"},{"name":"start","type":"object Point"},{"name":"direction","type":"object Vector"},{"name":"trackLength","type":"number"},{"name":"anchorB","type":"object Point","optional":true},{"name":"travel","type":"object SlideAttributes","optional":true},{"name":"motionA","type":"object PivotMotionAttributes","optional":true},{"name":"motionB","type":"object PivotMotionAttributes","optional":true}],"returns":"object JointAttributes"}
+// @pdg-member {"name":"JointAttributes.setAngleLimits","type":"function","native":false,"params":[{"name":"minimum","type":"number"},{"name":"maximum","type":"number"}],"returns":"this"}
+
+if (typeof bindings !== 'undefined' && bindings.Bone) {
+    bindings.Bone.prototype.getChildren = function() {
+        const sprite=this.getSprite(),id=this.getId();
+        return sprite.getAnimationPose().bones.filter(b=>b.parent===id).map(b=>sprite.getBone(b.name));
+    };
+}
+// @pdg-member {"name":"Bone.getChildren","type":"function","native":false,"params":[],"returns":"array","returns_contract":{"items":{"type":"object Bone"}}}
+// @pdg-member {"name":"Bone.getJoint","returns_contract":{"type":"object Joint","nullable":true}}
+// @pdg-member {"name":"Part.getJoint","returns_contract":{"type":"object Joint","nullable":true}}
+
+// General rotation couplings. Native handles retain endpoints until disposal.
+(function(pdg) {
+    if(!pdg.Gear || typeof pdg._createGear!=='function')return;
+    const modes={auto:0,animated:1,physical:2},names=['auto','animated','physical'];
+    function attributes(value) {
+        if(!value || typeof value!=='object' || Array.isArray(value))throw new TypeError('Expected gear attributes');
+        for(const key of Object.keys(value))if(!['ratio','phase','maxTorque','mode'].includes(key))throw new TypeError('Unknown gear setting: '+key);
+        if(value.ratio!==undefined && (typeof value.ratio!=='number'||!Number.isFinite(value.ratio)||value.ratio===0))throw new RangeError('Gear ratio must be finite and nonzero');
+        if(value.phase!==undefined && (typeof value.phase!=='number'||!Number.isFinite(value.phase)))throw new RangeError('Gear phase must be finite radians');
+        if(value.maxTorque!==undefined && (typeof value.maxTorque!=='number'||Number.isNaN(value.maxTorque)||value.maxTorque<0))throw new RangeError('Gear torque must be nonnegative');
+        if(value.mode!==undefined && !Object.prototype.hasOwnProperty.call(modes,value.mode))throw new TypeError('Unknown gear mode');
+        return value;
+    }
+    pdg.gear=function(source,target,options={}) {
+        const a=attributes(options);
+        const result=invokePrivateBinding(pdg, "_createGear", source,target,a.ratio===undefined?1:a.ratio,a.phase===undefined?0:a.phase,a.maxTorque===undefined?Infinity:a.maxTorque,a.mode===undefined?0:modes[a.mode],a.phase===undefined);
+        return typeof pdg._emscriptenRememberObject==='function'?pdg._emscriptenRememberObject(result):result;
+    };
+    pdg.Gear.prototype.getAttributes=function(){const v=invokePrivateBinding(this, "_control", 0,[]);return {ratio:v[0],phase:v[1],maxTorque:v[2],mode:names[v[3]]};};
+    function packet(value){const a=attributes(value),v=[];for(const key of ['ratio','phase','maxTorque','mode']){const supplied=a[key]!==undefined;v.push(Number(supplied),supplied?(key==='mode'?modes[a[key]]:a[key]):0);}return v;}
+    pdg.Gear.prototype.updateAttributes=function(a){invokePrivateBinding(this, "_control", 1,packet(a));return this;};
+    pdg.Gear.prototype.resetAttributes=function(a){invokePrivateBinding(this, "_control", 2,packet(a));return this;};
+    if(typeof module!=='undefined'&&module.exports){module.exports.gear=pdg.gear;module.exports.Gear=pdg.Gear;}
+})(typeof bindings==='undefined'?module.exports:bindings);
+// @pdg-schema {"name":"GearAttributes","value":{"kind":"record","fields":{"ratio":{"type":"number","optional":true},"phase":{"type":"number","optional":true},"maxTorque":{"type":"number","optional":true},"mode":{"one_of":[{"literal":"auto"},{"literal":"animated"},{"literal":"physical"}],"optional":true}}}}
+// @pdg-member {"name":"pdg.gear","type":"function","native":false,"params":[{"name":"source","type":"object Animated"},{"name":"target","type":"object Animated"},{"name":"options","type":"object","optional":true,"contract":{"schema":"GearAttributes"}}],"returns":"object Gear"}
+// @pdg-member {"name":"Gear.getAttributes","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"schema":"GearAttributes"}}
+// @pdg-member {"name":"Gear.updateAttributes","type":"function","native":false,"params":[{"name":"attributes","type":"object","contract":{"schema":"GearAttributes"}}],"returns":"this"}
+// @pdg-member {"name":"Gear.resetAttributes","type":"function","native":false,"params":[{"name":"attributes","type":"object","contract":{"schema":"GearAttributes"}}],"returns":"this"}
+
+(function(pdg){
+    const point=p=>{if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))throw new TypeError('Expected a finite anchor');return [p.x,p.y];};
+    const value=v=>{if(typeof v!=='number'||!Number.isFinite(v))throw new TypeError('Expected a finite constraint value');return v;};
+    const nonnegative=v=>{value(v);if(v<0)throw new RangeError('Constraint response must be nonnegative');return v;};
+    function make(type,a=[0,0],b=[0,0],groove=[0,0],x=0,y=0,z=0){return invokePrivateBinding(new pdg.JointAttributes().addSlide('x',{x:1,y:0}).addPivot('angle').addSlide('y',{x:0,y:1}), "_nativeConstraint", type,[...a,...b,...groove,value(x),value(y),value(z)]);}
+    const factoryToken={};
+    // Access objects retain their logical owner and resolve native storage per call.
+    // Copy argument values before borrowing a pointer: property getters may edit owners.
+    const constraintOwners=new WeakMap(),constraintIndices=new WeakMap(),spaceOwners=new WeakMap(),constraintAccess=new WeakMap(),spaceAccess=new WeakMap();
+    function backendArguments(values){return Array.from(values,value=>{
+        if(value!==null && typeof value==='object'){
+            const x=value.x,y=value.y;if(typeof x!=='number'||!Number.isFinite(x)||typeof y!=='number'||!Number.isFinite(y))throw new TypeError('Expected finite coordinates');
+            return new pdg.Offset(x,y);
+        }
+        if(value!==undefined && (typeof value!=='number'||Number.isNaN(value)))throw new TypeError('Expected a backend number');return value;
+    });}
+    function constraintPointer(access){const owner=constraintOwners.get(access);if(!owner)throw new TypeError('Expected ChipmunkConstraint access');
+        const raw=invokePrivateBinding(owner,'_getChipmunkConstraint',constraintIndices.get(access));if(!raw)throw new Error('Joint has no live Chipmunk constraint');return raw;
+    }
+    function spacePointer(access){const owner=spaceOwners.get(access);if(!owner)throw new TypeError('Expected ChipmunkSpace access');
+        const raw=invokePrivateBinding(owner,'_getChipmunkSpace');if(!raw)throw new Error('Layer has no live Chipmunk space');return raw;
+    }
+    class ChipmunkConstraint {
+        constructor(token,joint,index){if(token!==factoryToken)throw new TypeError('Use pdg.chipmunk.getConstraints(joint)');constraintOwners.set(this,joint);constraintIndices.set(this,index);}
+        getBodyA(){constraintPointer(this);return constraintOwners.get(this).getBodyA();}
+        getBodyB(){constraintPointer(this);return constraintOwners.get(this).getBodyB();}
+    }
+    class ChipmunkSpace {
+        constructor(token,layer){if(token!==factoryToken)throw new TypeError('Use pdg.chipmunk.getSpace(layer)');spaceOwners.set(this,layer);}
+    }
+    function forwardBackend(type,names,source,pointer){for(const name of names)Object.defineProperty(type.prototype,name,{value:function(...values){
+        const args=backendArguments(values),method=source.prototype[name];if(typeof method!=='function')throw new Error('Backend operation is unavailable: '+name);
+        const raw=pointer(this),result=Reflect.apply(method,raw,args);return result===raw?this:result;
+    }});}
+    if(pdg.CpConstraint)forwardBackend(ChipmunkConstraint,["activateBodies","getAnchor","getErrorBias","getGearInitialAngle","getGearRatio","getGrooveEnd","getGrooveStart","getImpulse","getMaxAngle","getMaxBias","getMaxForce","getMinAngle","getMotorSpinRate","getOtherAnchor","getPinDist","getRatchetAngle","getRatchetInterval","getRatchetPhase","getRotarySpringRestAngle","getSlideMaxDist","getSlideMinDist","getSpringDamping","getSpringRestLength","getSpringStiffness","getType","setAnchor","setErrorBias","setGearInitialAngle","setGearRatio","setGrooveEnd","setGrooveStart","setMaxAngle","setMaxBias","setMaxForce","setMinAngle","setMotorSpinRate","setOtherAnchor","setPinDist","setRatchetAngle","setRatchetInterval","setRatchetPhase","setRotarySpringRestAngle","setSlideMaxDist","setSlideMinDist","setSpringDamping","setSpringRestLength","setSpringStiffness"],pdg.CpConstraint,constraintPointer);
+    if(pdg.CpSpace)forwardBackend(ChipmunkSpace,["getCollisionBias","getCollisionPersistence","getCollisionSlop","getIdleSpeedThreshold","getSleepTimeThreshold","reindexStatic","setCollisionBias","setCollisionPersistence","setCollisionSlop","setIdleSpeedThreshold","setSleepTimeThreshold","step","useSpatialHash"],pdg.CpSpace,spacePointer);
+    pdg.ChipmunkConstraint=ChipmunkConstraint;pdg.ChipmunkSpace=ChipmunkSpace;
+    if(typeof module!=='undefined'&&module.exports){module.exports.ChipmunkConstraint=ChipmunkConstraint;module.exports.ChipmunkSpace=ChipmunkSpace;}
+    class ChipmunkFactories {
+        constructor(token){if(token!==factoryToken)throw new TypeError('Use pdg.chipmunk');}
+        getConstraints(joint){
+            if(!(joint instanceof pdg.Joint))throw new TypeError('Expected Joint');
+            let access=constraintAccess.get(joint);if(!access){access=[];constraintAccess.set(joint,access);}
+            const result=[];for(let index=0;invokePrivateBinding(joint,'_getChipmunkConstraint',index);++index){
+                if(!access[index])access[index]=new ChipmunkConstraint(factoryToken,joint,index);result.push(access[index]);
+            }return result;
+        }
+        getSpace(layer){
+            if(!(layer instanceof pdg.SpriteLayer))throw new TypeError('Expected SpriteLayer or TileLayer');
+            if(!invokePrivateBinding(layer,'_getChipmunkSpace'))return null;
+            let access=spaceAccess.get(layer);if(!access){access=new ChipmunkSpace(factoryToken,layer);spaceAccess.set(layer,access);}return access;
+        }
+        pinJoint(a,b){return make(1,point(a),point(b),[0,0],-1);}
+        slideJoint(a,b,min,max){nonnegative(min);nonnegative(max);if(max<min)throw new RangeError('Unordered slide limits');return make(2,point(a),point(b),[0,0],min,max);}
+        pivotJoint(a,b){return make(3,point(a),point(b));}
+        grooveJoint(start,end,b){const a=point(start),e=point(end);if(a[0]===e[0]&&a[1]===e[1])throw new RangeError('Degenerate groove');return make(4,a,point(b),e);}
+        springJoint(a,b,rest,k,d){return make(5,point(a),point(b),[0,0],nonnegative(rest),nonnegative(k),nonnegative(d));}
+        rotarySpring(rest,k,d){return make(6,undefined,undefined,undefined,value(rest),nonnegative(k),nonnegative(d));}
+        rotaryLimit(min,max){value(min);value(max);if(max<min)throw new RangeError('Unordered angle limits');return make(7,undefined,undefined,undefined,min,max);}
+        ratchet(step,phase=0){value(step);if(!step)throw new RangeError('Zero ratchet interval');return make(8,undefined,undefined,undefined,step,value(phase));}
+        gear(ratio,phase=0){value(ratio);if(!ratio)throw new RangeError('Zero gear ratio');return make(9,undefined,undefined,undefined,ratio,value(phase));}
+        motor(speed,torque){return make(10,undefined,undefined,undefined,value(speed)).setMaxTorque(torque);}
+    }
+    pdg.ChipmunkFactories=ChipmunkFactories;
+    if(typeof module!=='undefined'&&module.exports)module.exports.ChipmunkFactories=ChipmunkFactories;
+    if(!pdg._chipmunkIncluded)return;
+    pdg.chipmunk=Object.freeze(new ChipmunkFactories(factoryToken));
+    if(typeof module!=='undefined' && module.exports)module.exports.chipmunk=pdg.chipmunk;
+})(typeof bindings!=='undefined'?bindings:pdg);
+// @pdg-class {"name":"ChipmunkConstraint","native":false,"constructible":false,"construction":{"kind":"factory","factory":"pdg.chipmunk.getConstraints"}}
+// @pdg-member {"name":"ChipmunkConstraint.activateBodies","type":"function","native":false,"params":[],"returns":"undefined"}
+// @pdg-member {"name":"ChipmunkConstraint.getAnchor","type":"function","native":false,"params":[],"returns":"object Offset","returns_contract":{"one_of":[{"type":"object Offset"},{"type":"undefined"}]}}
+// @pdg-member {"name":"ChipmunkConstraint.getErrorBias","type":"function","native":false,"params":[],"returns":"number"}
+// @pdg-member {"name":"ChipmunkConstraint.getGearInitialAngle","type":"function","native":false,"params":[],"returns":"number","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"ChipmunkConstraint.getGearRatio","type":"function","native":false,"params":[],"returns":"number","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"ChipmunkConstraint.getGrooveEnd","type":"function","native":false,"params":[],"returns":"object Offset","returns_contract":{"one_of":[{"type":"object Offset"},{"type":"undefined"}]}}
+// @pdg-member {"name":"ChipmunkConstraint.getGrooveStart","type":"function","native":false,"params":[],"returns":"object Offset","returns_contract":{"one_of":[{"type":"object Offset"},{"type":"undefined"}]}}
+// @pdg-member {"name":"ChipmunkConstraint.getImpulse","type":"function","native":false,"params":[],"returns":"number"}
+// @pdg-member {"name":"ChipmunkConstraint.getMaxAngle","type":"function","native":false,"params":[],"returns":"number","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"ChipmunkConstraint.getMaxBias","type":"function","native":false,"params":[],"returns":"number"}
+// @pdg-member {"name":"ChipmunkConstraint.getMaxForce","type":"function","native":false,"params":[],"returns":"number"}
+// @pdg-member {"name":"ChipmunkConstraint.getMinAngle","type":"function","native":false,"params":[],"returns":"number","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"ChipmunkConstraint.getMotorSpinRate","type":"function","native":false,"params":[],"returns":"number","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"ChipmunkConstraint.getOtherAnchor","type":"function","native":false,"params":[],"returns":"object Offset","returns_contract":{"one_of":[{"type":"object Offset"},{"type":"undefined"}]}}
+// @pdg-member {"name":"ChipmunkConstraint.getPinDist","type":"function","native":false,"params":[],"returns":"number","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"ChipmunkConstraint.getRatchetAngle","type":"function","native":false,"params":[],"returns":"number","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"ChipmunkConstraint.getRatchetInterval","type":"function","native":false,"params":[],"returns":"number","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"ChipmunkConstraint.getRatchetPhase","type":"function","native":false,"params":[],"returns":"number","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"ChipmunkConstraint.getRotarySpringRestAngle","type":"function","native":false,"params":[],"returns":"number","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"ChipmunkConstraint.getSlideMaxDist","type":"function","native":false,"params":[],"returns":"number","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"ChipmunkConstraint.getSlideMinDist","type":"function","native":false,"params":[],"returns":"number","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"ChipmunkConstraint.getSpringDamping","type":"function","native":false,"params":[],"returns":"number","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"ChipmunkConstraint.getSpringRestLength","type":"function","native":false,"params":[],"returns":"number","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"ChipmunkConstraint.getSpringStiffness","type":"function","native":false,"params":[],"returns":"number","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"ChipmunkConstraint.getType","type":"function","native":false,"params":[],"returns":"string"}
+// @pdg-member {"name":"ChipmunkConstraint.setAnchor","type":"function","native":false,"params":[{"name":"inAnchor","type":"object Offset"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setErrorBias","type":"function","native":false,"params":[{"name":"inErrorBias","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setGearInitialAngle","type":"function","native":false,"params":[{"name":"inGearInitialAngle","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setGearRatio","type":"function","native":false,"params":[{"name":"inGearRatio","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setGrooveEnd","type":"function","native":false,"params":[{"name":"inGrooveEnd","type":"object Offset"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setGrooveStart","type":"function","native":false,"params":[{"name":"inGrooveStart","type":"object Offset"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setMaxAngle","type":"function","native":false,"params":[{"name":"inMaxAngle","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setMaxBias","type":"function","native":false,"params":[{"name":"inMaxBias","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setMaxForce","type":"function","native":false,"params":[{"name":"inMaxForce","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setMinAngle","type":"function","native":false,"params":[{"name":"inMinAngle","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setMotorSpinRate","type":"function","native":false,"params":[{"name":"inMotorSpinRate","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setOtherAnchor","type":"function","native":false,"params":[{"name":"inOtherAnchor","type":"object Offset"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setPinDist","type":"function","native":false,"params":[{"name":"inPinDist","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setRatchetAngle","type":"function","native":false,"params":[{"name":"inRatchetAngle","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setRatchetInterval","type":"function","native":false,"params":[{"name":"inRatchetInterval","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setRatchetPhase","type":"function","native":false,"params":[{"name":"inRatchetPhase","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setRotarySpringRestAngle","type":"function","native":false,"params":[{"name":"inRotarySpringRestAngle","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setSlideMaxDist","type":"function","native":false,"params":[{"name":"inSlideMaxDist","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setSlideMinDist","type":"function","native":false,"params":[{"name":"inSlideMinDist","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setSpringDamping","type":"function","native":false,"params":[{"name":"inSpringDamping","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setSpringRestLength","type":"function","native":false,"params":[{"name":"inSpringRestLength","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkConstraint.setSpringStiffness","type":"function","native":false,"params":[{"name":"inSpringStiffness","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-class {"name":"ChipmunkSpace","native":false,"constructible":false,"construction":{"kind":"factory","factory":"pdg.chipmunk.getSpace"}}
+// @pdg-member {"name":"ChipmunkSpace.getCollisionBias","type":"function","native":false,"params":[],"returns":"number"}
+// @pdg-member {"name":"ChipmunkSpace.getCollisionPersistence","type":"function","native":false,"params":[],"returns":"number"}
+// @pdg-member {"name":"ChipmunkSpace.getCollisionSlop","type":"function","native":false,"params":[],"returns":"number"}
+// @pdg-member {"name":"ChipmunkSpace.getIdleSpeedThreshold","type":"function","native":false,"params":[],"returns":"number"}
+// @pdg-member {"name":"ChipmunkSpace.getSleepTimeThreshold","type":"function","native":false,"params":[],"returns":"number"}
+// @pdg-member {"name":"ChipmunkSpace.reindexStatic","type":"function","native":false,"params":[],"returns":"undefined"}
+// @pdg-member {"name":"ChipmunkSpace.setCollisionBias","type":"function","native":false,"params":[{"name":"inCollisionBias","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkSpace.setCollisionPersistence","type":"function","native":false,"params":[{"name":"inCollisionPersistence","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkSpace.setCollisionSlop","type":"function","native":false,"params":[{"name":"inCollisionSlop","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkSpace.setIdleSpeedThreshold","type":"function","native":false,"params":[{"name":"inIdleSpeedThreshold","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkSpace.setSleepTimeThreshold","type":"function","native":false,"params":[{"name":"inSleepTimeThreshold","type":"number"}],"returns":"this","returns_contract":{"type":"this"}}
+// @pdg-member {"name":"ChipmunkSpace.step","type":"function","native":false,"params":[{"name":"dt","type":"number"}],"returns":"undefined"}
+// @pdg-member {"name":"ChipmunkSpace.useSpatialHash","type":"function","native":false,"params":[{"name":"dim","type":"number"},{"name":"count","type":"number int"}],"returns":"undefined"}
+// @pdg-member {"name":"ChipmunkConstraint.getBodyA","type":"function","native":false,"params":[],"returns":"object PhysicsBody"}
+// @pdg-member {"name":"ChipmunkConstraint.getBodyB","type":"function","native":false,"params":[],"returns":"object PhysicsBody"}
+// @pdg-member {"name":"ChipmunkFactories.getConstraints","type":"function","native":false,"params":[{"name":"joint","type":"object Joint"}],"returns":"array","returns_contract":{"items":{"type":"object ChipmunkConstraint"}}}
+// @pdg-member {"name":"ChipmunkFactories.getSpace","type":"function","native":false,"params":[{"name":"layer","type":"object SpriteLayer"}],"returns":"object ChipmunkSpace","returns_contract":{"type":"object ChipmunkSpace","nullable":true}}
+// @pdg-class {"name": "ChipmunkFactories", "native": false, "constructible": false, "construction": {"kind": "singleton", "access": "pdg.chipmunk"}}
+// @pdg-member {"name": "pdg.chipmunk", "type": "object ChipmunkFactories", "native": false, "readonly": true, "value_contract": {"one_of": [{"type": "object ChipmunkFactories"}, {"type": "undefined"}]}}
+// @pdg-member {"name": "ChipmunkFactories.pinJoint", "type": "function", "native": false, "params": [{"name": "anchorA", "type": "object Point"}, {"name": "anchorB", "type": "object Point"}], "returns": "object JointAttributes"}
+// @pdg-member {"name": "ChipmunkFactories.slideJoint", "type": "function", "native": false, "params": [{"name": "anchorA", "type": "object Point"}, {"name": "anchorB", "type": "object Point"}, {"name": "minimum", "type": "number"}, {"name": "maximum", "type": "number"}], "returns": "object JointAttributes"}
+// @pdg-member {"name": "ChipmunkFactories.pivotJoint", "type": "function", "native": false, "params": [{"name": "anchorA", "type": "object Point"}, {"name": "anchorB", "type": "object Point"}], "returns": "object JointAttributes"}
+// @pdg-member {"name": "ChipmunkFactories.grooveJoint", "type": "function", "native": false, "params": [{"name": "start", "type": "object Point"}, {"name": "end", "type": "object Point"}, {"name": "anchorB", "type": "object Point"}], "returns": "object JointAttributes"}
+// @pdg-member {"name": "ChipmunkFactories.springJoint", "type": "function", "native": false, "params": [{"name": "anchorA", "type": "object Point"}, {"name": "anchorB", "type": "object Point"}, {"name": "restLength", "type": "number"}, {"name": "stiffness", "type": "number"}, {"name": "damping", "type": "number"}], "returns": "object JointAttributes"}
+// @pdg-member {"name": "ChipmunkFactories.rotarySpring", "type": "function", "native": false, "params": [{"name": "restAngle", "type": "number"}, {"name": "stiffness", "type": "number"}, {"name": "damping", "type": "number"}], "returns": "object JointAttributes"}
+// @pdg-member {"name": "ChipmunkFactories.rotaryLimit", "type": "function", "native": false, "params": [{"name": "minimum", "type": "number"}, {"name": "maximum", "type": "number"}], "returns": "object JointAttributes"}
+// @pdg-member {"name": "ChipmunkFactories.ratchet", "type": "function", "native": false, "params": [{"name": "interval", "type": "number"}, {"name": "phase", "type": "number", "optional": true}], "returns": "object JointAttributes"}
+// @pdg-member {"name": "ChipmunkFactories.gear", "type": "function", "native": false, "params": [{"name": "ratio", "type": "number"}, {"name": "phase", "type": "number", "optional": true}], "returns": "object JointAttributes"}
+// @pdg-member {"name": "ChipmunkFactories.motor", "type": "function", "native": false, "params": [{"name": "speed", "type": "number"}, {"name": "maxTorque", "type": "number"}], "returns": "object JointAttributes"}
+// @pdg-member {"name":"pdg._chipmunkIncluded","type":"number","readonly":true,"native_binding":{"symbol":"pdg::chipmunkIncluded","browser":{"generate":true}},"internal":true}
+(function(pdg){
+    if(!pdg.Sprite||!pdg.IKController||!pdg._solverFABRIK)return;
+    const owners=new WeakMap();
+    const finite=v=>{if(typeof v!=='number'||!Number.isFinite(v))throw new TypeError('Expected a finite IK number');return v;};
+    function frame(t){return [finite(t.x),finite(t.y),finite(t.rotation),finite(t.scaleX===undefined?1:t.scaleX),finite(t.scaleY===undefined?1:t.scaleY)];}
+    function encode(input){if(!input||!Array.isArray(input.transforms)||!input.target||!Array.isArray(input.minimum)||!Array.isArray(input.maximum))throw new TypeError('Expected IK solver input');const n=input.transforms.length;if(n<2||n>256||input.minimum.length!==n-1||input.maximum.length!==n-1)throw new RangeError('Invalid IK chain size');const o=input.options||{};return [2,n,finite(input.target.x),finite(input.target.y),finite(o.tolerance===undefined?.01:o.tolerance),finite(o.maxIterations===undefined?64:o.maxIterations),finite(o.bendDirection===undefined?0:o.bendDirection),...frame(input.parent),...input.transforms.flatMap(frame),...input.minimum.map(finite),...input.maximum.map(finite)];}
+    function decode(v){let i=2;const n=v[1],target={x:v[i++],y:v[i++]},options={tolerance:v[i++],maxIterations:v[i++],bendDirection:v[0]>=2?v[i++]:0};const f=()=>({x:v[i++],y:v[i++],rotation:v[i++],scaleX:v[i++],scaleY:v[i++]});const parent=f(),transforms=[];for(let k=0;k<n;++k)transforms.push(f());const minimum=v.slice(i,i+n-1);i+=n-1;const maximum=v.slice(i,i+n-1);return {transforms,parent,target,minimum,maximum,locked:minimum.map((x,k)=>x===maximum[k]),options};}
+    function result(v){return {rotations:v.slice(1),iterations:v[0]};}
+    function output(r){if(!r||!Array.isArray(r.rotations))throw new TypeError('IK solver must return rotations');return [finite(r.iterations===undefined?0:r.iterations),...r.rotations.map(finite)];}
+    const space=s=>{if(s===undefined||s==='world')return 2;if(s==='sprite'||s==='rig')return 1;if(s==='local')return 0;if(!Number.isInteger(s)||s<0||s>2)throw new RangeError('Invalid IK target space');return s;};
+    const builtinSolver=function(input){return result(invokePrivateBinding(pdg, "_solverFABRIK", encode(input)));};
+    pdg.solverFABRIK=builtinSolver;
+    const ccdSolver=function(input){return result(invokePrivateBinding(pdg,"_solverCCDIK",encode(input)));};
+    pdg.solverCCDIK=ccdSolver;
+    pdg.Sprite.prototype.createIK=function(chain,solver=pdg.solverFABRIK,options={}){
+        if(!Array.isArray(chain)||chain.length<2||chain.length>256)throw new TypeError('Expected a root-to-tip IK chain');if(typeof solver!=='function')throw new TypeError('Expected an IK solver function');if(!options||typeof options!=='object')throw new TypeError('Expected IK options');for(const key of Object.keys(options))if(key!=='tolerance'&&key!=='maxIterations'&&key!=='bendDirection')throw new TypeError('Unknown IK option: '+key);
+        const parts=chain.map(item=>{if(pdg.Bone&&item instanceof pdg.Bone)return this.findPart(this.getAnimationBoneNames()[rigBoneId(this,item)]);return typeof item==='string'?this.findPart(item):item;});if(parts.some(part=>!part||!(part instanceof pdg.Part)||part.getSprite()!==this))throw new TypeError('IK chain Parts must belong to this Sprite');
+        const tolerance=options.tolerance===undefined?.01:finite(options.tolerance),iterations=options.maxIterations===undefined?64:finite(options.maxIterations);if(tolerance<=0||!Number.isInteger(iterations)||iterations<1||iterations>256)throw new RangeError('Invalid IK solver options');
+        const bend=options.bendDirection===undefined?0:finite(options.bendDirection);if(!Number.isInteger(bend)||bend<-1||bend>1)throw new RangeError('Invalid IK bend direction');
+        const callback=packet=>{
+            if(!inbrowser)return output(solver(decode(packet)));
+            // Translate script failures into native exceptions that the IK
+            // controller can record without publishing a partial pose.
+            try{return {value:output(solver(decode(packet)))};}
+            catch(error){return {error:String(error && error.message || error)};}
+        };
+        const controller=invokePrivateBinding(this, "_createIK", [tolerance,iterations,bend,...parts.map(part=>part.getId())],callback,solver===builtinSolver?1:solver===ccdSolver?2:0);owners.set(controller,this);return controller;
+    };
+    pdg.Sprite.prototype.getIKControllers=function(){const out=[];for(let i=0;i<invokePrivateBinding(this, "_getIKControllerCount");++i){const controller=invokePrivateBinding(this, "_getIKController", i);owners.set(controller,this);out.push(controller);}return out;};
+    const proto=pdg.IKController.prototype;
+    proto.setTarget=function(target,targetSpace){if(!target)throw new TypeError('Expected IK target');invokePrivateBinding(this, "_control", 1,[finite(target.x),finite(target.y),space(targetSpace)]);return this;};
+    proto.clearTarget=function(recoverySeconds=.5){invokePrivateBinding(this, "_control", 2,[finite(recoverySeconds)]);return this;};
+    proto.setInfluence=function(influence){invokePrivateBinding(this, "_control", 3,[finite(influence)]);return this;};
+    proto.getInfluence=function(){return invokePrivateBinding(this, "_control", 5,[])[1];};
+    proto.setEnabled=function(value){if(typeof value!=='boolean')throw new TypeError('Expected enabled boolean');invokePrivateBinding(this, "_control", 4,[Number(value)]);return this;};
+    proto.isEnabled=function(){return !!invokePrivateBinding(this, "_control", 5,[])[0];};
+    proto.solve=function(){invokePrivateBinding(this, "_control", 7,[]);return this.getResult();};
+    proto.getResult=function(){const v=invokePrivateBinding(this, "_control", 0,[]);return {positionError:v[0],iterations:v[1],reached:!!v[2],limited:!!v[3],blocked:!!v[4],actualError:v[5]};};
+    proto.getChain=function(){const owner=owners.get(this);if(!owner)return [];return invokePrivateBinding(this, "_control", 6,[]).map(id=>owner.getPart(id));};
+    const dispose=proto.dispose;proto.dispose=function(){dispose.call(this);owners.delete(this);};
+    if(typeof module!=='undefined'&&module.exports){module.exports.solverFABRIK=pdg.solverFABRIK;module.exports.solverCCDIK=pdg.solverCCDIK;module.exports.IKController=pdg.IKController;}
+})(typeof bindings!=='undefined'?bindings:pdg);
+// @pdg-schema {"name":"IKOptions","value":{"kind":"record","fields":{"tolerance":{"type":"number","optional":true},"maxIterations":{"type":"number int","optional":true},"bendDirection":{"type":"number int","optional":true}}}}
+// @pdg-schema {"name":"IKSolverInput","value":{"kind":"record","fields":{"transforms":{"items":{"schema":"AnimationTransform"}},"parent":{"schema":"AnimationTransform"},"target":{"schema":"XY"},"minimum":{"items":{"type":"number"}},"maximum":{"items":{"type":"number"}},"locked":{"items":{"type":"boolean"}},"options":{"schema":"IKOptions"}}}}
+// @pdg-schema {"name":"IKSolverOutput","value":{"kind":"record","fields":{"rotations":{"items":{"type":"number"}},"iterations":{"type":"number int","optional":true}}}}
+// @pdg-schema {"name":"IKSolverCallback","value":{"kind":"callback","params":[{"name":"input","schema":"IKSolverInput"}],"returns":{"schema":"IKSolverOutput"},"synchronous":true}}
+// @pdg-schema {"name":"IKResult","value":{"kind":"record","fields":{"actualError":{"type":"number"},"positionError":{"type":"number"},"iterations":{"type":"number int"},"reached":{"type":"boolean"},"limited":{"type":"boolean"},"blocked":{"type":"boolean"}}}}
+// @pdg-member {"name":"pdg.solverFABRIK","type":"function","native":false,"params":[{"name":"input","type":"object","contract":{"schema":"IKSolverInput"}}],"returns":"object","returns_contract":{"schema":"IKSolverOutput"}}
+// @pdg-member {"name":"pdg.solverCCDIK","type":"function","native":false,"params":[{"name":"input","type":"object","contract":{"schema":"IKSolverInput"}}],"returns":"object","returns_contract":{"schema":"IKSolverOutput"}}
+// @pdg-member {"name":"Sprite.createIK","type":"function","native":false,"params":[{"name":"chain","type":"object","contract":{"items":{"one_of":[{"type":"object Part"},{"type":"object Bone"},{"type":"string"}]}}},{"name":"solver","type":"function","optional":true,"contract":{"schema":"IKSolverCallback"}},{"name":"options","type":"object","optional":true,"contract":{"schema":"IKOptions"}}],"returns":"object IKController"}
+// @pdg-member {"name": "IKController.setTarget", "type": "function", "native": false, "params": [{"name": "target", "type": "object Point"}, {"name": "space", "type": "number int", "optional": true, "contract": {"schema": "IKTargetSpace"}}], "returns": "this"}
+// @pdg-member {"name":"IKController.clearTarget","type":"function","native":false,"params":[{"name":"recoverySeconds","type":"number","optional":true,"default_value":"0.5"}],"returns":"this"}
+// @pdg-member {"name":"IKController.setInfluence","type":"function","native":false,"params":[{"name":"influence","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"IKController.getInfluence","type":"function","native":false,"params":[],"returns":"number"}
+// @pdg-member {"name":"IKController.setEnabled","type":"function","native":false,"params":[{"name":"enabled","type":"boolean"}],"returns":"this"}
+// @pdg-member {"name":"IKController.isEnabled","type":"function","native":false,"params":[],"returns":"boolean"}
+// @pdg-member {"name":"IKController.getResult","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"schema":"IKResult"}}
+// @pdg-member {"name": "IKController.getChain", "type": "function", "native": false, "params": [], "returns": "object", "returns_contract": {"items": {"type": "object Part"}}}
+// @pdg-member {"name":"IKController.solve","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"schema":"IKResult"}}
+// @pdg-member {"name": "Sprite.getIKControllers", "type": "function", "native": false, "params": [], "returns": "object", "returns_contract": {"items": {"type": "object IKController"}}}
+// @pdg-schema {"name":"IKTargetSpace","value":{"kind":"alias","value":{"one_of":[{"type":"number int"},{"literal":"world"},{"literal":"sprite"},{"literal":"rig"},{"literal":"local"}]}}}
+
+// @pdg-class {"name":"JiggleAttributes","type":"class"}
+// @pdg-member {"name":"JiggleAttributes.JiggleAttributes","type":"constructor","native":false,"params":[{"name":"source","type":"object JiggleAttributes","optional":true}]}
+// @pdg-member {"name":"JiggleAttributes.setLag","type":"function","native":false,"params":[{"name":"seconds","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"JiggleAttributes.setTremor","type":"function","native":false,"params":[{"name":"amplitude","type":"number"},{"name":"frequency","type":"number","default_value":"8","optional":true}],"returns":"this"}
+// @pdg-member {"name":"JiggleAttributes.setImprecision","type":"function","native":false,"params":[{"name":"amplitude","type":"number"},{"name":"correctionRate","type":"number","default_value":"4","optional":true}],"returns":"this"}
+// @pdg-member {"name":"JiggleAttributes.setCorrectionRate","type":"function","native":false,"params":[{"name":"perSecond","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"JiggleAttributes.setSeed","type":"function","native":false,"params":[{"name":"seed","type":"number uint"}],"returns":"this"}
+// @pdg-member {"name":"JiggleAttributes.setEnabled","type":"function","native":false,"params":[{"name":"enabled","type":"boolean"}],"returns":"this"}
+// @pdg-member {"name":"JiggleAttributes.getLag","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JiggleAttributes.getTremor","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JiggleAttributes.getTremorFrequency","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JiggleAttributes.getImprecision","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JiggleAttributes.getCorrectionRate","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JiggleAttributes.getSeed","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"number"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JiggleAttributes.getEnabled","type":"function","native":false,"params":[],"returns":"object","returns_contract":{"one_of":[{"type":"boolean"},{"type":"undefined"}]}}
+// @pdg-member {"name":"JiggleAttributes.clone","type":"function","native":false,"params":[],"returns":"object JiggleAttributes"}
+// @pdg-member {"name":"JointAttributes.setJiggle","type":"function","native":false,"params":[{"name":"settings","type":"object JiggleAttributes"},{"name":"coordinate","type":"string","default_value":"undefined","optional":true}],"returns":"this"}
+// @pdg-member {"name":"JointAttributes.getJiggle","type":"function","native":false,"params":[{"name":"coordinate","type":"string","default_value":"undefined","optional":true}],"returns":"object JiggleAttributes","returns_contract":{"one_of":[{"type":"object JiggleAttributes"},{"type":"undefined"}]}}
+// @pdg-member {"name":"Joint.resetJiggle","type":"function","native":false,"params":[],"returns":"this"}
+
+// @pdg-member {"name":"Joint.setLag","type":"function","native":false,"params":[{"name":"seconds","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"Joint.setTremor","type":"function","native":false,"params":[{"name":"amplitude","type":"number"},{"name":"frequency","type":"number","optional":true,"default_value":"8"}],"returns":"this"}
+// @pdg-member {"name":"Joint.setImprecision","type":"function","native":false,"params":[{"name":"amplitude","type":"number"},{"name":"correctionRate","type":"number","optional":true,"default_value":"4"}],"returns":"this"}
+// @pdg-member {"name":"Joint.setCorrectionRate","type":"function","native":false,"params":[{"name":"perSecond","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"Joint.setJiggleSeed","type":"function","native":false,"params":[{"name":"seed","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"Joint.setJiggleEnabled","type":"function","native":false,"params":[{"name":"enabled","type":"boolean"}],"returns":"this"}
+
+// @pdg-schema {"name":"SpriteIKTargetEvent","value":{"kind":"record","extends":["SpriteAnimationEvent"],"fields":{"partId":{"type":"number"},"targetX":{"type":"number"},"targetY":{"type":"number"},"positionError":{"type":"number"},"reason":{"type":"number"}}}}
+// @pdg-schema {"name":"SpriteIKTargetEventCallback","value":{"kind":"callback","params":[{"name":"event","schema":"SpriteIKTargetEvent"}],"returns":{"type":"boolean"},"synchronous":true}}
+// @pdg-contract {"name":"Sprite.onIKTargetReached","value":{"params":{"func":{"schema":"SpriteIKTargetEventCallback"}}}}
+// @pdg-contract {"name":"Sprite.onIKTargetObstructed","value":{"params":{"func":{"schema":"SpriteIKTargetEventCallback"}}}}
+
+// Handle references are normalized before crossing native/backend boundaries.
+(function(){
+    const proto=bindings.Sprite.prototype;
+    for(const name of ['getBone','getPart','findPart']){
+        const native=proto[name];if(!native)continue;
+        proto[name]=function(value){
+            if(bindings.Part && value instanceof bindings.Part){
+                if(value.getSprite()!==this)throw new TypeError('Part must belong to this Sprite');
+                if(name!=='getBone')return value;
+            }
+            if((bindings.Bone&&value instanceof bindings.Bone)||(bindings.Part&&value instanceof bindings.Part)){
+                const id=rigBoneId(this,value);
+                if(name==='getBone')return native.call(this,id);
+                return this.findPart(this.getAnimationBoneNames()[id]);
+            }
+            return native.call(this,value);
+        };
+    }
+    for(const name of ['getAnimationBoneTransform','setAnimationBoneTransform']){
+        const native=proto[name];if(!native)continue;
+        proto[name]=function(value,...args){
+            if(typeof value!=='string')value=this.getAnimationBoneNames()[rigBoneId(this,value)];
+            return native.call(this,value,...args);
+        };
+    }
+    const bind=bindings.Part.prototype.bindToBone;
+    bindings.Part.prototype.bindToBone=function(value){
+        if(value!==bindings.boneId_None)value=rigBoneId(this.getSprite(),value);
+        return bind.call(this,value);
+    };
+})();
+
+// Physics command recorders retain a selector, never a live body.
+(function(pdg){
+    if(!pdg.AnimationScript)return;
+    const token={},owners=new WeakMap(),recorders=new WeakMap();
+    const finite=value=>{if(typeof value!=='number'||!Number.isFinite(value))throw new TypeError('Expected a finite physics number');return value;};
+    const xy=value=>{if(!value||typeof value!=='object')throw new TypeError('Expected coordinates');return [finite(value.x),finite(value.y)];};
+    class PhysicsScript {
+        constructor(key,recorder){if(key!==token)throw new TypeError('Use script.physics');owners.set(this,recorder);}
+    }
+    function record(recorder,operation,values){const owner=owners.get(recorder);if(!owner)throw new TypeError('Expected PhysicsScript');invokePrivateBinding(owner,'_recordPhysics',operation,values);return recorder;}
+    PhysicsScript.prototype.setMode=function(value){return record(this,0,[finite(value)]);};
+    PhysicsScript.prototype.setMass=function(value){return record(this,1,[finite(value)]);};
+    PhysicsScript.prototype.setMomentOfInertia=function(value){return record(this,2,[finite(value)]);};
+    PhysicsScript.prototype.setLinearDamping=function(value){return record(this,3,[finite(value)]);};
+    PhysicsScript.prototype.setAngularDamping=function(value){return record(this,4,[finite(value)]);};
+    PhysicsScript.prototype.setFriction=function(value){return record(this,5,[finite(value)]);};
+    PhysicsScript.prototype.setRestitution=function(value){return record(this,6,[finite(value)]);};
+    PhysicsScript.prototype.setVelocity=function(velocity,y){return record(this,7,typeof velocity==='number'?[finite(velocity),finite(y)]:xy(velocity));};
+    PhysicsScript.prototype.setSpeed=function(value){return record(this,8,[finite(value)]);};
+    PhysicsScript.prototype.setVelocityInRadians=function(speed,direction){return record(this,9,[finite(speed),finite(direction)]);};
+    PhysicsScript.prototype.setAngularVelocity=function(value){return record(this,10,[finite(value)]);};
+    PhysicsScript.prototype.teleport=function(position,radians){return record(this,11,[...xy(position),finite(radians)]);};
+    PhysicsScript.prototype.applyImpulse=function(impulse,worldPoint){return record(this,12,worldPoint===undefined?xy(impulse):[...xy(impulse),...xy(worldPoint)]);};
+    PhysicsScript.prototype.applyAngularImpulse=function(impulse){return record(this,13,[finite(impulse)]);};
+    PhysicsScript.prototype.applyForce=function(force,durationSeconds,delaySeconds=0,worldPoint){return record(this,14,worldPoint===undefined?[...xy(force),finite(durationSeconds),finite(delaySeconds)]:[...xy(force),finite(durationSeconds),finite(delaySeconds),...xy(worldPoint)]);};
+    PhysicsScript.prototype.applyTorque=function(torque,durationSeconds,delaySeconds=0){return record(this,15,[finite(torque),finite(durationSeconds),finite(delaySeconds)]);};
+    PhysicsScript.prototype.addContinuousForce=function(force){return record(this,16,xy(force));};
+    PhysicsScript.prototype.addContinuousTorque=function(torque){return record(this,17,[finite(torque)]);};
+    PhysicsScript.prototype.stopAllForces=function(){return record(this,18,[]);};
+    PhysicsScript.prototype.stopMoving=function(){return record(this,19,[]);};
+    PhysicsScript.prototype.stopSpinning=function(){return record(this,20,[]);};
+    PhysicsScript.prototype.setDriveTarget=function(position,radians,maxForce,maxTorque,frequency=4,dampingRatio=1,direction=pdg.rotationDirection_Shortest){return record(this,21,[...xy(position),finite(radians),finite(maxForce),finite(maxTorque),finite(frequency),finite(dampingRatio),finite(direction)]);};
+    PhysicsScript.prototype.clearDrive=function(){return record(this,22,[]);};
+    PhysicsScript.prototype.setBreakAngularSpeed=function(radiansPerSecond){return record(this,23,[finite(radiansPerSecond)]);};
+    for(const name of ["wait","andThen","series","endSeries","batch","endBatch","repeat","endScript"])PhysicsScript.prototype[name]=function(...args){const owner=owners.get(this);owner[name](...args);return this;};
+    Object.defineProperty(pdg.AnimationScript.prototype,'physics',{get:function(){let recorder=recorders.get(this);if(!recorder){recorder=new PhysicsScript(token,this);recorders.set(this,recorder);}return recorder;}});
+    pdg.PhysicsScript=PhysicsScript;if(typeof module!=='undefined'&&module.exports)module.exports.PhysicsScript=PhysicsScript;
+})(bindings);
+// @pdg-class {"name":"PhysicsScript","native":false,"constructible":false,"construction":{"kind":"factory","factory":"AnimationScript.physics"}}
+// @pdg-member {"name":"AnimationScript.physics","type":"object PhysicsScript","readonly":true,"native":false}
+// @pdg-member {"name":"PhysicsScript.setMode","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.setMass","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.setMomentOfInertia","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.setLinearDamping","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.setAngularDamping","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.setFriction","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.setRestitution","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.setVelocity","type":"function","native":false,"params":[[{"name":"velocity","native_qualifiers":{"const":true,"indirection":"reference"},"type":"object Vector"}],[{"name":"xPerSecond","type":"number"},{"name":"yPerSecond","type":"number"}]],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.setSpeed","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.setVelocityInRadians","type":"function","native":false,"params":[{"name":"speed","type":"number"},{"name":"direction","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.setAngularVelocity","type":"function","native":false,"params":[{"name":"value","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.teleport","type":"function","native":false,"params":[{"name":"position","native_qualifiers":{"const":true,"indirection":"reference"},"type":"object Point"},{"name":"radians","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.applyImpulse","type":"function","native":false,"params":[[{"name":"impulse","native_qualifiers":{"const":true,"indirection":"reference"},"type":"object Vector"}],[{"name":"impulse","native_qualifiers":{"const":true,"indirection":"reference"},"type":"object Vector"},{"name":"worldPoint","native_qualifiers":{"const":true,"indirection":"reference"},"type":"object Point"}]],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.applyAngularImpulse","type":"function","native":false,"params":[{"name":"impulse","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.applyForce","type":"function","native":false,"params":[[{"name":"force","native_qualifiers":{"const":true,"indirection":"reference"},"type":"object Vector"},{"name":"durationSeconds","type":"number"},{"default_value":"0","name":"delaySeconds","optional":true,"type":"number"}],[{"name":"force","native_qualifiers":{"const":true,"indirection":"reference"},"type":"object Vector"},{"name":"durationSeconds","type":"number"},{"name":"delaySeconds","type":"number"},{"name":"worldPoint","native_qualifiers":{"const":true,"indirection":"reference"},"type":"object Point"}]],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.applyTorque","type":"function","native":false,"params":[{"name":"torque","type":"number"},{"name":"durationSeconds","type":"number"},{"default_value":"0","name":"delaySeconds","optional":true,"type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.addContinuousForce","type":"function","native":false,"params":[{"name":"force","native_qualifiers":{"const":true,"indirection":"reference"},"type":"object Vector"}],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.addContinuousTorque","type":"function","native":false,"params":[{"name":"torque","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.stopAllForces","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.stopMoving","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.stopSpinning","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.setDriveTarget","type":"function","native":false,"params":[{"name":"position","native_qualifiers":{"const":true,"indirection":"reference"},"type":"object Point"},{"name":"radians","type":"number"},{"name":"maxForce","type":"number"},{"name":"maxTorque","type":"number"},{"default_value":"4","name":"frequency","optional":true,"type":"number"},{"default_value":"1","name":"dampingRatio","optional":true,"type":"number"},{"default_value":"rotationDirection_Shortest","name":"direction","optional":true,"type":"number int"}],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.clearDrive","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.setBreakAngularSpeed","type":"function","native":false,"params":[[{"name":"radiansPerSecond","type":"number"}]],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.wait","type":"function","native":false,"params":[{"name":"durationSeconds","type":"number"}],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.andThen","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.series","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.endSeries","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.batch","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.endBatch","type":"function","native":false,"params":[],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.repeat","type":"function","native":false,"params":[[],[{"name":"additionalExecutions","type":"number int"}]],"returns":"this"}
+// @pdg-member {"name":"PhysicsScript.endScript","type":"function","native":false,"params":[],"returns":"this"}
+
+// Numeric application properties and spatial stagger share the native scheduler.
+(function(){
+    const roots=new Set([bindings,process.pdg,module.exports]);
+    const wrapped=new Set();
+    for(const root of roots) if(root) for(const name of ['Animated','AnimatedAttributes','Particle','ParticleEmitter','Sprite','SpriteLayer','TileLayer','Camera','Part','Bone','IKTarget','AnimationScript','Troupe','SoundEmitter','SoundGroup','Sound','SoundManager']) {
+        const type=root[name],prototype=type&&type.prototype;
+        if(!prototype || wrapped.has(prototype) || !Object.prototype.hasOwnProperty.call(prototype,'registerAnimatedValue'))continue;
+        wrapped.add(prototype);
+        const register=prototype.registerAnimatedValue,stagger=prototype.stagger;
+        prototype.registerAnimatedValue=function(name,object,property){
+            if(typeof object==='function' && typeof property==='function') return register.call(this,name,object,property);
+            if(!object || (typeof object!=='object' && typeof object!=='function') || typeof property!=='string' || !property) throw new TypeError('Expected a numeric object property or getter and setter');
+            return register.call(this,name,()=>object[property],value=>{'use strict';object[property]=value;});
+        };
+        prototype.stagger=function(seconds,options){
+            if(options===undefined)return stagger.call(this,seconds);
+            if(!options || typeof options!=='object' || Array.isArray(options))throw new TypeError('Expected stagger options');
+            const integer=(name,value)=>{if(!Number.isInteger(value)||value<0||value>1000000)throw new RangeError('Invalid stagger '+name);return value;};
+            const rows=integer('rows',options.rows===undefined?0:options.rows),columns=integer('columns',options.columns===undefined?0:options.columns);
+            const origin=options.origin===undefined?'first':options.origin;
+            let kind,index=0;
+            if(typeof origin==='number'){kind=3;index=integer('origin',origin);}
+            else {kind=['first','last','center'].indexOf(origin);if(kind<0)throw new RangeError('Invalid stagger origin');}
+            const easing=options.easing===undefined?root.linearTween:options.easing;
+            if(!Number.isInteger(easing))throw new TypeError('Expected stagger easing constant');
+            return invokePrivateBinding(this,'_staggerOptions',seconds,rows,columns,kind,index,easing);
+        };
+        hidePrivateBinding(prototype,'_staggerOptions');
+    }
+})();
+// @pdg-schema {"name":"StaggerOptions","value":{"kind":"record","fields":{"rows":{"type":"number","optional":true},"columns":{"type":"number","optional":true},"origin":{"one_of":[{"literal":"first"},{"literal":"last"},{"literal":"center"},{"type":"number"}],"optional":true},"easing":{"type":"number","optional":true}}}}
+// @pdg-member {"name":"Animated.stagger","native_binding":{"signature":"pdg::AnimatedBase&(double)"}}
+// Keep implementation transports off the application-facing objects/prototypes.
+(function(){
+    const methods={
+        SpriteLayer:['_getChipmunkSpace'],
+        TileLayer:['_getChipmunkSpace'],
+        Joint:['_getChipmunkConstraint','_command','_response','_break','_getNativeIdentity','_attachBodies','_getBodyA','_getBodyB'],
+        Gear:['_control','_getNativeIdentity'],
+        IKController:['_control','_getNativeIdentity'],
+        IKTarget:['_activate','_getNativeIdentity','_clearTarget','_setPhysicsMode','_setSpace'],
+        Troupe:['_recordAnimationCommand'],
+        AnimationScript:['_recordAnimationCommand','_recordPhysics','_getIKSelector','__getIKSelector'],
+        Part:['_readIK','_setIKTargetSimple','_bindToRigObject','_bindToSocket','_getJoint'],
+        PhysicsBody:['_createJoint','_getJoint'],
+        Sprite:['_createIK','_getIKControllerCount','_getIKController','_getRigObjectTransform','_setRigPhysicsRootMode'],
+        Bone:['_getJoint'],
+        JointAttributes:['_slot','_slotMotion','_nativeConstraint','_encode'],
+        BoneJointAttributes:['_encodeBone'],
+        JointIKChain:['_validate']
+    };
+    const roots=new Set([bindings,process.pdg,module.exports]);
+    for(const root of roots){
+        if(!root)continue;
+        for(const name of ['_createGear','_solverCCDIK','_solverFABRIK','_chipmunkIncluded','_restoreTroupe','_recordAnimationCommand'])hidePrivateBinding(root,name);
+        for(const [type,names] of Object.entries(methods)){
+            const constructor=root[type];if(!constructor)continue;
+            for(const name of names)hidePrivateBinding(constructor.prototype,name);
+        }
+        for(const [type,name] of [['JointAttributes','_decode'],['BoneJointAttributes','_decodeBone']])hidePrivateBinding(root[type],name);
+    }
+})();
+
+// @pdg-contract {"name":"Sprite.getBone","value":{"params":{"name":{"when_type":"string","one_of":[{"type":"string"},{"type":"object Bone"},{"type":"object Part"}]}}}}
+
+
+
+// @pdg-contract {"name":"Sprite.getPart","value":{"params":{"id":{"one_of":[{"type":"number uint"},{"type":"object Bone"},{"type":"object Part"}]}}}}
+
+
+
+// @pdg-contract {"name":"Part.bindToBone","value":{"params":{"boneId":{"one_of":[{"type":"string"},{"type":"number uint"},{"type":"object Bone"},{"type":"object Part"}]}}}}
+
+// @pdg-contract {"name":"Sprite.setRigPhysicsRoot","value":{"params":{"bone":{"when_type":"string","one_of":[{"type":"string"},{"type":"object Bone"},{"type":"object Part"}]}}}}
+
+// @pdg-contract {"name":"Sprite.setRigPhysicsMode","value":{"params":{"bone":{"when_type":"string","one_of":[{"type":"string"},{"type":"object Bone"},{"type":"object Part"}]}}}}
+
+// @pdg-contract {"name":"Sprite.getRigPhysicsMode","value":{"params":{"bone":{"when_type":"string","one_of":[{"type":"string"},{"type":"object Bone"},{"type":"object Part"}]}}}}
+
+// @pdg-schema {"name":"AnimatedValueGetter","value":{"kind":"callback","params":[],"returns":{"type":"number"},"synchronous":true}}
+// @pdg-schema {"name":"AnimatedValueSetter","value":{"kind":"callback","params":[{"name":"value","type":"number"}],"returns":{"type":"void"},"synchronous":true}}
+
+// Native procedural skeleton authoring. Names keep editor selections stable
+// across topology revisions, which deliberately invalidate Bone/IK handles.
+(function(pdg){
+    if(!pdg.Sprite || typeof pdg.Sprite.prototype._editProceduralBone!=='function')return;
+    const edit=pdg.Sprite.prototype._editProceduralBone;
+    hidePrivateBinding(pdg.Sprite.prototype,'_editProceduralBone');
+    function define(sprite,name,options,replace){
+        if(typeof name!=='string'||!name.length)throw new TypeError('Expected a nonempty bone name');
+        if(!options||typeof options!=='object'||Array.isArray(options))throw new TypeError('Expected a bone definition');
+        for(const key of Object.keys(options))if(!['parent','x','y','rotation','scaleX','scaleY','alpha','length'].includes(key))throw new TypeError('Unknown bone definition field: '+key);
+        let parent=options.parent;
+        if(parent instanceof pdg.Bone){if(parent.getSprite()!==sprite)throw new TypeError('Parent Bone belongs to another Sprite');parent=parent.getName();}
+        if(parent==null)parent='';
+        if(typeof parent!=='string')throw new TypeError('Expected a parent bone name or Bone');
+        const number=(key,fallback)=>{const value=options[key]===undefined?fallback:options[key];if(typeof value!=='number'||!Number.isFinite(value))throw new TypeError('Expected finite '+key);return value;};
+        return Reflect.apply(edit,sprite,[name,parent,number('x',0),number('y',0),number('rotation',0),number('scaleX',1),number('scaleY',1),number('alpha',1),number('length',0),replace]);
+    }
+    pdg.Sprite.prototype.createBone=function(name,options={}){return define(this,name,options,false);};
+    pdg.Sprite.prototype.setBoneDefinition=function(name,options){return define(this,name,options,true);};
+})(typeof bindings!=='undefined'?bindings:pdg);
+// @pdg-schema {"name":"ProceduralBoneOptions","value":{"kind":"record","fields":{"parent":{"one_of":[{"type":"string"},{"type":"object Bone"},{"type":"null"}],"optional":true},"x":{"type":"number","optional":true},"y":{"type":"number","optional":true},"rotation":{"type":"number","optional":true},"scaleX":{"type":"number","optional":true},"scaleY":{"type":"number","optional":true},"alpha":{"type":"number","optional":true},"length":{"type":"number","optional":true}}}}
+// @pdg-member {"name":"Sprite.createBone","type":"function","native":false,"params":[{"name":"name","type":"string"},{"name":"options","type":"object","contract":{"schema":"ProceduralBoneOptions"},"optional":true}],"returns":"object Bone"}
+// @pdg-member {"name":"Sprite.setBoneDefinition","type":"function","native":false,"params":[{"name":"name","type":"string"},{"name":"options","type":"object","contract":{"schema":"ProceduralBoneOptions"}}],"returns":"object Bone"}
+
+// Independent rig definitions use the same optional-owner pattern as physics.
+(function(pdg){
+    if(!pdg.AnimationRig || !pdg.Sprite)return;
+    const rawRead=pdg.Sprite.prototype._readRig,edit=pdg.AnimationRig.prototype._editBone,setup=pdg.Sprite.prototype.setupRig;
+    const retain=value=>inbrowser?require('pdg_em_runtime').canonicalRetained(pdg,value):value;
+    const read=function(){return retain(rawRead.call(this));};
+    pdg.Sprite.prototype.setupRig=function(source){if(source!==undefined && !(source instanceof pdg.AnimationRig))throw new TypeError('Expected AnimationRig or NoRig');return retain(setup.call(this,source));};
+    for(const name of ['serialize','deserialize','getSerializedSize']){const native=pdg.AnimationRig.prototype[name];pdg.AnimationRig.prototype[name]=function(stream){const Stream=name==='deserialize'?pdg.Deserializer:pdg.Serializer;if(!(stream instanceof Stream))throw new TypeError('Expected '+(name==='deserialize'?'Deserializer':'Serializer'));return native.call(this,stream);};}
+    const noRig=read.call(new pdg.Sprite());
+    for(const root of new Set([pdg,typeof module!=='undefined'?module.exports:null,typeof process!=='undefined'?process.pdg:null]))if(root)Object.defineProperty(root,'NoRig',{value:noRig,enumerable:true});
+    Object.defineProperty(pdg.AnimationRig,'NoRig',{value:noRig,enumerable:true});
+    Object.defineProperty(pdg.Sprite.prototype,'rig',{get:function(){return read.call(this);},enumerable:true});
+    function define(rig,name,options,replace){
+        if(typeof name!=='string'||!name)throw new TypeError('Expected a nonempty Bone name');
+        if(!options||typeof options!=='object'||Array.isArray(options))throw new TypeError('Expected Bone definition options');
+        for(const key of Object.keys(options))if(!['parent','x','y','rotation','scaleX','scaleY','alpha','length'].includes(key))throw new TypeError('Unknown Bone definition field: '+key);
+        const parent=options.parent==null?'':options.parent;if(typeof parent!=='string')throw new TypeError('Expected parent Bone name or null');
+        const number=(key,fallback)=>{const v=options[key]===undefined?fallback:options[key];if(typeof v!=='number'||!Number.isFinite(v))throw new TypeError('Expected finite '+key);return v;};
+        return Reflect.apply(edit,rig,[name,parent,number('x',0),number('y',0),number('rotation',0),number('scaleX',1),number('scaleY',1),number('alpha',1),number('length',0),replace]);
+    }
+    pdg.AnimationRig.prototype.createBone=function(name,options={}){return define(this,name,options,false);};
+    pdg.AnimationRig.prototype.setBoneDefinition=function(name,options){return define(this,name,options,true);};
+    const definition=pdg.AnimationRig.prototype.getBoneDefinition;
+    pdg.AnimationRig.prototype.getBoneDefinition=function(name){const result=definition.call(this,name);if(result.parent==='')result.parent=null;return result;};
+    hidePrivateBinding(pdg.Sprite.prototype,'_readRig');hidePrivateBinding(pdg.AnimationRig.prototype,'_editBone');hidePrivateBinding(pdg.AnimationRig.prototype,'_getNativeIdentity');
+})(typeof bindings!=='undefined'?bindings:pdg);
+// @pdg-member {"name":"pdg.NoRig","type":"object AnimationRig","readonly":true}
+// @pdg-member {"name":"AnimationRig.NoRig","type":"object AnimationRig","readonly":true,"static":true}
+// @pdg-member {"name":"Sprite.rig","type":"object AnimationRig","readonly":true}
+// @pdg-schema {"name":"RigBoneOptions","value":{"kind":"record","fields":{"parent":{"one_of":[{"type":"string"},{"type":"null"}],"optional":true},"x":{"type":"number","optional":true},"y":{"type":"number","optional":true},"rotation":{"type":"number","optional":true},"scaleX":{"type":"number","optional":true},"scaleY":{"type":"number","optional":true},"alpha":{"type":"number","optional":true},"length":{"type":"number","optional":true}}}}
+// @pdg-member {"name":"AnimationRig.createBone","type":"function","native":false,"params":[{"name":"name","type":"string"},{"name":"options","type":"object","contract":{"schema":"RigBoneOptions"},"optional":true}],"returns":"this"}
+// @pdg-member {"name":"AnimationRig.setBoneDefinition","type":"function","native":false,"params":[{"name":"name","type":"string"},{"name":"options","type":"object","contract":{"schema":"RigBoneOptions"}}],"returns":"this"}
+// @pdg-contract {"name":"AnimationRig.getBoneNames","value":{"returns":{"items":{"type":"string"}}}}
+// @pdg-contract {"name":"AnimationRig.getBoneDefinition","value":{"returns":{"schema":"RigBoneDefinition"}}}
+// @pdg-schema {"name":"RigBoneDefinition","value":{"kind":"record","fields":{"x":{"type":"number"},"y":{"type":"number"},"rotation":{"type":"number"},"scaleX":{"type":"number"},"scaleY":{"type":"number"},"alpha":{"type":"number"},"length":{"type":"number"},"parent":{"one_of":[{"type":"string"},{"type":"null"}]}}}}
+
+// @pdg-member {"name":"ElementRef.animator","type":"object ElementController","readonly":true,"native":false,"brief":"The element's canonical geometry, appearance and transform controller."}
+// @pdg-schema {"name":"MorphPreparationOptions","value":{"kind":"record","fields":{"maxPoints":{"type":"number uint","optional":true},"landmarks":{"type":"array","items":{"type":"array","items":{"type":"number uint"}},"optional":true}}}}
+// @pdg-member {"name":"pdg.prepareMorph","type":"function","native":false,"brief":"Prepare compatible exact-outline polygon forms once before playback.","params":[{"name":"polygons","type":"array","contract":{"type":"array","items":{"type":"object Polygon"}}},{"name":"options","type":"object","optional":true,"contract":{"schema":"MorphPreparationOptions"}}],"returns":"array","returns_contract":{"type":"array","items":{"type":"object Polygon"}}}
+// @pdg-contract {"name":"ElementController.morph","value":{"params":{"target":{"one_of":[{"type":"object Polygon"},{"type":"object ElementRef"},{"type":"object ElementController"}]}}}}

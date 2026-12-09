@@ -14,7 +14,7 @@ const profile=fs.mkdtempSync(path.join(os.tmpdir(),'pdg-ui-chrome-'));
 const certificateSPKI = process.argv.find(arg=>arg.startsWith('--certificate-spki='));
 const headed = process.argv.includes('--headed');
 const uncapped = process.argv.includes('--perf-uncapped');
-const chrome=spawn(browser,[...(certificateSPKI ? ['--ignore-certificate-errors-spki-list='+certificateSPKI.slice('--certificate-spki='.length)] : []),...(headed ? [] : ['--headless=new','--enable-unsafe-swiftshader']), '--remote-debugging-pipe',
+const chrome=spawn(browser,[...(process.argv.includes('--audio-no-gesture')?['--autoplay-policy=no-user-gesture-required']:process.argv.includes('--audio-gesture-required')?['--autoplay-policy=document-user-activation-required']:[]),...(certificateSPKI ? ['--ignore-certificate-errors-spki-list='+certificateSPKI.slice('--certificate-spki='.length)] : []),...(headed ? [] : ['--headless=new','--enable-unsafe-swiftshader']), '--remote-debugging-pipe',
     ...(uncapped ? ['--disable-frame-rate-limit','--disable-gpu-vsync',
         '--disable-extensions','--disable-component-extensions-with-background-pages'] : []),
     '--user-data-dir='+profile,'--no-first-run','--no-default-browser-check',
@@ -22,6 +22,7 @@ const chrome=spawn(browser,[...(certificateSPKI ? ['--ignore-certificate-errors-
     '--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','about:blank'],
     {stdio:['ignore','ignore','pipe','pipe','pipe']});
 let sequence=0,buffer='',browserError='';
+const uncaughtExceptions=[];
 const pending=new Map();
 chrome.stderr.on('data',chunk=>{browserError=(browserError+chunk).slice(-4000);});
 function rejectPending(error) {
@@ -43,6 +44,10 @@ chrome.stdio[4].on('data',chunk=>{
         const message=JSON.parse(buffer.slice(0,end));buffer=buffer.slice(end+1);
         if(message.method==='Runtime.consoleAPICalled' && message.params.type==='error')
             console.error(message.params.args.map(arg=>arg.description || arg.value).join(' '));
+        if(message.method==='Runtime.exceptionThrown') {
+            const error=message.params.exceptionDetails.exception?.description || message.params.exceptionDetails.text;
+            uncaughtExceptions.push(error);console.error(error);
+        }
         const call=pending.get(message.id);
         if(!call)continue;
         pending.delete(message.id);clearTimeout(call.timer);
@@ -107,13 +112,19 @@ async function run() {
         }
     }
     let result;
+    if (resultId === 'pdg-audio-lifecycle') {
+        result = await require('./audio_lifecycle_check')({evaluate,pageCall,delay});
+        if(uncaughtExceptions.length)throw Error(uncaughtExceptions.join('\n'));
+        fs.writeFileSync(report,JSON.stringify(result,null,2)+'\n');
+        console.log(JSON.stringify(result));return;
+    }
     if (resultId === 'pdg-camera-frames') {
         result = await require('./camera_frames_check')({evaluate,pageCall,delay,report,url});
         fs.writeFileSync(report,JSON.stringify(result,null,2));
         console.log(JSON.stringify(result));return;
     }
     if (resultId === 'pdg-visual-controls' || resultId === 'pdg-mvc-gallery') {
-        result = await require(resultId === 'pdg-mvc-gallery' ? './mvc_gallery_check' : './visual_controls_check')({evaluate, pageCall, delay, url});
+        result = await require(resultId === 'pdg-mvc-gallery' ? './mvc_gallery_check' : './visual_controls_check')({evaluate, pageCall, delay, url, report});
         fs.writeFileSync(report, JSON.stringify(result, null, 2));
         console.log(JSON.stringify(result));
         return;
@@ -136,8 +147,28 @@ async function run() {
             particleShot=true;
         }
     }
+    if(process.env.PDG_TEST_API_INVENTORY){
+        const api=await evaluate('window.pdg && window.pdg.getInterfaceMetadata()');
+        if(!api || !Array.isArray(api.interface))throw Error('Browser API inventory unavailable');
+        fs.writeFileSync(process.env.PDG_TEST_API_INVENTORY,JSON.stringify(api,null,2)+'\n');
+    }
+    if(resultId==='pdg-result-json' && result) {
+        // Exercise retained-handle finalizers before accepting Jasmine's result.
+        // A native abort outside a spec must not leave this lane reporting PASS.
+        await pageCall('HeapProfiler.collectGarbage');
+        await delay(250);
+        if(uncaughtExceptions.length) {
+            result.status='failed';result.uncaughtExceptions=uncaughtExceptions;
+            await evaluate(`document.documentElement.dataset.status='failed';
+                document.getElementById(${JSON.stringify(resultId)}).textContent=${JSON.stringify(JSON.stringify(result))};`);
+        }
+    }
     fs.writeFileSync(report,await evaluate('document.documentElement.outerHTML'));
     if(!result)throw Error('Browser test timed out; report: '+report);
+    if (resultId === 'pdg-typescript-screen-result') {
+        const shot = await pageCall('Page.captureScreenshot',{format:'png'});
+        fs.writeFileSync(report.replace(/\.html$/,'.png'),Buffer.from(shot.data,'base64'));
+    }
     const network = await evaluate('window.PDG_NETWORK_TEST_RESULT || null');
     if (network) {
         network.status = result.status;
@@ -153,7 +184,12 @@ async function run() {
         fs.writeFileSync(report,await evaluate('document.documentElement.outerHTML'));
     }
     if (pointerChecks) result.pointerChecks=pointerChecks;
-    console.log(JSON.stringify(result));
+    const summary = Object.assign({},result);
+    if (summary.typescriptInventory) summary.typescriptInventory = {
+        runtime:summary.typescriptInventory.runtime_profile.runtime,
+        exports:summary.typescriptInventory.interface.length
+    };
+    console.log(JSON.stringify(summary));
     if(result.status!=='passed')process.exitCode=1;
 }
 run().catch(error=>{
@@ -172,5 +208,6 @@ run().catch(error=>{
     // Browser helpers can keep inherited DevTools pipes open after Chrome exits.
     // Waiting for the stdio "close" event left completed benchmarks hanging.
     chrome.stdio[3].destroy();chrome.stdio[4].destroy();chrome.stderr.destroy();
-    fs.rmSync(profile,{recursive:true,force:true});
+    // Chrome helpers may finish writing their profile just after the main process exits.
+    fs.rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100});
 });

@@ -65,7 +65,13 @@ public:
     SCRIPT_OBJECT_REF mCameraScriptObj;
 #endif
     ~Camera() override;
+#ifndef PDG_INTERNAL_LIB
+protected:
+#endif
+    /// @cond INTERNAL
     bool animate(double seconds) override;
+    /// @endcond
+public:
     /// Follow a checked weak Animated target in world coordinates; position ownership
     /// lasts until stopFollowing(). Rotation and zoom remain independently animated.
     Camera& follow(AnimatedBase& target);
@@ -160,6 +166,11 @@ public:
     Camera& show();
     Camera& hide();
     bool isHidden() const { return mHidden >= .5f; }
+    /// Runtime input preference, independent of animation. Hidden cameras always
+    /// reject input; showing restores this preference. New cameras enable input.
+    Camera& setInputEnabled(bool enabled) { mInputEnabled=enabled; return *this; }
+    bool getInputEnabled() const { return mInputEnabled; }
+    bool isInputEnabled() const { return mInputEnabled && !isHidden(); }
     Camera& setOpacity(float opacity);
     float getOpacity() const { return std::clamp(mOpacity,0.f,1.f); }
     Camera& fadeTo(float opacity, double seconds, EasingFunc easing = linearTween);
@@ -223,6 +234,7 @@ private:
     friend class SpriteLayer;
     friend class PortImpl;
     friend class SpriteManager;
+    friend class Sprite;
 #ifndef PDG_NO_GUI
     void drawEffects(Port& port) const;
     void ensureViewport(Port& port);
@@ -235,6 +247,7 @@ private:
     void notifyZoomComplete(float zoom);
     float mZoom = 1;
     bool mPixelSnapping = false;
+    bool mInputEnabled = true;
     unsigned mAttachments = 0;
     std::weak_ptr<AnimatedBase*> mFollowTarget;
     AnimatedBase* followedTarget() const;

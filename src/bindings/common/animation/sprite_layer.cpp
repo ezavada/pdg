@@ -38,11 +38,12 @@ namespace pdg {
 
 WRAPPER_INITIALIZER_IMPL_FACTORY_ONLY(SpriteLayer, "createSpriteLayer", 
     OBJECT_SAVE(cppObj->mEventEmitterScriptObj, obj);
-    OBJECT_SAVE(cppObj->mSpriteLayerScriptObj, obj) )
+    LAYER_WRAPPER_SAVE(cppObj->mSpriteLayerScriptObj, obj) )
       EXPORT_CLASS_SYMBOLS("SpriteLayer", SpriteLayer, , ,
           // method section
           HAS_EMITTER_METHODS(SpriteLayer)
           HAS_SERIALIZABLE_METHODS(SpriteLayer)
+          HAS_METHOD(SpriteLayer,"createTroupe",CreateTroupe)
           HAS_SPRITE_LAYER_METHODS(SpriteLayer)
         %#ifndef PDG_NO_GUI  CR
           HAS_SPRITE_LAYER_GUI_METHODS(SpriteLayer)
@@ -62,6 +63,10 @@ WRAPPER_INITIALIZER_IMPL_FACTORY_ONLY(SpriteLayer, "createSpriteLayer",
       );
       END
       
+  METHOD_IMPL(SpriteLayer,CreateTroupe)
+      METHOD_SIGNATURE("Create a layer-owned collection using the Scene clock.", [object Troupe*], 0, ());
+      try {auto* troupe=self->createTroupe();RETURN_NEW_CPP_OBJECT(troupe,Troupe);}catch(const std::exception& error){THROW_ERR(error.what());}
+  END
   EMITTER_BASE_CLASS_IMPL(SpriteLayer)
   SERIALIZABLE_BASE_CLASS_IMPL(SpriteLayer)
   %#ifndef PDG_NO_GUI
@@ -242,6 +247,11 @@ WRAPPER_INITIALIZER_IMPL_FACTORY_ONLY(SpriteLayer, "createSpriteLayer",
       RETURN_CPP_OBJECT(handler, IEventHandler);
       END
   
+  METHOD_IMPL(SpriteLayer, OnMouseMove)
+      METHOD_SIGNATURE("Observe Sprite hover movement bubbling through this layer.", [object IEventHandler*], 1, (function func));
+      REQUIRE_ARG_COUNT(1);REQUIRE_FUNCTION_ARG(1,func);
+      auto* handler=new ScriptTouchEventHandler(func,pdg::Sprite::touch_MouseMove);
+      self->addHandler(handler,pdg::eventType_SpriteTouch);RETURN_CPP_OBJECT(handler,IEventHandler);END
   METHOD_IMPL(SpriteLayer, OnMouseEnter)
       METHOD_SIGNATURE("", [object IEventHandler*], 1, (function func));
       REQUIRE_ARG_COUNT(1);
@@ -393,7 +403,11 @@ WRAPPER_INITIALIZER_IMPL_FACTORY_ONLY(SpriteLayer, "createSpriteLayer",
       END
   
   %#ifdef PDG_USING_JAVASCRIPT_CORE
-void CleanupSpriteLayerScriptObject(JSObjectRef obj) { if(obj)JSObjectSetPrivate(obj,nullptr); }
+void CleanupSpriteLayerScriptObject(JSObjectRef obj) {
+    if(!obj)return;
+    JSObjectSetPrivate(obj,nullptr);
+    JSValueUnprotect(gMainContext,obj);
+}
 %#else
 void CleanupSpriteLayerScriptObject(v8::UniquePersistent<v8::Object>& obj) {
     if(!obj.IsEmpty()) {
@@ -427,6 +441,7 @@ void CleanupSpriteLayerScriptObject(v8::UniquePersistent<v8::Object>& obj) {
   
   FUNCTION_IMPL(CreateSpriteLayerFromSpriterFile)
       METHOD_SIGNATURE("", [object SpriteLayer*], 1, (string layerSpriterFilename, boolean addSprites = true, [object Port*] port = null));
+    %#ifdef PDG_SPRITER_SUPPORT
       REQUIRE_ARG_MIN_COUNT(1);
       REQUIRE_STRING_ARG(1, layerSpriterFilename);
       OPTIONAL_BOOL_ARG(2, addSprites, true);
@@ -437,6 +452,10 @@ void CleanupSpriteLayerScriptObject(v8::UniquePersistent<v8::Object>& obj) {
        SpriteLayer* layer = createSpriteLayerFromSpriterFile(layerSpriterFilename, addSprites);
     %#endif
       RETURN_CPP_OBJECT(layer, SpriteLayer);
+    %#else
+      THROW_TYPE_ERR("Spriter support is disabled in this build");
+      RETURN_NULL;
+    %#endif
       END
   
   FUNCTION_IMPL(CleanupLayer)
@@ -447,6 +466,16 @@ void CleanupSpriteLayerScriptObject(v8::UniquePersistent<v8::Object>& obj) {
       NO_RETURN;
       END
   
+  FUNCTION_IMPL(CreateHexLayer)
+      METHOD_SIGNATURE("Create a native hex layer with modern grid methods.", [object SpriteLayer*], 1, ([object Port*] port = null));
+    %#ifndef PDG_NO_GUI
+      OPTIONAL_CPP_OBJECT_ARG(1, port, Port, 0);
+      auto* layer = createHexLayer(port);
+    %#else
+      auto* layer = createHexLayer();
+    %#endif
+      RETURN_CPP_OBJECT(layer, SpriteLayer);
+      END
   FUNCTION_IMPL(CreateTileLayer)
       METHOD_SIGNATURE("", [object TileLayer*], 1, ([object Port*] port = null));
     %#ifndef PDG_NO_GUI
@@ -530,3 +559,11 @@ void CleanupSpriteLayerScriptObject(v8::UniquePersistent<v8::Object>& obj) {
 // Spriter factories retain custom loading and sprite-cleanup bookkeeping.
 // @pdg-member {"name":"SpriteLayer.createSpriteFromSpriterEntity","native_binding":{"browser":{"generate":false}}}
 // @pdg-member {"name":"SpriteLayer.createSpriteFromSpriterFile","native_binding":{"browser":{"generate":false}}}
+
+// @pdg-contract {"name":"pdg.createHexLayer","value":{"params":{"port":{"type":"object Port","nullable":true}}}}
+
+// @pdg-member {"name":"pdg.createHexLayer","native_binding":{"adapter":"pdg.createHexLayer","browser":{"generate":true,"wrapper":true}}}
+
+// @pdg-contract {"name":"SpriteLayer.onMouseMove","value":{"params":{"func":{"schema":"SpriteTouchNotificationCallback"}}}}
+
+// @pdg-member {"name":"SpriteLayer.createTroupe","native_binding":{"adapter":"SpriteLayer.createTroupe","browser":{"generate":true}}}

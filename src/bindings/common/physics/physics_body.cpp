@@ -45,18 +45,9 @@ PhysicsBodyWrap::~PhysicsBodyWrap() {
 WRAPPER_INITIALIZER_IMPL_REFCOUNTED_FACTORY(PhysicsBody, "Sprite.setupPhysicsBody or Part.setupPhysicsBody",
     BODY_SAVE_WEAK(cppObj,obj);cppObj->addRef())
     EXPORT_FINALIZED_CLASS_SYMBOLS("PhysicsBody", PhysicsBody, PhysicsBody_finalize, , ,
-        HAS_METHOD(PhysicsBody, "getConstraintCount", GetConstraintCount)
-        HAS_METHOD(PhysicsBody, "createPinJoint", CreatePinJoint)
-        HAS_METHOD(PhysicsBody, "createPivotJoint", CreatePivotJoint)
-        HAS_METHOD(PhysicsBody, "createSlideJoint", CreateSlideJoint)
-        HAS_METHOD(PhysicsBody, "createGrooveJoint", CreateGrooveJoint)
-        HAS_METHOD(PhysicsBody, "createSpring", CreateSpring)
-        HAS_METHOD(PhysicsBody, "createRotarySpring", CreateRotarySpring)
-        HAS_METHOD(PhysicsBody, "createRotaryLimit", CreateRotaryLimit)
-        HAS_METHOD(PhysicsBody, "createRatchet", CreateRatchet)
-        HAS_METHOD(PhysicsBody, "createGear", CreateGear)
-        HAS_METHOD(PhysicsBody, "createMotor", CreateMotor)
-        HAS_METHOD(PhysicsBody, "getConstraint", GetConstraint)
+        HAS_METHOD(PhysicsBody, "_createJoint", CreateJoint)
+        HAS_METHOD(PhysicsBody, "getJoint", GetJoint)
+        HAS_METHOD(PhysicsBody, "getJointCount", GetJointCount)
         HAS_METHOD(PhysicsBody, "disconnect", Disconnect)
         HAS_METHOD(PhysicsBody, "setDriveTarget", SetDriveTarget)
         HAS_METHOD(PhysicsBody, "clearDrive", ClearDrive)
@@ -103,7 +94,7 @@ WRAPPER_INITIALIZER_IMPL_REFCOUNTED_FACTORY(PhysicsBody, "Sprite.setupPhysicsBod
         HAS_METHOD(PhysicsBody, "stopAllForces", StopAllForces)
         HAS_METHOD(PhysicsBody, "stopMoving", StopMoving)
         HAS_METHOD(PhysicsBody, "stopSpinning", StopSpinning)
-        HAS_METHOD(PhysicsBody, "step", Step)
+
     );
     END
 %#undef BODY_SAVE_WEAK
@@ -392,14 +383,6 @@ METHOD_IMPL(PhysicsBody, StopSpinning)
         REQUIRE_ARG_COUNT(0); self->stopSpinning(); RETURN_THIS;
     } catch (const std::exception& error) { THROW_ERR(error.what()); }
     END
-METHOD_IMPL(PhysicsBody, Step)
-    METHOD_SIGNATURE("advance a detached basic body in seconds; owned bodies advance automatically", undefined, 1, (number deltaSeconds));
-    try {
-        REQUIRE_ARG_COUNT(1); REQUIRE_NUMBER_ARG(1,seconds);
-        if(self->isAttached()) { THROW_ERR("Owned bodies advance with their Sprite or Part"); RETURN_NULL; }
-        self->step(seconds); NO_RETURN;
-    } catch (const std::exception& error) { THROW_ERR(error.what()); }
-    END
 DECLARE_SYMBOL(x);
 DECLARE_SYMBOL(y);
 DECLARE_SYMBOL(rotation);
@@ -451,54 +434,6 @@ METHOD_IMPL(PhysicsBody, GetDriveState)
     } catch (const std::exception& error) { THROW_ERR(error.what()); }
     END
 
-METHOD_IMPL(PhysicsBody, GetConstraintCount)
-    METHOD_SIGNATURE("", number, 0, ());
-    try { REQUIRE_ARG_COUNT(0); RETURN_NUMBER(self->getConstraintCount()); } catch (const std::exception& error) { THROW_ERR(error.what()); }
-    END
-METHOD_IMPL(PhysicsBody, CreatePinJoint)
-    METHOD_SIGNATURE("", [object PhysicsConstraint&], 1, ([object PhysicsBody&] other, [object Point const&] anchor = Point(0,0), [object Point const&] otherAnchor = Point(0,0)));
-    try { REQUIRE_ARG_MIN_COUNT(1); if(!COLLISION_ARGUMENT_IS(ARGV[0],true)) { THROW_TYPE_ERR("Expected a PhysicsBody"); RETURN_NULL; } REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); OPTIONAL_POINT_ARG(2,anchor,Point()); OPTIONAL_POINT_ARG(3,otherAnchor,Point()); auto* result=&self->createPinJoint(*other,anchor,otherAnchor); RETURN_CPP_OBJECT(result,PhysicsConstraint); } catch (const std::exception& error) { THROW_ERR(error.what()); }
-    END
-METHOD_IMPL(PhysicsBody, CreatePivotJoint)
-    METHOD_SIGNATURE("", [object PhysicsConstraint&], 1, ([object PhysicsBody&] other, [object Point const&] anchor = Point(0,0), [object Point const&] otherAnchor = Point(0,0)));
-    try { REQUIRE_ARG_MIN_COUNT(1); if(!COLLISION_ARGUMENT_IS(ARGV[0],true)) { THROW_TYPE_ERR("Expected a PhysicsBody"); RETURN_NULL; } REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); OPTIONAL_POINT_ARG(2,anchor,Point()); OPTIONAL_POINT_ARG(3,otherAnchor,Point()); auto* result=&self->createPivotJoint(*other,anchor,otherAnchor); RETURN_CPP_OBJECT(result,PhysicsConstraint); } catch (const std::exception& error) { THROW_ERR(error.what()); }
-    END
-METHOD_IMPL(PhysicsBody, CreateSlideJoint)
-    METHOD_SIGNATURE("", [object PhysicsConstraint&], 5, ([object PhysicsBody&] other, [object Point const&] anchor, [object Point const&] otherAnchor, number minDistance, number maxDistance));
-    try { REQUIRE_ARG_MIN_COUNT(5); if(!COLLISION_ARGUMENT_IS(ARGV[0],true)) { THROW_TYPE_ERR("Expected a PhysicsBody"); RETURN_NULL; } REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); REQUIRE_POINT_ARG(2,anchor); REQUIRE_POINT_ARG(3,otherAnchor); REQUIRE_NUMBER_ARG(4,minDistance); REQUIRE_NUMBER_ARG(5,maxDistance); auto* result=&self->createSlideJoint(*other,anchor,otherAnchor,minDistance,maxDistance); RETURN_CPP_OBJECT(result,PhysicsConstraint); } catch (const std::exception& error) { THROW_ERR(error.what()); }
-    END
-METHOD_IMPL(PhysicsBody, CreateGrooveJoint)
-    METHOD_SIGNATURE("", [object PhysicsConstraint&], 4, ([object PhysicsBody&] other, [object Point const&] start, [object Point const&] end, [object Point const&] otherAnchor));
-    try { REQUIRE_ARG_MIN_COUNT(4); if(!COLLISION_ARGUMENT_IS(ARGV[0],true)) { THROW_TYPE_ERR("Expected a PhysicsBody"); RETURN_NULL; } REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); REQUIRE_POINT_ARG(2,start); REQUIRE_POINT_ARG(3,end); REQUIRE_POINT_ARG(4,otherAnchor); auto* result=&self->createGrooveJoint(*other,start,end,otherAnchor); RETURN_CPP_OBJECT(result,PhysicsConstraint); } catch (const std::exception& error) { THROW_ERR(error.what()); }
-    END
-METHOD_IMPL(PhysicsBody, CreateSpring)
-    METHOD_SIGNATURE("", [object PhysicsConstraint&], 6, ([object PhysicsBody&] other, [object Point const&] anchor, [object Point const&] otherAnchor, number restLength, number stiffness, number damping));
-    try { REQUIRE_ARG_MIN_COUNT(6); if(!COLLISION_ARGUMENT_IS(ARGV[0],true)) { THROW_TYPE_ERR("Expected a PhysicsBody"); RETURN_NULL; } REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); REQUIRE_POINT_ARG(2,anchor); REQUIRE_POINT_ARG(3,otherAnchor); REQUIRE_NUMBER_ARG(4,restLength); REQUIRE_NUMBER_ARG(5,stiffness); REQUIRE_NUMBER_ARG(6,damping); auto* result=&self->createSpring(*other,anchor,otherAnchor,restLength,stiffness,damping); RETURN_CPP_OBJECT(result,PhysicsConstraint); } catch (const std::exception& error) { THROW_ERR(error.what()); }
-    END
-METHOD_IMPL(PhysicsBody, CreateRotarySpring)
-    METHOD_SIGNATURE("", [object PhysicsConstraint&], 4, ([object PhysicsBody&] other, number restAngle, number stiffness, number damping));
-    try { REQUIRE_ARG_MIN_COUNT(4); if(!COLLISION_ARGUMENT_IS(ARGV[0],true)) { THROW_TYPE_ERR("Expected a PhysicsBody"); RETURN_NULL; } REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); REQUIRE_NUMBER_ARG(2,restAngle); REQUIRE_NUMBER_ARG(3,stiffness); REQUIRE_NUMBER_ARG(4,damping); auto* result=&self->createRotarySpring(*other,restAngle,stiffness,damping); RETURN_CPP_OBJECT(result,PhysicsConstraint); } catch (const std::exception& error) { THROW_ERR(error.what()); }
-    END
-METHOD_IMPL(PhysicsBody, CreateRotaryLimit)
-    METHOD_SIGNATURE("", [object PhysicsConstraint&], 3, ([object PhysicsBody&] other, number minAngle, number maxAngle));
-    try { REQUIRE_ARG_MIN_COUNT(3); if(!COLLISION_ARGUMENT_IS(ARGV[0],true)) { THROW_TYPE_ERR("Expected a PhysicsBody"); RETURN_NULL; } REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); REQUIRE_NUMBER_ARG(2,minAngle); REQUIRE_NUMBER_ARG(3,maxAngle); auto* result=&self->createRotaryLimit(*other,minAngle,maxAngle); RETURN_CPP_OBJECT(result,PhysicsConstraint); } catch (const std::exception& error) { THROW_ERR(error.what()); }
-    END
-METHOD_IMPL(PhysicsBody, CreateRatchet)
-    METHOD_SIGNATURE("", [object PhysicsConstraint&], 2, ([object PhysicsBody&] other, number interval, number phase = 0));
-    try { REQUIRE_ARG_MIN_COUNT(2); if(!COLLISION_ARGUMENT_IS(ARGV[0],true)) { THROW_TYPE_ERR("Expected a PhysicsBody"); RETURN_NULL; } REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); REQUIRE_NUMBER_ARG(2,interval); OPTIONAL_NUMBER_ARG(3,phase,0); auto* result=&self->createRatchet(*other,interval,phase); RETURN_CPP_OBJECT(result,PhysicsConstraint); } catch (const std::exception& error) { THROW_ERR(error.what()); }
-    END
-METHOD_IMPL(PhysicsBody, CreateGear)
-    METHOD_SIGNATURE("", [object PhysicsConstraint&], 2, ([object PhysicsBody&] other, number ratio, number phase = 0));
-    try { REQUIRE_ARG_MIN_COUNT(2); if(!COLLISION_ARGUMENT_IS(ARGV[0],true)) { THROW_TYPE_ERR("Expected a PhysicsBody"); RETURN_NULL; } REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); REQUIRE_NUMBER_ARG(2,ratio); OPTIONAL_NUMBER_ARG(3,phase,0); auto* result=&self->createGear(*other,ratio,phase); RETURN_CPP_OBJECT(result,PhysicsConstraint); } catch (const std::exception& error) { THROW_ERR(error.what()); }
-    END
-METHOD_IMPL(PhysicsBody, CreateMotor)
-    METHOD_SIGNATURE("", [object PhysicsConstraint&], 3, ([object PhysicsBody&] other, number radiansPerSecond, number maxTorque));
-    try { REQUIRE_ARG_MIN_COUNT(3); if(!COLLISION_ARGUMENT_IS(ARGV[0],true)) { THROW_TYPE_ERR("Expected a PhysicsBody"); RETURN_NULL; } REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); REQUIRE_NUMBER_ARG(2,radiansPerSecond); REQUIRE_NUMBER_ARG(3,maxTorque); auto* result=&self->createMotor(*other,radiansPerSecond,maxTorque); RETURN_CPP_OBJECT(result,PhysicsConstraint); } catch (const std::exception& error) { THROW_ERR(error.what()); }
-    END
-METHOD_IMPL(PhysicsBody, GetConstraint)
-    METHOD_SIGNATURE("", [object PhysicsConstraint&], 1, ([number uint] index));
-    try { REQUIRE_ARG_COUNT(1); REQUIRE_NUMBER_ARG(1,index); if(!std::isfinite(index)||index<0||index>4294967295.0||index!=std::floor(index)) { THROW_RANGE_ERR("Expected an unsigned 32-bit integer"); RETURN_NULL; } auto* result=&self->getConstraint(uint32_t(index)); RETURN_CPP_OBJECT(result,PhysicsConstraint); } catch (const std::exception& error) { THROW_ERR(error.what()); }
-    END
 METHOD_IMPL(PhysicsBody, Disconnect)
     METHOD_SIGNATURE("Disconnect this body's constraints.", [this], 0, ([object PhysicsBody*] other = null));
     try { if(ARGC==0||VALUE_IS_NULL(ARGV[0])) self->disconnect(); else { if(!COLLISION_ARGUMENT_IS(ARGV[0],true)) { THROW_TYPE_ERR("Expected a PhysicsBody"); RETURN_NULL; } REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); self->disconnect(other); } RETURN_THIS; } catch (const std::exception& error) { THROW_ERR(error.what()); }
@@ -608,3 +543,27 @@ METHOD_IMPL(PhysicsBody, Disconnect)
   }
 }
 */
+
+namespace pdg {
+METHOD_IMPL(PhysicsBody, CreateJoint)
+    METHOD_SIGNATURE("Internal joint value factory.", [object Joint&], 2, ([object PhysicsBody&] other, array values));
+    try {
+        REQUIRE_ARG_COUNT(2);if(!COLLISION_ARGUMENT_IS(ARGV[0],true)){THROW_TYPE_ERR("Expected a PhysicsBody");RETURN_NULL;}REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody);
+        std::vector<double> values;
+        %#ifdef PDG_USING_JAVASCRIPT_CORE
+        if(!JSValueIsArray(ctx,ARGV[1]))throw std::invalid_argument("Expected joint values");auto array=JSValueToObject(ctx,ARGV[1],exception);auto key=JSStringCreateWithUTF8CString("length");double size=JSValueToNumber(ctx,JSObjectGetProperty(ctx,array,key,exception),exception);JSStringRelease(key);if(*exception||size>4096)throw std::invalid_argument("Invalid joint array");for(unsigned i=0;i<size;++i){auto v=JSObjectGetPropertyAtIndex(ctx,array,i,exception);if(*exception||!JSValueIsNumber(ctx,v))throw std::invalid_argument("Invalid joint number");values.push_back(JSValueToNumber(ctx,v,exception));}
+        %#else
+        if(!ARGV[1]->IsArray())throw std::invalid_argument("Expected joint values");auto array=ARGV[1].As<v8::Array>();if(array->Length()>4096)throw std::invalid_argument("Joint array too large");for(unsigned i=0;i<array->Length();++i){v8::Local<v8::Value> v;if(!array->Get(isolate->GetCurrentContext(),i).ToLocal(&v)||!v->IsNumber())throw std::invalid_argument("Invalid joint number");values.push_back(v.As<v8::Number>()->Value());}
+        %#endif
+        auto* result=&self->createJoint(*other,JointAttributes::decode(values));RETURN_CPP_OBJECT(result,Joint);
+    }catch(const std::exception& error){THROW_ERR(error.what());}
+    END
+METHOD_IMPL(PhysicsBody, GetJoint)
+    METHOD_SIGNATURE("Return a retained mechanical joint handle.", [object Joint&], 1, ([number uint] index));
+    try{REQUIRE_ARG_COUNT(1);REQUIRE_NUMBER_ARG(1,index);if(!std::isfinite(index)||index<0||index>=4294967296.0||index!=std::floor(index))throw std::invalid_argument("Expected integer joint index");auto* result=&self->getJoint(static_cast<uint32_t>(index));RETURN_CPP_OBJECT(result,Joint);}catch(const std::exception& error){THROW_ERR(error.what());}
+    END
+METHOD_IMPL(PhysicsBody, GetJointCount)
+    METHOD_SIGNATURE("Number of active mechanical connections.", [number uint], 0, ());
+    REQUIRE_ARG_COUNT(0);RETURN_UINT32(self->getJointCount());
+    END
+}

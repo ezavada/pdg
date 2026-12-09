@@ -4,7 +4,7 @@
 
 Evaluates the current pose, including overrides and controllers. Unknown names, unavailable poses, and invalid spaces throw. Returned values are independent of the live Sprite.
 
-\param name Exact bone name returned by getAnimationBoneNames().
+\param name Bone name, ID, Bone or bound Part in this Sprite's current rig (\ref rig_bone_references).
 \param space Integer coordinate-space constant: \c pdg.animationSpace_Local (parent frame), \c pdg.animationSpace_Rig, or \c pdg.animationSpace_World (owning layer).
 
 \return An object with x, y, rotation, scaleX, scaleY, and alpha; see \ref animation_pose_snapshot.

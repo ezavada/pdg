@@ -129,6 +129,14 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> UnblockEvent_Tpl =
             v8::FunctionTemplate::New(isolate, UnblockEvent, v8::Local<v8::Value>(), UnblockEvent_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "unblockEvent").ToLocalChecked(), UnblockEvent_Tpl);
+        v8::Local<v8::Signature> AddAnimated_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> AddAnimated_Tpl =
+            v8::FunctionTemplate::New(isolate, AddAnimated, v8::Local<v8::Value>(), AddAnimated_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "addAnimated").ToLocalChecked(), AddAnimated_Tpl);
+        v8::Local<v8::Signature> RemoveAnimated_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> RemoveAnimated_Tpl =
+            v8::FunctionTemplate::New(isolate, RemoveAnimated, v8::Local<v8::Value>(), RemoveAnimated_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "removeAnimated").ToLocalChecked(), RemoveAnimated_Tpl);
         v8::Local<v8::Signature> Raycast_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> Raycast_Tpl =
             v8::FunctionTemplate::New(isolate, Raycast, v8::Local<v8::Value>(), Raycast_Sig);
@@ -157,6 +165,38 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> NearestPoint_Tpl =
             v8::FunctionTemplate::New(isolate, NearestPoint, v8::Local<v8::Value>(), NearestPoint_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "_nearestPoint").ToLocalChecked(), NearestPoint_Tpl);
+        v8::Local<v8::Signature> MoveLayerGroup_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> MoveLayerGroup_Tpl =
+            v8::FunctionTemplate::New(isolate, MoveLayerGroup, v8::Local<v8::Value>(), MoveLayerGroup_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "moveLayerGroup").ToLocalChecked(), MoveLayerGroup_Tpl);
+        v8::Local<v8::Signature> GetLayerEntryCount_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetLayerEntryCount_Tpl =
+            v8::FunctionTemplate::New(isolate, GetLayerEntryCount, v8::Local<v8::Value>(), GetLayerEntryCount_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getLayerEntryCount").ToLocalChecked(), GetLayerEntryCount_Tpl);
+        v8::Local<v8::Signature> GetLayerGroup_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetLayerGroup_Tpl =
+            v8::FunctionTemplate::New(isolate, GetLayerGroup, v8::Local<v8::Value>(), GetLayerGroup_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getLayerGroup").ToLocalChecked(), GetLayerGroup_Tpl);
+        v8::Local<v8::Signature> GetLayerEntry_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetLayerEntry_Tpl =
+            v8::FunctionTemplate::New(isolate, GetLayerEntry, v8::Local<v8::Value>(), GetLayerEntry_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getLayerEntry").ToLocalChecked(), GetLayerEntry_Tpl);
+        v8::Local<v8::Signature> AddLayerGroup_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> AddLayerGroup_Tpl =
+            v8::FunctionTemplate::New(isolate, AddLayerGroup, v8::Local<v8::Value>(), AddLayerGroup_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "addLayerGroup").ToLocalChecked(), AddLayerGroup_Tpl);
+        v8::Local<v8::Signature> RemoveLayerGroup_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> RemoveLayerGroup_Tpl =
+            v8::FunctionTemplate::New(isolate, RemoveLayerGroup, v8::Local<v8::Value>(), RemoveLayerGroup_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "removeLayerGroup").ToLocalChecked(), RemoveLayerGroup_Tpl);
+        v8::Local<v8::Signature> DisposeLayerGroup_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> DisposeLayerGroup_Tpl =
+            v8::FunctionTemplate::New(isolate, DisposeLayerGroup, v8::Local<v8::Value>(), DisposeLayerGroup_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "disposeLayerGroup").ToLocalChecked(), DisposeLayerGroup_Tpl);
+        v8::Local<v8::Signature> CreateLayerGroup_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> CreateLayerGroup_Tpl =
+            v8::FunctionTemplate::New(isolate, CreateLayerGroup, v8::Local<v8::Value>(), CreateLayerGroup_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "createLayerGroup").ToLocalChecked(), CreateLayerGroup_Tpl);
         v8::Local<v8::Signature> AddLayer_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> AddLayer_Tpl =
             v8::FunctionTemplate::New(isolate, AddLayer, v8::Local<v8::Value>(), AddLayer_Sig);
@@ -213,6 +253,10 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> GetFixedStep_Tpl =
             v8::FunctionTemplate::New(isolate, GetFixedStep, v8::Local<v8::Value>(), GetFixedStep_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getFixedStep").ToLocalChecked(), GetFixedStep_Tpl);
+        v8::Local<v8::Signature> GetPhysicsSolverBudget_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetPhysicsSolverBudget_Tpl =
+            v8::FunctionTemplate::New(isolate, GetPhysicsSolverBudget, v8::Local<v8::Value>(), GetPhysicsSolverBudget_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getPhysicsSolverBudget").ToLocalChecked(), GetPhysicsSolverBudget_Tpl);
         v8::Local<v8::Signature> GetSimulationTime_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> GetSimulationTime_Tpl =
             v8::FunctionTemplate::New(isolate, GetSimulationTime, v8::Local<v8::Value>(), GetSimulationTime_Sig);
@@ -233,6 +277,14 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> IsInputEnabled_Tpl =
             v8::FunctionTemplate::New(isolate, IsInputEnabled, v8::Local<v8::Value>(), IsInputEnabled_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "isInputEnabled").ToLocalChecked(), IsInputEnabled_Tpl);
+        v8::Local<v8::Signature> GetHoverEnabled_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetHoverEnabled_Tpl =
+            v8::FunctionTemplate::New(isolate, GetHoverEnabled, v8::Local<v8::Value>(), GetHoverEnabled_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getHoverEnabled").ToLocalChecked(), GetHoverEnabled_Tpl);
+        v8::Local<v8::Signature> SetHoverEnabled_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetHoverEnabled_Tpl =
+            v8::FunctionTemplate::New(isolate, SetHoverEnabled, v8::Local<v8::Value>(), SetHoverEnabled_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setHoverEnabled").ToLocalChecked(), SetHoverEnabled_Tpl);
         v8::Local<v8::Signature> IsManual_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> IsManual_Tpl =
             v8::FunctionTemplate::New(isolate, IsManual, v8::Local<v8::Value>(), IsManual_Sig);
@@ -241,6 +293,42 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> IsInterpolationEnabled_Tpl =
             v8::FunctionTemplate::New(isolate, IsInterpolationEnabled, v8::Local<v8::Value>(), IsInterpolationEnabled_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "isInterpolationEnabled").ToLocalChecked(), IsInterpolationEnabled_Tpl);
+        v8::Local<v8::Signature> ExportAudioSettings_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> ExportAudioSettings_Tpl =
+            v8::FunctionTemplate::New(isolate, ExportAudioSettings, v8::Local<v8::Value>(), ExportAudioSettings_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "exportAudioSettings").ToLocalChecked(), ExportAudioSettings_Tpl);
+        v8::Local<v8::Signature> ImportAudioSettings_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> ImportAudioSettings_Tpl =
+            v8::FunctionTemplate::New(isolate, ImportAudioSettings, v8::Local<v8::Value>(), ImportAudioSettings_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "importAudioSettings").ToLocalChecked(), ImportAudioSettings_Tpl);
+        v8::Local<v8::Signature> ResetAudioMotionHistory_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> ResetAudioMotionHistory_Tpl =
+            v8::FunctionTemplate::New(isolate, ResetAudioMotionHistory, v8::Local<v8::Value>(), ResetAudioMotionHistory_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "resetAudioMotionHistory").ToLocalChecked(), ResetAudioMotionHistory_Tpl);
+        v8::Local<v8::Signature> SetAudioListener_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetAudioListener_Tpl =
+            v8::FunctionTemplate::New(isolate, SetAudioListener, v8::Local<v8::Value>(), SetAudioListener_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setAudioListener").ToLocalChecked(), SetAudioListener_Tpl);
+        v8::Local<v8::Signature> SetAudioStereoListeners_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetAudioStereoListeners_Tpl =
+            v8::FunctionTemplate::New(isolate, SetAudioStereoListeners, v8::Local<v8::Value>(), SetAudioStereoListeners_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setAudioStereoListeners").ToLocalChecked(), SetAudioStereoListeners_Tpl);
+        v8::Local<v8::Signature> SetAudioScale_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetAudioScale_Tpl =
+            v8::FunctionTemplate::New(isolate, SetAudioScale, v8::Local<v8::Value>(), SetAudioScale_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setAudioScale").ToLocalChecked(), SetAudioScale_Tpl);
+        v8::Local<v8::Signature> SetAudioOrientation_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetAudioOrientation_Tpl =
+            v8::FunctionTemplate::New(isolate, SetAudioOrientation, v8::Local<v8::Value>(), SetAudioOrientation_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setAudioOrientation").ToLocalChecked(), SetAudioOrientation_Tpl);
+        v8::Local<v8::Signature> SetAudioDistances_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetAudioDistances_Tpl =
+            v8::FunctionTemplate::New(isolate, SetAudioDistances, v8::Local<v8::Value>(), SetAudioDistances_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setAudioDistances").ToLocalChecked(), SetAudioDistances_Tpl);
+        v8::Local<v8::Signature> SetAudioDoppler_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetAudioDoppler_Tpl =
+            v8::FunctionTemplate::New(isolate, SetAudioDoppler, v8::Local<v8::Value>(), SetAudioDoppler_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setAudioDoppler").ToLocalChecked(), SetAudioDoppler_Tpl);
         v8::Local<v8::Signature> SetTimeScale_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> SetTimeScale_Tpl =
             v8::FunctionTemplate::New(isolate, SetTimeScale, v8::Local<v8::Value>(), SetTimeScale_Sig);
@@ -249,6 +337,10 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> SetFixedStep_Tpl =
             v8::FunctionTemplate::New(isolate, SetFixedStep, v8::Local<v8::Value>(), SetFixedStep_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setFixedStep").ToLocalChecked(), SetFixedStep_Tpl);
+        v8::Local<v8::Signature> SetPhysicsSolverBudget_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetPhysicsSolverBudget_Tpl =
+            v8::FunctionTemplate::New(isolate, SetPhysicsSolverBudget, v8::Local<v8::Value>(), SetPhysicsSolverBudget_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setPhysicsSolverBudget").ToLocalChecked(), SetPhysicsSolverBudget_Tpl);
         v8::Local<v8::Signature> Advance_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> Advance_Tpl =
             v8::FunctionTemplate::New(isolate, Advance, v8::Local<v8::Value>(), Advance_Sig);
@@ -321,11 +413,11 @@ namespace pdg
         REQUIRE_CPP_OBJECT_OR_SUBCLASS_ARG(1, inHandler, IEventHandler);
         SCRIPT_DEBUG_ONLY( if (args[0].IsEmpty())
         {
-            std::cerr << __func__<<":"<< 70 << " - NIL JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<")\n";
+            std::cerr << __func__<<":"<< 93 << " - NIL JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<")\n";
         }
         else if (!args[0]->IsObject())
         {
-            std::cerr << __func__<<":"<< 70 << " - NOT JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<") : " << (args[0].IsEmpty() ? "empty" : args[0]->IsArray() ? "array" : args[0]->IsFunction() ? "function" : args[0]->IsStringObject() ? "string (object)" : args[0]->IsString() ? "string" : args[0]->IsNull() ? "null" : args[0]->IsUndefined() ? "undefined" : args[0]->IsNumberObject() ? "number (object)" : args[0]->IsNumber() ? "number" : args[0]->IsBoolean() ? "boolean" : args[0]->IsDate() ? "date" : args[0]->IsRegExp() ? "regexp" : args[0]->IsNativeError() ? "error" : args[0]->IsObject() ? "object" : "unknown") << "\n";
+            std::cerr << __func__<<":"<< 93 << " - NOT JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<") : " << (args[0].IsEmpty() ? "empty" : args[0]->IsArray() ? "array" : args[0]->IsFunction() ? "function" : args[0]->IsStringObject() ? "string (object)" : args[0]->IsString() ? "string" : args[0]->IsNull() ? "null" : args[0]->IsUndefined() ? "undefined" : args[0]->IsNumberObject() ? "number (object)" : args[0]->IsNumber() ? "number" : args[0]->IsBoolean() ? "boolean" : args[0]->IsDate() ? "date" : args[0]->IsRegExp() ? "regexp" : args[0]->IsNativeError() ? "error" : args[0]->IsObject() ? "object" : "unknown") << "\n";
         }
         else
         {
@@ -343,17 +435,17 @@ namespace pdg
                 }
                 if (obj__)
                 {
-                    std::cout << __func__<<":"<< 70 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - is a subclass of C++ ""IEventHandler""\n";
+                    std::cout << __func__<<":"<< 93 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - is a subclass of C++ ""IEventHandler""\n";
                 }
                 else
                 {
-                    std::cout << __func__<<":"<< 70 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - does not wrap ""IEventHandler""\n";
+                    std::cout << __func__<<":"<< 93 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - does not wrap ""IEventHandler""\n";
                 }
             }
             else
             {
                 IEventHandler* obj = dynamic_cast<IEventHandler*>(obj__->getCppObject());
-                    std::cout << __func__<<":"<< 70 << " - JS Object (""args[0]""|" << *((void**)&(args[0])) << "): " << objName<<" - wraps C++ ""IEventHandler"" ("<<(void*)obj<<")\n";
+                    std::cout << __func__<<":"<< 93 << " - JS Object (""args[0]""|" << *((void**)&(args[0])) << "): " << objName<<" - wraps C++ ""IEventHandler"" ("<<(void*)obj<<")\n";
             }
         } );
         if (args.Length() >= 2 && !args[2 -1]->IsNumber())
@@ -470,6 +562,350 @@ namespace pdg
 #endif
 #undef SCENE_SAVE
 
+    void SceneWrap::AddAnimated(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        if (args.Length() != 1)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 1);
+            return;
+        };
+#ifdef PDG_USING_V8
+        auto* animated=V8_GetAnimationTarget(isolate,args[0]);
+#else
+        auto* animated=JSC_GetAnimationTarget(ctx,args[0]);
+#endif
+        if(!animated)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Expected an Animated object";
+            isolate->ThrowException( v8::Exception::TypeError( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+        try
+        {
+            self->addAnimated(*animated);
+            {
+                args.GetReturnValue().Set( args.This() ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void SceneWrap::RemoveAnimated(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        if (args.Length() != 1)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 1);
+            return;
+        };
+#ifdef PDG_USING_V8
+        auto* animated=V8_GetAnimationTarget(isolate,args[0]);
+#else
+        auto* animated=JSC_GetAnimationTarget(ctx,args[0]);
+#endif
+        if(!animated)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Expected an Animated object";
+            isolate->ThrowException( v8::Exception::TypeError( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+        try
+        {
+            self->removeAnimated(*animated);
+            {
+                args.GetReturnValue().Set( args.This() ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void SceneWrap::MoveLayerGroup(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            REQUIRE_CPP_OBJECT_ARG(1,group,LayerGroup);if (!args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""entryIndex"")");
+                return;
+            }
+            unsigned long entryIndex = args[2 -1]->Uint32Value(isolate->GetCurrentContext()).ToChecked();self->moveLayerGroup(group,entryIndex);args.GetReturnValue().SetUndefined();
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void SceneWrap::GetLayerEntryCount(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            {
+                args.GetReturnValue().Set( v8::Integer::New(isolate, self->getLayerEntryCount()) ); return;
+            };
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void SceneWrap::GetLayerGroup(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if (!args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""entryIndex"")");
+                return;
+            }
+            long entryIndex = args[1 -1]->Int32Value(isolate->GetCurrentContext()).ToChecked();auto* group=self->getLayerGroup(entryIndex);if (!group) { args.GetReturnValue().SetNull(); return; };
+            if (group->mLayerGroupScriptObj.IsEmpty())
+            {
+                { args.GetReturnValue().Set( LayerGroupWrap::NewFromCpp(isolate, group) ); return; };
+            }
+            else
+            {
+                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, group->mLayerGroupScriptObj );
+                { args.GetReturnValue().Set( obj__ ); return; };
+            };
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void SceneWrap::GetLayerEntry(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if (!args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""entryIndex"")");
+                return;
+            }
+            long entryIndex = args[1 -1]->Int32Value(isolate->GetCurrentContext()).ToChecked();auto* layer=self->getLayerEntry(entryIndex);if (!layer) { args.GetReturnValue().SetNull(); return; };
+            if (layer->mSpriteLayerScriptObj.IsEmpty())
+            {
+                { args.GetReturnValue().Set( SpriteLayerWrap::NewFromCpp(isolate, layer) ); return; };
+            }
+            else
+            {
+                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, layer->mSpriteLayerScriptObj );
+                { args.GetReturnValue().Set( obj__ ); return; };
+            };
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void SceneWrap::AddLayerGroup(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        try { REQUIRE_CPP_OBJECT_ARG(1,group,LayerGroup); self->addLayerGroup(group); args.GetReturnValue().SetUndefined(); }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void SceneWrap::RemoveLayerGroup(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        try { REQUIRE_CPP_OBJECT_ARG(1,group,LayerGroup); self->removeLayerGroup(group); group->release(); args.GetReturnValue().SetUndefined(); }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void SceneWrap::DisposeLayerGroup(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        try { REQUIRE_CPP_OBJECT_ARG(1,group,LayerGroup); self->disposeLayerGroup(group); args.GetReturnValue().SetUndefined(); }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void SceneWrap::CreateLayerGroup(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            auto* group=self->createLayerGroup(); if (!group)
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+            if (group->mLayerGroupScriptObj.IsEmpty())
+            {
+                { args.GetReturnValue().Set( LayerGroupWrap::NewFromCpp(isolate, group) ); return; };
+            }
+            else
+            {
+                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, group->mLayerGroupScriptObj );
+                { args.GetReturnValue().Set( obj__ ); return; };
+            };
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
     void SceneWrap::AddLayer(const v8::FunctionCallbackInfo<v8::Value>& args)
     {
         [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
@@ -545,11 +981,11 @@ namespace pdg
         ;
         try
         {
-            if (!self->createSpriteLayer())
+            auto* layer=self->createSpriteLayer(); if (!layer)
             {
                 args.GetReturnValue().SetNull(); return;
             };
-            { args.GetReturnValue().Set( SpriteLayerWrap::NewFromCpp(isolate, self->createSpriteLayer()) ); return; };
+            { args.GetReturnValue().Set( SpriteLayerWrap::NewFromCpp(isolate, layer) ); return; };
             ;
         }
         catch(const std::exception& error)
@@ -786,6 +1222,46 @@ namespace pdg
             {
                 args.GetReturnValue().Set( v8::Number::New(isolate, self->getTimeScale()) ); return;
             };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void SceneWrap::GetPhysicsSolverBudget(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        { args.GetReturnValue().Set( v8::Number::New(isolate, self->getPhysicsSolverBudget()) ); return; };
+    }
+
+    void SceneWrap::SetPhysicsSolverBudget(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if (!args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""milliseconds"")");
+                return;
+            }
+            double milliseconds = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); self->setPhysicsSolverBudget(milliseconds); args.GetReturnValue().SetUndefined();
         }
         catch(const std::exception& error)
         {
@@ -1135,6 +1611,38 @@ namespace pdg
             }
             ())));
         }
+    }
+
+    void SceneWrap::GetHoverEnabled(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        {
+            args.GetReturnValue().Set( v8::Boolean::New(isolate, self->getHoverEnabled()) ); return;
+        };
+    }
+
+    void SceneWrap::SetHoverEnabled(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        if (args.Length() >= 1 && !args[1 -1]->IsBoolean())
+        {
+            v8_ThrowArgTypeException(isolate, 1, "a boolean (""enabled"")");
+            return;
+        }
+        bool enabled = (args.Length()<1) ? true : args[1 -1]->BooleanValue(isolate);;self->setHoverEnabled(enabled);args.GetReturnValue().SetUndefined();
     }
 
     void SceneWrap::SetInputEnabled(const v8::FunctionCallbackInfo<v8::Value>& args)
@@ -2890,6 +3398,899 @@ namespace pdg
             }
             ())));
         }
+    }
+
+    void SceneWrap::ExportAudioSettings(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if (args.Length() != 0)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 0);
+                return;
+            };
+            const auto json=self->exportAudioSettings();
+            {
+                args.GetReturnValue().Set( v8::String::NewFromUtf8(isolate, json.c_str()).ToLocalChecked() ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void SceneWrap::ImportAudioSettings(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if (!args[1 -1]->IsString())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a string  (""json"")");
+                return;
+            }
+            v8::String::Utf8Value json_Str(isolate, args[1 -1]->ToString(isolate->GetCurrentContext()).ToLocalChecked());
+            const char* json = *json_Str;;self->importAudioSettings(json);
+            {
+                args.GetReturnValue().Set( args.This() ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void SceneWrap::ResetAudioMotionHistory(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if (args.Length() != 0)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 0);
+                return;
+            };
+            self->resetAudioMotionHistory();
+            {
+                args.GetReturnValue().Set( args.This() ); return;
+            };
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void SceneWrap::SetAudioListener(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if (args.Length() < 1)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 1, true);
+                return;
+            }; pdg::Point point;
+            auto point_isPoint = v8_ValueIsPoint(isolate, args[1 -1], point);
+            if (!point_isPoint.has_value())
+            {
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            if (!*point_isPoint)
+            {
+                v8_ThrowArgTypeException(isolate, 1, "Point", *args[1 -1]);
+                return;
+            };
+            self->setAudioListener(point);
+            {
+                args.GetReturnValue().Set( args.This() ); return;
+            };
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void SceneWrap::SetAudioStereoListeners(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if (args.Length() < 2)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 2, true);
+                return;
+            }; pdg::Point left;
+            auto left_isPoint = v8_ValueIsPoint(isolate, args[1 -1], left);
+            if (!left_isPoint.has_value())
+            {
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            if (!*left_isPoint)
+            {
+                v8_ThrowArgTypeException(isolate, 1, "Point", *args[1 -1]);
+                return;
+            }; pdg::Point right;
+            auto right_isPoint = v8_ValueIsPoint(isolate, args[2 -1], right);
+            if (!right_isPoint.has_value())
+            {
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            if (!*right_isPoint)
+            {
+                v8_ThrowArgTypeException(isolate, 2, "Point", *args[2 -1]);
+                return;
+            };
+            self->setAudioStereoListeners(left,right);
+            {
+                args.GetReturnValue().Set( args.This() ); return;
+            };
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void SceneWrap::SetAudioScale(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if (args.Length() < 1)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 1, true);
+                return;
+            };
+            if (!args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""unitsPerMeter"")");
+                return;
+            }
+            double unitsPerMeter = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); self->setAudioScale(unitsPerMeter);
+            {
+                args.GetReturnValue().Set( args.This() ); return;
+            };
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void SceneWrap::SetAudioOrientation(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if (args.Length() < 1)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 1, true);
+                return;
+            };
+            if (!args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""radians"")");
+                return;
+            }
+            double radians = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); self->setAudioOrientation(radians);
+            {
+                args.GetReturnValue().Set( args.This() ); return;
+            };
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void SceneWrap::SetAudioDistances(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if (args.Length() < 2)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 2, true);
+                return;
+            };
+            if (!args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""referenceMeters"")");
+                return;
+            }
+            double referenceMeters = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (!args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""maximumMeters"")");
+                return;
+            }
+            double maximumMeters = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (args.Length() >= 3 && !args[3 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 3, "a number (""panMeters"")");
+                return;
+            }
+            double panMeters = (args.Length()<3) ? 0 : args[3 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();; self->setAudioDistances(referenceMeters,maximumMeters,panMeters);
+            {
+                args.GetReturnValue().Set( args.This() ); return;
+            };
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void SceneWrap::SetAudioDoppler(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SceneWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SceneWrap>(args.This());
+        Scene* self = dynamic_cast<Scene*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if (args.Length() < 0)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 0, true);
+                return;
+            };
+            if (args.Length() >= 1 && !args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""strength"")");
+                return;
+            }
+            double strength = (args.Length()<1) ? 1 : args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();; if (args.Length() >= 2 && !args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""speedMetersPerSecond"")");
+                return;
+            }
+            double speedMetersPerSecond = (args.Length()<2) ? 343 : args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();; if (args.Length() >= 3 && !args[3 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 3, "a number (""maximumRatio"")");
+                return;
+            }
+            double maximumRatio = (args.Length()<3) ? 2 : args[3 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();; if (args.Length() >= 4 && !args[4 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 4, "a number (""smoothingSeconds"")");
+                return;
+            }
+            double smoothingSeconds = (args.Length()<4) ? 0.02 : args[4 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();; self->setAudioDoppler(strength,speedMetersPerSecond,maximumRatio,smoothingSeconds);
+            {
+                args.GetReturnValue().Set( args.This() ); return;
+            };
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+#ifdef PDG_USING_JAVASCRIPT_CORE
+    static void LayerGroup_finalize(JSObjectRef object)
+    {
+        auto* g=static_cast<LayerGroup*>(JSObjectGetPrivate(object));if(g)
+        {
+            g->mLayerGroupScriptObj=nullptr;g->release();
+        }
+        JSObjectSetPrivate(object,nullptr);
+    }
+#define GROUP_SAVE(cppObj,obj) cppObj->mLayerGroupScriptObj=obj
+#else
+#define GROUP_SAVE(cppObj,obj) cppObj->mLayerGroupScriptObj.Reset(isolate,obj);cppObj->mLayerGroupScriptObj.SetWeak()
+#endif
+    static bool s_LayerGroup_InNewFromCpp = false;
+
+    void LayerGroupWrap::New(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        LayerGroupWrap* objWrapper = new LayerGroupWrap(args);
+        objWrapper->Wrap(args.This());
+        ;
+        if (s_HaveSavedError)
+        {
+            s_HaveSavedError = false;
+            v8::Local<v8::Value> s_err_ = v8::Local<v8::Value>::New(isolate, s_SavedError);
+            isolate->ThrowException(s_err_);
+        };
+        { args.GetReturnValue().Set( args.This() ); return; };
+    }
+    v8::Local<v8::Object> LayerGroupWrap::NewFromCpp(v8::Isolate* isolate, LayerGroup* cppObj)
+    {
+        s_LayerGroup_InNewFromCpp = true;
+        v8::EscapableHandleScope scope(isolate);
+        v8::Local<v8::FunctionTemplate> constructor = v8::Local<v8::FunctionTemplate>::New(isolate, constructorTpl_);
+        v8::MaybeLocal<v8::Function> maybeFunc = constructor->GetFunction(isolate->GetCurrentContext());
+        if (maybeFunc.IsEmpty())
+        {
+            s_LayerGroup_InNewFromCpp = false;
+            return v8::Local<v8::Object>();
+        }
+        v8::Local<v8::Function> func = maybeFunc.ToLocalChecked();
+        v8::MaybeLocal<v8::Object> maybeInstance = func->NewInstance(isolate->GetCurrentContext());
+        if (maybeInstance.IsEmpty())
+        {
+            s_LayerGroup_InNewFromCpp = false;
+            return v8::Local<v8::Object>();
+        }
+        v8::Local<v8::Object> instance = maybeInstance.ToLocalChecked();
+        LayerGroupWrap* objWrapper = jswrap::ObjectWrap::Unwrap<LayerGroupWrap>(instance);
+        { [[maybe_unused]] v8::Local<v8::Object> obj = instance; GROUP_SAVE(cppObj,obj);cppObj->addRef(); }
+        DEBUG_ASSERT(objWrapper->cppPtr_ == 0, "NewFromCpp() already have C++ object!");
+        if (objWrapper->cppPtr_) objWrapper->cppPtr_->release();
+        objWrapper->cppPtr_ = cppObj;
+        s_LayerGroup_InNewFromCpp = false;
+        return scope.Escape(instance);
+    }
+
+    v8::Persistent<v8::FunctionTemplate> LayerGroupWrap::constructorTpl_;
+
+    void LayerGroupWrap::Init(v8::Isolate* isolate, v8::Local<v8::Object> target)
+    {
+
+        static bool initialized = false;
+        if (initialized)
+        {
+            return;
+        }
+        initialized = true;
+        v8::Local<v8::FunctionTemplate> t = v8::FunctionTemplate::New(isolate, New);
+        t->InstanceTemplate()->SetInternalFieldCount(1);
+        v8::Local<v8::String> name_str = v8::String::NewFromUtf8(isolate, "LayerGroup").ToLocalChecked();
+        t->SetClassName(name_str);
+        constructorTpl_.Reset(isolate, t);
+        v8::Local<v8::Signature> SetCamera_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetCamera_Tpl =
+            v8::FunctionTemplate::New(isolate, SetCamera, v8::Local<v8::Value>(), SetCamera_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setCamera").ToLocalChecked(), SetCamera_Tpl);
+        v8::Local<v8::Signature> GetCamera_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetCamera_Tpl =
+            v8::FunctionTemplate::New(isolate, GetCamera, v8::Local<v8::Value>(), GetCamera_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getCamera").ToLocalChecked(), GetCamera_Tpl);
+        v8::Local<v8::Signature> SetInputEnabled_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetInputEnabled_Tpl =
+            v8::FunctionTemplate::New(isolate, SetInputEnabled, v8::Local<v8::Value>(), SetInputEnabled_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setInputEnabled").ToLocalChecked(), SetInputEnabled_Tpl);
+        v8::Local<v8::Signature> IsInputEnabled_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> IsInputEnabled_Tpl =
+            v8::FunctionTemplate::New(isolate, IsInputEnabled, v8::Local<v8::Value>(), IsInputEnabled_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "isInputEnabled").ToLocalChecked(), IsInputEnabled_Tpl);
+        v8::Local<v8::Signature> SetCoverageEnabled_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetCoverageEnabled_Tpl =
+            v8::FunctionTemplate::New(isolate, SetCoverageEnabled, v8::Local<v8::Value>(), SetCoverageEnabled_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setCoverageEnabled").ToLocalChecked(), SetCoverageEnabled_Tpl);
+        v8::Local<v8::Signature> MoveLayer_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> MoveLayer_Tpl =
+            v8::FunctionTemplate::New(isolate, MoveLayer, v8::Local<v8::Value>(), MoveLayer_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "moveLayer").ToLocalChecked(), MoveLayer_Tpl);
+        v8::Local<v8::Signature> AddLayer_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> AddLayer_Tpl =
+            v8::FunctionTemplate::New(isolate, AddLayer, v8::Local<v8::Value>(), AddLayer_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "addLayer").ToLocalChecked(), AddLayer_Tpl);
+        v8::Local<v8::Signature> RemoveLayer_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> RemoveLayer_Tpl =
+            v8::FunctionTemplate::New(isolate, RemoveLayer, v8::Local<v8::Value>(), RemoveLayer_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "removeLayer").ToLocalChecked(), RemoveLayer_Tpl);
+        v8::Local<v8::Signature> DisposeLayer_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> DisposeLayer_Tpl =
+            v8::FunctionTemplate::New(isolate, DisposeLayer, v8::Local<v8::Value>(), DisposeLayer_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "disposeLayer").ToLocalChecked(), DisposeLayer_Tpl);
+        v8::Local<v8::Signature> Dispose_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> Dispose_Tpl =
+            v8::FunctionTemplate::New(isolate, Dispose, v8::Local<v8::Value>(), Dispose_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "dispose").ToLocalChecked(), Dispose_Tpl);
+        v8::Local<v8::Signature> GetLayerCount_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetLayerCount_Tpl =
+            v8::FunctionTemplate::New(isolate, GetLayerCount, v8::Local<v8::Value>(), GetLayerCount_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getLayerCount").ToLocalChecked(), GetLayerCount_Tpl);
+        v8::Local<v8::Signature> GetLayer_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetLayer_Tpl =
+            v8::FunctionTemplate::New(isolate, GetLayer, v8::Local<v8::Value>(), GetLayer_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getLayer").ToLocalChecked(), GetLayer_Tpl);
+        v8::Local<v8::Signature> Hide_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> Hide_Tpl =
+            v8::FunctionTemplate::New(isolate, Hide, v8::Local<v8::Value>(), Hide_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "hide").ToLocalChecked(), Hide_Tpl);
+        v8::Local<v8::Signature> Show_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> Show_Tpl =
+            v8::FunctionTemplate::New(isolate, Show, v8::Local<v8::Value>(), Show_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "show").ToLocalChecked(), Show_Tpl);
+        v8::Local<v8::Signature> IsHidden_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> IsHidden_Tpl =
+            v8::FunctionTemplate::New(isolate, IsHidden, v8::Local<v8::Value>(), IsHidden_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "isHidden").ToLocalChecked(), IsHidden_Tpl);
+        v8::Local<v8::Function> func = t->GetFunction(isolate->GetCurrentContext()).ToLocalChecked();
+        target->Set(isolate->GetCurrentContext(), name_str, func).ToChecked();
+
+    }
+#ifdef PDG_USING_JAVASCRIPT_CORE
+    LayerGroup* New_LayerGroup(const v8::FunctionCallbackInfo<v8::Value>& args){return new LayerGroup();}
+#else
+    LayerGroupWrap::LayerGroupWrap(const v8::FunctionCallbackInfo<v8::Value>& args):cppPtr_(New_LayerGroup(args)){}
+    LayerGroupWrap::~LayerGroupWrap()
+    {
+        if(cppPtr_)
+        {
+            cppPtr_->mLayerGroupScriptObj.Reset();cppPtr_->release();
+        }
+    }
+    LayerGroup* New_LayerGroup(const v8::FunctionCallbackInfo<v8::Value>& args){if(s_LayerGroup_InNewFromCpp)return nullptr;auto* isolate=args.GetIsolate();auto* cppObj=new LayerGroup();cppObj->addRef();GROUP_SAVE(cppObj,args.This());return cppObj;}
+#endif
+#undef GROUP_SAVE
+
+    void LayerGroupWrap::SetCamera(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        LayerGroupWrap* objWrapper = jswrap::ObjectWrap::Unwrap<LayerGroupWrap>(args.This());
+        LayerGroup* self = dynamic_cast<LayerGroup*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if(!args.Length()||args[0]->IsNull()||args[0]->IsUndefined())
+            {
+                self->setCamera(nullptr);args.GetReturnValue().SetUndefined();
+            }
+            else
+            {
+                REQUIRE_CPP_OBJECT_ARG(1,camera,Camera);self->setCamera(camera);args.GetReturnValue().SetUndefined();
+            }
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void LayerGroupWrap::GetCamera(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        LayerGroupWrap* objWrapper = jswrap::ObjectWrap::Unwrap<LayerGroupWrap>(args.This());
+        LayerGroup* self = dynamic_cast<LayerGroup*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            auto* camera=self->getCamera();if (!camera)
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+            if (camera->mCameraScriptObj.IsEmpty())
+            {
+                { args.GetReturnValue().Set( CameraWrap::NewFromCpp(isolate, camera) ); return; };
+            }
+            else
+            {
+                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, camera->mCameraScriptObj );
+                { args.GetReturnValue().Set( obj__ ); return; };
+            };
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void LayerGroupWrap::SetInputEnabled(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        LayerGroupWrap* objWrapper = jswrap::ObjectWrap::Unwrap<LayerGroupWrap>(args.This());
+        LayerGroup* self = dynamic_cast<LayerGroup*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if (!args[1 -1]->IsBoolean())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a boolean (""enabled"")");
+                return;
+            }
+            bool enabled = args[1 -1]->BooleanValue(isolate);self->setInputEnabled(enabled);args.GetReturnValue().SetUndefined();
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void LayerGroupWrap::IsInputEnabled(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        LayerGroupWrap* objWrapper = jswrap::ObjectWrap::Unwrap<LayerGroupWrap>(args.This());
+        LayerGroup* self = dynamic_cast<LayerGroup*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            {
+                args.GetReturnValue().Set( v8::Boolean::New(isolate, self->isInputEnabled()) ); return;
+            };
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void LayerGroupWrap::SetCoverageEnabled(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        LayerGroupWrap* objWrapper = jswrap::ObjectWrap::Unwrap<LayerGroupWrap>(args.This());
+        LayerGroup* self = dynamic_cast<LayerGroup*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if (!args[1 -1]->IsBoolean())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a boolean (""enabled"")");
+                return;
+            }
+            bool enabled = args[1 -1]->BooleanValue(isolate);self->setCoverageEnabled(enabled);args.GetReturnValue().SetUndefined();
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void LayerGroupWrap::MoveLayer(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        LayerGroupWrap* objWrapper = jswrap::ObjectWrap::Unwrap<LayerGroupWrap>(args.This());
+        LayerGroup* self = dynamic_cast<LayerGroup*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            REQUIRE_CPP_OBJECT_ARG(1,layer,SpriteLayer);if (!args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""index"")");
+                return;
+            }
+            unsigned long index = args[2 -1]->Uint32Value(isolate->GetCurrentContext()).ToChecked();self->moveLayer(layer,index);args.GetReturnValue().SetUndefined();
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void LayerGroupWrap::AddLayer(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        LayerGroupWrap* objWrapper = jswrap::ObjectWrap::Unwrap<LayerGroupWrap>(args.This());
+        LayerGroup* self = dynamic_cast<LayerGroup*>(objWrapper->cppPtr_);
+
+        ;
+        try { REQUIRE_CPP_OBJECT_ARG(1,layer,SpriteLayer);self->addLayer(layer);args.GetReturnValue().SetUndefined(); }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void LayerGroupWrap::RemoveLayer(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        LayerGroupWrap* objWrapper = jswrap::ObjectWrap::Unwrap<LayerGroupWrap>(args.This());
+        LayerGroup* self = dynamic_cast<LayerGroup*>(objWrapper->cppPtr_);
+
+        ;
+        try { REQUIRE_CPP_OBJECT_ARG(1,layer,SpriteLayer);self->removeLayer(layer);args.GetReturnValue().SetUndefined(); }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void LayerGroupWrap::DisposeLayer(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        LayerGroupWrap* objWrapper = jswrap::ObjectWrap::Unwrap<LayerGroupWrap>(args.This());
+        LayerGroup* self = dynamic_cast<LayerGroup*>(objWrapper->cppPtr_);
+
+        ;
+        try { REQUIRE_CPP_OBJECT_ARG(1,layer,SpriteLayer);self->disposeLayer(layer);args.GetReturnValue().SetUndefined(); }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void LayerGroupWrap::Dispose(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        LayerGroupWrap* objWrapper = jswrap::ObjectWrap::Unwrap<LayerGroupWrap>(args.This());
+        LayerGroup* self = dynamic_cast<LayerGroup*>(objWrapper->cppPtr_);
+
+        ;
+        try{self->dispose();args.GetReturnValue().SetUndefined();}
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void LayerGroupWrap::Hide(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        LayerGroupWrap* objWrapper = jswrap::ObjectWrap::Unwrap<LayerGroupWrap>(args.This());
+        LayerGroup* self = dynamic_cast<LayerGroup*>(objWrapper->cppPtr_);
+
+        ;
+        try{self->hide();args.GetReturnValue().SetUndefined();}
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void LayerGroupWrap::Show(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        LayerGroupWrap* objWrapper = jswrap::ObjectWrap::Unwrap<LayerGroupWrap>(args.This());
+        LayerGroup* self = dynamic_cast<LayerGroup*>(objWrapper->cppPtr_);
+
+        ;
+        try{self->show();args.GetReturnValue().SetUndefined();}
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void LayerGroupWrap::GetLayerCount(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        LayerGroupWrap* objWrapper = jswrap::ObjectWrap::Unwrap<LayerGroupWrap>(args.This());
+        LayerGroup* self = dynamic_cast<LayerGroup*>(objWrapper->cppPtr_);
+
+        ;
+        { args.GetReturnValue().Set( v8::Integer::New(isolate, self->getLayerCount()) ); return; };
+    }
+
+    void LayerGroupWrap::GetLayer(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        LayerGroupWrap* objWrapper = jswrap::ObjectWrap::Unwrap<LayerGroupWrap>(args.This());
+        LayerGroup* self = dynamic_cast<LayerGroup*>(objWrapper->cppPtr_);
+
+        ;
+        if (!args[1 -1]->IsNumber())
+        {
+            v8_ThrowArgTypeException(isolate, 1, "a number (""index"")");
+            return;
+        }
+        long index = args[1 -1]->Int32Value(isolate->GetCurrentContext()).ToChecked();auto* layer=self->getLayer(index);if (!layer) { args.GetReturnValue().SetNull(); return; };
+        if (layer->mSpriteLayerScriptObj.IsEmpty())
+        {
+            { args.GetReturnValue().Set( SpriteLayerWrap::NewFromCpp(isolate, layer) ); return; };
+        }
+        else
+        {
+            v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, layer->mSpriteLayerScriptObj );
+            { args.GetReturnValue().Set( obj__ ); return; };
+        };
+    }
+
+    void LayerGroupWrap::IsHidden(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        LayerGroupWrap* objWrapper = jswrap::ObjectWrap::Unwrap<LayerGroupWrap>(args.This());
+        LayerGroup* self = dynamic_cast<LayerGroup*>(objWrapper->cppPtr_);
+
+        ;
+        { args.GetReturnValue().Set( v8::Boolean::New(isolate, self->isHidden()) ); return; };
     }
 
 }

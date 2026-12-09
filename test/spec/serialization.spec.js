@@ -713,7 +713,7 @@ describe("Snapshot resources", function() {
       var child = sprite.createPart("child"), parent = sprite.createPart("parent");
       child.setParentPart(parent); parent.setLocation(new pdg.Point(5, 6));
       child.setupPhysicsBody(2, 5).setMode(pdg.physicsBody_Kinematic);
-      child.moveTo(8, 9, 1, pdg.linearTween); child.animate(.25); child.pauseSchedule();
+      child.moveTo(8, 9, 1, pdg.linearTween); advanceTestAnimation(child,.25); child.pauseSchedule();
       var driven = sprite.createPart("driven"); driven.setParentPart(parent);
       driven.setupPhysicsBody(3, 7).setDriveTarget(new pdg.Point(40, 50), .5, 9, 4);
       var removedId = sprite.createPart("removed").getId(); sprite.removePart(removedId);
@@ -735,7 +735,7 @@ describe("Snapshot resources", function() {
         expect(c.physics.isDriveEnabled()).toBe(true); expect(c.physics.getDriveState().maxForce).toBe(9);
         expect(c.physics.getMomentOfInertia()).toBe(7);
         expect(restored.createPart("next").getId()).toBeGreaterThan(removedId);
-        a.resumeSchedule(); a.animate(.25); expect(a.getLocation().x).toBeCloseTo(4, 5);
+        a.resumeSchedule(); advanceTestAnimation(a,.25); expect(a.getLocation().x).toBeCloseTo(4, 5);
         copy.removeAllSprites();
       });
     } finally { pdg.cleanupLayer(copy); pdg.cleanupLayer(source); }
@@ -801,7 +801,7 @@ describe("Snapshot resources", function() {
           expect(copy.getCamera().isSchedulePaused()).toBe(true);
           copy.getCamera().resumeSchedule();
           expect(copy.getCamera().hasScheduledAnimations()).toBe(true);
-          copy.getCamera().animate(1);
+          advanceTestAnimation(copy.getCamera(),1);
           expect(copy.getCamera().getScale().x).toBeCloseTo(4,5);
           expect(copy.getCamera().getScale().y).toBeCloseTo(5,5);
           expect(camera.getScale().x).toBe(2); // restored animation is independent
@@ -812,13 +812,13 @@ describe("Snapshot resources", function() {
     (typeof pdg.Part.prototype.setDrawing === 'function' ? it : xit)("saves a live Drawing's current sample independently of its source", function() {
       var source=new pdg.Sprite(), part=source.createPart('art'), d=pdg.createDrawing();
       var attrs=new pdg.AnimatedAttributes(), element=d.addRect(new pdg.Rect(0,0,10,20),new pdg.Attributes());
-      element.setLiveAttributes(attrs);attrs.moveTo(40,0,1,pdg.linearTween);attrs.animate(.5);
+      element.setLiveAttributes(attrs);attrs.moveTo(40,0,1,pdg.linearTween);advanceTestAnimation(attrs,.5);
       part.setDrawing(d);
       var writer=new pdg.Serializer();writer.serialize_obj(source);
       var reader=new pdg.Deserializer();reader.setDataPtr(writer.getDataPtr());
       var restored=reader.deserialize_obj();
       expect(restored.findPart('art').getContentBounds().left).toBe(20);
-      attrs.animate(.5);
+      advanceTestAnimation(attrs,.5);
       expect(part.getContentBounds().left).toBe(40);
       expect(restored.findPart('art').getContentBounds().left).toBe(20);
       source.clearParts();restored.clearParts();
@@ -867,7 +867,7 @@ describe("Snapshot resources", function() {
           expect(b.getLocation().x).toBeCloseTo(tip.getLocation().x, 5);
           expect(function() { a.physics.setVelocity(1, 0); }).toThrow();
           expect(function() { c.serialize(new pdg.Serializer()); }).toThrow();
-          var before = a.getLocation().x; m.animate(.25);
+          var before = a.getLocation().x; advanceTestAnimation(m,.25);
           expect(a.getLocation().x).toBeCloseTo(before + 1, 5);
           copy.removeSprite(c); expect(copy.getNthSprite(0)).toBe(null);
           copy.addSprite(c); expect(copy.hasSprite(a)).toBe(true); expect(copy.hasSprite(b)).toBe(true);

@@ -5,6 +5,7 @@
 #include "pdg/sys/spatialtransform.h"
 #include "pdg/sys/userdata.h"
 #include "pdg/sys/collisionquery.h"
+#include "pdg/sys/soundspatial.h"
 #include <memory>
 #include <map>
 #include <vector>
@@ -12,9 +13,11 @@
 namespace pdg {
 class SpriteManager;
 class SpriteLayer;
+class LayerGroup;
 class Camera;
 class Sprite;
 class AnimatedBase;
+class Troupe;
 class Port;
 /** Owns layers, an isolated physics world, a camera and logical timers.
  * pause() freezes simulation and owned timers while drawing remains enabled.
@@ -29,6 +32,14 @@ public:
     ~Scene() override;
     Scene(const Scene&) = delete;
     Scene& operator=(const Scene&) = delete;
+    void addLayerGroup(LayerGroup* group);
+    void removeLayerGroup(LayerGroup* group);
+    void disposeLayerGroup(LayerGroup* group);
+    LayerGroup* createLayerGroup();
+    void moveLayerGroup(LayerGroup* group,unsigned entryIndex);
+    int getLayerEntryCount()const{return int(mLayerEntries.size());}
+    LayerGroup* getLayerGroup(int entryIndex)const;
+    SpriteLayer* getLayerEntry(int entryIndex)const;
     void addLayer(SpriteLayer* layer);
     void removeLayer(SpriteLayer* layer);
     void disposeLayer(SpriteLayer* layer);
@@ -71,14 +82,37 @@ public:
     /// @endcond
     /// Filled geometry: points inside a shape return themselves at distance zero.
     std::optional<CollisionQueryHit> nearestPoint(const Point& point, double maxDistance, const CollisionQueryOptions& options = {});
+    /// Borrow a standalone animation and advance it with this Scene's clock.
+    Scene& addAnimated(AnimatedBase& animated);
+    /// Release only explicit registration; Drawing/Troupe attachments remain active.
+    Scene& removeAnimated(AnimatedBase& animated);
+    /// @cond INTERNAL
+    static void refreshAnimationOwners(const std::vector<Sprite*>& moving = {}, Scene* destination = nullptr, Troupe* transferring = nullptr, bool validateOnly = false);
+    static Scene* animationScene(const AnimatedBase& animated);
+    static bool hasAnimationOwner(const AnimatedBase& animated);
+    static Scene* intrinsicAnimationScene(const AnimatedBase& animated);
+    /// @endcond
     void pause();
     void resume();
     bool isPaused() const { return mPaused; }
     void setTimeScale(double scale);
+    Scene& setAudioListener(const Point& point);
+    Scene& resetAudioMotionHistory();
+    Scene& setAudioStereoListeners(const Point& left,const Point& right);
+    Scene& setAudioScale(double unitsPerMeter);
+    Scene& setAudioOrientation(double radians);
+    Scene& setAudioDistances(double referenceMeters,double maximumMeters,double panMeters=0);
+    Scene& setAudioDoppler(double strength=1,double speedMetersPerSecond=343,double maximumRatio=2,double smoothingSeconds=0.02);
+    std::string exportAudioSettings() const {return mAudioProfile.exportDefinition();}
+    Scene& importAudioSettings(const std::string& json);
+    const SoundSpatialProfile& getAudioProfile() const {return mAudioProfile;}
     double getTimeScale() const { return mScale; }
     /// Zero selects variable-step timing; positive seconds select fixed steps.
     void setFixedStep(double seconds);
     double getFixedStep() const { return mFixedStep; }
+    /// Optional milliseconds per Scene update for extra joint refinement; zero disables timing.
+    void setPhysicsSolverBudget(double milliseconds);
+    double getPhysicsSolverBudget() const { return mPhysicsSolverBudget; }
     void setInterpolation(bool enabled);
     bool isInterpolationEnabled() const { return mInterpolate; }
     /// Manual scenes advance only through advance(seconds), useful for tests/replay.
@@ -91,6 +125,9 @@ public:
     std::uint64_t getTick() const { return mTick; }
     void setInputEnabled(bool enabled) { mInputEnabled=enabled; }
     bool isInputEnabled() const { return mInputEnabled && !mDisposed; }
+    /// Scene-wide hover gate, enabled by default; preserves each layer's setting.
+    void setHoverEnabled(bool enabled = true) { mHoverEnabled = enabled; }
+    bool getHoverEnabled() const { return mHoverEnabled; }
     /// Default retained camera; layers may override it. Camera advancement has one scene owner.
     Camera* getCamera() const { return mCamera; }
     void setCamera(Camera* camera);
@@ -112,11 +149,13 @@ public:
     SCRIPT_OBJECT_REF mSceneScriptObj;
 #endif
     /// @cond INTERNAL
+    std::weak_ptr<Scene*> audioLifetime() const { return mAudioLife; }
     static void advanceAll();
     static void disposeAll();
     static SpriteLayer* findLayer(long id);
+    static Scene* findSceneForLayer(SpriteLayer* layer);
     static std::vector<SpriteLayer*> layersInDrawOrder();
-    static void dispatch(EventEmitter*, long, void*);
+    static bool dispatch(EventEmitter*, long, void*);
     static void claimCamera(Camera*, Scene*);
     static void releaseCamera(Camera*, Scene*);
     SpatialTransform presentationTransform(Sprite*) const;
@@ -124,17 +163,31 @@ public:
     SpriteManager* manager() const { return mManager.get(); }
     /// @endcond
 private:
+    std::shared_ptr<Scene*> mAudioLife=std::make_shared<Scene*>(this);
+    SoundSpatialProfile mAudioProfile;
     struct Timer;
     struct Subscription;
     struct Pose { double x=0,y=0,angle=0,sx=1,sy=1; bool operator==(const Pose&) const = default; };
     struct History { std::weak_ptr<AnimatedBase*> life; Pose previous,current; };
     std::unique_ptr<SpriteManager> mManager;
+    bool mHoverEnabled = true;
+    friend class LayerGroup;
+    friend class SpriteLayer;
+    friend class SpriteManager;
+    struct LayerEntry {SpriteLayer* layer=nullptr;LayerGroup* group=nullptr;};
+    std::vector<LayerEntry> mLayerEntries;
+    void rebuildLayerOrder();
+    void moveLayerEntry(SpriteLayer* layer,SpriteLayer* anchor,bool inFront);
+    void forgetLayerEntry(SpriteLayer* layer);
+    std::vector<LayerGroup*> mLayerGroups;
     Camera* mCamera=nullptr;
     std::map<long,std::shared_ptr<Timer>> mTimers;
     std::map<std::uint64_t,std::shared_ptr<Subscription>> mSubscriptions;
     std::map<Sprite*,History> mHistory;
     std::map<Camera*,unsigned> mCameras;
+    std::vector<std::weak_ptr<AnimatedBase*>> mExplicitAnimated, mSceneAnimated;
     bool mPaused=false,mManual=false,mInputEnabled=true,mDisposed=false,mInterpolate=false,mAdvancing=false;
+    double mPhysicsSolverBudget=0;
     double mScale=1,mFixedStep=0,mAccumulator=0,mTime=0,mDropped=0,mLastHost=0,mFrozenAlpha=0;
     std::uint64_t mTick=0,mTimerOrder=0,mSubscriptionOrder=0;
     unsigned mEventDepth=0;

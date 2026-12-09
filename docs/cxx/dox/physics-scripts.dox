@@ -1,0 +1,290 @@
+/**
+\class pdg::PhysicsScript
+\brief Record physical body actions relative to an animation script.
+Records body mutations without reading or creating a live PhysicsBody. At playback,
+commands resolve the current body of the Sprite, Part or Particle receiving them.
+A missing Part or NoPhysics makes commands inert. A body created or replaced before
+a later command is resolved at that later command.
+
+\anchor physics_script_contract
+<div class="shared-api-options">
+<h3>Recorded physics actions</h3>
+<table class="doxtable">
+<tr><th>Rule</th><th>Behavior</th></tr>
+<tr><td>Timing</td><td>Commands execute at the start of an owner update, before body integration. A command that becomes due during a step runs at the next update boundary. Scene pause and time scale govern playback.</td></tr>
+<tr><td>Force duration</td><td>applyForce/applyTorque reserve delay plus duration for andThen()/series(). The physics backend integrates the force over its own lifetime. Impulses and settings are instantaneous.</td></tr>
+<tr><td>Return values</td><td>Every recorder command returns this recorder. Force IDs are not returned; stopAllForces() clears active loads. Query live body handles for state and use them for Joint creation or individual force-handle operations.</td></tr>
+<tr><td>Validation and copies</td><td>Arguments are copied and validated when recorded. Recording changes no live body. Playback enforces owner restrictions, such as a mounted body's mode.</td></tr>
+<tr><td>Snapshots</td><td>Published commands and remaining forces survive the owning Sprite's initial snapshot. Library deletion invalidates retained definition recorders; published playback copies continue.</td></tr>
+</table>
+</div>
+
+Dynamic bodies accept these physics actions. Programmed spatial movement on the
+same dynamic owner remains unavailable; use velocity, forces or a body drive.
+There are no animate(), step(), pose-query or Joint-construction methods on this
+recorder. Collider geometry and Joint configuration retain their own interfaces.
+
+\note Create the target body with setupPhysicsBody() before playback if physical motion is required.
+\code{.cpp}
+pdg::AnimatedBase::defineScript("push-hand")
+    .getPart("right_hand").getPhysics()
+    .applyForce(pdg::Vector(80, 0), 0.2)
+    .andThen().stopMoving();
+human.playScript("push-hand");
+\endcode
+*/
+/**
+\fn pdg::PhysicsScript pdg::AnimationScript::getPhysics()
+\brief Obtain a retained body-command recorder for this script selector.
+\return A copied recorder facade retaining this definition selector; it creates no body.
+See \ref physics_script_contract for timing, optional bodies and return semantics.
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::setMode(int mode)
+\brief Record a body mode change.
+\param mode physicsBody_Dynamic, physicsBody_Kinematic or physicsBody_Static.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::setMode().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::setMass(double mass)
+\brief Record a body mass change.
+\param mass Finite positive body mass.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::setMass().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::setMomentOfInertia(double inertia)
+\brief Record a body inertia change.
+\param inertia Finite positive moment of inertia.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::setMomentOfInertia().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::setLinearDamping(double perSecond)
+\brief Record linear damping.
+\param perSecond Finite nonnegative exponential damping per second.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::setLinearDamping().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::setAngularDamping(double perSecond)
+\brief Record angular damping.
+\param perSecond Finite nonnegative exponential damping per second.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::setAngularDamping().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::setFriction(double coefficient)
+\brief Record the body material friction.
+\param coefficient Finite nonnegative material coefficient.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::setFriction().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::setRestitution(double coefficient)
+\brief Record the body material restitution.
+\param coefficient Finite nonnegative material coefficient.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::setRestitution().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::setVelocity(const Vector& velocity)
+\brief Record a linear velocity change.
+\param velocity Finite velocity vector in owning-layer distance units per second.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::setVelocity().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::setSpeed(double speed)
+\brief Record a speed change preserving direction.
+\param speed Finite nonnegative speed in distance units per second.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::setSpeed().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::setVelocityInRadians(double speed,double direction)
+\brief Record speed and direction.
+\param speed Finite nonnegative speed in distance units per second.
+\param direction Finite clockwise movement direction in radians.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::setVelocityInRadians().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::setAngularVelocity(double radiansPerSecond)
+\brief Record angular velocity.
+\param radiansPerSecond Finite signed angular velocity in radians per second.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::setAngularVelocity().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::teleport(const Point& position,double radians)
+\brief Record an immediate body pose change.
+\param position Finite body position in owning-layer coordinates.
+\param radians Finite clockwise rotation in radians.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::teleport().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::applyImpulse(const Vector& impulse)
+\brief Record an instantaneous linear impulse.
+\param impulse Finite impulse vector in owning-layer coordinates.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::applyImpulse().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::applyAngularImpulse(double impulse)
+\brief Record an instantaneous angular impulse.
+\param impulse Finite signed angular impulse.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::applyAngularImpulse().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::applyForce(const Vector& force,double seconds,double delay=0)
+\brief Record a finite-duration force.
+\param force Finite force vector in owning-layer coordinates.
+\param seconds Finite nonnegative duration in seconds.
+\param delay Finite nonnegative delay in seconds; default zero.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::applyForce().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::applyTorque(double torque,double seconds,double delay=0)
+\brief Record a finite-duration torque.
+\param torque Finite signed torque.
+\param seconds Finite nonnegative duration in seconds.
+\param delay Finite nonnegative delay in seconds; default zero.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::applyTorque().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::addContinuousForce(const Vector& force)
+\brief Record a force lasting until removed.
+\param force Finite force vector in owning-layer coordinates.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::addContinuousForce().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::addContinuousTorque(double torque)
+\brief Record a torque lasting until removed.
+\param torque Finite signed torque.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::addContinuousTorque().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::stopAllForces()
+\brief Record removal of all active body forces and torques.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::stopAllForces().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::stopMoving()
+\brief Record zero linear velocity.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::stopMoving().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::stopSpinning()
+\brief Record zero angular velocity.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::stopSpinning().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::setDriveTarget(const Point& position,double radians,double maxForce,double maxTorque,double frequency=4,double dampingRatio=1,int direction=rotationDirection_Shortest)
+\brief Record a force-limited body drive.
+\param position Finite body position in owning-layer coordinates.
+\param radians Finite clockwise rotation in radians.
+\param maxForce Finite nonnegative force budget.
+\param maxTorque Finite nonnegative torque budget.
+\param frequency Finite positive drive frequency in cycles per second; default 4.
+\param dampingRatio Finite nonnegative drive damping ratio; default 1.
+\param direction Rotation route constant; default rotationDirection_Shortest.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::setDriveTarget().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::clearDrive()
+\brief Record release of the body drive.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::clearDrive().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::setBreakAngularSpeed(double radiansPerSecond)
+\brief Record an absolute angular-speed notification threshold.
+\param radiansPerSecond Finite nonnegative absolute angular-speed threshold; zero disables notification.
+\return This recorder for chaining; no live handle or force ID is returned.
+See \ref physics_script_contract and PhysicsBody::setBreakAngularSpeed().
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::setVelocity(double x,double y)
+\brief Record linear velocity in owning-layer units per second.
+\param x Finite horizontal velocity.
+\param y Finite vertical velocity.
+\return This recorder for chaining.
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::applyImpulse(const Vector& impulse,const Point& worldPoint)
+\brief Record an impulse at an owning-layer application point.
+\param impulse Finite impulse vector.
+\param worldPoint Finite owning-layer application point.
+\return This recorder for chaining.
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::applyForce(const Vector& force,const Point& worldPoint,double seconds,double delay)
+\brief Record a timed force at an owning-layer application point.
+\param force Finite force vector.
+\param worldPoint Finite owning-layer application point.
+\param seconds Nonnegative duration in seconds.
+\param delay Nonnegative delay in seconds; default zero.
+\return This recorder for chaining.
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::wait(double seconds)
+\brief Apply the standard script wait composition operation.
+\param seconds Nonnegative delay before the next command, in seconds.
+\return This recorder for chaining.
+\see Animated::wait()
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::andThen()
+\brief Apply the standard script andThen composition operation.
+\return This recorder for chaining.
+\see Animated::andThen()
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::series()
+\brief Apply the standard script series composition operation.
+\return This recorder for chaining.
+\see Animated::series()
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::endSeries()
+\brief Apply the standard script endSeries composition operation.
+\return This recorder for chaining.
+\see Animated::endSeries()
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::batch()
+\brief Apply the standard script batch composition operation.
+\return This recorder for chaining.
+\see Animated::batch()
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::endBatch()
+\brief Apply the standard script endBatch composition operation.
+\return This recorder for chaining.
+\see Animated::endBatch()
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::repeat(int count = -1)
+\brief Apply the standard script repeat composition operation.
+\param count Additional executions; -1 repeats indefinitely.
+\return This recorder for chaining.
+\see Animated::repeat()
+*/
+/**
+\fn pdg::PhysicsScript& pdg::PhysicsScript::endScript()
+\brief Apply the standard script endScript composition operation.
+\return This recorder for chaining.
+\see AnimationScript::endScript()
+*/

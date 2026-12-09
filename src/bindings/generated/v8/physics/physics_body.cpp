@@ -148,54 +148,18 @@ namespace pdg
         v8::Local<v8::String> name_str = v8::String::NewFromUtf8(isolate, "PhysicsBody").ToLocalChecked();
         t->SetClassName(name_str);
         constructorTpl_.Reset(isolate, t);
-        v8::Local<v8::Signature> GetConstraintCount_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> GetConstraintCount_Tpl =
-            v8::FunctionTemplate::New(isolate, GetConstraintCount, v8::Local<v8::Value>(), GetConstraintCount_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getConstraintCount").ToLocalChecked(), GetConstraintCount_Tpl);
-        v8::Local<v8::Signature> CreatePinJoint_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> CreatePinJoint_Tpl =
-            v8::FunctionTemplate::New(isolate, CreatePinJoint, v8::Local<v8::Value>(), CreatePinJoint_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "createPinJoint").ToLocalChecked(), CreatePinJoint_Tpl);
-        v8::Local<v8::Signature> CreatePivotJoint_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> CreatePivotJoint_Tpl =
-            v8::FunctionTemplate::New(isolate, CreatePivotJoint, v8::Local<v8::Value>(), CreatePivotJoint_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "createPivotJoint").ToLocalChecked(), CreatePivotJoint_Tpl);
-        v8::Local<v8::Signature> CreateSlideJoint_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> CreateSlideJoint_Tpl =
-            v8::FunctionTemplate::New(isolate, CreateSlideJoint, v8::Local<v8::Value>(), CreateSlideJoint_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "createSlideJoint").ToLocalChecked(), CreateSlideJoint_Tpl);
-        v8::Local<v8::Signature> CreateGrooveJoint_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> CreateGrooveJoint_Tpl =
-            v8::FunctionTemplate::New(isolate, CreateGrooveJoint, v8::Local<v8::Value>(), CreateGrooveJoint_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "createGrooveJoint").ToLocalChecked(), CreateGrooveJoint_Tpl);
-        v8::Local<v8::Signature> CreateSpring_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> CreateSpring_Tpl =
-            v8::FunctionTemplate::New(isolate, CreateSpring, v8::Local<v8::Value>(), CreateSpring_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "createSpring").ToLocalChecked(), CreateSpring_Tpl);
-        v8::Local<v8::Signature> CreateRotarySpring_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> CreateRotarySpring_Tpl =
-            v8::FunctionTemplate::New(isolate, CreateRotarySpring, v8::Local<v8::Value>(), CreateRotarySpring_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "createRotarySpring").ToLocalChecked(), CreateRotarySpring_Tpl);
-        v8::Local<v8::Signature> CreateRotaryLimit_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> CreateRotaryLimit_Tpl =
-            v8::FunctionTemplate::New(isolate, CreateRotaryLimit, v8::Local<v8::Value>(), CreateRotaryLimit_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "createRotaryLimit").ToLocalChecked(), CreateRotaryLimit_Tpl);
-        v8::Local<v8::Signature> CreateRatchet_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> CreateRatchet_Tpl =
-            v8::FunctionTemplate::New(isolate, CreateRatchet, v8::Local<v8::Value>(), CreateRatchet_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "createRatchet").ToLocalChecked(), CreateRatchet_Tpl);
-        v8::Local<v8::Signature> CreateGear_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> CreateGear_Tpl =
-            v8::FunctionTemplate::New(isolate, CreateGear, v8::Local<v8::Value>(), CreateGear_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "createGear").ToLocalChecked(), CreateGear_Tpl);
-        v8::Local<v8::Signature> CreateMotor_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> CreateMotor_Tpl =
-            v8::FunctionTemplate::New(isolate, CreateMotor, v8::Local<v8::Value>(), CreateMotor_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "createMotor").ToLocalChecked(), CreateMotor_Tpl);
-        v8::Local<v8::Signature> GetConstraint_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> GetConstraint_Tpl =
-            v8::FunctionTemplate::New(isolate, GetConstraint, v8::Local<v8::Value>(), GetConstraint_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getConstraint").ToLocalChecked(), GetConstraint_Tpl);
+        v8::Local<v8::Signature> CreateJoint_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> CreateJoint_Tpl =
+            v8::FunctionTemplate::New(isolate, CreateJoint, v8::Local<v8::Value>(), CreateJoint_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "_createJoint").ToLocalChecked(), CreateJoint_Tpl);
+        v8::Local<v8::Signature> GetJoint_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetJoint_Tpl =
+            v8::FunctionTemplate::New(isolate, GetJoint, v8::Local<v8::Value>(), GetJoint_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getJoint").ToLocalChecked(), GetJoint_Tpl);
+        v8::Local<v8::Signature> GetJointCount_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetJointCount_Tpl =
+            v8::FunctionTemplate::New(isolate, GetJointCount, v8::Local<v8::Value>(), GetJointCount_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getJointCount").ToLocalChecked(), GetJointCount_Tpl);
         v8::Local<v8::Signature> Disconnect_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> Disconnect_Tpl =
             v8::FunctionTemplate::New(isolate, Disconnect, v8::Local<v8::Value>(), Disconnect_Sig);
@@ -380,10 +344,6 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> StopSpinning_Tpl =
             v8::FunctionTemplate::New(isolate, StopSpinning, v8::Local<v8::Value>(), StopSpinning_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "stopSpinning").ToLocalChecked(), StopSpinning_Tpl);
-        v8::Local<v8::Signature> Step_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> Step_Tpl =
-            v8::FunctionTemplate::New(isolate, Step, v8::Local<v8::Value>(), Step_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "step").ToLocalChecked(), Step_Tpl);
         v8::Local<v8::Function> func = t->GetFunction(isolate->GetCurrentContext()).ToLocalChecked();
         target->Set(isolate->GetCurrentContext(), name_str, func).ToChecked();
 
@@ -2073,57 +2033,6 @@ namespace pdg
             ())));
         }
     }
-
-    void PhysicsBodyWrap::Step(const v8::FunctionCallbackInfo<v8::Value>& args)
-    {
-        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
-        PhysicsBodyWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PhysicsBodyWrap>(args.This());
-        PhysicsBody* self = dynamic_cast<PhysicsBody*>(objWrapper->cppPtr_);
-
-        ;
-        try
-        {
-            if (args.Length() != 1)
-            {
-                v8_ThrowArgCountException(isolate, args.Length(), 1);
-                return;
-            };
-            if (!args[1 -1]->IsNumber())
-            {
-                v8_ThrowArgTypeException(isolate, 1, "a number (""seconds"")");
-                return;
-            }
-            double seconds = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();
-            if(self->isAttached())
-            {
-                std::ostringstream excpt_;
-                excpt_ << "Owned bodies advance with their Sprite or Part";
-                isolate->ThrowException( v8::Exception::Error( ([&]()
-                {
-                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                        return maybe.IsEmpty() ?
-                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-                }
-                ())));
-                {
-                    args.GetReturnValue().SetNull(); return;
-                };
-            }
-            self->step(seconds); args.GetReturnValue().SetUndefined();
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << error.what();
-            isolate->ThrowException( v8::Exception::Error( ([&]()
-            {
-                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                    return maybe.IsEmpty() ?
-                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-            }
-            ())));
-        }
-    }
     ;
     ;
     ;
@@ -2221,889 +2130,6 @@ namespace pdg
         }
     }
 
-    void PhysicsBodyWrap::GetConstraintCount(const v8::FunctionCallbackInfo<v8::Value>& args)
-    {
-        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
-        PhysicsBodyWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PhysicsBodyWrap>(args.This());
-        PhysicsBody* self = dynamic_cast<PhysicsBody*>(objWrapper->cppPtr_);
-
-        ;
-        try
-        {
-            if (args.Length() != 0)
-            {
-                v8_ThrowArgCountException(isolate, args.Length(), 0);
-                return;
-            };
-            {
-                args.GetReturnValue().Set( v8::Number::New(isolate, self->getConstraintCount()) ); return;
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << error.what();
-            isolate->ThrowException( v8::Exception::Error( ([&]()
-            {
-                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                    return maybe.IsEmpty() ?
-                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-            }
-            ())));
-        }
-    }
-
-    void PhysicsBodyWrap::CreatePinJoint(const v8::FunctionCallbackInfo<v8::Value>& args)
-    {
-        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
-        PhysicsBodyWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PhysicsBodyWrap>(args.This());
-        PhysicsBody* self = dynamic_cast<PhysicsBody*>(objWrapper->cppPtr_);
-
-        ;
-        try
-        {
-            if (args.Length() < 1)
-            {
-                v8_ThrowArgCountException(isolate, args.Length(), 1, true);
-                return;
-            };
-            if(!COLLISION_ARGUMENT_IS(args[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "Expected a PhysicsBody";
-                isolate->ThrowException( v8::Exception::TypeError( ([&]()
-                {
-                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                        return maybe.IsEmpty() ?
-                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-                }
-                ())));
-                {
-                    args.GetReturnValue().SetNull(); return;
-                };
-            } REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); pdg::Point anchor;
-            if (args.Length() < 2)
-            {
-                anchor = Point();
-            }
-            else
-            {
-                auto anchor_isPoint = v8_ValueIsPoint(isolate, args[2 -1], anchor);
-                if (!anchor_isPoint.has_value())
-                {
-                    {
-                        args.GetReturnValue().SetNull(); return;
-                    };
-                }
-                if (!*anchor_isPoint)
-                {
-                    v8_ThrowArgTypeException(isolate, 2, "Point", *args[2 -1]);
-                    return;
-                }
-            }; pdg::Point otherAnchor;
-            if (args.Length() < 3)
-            {
-                otherAnchor = Point();
-            }
-            else
-            {
-                auto otherAnchor_isPoint = v8_ValueIsPoint(isolate, args[3 -1], otherAnchor);
-                if (!otherAnchor_isPoint.has_value())
-                {
-                    {
-                        args.GetReturnValue().SetNull(); return;
-                    };
-                }
-                if (!*otherAnchor_isPoint)
-                {
-                    v8_ThrowArgTypeException(isolate, 3, "Point", *args[3 -1]);
-                    return;
-                }
-            };
-            auto* result=&self->createPinJoint(*other,anchor,otherAnchor); if (!result)
-            {
-                args.GetReturnValue().SetNull(); return;
-            };
-            if (result->mPhysicsConstraintScriptObj.IsEmpty())
-            {
-                { args.GetReturnValue().Set( PhysicsConstraintWrap::NewFromCpp(isolate, result) ); return; };
-            }
-            else
-            {
-                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, result->mPhysicsConstraintScriptObj );
-                { args.GetReturnValue().Set( obj__ ); return; };
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << error.what();
-            isolate->ThrowException( v8::Exception::Error( ([&]()
-            {
-                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                    return maybe.IsEmpty() ?
-                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-            }
-            ())));
-        }
-    }
-
-    void PhysicsBodyWrap::CreatePivotJoint(const v8::FunctionCallbackInfo<v8::Value>& args)
-    {
-        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
-        PhysicsBodyWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PhysicsBodyWrap>(args.This());
-        PhysicsBody* self = dynamic_cast<PhysicsBody*>(objWrapper->cppPtr_);
-
-        ;
-        try
-        {
-            if (args.Length() < 1)
-            {
-                v8_ThrowArgCountException(isolate, args.Length(), 1, true);
-                return;
-            };
-            if(!COLLISION_ARGUMENT_IS(args[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "Expected a PhysicsBody";
-                isolate->ThrowException( v8::Exception::TypeError( ([&]()
-                {
-                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                        return maybe.IsEmpty() ?
-                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-                }
-                ())));
-                {
-                    args.GetReturnValue().SetNull(); return;
-                };
-            } REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); pdg::Point anchor;
-            if (args.Length() < 2)
-            {
-                anchor = Point();
-            }
-            else
-            {
-                auto anchor_isPoint = v8_ValueIsPoint(isolate, args[2 -1], anchor);
-                if (!anchor_isPoint.has_value())
-                {
-                    {
-                        args.GetReturnValue().SetNull(); return;
-                    };
-                }
-                if (!*anchor_isPoint)
-                {
-                    v8_ThrowArgTypeException(isolate, 2, "Point", *args[2 -1]);
-                    return;
-                }
-            }; pdg::Point otherAnchor;
-            if (args.Length() < 3)
-            {
-                otherAnchor = Point();
-            }
-            else
-            {
-                auto otherAnchor_isPoint = v8_ValueIsPoint(isolate, args[3 -1], otherAnchor);
-                if (!otherAnchor_isPoint.has_value())
-                {
-                    {
-                        args.GetReturnValue().SetNull(); return;
-                    };
-                }
-                if (!*otherAnchor_isPoint)
-                {
-                    v8_ThrowArgTypeException(isolate, 3, "Point", *args[3 -1]);
-                    return;
-                }
-            };
-            auto* result=&self->createPivotJoint(*other,anchor,otherAnchor); if (!result)
-            {
-                args.GetReturnValue().SetNull(); return;
-            };
-            if (result->mPhysicsConstraintScriptObj.IsEmpty())
-            {
-                { args.GetReturnValue().Set( PhysicsConstraintWrap::NewFromCpp(isolate, result) ); return; };
-            }
-            else
-            {
-                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, result->mPhysicsConstraintScriptObj );
-                { args.GetReturnValue().Set( obj__ ); return; };
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << error.what();
-            isolate->ThrowException( v8::Exception::Error( ([&]()
-            {
-                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                    return maybe.IsEmpty() ?
-                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-            }
-            ())));
-        }
-    }
-
-    void PhysicsBodyWrap::CreateSlideJoint(const v8::FunctionCallbackInfo<v8::Value>& args)
-    {
-        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
-        PhysicsBodyWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PhysicsBodyWrap>(args.This());
-        PhysicsBody* self = dynamic_cast<PhysicsBody*>(objWrapper->cppPtr_);
-
-        ;
-        try
-        {
-            if (args.Length() < 5)
-            {
-                v8_ThrowArgCountException(isolate, args.Length(), 5, true);
-                return;
-            };
-            if(!COLLISION_ARGUMENT_IS(args[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "Expected a PhysicsBody";
-                isolate->ThrowException( v8::Exception::TypeError( ([&]()
-                {
-                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                        return maybe.IsEmpty() ?
-                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-                }
-                ())));
-                {
-                    args.GetReturnValue().SetNull(); return;
-                };
-            } REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); pdg::Point anchor;
-            auto anchor_isPoint = v8_ValueIsPoint(isolate, args[2 -1], anchor);
-            if (!anchor_isPoint.has_value())
-            {
-                {
-                    args.GetReturnValue().SetNull(); return;
-                };
-            }
-            if (!*anchor_isPoint)
-            {
-                v8_ThrowArgTypeException(isolate, 2, "Point", *args[2 -1]);
-                return;
-            }; pdg::Point otherAnchor;
-            auto otherAnchor_isPoint = v8_ValueIsPoint(isolate, args[3 -1], otherAnchor);
-            if (!otherAnchor_isPoint.has_value())
-            {
-                {
-                    args.GetReturnValue().SetNull(); return;
-                };
-            }
-            if (!*otherAnchor_isPoint)
-            {
-                v8_ThrowArgTypeException(isolate, 3, "Point", *args[3 -1]);
-                return;
-            };
-            if (!args[4 -1]->IsNumber())
-            {
-                v8_ThrowArgTypeException(isolate, 4, "a number (""minDistance"")");
-                return;
-            }
-            double minDistance = args[4 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (!args[5 -1]->IsNumber())
-            {
-                v8_ThrowArgTypeException(isolate, 5, "a number (""maxDistance"")");
-                return;
-            }
-            double maxDistance = args[5 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); auto* result=&self->createSlideJoint(*other,anchor,otherAnchor,minDistance,maxDistance); if (!result) { args.GetReturnValue().SetNull(); return; };
-            if (result->mPhysicsConstraintScriptObj.IsEmpty())
-            {
-                { args.GetReturnValue().Set( PhysicsConstraintWrap::NewFromCpp(isolate, result) ); return; };
-            }
-            else
-            {
-                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, result->mPhysicsConstraintScriptObj );
-                { args.GetReturnValue().Set( obj__ ); return; };
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << error.what();
-            isolate->ThrowException( v8::Exception::Error( ([&]()
-            {
-                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                    return maybe.IsEmpty() ?
-                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-            }
-            ())));
-        }
-    }
-
-    void PhysicsBodyWrap::CreateGrooveJoint(const v8::FunctionCallbackInfo<v8::Value>& args)
-    {
-        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
-        PhysicsBodyWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PhysicsBodyWrap>(args.This());
-        PhysicsBody* self = dynamic_cast<PhysicsBody*>(objWrapper->cppPtr_);
-
-        ;
-        try
-        {
-            if (args.Length() < 4)
-            {
-                v8_ThrowArgCountException(isolate, args.Length(), 4, true);
-                return;
-            };
-            if(!COLLISION_ARGUMENT_IS(args[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "Expected a PhysicsBody";
-                isolate->ThrowException( v8::Exception::TypeError( ([&]()
-                {
-                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                        return maybe.IsEmpty() ?
-                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-                }
-                ())));
-                {
-                    args.GetReturnValue().SetNull(); return;
-                };
-            } REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); pdg::Point start;
-            auto start_isPoint = v8_ValueIsPoint(isolate, args[2 -1], start);
-            if (!start_isPoint.has_value())
-            {
-                {
-                    args.GetReturnValue().SetNull(); return;
-                };
-            }
-            if (!*start_isPoint)
-            {
-                v8_ThrowArgTypeException(isolate, 2, "Point", *args[2 -1]);
-                return;
-            }; pdg::Point end;
-            auto end_isPoint = v8_ValueIsPoint(isolate, args[3 -1], end);
-            if (!end_isPoint.has_value())
-            {
-                {
-                    args.GetReturnValue().SetNull(); return;
-                };
-            }
-            if (!*end_isPoint)
-            {
-                v8_ThrowArgTypeException(isolate, 3, "Point", *args[3 -1]);
-                return;
-            }; pdg::Point otherAnchor;
-            auto otherAnchor_isPoint = v8_ValueIsPoint(isolate, args[4 -1], otherAnchor);
-            if (!otherAnchor_isPoint.has_value())
-            {
-                {
-                    args.GetReturnValue().SetNull(); return;
-                };
-            }
-            if (!*otherAnchor_isPoint)
-            {
-                v8_ThrowArgTypeException(isolate, 4, "Point", *args[4 -1]);
-                return;
-            };
-            auto* result=&self->createGrooveJoint(*other,start,end,otherAnchor); if (!result)
-            {
-                args.GetReturnValue().SetNull(); return;
-            };
-            if (result->mPhysicsConstraintScriptObj.IsEmpty())
-            {
-                { args.GetReturnValue().Set( PhysicsConstraintWrap::NewFromCpp(isolate, result) ); return; };
-            }
-            else
-            {
-                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, result->mPhysicsConstraintScriptObj );
-                { args.GetReturnValue().Set( obj__ ); return; };
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << error.what();
-            isolate->ThrowException( v8::Exception::Error( ([&]()
-            {
-                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                    return maybe.IsEmpty() ?
-                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-            }
-            ())));
-        }
-    }
-
-    void PhysicsBodyWrap::CreateSpring(const v8::FunctionCallbackInfo<v8::Value>& args)
-    {
-        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
-        PhysicsBodyWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PhysicsBodyWrap>(args.This());
-        PhysicsBody* self = dynamic_cast<PhysicsBody*>(objWrapper->cppPtr_);
-
-        ;
-        try
-        {
-            if (args.Length() < 6)
-            {
-                v8_ThrowArgCountException(isolate, args.Length(), 6, true);
-                return;
-            };
-            if(!COLLISION_ARGUMENT_IS(args[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "Expected a PhysicsBody";
-                isolate->ThrowException( v8::Exception::TypeError( ([&]()
-                {
-                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                        return maybe.IsEmpty() ?
-                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-                }
-                ())));
-                {
-                    args.GetReturnValue().SetNull(); return;
-                };
-            } REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); pdg::Point anchor;
-            auto anchor_isPoint = v8_ValueIsPoint(isolate, args[2 -1], anchor);
-            if (!anchor_isPoint.has_value())
-            {
-                {
-                    args.GetReturnValue().SetNull(); return;
-                };
-            }
-            if (!*anchor_isPoint)
-            {
-                v8_ThrowArgTypeException(isolate, 2, "Point", *args[2 -1]);
-                return;
-            }; pdg::Point otherAnchor;
-            auto otherAnchor_isPoint = v8_ValueIsPoint(isolate, args[3 -1], otherAnchor);
-            if (!otherAnchor_isPoint.has_value())
-            {
-                {
-                    args.GetReturnValue().SetNull(); return;
-                };
-            }
-            if (!*otherAnchor_isPoint)
-            {
-                v8_ThrowArgTypeException(isolate, 3, "Point", *args[3 -1]);
-                return;
-            };
-            if (!args[4 -1]->IsNumber())
-            {
-                v8_ThrowArgTypeException(isolate, 4, "a number (""restLength"")");
-                return;
-            }
-            double restLength = args[4 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (!args[5 -1]->IsNumber())
-            {
-                v8_ThrowArgTypeException(isolate, 5, "a number (""stiffness"")");
-                return;
-            }
-            double stiffness = args[5 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (!args[6 -1]->IsNumber())
-            {
-                v8_ThrowArgTypeException(isolate, 6, "a number (""damping"")");
-                return;
-            }
-            double damping = args[6 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); auto* result=&self->createSpring(*other,anchor,otherAnchor,restLength,stiffness,damping); if (!result) { args.GetReturnValue().SetNull(); return; };
-            if (result->mPhysicsConstraintScriptObj.IsEmpty())
-            {
-                { args.GetReturnValue().Set( PhysicsConstraintWrap::NewFromCpp(isolate, result) ); return; };
-            }
-            else
-            {
-                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, result->mPhysicsConstraintScriptObj );
-                { args.GetReturnValue().Set( obj__ ); return; };
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << error.what();
-            isolate->ThrowException( v8::Exception::Error( ([&]()
-            {
-                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                    return maybe.IsEmpty() ?
-                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-            }
-            ())));
-        }
-    }
-
-    void PhysicsBodyWrap::CreateRotarySpring(const v8::FunctionCallbackInfo<v8::Value>& args)
-    {
-        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
-        PhysicsBodyWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PhysicsBodyWrap>(args.This());
-        PhysicsBody* self = dynamic_cast<PhysicsBody*>(objWrapper->cppPtr_);
-
-        ;
-        try
-        {
-            if (args.Length() < 4)
-            {
-                v8_ThrowArgCountException(isolate, args.Length(), 4, true);
-                return;
-            };
-            if(!COLLISION_ARGUMENT_IS(args[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "Expected a PhysicsBody";
-                isolate->ThrowException( v8::Exception::TypeError( ([&]()
-                {
-                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                        return maybe.IsEmpty() ?
-                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-                }
-                ())));
-                {
-                    args.GetReturnValue().SetNull(); return;
-                };
-            }
-            REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); if (!args[2 -1]->IsNumber())
-            {
-                v8_ThrowArgTypeException(isolate, 2, "a number (""restAngle"")");
-                return;
-            }
-            double restAngle = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (!args[3 -1]->IsNumber())
-            {
-                v8_ThrowArgTypeException(isolate, 3, "a number (""stiffness"")");
-                return;
-            }
-            double stiffness = args[3 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (!args[4 -1]->IsNumber())
-            {
-                v8_ThrowArgTypeException(isolate, 4, "a number (""damping"")");
-                return;
-            }
-            double damping = args[4 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); auto* result=&self->createRotarySpring(*other,restAngle,stiffness,damping); if (!result) { args.GetReturnValue().SetNull(); return; };
-            if (result->mPhysicsConstraintScriptObj.IsEmpty())
-            {
-                { args.GetReturnValue().Set( PhysicsConstraintWrap::NewFromCpp(isolate, result) ); return; };
-            }
-            else
-            {
-                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, result->mPhysicsConstraintScriptObj );
-                { args.GetReturnValue().Set( obj__ ); return; };
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << error.what();
-            isolate->ThrowException( v8::Exception::Error( ([&]()
-            {
-                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                    return maybe.IsEmpty() ?
-                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-            }
-            ())));
-        }
-    }
-
-    void PhysicsBodyWrap::CreateRotaryLimit(const v8::FunctionCallbackInfo<v8::Value>& args)
-    {
-        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
-        PhysicsBodyWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PhysicsBodyWrap>(args.This());
-        PhysicsBody* self = dynamic_cast<PhysicsBody*>(objWrapper->cppPtr_);
-
-        ;
-        try
-        {
-            if (args.Length() < 3)
-            {
-                v8_ThrowArgCountException(isolate, args.Length(), 3, true);
-                return;
-            };
-            if(!COLLISION_ARGUMENT_IS(args[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "Expected a PhysicsBody";
-                isolate->ThrowException( v8::Exception::TypeError( ([&]()
-                {
-                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                        return maybe.IsEmpty() ?
-                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-                }
-                ())));
-                {
-                    args.GetReturnValue().SetNull(); return;
-                };
-            }
-            REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); if (!args[2 -1]->IsNumber())
-            {
-                v8_ThrowArgTypeException(isolate, 2, "a number (""minAngle"")");
-                return;
-            }
-            double minAngle = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (!args[3 -1]->IsNumber())
-            {
-                v8_ThrowArgTypeException(isolate, 3, "a number (""maxAngle"")");
-                return;
-            }
-            double maxAngle = args[3 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); auto* result=&self->createRotaryLimit(*other,minAngle,maxAngle); if (!result) { args.GetReturnValue().SetNull(); return; };
-            if (result->mPhysicsConstraintScriptObj.IsEmpty())
-            {
-                { args.GetReturnValue().Set( PhysicsConstraintWrap::NewFromCpp(isolate, result) ); return; };
-            }
-            else
-            {
-                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, result->mPhysicsConstraintScriptObj );
-                { args.GetReturnValue().Set( obj__ ); return; };
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << error.what();
-            isolate->ThrowException( v8::Exception::Error( ([&]()
-            {
-                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                    return maybe.IsEmpty() ?
-                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-            }
-            ())));
-        }
-    }
-
-    void PhysicsBodyWrap::CreateRatchet(const v8::FunctionCallbackInfo<v8::Value>& args)
-    {
-        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
-        PhysicsBodyWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PhysicsBodyWrap>(args.This());
-        PhysicsBody* self = dynamic_cast<PhysicsBody*>(objWrapper->cppPtr_);
-
-        ;
-        try
-        {
-            if (args.Length() < 2)
-            {
-                v8_ThrowArgCountException(isolate, args.Length(), 2, true);
-                return;
-            };
-            if(!COLLISION_ARGUMENT_IS(args[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "Expected a PhysicsBody";
-                isolate->ThrowException( v8::Exception::TypeError( ([&]()
-                {
-                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                        return maybe.IsEmpty() ?
-                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-                }
-                ())));
-                {
-                    args.GetReturnValue().SetNull(); return;
-                };
-            }
-            REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); if (!args[2 -1]->IsNumber())
-            {
-                v8_ThrowArgTypeException(isolate, 2, "a number (""interval"")");
-                return;
-            }
-            double interval = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (args.Length() >= 3 && !args[3 -1]->IsNumber())
-            {
-                v8_ThrowArgTypeException(isolate, 3, "a number (""phase"")");
-                return;
-            }
-            double phase = (args.Length()<3) ? 0 : args[3 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();; auto* result=&self->createRatchet(*other,interval,phase); if (!result) { args.GetReturnValue().SetNull(); return; };
-            if (result->mPhysicsConstraintScriptObj.IsEmpty())
-            {
-                { args.GetReturnValue().Set( PhysicsConstraintWrap::NewFromCpp(isolate, result) ); return; };
-            }
-            else
-            {
-                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, result->mPhysicsConstraintScriptObj );
-                { args.GetReturnValue().Set( obj__ ); return; };
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << error.what();
-            isolate->ThrowException( v8::Exception::Error( ([&]()
-            {
-                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                    return maybe.IsEmpty() ?
-                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-            }
-            ())));
-        }
-    }
-
-    void PhysicsBodyWrap::CreateGear(const v8::FunctionCallbackInfo<v8::Value>& args)
-    {
-        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
-        PhysicsBodyWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PhysicsBodyWrap>(args.This());
-        PhysicsBody* self = dynamic_cast<PhysicsBody*>(objWrapper->cppPtr_);
-
-        ;
-        try
-        {
-            if (args.Length() < 2)
-            {
-                v8_ThrowArgCountException(isolate, args.Length(), 2, true);
-                return;
-            };
-            if(!COLLISION_ARGUMENT_IS(args[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "Expected a PhysicsBody";
-                isolate->ThrowException( v8::Exception::TypeError( ([&]()
-                {
-                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                        return maybe.IsEmpty() ?
-                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-                }
-                ())));
-                {
-                    args.GetReturnValue().SetNull(); return;
-                };
-            }
-            REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); if (!args[2 -1]->IsNumber())
-            {
-                v8_ThrowArgTypeException(isolate, 2, "a number (""ratio"")");
-                return;
-            }
-            double ratio = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (args.Length() >= 3 && !args[3 -1]->IsNumber())
-            {
-                v8_ThrowArgTypeException(isolate, 3, "a number (""phase"")");
-                return;
-            }
-            double phase = (args.Length()<3) ? 0 : args[3 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();; auto* result=&self->createGear(*other,ratio,phase); if (!result) { args.GetReturnValue().SetNull(); return; };
-            if (result->mPhysicsConstraintScriptObj.IsEmpty())
-            {
-                { args.GetReturnValue().Set( PhysicsConstraintWrap::NewFromCpp(isolate, result) ); return; };
-            }
-            else
-            {
-                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, result->mPhysicsConstraintScriptObj );
-                { args.GetReturnValue().Set( obj__ ); return; };
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << error.what();
-            isolate->ThrowException( v8::Exception::Error( ([&]()
-            {
-                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                    return maybe.IsEmpty() ?
-                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-            }
-            ())));
-        }
-    }
-
-    void PhysicsBodyWrap::CreateMotor(const v8::FunctionCallbackInfo<v8::Value>& args)
-    {
-        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
-        PhysicsBodyWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PhysicsBodyWrap>(args.This());
-        PhysicsBody* self = dynamic_cast<PhysicsBody*>(objWrapper->cppPtr_);
-
-        ;
-        try
-        {
-            if (args.Length() < 3)
-            {
-                v8_ThrowArgCountException(isolate, args.Length(), 3, true);
-                return;
-            };
-            if(!COLLISION_ARGUMENT_IS(args[0],true))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "Expected a PhysicsBody";
-                isolate->ThrowException( v8::Exception::TypeError( ([&]()
-                {
-                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                        return maybe.IsEmpty() ?
-                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-                }
-                ())));
-                {
-                    args.GetReturnValue().SetNull(); return;
-                };
-            }
-            REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody); if (!args[2 -1]->IsNumber())
-            {
-                v8_ThrowArgTypeException(isolate, 2, "a number (""radiansPerSecond"")");
-                return;
-            }
-            double radiansPerSecond = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (!args[3 -1]->IsNumber())
-            {
-                v8_ThrowArgTypeException(isolate, 3, "a number (""maxTorque"")");
-                return;
-            }
-            double maxTorque = args[3 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); auto* result=&self->createMotor(*other,radiansPerSecond,maxTorque); if (!result) { args.GetReturnValue().SetNull(); return; };
-            if (result->mPhysicsConstraintScriptObj.IsEmpty())
-            {
-                { args.GetReturnValue().Set( PhysicsConstraintWrap::NewFromCpp(isolate, result) ); return; };
-            }
-            else
-            {
-                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, result->mPhysicsConstraintScriptObj );
-                { args.GetReturnValue().Set( obj__ ); return; };
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << error.what();
-            isolate->ThrowException( v8::Exception::Error( ([&]()
-            {
-                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                    return maybe.IsEmpty() ?
-                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-            }
-            ())));
-        }
-    }
-
-    void PhysicsBodyWrap::GetConstraint(const v8::FunctionCallbackInfo<v8::Value>& args)
-    {
-        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
-        PhysicsBodyWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PhysicsBodyWrap>(args.This());
-        PhysicsBody* self = dynamic_cast<PhysicsBody*>(objWrapper->cppPtr_);
-
-        ;
-        try
-        {
-            if (args.Length() != 1)
-            {
-                v8_ThrowArgCountException(isolate, args.Length(), 1);
-                return;
-            };
-            if (!args[1 -1]->IsNumber())
-            {
-                v8_ThrowArgTypeException(isolate, 1, "a number (""index"")");
-                return;
-            }
-            double index = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if(!std::isfinite(index)||index<0||index>4294967295.0||index!=std::floor(index))
-            {
-                std::ostringstream excpt_;
-                excpt_ << "Expected an unsigned 32-bit integer";
-                isolate->ThrowException( v8::Exception::RangeError( ([&]()
-                {
-                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                        return maybe.IsEmpty() ?
-                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-                }
-                ())));
-                {
-                    args.GetReturnValue().SetNull(); return;
-                };
-            }
-            auto* result=&self->getConstraint(uint32_t(index)); if (!result)
-            {
-                args.GetReturnValue().SetNull(); return;
-            };
-            if (result->mPhysicsConstraintScriptObj.IsEmpty())
-            {
-                { args.GetReturnValue().Set( PhysicsConstraintWrap::NewFromCpp(isolate, result) ); return; };
-            }
-            else
-            {
-                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, result->mPhysicsConstraintScriptObj );
-                { args.GetReturnValue().Set( obj__ ); return; };
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << error.what();
-            isolate->ThrowException( v8::Exception::Error( ([&]()
-            {
-                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                    return maybe.IsEmpty() ?
-                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-            }
-            ())));
-        }
-    }
-
     void PhysicsBodyWrap::Disconnect(const v8::FunctionCallbackInfo<v8::Value>& args)
     {
         [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
@@ -3150,4 +2176,130 @@ namespace pdg
         }
     }
 
+}
+
+
+namespace pdg
+{
+
+    void PhysicsBodyWrap::CreateJoint(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        PhysicsBodyWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PhysicsBodyWrap>(args.This());
+        PhysicsBody* self = dynamic_cast<PhysicsBody*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if (args.Length() != 2)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 2);
+                return;
+            };
+            if(!COLLISION_ARGUMENT_IS(args[0],true))
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected a PhysicsBody";
+                isolate->ThrowException( v8::Exception::TypeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }REQUIRE_CPP_OBJECT_ARG(1,other,PhysicsBody);
+            std::vector<double> values;
+#ifdef PDG_USING_JAVASCRIPT_CORE
+            if(!JSValueIsArray(ctx,args[1]))throw std::invalid_argument("Expected joint values");auto array=JSValueToObject(ctx,args[1],exception);auto key=JSStringCreateWithUTF8CString("length");double size=JSValueToNumber(ctx,JSObjectGetProperty(ctx,array,key,exception),exception);JSStringRelease(key);if(*exception||size>4096)throw std::invalid_argument("Invalid joint array");for(unsigned i=0;i<size;++i){auto v=JSObjectGetPropertyAtIndex(ctx,array,i,exception);if(*exception||!JSValueIsNumber(ctx,v))throw std::invalid_argument("Invalid joint number");values.push_back(JSValueToNumber(ctx,v,exception));}
+#else
+            if(!args[1]->IsArray())throw std::invalid_argument("Expected joint values");auto array=args[1].As<v8::Array>();if(array->Length()>4096)throw std::invalid_argument("Joint array too large");for(unsigned i=0;i<array->Length();++i){v8::Local<v8::Value> v;if(!array->Get(isolate->GetCurrentContext(),i).ToLocal(&v)||!v->IsNumber())throw std::invalid_argument("Invalid joint number");values.push_back(v.As<v8::Number>()->Value());}
+#endif
+            auto* result=&self->createJoint(*other,JointAttributes::decode(values));if (!result) { args.GetReturnValue().SetNull(); return; };
+            if (result->mJointScriptObj.IsEmpty())
+            {
+                { args.GetReturnValue().Set( JointWrap::NewFromCpp(isolate, result) ); return; };
+            }
+            else
+            {
+                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, result->mJointScriptObj );
+                { args.GetReturnValue().Set( obj__ ); return; };
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void PhysicsBodyWrap::GetJoint(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        PhysicsBodyWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PhysicsBodyWrap>(args.This());
+        PhysicsBody* self = dynamic_cast<PhysicsBody*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if (args.Length() != 1)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 1);
+                return;
+            };
+            if (!args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""index"")");
+                return;
+            }
+            double index = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(index)||index<0||index>=4294967296.0||index!=std::floor(index))throw std::invalid_argument("Expected integer joint index");auto* result=&self->getJoint(static_cast<uint32_t>(index));if (!result) { args.GetReturnValue().SetNull(); return; };
+            if (result->mJointScriptObj.IsEmpty())
+            {
+                { args.GetReturnValue().Set( JointWrap::NewFromCpp(isolate, result) ); return; };
+            }
+            else
+            {
+                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, result->mJointScriptObj );
+                { args.GetReturnValue().Set( obj__ ); return; };
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void PhysicsBodyWrap::GetJointCount(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        PhysicsBodyWrap* objWrapper = jswrap::ObjectWrap::Unwrap<PhysicsBodyWrap>(args.This());
+        PhysicsBody* self = dynamic_cast<PhysicsBody*>(objWrapper->cppPtr_);
+
+        ;
+        if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        {
+            args.GetReturnValue().Set( v8::Integer::NewFromUnsigned(isolate, self->getJointCount()) ); return;
+        };
+    }
 }

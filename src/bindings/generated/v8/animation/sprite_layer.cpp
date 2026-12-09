@@ -88,7 +88,7 @@ namespace pdg
             return v8::Local<v8::Object>();
         }
         v8::Local<v8::Object> instance = maybeInstance.ToLocalChecked();
-        v8::Persistent<v8::Object> obj(isolate, instance);
+        v8::Global<v8::Object> obj(isolate, instance);
         SpriteLayerWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(instance);
         {
             [[maybe_unused]] v8::Local<v8::Object> obj = instance;
@@ -153,6 +153,86 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> Deserialize_Tpl =
             v8::FunctionTemplate::New(isolate, Deserialize, v8::Local<v8::Value>(), Deserialize_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "deserialize").ToLocalChecked(), Deserialize_Tpl);
+        v8::Local<v8::Signature> CreateTroupe_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> CreateTroupe_Tpl =
+            v8::FunctionTemplate::New(isolate, CreateTroupe, v8::Local<v8::Value>(), CreateTroupe_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "createTroupe").ToLocalChecked(), CreateTroupe_Tpl);
+        v8::Local<v8::Signature> SetDrawTileCallback_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetDrawTileCallback_Tpl =
+            v8::FunctionTemplate::New(isolate, SetDrawTileCallback, v8::Local<v8::Value>(), SetDrawTileCallback_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setDrawTileCallback").ToLocalChecked(), SetDrawTileCallback_Tpl);
+        v8::Local<v8::Signature> SetPostDrawTileCallback_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetPostDrawTileCallback_Tpl =
+            v8::FunctionTemplate::New(isolate, SetPostDrawTileCallback, v8::Local<v8::Value>(), SetPostDrawTileCallback_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setPostDrawTileCallback").ToLocalChecked(), SetPostDrawTileCallback_Tpl);
+        v8::Local<v8::Signature> LoadGridChunk_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> LoadGridChunk_Tpl =
+            v8::FunctionTemplate::New(isolate, LoadGridChunk, v8::Local<v8::Value>(), LoadGridChunk_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "loadGridChunk").ToLocalChecked(), LoadGridChunk_Tpl);
+        v8::Local<v8::Signature> LoadGridRegion_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> LoadGridRegion_Tpl =
+            v8::FunctionTemplate::New(isolate, LoadGridRegion, v8::Local<v8::Value>(), LoadGridRegion_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "loadGridRegion").ToLocalChecked(), LoadGridRegion_Tpl);
+        v8::Local<v8::Signature> SetGridAnimation_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetGridAnimation_Tpl =
+            v8::FunctionTemplate::New(isolate, SetGridAnimation, v8::Local<v8::Value>(), SetGridAnimation_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setGridAnimation").ToLocalChecked(), SetGridAnimation_Tpl);
+        v8::Local<v8::Signature> SetGridIndexShift_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetGridIndexShift_Tpl =
+            v8::FunctionTemplate::New(isolate, SetGridIndexShift, v8::Local<v8::Value>(), SetGridIndexShift_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setGridIndexShift").ToLocalChecked(), SetGridIndexShift_Tpl);
+        v8::Local<v8::Signature> SetGridCallbackPadding_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetGridCallbackPadding_Tpl =
+            v8::FunctionTemplate::New(isolate, SetGridCallbackPadding, v8::Local<v8::Value>(), SetGridCallbackPadding_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setGridCallbackPadding").ToLocalChecked(), SetGridCallbackPadding_Tpl);
+        v8::Local<v8::Signature> GetGridDrawnCount_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetGridDrawnCount_Tpl =
+            v8::FunctionTemplate::New(isolate, GetGridDrawnCount, v8::Local<v8::Value>(), GetGridDrawnCount_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getGridDrawnCount").ToLocalChecked(), GetGridDrawnCount_Tpl);
+        v8::Local<v8::Signature> GetGridCoveredCount_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetGridCoveredCount_Tpl =
+            v8::FunctionTemplate::New(isolate, GetGridCoveredCount, v8::Local<v8::Value>(), GetGridCoveredCount_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getGridCoveredCount").ToLocalChecked(), GetGridCoveredCount_Tpl);
+        v8::Local<v8::Signature> ConfigureTileGrid_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> ConfigureTileGrid_Tpl =
+            v8::FunctionTemplate::New(isolate, ConfigureTileGrid, v8::Local<v8::Value>(), ConfigureTileGrid_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "configureTileGrid").ToLocalChecked(), ConfigureTileGrid_Tpl);
+        v8::Local<v8::Signature> ConfigureHexGrid_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> ConfigureHexGrid_Tpl =
+            v8::FunctionTemplate::New(isolate, ConfigureHexGrid, v8::Local<v8::Value>(), ConfigureHexGrid_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "configureHexGrid").ToLocalChecked(), ConfigureHexGrid_Tpl);
+        v8::Local<v8::Signature> SetGridOrigin_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetGridOrigin_Tpl =
+            v8::FunctionTemplate::New(isolate, SetGridOrigin, v8::Local<v8::Value>(), SetGridOrigin_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setGridOrigin").ToLocalChecked(), SetGridOrigin_Tpl);
+        v8::Local<v8::Signature> DefineGridSheet_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> DefineGridSheet_Tpl =
+            v8::FunctionTemplate::New(isolate, DefineGridSheet, v8::Local<v8::Value>(), DefineGridSheet_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "defineGridSheet").ToLocalChecked(), DefineGridSheet_Tpl);
+        v8::Local<v8::Signature> SetGridCell_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetGridCell_Tpl =
+            v8::FunctionTemplate::New(isolate, SetGridCell, v8::Local<v8::Value>(), SetGridCell_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setGridCell").ToLocalChecked(), SetGridCell_Tpl);
+        v8::Local<v8::Signature> GetGridCell_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetGridCell_Tpl =
+            v8::FunctionTemplate::New(isolate, GetGridCell, v8::Local<v8::Value>(), GetGridCell_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getGridCell").ToLocalChecked(), GetGridCell_Tpl);
+        v8::Local<v8::Signature> ClearGridCell_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> ClearGridCell_Tpl =
+            v8::FunctionTemplate::New(isolate, ClearGridCell, v8::Local<v8::Value>(), ClearGridCell_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "clearGridCell").ToLocalChecked(), ClearGridCell_Tpl);
+        v8::Local<v8::Signature> ClearGrid_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> ClearGrid_Tpl =
+            v8::FunctionTemplate::New(isolate, ClearGrid, v8::Local<v8::Value>(), ClearGrid_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "clearGrid").ToLocalChecked(), ClearGrid_Tpl);
+        v8::Local<v8::Signature> GridToWorld_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GridToWorld_Tpl =
+            v8::FunctionTemplate::New(isolate, GridToWorld, v8::Local<v8::Value>(), GridToWorld_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "gridToWorld").ToLocalChecked(), GridToWorld_Tpl);
+        v8::Local<v8::Signature> WorldToGrid_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> WorldToGrid_Tpl =
+            v8::FunctionTemplate::New(isolate, WorldToGrid, v8::Local<v8::Value>(), WorldToGrid_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "worldToGrid").ToLocalChecked(), WorldToGrid_Tpl);
         v8::Local<v8::Signature> SetQueryBits_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> SetQueryBits_Tpl =
             v8::FunctionTemplate::New(isolate, SetQueryBits, v8::Local<v8::Value>(), SetQueryBits_Sig);
@@ -386,6 +466,14 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> PortToLayerQuad_Tpl =
             v8::FunctionTemplate::New(isolate, PortToLayerQuad, v8::Local<v8::Value>(), PortToLayerQuad_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "portToLayerQuad").ToLocalChecked(), PortToLayerQuad_Tpl);
+        v8::Local<v8::Signature> GetHoverEnabled_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetHoverEnabled_Tpl =
+            v8::FunctionTemplate::New(isolate, GetHoverEnabled, v8::Local<v8::Value>(), GetHoverEnabled_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getHoverEnabled").ToLocalChecked(), GetHoverEnabled_Tpl);
+        v8::Local<v8::Signature> SetHoverEnabled_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SetHoverEnabled_Tpl =
+            v8::FunctionTemplate::New(isolate, SetHoverEnabled, v8::Local<v8::Value>(), SetHoverEnabled_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "setHoverEnabled").ToLocalChecked(), SetHoverEnabled_Tpl);
 #endif
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
         v8::Local<v8::Signature> SetGravity_Sig = v8::Signature::New(isolate, t);
@@ -407,7 +495,7 @@ namespace pdg
         v8::Local<v8::Signature> GetSpace_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> GetSpace_Tpl =
             v8::FunctionTemplate::New(isolate, GetSpace, v8::Local<v8::Value>(), GetSpace_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getSpace").ToLocalChecked(), GetSpace_Tpl);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "_getChipmunkSpace").ToLocalChecked(), GetSpace_Tpl);
 #endif
 #ifdef PDG_SPRITER_SUPPORT
         v8::Local<v8::Signature> CreateSpriteFromSpriterFile_Sig = v8::Signature::New(isolate, t);
@@ -479,6 +567,10 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> OnMouseEnter_Tpl =
             v8::FunctionTemplate::New(isolate, OnMouseEnter, v8::Local<v8::Value>(), OnMouseEnter_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "onMouseEnter").ToLocalChecked(), OnMouseEnter_Tpl);
+        v8::Local<v8::Signature> OnMouseMove_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> OnMouseMove_Tpl =
+            v8::FunctionTemplate::New(isolate, OnMouseMove, v8::Local<v8::Value>(), OnMouseMove_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "onMouseMove").ToLocalChecked(), OnMouseMove_Tpl);
         v8::Local<v8::Signature> OnMouseLeave_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> OnMouseLeave_Tpl =
             v8::FunctionTemplate::New(isolate, OnMouseLeave, v8::Local<v8::Value>(), OnMouseLeave_Sig);
@@ -540,6 +632,51 @@ namespace pdg
 
     }
 
+    void SpriteLayerWrap::CreateTroupe(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        try
+        {
+            auto* troupe=self->createTroupe();if (!troupe)
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+            { args.GetReturnValue().Set( TroupeWrap::NewFromCpp(isolate, troupe) ); return; };
+            ;
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
     void SpriteLayerWrap::AddHandler(const v8::FunctionCallbackInfo<v8::Value>& args)
     {
         [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
@@ -570,11 +707,11 @@ namespace pdg
         REQUIRE_CPP_OBJECT_OR_SUBCLASS_ARG(1, inHandler, IEventHandler);
         SCRIPT_DEBUG_ONLY( if (args[0].IsEmpty())
         {
-            std::cerr << __func__<<":"<< 65 << " - NIL JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<")\n";
+            std::cerr << __func__<<":"<< 70 << " - NIL JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<")\n";
         }
         else if (!args[0]->IsObject())
         {
-            std::cerr << __func__<<":"<< 65 << " - NOT JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<") : " << (args[0].IsEmpty() ? "empty" : args[0]->IsArray() ? "array" : args[0]->IsFunction() ? "function" : args[0]->IsStringObject() ? "string (object)" : args[0]->IsString() ? "string" : args[0]->IsNull() ? "null" : args[0]->IsUndefined() ? "undefined" : args[0]->IsNumberObject() ? "number (object)" : args[0]->IsNumber() ? "number" : args[0]->IsBoolean() ? "boolean" : args[0]->IsDate() ? "date" : args[0]->IsRegExp() ? "regexp" : args[0]->IsNativeError() ? "error" : args[0]->IsObject() ? "object" : "unknown") << "\n";
+            std::cerr << __func__<<":"<< 70 << " - NOT JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<") : " << (args[0].IsEmpty() ? "empty" : args[0]->IsArray() ? "array" : args[0]->IsFunction() ? "function" : args[0]->IsStringObject() ? "string (object)" : args[0]->IsString() ? "string" : args[0]->IsNull() ? "null" : args[0]->IsUndefined() ? "undefined" : args[0]->IsNumberObject() ? "number (object)" : args[0]->IsNumber() ? "number" : args[0]->IsBoolean() ? "boolean" : args[0]->IsDate() ? "date" : args[0]->IsRegExp() ? "regexp" : args[0]->IsNativeError() ? "error" : args[0]->IsObject() ? "object" : "unknown") << "\n";
         }
         else
         {
@@ -592,17 +729,17 @@ namespace pdg
                 }
                 if (obj__)
                 {
-                    std::cout << __func__<<":"<< 65 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - is a subclass of C++ ""IEventHandler""\n";
+                    std::cout << __func__<<":"<< 70 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - is a subclass of C++ ""IEventHandler""\n";
                 }
                 else
                 {
-                    std::cout << __func__<<":"<< 65 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - does not wrap ""IEventHandler""\n";
+                    std::cout << __func__<<":"<< 70 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - does not wrap ""IEventHandler""\n";
                 }
             }
             else
             {
                 IEventHandler* obj = dynamic_cast<IEventHandler*>(obj__->getCppObject());
-                    std::cout << __func__<<":"<< 65 << " - JS Object (""args[0]""|" << *((void**)&(args[0])) << "): " << objName<<" - wraps C++ ""IEventHandler"" ("<<(void*)obj<<")\n";
+                    std::cout << __func__<<":"<< 70 << " - JS Object (""args[0]""|" << *((void**)&(args[0])) << "): " << objName<<" - wraps C++ ""IEventHandler"" ("<<(void*)obj<<")\n";
             }
         } );
         if (args.Length() >= 2 && !args[2 -1]->IsNumber())
@@ -966,6 +1103,66 @@ namespace pdg
 
 #ifndef PDG_NO_GUI
 
+    void SpriteLayerWrap::GetHoverEnabled(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        {
+            args.GetReturnValue().Set( v8::Boolean::New(isolate, self->getHoverEnabled()) ); return;
+        };
+    }
+    void SpriteLayerWrap::SetHoverEnabled(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        if (args.Length() >= 1 && !args[1 -1]->IsBoolean())
+        {
+            v8_ThrowArgTypeException(isolate, 1, "a boolean (""enabled"")");
+            return;
+        }
+        bool enabled = (args.Length()<1) ? true : args[1 -1]->BooleanValue(isolate);; self->setHoverEnabled(enabled); args.GetReturnValue().SetUndefined();
+    }
     void SpriteLayerWrap::GetSpritePort(const v8::FunctionCallbackInfo<v8::Value>& args)
     {
         [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
@@ -1618,6 +1815,1282 @@ namespace pdg
     }
 #endif
 
+    void SpriteLayerWrap::LoadGridChunk(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        try
+        {
+            if (!args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""chunkQValue"")");
+                return;
+            }
+            double chunkQValue = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(chunkQValue)||chunkQValue<INT32_MIN||chunkQValue>INT32_MAX||std::floor(chunkQValue)!=chunkQValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected signed integer chunkQ";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            const int32_t chunkQ=int32_t(chunkQValue);if (!args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""chunkRValue"")");
+                return;
+            }
+            double chunkRValue = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(chunkRValue)||chunkRValue<INT32_MIN||chunkRValue>INT32_MAX||std::floor(chunkRValue)!=chunkRValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected signed integer chunkR";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            const int32_t chunkR=int32_t(chunkRValue);const uint8* data=nullptr;size_t size=0;if(args.Length()<3||!GetUint8ArrayData(args[2],data,size))
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected Uint8Array";
+                isolate->ThrowException( v8::Exception::TypeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            self->loadGridChunk(chunkQ,chunkR,data,size);args.GetReturnValue().SetUndefined();
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+    void SpriteLayerWrap::SetGridIndexShift(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        try
+        {
+            if (!args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""shiftValue"")");
+                return;
+            }
+            double shiftValue = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(shiftValue)||shiftValue<0||shiftValue>4294967295.0||std::floor(shiftValue)!=shiftValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected unsigned integer shift";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            const uint32_t shift=uint32_t(shiftValue);self->setGridIndexShift(shift);args.GetReturnValue().SetUndefined();
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+    void SpriteLayerWrap::GetGridDrawnCount(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        { args.GetReturnValue().Set( v8::Integer::NewFromUnsigned(isolate, self->getGridDrawnCount()) ); return; };
+    }
+    void SpriteLayerWrap::GetGridCoveredCount(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        { args.GetReturnValue().Set( v8::Integer::NewFromUnsigned(isolate, self->getGridCoveredCount()) ); return; };
+    }
+    void SpriteLayerWrap::SetGridCallbackPadding(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        try
+        {
+            if (!args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""worldUnits"")");
+                return;
+            }
+            double worldUnits = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();self->setGridCallbackPadding(worldUnits);args.GetReturnValue().SetUndefined();
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+    void SpriteLayerWrap::SetGridAnimation(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        try
+        {
+            if (!args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""slotValue"")");
+                return;
+            }
+            double slotValue = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(slotValue)||slotValue<0||slotValue>4294967295.0||std::floor(slotValue)!=slotValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected unsigned integer slot";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            const uint32_t slot=uint32_t(slotValue);const uint8* data=nullptr;size_t size=0;if(args.Length()<2||!GetUint8ArrayData(args[1],data,size))
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected Uint8Array";
+                isolate->ThrowException( v8::Exception::TypeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            if(size%4||size>16384)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Invalid animation bytes";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            std::vector<TileGrid::Frame> frames;for(size_t i=0;i<size;i+=4)
+            {
+                uint16_t tile=uint16_t(data[i])|(uint16_t(data[i+1])<<8),ms=uint16_t(data[i+2])|(uint16_t(data[i+3])<<8);frames.push_back(
+                {
+                    tile,ms/1000.
+                }
+                );
+            }
+            self->setGridAnimation(slot,frames);args.GetReturnValue().SetUndefined();
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+    void SpriteLayerWrap::SetDrawTileCallback(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        try
+        {
+            if(!args.Length()||args[0]->IsNull()||args[0]->IsUndefined())
+            {
+                self->setDrawTileCallback(
+                {
+                }
+                );args.GetReturnValue().SetUndefined();
+            }
+            else
+            {
+                if (!args[1 -1]->IsFunction())
+                {
+                    v8_ThrowArgTypeException(isolate, 1, "a function (""callback"")");
+                    return;
+                }
+                v8::Local<v8::Function> callback = v8::Local<v8::Function>::Cast(args[1 -1]);;self->setDrawTileCallback(MakeTileDrawCallback(callback));args.GetReturnValue().SetUndefined();
+            }
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+    void SpriteLayerWrap::SetPostDrawTileCallback(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        try
+        {
+            if(!args.Length()||args[0]->IsNull()||args[0]->IsUndefined())
+            {
+                self->setPostDrawTileCallback(
+                {
+                }
+                );args.GetReturnValue().SetUndefined();
+            }
+            else
+            {
+                if (!args[1 -1]->IsFunction())
+                {
+                    v8_ThrowArgTypeException(isolate, 1, "a function (""callback"")");
+                    return;
+                }
+                v8::Local<v8::Function> callback = v8::Local<v8::Function>::Cast(args[1 -1]);;self->setPostDrawTileCallback(MakeTileDrawCallback(callback));args.GetReturnValue().SetUndefined();
+            }
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+    void SpriteLayerWrap::LoadGridRegion(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        try
+        {
+            if (!args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""qValue"")");
+                return;
+            }
+            double qValue = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(qValue)||qValue<INT32_MIN||qValue>INT32_MAX||std::floor(qValue)!=qValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected signed integer q";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            const int32_t q=int32_t(qValue);if (!args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""rValue"")");
+                return;
+            }
+            double rValue = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(rValue)||rValue<INT32_MIN||rValue>INT32_MAX||std::floor(rValue)!=rValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected signed integer r";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            const int32_t r=int32_t(rValue);if (!args[3 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 3, "a number (""widthValue"")");
+                return;
+            }
+            double widthValue = args[3 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(widthValue)||widthValue<0||widthValue>4294967295.0||std::floor(widthValue)!=widthValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected unsigned integer width";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            const uint32_t width=uint32_t(widthValue);if (!args[4 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 4, "a number (""heightValue"")");
+                return;
+            }
+            double heightValue = args[4 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(heightValue)||heightValue<0||heightValue>4294967295.0||std::floor(heightValue)!=heightValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected unsigned integer height";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }const uint32_t height=uint32_t(heightValue);
+            const uint8* data=nullptr;size_t size=0;if(args.Length()<5||!GetUint8ArrayData(args[4],data,size))
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected Uint8Array";
+                isolate->ThrowException( v8::Exception::TypeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            if(uint64_t(width)*height>1048576||size!=uint64_t(width)*height*2)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Grid region byte length mismatch";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            std::vector<uint16_t> words(size/2);for(size_t i=0;i<words.size();++i)words[i]=uint16_t(data[2*i])|(uint16_t(data[2*i+1])<<8);self->loadGridRegion(q,r,width,height,words);args.GetReturnValue().SetUndefined();
+        }
+        catch(const std::exception& e)
+        {
+            std::ostringstream excpt_;
+            excpt_ << e.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+    void SpriteLayerWrap::ConfigureTileGrid(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        try
+        {
+            if (!args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""width"")");
+                return;
+            }
+            double width = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (!args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""height"")");
+                return;
+            }
+            double height = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (args.Length() >= 3 && !args[3 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 3, "a number (""sheetSide"")");
+                return;
+            }
+            unsigned long sheetSide = (args.Length()<3) ? 8 : args[3 -1]->Uint32Value(isolate->GetCurrentContext()).ToChecked();; self->configureTileGrid(width,height,sheetSide); args.GetReturnValue().SetUndefined();
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+    void SpriteLayerWrap::ConfigureHexGrid(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        try
+        {
+            if (!args[1 -1]->IsBoolean())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a boolean (""pointy"")");
+                return;
+            }
+            bool pointy = args[1 -1]->BooleanValue(isolate); if (!args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""radius"")");
+                return;
+            }
+            double radius = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (args.Length() >= 3 && !args[3 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 3, "a number (""sheetSide"")");
+                return;
+            }
+            unsigned long sheetSide = (args.Length()<3) ? 8 : args[3 -1]->Uint32Value(isolate->GetCurrentContext()).ToChecked();; self->configureHexGrid(pointy,radius,sheetSide); args.GetReturnValue().SetUndefined();
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+    void SpriteLayerWrap::SetGridOrigin(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        try
+        {
+            pdg::Point origin;
+            auto origin_isPoint = v8_ValueIsPoint(isolate, args[1 -1], origin);
+            if (!origin_isPoint.has_value())
+            {
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            if (!*origin_isPoint)
+            {
+                v8_ThrowArgTypeException(isolate, 1, "Point", *args[1 -1]);
+                return;
+            };
+            self->setGridOrigin(origin); args.GetReturnValue().SetUndefined();
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+    void SpriteLayerWrap::DefineGridSheet(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        try
+        {
+            REQUIRE_CPP_OBJECT_ARG(1,image,Image); if (!args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""sourceWidthValue"")");
+                return;
+            }
+            double sourceWidthValue = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(sourceWidthValue)||sourceWidthValue<INT32_MIN||sourceWidthValue>INT32_MAX||std::floor(sourceWidthValue)!=sourceWidthValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected signed integer sourceWidth";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            const int32_t sourceWidth=int32_t(sourceWidthValue); if (!args[3 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 3, "a number (""sourceHeightValue"")");
+                return;
+            }
+            double sourceHeightValue = args[3 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(sourceHeightValue)||sourceHeightValue<INT32_MIN||sourceHeightValue>INT32_MAX||std::floor(sourceHeightValue)!=sourceHeightValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected signed integer sourceHeight";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            const int32_t sourceHeight=int32_t(sourceHeightValue); if (args.Length() >= 4 && !args[4 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 4, "a number (""side"")");
+                return;
+            }
+            unsigned long side = (args.Length()<4) ? 8 : args[4 -1]->Uint32Value(isolate->GetCurrentContext()).ToChecked();; self->defineGridSheet(image,sourceWidth,sourceHeight,side); args.GetReturnValue().SetUndefined();
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+    void SpriteLayerWrap::SetGridCell(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        try
+        {
+            if (!args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""qValue"")");
+                return;
+            }
+            double qValue = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(qValue)||qValue<INT32_MIN||qValue>INT32_MAX||std::floor(qValue)!=qValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected signed integer q";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            const int32_t q=int32_t(qValue); if (!args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""rValue"")");
+                return;
+            }
+            double rValue = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(rValue)||rValue<INT32_MIN||rValue>INT32_MAX||std::floor(rValue)!=rValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected signed integer r";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            const int32_t r=int32_t(rValue); if (!args[3 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 3, "a number (""wordValue"")");
+                return;
+            }
+            double wordValue = args[3 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(wordValue)||wordValue<0||wordValue>4294967295.0||std::floor(wordValue)!=wordValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected unsigned integer word";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            const uint32_t word=uint32_t(wordValue); self->setGridCell(q,r,word); args.GetReturnValue().SetUndefined();
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+    void SpriteLayerWrap::GetGridCell(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        try
+        {
+            if (!args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""qValue"")");
+                return;
+            }
+            double qValue = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(qValue)||qValue<INT32_MIN||qValue>INT32_MAX||std::floor(qValue)!=qValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected signed integer q";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            const int32_t q=int32_t(qValue); if (!args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""rValue"")");
+                return;
+            }
+            double rValue = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(rValue)||rValue<INT32_MIN||rValue>INT32_MAX||std::floor(rValue)!=rValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected signed integer r";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            const int32_t r=int32_t(rValue);
+            {
+                args.GetReturnValue().Set( v8::Integer::New(isolate, self->getGridCell(q,r)) ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+    void SpriteLayerWrap::ClearGridCell(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        try
+        {
+            if (!args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""qValue"")");
+                return;
+            }
+            double qValue = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(qValue)||qValue<INT32_MIN||qValue>INT32_MAX||std::floor(qValue)!=qValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected signed integer q";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            const int32_t q=int32_t(qValue); if (!args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""rValue"")");
+                return;
+            }
+            double rValue = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(rValue)||rValue<INT32_MIN||rValue>INT32_MAX||std::floor(rValue)!=rValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected signed integer r";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            const int32_t r=int32_t(rValue); self->clearGridCell(q,r); args.GetReturnValue().SetUndefined();
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+    void SpriteLayerWrap::ClearGrid(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        try { self->clearGrid(); args.GetReturnValue().SetUndefined(); }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+    void SpriteLayerWrap::GridToWorld(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        try
+        {
+            if (!args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""qValue"")");
+                return;
+            }
+            double qValue = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(qValue)||qValue<INT32_MIN||qValue>INT32_MAX||std::floor(qValue)!=qValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected signed integer q";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            const int32_t q=int32_t(qValue); if (!args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""rValue"")");
+                return;
+            }
+            double rValue = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();if(!std::isfinite(rValue)||rValue<INT32_MIN||rValue>INT32_MAX||std::floor(rValue)!=rValue)
+            {
+                std::ostringstream excpt_;
+                excpt_ << "Expected signed integer r";
+                isolate->ThrowException( v8::Exception::RangeError( ([&]()
+                {
+                    v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                        return maybe.IsEmpty() ?
+                        v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+                }
+                ())));
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            const int32_t r=int32_t(rValue); auto value=self->gridToWorld(q,r);
+            {
+                args.GetReturnValue().Set( v8_MakeJavascriptPoint(isolate, value) ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+    void SpriteLayerWrap::WorldToGrid(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        try
+        {
+            pdg::Point world;
+            auto world_isPoint = v8_ValueIsPoint(isolate, args[1 -1], world);
+            if (!world_isPoint.has_value())
+            {
+                {
+                    args.GetReturnValue().SetNull(); return;
+                };
+            }
+            if (!*world_isPoint)
+            {
+                v8_ThrowArgTypeException(isolate, 1, "Point", *args[1 -1]);
+                return;
+            };
+            auto value=self->worldToGrid(world);
+            {
+                args.GetReturnValue().Set( v8_MakeJavascriptPoint(isolate, value) ); return;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
     void SpriteLayerWrap::SetQueryBits(const v8::FunctionCallbackInfo<v8::Value>& args)
     {
         [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
@@ -4363,6 +5836,51 @@ namespace pdg
         };
     }
 
+    void SpriteLayerWrap::OnMouseMove(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SpriteLayerWrap* objWrapper=jswrap::ObjectWrap::Unwrap<SpriteLayerWrap>(args.This());
+        SpriteLayer* self=dynamic_cast<SpriteLayer*>(objWrapper->getCppObject());
+        if(!self)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "Layer is disposed";
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+            {
+                args.GetReturnValue().SetNull(); return;
+            };
+        }
+
+        ;
+        if (args.Length() != 1)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 1);
+            return;
+        };
+        if (!args[1 -1]->IsFunction())
+        {
+            v8_ThrowArgTypeException(isolate, 1, "a function (""func"")");
+            return;
+        }
+        v8::Local<v8::Function> func = v8::Local<v8::Function>::Cast(args[1 -1]);;
+        auto* handler=new ScriptTouchEventHandler(func,pdg::Sprite::touch_MouseMove);
+        self->addHandler(handler,pdg::eventType_SpriteTouch);if (!handler) { args.GetReturnValue().SetNull(); return; };
+        if (handler->mIEventHandlerScriptObj.IsEmpty())
+        {
+            { args.GetReturnValue().Set( IEventHandlerWrap::NewFromCpp(isolate, handler) ); return; };
+        }
+        else
+        {
+            v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, handler->mIEventHandlerScriptObj );
+            { args.GetReturnValue().Set( obj__ ); return; };
+        };
+    }
     void SpriteLayerWrap::OnMouseEnter(const v8::FunctionCallbackInfo<v8::Value>& args)
     {
         [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
@@ -5084,7 +6602,12 @@ namespace pdg
     }
 
 #ifdef PDG_USING_JAVASCRIPT_CORE
-    void CleanupSpriteLayerScriptObject(JSObjectRef obj) { if(obj)JSObjectSetPrivate(obj,nullptr); }
+    void CleanupSpriteLayerScriptObject(JSObjectRef obj)
+    {
+        if(!obj)return;
+        JSObjectSetPrivate(obj,nullptr);
+        JSValueUnprotect(gMainContext,obj);
+    }
 #else
     void CleanupSpriteLayerScriptObject(v8::UniquePersistent<v8::Object>& obj)
     {
@@ -5175,6 +6698,7 @@ namespace pdg
     {
         [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
         ;
+#ifdef PDG_SPRITER_SUPPORT
         if (args.Length() < 1)
         {
             v8_ThrowArgCountException(isolate, args.Length(), 1, true);
@@ -5223,6 +6747,17 @@ namespace pdg
             v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, layer->mSpriteLayerScriptObj );
             { args.GetReturnValue().Set( obj__ ); return; };
         };
+#else
+        std::ostringstream excpt_;
+        excpt_ << "Spriter support is disabled in this build";
+        isolate->ThrowException( v8::Exception::TypeError( ([&]()
+        {
+            v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                return maybe.IsEmpty() ?
+                v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+        }())));
+        { args.GetReturnValue().SetNull(); return; };
+#endif
     }
 
     void CleanupLayer(const v8::FunctionCallbackInfo<v8::Value>& args)
@@ -5239,6 +6774,41 @@ namespace pdg
         args.GetReturnValue().SetUndefined();
     }
 
+    void CreateHexLayer(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        ;
+#ifndef PDG_NO_GUI
+        Port* port = 0;
+        if (args.Length() >= 1)
+        {
+            if (!args[1 -1]->IsObject())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "an object of type ""Port"" (""port"")");
+                return;
+            }
+            else
+            {
+                v8::Local<v8::Object> port_ = args[1 -1]->ToObject(isolate->GetCurrentContext()).ToLocalChecked();
+                PortWrap* port__ = jswrap::ObjectWrap::Unwrap<PortWrap>(port_);
+                port = port__->getCppObject();
+            }
+        };
+        auto* layer = createHexLayer(port);
+#else
+        auto* layer = createHexLayer();
+#endif
+        if (!layer) { args.GetReturnValue().SetNull(); return; };
+        if (layer->mSpriteLayerScriptObj.IsEmpty())
+        {
+            { args.GetReturnValue().Set( SpriteLayerWrap::NewFromCpp(isolate, layer) ); return; };
+        }
+        else
+        {
+            v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, layer->mSpriteLayerScriptObj );
+            { args.GetReturnValue().Set( obj__ ); return; };
+        };
+    }
     void CreateTileLayer(const v8::FunctionCallbackInfo<v8::Value>& args)
     {
         [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();

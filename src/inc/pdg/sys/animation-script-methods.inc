@@ -2,17 +2,20 @@
 template<class... Args> AnimationScript& ambientLight(const Args&... args) {
     recordOperation("ambientLight", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> AnimationScript& attachAnimationPhysicsPart(const Args&... args) {
-    recordOperation("attachAnimationPhysicsPart", captureAnimationArguments(args...)); return *this;
+template<class... Args> AnimationScript& applyTwistTorque(const Args&... args) {
+    recordOperation("applyTwistTorque", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> AnimationScript& bindToAnimationBinding(const Args&... args) {
-    recordOperation("bindToAnimationBinding", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> AnimationScript& bindToAnimationSocket(const Args&... args) {
-    recordOperation("bindToAnimationSocket", captureAnimationArguments(args...)); return *this;
+template<class... Args> AnimationScript& attachRigPhysicsPart(const Args&... args) {
+    recordOperation("attachRigPhysicsPart", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> AnimationScript& bindToBone(const Args&... args) {
     recordOperation("bindToBone", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& bindToRigObject(const Args&... args) {
+    recordOperation("bindToRigObject", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& bindToSocket(const Args&... args) {
+    recordOperation("bindToSocket", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> AnimationScript& blendMode(const Args&... args) {
     recordOperation("blendMode", captureAnimationArguments(args...)); return *this;
@@ -50,6 +53,12 @@ template<class... Args> AnimationScript& changeLineOpacity(const Args&... args) 
 template<class... Args> AnimationScript& changeLineThickness(const Args&... args) {
     recordOperation("changeLineThickness", captureAnimationArguments(args...)); return *this;
 }
+template<class... Args> AnimationScript& changePan(const Args&... args) {
+    recordOperation("changePan", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& changePitch(const Args&... args) {
+    recordOperation("changePitch", captureAnimationArguments(args...)); return *this;
+}
 template<class... Args> AnimationScript& changePolarOffset(const Args&... args) {
     recordOperation("changePolarOffset", captureAnimationArguments(args...)); return *this;
 }
@@ -71,20 +80,23 @@ template<class... Args> AnimationScript& changeTextSize(const Args&... args) {
 template<class... Args> AnimationScript& changeTransform(const Args&... args) {
     recordOperation("changeTransform", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> AnimationScript& clearAnimationPhysicsRoot(const Args&... args) {
-    recordOperation("clearAnimationPhysicsRoot", captureAnimationArguments(args...)); return *this;
-}
 template<class... Args> AnimationScript& clearContent(const Args&... args) {
     recordOperation("clearContent", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> AnimationScript& clearIKLimits(const Args&... args) {
-    recordOperation("clearIKLimits", captureAnimationArguments(args...)); return *this;
+template<class... Args> AnimationScript& clearRigPhysicsRoot(const Args&... args) {
+    recordOperation("clearRigPhysicsRoot", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> AnimationScript& clearIKTarget(const Args&... args) {
-    recordOperation("clearIKTarget", captureAnimationArguments(args...)); return *this;
+template<class... Args> AnimationScript& clearTarget(const Args&... args) {
+    recordOperation("clearTarget", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> AnimationScript& clearTrail(const Args&... args) {
     recordOperation("clearTrail", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& clearTwistChain(const Args&... args) {
+    recordOperation("clearTwistChain", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& clearTwistLimits(const Args&... args) {
+    recordOperation("clearTwistLimits", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> AnimationScript& clearViewBounds(const Args&... args) {
     recordOperation("clearViewBounds", captureAnimationArguments(args...)); return *this;
@@ -95,11 +107,17 @@ template<class... Args> AnimationScript& clipOverflow(const Args&... args) {
 template<class... Args> AnimationScript& cutTo(const Args&... args) {
     recordOperation("cutTo", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> AnimationScript& detachAnimationPhysicsPart(const Args&... args) {
-    recordOperation("detachAnimationPhysicsPart", captureAnimationArguments(args...)); return *this;
+template<class... Args> AnimationScript& detach(const Args&... args) {
+    recordOperation("detach", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& detachRigPhysicsPart(const Args&... args) {
+    recordOperation("detachRigPhysicsPart", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> AnimationScript& detachSprite(const Args&... args) {
     recordOperation("detachSprite", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& fadeBy(const Args&... args) {
+    recordOperation("fadeBy", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> AnimationScript& fadeIn(const Args&... args) {
     recordOperation("fadeIn", captureAnimationArguments(args...)); return *this;
@@ -140,6 +158,9 @@ template<class... Args> AnimationScript& frame(const Args&... args) {
 template<class... Args> AnimationScript& hide(const Args&... args) {
     recordOperation("hide", captureAnimationArguments(args...)); return *this;
 }
+template<class... Args> AnimationScript& importDefinition(const Args&... args) {
+    recordOperation("importDefinition", captureAnimationArguments(args...)); return *this;
+}
 template<class... Args> AnimationScript& lightOffset(const Args&... args) {
     recordOperation("lightOffset", captureAnimationArguments(args...)); return *this;
 }
@@ -164,6 +185,9 @@ template<class... Args> AnimationScript& matchCutTo(const Args&... args) {
 template<class... Args> AnimationScript& matchFadeTo(const Args&... args) {
     recordOperation("matchFadeTo", captureAnimationArguments(args...)); return *this;
 }
+template<class... Args> AnimationScript& morph(const Args&... args) {
+    recordOperation("morph", captureAnimationArguments(args...)); return *this;
+}
 template<class... Args> AnimationScript& moveBehind(const Args&... args) {
     recordOperation("moveBehind", captureAnimationArguments(args...)); return *this;
 }
@@ -176,20 +200,32 @@ template<class... Args> AnimationScript& moveToBack(const Args&... args) {
 template<class... Args> AnimationScript& moveToFront(const Args&... args) {
     recordOperation("moveToFront", captureAnimationArguments(args...)); return *this;
 }
+template<class... Args> AnimationScript& pause(const Args&... args) {
+    recordOperation("pause", captureAnimationArguments(args...)); return *this;
+}
 template<class... Args> AnimationScript& polarOffset(const Args&... args) {
     recordOperation("polarOffset", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& resetMotionHistory(const Args&... args) {
+    recordOperation("resetMotionHistory", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& resetTwistBreak(const Args&... args) {
+    recordOperation("resetTwistBreak", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& resume(const Args&... args) {
+    recordOperation("resume", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> AnimationScript& roundedCorners(const Args&... args) {
     recordOperation("roundedCorners", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> AnimationScript& setAnimationPhysicsDriveSettings(const Args&... args) {
-    recordOperation("setAnimationPhysicsDriveSettings", captureAnimationArguments(args...)); return *this;
+template<class... Args> AnimationScript& setAutomaticSpatialEffects(const Args&... args) {
+    recordOperation("setAutomaticSpatialEffects", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> AnimationScript& setAnimationPhysicsMode(const Args&... args) {
-    recordOperation("setAnimationPhysicsMode", captureAnimationArguments(args...)); return *this;
+template<class... Args> AnimationScript& setCameraFacing(const Args&... args) {
+    recordOperation("setCameraFacing", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> AnimationScript& setAnimationPhysicsRoot(const Args&... args) {
-    recordOperation("setAnimationPhysicsRoot", captureAnimationArguments(args...)); return *this;
+template<class... Args> AnimationScript& setClock(const Args&... args) {
+    recordOperation("setClock", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> AnimationScript& setDeadzone(const Args&... args) {
     recordOperation("setDeadzone", captureAnimationArguments(args...)); return *this;
@@ -200,6 +236,9 @@ template<class... Args> AnimationScript& setDrawing(const Args&... args) {
 template<class... Args> AnimationScript& setEmissionRate(const Args&... args) {
     recordOperation("setEmissionRate", captureAnimationArguments(args...)); return *this;
 }
+template<class... Args> AnimationScript& setFollowAnimClock(const Args&... args) {
+    recordOperation("setFollowAnimClock", captureAnimationArguments(args...)); return *this;
+}
 template<class... Args> AnimationScript& setFollowOffset(const Args&... args) {
     recordOperation("setFollowOffset", captureAnimationArguments(args...)); return *this;
 }
@@ -209,17 +248,14 @@ template<class... Args> AnimationScript& setFrame(const Args&... args) {
 template<class... Args> AnimationScript& setFrameCollisionMask(const Args&... args) {
     recordOperation("setFrameCollisionMask", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> AnimationScript& setIKDriveTarget(const Args&... args) {
-    recordOperation("setIKDriveTarget", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> AnimationScript& setIKLimits(const Args&... args) {
-    recordOperation("setIKLimits", captureAnimationArguments(args...)); return *this;
-}
-template<class... Args> AnimationScript& setIKTarget(const Args&... args) {
-    recordOperation("setIKTarget", captureAnimationArguments(args...)); return *this;
+template<class... Args> AnimationScript& setGroup(const Args&... args) {
+    recordOperation("setGroup", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> AnimationScript& setImage(const Args&... args) {
     recordOperation("setImage", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& setInputEnabled(const Args&... args) {
+    recordOperation("setInputEnabled", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> AnimationScript& setLifetime(const Args&... args) {
     recordOperation("setLifetime", captureAnimationArguments(args...)); return *this;
@@ -227,11 +263,23 @@ template<class... Args> AnimationScript& setLifetime(const Args&... args) {
 template<class... Args> AnimationScript& setLookAhead(const Args&... args) {
     recordOperation("setLookAhead", captureAnimationArguments(args...)); return *this;
 }
+template<class... Args> AnimationScript& setLooping(const Args&... args) {
+    recordOperation("setLooping", captureAnimationArguments(args...)); return *this;
+}
 template<class... Args> AnimationScript& setMouseDetectMode(const Args&... args) {
     recordOperation("setMouseDetectMode", captureAnimationArguments(args...)); return *this;
 }
+template<class... Args> AnimationScript& setMute(const Args&... args) {
+    recordOperation("setMute", captureAnimationArguments(args...)); return *this;
+}
 template<class... Args> AnimationScript& setOpacity(const Args&... args) {
     recordOperation("setOpacity", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& setPan(const Args&... args) {
+    recordOperation("setPan", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& setParent(const Args&... args) {
+    recordOperation("setParent", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> AnimationScript& setParentPart(const Args&... args) {
     recordOperation("setParentPart", captureAnimationArguments(args...)); return *this;
@@ -242,14 +290,56 @@ template<class... Args> AnimationScript& setParticleSpeed(const Args&... args) {
 template<class... Args> AnimationScript& setParticleTemplate(const Args&... args) {
     recordOperation("setParticleTemplate", captureAnimationArguments(args...)); return *this;
 }
+template<class... Args> AnimationScript& setPausePolicy(const Args&... args) {
+    recordOperation("setPausePolicy", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& setPhysicsMode(const Args&... args) {
+    recordOperation("setPhysicsMode", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& setPitch(const Args&... args) {
+    recordOperation("setPitch", captureAnimationArguments(args...)); return *this;
+}
 template<class... Args> AnimationScript& setPixelSnapping(const Args&... args) {
     recordOperation("setPixelSnapping", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& setPlaybackRange(const Args&... args) {
+    recordOperation("setPlaybackRange", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& setPlaybackRate(const Args&... args) {
+    recordOperation("setPlaybackRate", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& setPolygon(const Args&... args) {
+    recordOperation("setPolygon", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& setRigPhysicsDriveSettings(const Args&... args) {
+    recordOperation("setRigPhysicsDriveSettings", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& setRigPhysicsMode(const Args&... args) {
+    recordOperation("setRigPhysicsMode", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& setRigPhysicsRoot(const Args&... args) {
+    recordOperation("setRigPhysicsRoot", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& setRigPhysicsRootMode(const Args&... args) {
+    recordOperation("setRigPhysicsRootMode", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& setScene(const Args&... args) {
+    recordOperation("setScene", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> AnimationScript& setSeed(const Args&... args) {
     recordOperation("setSeed", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> AnimationScript& setSmoothing(const Args&... args) {
     recordOperation("setSmoothing", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& setSound(const Args&... args) {
+    recordOperation("setSound", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& setSpace(const Args&... args) {
+    recordOperation("setSpace", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& setSpatialMode(const Args&... args) {
+    recordOperation("setSpatialMode", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> AnimationScript& setSpread(const Args&... args) {
     recordOperation("setSpread", captureAnimationArguments(args...)); return *this;
@@ -260,6 +350,15 @@ template<class... Args> AnimationScript& setTrail(const Args&... args) {
 template<class... Args> AnimationScript& setTransform(const Args&... args) {
     recordOperation("setTransform", captureAnimationArguments(args...)); return *this;
 }
+template<class... Args> AnimationScript& setTwistBreakTorque(const Args&... args) {
+    recordOperation("setTwistBreakTorque", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& setTwistChain(const Args&... args) {
+    recordOperation("setTwistChain", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& setTwistLimits(const Args&... args) {
+    recordOperation("setTwistLimits", captureAnimationArguments(args...)); return *this;
+}
 template<class... Args> AnimationScript& setVelocityInheritance(const Args&... args) {
     recordOperation("setVelocityInheritance", captureAnimationArguments(args...)); return *this;
 }
@@ -268,6 +367,9 @@ template<class... Args> AnimationScript& setViewBounds(const Args&... args) {
 }
 template<class... Args> AnimationScript& setViewport(const Args&... args) {
     recordOperation("setViewport", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& setVolume(const Args&... args) {
+    recordOperation("setVolume", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> AnimationScript& setWantsAnimEndEvents(const Args&... args) {
     recordOperation("setWantsAnimEndEvents", captureAnimationArguments(args...)); return *this;
@@ -290,17 +392,29 @@ template<class... Args> AnimationScript& setWantsOffscreenEvents(const Args&... 
 template<class... Args> AnimationScript& setZoom(const Args&... args) {
     recordOperation("setZoom", captureAnimationArguments(args...)); return *this;
 }
-template<class... Args> AnimationScript& setupPhysicsFromAnimationRig(const Args&... args) {
-    recordOperation("setupPhysicsFromAnimationRig", captureAnimationArguments(args...)); return *this;
+template<class... Args> AnimationScript& setupRigPhysics(const Args&... args) {
+    recordOperation("setupRigPhysics", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> AnimationScript& show(const Args&... args) {
     recordOperation("show", captureAnimationArguments(args...)); return *this;
 }
+template<class... Args> AnimationScript& skip(const Args&... args) {
+    recordOperation("skip", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& skipTo(const Args&... args) {
+    recordOperation("skipTo", captureAnimationArguments(args...)); return *this;
+}
 template<class... Args> AnimationScript& sphereRotation(const Args&... args) {
     recordOperation("sphereRotation", captureAnimationArguments(args...)); return *this;
 }
+template<class... Args> AnimationScript& start(const Args&... args) {
+    recordOperation("start", captureAnimationArguments(args...)); return *this;
+}
 template<class... Args> AnimationScript& startEmitting(const Args&... args) {
     recordOperation("startEmitting", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& stop(const Args&... args) {
+    recordOperation("stop", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> AnimationScript& stopEmitting(const Args&... args) {
     recordOperation("stopEmitting", captureAnimationArguments(args...)); return *this;
@@ -328,6 +442,12 @@ template<class... Args> AnimationScript& transitionTo(const Args&... args) {
 }
 template<class... Args> AnimationScript& translation(const Args&... args) {
     recordOperation("translation", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& twistBy(const Args&... args) {
+    recordOperation("twistBy", captureAnimationArguments(args...)); return *this;
+}
+template<class... Args> AnimationScript& twistTo(const Args&... args) {
+    recordOperation("twistTo", captureAnimationArguments(args...)); return *this;
 }
 template<class... Args> AnimationScript& unbindFromBone(const Args&... args) {
     recordOperation("unbindFromBone", captureAnimationArguments(args...)); return *this;

@@ -1,0 +1,152 @@
+.TH "SpriteCollisionEvent" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+SpriteCollisionEvent \- \fBSpriteCollisionEvent\fP\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "\fBSprite\fP \fBactingSprite\fP"
+.br
+.RI "actingSprite Type: \fR\fBSprite\fP\fP or \fRnull\fP\&. Required\&. "
+.ti -1c
+.RI "number \fBaction\fP"
+.br
+.RI "action Type: \fRnumber\fP\&. Required\&. "
+.ti -1c
+.RI "\fBCpArbiter\fP \fBarbiter\fP"
+.br
+.RI "arbiter Type: \fR\fBCpArbiter\fP\fP\&. Optional\&. "
+.ti -1c
+.RI "string \fBcollisionName\fP"
+.br
+.RI "collisionName Type: \fRstring\fP or \fRnull\fP\&. Optional\&. "
+.ti -1c
+.RI "\fBEventEmitter\fP \fBemitter\fP"
+.br
+.RI "emitter Type: \fR\fBEventEmitter\fP\fP\&. Required\&. "
+.ti -1c
+.RI "number \fBeventType\fP"
+.br
+.RI "eventType Type: \fRnumber\fP\&. Required\&. "
+.ti -1c
+.RI "number \fBforce\fP"
+.br
+.RI "force Type: \fRnumber\fP\&. Required\&. "
+.ti -1c
+.RI "\fBVector\fP \fBimpulse\fP"
+.br
+.RI "impulse Type: \fR\fBVector\fP\fP\&. Required\&. "
+.ti -1c
+.RI "\fBSpriteLayer\fP \fBinLayer\fP"
+.br
+.RI "inLayer Type: \fR\fBSpriteLayer\fP\fP or \fRnull\fP\&. Required\&. "
+.ti -1c
+.RI "boolean \fBisFirstContact\fP"
+.br
+.RI "isFirstContact Type: \fRboolean\fP\&. Optional\&. "
+.ti -1c
+.RI "number \fBkineticEnergy\fP"
+.br
+.RI "kineticEnergy Type: \fRnumber\fP\&. Required\&. "
+.ti -1c
+.RI "\fBVector\fP \fBnormal\fP"
+.br
+.RI "normal Type: \fR\fBVector\fP\fP\&. Required\&. "
+.ti -1c
+.RI "\fBSprite\fP \fBtargetSprite\fP"
+.br
+.RI "targetSprite Type: \fR\fBSprite\fP\fP\&. Optional\&. "
+.ti -1c
+.RI "string \fBwithCollisionName\fP"
+.br
+.RI "withCollisionName Type: \fRstring\fP or \fRnull\fP\&. Optional\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+\fBSpriteCollisionEvent\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  actingSprite  \fR\fBSprite\fP\fP or \fRnull\fP  Required  action  \fRnumber\fP  Required  arbiter  \fR\fBCpArbiter\fP\fP  Optional  collisionName  \fRstring\fP or \fRnull\fP  Optional  emitter  \fR\fBEventEmitter\fP\fP  Required  eventType  \fRnumber\fP  Required  force  \fRnumber\fP  Required  impulse  \fR\fBVector\fP\fP  Required  inLayer  \fR\fBSpriteLayer\fP\fP or \fRnull\fP  Required  isFirstContact  \fRboolean\fP  Optional  kineticEnergy  \fRnumber\fP  Required  normal  \fR\fBVector\fP\fP  Required  targetSprite  \fR\fBSprite\fP\fP  Optional  withCollisionName  \fRstring\fP or \fRnull\fP  Optional   
+.RE
+.PP
+
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBSprite\fP actingSprite"
+
+.PP
+actingSprite Type: \fR\fBSprite\fP\fP or \fRnull\fP\&. Required\&. 
+.SS "number action"
+
+.PP
+action Type: \fRnumber\fP\&. Required\&. 
+.SS "\fBCpArbiter\fP arbiter"
+
+.PP
+arbiter Type: \fR\fBCpArbiter\fP\fP\&. Optional\&. 
+.SS "string collisionName"
+
+.PP
+collisionName Type: \fRstring\fP or \fRnull\fP\&. Optional\&. 
+.SS "\fBEventEmitter\fP emitter"
+
+.PP
+emitter Type: \fR\fBEventEmitter\fP\fP\&. Required\&. 
+.SS "number eventType"
+
+.PP
+eventType Type: \fRnumber\fP\&. Required\&. 
+.SS "number force"
+
+.PP
+force Type: \fRnumber\fP\&. Required\&. 
+.SS "\fBVector\fP impulse"
+
+.PP
+impulse Type: \fR\fBVector\fP\fP\&. Required\&. 
+.SS "\fBSpriteLayer\fP inLayer"
+
+.PP
+inLayer Type: \fR\fBSpriteLayer\fP\fP or \fRnull\fP\&. Required\&. 
+.SS "boolean isFirstContact"
+
+.PP
+isFirstContact Type: \fRboolean\fP\&. Optional\&. 
+.SS "number kineticEnergy"
+
+.PP
+kineticEnergy Type: \fRnumber\fP\&. Required\&. 
+.SS "\fBVector\fP normal"
+
+.PP
+normal Type: \fR\fBVector\fP\fP\&. Required\&. 
+.SS "\fBSprite\fP targetSprite"
+
+.PP
+targetSprite Type: \fR\fBSprite\fP\fP\&. Optional\&. 
+.SS "string withCollisionName"
+
+.PP
+withCollisionName Type: \fRstring\fP or \fRnull\fP\&. Optional\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

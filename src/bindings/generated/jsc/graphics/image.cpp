@@ -97,7 +97,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "Image";
-            definition.staticFunctions = Image_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("Image", Image_staticFunctions);
             definition.staticValues = Image_staticValues;
             definition.callAsConstructor = Image_new;
             jsClass = JSClassCreate(&definition);
@@ -556,7 +556,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "ImageStrip";
-            definition.staticFunctions = ImageStrip_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("ImageStrip", ImageStrip_staticFunctions);
             definition.staticValues = ImageStrip_staticValues;
             definition.callAsConstructor = ImageStrip_new;
             jsClass = JSClassCreate(&definition);

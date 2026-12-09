@@ -14,6 +14,7 @@ void Part::validateSnapshot(bool layerGraph) const {
     if (mIKTarget) calculateIK(mSprite->getPart(mIKTarget->middle), mSprite->getPart(mIKTarget->tip),
         mIKTarget->target, mIKTarget->space, mIKTarget->bend, mIKTarget->influence, isIKDriven()?mIKTarget.get():nullptr);
     if (mRig && !hasCurrentRig()) throw std::runtime_error("Rebind or unbind stale authored Parts before saving");
+    if (mDrawingUpdater) throw std::runtime_error("Part snapshots cannot save drawing updaters; clear the callback first");
     if (!mHelpers.empty()) throw std::runtime_error("Part snapshots cannot save callback helpers");
     if (mName.find('\0') != std::string::npos) throw std::runtime_error("Part snapshot names cannot contain NUL");
     for (const auto& animation : mAnimations)
@@ -28,8 +29,9 @@ uint32 Sprite::partSnapshotSize(ISerializer* writer) const {
         size += writer->sizeof_uint(part->mParent ? part->mParent->mId : partId_None);
         size += part->Animated::getSerializedSize(writer);
         size += SpriteAnimationSnapshot::bindingSize(*part,writer) + 1;
+        if(part->mConnection) {size+=proceduralSnapshotValues(writer,false,part->mConnection->getAttributes().encode());size+=proceduralSnapshotValues(writer,false,part->mConnection->encodeState());size+=writer->sizeof_bool(part->mConnection->isActive());}
         if(part->mProceduralOwner)size+=8;
-        if (part->mHasIKLimits && !part->mIKConstraint) size += 16;
+        if (part->mHasIKLimits && !part->mIKConstraint && !part->mIKJoint) size += 16;
         if (const auto* ik = part->isIKDriven()?nullptr:part->mIKTarget.get()) {
             size += writer->sizeof_uint(ik->middle) + writer->sizeof_uint(ik->tip) + 8 + 1;
             SnapshotWriter out(writer,false);out.flag(ik->bend==1);out.real(ik->influence,1);out.text(part->mIKError);size+=out.size();
@@ -52,9 +54,10 @@ void Sprite::serializeParts(ISerializer* writer) const {
         part->Animated::serialize(writer);
         SpriteAnimationSnapshot::writeBinding(*part,writer);
         const auto* ik = part->isIKDriven()?nullptr:part->mIKTarget.get();
-        writer->serialize_1u((ik ? (ik->reached ? 3 : 1) : 0) | ((part->mHasIKLimits && !part->mIKConstraint) ? 4 : 0) | (part->mAnimationPhysicsBody ? 8 : 0) | (part->mJiggle?16:0) | (part->mFABRIK?32:0) | (part->mProceduralOwner?64:0));
+        writer->serialize_1u((ik ? (ik->reached ? 3 : 1) : 0) | ((part->mHasIKLimits && !part->mIKConstraint && !part->mIKJoint) ? 4 : 0) | (part->mRigPhysicsBody ? 8 : 0) | (part->mJiggle?16:0) | (part->mFABRIK?32:0) | (part->mProceduralOwner?64:0) | (part->mConnection?128:0));
+        if(part->mConnection) {proceduralSnapshotValues(writer,true,part->mConnection->getAttributes().encode());proceduralSnapshotValues(writer,true,part->mConnection->encodeState());writer->serialize_bool(part->mConnection->isActive());}
         if(part->mProceduralOwner)writer->serialize_d(part->mProceduralBase);
-        if (part->mHasIKLimits && !part->mIKConstraint) { writer->serialize_d(part->mIKMinAngle); writer->serialize_d(part->mIKMaxAngle); }
+        if (part->mHasIKLimits && !part->mIKConstraint && !part->mIKJoint) { writer->serialize_d(part->mIKMinAngle); writer->serialize_d(part->mIKMaxAngle); }
         if (ik) {
             writer->serialize_uint(ik->middle); writer->serialize_uint(ik->tip);
             writer->serialize_f(ik->target.x); writer->serialize_f(ik->target.y);
@@ -98,7 +101,14 @@ void Sprite::deserializeParts(IDeserializer* reader) {
         SpriteAnimationSnapshot::readBinding(*part,reader);
         if (part->hasCurrentRig() && parents.back()!=partId_None) throw std::runtime_error("Authored Part cannot also have a Part parent");
         const auto controller = reader->deserialize_1u();
-        if ((controller & ~127) || ((controller & 2) && !(controller & 1))) throw std::runtime_error("Invalid Part IK flags");
+        if ((controller & ~255) || ((controller & 2) && !(controller & 1))) throw std::runtime_error("Invalid Part IK flags");
+        if(controller&128) {
+            auto readValues=[&] {SnapshotReader input(reader);auto count=input.integer();if(count>50000)throw std::runtime_error("Joint snapshot is too large");std::vector<double> values;while(count--){double v=input.real();if(std::isnan(v))throw std::runtime_error("Invalid joint snapshot value");values.push_back(v);}return values;};
+            auto attributes=JointAttributes::decode(readValues());auto state=readValues();
+            auto* joint=new Joint(attributes);joint->addRef();
+            std::shared_ptr<Joint> connection(joint,[](Joint* j){j->disconnect();j->release();});joint->restoreState(state);const bool active=reader->deserialize_bool();if(active && joint->isBroken())throw std::runtime_error("Broken pose joint cannot be active");if(!active)joint->disconnect();
+            part->mConnection=std::move(connection);
+        }
         bases.push_back((controller&64)?std::optional<double>(reader->deserialize_d()):std::nullopt);
         if(bases.back()&&!std::isfinite(*bases.back()))throw std::runtime_error("Invalid procedural base rotation");
         const bool rigBody=controller & 8;
@@ -128,11 +138,14 @@ void Sprite::deserializeParts(IDeserializer* reader) {
 #ifndef PDG_NO_GUI
             part->mDrawing = deserializeDrawing(reader);
             if (!part->mDrawing) throw std::runtime_error("Missing Part Drawing content");
+#ifndef PDG_NO_SOUND
+            part->setDrawingAudio(part->mDrawing.get());
+#endif
 #else
             throw std::runtime_error("Part artwork snapshots require a GUI-capable build");
 #endif
         }
-        part->mAnimationPhysicsBody=rigBody;
+        part->mRigPhysicsBody=rigBody;
         staged.mParts.push_back(part.get()); part->addRef(); part.release();
     }
     for (size_t i = 0; i < staged.mParts.size(); ++i) {
@@ -140,18 +153,21 @@ void Sprite::deserializeParts(IDeserializer* reader) {
         auto* parent = staged.getPart(parents[i]);
         if (!parent) throw std::runtime_error("Missing Part parent in Sprite snapshot");
         // Links may point forward in creation order; setParentPart rejects cycles.
-        staged.mParts[i]->setParentPart(parent);
+        auto* part=staged.mParts[i];
+        auto connection=std::move(part->mConnection);
+        part->setParentPart(parent);
+        if(connection)part->mConnection=std::move(connection);
     }
     for (auto* part : staged.mParts) {
         const auto mode = reader->deserialize_1u();
         if (mode == physicsBody_None) {
-            if(part->mAnimationPhysicsBody)throw std::runtime_error("Missing mapped rig body");
+            if(part->mRigPhysicsBody)throw std::runtime_error("Missing mapped rig body");
             continue;
         }
         if (mode < physicsBody_Dynamic || mode > physicsBody_Static)
             throw std::runtime_error("Invalid Part body mode");
         auto body = std::make_unique<PhysicsBody>();
-        if(part->mAnimationPhysicsBody)part->initializeAnimationPhysicsBody(*body);
+        if(part->mRigPhysicsBody)part->initializeRigPhysicsBody(*body);
         else part->initializePhysicsBody(*body, true);
         body.release();
         part->physics->deserialize(reader, mode);

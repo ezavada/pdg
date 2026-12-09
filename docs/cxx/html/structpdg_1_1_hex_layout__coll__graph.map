@@ -1,0 +1,7 @@
+<map id="HexLayout" name="HexLayout">
+<area shape="rect" id="Node000001" title=" " alt="" coords="20,177,105,203"/>
+<area shape="rect" id="Node000002" href="$classpdg_1_1_point_t.html" title=" " alt="" coords="8,80,117,106"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="65,120,65,177,60,176,60,123"/>
+<area shape="rect" id="Node000003" href="$classpdg_1_1_offset_t.html" title=" " alt="" coords="5,5,120,31"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="63,44,65,80,60,80,62,49"/>
+</map>

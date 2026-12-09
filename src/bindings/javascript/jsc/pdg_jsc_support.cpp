@@ -108,6 +108,26 @@ static bool JSC_ClassConstructorHasInstance(JSContextRef ctx,
 	return false;
 }
 
+namespace {
+struct ClassFunctions {
+    std::vector<JSStaticFunction> publicMethods, privateMethods;
+};
+std::map<std::string, ClassFunctions>& classFunctions() {
+    static std::map<std::string, ClassFunctions> methods;
+    return methods;
+}
+}
+
+const JSStaticFunction* JSC_PublicClassFunctions(const char* className, const JSStaticFunction* functions) {
+    auto& methods=classFunctions()[className];
+    if(methods.publicMethods.empty()) {
+        for(auto* function=functions;function->name;++function)
+            (function->name[0]=='_'?methods.privateMethods:methods.publicMethods).push_back(*function);
+        methods.publicMethods.push_back({nullptr,nullptr,kJSPropertyAttributeNone});
+    }
+    return methods.publicMethods.data();
+}
+
 JSObjectRef JSC_CreateClassConstructor(JSContextRef ctx, const char* className,
         JSObjectRef nativeConstructor, JSValueRef* exception) {
 	// JSObjectMakeConstructor produces an object that is constructible but whose
@@ -140,6 +160,15 @@ JSObjectRef JSC_CreateClassConstructor(JSContextRef ctx, const char* className,
 		JSObjectSetProperty(ctx, constructor, prototypeName, prototypeValue,
 			kJSPropertyAttributeDontEnum | kJSPropertyAttributeReadOnly, exception);
 		JSObjectRef prototype = JSValueToObject(ctx, prototypeValue, exception);
+		// JSClass static functions can reappear after deletion. Install private
+		// transports as ordinary configurable properties so the JS wrapper can
+		// capture and remove them permanently.
+		for(const auto& method:classFunctions()[className].privateMethods) {
+			JSStringRef name=JSStringCreateWithUTF8CString(method.name);
+			JSObjectRef function=JSObjectMakeFunctionWithCallback(ctx,name,method.callAsFunction);
+			JSObjectSetProperty(ctx,prototype,name,function,kJSPropertyAttributeNone,exception);
+			JSStringRelease(name);
+		}
 		JSStringRef constructorName = JSStringCreateWithUTF8CString("constructor");
 		JSObjectSetProperty(ctx, prototype, constructorName, constructor,
 			kJSPropertyAttributeDontEnum, exception);

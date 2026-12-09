@@ -29,6 +29,11 @@
 {
 
   'variables': {
+    'pdg_sound%': 0,
+    'pdg_chipmunk%': 1,
+    'pdg_spriter%': 1,
+    'pdg_webtransport%': 1,
+    'pdg_webtransport_crypto%': '<!(node -p "require(\'./prepare-webtransport\').provider()")',
     'v8_use_snapshot%': 'true',
     'srcdir': '.',
     'blddir': 'build',
@@ -92,11 +97,10 @@
     {
       'target_name': 'spriter',
       'type': 'static_library',
+      'conditions': [[ 'pdg_spriter==0', { 'type': 'none', 'sources/': [['exclude', '.*']] } ]],
       'include_dirs': [
         './deps/SpriterPlusPlus',
         './deps/SpriterPlusPlus/tinyxml2',
-        './deps/SpriterPlusPlus/pugixml',
-        './deps/SpriterPlusPlus/nlohmann-json',
         './deps/SpriterPlusPlus/example',
       ],
       # SpriterPlusPlus is an unmodified upstream snapshot. Keep its warnings
@@ -180,7 +184,6 @@
         'deps/SpriterPlusPlus/spriterengine/variable/variablecontainer.cpp',
         'deps/SpriterPlusPlus/spriterengine/variable/variable.cpp',
         'deps/SpriterPlusPlus/tinyxml2/tinyxml2.cpp',
-        'deps/SpriterPlusPlus/pugixml/pugixml.cpp',
         'deps/SpriterPlusPlus/example/override/tinyxmlspriterfiledocumentwrapper.cpp',
         'deps/SpriterPlusPlus/example/override/tinyxmlspriterfileelementwrapper.cpp',
         'deps/SpriterPlusPlus/example/override/tinyxmlspriterfileattributewrapper.cpp',
@@ -248,8 +251,10 @@
           '-Wno-cast-function-type-mismatch',
         ],
       },
-      'msvs_disabled_warnings': [ 4055, 4113, 4191 ],
+      # Upstream C callback signatures discard const and use function-pointer casts.
+      'msvs_disabled_warnings': [ 4055, 4090, 4113, 4191 ],
       'conditions': [
+        [ 'pdg_chipmunk==0', { 'type': 'none', 'sources/': [['exclude', '.*']] } ],
         [ 'OS!="win" and clang==1', {
           'cflags': [ '-Wno-cast-function-type-mismatch' ],
         }],
@@ -267,7 +272,7 @@
     },
     {
       'target_name': 'pdg',
-      'dependencies': [ 'chipmunk', 'spriter' ],
+      'dependencies': [],
       'win_delay_load_hook': 'false',
       'include_dirs': [
         './src/inc',
@@ -290,12 +295,9 @@
         '<(chipmunk_dir)/include',
         './deps/SpriterPlusPlus/',
         './deps/SpriterPlusPlus/tinyxml2',
-        './deps/SpriterPlusPlus/pugixml',
-        './deps/SpriterPlusPlus/nlohmann-json',
         './deps/SpriterPlusPlus/example',
       ],
       'libraries': [
-        '<(module_root_dir)/webtransport-build/libpdg_webtransport_all.a',
       ],
       'configurations': {
         'Debug': {'defines': ['DEBUG', 'PDG_DEBUG_OUT_TO_LOG', 'PDG_NO_DEBUG_TO_CONSOLE']},
@@ -342,11 +344,33 @@
         'deps/minizip/mz_crypt.c',
         # core pdg library
         'src/sys/animated.cpp',
+        'src/sys/sound-controls.cpp',
+        'src/sys/sound-groups.cpp',
+        'src/sys/sound-settings.cpp',
+        'src/sys/sound-emitter.cpp',
+        'src/sys/sound-spatial.cpp',
+        'src/sys/sound-definition.cpp',
+        'src/sys/drawing-audio.cpp',
+        'src/sys/sound-portable.cpp',
+        'src/sys/sound-output.cpp',
+        'src/sys/sound-output-openal.cpp',
+        'src/sys/sound-output-xaudio2.cpp',
+        'src/sys/sound-wave.cpp',
+        'src/sys/sound-pitch.cpp',
+        'src/sys/sound-decoders.cpp',
+        'src/sys/sound-decoders-windows.cpp',
+        'src/sys/sound-decoders-ffmpeg.cpp',
+        'src/sys/sound-pcm-stream.cpp',
         'src/sys/bone.cpp',
         'src/sys/camera.cpp',
+        'src/sys/inputmanager.cpp',
         'src/sys/scene.cpp',
         'src/sys/color.cpp',
         'src/sys/physicsbody.cpp',
+        'src/sys/physics-script.cpp',
+        'src/sys/jointattributes.cpp',
+        'src/sys/gear.cpp',
+        'src/sys/ik.cpp',
         'src/sys/particle.cpp',
         'src/sys/collider.cpp',
         'src/sys/animationpose.cpp',
@@ -373,6 +397,8 @@
         'src/sys/spritelayer.cpp',
         'src/sys/spritemanager.cpp',
         'src/sys/tilelayer.cpp',
+        'src/sys/tilegrid.cpp',
+        'src/sys/layergroup.cpp',
         'src/sys/spriter/pdg_file_factory.cpp',
         'src/sys/spriter/pdg_object_factory.cpp',
         'src/sys/spriter/pdg_spriter_pose.cpp',
@@ -394,7 +420,7 @@
         'src/bindings/generated/v8/physics/cp_space.cpp',
         'src/bindings/generated/v8/physics/collider.cpp',
         'src/bindings/generated/v8/physics/physics_body.cpp',
-        'src/bindings/generated/v8/physics/physics_constraint.cpp',
+        'src/bindings/generated/v8/physics/joint.cpp',
         'src/bindings/generated/v8/core/config_manager.cpp',
         'src/bindings/generated/v8/core/event_manager.cpp',
         'src/bindings/generated/v8/core/event_emitter.cpp',
@@ -446,9 +472,24 @@
         ],
       },
       'conditions': [
+         [ 'pdg_sound==1', { 'defines!': ['PDG_NO_SOUND'] } ],
+         [ 'OS=="mac" and pdg_sound==1', { 'sources': ['src/sys/macosx/sound-macosx.cpp', 'src/sys/macosx/sound-mgr-macosx.cpp', 'src/sys/macosx/audio_cleanup_manager.cpp'], 'libraries': ['-framework AudioToolbox'] } ],
+         [ 'OS=="win" and pdg_sound==1', { 'sources': ['src/sys/win32/sound-directx.cpp', 'src/sys/win32/sound-mgr-directx.cpp'] } ],
+         [ 'pdg_chipmunk==1', { 'dependencies': ['chipmunk'] }, { 'defines!': ['PDG_USE_CHIPMUNK_PHYSICS'], 'sources/': [['exclude', 'src/bindings/generated/v8/physics/cp_']] } ],
+         [ 'pdg_spriter==1', { 'dependencies': ['spriter'] }, { 'defines!': ['PDG_SPRITER_SUPPORT'], 'sources/': [['exclude', 'src/sys/spriter/']] } ],
+         [ 'pdg_webtransport==1', { 'dependencies': ['webtransport.gyp:pdg_webtransport'] }, { 'defines!': ['PDG_USE_WEBTRANSPORT'] } ],
+
          [ 'OS=="linux"', {
              'defines': [ '_POSIX_C_SOURCE=200809L' ],
              'sources': ['<@(png_files)', '<@(linux_files)'],
+           }
+         ],
+         [ 'OS=="linux" and pdg_sound==1', {
+             'defines!': ['PDG_NO_SOUND'],
+             'defines': ['PDG_USE_OPENAL', 'PDG_USE_FFMPEG'],
+             'sources': ['src/sys/unix/sound-unix.cpp'],
+             'include_dirs': ['<!@(pkg-config --cflags-only-I openal libavformat libavcodec libavutil libswresample | sed s/-I//g)'],
+             'libraries': ['<!@(pkg-config --libs openal libavformat libavcodec libavutil libswresample)'],
            }
          ],
          [ 'OS=="linux" and clang==0', {
@@ -458,6 +499,7 @@
              'cflags': [
                '-Wno-comment',
                '-Wno-implicit-fallthrough',
+               '-Wno-misleading-indentation',
                '-Wno-maybe-uninitialized',
                '-Wno-stringop-truncation',
                '-Wno-unused-result',
@@ -479,12 +521,12 @@
            }
          ],
          [ 'OS=="win"', {
-             'libraries!': [ '<(module_root_dir)/webtransport-build/libpdg_webtransport_all.a' ],
              'defines!': [ '_HAS_EXCEPTIONS=0' ],
              'defines': [ '_HAS_EXCEPTIONS=1' ],
              'msvs_disabled_warnings': [4005, 4018, 4090, 4101, 4530, 4541],
              'configurations': {
                'Debug': {
+                 'msbuild_props': ['<(module_root_dir)/vendor-headers.props'],
                  'msvs_settings': {
                    'VCCLCompilerTool': {
                      'ExceptionHandling': 1,
@@ -493,6 +535,7 @@
                  }
                },
                'Release': {
+                 'msbuild_props': ['<(module_root_dir)/vendor-headers.props'],
                  'msvs_settings': {
                    'VCCLCompilerTool': {
                      'ExceptionHandling': 1,
@@ -501,12 +544,10 @@
                  }
                },
              },
-             'library_dirs': [
-               '<(node_root_dir)/out/$(ConfigurationName)/lib',
-             ],
              'libraries': [
-               '<(module_root_dir)/webtransport-build/pdg_webtransport_all.lib',
                '-lstrmiids.lib',
+               '-lmfplat.lib', '-lmfreadwrite.lib', '-lmfuuid.lib', '-lole32.lib', '-lpropsys.lib',
+               '-lxaudio2.lib',
                '-limm32.lib',
                '-lpsapi.lib',
                '-liphlpapi.lib',
@@ -516,14 +557,20 @@
                '-lncrypt.lib',
                '-lcrypt32.lib',
                '-luserenv.lib',
-               '-lv8_libplatform.lib',
              ],
              'msvs_settings': {
                'VCCLCompilerTool': {
                  'ExceptionHandling': 1,
                  'RuntimeTypeInfo': 'true',
                  'WarnAsError': 'false',
-                 'AdditionalOptions': ['/WX-'],
+                 # Signalsmith intentionally instantiates float DSP templates from
+                 # double constants. Treat those vendor headers as external,
+                 # matching CMake's SYSTEM dependency include directories.
+                 'AdditionalOptions': [
+                   '/WX-',
+                   '/external:I"<(module_root_dir)/deps/signalsmith-stretch"',
+                   '/external:I"<(module_root_dir)/deps/signalsmith-linear"',
+                 ],
                }
              },
              'sources': ['<@(png_files)', '<@(win32_files)'],

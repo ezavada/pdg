@@ -97,6 +97,7 @@ namespace pdg
             { "clear", EventManager_Clear, kJSPropertyAttributeDontDelete },
             { "blockEvent", EventManager_BlockEvent, kJSPropertyAttributeDontDelete },
             { "unblockEvent", EventManager_UnblockEvent, kJSPropertyAttributeDontDelete },
+            { "_inputCommand", EventManager_InputCommand, kJSPropertyAttributeDontDelete },
             { "isKeyDown", EventManager_IsKeyDown, kJSPropertyAttributeDontDelete },
             { "isRawKeyDown", EventManager_IsRawKeyDown, kJSPropertyAttributeDontDelete },
             { "isButtonDown", EventManager_IsButtonDown, kJSPropertyAttributeDontDelete },
@@ -108,7 +109,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "EventManager";
-            definition.staticFunctions = EventManager_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("EventManager", EventManager_staticFunctions);
             definition.staticValues = EventManager_staticValues;
             definition.callAsConstructor = EventManager_new;
             jsClass = JSClassCreate(&definition);
@@ -208,6 +209,23 @@ namespace pdg
             return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""buttonNumber"")");
         long buttonNumber = (argumentCount<1) ? 0 : pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[1 -1], exception));
         return JSValueMakeBoolean(ctx, OS::isButtonDown(buttonNumber));
+    }
+
+    JSValueRef EventManager_InputCommand(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        EventManager* self = static_cast<EventManager*>(JSObjectGetPrivate(thisObject));
+        ;
+        if (argumentCount != 1)
+            return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);
+        if (!JSValueIsString(ctx, arguments[1 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 1, "a string (""command"")");
+        JSStringRef command_Str = JSValueToStringCopy(ctx, arguments[1 -1], exception);
+        MemBlock command_Mem(JSStringGetMaximumUTF8CStringSize(command_Str));
+        JSStringGetUTF8CString(command_Str, command_Mem.ptr, command_Mem.bytes);
+        const char* command = (const char*)command_Mem.ptr;
+        JSStringRelease(command_Str);
+        std::string result = self->_inputCommand(command);
+        return JSC_MakeValueFromCString(ctx, result.c_str());
     }
 
     EventManager* New_EventManager(size_t argumentCount, const JSValueRef arguments[], JSValueRef* constructorException) { return EventManager::getSingletonInstance(); }

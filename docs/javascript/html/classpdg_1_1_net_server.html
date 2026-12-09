@@ -1,32 +1,25 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <!-- custom header for pdg js docs -->
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" class="pdg-javascript">
 <head>
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Dust Game Engine: NetServer Class Reference</title>
-<script type="text/javascript" src="jquery.js"></script>
-<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
 <script type="text/javascript" src="cookie.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen_js.css" rel="stylesheet" type="text/css" />
 <link href="editor.css" rel="stylesheet" type="text/css"/>
-<!-- block added for inline editing support -->
-<script type="text/javascript" src="Markdown.Converter.js"></script>
-<script type="text/javascript" src="Markdown.Sanitizer.js"></script>
-<script type="text/javascript" src="Markdown.DoxyConverter.js"></script>
-<script type="text/javascript" src="Markdown.Editor.js"></script>
-<script type="text/javascript" src="Markdown.DoxyEditor.js"></script>
-<!-- end of block added for inline editing support -->
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
-   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust-purple.png" height="56"/></div>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -116,9 +109,13 @@ Collaboration diagram for NetServer:</div>
 <div class="dyncontent">
 <div class="center"><img src="classpdg_1_1_net_server__coll__graph.png" border="0" usemap="#a_net_server_coll__map" loading="lazy" alt="Collaboration graph"/></div>
 <map name="a_net_server_coll__map" id="a_net_server_coll__map">
-<area shape="rect" title="a network endpoint that can accept incoming connections" alt="" coords="19,102,100,128"/>
-<area shape="rect" href="classpdg_1_1_net_connection.html" title="sends data between two network endpoints" alt="" coords="5,5,114,31"/>
-<area shape="poly" title=" " alt="" coords="62,45,62,102,57,101,57,48"/>
+<area shape="rect" title="a network endpoint that can accept incoming connections" alt="" coords="74,239,154,265"/>
+<area shape="rect" href="classpdg_1_1_net_connection.html" title="sends data between two network endpoints" alt="" coords="5,143,114,168"/>
+<area shape="poly" title=" " alt="" coords="65,181,78,214,100,239,95,239,74,217,63,186"/>
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_network_listeners" title="NetworkListeners." alt="" coords="138,143,261,168"/>
+<area shape="poly" title=" " alt="" coords="185,179,156,217,130,241,127,237,152,214,180,182"/>
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_network_listener_address" title="NetworkListenerAddress." alt="" coords="117,5,282,31"/>
+<area shape="poly" title=" " alt="" coords="201,44,202,143,197,141,198,48"/>
 </map>
 <center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
@@ -147,7 +144,7 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a7ee4def7a33a6f1a8261e06996248686"><td class="mdescLeft">&#160;</td><td class="mdescRight">an array of NetConnections made to this server - <b>Read Only</b>  <br /></td></tr>
 <tr class="memitem:a6fbea63dc3432d31325f7ed253982c4b" id="r_a6fbea63dc3432d31325f7ed253982c4b"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#a6fbea63dc3432d31325f7ed253982c4b">handshakeTimeout</a></td></tr>
 <tr class="memdesc:a6fbea63dc3432d31325f7ed253982c4b"><td class="mdescLeft">&#160;</td><td class="mdescRight">the number of milliseconds allowed for handshake. Default is 5000 (5 seconds)  <br /></td></tr>
-<tr class="memitem:ab1e9a71d7377ae6c724614e679c9c063" id="r_ab1e9a71d7377ae6c724614e679c9c063"><td class="memItemLeft">object&#160;</td><td class="memItemRight"><a class="el" href="#ab1e9a71d7377ae6c724614e679c9c063">listeners</a></td></tr>
+<tr class="memitem:a53fe1d8ed18c709701069e0d84bdc47b" id="r_a53fe1d8ed18c709701069e0d84bdc47b"><td class="memItemLeft"><a class="el" href="group___structured_data_types.html#structpdg_1_1_network_listeners">NetworkListeners</a>&#160;</td><td class="memItemRight"><a class="el" href="#a53fe1d8ed18c709701069e0d84bdc47b">listeners</a></td></tr>
 <tr class="memitem:a5b2c94e9f7b9dcac5a965dece5dadbcf" id="r_a5b2c94e9f7b9dcac5a965dece5dadbcf"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#a5b2c94e9f7b9dcac5a965dece5dadbcf">listening</a></td></tr>
 <tr class="memdesc:a5b2c94e9f7b9dcac5a965dece5dadbcf"><td class="mdescLeft">&#160;</td><td class="mdescRight">flag to indicate if the server is currently listening or not  <br /></td></tr>
 <tr class="memitem:a59c96a6051f9e9a6d37bd1a831558519" id="r_a59c96a6051f9e9a6d37bd1a831558519"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#a59c96a6051f9e9a6d37bd1a831558519">reservationRequired</a></td></tr>
@@ -520,17 +517,18 @@ Authorization &amp; Reservations</h2>
 
 </div>
 </div>
-<a id="ab1e9a71d7377ae6c724614e679c9c063" name="ab1e9a71d7377ae6c724614e679c9c063"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab1e9a71d7377ae6c724614e679c9c063">&#9670;&#160;</a></span>listeners</h2>
+<a id="a53fe1d8ed18c709701069e0d84bdc47b" name="a53fe1d8ed18c709701069e0d84bdc47b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a53fe1d8ed18c709701069e0d84bdc47b">&#9670;&#160;</a></span>listeners</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">object listeners</td>
+          <td class="memname"><a class="el" href="group___structured_data_types.html#structpdg_1_1_network_listeners">NetworkListeners</a> listeners</td>
         </tr>
       </table>
 </div><div class="memdoc">
+<dl class="section user"><dt>JavaScript value</dt><dd><a class="el" href="group___structured_data_types.html#structpdg_1_1_network_listeners" title="NetworkListeners">NetworkListeners</a>. </dd></dl>
 
 </div>
 </div>
@@ -620,23 +618,9 @@ Authorization &amp; Reservations</h2>
 </div>
 </div>
 </div><!-- contents -->
-<div class="contents">
-	<h2 class="groupheader">User Comments</h2>
-	<div id="disqus_thread"></div>
-</div>
-<script type="text/javascript">
-var disqus_shortname = 'pdgdocs';
-(function() {
-	var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-	dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-	(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-})();
-</script>
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated by &#160;<a href="http://www.doxygen.org/index.html">
-<img class="footer" src="doxygen.png" alt="doxygen"/>
-</a> and a whole mess of custom scripts.
+Generated by &#160;<a href="https://www.doxygen.org/index.html">Doxygen 1.18.0</a> and a whole mess of custom scripts.
 </small></address>
 </body>
 </html>

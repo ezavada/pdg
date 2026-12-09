@@ -1,9 +1,24 @@
 describe('Camera', function() {
+    it('stores input preference while visibility always gates input', function() {
+        var camera=new pdg.Camera();
+        expect(camera.getInputEnabled()).toBe(true);
+        expect(camera.isInputEnabled()).toBe(true);
+        expect(camera.setInputEnabled(false)).toBe(camera);
+        expect(camera.isInputEnabled()).toBe(false);
+        camera.hide().setInputEnabled(true);
+        expect(camera.getInputEnabled()).toBe(true);
+        expect(camera.isInputEnabled()).toBe(false);
+        camera.show(); expect(camera.isInputEnabled()).toBe(true);
+        camera.setInputEnabled(false).hide().show();
+        expect(camera.isInputEnabled()).toBe(false);
+        expect(function(){camera.setInputEnabled(1);}).toThrow();
+    });
+
     it('controls visibility and composed opacity independently of animation', function() {
         var camera=new pdg.Camera();
         expect(camera.isHidden()).toBe(false);expect(camera.getOpacity()).toBe(1);
         expect(camera.hide().setOpacity(.25)).toBe(camera);
-        camera.moveBy(10,0,1,pdg.linearTween).animate(.5);
+        advanceTestAnimation(camera.moveBy(10,0,1,pdg.linearTween),.5);
         expect(camera.isHidden()).toBe(true);expect(camera.getLocation().x).toBeCloseTo(5,5);
         expect(camera.show()).toBe(camera);expect(camera.getOpacity()).toBe(.25);
         [-1,2,NaN,Infinity,null,'0.5'].forEach(function(value){expect(function(){camera.setOpacity(value);}).toThrow();});
@@ -13,16 +28,16 @@ describe('Camera', function() {
     it('schedules fades with playback controls and snapshot continuation', function() {
         var camera=new pdg.Camera();
         expect(camera.fadeOut(1,pdg.linearTween).andThen().fadeIn(1,pdg.linearTween)).toBe(camera);
-        camera.animate(.5);expect(camera.getOpacity()).toBeCloseTo(.5,5);
-        camera.pauseSchedule().animate(2);expect(camera.getOpacity()).toBeCloseTo(.5,5);
+        advanceTestAnimation(camera,.5);expect(camera.getOpacity()).toBeCloseTo(.5,5);
+        advanceTestAnimation(camera.pauseSchedule(),2);expect(camera.getOpacity()).toBeCloseTo(.5,5);
         var writer=new pdg.Serializer();writer.serialize_obj(camera);
         var reader=new pdg.Deserializer();reader.setDataPtr(writer.getDataPtr());var restored=reader.deserialize_obj();
-        restored.resumeSchedule().animate(1);expect(restored.getOpacity()).toBeCloseTo(.5,5);
-        restored.animate(.5);expect(restored.getOpacity()).toBeCloseTo(1,5);
-        camera.cancelSchedule().resumeSchedule().setOpacity(.25).fadeIn(1).pauseIt().animate(.5);
+        advanceTestAnimation(restored.resumeSchedule(),1);expect(restored.getOpacity()).toBeCloseTo(.5,5);
+        advanceTestAnimation(restored,.5);expect(restored.getOpacity()).toBeCloseTo(1,5);
+        advanceTestAnimation(camera.cancelSchedule().resumeSchedule().setOpacity(.25).fadeIn(1).pauseIt(),.5);
         expect(camera.getOpacity()).toBeCloseTo(.25,5);
-        camera.resumeIt().animate(.5);expect(camera.getOpacity()).toBeCloseTo(.625,5);
-        camera.stopIt().animate(1);expect(camera.getOpacity()).toBeCloseTo(.625,5);
+        advanceTestAnimation(camera.resumeIt(),.5);expect(camera.getOpacity()).toBeCloseTo(.625,5);
+        advanceTestAnimation(camera.stopIt(),1);expect(camera.getOpacity()).toBeCloseTo(.625,5);
         camera.cancelSchedule().fadeOut(0);expect(camera.getOpacity()).toBe(0);
         camera.hide();writer=new pdg.Serializer();writer.serialize_obj(camera);
         reader=new pdg.Deserializer();reader.setDataPtr(writer.getDataPtr());restored=reader.deserialize_obj();
@@ -37,14 +52,14 @@ describe('Camera', function() {
     });
     it('queues camera cuts and preserves visibility while paused or cancelled',function(){
         var source=new pdg.Camera(),destination=new pdg.Camera().hide();
-        source.wait(1).cutTo(destination);source.animate(.5);
+        source.wait(1).cutTo(destination);advanceTestAnimation(source,.5);
         expect(source.isHidden()).toBe(false);expect(destination.isHidden()).toBe(true);
-        source.pauseSchedule().animate(2);expect(destination.isHidden()).toBe(true);
-        source.resumeSchedule().animate(.49);expect(source.isHidden()).toBe(false);expect(destination.isHidden()).toBe(true);
-        source.animate(.01);expect(source.isHidden()).toBe(true);expect(destination.isHidden()).toBe(false);
-        source.show();destination.hide();source.wait(1).cutTo(destination);source.cancelSchedule().animate(2);
+        advanceTestAnimation(source.pauseSchedule(),2);expect(destination.isHidden()).toBe(true);
+        advanceTestAnimation(source.resumeSchedule(),.49);expect(source.isHidden()).toBe(false);expect(destination.isHidden()).toBe(true);
+        advanceTestAnimation(source,.01);expect(source.isHidden()).toBe(true);expect(destination.isHidden()).toBe(false);
+        source.show();destination.hide();source.wait(1).cutTo(destination);advanceTestAnimation(source.cancelSchedule(),2);
         expect(source.isHidden()).toBe(false);expect(destination.isHidden()).toBe(true);
-        source.wait(1).cutTo(destination).stopIt();source.animate(2);expect(destination.isHidden()).toBe(true);
+        source.wait(1).cutTo(destination).stopIt();advanceTestAnimation(source,2);expect(destination.isHidden()).toBe(true);
         expect(function(){source.restartIt();}).toThrow();source.cancelSchedule();
         expect(destination.cutTo(source)).toBe(destination);
     });
@@ -68,17 +83,17 @@ describe('Camera', function() {
     it('continues a scheduled chain after the cut with destination already visible',function(){
         var source=new pdg.Camera(),destination=new pdg.Camera().hide(),completed=0;
         var listener=source.onZoomComplete(function(){expect(source.isHidden()).toBe(true);expect(destination.isHidden()).toBe(false);++completed;return false;});
-        source.wait(.5).cutTo(destination).andThen().zoomTo(2,.5,pdg.linearTween);source.animate(1);
+        source.wait(.5).cutTo(destination).andThen().zoomTo(2,.5,pdg.linearTween);advanceTestAnimation(source,1);
         expect(source.getZoom()).toBeCloseTo(2,5);expect(completed).toBe(1);listener.cancel();
     });
     it('uses Animated movement, zoom, and schedule controls', function() {
         var camera = new pdg.Camera();
         expect(camera.moveTo(10,20,1,pdg.linearTween)).toBe(camera);
-        camera.zoomTo(3,1,pdg.linearTween); camera.animate(.5);
+        camera.zoomTo(3,1,pdg.linearTween); advanceTestAnimation(camera,.5);
         expect(camera.getLocation().x).toBeCloseTo(5,4);
         expect(camera.getZoom()).toBeCloseTo(2,4);
-        camera.pauseSchedule(); camera.animate(.5); expect(camera.getZoom()).toBeCloseTo(2,4);
-        camera.resumeSchedule(); camera.animate(.5); expect(camera.getZoom()).toBeCloseTo(3,4);
+        camera.pauseSchedule(); advanceTestAnimation(camera,.5); expect(camera.getZoom()).toBeCloseTo(2,4);
+        camera.resumeSchedule(); advanceTestAnimation(camera,.5); expect(camera.getZoom()).toBeCloseTo(3,4);
         expect(function() { camera.zoomTo(2,-1); }).toThrow();
         expect(function() { camera.setZoom(0); }).toThrow();
         expect(function() { camera.zoomTo(2,1,99999); }).toThrow();
@@ -95,16 +110,16 @@ describe('Camera', function() {
         var handler = new pdg.IEventHandler(function(event) { generic.push(event.zoom); return false; });
         camera.addHandler(handler, pdg.eventType_ZoomComplete);
         expect(camera.zoomTo(2,1,pdg.linearTween).andThen().zoom(3,1,pdg.linearTween)).toBe(camera);
-        camera.animate(1); expect(values).toEqual([2]);
-        camera.animate(.5); expect(camera.getZoom()).toBeCloseTo(4,4);
-        camera.animate(.5); expect(values).toEqual([2,6]); expect(generic).toEqual(values);
+        advanceTestAnimation(camera,1); expect(values).toEqual([2]);
+        advanceTestAnimation(camera,.5); expect(camera.getZoom()).toBeCloseTo(4,4);
+        advanceTestAnimation(camera,.5); expect(values).toEqual([2,6]); expect(generic).toEqual(values);
         camera.wait(.5).zoomTo(3,.5,pdg.linearTween);
-        camera.moveTo(10,0,.5,pdg.linearTween); camera.animate(.5);
+        camera.moveTo(10,0,.5,pdg.linearTween); advanceTestAnimation(camera,.5);
         expect(camera.getLocation().x).toBeCloseTo(10,4); expect(values.length).toBe(2);
-        camera.pauseSchedule(); camera.animate(1); expect(values.length).toBe(2);
-        camera.resumeSchedule(); camera.animate(.5); expect(values).toEqual([2,6,3]);
-        camera.zoomTo(9,1).cancelSchedule().animate(2); expect(values.length).toBe(3);
-        camera.zoomTo(8,1).zoomTo(4,1,pdg.linearTween).animate(1); expect(values).toEqual([2,6,3,4]);
+        camera.pauseSchedule(); advanceTestAnimation(camera,1); expect(values.length).toBe(2);
+        camera.resumeSchedule(); advanceTestAnimation(camera,.5); expect(values).toEqual([2,6,3]);
+        advanceTestAnimation(camera.zoomTo(9,1).cancelSchedule(),2); expect(values.length).toBe(3);
+        advanceTestAnimation(camera.zoomTo(8,1).zoomTo(4,1,pdg.linearTween),1); expect(values).toEqual([2,6,3,4]);
         camera.zoom(.5,0); expect(values).toEqual([2,6,3,4,2]);
         camera.setZoom(7); expect(values.length).toBe(5);
         subscription.cancel(); camera.removeHandler(handler,pdg.eventType_ZoomComplete);
@@ -117,12 +132,12 @@ describe('Camera', function() {
         var des = new pdg.Deserializer(); des.setDataPtr(ser.getDataPtr());
         var restored = des.deserialize_obj();
         var values=[]; restored.onZoomComplete(function(event) { values.push(event.zoom); return false; });
-        restored.animate(1); expect(restored.getZoom()).toBeCloseTo(6,4); expect(values).toEqual([2,6]);
+        advanceTestAnimation(restored,1); expect(restored.getZoom()).toBeCloseTo(6,4); expect(values).toEqual([2,6]);
     });
     it('restores shared layer camera identity and independent animation state', function() {
         var a=pdg.createSpriteLayer(), b=pdg.createSpriteLayer();
         try {
-            var camera=new pdg.Camera(); camera.zoomTo(3,1,pdg.linearTween); camera.animate(.25); camera.pauseSchedule();
+            var camera=new pdg.Camera(); camera.zoomTo(3,1,pdg.linearTween); advanceTestAnimation(camera,.25); camera.pauseSchedule();
             a.setCamera(camera); b.setCamera(camera);
             a.setSerializationFlags(pdg.ser_LayerDraw); b.setSerializationFlags(pdg.ser_LayerDraw);
             var ser=new pdg.Serializer(); a.serialize(ser); b.serialize(ser);
@@ -131,11 +146,34 @@ describe('Camera', function() {
             expect(a.getCamera()).toBe(b.getCamera()); expect(a.getCamera()).not.toBe(camera);
             expect(a.getCamera().getZoom()).toBeCloseTo(1.5,4);
             expect(a.getCamera().isSchedulePaused()).toBe(true);
-            a.getCamera().resumeSchedule(); a.getCamera().animate(.75);
+            a.getCamera().resumeSchedule(); advanceTestAnimation(a.getCamera(),.75);
             expect(b.getCamera().getZoom()).toBeCloseTo(3,4); expect(camera.getZoom()).toBe(9);
         } finally { pdg.cleanupLayer(a); pdg.cleanupLayer(b); }
     });
     if (pdg.hasGraphics) {
+        it('exposes ordered camera queries with retained identities and validated indices', function() {
+            var port=pdg.gfx.createOffscreenPort(new pdg.Rect(200,200)), back=new pdg.Scene(), front=new pdg.Scene();
+            try {
+                back.setManual(true);front.setManual(true);
+                back.createSpriteLayer().setSpritePort(port);
+                front.createSpriteLayer().setSpritePort(port);front.createSpriteLayer().setSpritePort(port);
+                var point=new pdg.Point(100,100), camera=front.getCamera();
+                expect(port.getCameraAt(point)).toBe(camera);
+                expect(port.getCameraAt(point,1)).toBe(back.getCamera());
+                expect(port.getCameraAt(point,2)).toBe(port.getCamera());
+                expect(port.getCameraAt(point,3)).toBe(null);
+                camera.hide().setInputEnabled(true);
+                expect(port.getCameraAt(point)).toBe(back.getCamera());
+                camera.show().setInputEnabled(false);
+                expect(port.getCameraAt(point)).toBe(back.getCamera());
+                [-1,.5,NaN,Infinity,4294967296,null].forEach(function(index) {
+                    expect(function(){port.getCameraAt(point,index);}).toThrow();
+                });
+            } finally {
+                front.dispose();back.dispose();pdg.gfx.closeGraphicsPort(port);
+            }
+        });
+
         describe('zoom animation', function() {
             var layer, camera, listener;
             afterEach(function() {
@@ -179,7 +217,7 @@ describe('Camera', function() {
                 expect(function(){layer.setCamera(next.getCamera());}).toThrow();
                 layer.setCamera(null);layer.setSpritePort(next);expect(layer.getEffectiveCamera()).toBe(next.getCamera());
                 expect(layer.layerToPortPoint(new pdg.Point(15,25)).x).toBeCloseTo(15,4);
-                next.getCamera().follow(camera).animate(0);expect(next.getCamera().getLocation().x).toBe(10);
+                advanceTestAnimation(next.getCamera().follow(camera),0);expect(next.getCamera().getLocation().x).toBe(10);
                 next.getCamera().stopFollowing();
                 layer.setWorldBounds(new pdg.Rect(-100,-50,100,50));expect(layer.getWorldBounds().width()).toBe(200);
                 expect(typeof layer.draw).toBe('undefined');expect(typeof layer.drawView).toBe('undefined');expect(typeof camera.drawEffects).toBe('undefined');

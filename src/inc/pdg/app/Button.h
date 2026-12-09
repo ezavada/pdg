@@ -40,7 +40,10 @@ public:
 	void setText(const char *);
 	void setTextFromResource(int resourceID, short substring);
 	void setClickSound(Sound* clickSound);
-	void setAttributes(const ControlAttributes& attributes);
+	/** Merge copied settings; unspecified fields retain their values. */
+    void updateAttributes(const ControlAttributes& attributes);
+    /** Replace overrides using built-in defaults, discarding prior overrides and theme. */
+    void resetAttributes(const ControlAttributes& attributes);
 	const ControlAttributes& getAttributes() const { return mAttributes; }
 	void playClickSound() const { mAttributes.playClick(); }
 
@@ -75,6 +78,7 @@ private:
     bool mMouseIsDown = false;
 	bool mIsHovered;
 	ControlAttributes mAttributes;
+    ControlAttributes mDefaultAttributes;
 // for tooltip window
 	bool mIsToolTipEnabled;
 	//ToolTipCtrl*	mToolTipCtrl;		

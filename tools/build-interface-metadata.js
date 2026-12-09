@@ -146,9 +146,9 @@ function build() {
 if (require.main === module) {
     const output = build();
     if (process.argv.includes('--check')) {
-        if (!fs.existsSync(outputPath) || fs.readFileSync(outputPath, 'utf8') !== output)
+        if (!fs.existsSync(outputPath) || fs.readFileSync(outputPath, 'utf8').replace(/\r\n/g, '\n') !== output)
             throw Error('Interface metadata is stale; run tools/node tools/build-interface-metadata.js');
-    } else if (!fs.existsSync(outputPath) || fs.readFileSync(outputPath, 'utf8') !== output) {
+    } else if (!fs.existsSync(outputPath) || fs.readFileSync(outputPath, 'utf8').replace(/\r\n/g, '\n') !== output) {
         fs.writeFileSync(outputPath, output);
     }
 }

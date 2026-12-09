@@ -13,25 +13,30 @@
     "src/bindings/javascript/pdg.js"
   ],
   "counts": {
-    "manual-unverified": 72,
-    "generated": 998,
-    "adapter": 127
+    "generated": 1219,
+    "manual-unverified": 68,
+    "adapter": 142
   },
   "registrations": {
-    "classes": 46,
+    "classes": 54,
     "valueObjects": 5,
-    "constants": 58,
-    "functions": 18,
-    "methods": 1061,
-    "constructors": 21,
+    "constants": 59,
+    "functions": 22,
+    "methods": 1287,
+    "constructors": 23,
     "supportBindings": 20
   },
-  "eventHelpers": 44,
-  "wrappers": 231,
-  "returnWrappers": 415,
-  "receiverWrappers": 343,
-  "validationWrappers": 92,
+  "eventHelpers": 48,
+  "wrappers": 335,
+  "returnWrappers": 459,
+  "receiverWrappers": 447,
+  "validationWrappers": 84,
   "members": [
+    {
+      "name": "Animated._staggerOptions",
+      "status": "generated",
+      "wrapper": true
+    },
     {
       "name": "Animated.addAnimationHelper",
       "status": "manual-unverified"
@@ -47,18 +52,14 @@
       "wrapper": true
     },
     {
-      "name": "Animated.animate",
+      "name": "Animated.animateValueBy",
       "status": "generated",
-      "wrapper": {
-        "arity": 1,
-        "parameters": [
-          {
-            "index": 0,
-            "name": "deltaSeconds",
-            "type": "number"
-          }
-        ]
-      }
+      "wrapper": true
+    },
+    {
+      "name": "Animated.animateValueTo",
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Animated.batch",
@@ -177,6 +178,11 @@
     },
     {
       "name": "Animated.getCenterOffset",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Animated.getDrawingSoundEmitter",
       "status": "generated",
       "wrapper": true
     },
@@ -330,6 +336,11 @@
     {
       "name": "Animated.playScript",
       "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Animated.registerAnimatedValue",
+      "status": "adapter",
       "wrapper": true
     },
     {
@@ -497,6 +508,11 @@
       "wrapper": true
     },
     {
+      "name": "Animated.unregisterAnimatedValue",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
       "name": "Animated.until",
       "status": "generated",
       "wrapper": true
@@ -515,20 +531,6 @@
       "name": "Animated.yoyo",
       "status": "generated",
       "wrapper": true
-    },
-    {
-      "name": "AnimatedAttributes.animate",
-      "status": "generated",
-      "wrapper": {
-        "arity": 1,
-        "parameters": [
-          {
-            "index": 0,
-            "name": "deltaSeconds",
-            "type": "number"
-          }
-        ]
-      }
     },
     {
       "name": "AnimatedAttributes.changeAmbientLight",
@@ -616,7 +618,76 @@
       "wrapper": true
     },
     {
+      "name": "AnimationRig.AnimationRig",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "AnimationRig.clone",
+      "status": "adapter",
+      "wrapper": true
+    },
+    {
+      "name": "AnimationRig.deserialize",
+      "status": "adapter"
+    },
+    {
+      "name": "AnimationRig.getBoneCount",
+      "status": "generated"
+    },
+    {
+      "name": "AnimationRig.getBoneDefinition",
+      "status": "adapter"
+    },
+    {
+      "name": "AnimationRig.getBoneNames",
+      "status": "adapter"
+    },
+    {
+      "name": "AnimationRig.getMyClassTag",
+      "status": "generated"
+    },
+    {
+      "name": "AnimationRig.getSerializedSize",
+      "status": "adapter"
+    },
+    {
+      "name": "AnimationRig.isAttached",
+      "status": "generated"
+    },
+    {
+      "name": "AnimationRig.isEditable",
+      "status": "generated"
+    },
+    {
+      "name": "AnimationRig.isPresent",
+      "status": "generated"
+    },
+    {
+      "name": "AnimationRig.isProcedural",
+      "status": "generated"
+    },
+    {
+      "name": "AnimationRig.removeBone",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "AnimationRig.serialize",
+      "status": "adapter"
+    },
+    {
+      "name": "AnimationScript._getIKSelector",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
       "name": "AnimationScript.endScript",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "AnimationScript.getPart",
       "status": "generated",
       "wrapper": true
     },
@@ -899,21 +970,17 @@
       "wrapper": true
     },
     {
-      "name": "Bone.animate",
+      "name": "Bone.applyTwistTorque",
       "status": "generated",
-      "wrapper": {
-        "arity": 1,
-        "parameters": [
-          {
-            "index": 0,
-            "name": "seconds",
-            "type": "number"
-          }
-        ]
-      }
+      "wrapper": true
     },
     {
-      "name": "Bone.clearIKLimits",
+      "name": "Bone.clearTwistChain",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Bone.clearTwistLimits",
       "status": "generated",
       "wrapper": true
     },
@@ -923,20 +990,21 @@
       "wrapper": true
     },
     {
+      "name": "Bone.getChainTwist",
+      "status": "generated"
+    },
+    {
       "name": "Bone.getId",
-      "status": "generated"
-    },
-    {
-      "name": "Bone.getIKMaxAngle",
-      "status": "generated"
-    },
-    {
-      "name": "Bone.getIKMinAngle",
       "status": "generated"
     },
     {
       "name": "Bone.getInfluence",
       "status": "generated"
+    },
+    {
+      "name": "Bone.getJoint",
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Bone.getName",
@@ -948,7 +1016,39 @@
       "wrapper": true
     },
     {
-      "name": "Bone.hasIKLimits",
+      "name": "Bone.getTwist",
+      "status": "generated"
+    },
+    {
+      "name": "Bone.getTwistBreakTorque",
+      "status": "generated"
+    },
+    {
+      "name": "Bone.getTwistMaxAngle",
+      "status": "generated"
+    },
+    {
+      "name": "Bone.getTwistMinAngle",
+      "status": "generated"
+    },
+    {
+      "name": "Bone.getTwistStiffness",
+      "status": "generated"
+    },
+    {
+      "name": "Bone.getTwistTorque",
+      "status": "generated"
+    },
+    {
+      "name": "Bone.getTwistWeight",
+      "status": "generated"
+    },
+    {
+      "name": "Bone.hasTwistChain",
+      "status": "generated"
+    },
+    {
+      "name": "Bone.hasTwistLimits",
       "status": "generated"
     },
     {
@@ -956,13 +1056,38 @@
       "status": "generated"
     },
     {
-      "name": "Bone.setIKLimits",
-      "status": "adapter",
+      "name": "Bone.isTwistBroken",
+      "status": "generated"
+    },
+    {
+      "name": "Bone.resetTwistBreak",
+      "status": "generated",
       "wrapper": true
     },
     {
-      "name": "Camera.animate",
-      "status": "generated"
+      "name": "Bone.setTwistBreakTorque",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Bone.setTwistChain",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Bone.setTwistLimits",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Bone.twistBy",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Bone.twistTo",
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Camera.Camera",
@@ -1024,6 +1149,10 @@
       "wrapper": true
     },
     {
+      "name": "Camera.getInputEnabled",
+      "status": "generated"
+    },
+    {
       "name": "Camera.getLookAhead",
       "status": "generated"
     },
@@ -1071,6 +1200,10 @@
       "status": "generated"
     },
     {
+      "name": "Camera.isInputEnabled",
+      "status": "generated"
+    },
+    {
       "name": "Camera.lumaFadeTo",
       "status": "generated",
       "wrapper": true
@@ -1090,6 +1223,11 @@
     },
     {
       "name": "Camera.setFollowOffset",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Camera.setInputEnabled",
       "status": "generated",
       "wrapper": true
     },
@@ -1979,6 +2117,10 @@
       "wrapper": true
     },
     {
+      "name": "Deserializer.deserializeDrawing",
+      "status": "generated"
+    },
+    {
       "name": "Deserializer.setDataPtr",
       "status": "adapter",
       "wrapper": true
@@ -2029,6 +2171,10 @@
       "wrapper": true
     },
     {
+      "name": "Drawing.addSoundEmitter",
+      "status": "generated"
+    },
+    {
       "name": "Drawing.addSpline",
       "status": "generated",
       "wrapper": true
@@ -2040,6 +2186,11 @@
     },
     {
       "name": "Drawing.centerPoint",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Drawing.createSoundInstance",
       "status": "generated",
       "wrapper": true
     },
@@ -2076,12 +2227,116 @@
       "status": "generated"
     },
     {
+      "name": "ElementController.changeAmbientLight",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "ElementController.changeFillColor",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "ElementController.changeFillGradient",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "ElementController.changeFillOpacity",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "ElementController.changeFillRadialGradient",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "ElementController.changeFrames",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "ElementController.changeLightOffset",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "ElementController.changeLineColor",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "ElementController.changeLineOpacity",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "ElementController.changeLineThickness",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "ElementController.changePolarOffset",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "ElementController.changeRoundedCorners",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "ElementController.changeSkew",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "ElementController.changeSphereRotation",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "ElementController.changeSubsection",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "ElementController.changeTextSize",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "ElementController.changeTransform",
+      "status": "adapter",
+      "wrapper": true
+    },
+    {
+      "name": "ElementController.getPolygon",
+      "status": "adapter"
+    },
+    {
+      "name": "ElementController.morph",
+      "status": "adapter",
+      "wrapper": true
+    },
+    {
+      "name": "ElementController.setPolygon",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
       "name": "ElementRef.changeControlPoint",
       "status": "generated"
     },
     {
       "name": "ElementRef.clearLiveAttributes",
       "status": "generated"
+    },
+    {
+      "name": "ElementRef.getAnimator",
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "ElementRef.getAttributes",
@@ -2095,6 +2350,10 @@
     {
       "name": "ElementRef.getControlPoints",
       "status": "adapter"
+    },
+    {
+      "name": "ElementRef.getSoundEmitterDefinition",
+      "status": "generated"
     },
     {
       "name": "ElementRef.getText",
@@ -2125,7 +2384,7 @@
       "status": "generated"
     },
     {
-      "name": "ElementRef.setAttributes",
+      "name": "ElementRef.resetAttributes",
       "status": "generated",
       "wrapper": true
     },
@@ -2133,6 +2392,10 @@
       "name": "ElementRef.setLiveAttributes",
       "status": "generated",
       "wrapper": true
+    },
+    {
+      "name": "ElementRef.setSoundEmitterDefinition",
+      "status": "generated"
     },
     {
       "name": "ElementRef.setText",
@@ -2249,6 +2512,18 @@
       "status": "adapter"
     },
     {
+      "name": "Gear.dispose",
+      "status": "generated"
+    },
+    {
+      "name": "Gear.getError",
+      "status": "generated"
+    },
+    {
+      "name": "Gear.isActive",
+      "status": "generated"
+    },
+    {
       "name": "GraphicsManager.closeAllGraphicsPorts",
       "status": "generated"
     },
@@ -2315,6 +2590,14 @@
       "status": "generated"
     },
     {
+      "name": "GraphicsManager.isApplicationFocused",
+      "status": "generated"
+    },
+    {
+      "name": "GraphicsManager.requestWindowFocus",
+      "status": "generated"
+    },
+    {
       "name": "GraphicsManager.setScreenMode",
       "status": "generated"
     },
@@ -2330,6 +2613,57 @@
     {
       "name": "GraphicsManager.switchToWindowMode",
       "status": "manual-unverified"
+    },
+    {
+      "name": "IKController.dispose",
+      "status": "generated"
+    },
+    {
+      "name": "IKController.getError",
+      "status": "generated"
+    },
+    {
+      "name": "IKController.isPresent",
+      "status": "generated"
+    },
+    {
+      "name": "IKTarget._activate",
+      "status": "generated"
+    },
+    {
+      "name": "IKTarget.clearTarget",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "IKTarget.getError",
+      "status": "generated"
+    },
+    {
+      "name": "IKTarget.getSpace",
+      "status": "generated"
+    },
+    {
+      "name": "IKTarget.hasTarget",
+      "status": "generated"
+    },
+    {
+      "name": "IKTarget.isPresent",
+      "status": "generated"
+    },
+    {
+      "name": "IKTarget.isTargetReached",
+      "status": "generated"
+    },
+    {
+      "name": "IKTarget.setPhysicsMode",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "IKTarget.setSpace",
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Image.deserialize",
@@ -2446,6 +2780,92 @@
       "wrapper": true
     },
     {
+      "name": "Joint.attachBodies",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Joint.detachBodies",
+      "status": "generated"
+    },
+    {
+      "name": "Joint.getBodyA",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Joint.getBodyB",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "LayerGroup.addLayer",
+      "status": "generated"
+    },
+    {
+      "name": "LayerGroup.dispose",
+      "status": "generated"
+    },
+    {
+      "name": "LayerGroup.disposeLayer",
+      "status": "generated"
+    },
+    {
+      "name": "LayerGroup.getCamera",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "LayerGroup.getLayer",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "LayerGroup.getLayerCount",
+      "status": "generated"
+    },
+    {
+      "name": "LayerGroup.hide",
+      "status": "generated"
+    },
+    {
+      "name": "LayerGroup.isHidden",
+      "status": "generated"
+    },
+    {
+      "name": "LayerGroup.isInputEnabled",
+      "status": "generated"
+    },
+    {
+      "name": "LayerGroup.LayerGroup",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "LayerGroup.moveLayer",
+      "status": "generated"
+    },
+    {
+      "name": "LayerGroup.removeLayer",
+      "status": "generated"
+    },
+    {
+      "name": "LayerGroup.setCamera",
+      "status": "generated"
+    },
+    {
+      "name": "LayerGroup.setCoverageEnabled",
+      "status": "generated"
+    },
+    {
+      "name": "LayerGroup.setInputEnabled",
+      "status": "generated"
+    },
+    {
+      "name": "LayerGroup.show",
+      "status": "generated"
+    },
+    {
       "name": "LogManager.binaryDump",
       "status": "manual-unverified"
     },
@@ -2515,31 +2935,7 @@
       "status": "adapter"
     },
     {
-      "name": "Part.animate",
-      "status": "generated",
-      "wrapper": {
-        "arity": 1,
-        "parameters": [
-          {
-            "index": 0,
-            "name": "deltaSeconds",
-            "type": "number"
-          }
-        ]
-      }
-    },
-    {
       "name": "Part.attachSprite",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "Part.bindToAnimationBinding",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "Part.bindToAnimationSocket",
       "status": "generated",
       "wrapper": true
     },
@@ -2549,17 +2945,22 @@
       "wrapper": true
     },
     {
+      "name": "Part.bindToRigObject",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Part.bindToSocket",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
       "name": "Part.clearContent",
       "status": "generated",
       "wrapper": true
     },
     {
-      "name": "Part.clearIKLimits",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "Part.clearIKTarget",
+      "name": "Part.clearDrawingUpdater",
       "status": "generated",
       "wrapper": true
     },
@@ -2567,14 +2968,6 @@
       "name": "Part.detachSprite",
       "status": "generated",
       "wrapper": true
-    },
-    {
-      "name": "Part.getAnimationBindingName",
-      "status": "generated"
-    },
-    {
-      "name": "Part.getAnimationSocketName",
-      "status": "generated"
     },
     {
       "name": "Part.getAttachedSprite",
@@ -2595,24 +2988,22 @@
       "wrapper": true
     },
     {
+      "name": "Part.getDrawingSoundEmitter",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Part.getDrawingUpdateError",
+      "status": "generated"
+    },
+    {
       "name": "Part.getId",
       "status": "generated"
     },
     {
-      "name": "Part.getIKError",
-      "status": "generated"
-    },
-    {
-      "name": "Part.getIKMaxAngle",
-      "status": "generated"
-    },
-    {
-      "name": "Part.getIKMinAngle",
-      "status": "generated"
-    },
-    {
-      "name": "Part.getJiggleError",
-      "status": "generated"
+      "name": "Part.getJoint",
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Part.getName",
@@ -2622,6 +3013,14 @@
       "name": "Part.getParentPart",
       "status": "generated",
       "wrapper": true
+    },
+    {
+      "name": "Part.getRigObjectName",
+      "status": "generated"
+    },
+    {
+      "name": "Part.getSocketName",
+      "status": "generated"
     },
     {
       "name": "Part.getSprite",
@@ -2637,12 +3036,13 @@
       "status": "generated"
     },
     {
-      "name": "Part.hasIKLimits",
+      "name": "Part.hasDrawingUpdater",
       "status": "generated"
     },
     {
-      "name": "Part.hasIKTarget",
-      "status": "generated"
+      "name": "Part.invalidateDrawing",
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Part.isAttached",
@@ -2650,14 +3050,6 @@
     },
     {
       "name": "Part.isBoundToBone",
-      "status": "generated"
-    },
-    {
-      "name": "Part.isIKDriven",
-      "status": "generated"
-    },
-    {
-      "name": "Part.isIKTargetReached",
       "status": "generated"
     },
     {
@@ -2674,17 +3066,8 @@
       "wrapper": true
     },
     {
-      "name": "Part.setIKDriveTarget",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "Part.setIKLimits",
-      "status": "manual-unverified"
-    },
-    {
-      "name": "Part.setIKTarget",
-      "status": "generated",
+      "name": "Part.setDrawingUpdater",
+      "status": "adapter",
       "wrapper": true
     },
     {
@@ -2718,16 +3101,12 @@
       "wrapper": true
     },
     {
-      "name": "Part.solveIK",
-      "status": "manual-unverified"
-    },
-    {
       "name": "Part.unbindFromBone",
       "status": "generated",
       "wrapper": true
     },
     {
-      "name": "Particle.animate",
+      "name": "Part.updateDrawing",
       "status": "generated"
     },
     {
@@ -2757,6 +3136,11 @@
     {
       "name": "Particle.getAge",
       "status": "generated"
+    },
+    {
+      "name": "Particle.getDrawingSoundEmitter",
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Particle.getLayer",
@@ -2845,10 +3229,6 @@
       "wrapper": true
     },
     {
-      "name": "ParticleEmitter.animate",
-      "status": "generated"
-    },
-    {
       "name": "ParticleEmitter.emit",
       "status": "manual-unverified"
     },
@@ -2934,12 +3314,30 @@
       "wrapper": true
     },
     {
+      "name": "pdg._createGear",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "pdg._solverCCDIK",
+      "status": "generated"
+    },
+    {
+      "name": "pdg._solverFABRIK",
+      "status": "generated"
+    },
+    {
       "name": "pdg.cleanupLayer",
       "status": "generated"
     },
     {
       "name": "pdg.createDrawing",
       "status": "generated"
+    },
+    {
+      "name": "pdg.createHexLayer",
+      "status": "adapter",
+      "wrapper": true
     },
     {
       "name": "pdg.createSpriteLayer",
@@ -3057,56 +3455,6 @@
       "wrapper": true
     },
     {
-      "name": "PhysicsBody.createGear",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsBody.createGrooveJoint",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsBody.createMotor",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsBody.createPinJoint",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsBody.createPivotJoint",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsBody.createRatchet",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsBody.createRotaryLimit",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsBody.createRotarySpring",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsBody.createSlideJoint",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsBody.createSpring",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
       "name": "PhysicsBody.disconnect",
       "status": "generated",
       "wrapper": true
@@ -3133,20 +3481,20 @@
       "wrapper": true
     },
     {
-      "name": "PhysicsBody.getConstraint",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsBody.getConstraintCount",
-      "status": "generated"
-    },
-    {
       "name": "PhysicsBody.getDriveState",
       "status": "manual-unverified"
     },
     {
       "name": "PhysicsBody.getFriction",
+      "status": "generated"
+    },
+    {
+      "name": "PhysicsBody.getJoint",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "PhysicsBody.getJointCount",
       "status": "generated"
     },
     {
@@ -3271,10 +3619,6 @@
       "wrapper": true
     },
     {
-      "name": "PhysicsBody.step",
-      "status": "manual-unverified"
-    },
-    {
       "name": "PhysicsBody.stopAllForces",
       "status": "generated",
       "wrapper": true
@@ -3291,120 +3635,6 @@
     },
     {
       "name": "PhysicsBody.teleport",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsConstraint.disconnect",
-      "status": "generated"
-    },
-    {
-      "name": "PhysicsConstraint.getAnchorA",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsConstraint.getAnchorB",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsConstraint.getBodyA",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsConstraint.getBodyB",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsConstraint.getBreakForce",
-      "status": "generated"
-    },
-    {
-      "name": "PhysicsConstraint.getCollideBodies",
-      "status": "generated"
-    },
-    {
-      "name": "PhysicsConstraint.getForce",
-      "status": "generated"
-    },
-    {
-      "name": "PhysicsConstraint.getGrooveEnd",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsConstraint.getGrooveStart",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsConstraint.getImpulse",
-      "status": "generated"
-    },
-    {
-      "name": "PhysicsConstraint.getMaxAngle",
-      "status": "generated"
-    },
-    {
-      "name": "PhysicsConstraint.getMaxForce",
-      "status": "generated"
-    },
-    {
-      "name": "PhysicsConstraint.getMinAngle",
-      "status": "generated"
-    },
-    {
-      "name": "PhysicsConstraint.getType",
-      "status": "generated"
-    },
-    {
-      "name": "PhysicsConstraint.isActive",
-      "status": "generated"
-    },
-    {
-      "name": "PhysicsConstraint.isBroken",
-      "status": "generated"
-    },
-    {
-      "name": "PhysicsConstraint.setAnchorA",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsConstraint.setAnchorB",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsConstraint.setAnchors",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsConstraint.setAngleLimits",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsConstraint.setBreakForce",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsConstraint.setCollideBodies",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsConstraint.setGroove",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
-      "name": "PhysicsConstraint.setMaxForce",
       "status": "generated",
       "wrapper": true
     },
@@ -3643,6 +3873,11 @@
       "wrapper": true
     },
     {
+      "name": "Port.getCameraAt",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
       "name": "Port.getCameraDrawingEnabled",
       "status": "generated"
     },
@@ -3661,6 +3896,11 @@
     },
     {
       "name": "Port.getDrawingArea",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Port.getSpriteAt",
       "status": "generated",
       "wrapper": true
     },
@@ -3778,7 +4018,8 @@
     },
     {
       "name": "ResourceManager.getSound",
-      "status": "adapter"
+      "status": "adapter",
+      "wrapper": true
     },
     {
       "name": "ResourceManager.getString",
@@ -3822,7 +4063,16 @@
       "status": "generated"
     },
     {
+      "name": "Scene.addAnimated",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
       "name": "Scene.addLayer",
+      "status": "generated"
+    },
+    {
+      "name": "Scene.addLayerGroup",
       "status": "generated"
     },
     {
@@ -3836,6 +4086,11 @@
     {
       "name": "Scene.cancelTimer",
       "status": "generated"
+    },
+    {
+      "name": "Scene.createLayerGroup",
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Scene.createSpriteLayer",
@@ -3855,6 +4110,14 @@
       "status": "generated"
     },
     {
+      "name": "Scene.disposeLayerGroup",
+      "status": "generated"
+    },
+    {
+      "name": "Scene.exportAudioSettings",
+      "status": "generated"
+    },
+    {
       "name": "Scene.getCamera",
       "status": "generated",
       "wrapper": true
@@ -3868,6 +4131,10 @@
       "status": "generated"
     },
     {
+      "name": "Scene.getHoverEnabled",
+      "status": "generated"
+    },
+    {
       "name": "Scene.getInterpolationAlpha",
       "status": "generated"
     },
@@ -3878,6 +4145,24 @@
     },
     {
       "name": "Scene.getLayerCount",
+      "status": "generated"
+    },
+    {
+      "name": "Scene.getLayerEntry",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Scene.getLayerEntryCount",
+      "status": "generated"
+    },
+    {
+      "name": "Scene.getLayerGroup",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Scene.getPhysicsSolverBudget",
       "status": "generated"
     },
     {
@@ -3895,6 +4180,11 @@
     {
       "name": "Scene.getWhenTimerFiresNext",
       "status": "generated"
+    },
+    {
+      "name": "Scene.importAudioSettings",
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Scene.isDisposed",
@@ -3921,6 +4211,10 @@
       "status": "generated"
     },
     {
+      "name": "Scene.moveLayerGroup",
+      "status": "generated"
+    },
+    {
       "name": "Scene.pause",
       "status": "generated"
     },
@@ -3929,8 +4223,22 @@
       "status": "generated"
     },
     {
+      "name": "Scene.removeAnimated",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
       "name": "Scene.removeLayer",
       "status": "generated"
+    },
+    {
+      "name": "Scene.removeLayerGroup",
+      "status": "adapter"
+    },
+    {
+      "name": "Scene.resetAudioMotionHistory",
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Scene.resume",
@@ -3938,6 +4246,36 @@
     },
     {
       "name": "Scene.Scene",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Scene.setAudioDistances",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Scene.setAudioDoppler",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Scene.setAudioListener",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Scene.setAudioOrientation",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Scene.setAudioScale",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Scene.setAudioStereoListeners",
       "status": "generated",
       "wrapper": true
     },
@@ -3950,6 +4288,10 @@
       "status": "generated"
     },
     {
+      "name": "Scene.setHoverEnabled",
+      "status": "generated"
+    },
+    {
       "name": "Scene.setInputEnabled",
       "status": "generated"
     },
@@ -3959,6 +4301,10 @@
     },
     {
       "name": "Scene.setManual",
+      "status": "generated"
+    },
+    {
+      "name": "Scene.setPhysicsSolverBudget",
       "status": "generated"
     },
     {
@@ -4217,6 +4563,10 @@
       "status": "generated"
     },
     {
+      "name": "Serializer.serializeDrawing",
+      "status": "generated"
+    },
+    {
       "name": "Serializer.setResourceMode",
       "status": "generated",
       "wrapper": true
@@ -4444,23 +4794,97 @@
     },
     {
       "name": "Sound.changeOffsetX",
-      "status": "adapter"
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Sound.changePan",
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Sound.changePitch",
-      "status": "adapter"
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Sound.changeVolume",
-      "status": "adapter"
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Sound.fadeBy",
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Sound.fadeIn",
-      "status": "adapter"
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Sound.fadeOut",
-      "status": "adapter"
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Sound.fadeTo",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Sound.getChannelCount",
+      "status": "generated"
+    },
+    {
+      "name": "Sound.getEffectivePlaybackRate",
+      "status": "generated"
+    },
+    {
+      "name": "Sound.getEffectiveVolume",
+      "status": "generated"
+    },
+    {
+      "name": "Sound.getFollowAnimClock",
+      "status": "generated"
+    },
+    {
+      "name": "Sound.getGroup",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Sound.getPan",
+      "status": "generated"
+    },
+    {
+      "name": "Sound.getPausePolicy",
+      "status": "generated"
+    },
+    {
+      "name": "Sound.getPitch",
+      "status": "generated"
+    },
+    {
+      "name": "Sound.getPitchCapabilities",
+      "status": "generated"
+    },
+    {
+      "name": "Sound.getPlaybackError",
+      "status": "generated"
+    },
+    {
+      "name": "Sound.getPlaybackRate",
+      "status": "generated"
+    },
+    {
+      "name": "Sound.getPlaybackState",
+      "status": "generated"
+    },
+    {
+      "name": "Sound.getScene",
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Sound.getVolume",
@@ -4476,15 +4900,28 @@
     },
     {
       "name": "Sound.pause",
-      "status": "generated"
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Sound.play",
-      "status": "generated"
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Sound.resume",
-      "status": "generated"
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Sound.setFollowAnimClock",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Sound.setGroup",
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Sound.setLooping",
@@ -4497,7 +4934,37 @@
       "wrapper": true
     },
     {
+      "name": "Sound.setPan",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Sound.setPanSpanPixels",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Sound.setPausePolicy",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
       "name": "Sound.setPitch",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Sound.setPlaybackRange",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Sound.setPlaybackRate",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Sound.setScene",
       "status": "generated",
       "wrapper": true
     },
@@ -4518,14 +4985,410 @@
     },
     {
       "name": "Sound.start",
-      "status": "generated"
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Sound.stop",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Sound.supportsPitch",
+      "status": "generated"
+    },
+    {
+      "name": "SoundEmitter.attachToPart",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.attachToParticle",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.attachToSprite",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.changePan",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.changePitch",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.detach",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.exportDefinition",
+      "status": "generated"
+    },
+    {
+      "name": "SoundEmitter.fadeBy",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.fadeIn",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.fadeOut",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.fadeTo",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.getClock",
+      "status": "generated"
+    },
+    {
+      "name": "SoundEmitter.getConfiguredVolume",
+      "status": "generated"
+    },
+    {
+      "name": "SoundEmitter.getEffectivePlaybackRate",
+      "status": "generated"
+    },
+    {
+      "name": "SoundEmitter.getFollowAnimClock",
+      "status": "generated"
+    },
+    {
+      "name": "SoundEmitter.getGroup",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.getPan",
+      "status": "generated"
+    },
+    {
+      "name": "SoundEmitter.getPausePolicy",
+      "status": "generated"
+    },
+    {
+      "name": "SoundEmitter.getPitch",
+      "status": "generated"
+    },
+    {
+      "name": "SoundEmitter.getPlaybackError",
+      "status": "generated"
+    },
+    {
+      "name": "SoundEmitter.getPlaybackRate",
+      "status": "generated"
+    },
+    {
+      "name": "SoundEmitter.getPlaybackState",
+      "status": "generated"
+    },
+    {
+      "name": "SoundEmitter.getScene",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.getSound",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.getSpatialMode",
+      "status": "generated"
+    },
+    {
+      "name": "SoundEmitter.getVolume",
+      "status": "generated"
+    },
+    {
+      "name": "SoundEmitter.getWorldPosition",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.importDefinition",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.isAttached",
+      "status": "generated"
+    },
+    {
+      "name": "SoundEmitter.isLooping",
+      "status": "generated"
+    },
+    {
+      "name": "SoundEmitter.isPaused",
+      "status": "generated"
+    },
+    {
+      "name": "SoundEmitter.isPlaying",
+      "status": "generated"
+    },
+    {
+      "name": "SoundEmitter.pause",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.resetMotionHistory",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.resume",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.setAutomaticSpatialEffects",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.setClock",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.setFollowAnimClock",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.setGroup",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.setLooping",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.setPan",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.setPausePolicy",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.setPitch",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.setPlaybackRange",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.setPlaybackRate",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.setScene",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.setSound",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.setSpatialMode",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.setVolume",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.skip",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.skipTo",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.start",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundEmitter.stop",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundGroup.fadeBy",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundGroup.fadeTo",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundGroup.getClock",
+      "status": "generated"
+    },
+    {
+      "name": "SoundGroup.getConfiguredVolume",
+      "status": "generated"
+    },
+    {
+      "name": "SoundGroup.getEffectiveVolume",
+      "status": "generated"
+    },
+    {
+      "name": "SoundGroup.getName",
+      "status": "generated"
+    },
+    {
+      "name": "SoundGroup.getParent",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundGroup.getScene",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundGroup.getVolume",
+      "status": "generated"
+    },
+    {
+      "name": "SoundGroup.isMuted",
+      "status": "generated"
+    },
+    {
+      "name": "SoundGroup.isPaused",
+      "status": "generated"
+    },
+    {
+      "name": "SoundGroup.isValid",
+      "status": "generated"
+    },
+    {
+      "name": "SoundGroup.pause",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundGroup.resume",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundGroup.setClock",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundGroup.setMute",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundGroup.setParent",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundGroup.setVolume",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundGroup.stop",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundManager.createGroup",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundManager.exportSettings",
+      "status": "generated"
+    },
+    {
+      "name": "SoundManager.getDeviceState",
+      "status": "generated"
+    },
+    {
+      "name": "SoundManager.getGroup",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundManager.getLiveVoiceCount",
+      "status": "generated"
+    },
+    {
+      "name": "SoundManager.getMasterGroup",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SoundManager.getVoiceLimit",
+      "status": "generated"
+    },
+    {
+      "name": "SoundManager.getVolume",
+      "status": "generated"
+    },
+    {
+      "name": "SoundManager.importSettings",
+      "status": "generated"
+    },
+    {
+      "name": "SoundManager.isMuted",
+      "status": "generated"
+    },
+    {
+      "name": "SoundManager.removeGroup",
+      "status": "generated"
+    },
+    {
+      "name": "SoundManager.resumeAudioDevice",
       "status": "generated"
     },
     {
       "name": "SoundManager.setMute",
+      "status": "generated"
+    },
+    {
+      "name": "SoundManager.setVoiceLimit",
       "status": "generated"
     },
     {
@@ -4541,6 +5404,10 @@
           }
         ]
       }
+    },
+    {
+      "name": "SoundManager.stopAllSounds",
+      "status": "generated"
     },
     {
       "name": "Spline.addPoint",
@@ -4591,10 +5458,6 @@
       "status": "adapter"
     },
     {
-      "name": "Sprite.addAnimationIK",
-      "status": "adapter"
-    },
-    {
       "name": "Sprite.addAnimationModifier",
       "status": "adapter"
     },
@@ -4611,7 +5474,7 @@
       "status": "generated"
     },
     {
-      "name": "Sprite.attachAnimationPhysicsPart",
+      "name": "Sprite.attachRigPhysicsPart",
       "status": "generated",
       "wrapper": true
     },
@@ -4640,13 +5503,13 @@
       "status": "generated"
     },
     {
-      "name": "Sprite.clearAnimationPhysicsRoot",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
       "name": "Sprite.clearParts",
       "status": "generated"
+    },
+    {
+      "name": "Sprite.clearRigPhysicsRoot",
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Sprite.createPart",
@@ -4654,20 +5517,26 @@
       "wrapper": true
     },
     {
+      "name": "Sprite.createRig",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Sprite.createRigAsset",
+      "status": "adapter",
+      "wrapper": true
+    },
+    {
       "name": "Sprite.deserialize",
       "status": "manual-unverified"
     },
     {
-      "name": "Sprite.detachAnimationPhysicsPart",
+      "name": "Sprite.detachRigPhysicsPart",
       "status": "generated",
       "wrapper": true
     },
     {
       "name": "Sprite.detachSprite",
-      "status": "generated"
-    },
-    {
-      "name": "Sprite.disableAnimationPhysics",
       "status": "generated"
     },
     {
@@ -4703,14 +5572,6 @@
       "wrapper": true
     },
     {
-      "name": "Sprite.getAnimationBindingNames",
-      "status": "adapter"
-    },
-    {
-      "name": "Sprite.getAnimationBindingTransform",
-      "status": "adapter"
-    },
-    {
       "name": "Sprite.getAnimationBoneNames",
       "status": "adapter"
     },
@@ -4741,20 +5602,6 @@
       "status": "adapter"
     },
     {
-      "name": "Sprite.getAnimationIKResult",
-      "status": "adapter",
-      "wrapper": {
-        "arity": 1,
-        "parameters": [
-          {
-            "index": 0,
-            "name": "id",
-            "type": "number"
-          }
-        ]
-      }
-    },
-    {
       "name": "Sprite.getAnimationModifierError",
       "status": "generated",
       "wrapper": {
@@ -4767,22 +5614,6 @@
           }
         ]
       }
-    },
-    {
-      "name": "Sprite.getAnimationPhysicsDriveSettings",
-      "status": "adapter"
-    },
-    {
-      "name": "Sprite.getAnimationPhysicsMode",
-      "status": "adapter"
-    },
-    {
-      "name": "Sprite.getAnimationPhysicsRoot",
-      "status": "generated"
-    },
-    {
-      "name": "Sprite.getAnimationPhysicsSetupWarnings",
-      "status": "adapter"
     },
     {
       "name": "Sprite.getAnimationPose",
@@ -4832,6 +5663,10 @@
       "wrapper": true
     },
     {
+      "name": "Sprite.getCameraFacing",
+      "status": "adapter"
+    },
+    {
       "name": "Sprite.getCurrentFrame",
       "status": "generated"
     },
@@ -4878,6 +5713,34 @@
     {
       "name": "Sprite.getPartNames",
       "status": "manual-unverified"
+    },
+    {
+      "name": "Sprite.getRigObjectNames",
+      "status": "adapter"
+    },
+    {
+      "name": "Sprite.getRigObjectTransform",
+      "status": "adapter"
+    },
+    {
+      "name": "Sprite.getRigPhysicsDriveSettings",
+      "status": "adapter"
+    },
+    {
+      "name": "Sprite.getRigPhysicsMode",
+      "status": "adapter"
+    },
+    {
+      "name": "Sprite.getRigPhysicsRoot",
+      "status": "generated"
+    },
+    {
+      "name": "Sprite.getRigPhysicsRootMode",
+      "status": "generated"
+    },
+    {
+      "name": "Sprite.getRigPhysicsSetupWarnings",
+      "status": "adapter"
     },
     {
       "name": "Sprite.getSerializedSize",
@@ -4944,19 +5807,23 @@
       "status": "adapter"
     },
     {
+      "name": "Sprite.hasProceduralRig",
+      "status": "generated"
+    },
+    {
+      "name": "Sprite.hasRigPhysics",
+      "status": "generated"
+    },
+    {
+      "name": "Sprite.hitTestInCamera",
+      "status": "generated"
+    },
+    {
       "name": "Sprite.isAnimationDrawingSupported",
       "status": "generated"
     },
     {
       "name": "Sprite.isAnimationPaused",
-      "status": "generated"
-    },
-    {
-      "name": "Sprite.isAnimationPhysicsEnabled",
-      "status": "generated"
-    },
-    {
-      "name": "Sprite.isAnimationPhysicsPartAttached",
       "status": "generated"
     },
     {
@@ -4977,6 +5844,10 @@
     },
     {
       "name": "Sprite.isBlending",
+      "status": "generated"
+    },
+    {
+      "name": "Sprite.isRigPhysicsPartAttached",
       "status": "generated"
     },
     {
@@ -5028,11 +5899,6 @@
       "wrapper": true
     },
     {
-      "name": "Sprite.onAnimationPhysicsRecoveryComplete",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
       "name": "Sprite.onCollideSprite",
       "status": "generated",
       "wrapper": true
@@ -5063,6 +5929,16 @@
       "wrapper": true
     },
     {
+      "name": "Sprite.onIKTargetObstructed",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Sprite.onIKTargetReached",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
       "name": "Sprite.onMouseClick",
       "status": "generated",
       "wrapper": true
@@ -5083,6 +5959,11 @@
       "wrapper": true
     },
     {
+      "name": "Sprite.onMouseMove",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
       "name": "Sprite.onMouseUp",
       "status": "generated",
       "wrapper": true
@@ -5094,6 +5975,11 @@
     },
     {
       "name": "Sprite.onOnscreen",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Sprite.onRigPhysicsRecoveryComplete",
       "status": "generated",
       "wrapper": true
     },
@@ -5134,6 +6020,10 @@
       }
     },
     {
+      "name": "Sprite.removeBone",
+      "status": "generated"
+    },
+    {
       "name": "Sprite.removeCharacterMap",
       "status": "adapter"
     },
@@ -5157,6 +6047,14 @@
     },
     {
       "name": "Sprite.removePhysicsBody",
+      "status": "generated"
+    },
+    {
+      "name": "Sprite.removeRig",
+      "status": "generated"
+    },
+    {
+      "name": "Sprite.removeRigPhysics",
       "status": "generated"
     },
     {
@@ -5198,25 +6096,6 @@
       "status": "generated"
     },
     {
-      "name": "Sprite.setAnimationIKTarget",
-      "status": "generated"
-    },
-    {
-      "name": "Sprite.setAnimationPhysicsDriveSettings",
-      "status": "adapter",
-      "wrapper": true
-    },
-    {
-      "name": "Sprite.setAnimationPhysicsMode",
-      "status": "adapter",
-      "wrapper": true
-    },
-    {
-      "name": "Sprite.setAnimationPhysicsRoot",
-      "status": "generated",
-      "wrapper": true
-    },
-    {
       "name": "Sprite.setAnimationSource",
       "status": "generated",
       "wrapper": {
@@ -5229,6 +6108,11 @@
           }
         ]
       }
+    },
+    {
+      "name": "Sprite.setCameraFacing",
+      "status": "adapter",
+      "wrapper": true
     },
     {
       "name": "Sprite.setDrawHelper",
@@ -5259,13 +6143,29 @@
       "status": "manual-unverified"
     },
     {
-      "name": "Sprite.setupAnimationCollider",
+      "name": "Sprite.setRigPhysicsDriveSettings",
+      "status": "adapter",
+      "wrapper": true
+    },
+    {
+      "name": "Sprite.setRigPhysicsMode",
+      "status": "adapter",
+      "wrapper": true
+    },
+    {
+      "name": "Sprite.setRigPhysicsRoot",
       "status": "generated",
       "wrapper": true
     },
     {
-      "name": "Sprite.setupAnimationPhysics",
-      "status": "adapter"
+      "name": "Sprite.setRigPhysicsRootMode",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Sprite.setupAnimationCollider",
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "Sprite.setupCollider",
@@ -5283,7 +6183,12 @@
       "wrapper": true
     },
     {
-      "name": "Sprite.setupPhysicsFromAnimationRig",
+      "name": "Sprite.setupRig",
+      "status": "adapter",
+      "wrapper": true
+    },
+    {
+      "name": "Sprite.setupRigPhysics",
       "status": "generated",
       "wrapper": true
     },
@@ -5334,10 +6239,6 @@
       "status": "generated"
     },
     {
-      "name": "Sprite.supportsAnimationPhysics",
-      "status": "manual-unverified"
-    },
-    {
       "name": "Sprite.transferPart",
       "status": "generated",
       "wrapper": true
@@ -5345,6 +6246,10 @@
     {
       "name": "Sprite.transitionToAnimation",
       "status": "adapter"
+    },
+    {
+      "name": "SpriteLayer._getChipmunkSpace",
+      "status": "generated"
     },
     {
       "name": "SpriteLayer.addParticle",
@@ -5357,6 +6262,22 @@
     {
       "name": "SpriteLayer.applyCharacterMapToAll",
       "status": "adapter"
+    },
+    {
+      "name": "SpriteLayer.clearGrid",
+      "status": "generated"
+    },
+    {
+      "name": "SpriteLayer.clearGridCell",
+      "status": "generated"
+    },
+    {
+      "name": "SpriteLayer.configureHexGrid",
+      "status": "generated"
+    },
+    {
+      "name": "SpriteLayer.configureTileGrid",
+      "status": "generated"
     },
     {
       "name": "SpriteLayer.createParticle",
@@ -5380,6 +6301,15 @@
     {
       "name": "SpriteLayer.createSpriteFromSpriterFile",
       "status": "manual-unverified"
+    },
+    {
+      "name": "SpriteLayer.createTroupe",
+      "status": "adapter",
+      "wrapper": true
+    },
+    {
+      "name": "SpriteLayer.defineGridSheet",
+      "status": "generated"
     },
     {
       "name": "SpriteLayer.deserialize",
@@ -5431,6 +6361,22 @@
       "wrapper": true
     },
     {
+      "name": "SpriteLayer.getGridCell",
+      "status": "generated"
+    },
+    {
+      "name": "SpriteLayer.getGridCoveredCount",
+      "status": "generated"
+    },
+    {
+      "name": "SpriteLayer.getGridDrawnCount",
+      "status": "generated"
+    },
+    {
+      "name": "SpriteLayer.getHoverEnabled",
+      "status": "generated"
+    },
+    {
       "name": "SpriteLayer.getMaxParticles",
       "status": "generated"
     },
@@ -5465,10 +6411,6 @@
       "status": "adapter"
     },
     {
-      "name": "SpriteLayer.getSpace",
-      "status": "generated"
-    },
-    {
       "name": "SpriteLayer.getSpritePort",
       "status": "generated"
     },
@@ -5484,6 +6426,11 @@
     {
       "name": "SpriteLayer.getZOrder",
       "status": "generated"
+    },
+    {
+      "name": "SpriteLayer.gridToWorld",
+      "status": "generated",
+      "wrapper": true
     },
     {
       "name": "SpriteLayer.hasSprite",
@@ -5524,6 +6471,16 @@
     {
       "name": "SpriteLayer.layerToPortVector",
       "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SpriteLayer.loadGridChunk",
+      "status": "adapter",
+      "wrapper": true
+    },
+    {
+      "name": "SpriteLayer.loadGridRegion",
+      "status": "adapter",
       "wrapper": true
     },
     {
@@ -5634,6 +6591,11 @@
     },
     {
       "name": "SpriteLayer.onMouseLeave",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SpriteLayer.onMouseMove",
       "status": "generated",
       "wrapper": true
     },
@@ -5752,12 +6714,47 @@
       }
     },
     {
+      "name": "SpriteLayer.setDrawTileCallback",
+      "status": "adapter",
+      "wrapper": true
+    },
+    {
       "name": "SpriteLayer.setGravity",
+      "status": "generated"
+    },
+    {
+      "name": "SpriteLayer.setGridAnimation",
+      "status": "adapter",
+      "wrapper": true
+    },
+    {
+      "name": "SpriteLayer.setGridCallbackPadding",
+      "status": "generated"
+    },
+    {
+      "name": "SpriteLayer.setGridCell",
+      "status": "generated"
+    },
+    {
+      "name": "SpriteLayer.setGridIndexShift",
+      "status": "generated"
+    },
+    {
+      "name": "SpriteLayer.setGridOrigin",
+      "status": "generated"
+    },
+    {
+      "name": "SpriteLayer.setHoverEnabled",
       "status": "generated"
     },
     {
       "name": "SpriteLayer.setMaxParticles",
       "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "SpriteLayer.setPostDrawTileCallback",
+      "status": "adapter",
       "wrapper": true
     },
     {
@@ -5795,6 +6792,15 @@
     },
     {
       "name": "SpriteLayer.stopAnimations",
+      "status": "generated"
+    },
+    {
+      "name": "SpriteLayer.worldToGrid",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "TileLayer._getChipmunkSpace",
       "status": "generated"
     },
     {
@@ -5974,20 +6980,6 @@
       "wrapper": true
     },
     {
-      "name": "Troupe.animate",
-      "status": "generated",
-      "wrapper": {
-        "arity": 1,
-        "parameters": [
-          {
-            "index": 0,
-            "name": "deltaSeconds",
-            "type": "number"
-          }
-        ]
-      }
-    },
-    {
       "name": "Troupe.clear",
       "status": "generated",
       "wrapper": true
@@ -5997,11 +6989,26 @@
       "status": "generated"
     },
     {
+      "name": "Troupe.getLayer",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
       "name": "Troupe.getMemberCount",
       "status": "generated"
     },
     {
+      "name": "Troupe.getNthMember",
+      "status": "adapter",
+      "wrapper": true
+    },
+    {
       "name": "Troupe.remove",
+      "status": "generated",
+      "wrapper": true
+    },
+    {
+      "name": "Troupe.setLayer",
       "status": "generated",
       "wrapper": true
     }

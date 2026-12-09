@@ -31,7 +31,7 @@ function Socket(options, callback) {
         } else {
             self.emit(type, value);
         }
-    }, this.maxPendingBytes, positiveLimit(options.timeout, 5000, 'timeout'), options.webSocketUrl);
+    }, this.maxPendingBytes, positiveLimit(options.timeout, 5000, 'timeout'), options.webSocketUrl, options.noFraming === true);
 }
 Socket.prototype = Object.create(EventEmitter.prototype);
 Socket.prototype.address = function() { return this._local; };

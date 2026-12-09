@@ -11,7 +11,7 @@ void partArtworkColliders() {
     part->setDrawing(*drawing).setLocation(10,20);
     near(empty.getBounds().left,8,"Drawing bounds use Part-local artwork");
     const auto shape=empty.getShapeId(0),extra=empty.addCircle(1,pdg::Point(50,0));
-    rect->setAttributes(Attributes().translation(Offset(3,0)));
+    rect->resetAttributes(Attributes().translation(Offset(3,0)));
     near(empty.getBounds().left,11,"Drawing edits refresh source bounds");
     expect(empty.getShapeId(0)==shape && empty.getShapeCount()==2,"source edits preserve source and explicit shape IDs");
     rejected=false;try{part->setupFrameCollider();}catch(const std::logic_error&){rejected=true;}
@@ -45,9 +45,9 @@ void partArtworkColliders() {
     auto frame=std::unique_ptr<ElementRef>(stripDrawing->addImageStrip(pdg::Rect(0,0,4,4),*strip,Attributes().frame(0)));
     part->setDrawing(*stripDrawing);strip->release();part->setFlipX(false);
     expect(part->collider.contains(pdg::Point(11,21)),"Drawing strip frame zero has opaque pixel");
-    frame->setAttributes(Attributes().frame(1));
+    frame->resetAttributes(Attributes().frame(1));
     expect(!part->collider.contains(pdg::Point(11,21)),"Drawing frame changes refresh alpha pixels");
-    frame->setAttributes(Attributes().frame(0));
+    frame->resetAttributes(Attributes().frame(0));
     expect(part->collider.contains(pdg::Point(11,21)),"returning to a Drawing strip frame restores its mask");
 #endif
 #ifdef PDG_SPRITER_SUPPORT
@@ -61,7 +61,7 @@ void partArtworkColliders() {
     sprite->pauseAnimation();expect(sprite->enableAnimationPose("reference"),"Part box fixture pose enables");
     auto* boneOnly=sprite->createPart("boneOnly");boneOnly->bindToBone(0);
     expect(boneOnly->setupFrameCollider().getShapeCount()==0,"bone binding alone never guesses image artwork, including in headless builds");
-    auto* box=sprite->createPart("hit");box->bindToAnimationBinding("hitbox").setLocation(2,3);
+    auto* box=sprite->createPart("hit");box->bindToRigObject("hitbox").setLocation(2,3);
     auto& collider=box->setupAnimationCollider("hitbox");const auto id=collider.getShapeId(0);
     const auto initial=collider.getBounds();const auto authored=sprite->getSpriterCollisionBox("hitbox").getQuad().getBounds();
     near(initial.left,authored.left,"named Part box initially matches authored box despite local offset");

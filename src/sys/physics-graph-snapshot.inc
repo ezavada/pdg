@@ -60,10 +60,18 @@ std::vector<PhysicsConstraint*> PhysicsGraphSnapshot::constraints() const {
     if(ordered.size()!=result.size())throw std::runtime_error("Inconsistent constraint ordering in physics graph");
     return ordered;
 }
+std::vector<Joint*> PhysicsGraphSnapshot::mechanicalJoints() const {
+    std::vector<Joint*> result;std::set<Joint*> seen;
+    for(const auto& owner:owners)for(auto* joint:owner.body().mJoints)if(seen.insert(joint).second)result.push_back(joint);
+    return result;
+}
 void PhysicsGraphSnapshot::validate() const {
-    const auto joints=constraints();
+    const auto joints=constraints();const auto mechanical=mechanicalJoints();
+    for(auto* joint:mechanical){bodyId(joint->mA);bodyId(joint->mB);joint->encodeState();}
     for (const auto& owner:owners) {
         if (auto* part=owner.part) {
+            if(part->mIKJoint && std::find(mechanical.begin(),mechanical.end(),part->mIKJoint)==mechanical.end())
+                throw std::runtime_error("Cannot snapshot a disconnected mechanical IK joint");
             if (part->mIKConstraint && std::find(joints.begin(),joints.end(),part->mIKConstraint)==joints.end())
                 throw std::runtime_error("Cannot snapshot a disconnected IK limit; clear or replace its link first");
             if (part->isIKDriven()) for(auto* body:part->mIKTarget->bodies) if(body)bodyId(body);
@@ -92,7 +100,7 @@ uint32 PhysicsGraphSnapshot::encode(ISerializer* writer, bool emit) const {
     auto point=[&](const Point& p) { out.point(p); };
     auto string=[&](const std::string& s) { out.text(s); };
     auto points=[&](const std::vector<Point>& list) { integer(list.size());for(const auto& p:list)point(p); };
-    byte(5); // Part authored-box selector and setup-local mapping
+    byte(6); // Mechanical slide/pivot paths and coordinate history
     integer(owners.size());
     for (const auto& owner:owners) out.optionalInteger(bodyId(owner.body().mBreakReference));
     for (const auto& owner:owners) {
@@ -130,6 +138,9 @@ uint32 PhysicsGraphSnapshot::encode(ISerializer* writer, bool emit) const {
         for(double value:{c->mBreakForce,c->mImpulse,c->mForce})number(value);
         out.flag(c->mCollideBodies);
     }
+    const auto mechanical=mechanicalJoints();integer(mechanical.size());
+    for(auto* joint:mechanical){integer(bodyId(joint->mA));integer(bodyId(joint->mB));
+        for(const auto& packet:{joint->getAttributes().encode(),joint->encodeState()}){integer(packet.size());for(double value:packet)number(value);}}
     uint32 links=0,controllers=0;
     for(const auto& owner:owners) if(auto* part=owner.part) { if(part->mIKConstraint)++links;if(part->isIKDriven())++controllers; }
     integer(links);
@@ -145,6 +156,8 @@ uint32 PhysicsGraphSnapshot::encode(ISerializer* writer, bool emit) const {
         for(double value:{ik.maxForce,ik.maxTorque,ik.frequency,ik.dampingRatio})number(value);
         for(auto* b:ik.bodies)integer(bodyId(b));
     }
+    uint32 mechanicalLinks=0;for(const auto& owner:owners)if(owner.part && owner.part->mIKJoint)++mechanicalLinks;
+    integer(mechanicalLinks);for(size_t i=0;i<owners.size();++i)if(auto* p=owners[i].part)if(p->mIKJoint){integer(i+1);integer(std::find(mechanical.begin(),mechanical.end(),p->mIKJoint)-mechanical.begin()+1);}
     return out.size();
 }
 void PhysicsGraphSnapshot::read(IDeserializer* reader) {
@@ -158,7 +171,7 @@ void PhysicsGraphSnapshot::read(IDeserializer* reader) {
     auto points=[&] { auto n=count();if(n>remainingPoints)fail();remainingPoints-=n;std::vector<Point> result;result.reserve(n);while(n--)result.push_back(point());return result; };
     auto body=[&](uint32 id)->PhysicsBody& { if(!id||id>owners.size()||!owners[id-1].body().isPresent())fail();return owners[id-1].body(); };
     const auto revision=reader->deserialize_1u();
-    if((revision!=3 && revision!=4 && revision!=5) || count()!=owners.size())fail();
+    if((revision!=3 && revision!=4 && revision!=5 && revision!=6) || count()!=owners.size())fail();
     if(revision>=4) for(const auto& owner:owners) {
         const auto reference=in.optionalInteger();
         auto& source=owner.body();
@@ -265,6 +278,17 @@ void PhysicsGraphSnapshot::read(IDeserializer* reader) {
         c.mMaxForce=maxForce;c.mBreakForce=breakForce;c.mCollideBodies=flags;c.mImpulse=impulse;c.mForce=force;
         joints.push_back(&c);
     }
+    std::vector<Joint*> mechanical;
+    if(revision>=6)for(auto n=count();n;--n){auto& a=body(reader->deserialize_uint());auto& b=body(reader->deserialize_uint());
+        auto packet=[&](){auto size=count();if(size>4096)fail();std::vector<double> values;while(size--)values.push_back(in.real());return values;};
+        auto attributes=JointAttributes::decode(packet());auto state=packet();Joint* restored=nullptr;
+#if defined(PDG_SPRITER_SUPPORT) && defined(PDG_USE_CHIPMUNK_PHYSICS)
+        if(attributes.isBoneAttributes())for(const auto& owner:owners)if(owner.part && &owner.body()==&b){auto* part=owner.part;auto* sprite=part->mSprite;auto* connection=part->getJoint();if(!sprite || !sprite->mRigPhysics || !sprite->mRigPhysics->definition().generated || !sprite->isRigPhysicsPartAttached(part) || !connection || !connection->isActive() || connection->getBodyA()!=PhysicsBody::NoPhysics || connection->getAttributes().encode()!=attributes.encode())continue;
+            for(const auto& parent:owners)if(parent.part && &parent.body()==&a && parent.part->mSprite==sprite && sprite->isRigPhysicsPartAttached(parent.part)){connection->attachMappedBodies(a,b,sprite->rigJointMapping(*sprite->mRigPhysics,part->mBone,parent.part->mBone,*sprite->mAnimationDesired));restored=connection;break;}if(restored)break;}
+#endif
+        if(!restored)for(const auto& owner:owners)if(owner.part && &owner.body()==&b){auto* connection=owner.part->getJoint();if(connection && connection->isActive() && connection->getBodyA()==PhysicsBody::NoPhysics && connection->getAttributes().encode()==attributes.encode() && connection->encodeState()==state){connection->attachBodies(a,b);restored=connection;break;}}
+        auto& joint=restored?*restored:a.createJoint(b,attributes);joint.restoreState(state);mechanical.push_back(&joint);
+    }
     std::set<Part*> linked,driven;
     auto part=[&](uint32 id)->Part* { if(!id||id>owners.size()||!owners[id-1].part)fail();return owners[id-1].part; };
     for(auto n=count();n;--n) {
@@ -302,5 +326,6 @@ void PhysicsGraphSnapshot::read(IDeserializer* reader) {
         p->validateIKJoint(*middle,ik->middleOffset);middle->validateIKJoint(*tip,ik->tipOffset);
         p->mIKTarget=std::move(ik);p->mIKError=std::move(error);
     }
+    if(revision>=6)for(auto n=count();n;--n){auto* p=part(reader->deserialize_uint());auto id=reader->deserialize_uint();if(!id||id>mechanical.size()||p->hasIKLimits())fail();p->setIKJoint(*mechanical[id-1]);}
 
 }

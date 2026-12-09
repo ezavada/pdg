@@ -4,4 +4,6 @@ namespace pdg { /**
 
 \brief stop a sound playing until resumed
 
+\return this Sound for chaining
+
 **/ }

@@ -14,11 +14,11 @@ function opensslExecutable(cp,fs,path){
     }
     return 'openssl';
 }
-exports.create=function(){
+exports.create=function(options={}){
     const fs=require('fs'),os=require('os'),path=require('path'),cp=require('child_process'),crypto=require('crypto');
     const directory=fs.mkdtempSync(path.join(process.env.PDG_TEST_TEMP_DIR || os.tmpdir(),'pdg-webtransport-'));
     const certFile=path.join(directory,'cert.pem'),keyFile=path.join(directory,'key.pem');
-    cp.execFileSync(opensslExecutable(cp,fs,path),['req','-x509','-newkey','ec','-pkeyopt','ec_paramgen_curve:P-256','-nodes','-keyout',keyFile,'-out',certFile,'-days','14','-subj','/CN=localhost','-addext','subjectAltName=DNS:localhost,IP:127.0.0.1'],{stdio:'ignore'});
+    cp.execFileSync(opensslExecutable(cp,fs,path),['req','-x509','-newkey','ec','-pkeyopt','ec_paramgen_curve:P-256','-nodes','-keyout',keyFile,'-out',certFile,'-days',String(options.days || 14),'-subj','/CN=localhost','-addext','subjectAltName='+(options.subjectAltName || 'DNS:localhost,IP:127.0.0.1')],{stdio:'ignore'});
     const digest=Array.from(crypto.createHash('sha256').update(new crypto.X509Certificate(fs.readFileSync(certFile)).raw).digest());
     return {tls:{certFile,keyFile},digest,remove:()=>fs.rmSync(directory,{recursive:true,force:true})};
 };

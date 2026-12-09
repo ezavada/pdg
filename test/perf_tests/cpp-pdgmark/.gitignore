@@ -1,4 +1,4 @@
 /pdgmark.exe
 
-# Preserve the existing benchmark launch link.
-!pdgmark
+# Ignore the generated benchmark executable or launch symlink.
+/pdgmark

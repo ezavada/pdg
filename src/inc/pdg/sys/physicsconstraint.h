@@ -9,6 +9,7 @@
 #endif
 namespace pdg {
 class PhysicsBody;
+class Joint;
 enum PhysicsConstraintType : int {
     constraint_Pin = 1,
     constraint_Slide,
@@ -34,13 +35,16 @@ enum PhysicsConstraintType : int {
  */
 class PhysicsConstraint : public RefCountedObj {
     friend class PhysicsBody;
+    friend class Joint;
     friend class Part;
-    friend class AnimationPhysicsRig;
+    friend class RigPhysicsRig;
     /// @cond INTERNAL
     friend class PhysicsGraphSnapshot;
     /// @endcond
 
   public:
+    // Internal bridge for legacy native-constraint teardown.
+    static bool disconnectOwnedNativeConstraint(void* constraint);
     ~PhysicsConstraint() override;
     int getType() const { return mType; }
     bool isActive() const { return mA && mB; }
@@ -77,9 +81,6 @@ class PhysicsConstraint : public RefCountedObj {
     PhysicsConstraint& setAngleLimits(double minAngle, double maxAngle);
     /// Idempotent. A retained handle remains safe after both endpoints are released.
     void disconnect();
-#ifdef PDG_COMPILING_FOR_SCRIPT_BINDINGS
-    SCRIPT_OBJECT_REF mPhysicsConstraintScriptObj;
-#endif
     /// @cond INTERNAL
     void prepareNative();
     void finishStep(double seconds);
@@ -89,6 +90,7 @@ class PhysicsConstraint : public RefCountedObj {
     PhysicsConstraint(PhysicsBody &a, PhysicsBody &b, int type, const Point &anchorA,
                       const Point &anchorB, const Point &groove, double value1, double value2,
                       double value3);
+    Joint* mJointOwner=nullptr;
     PhysicsBody *mA;
     PhysicsBody *mB;
     int mType;
@@ -98,6 +100,7 @@ class PhysicsConstraint : public RefCountedObj {
     double mImpulse = 0, mForce = 0;
     bool mCollideBodies = false, mBroken = false;
     bool mAnchorsDirty = false;
+    void* nativeChipmunkConstraint() const;
     struct Native;
     std::unique_ptr<Native> mNative;
 };

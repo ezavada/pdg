@@ -1,6 +1,5 @@
-// Isolated C++17 translation unit: Spriter's JSON header predates C++20.
 #include "quick.h"
-#include <json.hpp>
+#include <nlohmann/json.hpp>
 #include <fstream>
 #include <iostream>
 #include <ctime>

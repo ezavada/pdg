@@ -1,0 +1,22 @@
+/**
+\fn undefined Scene::setPhysicsSolverBudget(number milliseconds)
+\brief Set an optional shared time budget for additional mechanical-joint refinement.
+\param milliseconds Finite nonnegative wall-clock milliseconds per Scene update.
+Zero is the default. The setting is retained for optional engine refinement;
+built-in joints now use stock Chipmunk constraints and do not perform additional
+PDG local sweeps. Consequently this setting does not reduce their native world
+passes or change built-in physical results. Explicit custom closures also retain
+their requested iteration behavior.
+
+This setting is not a physics/frame-time deadline and does not alter the
+simulation clock, contacts, animation sampling or callbacks. Change it outside
+Scene updates; invalid values throw and leave the previous setting unchanged.
+Disposed Scenes reject changes.
+\see Scene::getPhysicsSolverBudget()
+*/
+/**
+\fn number Scene::getPhysicsSolverBudget()
+\brief Get the configured optional joint-refinement budget in milliseconds.
+\return The configured budget, or zero when wall-clock budgeting is disabled.
+This reports the setting, not measured elapsed time or remaining frame budget.
+*/

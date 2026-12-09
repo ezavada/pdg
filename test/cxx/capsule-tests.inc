@@ -94,7 +94,7 @@ void capsuleColliders() {
         });
         auto tick=[&]{
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-            if(native)manager->stepAnimationPhysics(10);
+            if(native)manager->stepRigPhysics(10);
 #endif
             layer->animateLayer(10);
         };

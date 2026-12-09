@@ -1,32 +1,25 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <!-- custom header for pdg js docs -->
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" class="pdg-javascript">
 <head>
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Dust Game Engine: Image Class Reference</title>
-<script type="text/javascript" src="jquery.js"></script>
-<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
 <script type="text/javascript" src="cookie.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen_js.css" rel="stylesheet" type="text/css" />
 <link href="editor.css" rel="stylesheet" type="text/css"/>
-<!-- block added for inline editing support -->
-<script type="text/javascript" src="Markdown.Converter.js"></script>
-<script type="text/javascript" src="Markdown.Sanitizer.js"></script>
-<script type="text/javascript" src="Markdown.DoxyConverter.js"></script>
-<script type="text/javascript" src="Markdown.Editor.js"></script>
-<script type="text/javascript" src="Markdown.DoxyEditor.js"></script>
-<!-- end of block added for inline editing support -->
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
-   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust-purple.png" height="56"/></div>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -164,7 +157,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a989ddd0d78458165319cc2100b755de5" id="r_a989ddd0d78458165319cc2100b755de5"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a989ddd0d78458165319cc2100b755de5">serialize</a> (<a class="el" href="classpdg_1_1_serializer.html">Serializer</a> serializer)</td></tr>
 <tr class="memdesc:a989ddd0d78458165319cc2100b755de5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Save this image with pixels or a resolvable resource reference.  <br /></td></tr>
 <tr class="memitem:aaa3dbf39ef032743065b1cbb9c2c33bd" id="r_aaa3dbf39ef032743065b1cbb9c2c33bd"><td class="memItemLeft"><a class="el" href="#a04cfc2b9718880b9670ef1be1f9395bc">Image</a>&#160;</td><td class="memItemRight"><a class="el" href="#aaa3dbf39ef032743065b1cbb9c2c33bd">setEdgeClamping</a> (boolean inUseEdgeClamp)</td></tr>
-<tr class="memdesc:aaa3dbf39ef032743065b1cbb9c2c33bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">set whether image uses edge clamping or not  <br /></td></tr>
+<tr class="memdesc:aaa3dbf39ef032743065b1cbb9c2c33bd"><td class="mdescLeft">&#160;</td><td class="mdescRight">Select whether image sampling is inset from the texture edges.  <br /></td></tr>
 <tr class="memitem:a85007c25cc437b852456f294e356e5d7" id="r_a85007c25cc437b852456f294e356e5d7"><td class="memItemLeft"><a class="el" href="#a04cfc2b9718880b9670ef1be1f9395bc">Image</a>&#160;</td><td class="memItemRight"><a class="el" href="#a85007c25cc437b852456f294e356e5d7">setOpacity</a> (number opacity)</td></tr>
 <tr class="memdesc:a85007c25cc437b852456f294e356e5d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">set opacity of this image  <br /></td></tr>
 <tr class="memitem:ab4cde36d67b8f8cccb784a05a6771f71" id="r_ab4cde36d67b8f8cccb784a05a6771f71"><td class="memItemLeft"><a class="el" href="#a04cfc2b9718880b9670ef1be1f9395bc">Image</a>&#160;</td><td class="memItemRight"><a class="el" href="#ab4cde36d67b8f8cccb784a05a6771f71">setTransparentColor</a> (<a class="el" href="classpdg_1_1_color.html">Color</a> inTransparentColor)</td></tr>
@@ -177,7 +170,7 @@ Public Member Functions</h2></td></tr>
 <div class="fragment"><div class="line"><span class="keyword">const</span> img = <span class="keyword">new</span> <a class="code hl_namespace" href="namespacepdg.html">pdg</a>.<a class="code hl_class" href="classpdg_1_1_image.html">Image</a>(<span class="stringliteral">&quot;myImage.png&quot;</span>);</div>
 <div class="line"><span class="comment">// Given an offscreen Port named surface:</span></div>
 <div class="line"><span class="keyword">const</span> live = <span class="keyword">new</span> <a class="code hl_namespace" href="namespacepdg.html">pdg</a>.<a class="code hl_class" href="classpdg_1_1_image.html">Image</a>(surface, <a class="code hl_namespace" href="namespacepdg.html">pdg</a>.SharedSurface);</div>
-<div class="ttc" id="aclasspdg_1_1_image_html"><div class="ttname"><a href="classpdg_1_1_image.html">pdg::Image</a></div><div class="ttdoc">A bitmap image that can be blitted onto the screen.</div><div class="ttdef"><b>Definition</b> pdg-js.h:1793</div></div>
+<div class="ttc" id="aclasspdg_1_1_image_html"><div class="ttname"><a href="classpdg_1_1_image.html">pdg::Image</a></div><div class="ttdoc">A bitmap image that can be blitted onto the screen.</div><div class="ttdef"><b>Definition</b> pdg-js.h:2335</div></div>
 <div class="ttc" id="anamespacepdg_html"><div class="ttname"><a href="namespacepdg.html">pdg</a></div><div class="ttdef"><b>Definition</b> pdg-js.h:5</div></div>
 </div><!-- fragment --><p>Images are just a data object. Methods in <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> are used to draw them onscreen.</p>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classpdg_1_1_port.html#a0af1cf509214826f961e1717357561db" title="Draws an image at the specified location with styling attributes.">Port.drawImage()</a> </dd>
@@ -755,26 +748,21 @@ API stability: 2 — Evolving.</dd></dl>
       </table>
 </div><div class="memdoc">
 
-<p>set whether image uses edge clamping or not </p>
-<dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000001">Deprecated</a></b></dt><dd>Edge clamping should be on for images except when they are used as repeating textures. In a forthcoming release the drawing engine will automatically do the right thing with edge clamping, and this function will be removed from the image API.</dd></dl>
-<p>Edge Clamping is useful for applications where you want a single copy of the texture to appear on a large surface. It makes the edges on a large surface align more cleanly with the edges of the image. You should turn off edge clamping with images you intend to use as repeating textures, such as with calls to Port.drawTexture() or Port.drawTexturedSphere().</p>
-<p>Fig. 1: Edge Clamping Off vs Edge Clamping On**</p>
+<p>Select whether image sampling is inset from the texture edges. </p>
+<p>Edge clamping uses a half-texel inset to reduce seams when drawing an image or sprite frame. It is enabled by default. This is a supported manual sampling control; drawing an image as a repeating texture does not automatically change the setting. Disable it when edge insets would introduce seams between repeats.</p>
+<p>Edge clamping off (left) and on (right)**</p>
 <div class="image">
 <img src="edge-clamping.png" alt=""/>
 <div class="caption">
-Fig. 1: Edge Clamping</div></div>
-    <p>In the example above you can see faint diagonal white lines on the left hand image (no edge clamping). Those lines are not present in the right hand image after edge clamping is turned on.</p>
-<dl class="params"><dt>Parameters</dt><dd>
+Edge clamping comparison</div></div>
+    <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">inUseEdgeClamp</td><td>true to use it, false to not</td></tr>
+    <tr><td class="paramname">inUseEdgeClamp</td><td>True to enable edge insets; false to sample the full texture extent. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section note"><dt>Note</dt><dd>Edge Clamping is on by default for images, so you shouldn't need to change this setting in most cases.</dd></dl>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000002">Todo</a></b></dt><dd>Automatically turn off Edge Clamping for images when they are used as textures so setEdgeClamping can be removed from the API.</dd></dl>
-<dl class="section see"><dt>See also</dt><dd>Port.drawTexture() </dd>
-<dd>
-Port.drawTexturedSphere() </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_image.html" title="A bitmap image that can be blitted onto the screen.">Image</a> for chaining.</dd></dl>
+<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000002">Todo</a></b></dt><dd>Select edge sampling automatically for repeated versus individual image draws; callers currently choose the image's setting explicitly.</dd></dl>
 
 <p class="reference">References <a class="el" href="#a04cfc2b9718880b9670ef1be1f9395bc">Image()</a>.</p>
 
@@ -840,23 +828,9 @@ Port.drawTexturedSphere() </dd></dl>
 </div>
 </div>
 </div><!-- contents -->
-<div class="contents">
-	<h2 class="groupheader">User Comments</h2>
-	<div id="disqus_thread"></div>
-</div>
-<script type="text/javascript">
-var disqus_shortname = 'pdgdocs';
-(function() {
-	var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-	dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-	(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-})();
-</script>
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated by &#160;<a href="http://www.doxygen.org/index.html">
-<img class="footer" src="doxygen.png" alt="doxygen"/>
-</a> and a whole mess of custom scripts.
+Generated by &#160;<a href="https://www.doxygen.org/index.html">Doxygen 1.18.0</a> and a whole mess of custom scripts.
 </small></address>
 </body>
 </html>

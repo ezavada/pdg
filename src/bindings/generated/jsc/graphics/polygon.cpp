@@ -108,7 +108,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "Polygon";
-            definition.staticFunctions = Polygon_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("Polygon", Polygon_staticFunctions);
             definition.staticValues = Polygon_staticValues;
             definition.callAsConstructor = Polygon_new;
             jsClass = JSClassCreate(&definition);

@@ -52,6 +52,11 @@ if (typeof process !== 'undefined' && process.versions && process.versions.node)
                 .toContain('Animation helper GC: passed');
         });
 
+        if (pdg.Polygon && pdg.ElementController) it('collects element and polygon wrappers while retaining native controller schedules', function() {
+            expect(require('../lib/runtime_subprocess')('element-controller-gc.js'))
+                .toContain('Element controller GC: passed');
+        });
+
         it('preserves native mounts and layer members while collecting their wrappers', function() {
             expect(require('../lib/runtime_subprocess')('sprite-mount-gc.js'))
                 .toContain('Sprite mount GC: passed');

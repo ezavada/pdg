@@ -6,6 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
+$buildJobs = if ($env:PDG_BUILD_JOBS) { [int]$env:PDG_BUILD_JOBS } else { 6 }
 
 function Get-PDGSha256([string]$Path) {
     $stream = [System.IO.File]::OpenRead((Resolve-Path -LiteralPath $Path).Path)
@@ -47,7 +48,7 @@ try {
     $version = (Get-Content "VERSION" -Raw).Trim()
     $buildCache = Join-Path $mainBuildDir "CMakeCache.txt"
     if ($Configure -or -not (Test-Path $buildCache)) {
-        & powershell -NoProfile -ExecutionPolicy Bypass -File ".\configure.ps1" -SkipInstall
+        & powershell -NoProfile -ExecutionPolicy Bypass -File ".\configure.ps1" -SkipInstall -Graphics ON -Sound ON -WebTransport ON
         if ($LASTEXITCODE -ne 0) { throw "Windows configuration failed." }
     }
 
@@ -55,9 +56,11 @@ try {
         "-S", ".",
         "-B", $mainBuildDir,
         "-DBUILD_TESTING=ON",
+        "-DPDG_BUILD_NATIVE_NETWORK=ON",
         "-DCAN_BUILD_INTERFACES=OFF",
         "-DCAN_BUILD_JSC_INTERFACES=OFF",
         "-DPDG_HEADLESS=OFF",
+        "-DPDG_SOUND=ON",
         "-DPDG_NODE_OUT_DIR=$nodeOutDir"
     )
     & cmake @cmakeArguments
@@ -69,30 +72,36 @@ try {
     & powershell -NoProfile -ExecutionPolicy Bypass -File ".\make.ps1" -Target pdg -Config Release
     if ($LASTEXITCODE -ne 0) { throw "Windows release build failed." }
 
-    & cmake --build $mainBuildDir --config Release --target pdg-app-view-utils-tests pdg-app-framework-tests --parallel
+    & cmake -DPDG_SCRIPT_RUNTIME=node -P "cmake\BuildEmbeddedJavaScript.cmake"
+    if ($LASTEXITCODE -ne 0) { throw "Embedded JavaScript generation failed." }
+
+    # Build every configured test executable before running the full CTest suite.
+    & cmake --build $mainBuildDir --config Release --parallel $buildJobs
     if ($LASTEXITCODE -ne 0) { throw "Windows native test build failed." }
 
     & ctest --test-dir $mainBuildDir --build-config Release --output-on-failure
     if ($LASTEXITCODE -ne 0) { throw "Native tests failed." }
+    $nodeExe = Join-Path $nodeOutDir "Release\node.exe"
+    if (-not (Test-Path $nodeExe)) {
+        throw "The locally built Node.js executable is required for release packaging."
+    }
     if (-not (Test-Path ".\node_modules\jasmine-node\package.json")) {
-        $nodeExe = Join-Path $pdgRoot "tools\node.exe"
-        if (-not (Test-Path $nodeExe)) {
-            $nodeExe = Join-Path $nodeOutDir "Release\node.exe"
-        }
         $npmCli = Join-Path $pdgRoot "deps\node\deps\npm\bin\npm-cli.js"
-        if (-not (Test-Path $nodeExe) -or -not (Test-Path $npmCli)) {
+        if (-not (Test-Path $npmCli)) {
             throw "The locally built Node.js and its npm CLI are required to install the JavaScript test runner."
         }
         & $nodeExe $npmCli install --no-save --package-lock=false jasmine-node@1.16.0
         if ($LASTEXITCODE -ne 0) { throw "JavaScript test dependency installation failed." }
     }
+    & powershell -NoProfile -ExecutionPolicy Bypass -File ".\make.ps1" -Target pdg-node -Config Release
+    if ($LASTEXITCODE -ne 0) { throw "Windows Node module build failed." }
     & ".\test\unit.ps1" --node
     if ($LASTEXITCODE -ne 0) { throw "Headless JavaScript tests failed." }
     & ".\test\unit.ps1"
     if ($LASTEXITCODE -ne 0) { throw "Client JavaScript tests failed." }
 
     # Build a distinct Debug executable with DEBUG logging and full PDB symbols.
-    & cmake --build $mainBuildDir --config Debug --target pdg --parallel
+    & cmake --build $mainBuildDir --config Debug --target pdg --parallel $buildJobs
     if ($LASTEXITCODE -ne 0) { throw "Windows debug build failed." }
 
     $sourceExe = Join-Path $mainBuildDir "src\Release\pdg.exe"
@@ -121,10 +130,13 @@ try {
     Copy-Item $sourceDebugExe (Join-Path $debugStageDirectory "pdg-debug.exe")
     Copy-Item $sourceDebugPdb (Join-Path $debugStageDirectory "pdg-debug.pdb")
     Copy-Item "LICENSE", "README.md", "VERSION" $stageDirectory
-    New-Item -ItemType Directory -Force (Join-Path $stageDirectory "THIRD_PARTY_LICENSES") | Out-Null
-    Copy-Item "src/js/vendor/ws/LICENSE" (Join-Path $stageDirectory "THIRD_PARTY_LICENSES/ws.txt")
     Copy-Item "LICENSE", "README.md", "VERSION" $debugStageDirectory
     $thirdPartyLicenses = [ordered]@{
+        "signalsmith-stretch.txt" = "deps\signalsmith-stretch\LICENSE.txt"
+        "signalsmith-linear.txt" = "deps\signalsmith-linear\LICENSE.txt"
+        "dr-libs.txt" = "deps\dr-libs\LICENSE"
+        "nlohmann-json.txt" = "deps\nlohmann\LICENSE.MIT"
+        "webtransport.txt" = "src\sys\webtransport\THIRD_PARTY_NOTICES.txt"
         "chipmunk.txt" = "deps\chipmunk\LICENSE.txt"
         "glfw.txt" = "deps\glfw\LICENSE.md"
         "glm.txt" = "deps\glm\copying.txt"
@@ -133,11 +145,16 @@ try {
         "libtess2.txt" = "deps\libtess2\LICENSE.txt"
         "minizip.txt" = "deps\minizip\LICENSE"
         "node.txt" = "deps\node\LICENSE"
+        "ws.txt" = "src\js\vendor\ws\LICENSE"
         "libpng.txt" = "deps\png\LICENSE"
         "SpriterPlusPlus.txt" = "deps\SpriterPlusPlus\LICENSE"
         "tinyxml2.txt" = "deps\SpriterPlusPlus\tinyxml2\license.txt"
     }
+    & $nodeExe "tools/typescript/build.js"
+    if ($LASTEXITCODE -ne 0) { throw "TypeScript build failed." }
     foreach ($packageDirectory in @($stageDirectory, $debugStageDirectory)) {
+        & $nodeExe "tools/typescript/stage.js" native $packageDirectory
+        if ($LASTEXITCODE -ne 0) { throw "TypeScript packaging failed." }
         $noticesDirectory = Join-Path $packageDirectory "THIRD_PARTY_LICENSES"
         New-Item -ItemType Directory -Path $noticesDirectory -Force | Out-Null
         foreach ($notice in $thirdPartyLicenses.GetEnumerator()) {
@@ -146,9 +163,9 @@ try {
     }
 
     # Smoke-test both staged executables rather than their build-tree copies.
-    & (Join-Path $stageDirectory "pdg.exe") ".\test\lib\test_exit.js"
+    & (Join-Path $stageDirectory "pdg.exe") ".\test\lib\release_runtime_smoke.js"
     if ($LASTEXITCODE -ne 0) { throw "Packaged release executable smoke test failed." }
-    & (Join-Path $debugStageDirectory "pdg-debug.exe") ".\test\lib\test_exit.js"
+    & (Join-Path $debugStageDirectory "pdg-debug.exe") ".\test\lib\release_runtime_smoke.js"
     if ($LASTEXITCODE -ne 0) { throw "Packaged debug executable smoke test failed." }
 
     New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null

@@ -43,12 +43,16 @@ class Particle : public EventEmitter, public Animated<Particle> {
     friend class SpriteLayer;
     friend class SpriteManager;
     friend class ParticleEmitter;
+    friend class SoundEmitter;
 public:
     Particle();
     ~Particle() override;
     Particle(const Particle&) = delete;
     Particle& operator=(const Particle&) = delete;
     PhysicsBodyRef<Particle> physics;
+private:
+    PhysicsBody* scriptPhysicsBody() const override {return &static_cast<PhysicsBody&>(physics);}
+public:
     ColliderRef<Particle> collider;
     ParticleEmitterRef emitter;
     PhysicsBody& setupPhysicsBody(double mass = 1, double momentOfInertia = 1);
@@ -87,7 +91,13 @@ public:
     void expire();
     SpriteLayer* getLayer() const { return mLayer; }
     /// Explicit stepping is for detached particles; layer-owned ones step with their layer.
+#ifndef PDG_INTERNAL_LIB
+protected:
+#endif
+    /// @cond INTERNAL
     bool animate(double seconds) override;
+    /// @endcond
+public:
     /// Particles are transient; effect templates are captured by ParticleEmitter.
     uint32 getMyClassTag() const override { throw std::logic_error("Particles are transient and cannot be serialized"); }
     uint32 getSerializedSize(ISerializer*) const override { return getMyClassTag(); }

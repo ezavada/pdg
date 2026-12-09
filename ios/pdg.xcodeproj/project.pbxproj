@@ -7,6 +7,24 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		ED2026120800030000000001 /* CoreText.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F1A0030E26A2000000000001 /* CoreText.framework */; };
+		ED2026120800020000000000 /* attributes.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030026A2000000000001 /* attributes.cpp */; };
+		ED2026120800020000000001 /* animatedattributes.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030026A2000000000099 /* animatedattributes.cpp */; };
+		ED2026120800020000000002 /* drawing.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030126A2000000000001 /* drawing.cpp */; };
+		ED2026120800020000000003 /* font-fallback.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030226A2000000000001 /* font-fallback.cpp */; };
+		ED2026120800020000000004 /* imagecache-opengl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030326A2000000000001 /* imagecache-opengl.cpp */; };
+		ED2026120800020000000005 /* imagecache-opengl-v2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030426A2000000000001 /* imagecache-opengl-v2.cpp */; };
+		ED2026120800020000000006 /* opengl-state-cache.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030526A2000000000001 /* opengl-state-cache.cpp */; };
+		ED2026120800020000000007 /* polygon.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030626A2000000000001 /* polygon.cpp */; };
+		ED2026120800020000000008 /* port-renderer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030726A2000000000001 /* port-renderer.cpp */; };
+		ED2026120800020000000009 /* tinyxml2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030926A2000000000001 /* tinyxml2.cpp */; };
+		ED202612080002000000000A /* tinyxmlspriterfiledocumentwrapper.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030B26A2000000000001 /* tinyxmlspriterfiledocumentwrapper.cpp */; };
+		ED202612080002000000000B /* tinyxmlspriterfileelementwrapper.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030C26A2000000000001 /* tinyxmlspriterfileelementwrapper.cpp */; };
+		ED202612080002000000000C /* tinyxmlspriterfileattributewrapper.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030D26A2000000000001 /* tinyxmlspriterfileattributewrapper.cpp */; };
+		ED2026120800010000000001 /* ios_native_network.mm in Sources */ = {isa = PBXBuildFile; fileRef = ED2026120800010000000002 /* ios_native_network.mm */; };
+        A10000000000000000000001 /* inputmanager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* inputmanager.cpp */; };
+        A10000000000000000000002 /* inputmanager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* inputmanager.cpp */; };
+        A10000000000000000000003 /* inputmanager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* inputmanager.cpp */; };
 		ED2026100700030000000001 /* pdg_ios_network.mm in Sources */ = {isa = PBXBuildFile; fileRef = ED2026100700030000000003 /* pdg_ios_network.mm */; settings = {COMPILER_FLAGS = "-fobjc-arc"; }; };
 		ED2026100700030000000002 /* pdg_ios_network.mm in Sources */ = {isa = PBXBuildFile; fileRef = ED2026100700030000000003 /* pdg_ios_network.mm */; settings = {COMPILER_FLAGS = "-fobjc-arc"; }; };
 		ED2026100700030000000006 /* Network.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = ED2026100700030000000005 /* Network.framework */; };
@@ -22,7 +40,6 @@
 		F1A0020626A2000000000001 /* polygon.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030626A2000000000001 /* polygon.cpp */; };
 		F1A0020726A2000000000001 /* port-renderer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030726A2000000000001 /* port-renderer.cpp */; };
 		F1A0020926A2000000000001 /* tinyxml2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030926A2000000000001 /* tinyxml2.cpp */; };
-		F1A0020A26A2000000000001 /* pugixml.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030A26A2000000000001 /* pugixml.cpp */; };
 		F1A0020B26A2000000000001 /* tinyxmlspriterfiledocumentwrapper.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030B26A2000000000001 /* tinyxmlspriterfiledocumentwrapper.cpp */; };
 		F1A0020C26A2000000000001 /* tinyxmlspriterfileelementwrapper.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030C26A2000000000001 /* tinyxmlspriterfileelementwrapper.cpp */; };
 		F1A0020D26A2000000000001 /* tinyxmlspriterfileattributewrapper.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030D26A2000000000001 /* tinyxmlspriterfileattributewrapper.cpp */; };
@@ -91,6 +108,7 @@
 		F19A20261007000200000001 /* scene.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F19A20261007000200000004 /* scene.cpp */; };
 		F19A20261007000100000001 /* bone.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F19A20261007000100000004 /* bone.cpp */; };
 		F20A20260920000100000002 /* physicsbody.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20A20260920000100000001 /* physicsbody.cpp */; };
+		F20A20261013000100000002 /* jointattributes.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20A20261013000100000001 /* jointattributes.cpp */; };
 		F20A20260923000500000002 /* particle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20A20260923000500000001 /* particle.cpp */; };
 		F22C20260922000100000002 /* collider.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F22C20260922000100000001 /* collider.cpp */; };
 		F19A20260919000100000003 /* animationpose.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F19A20260919000100000001 /* animationpose.cpp */; };
@@ -293,6 +311,7 @@
 		F19A20261007000200000002 /* scene.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F19A20261007000200000004 /* scene.cpp */; };
 		F19A20261007000100000002 /* bone.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F19A20261007000100000004 /* bone.cpp */; };
 		F20A20260920000100000003 /* physicsbody.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20A20260920000100000001 /* physicsbody.cpp */; };
+		F20A20261013000100000003 /* jointattributes.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20A20261013000100000001 /* jointattributes.cpp */; };
 		F20A20260923000500000003 /* particle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20A20260923000500000001 /* particle.cpp */; };
 		F22C20260922000100000003 /* collider.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F22C20260922000100000001 /* collider.cpp */; };
 		F19A20260919000100000004 /* animationpose.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F19A20260919000100000001 /* animationpose.cpp */; };
@@ -395,6 +414,7 @@
 		F19A20261007000200000003 /* scene.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F19A20261007000200000004 /* scene.cpp */; };
 		F19A20261007000100000003 /* bone.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F19A20261007000100000004 /* bone.cpp */; };
 		F20A20260920000100000004 /* physicsbody.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20A20260920000100000001 /* physicsbody.cpp */; };
+		F20A20261013000100000004 /* jointattributes.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20A20261013000100000001 /* jointattributes.cpp */; };
 		F20A20260923000500000004 /* particle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20A20260923000500000001 /* particle.cpp */; };
 		F22C20260922000100000004 /* collider.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F22C20260922000100000001 /* collider.cpp */; };
 		F19A20260919000100000005 /* animationpose.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F19A20260919000100000001 /* animationpose.cpp */; };
@@ -428,15 +448,72 @@
 		ABF1954317B9A23A007B2570 /* userdata.cpp in Sources */ = {isa = PBXBuildFile; fileRef = ABF1952817B9A23A007B2570 /* userdata.cpp */; };
 		ABF3CF0B182712CC008D0C8D /* spec in Resources */ = {isa = PBXBuildFile; fileRef = ABF3CF0A182712CC008D0C8D /* spec */; };
 		ABFB470417EBE93800F95C24 /* pdg_jsc_ios.cpp in Sources */ = {isa = PBXBuildFile; fileRef = ABFB470217EBE93800F95C24 /* pdg_jsc_ios.cpp */; };
+		A9DC22C314B02D4212F98E03 /* sound-controls.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 54B7D301FC66090EA4BD3FA3 /* sound-controls.cpp */; };
+		43F5F95982673D12CFB48F92 /* sound-controls.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 54B7D301FC66090EA4BD3FA3 /* sound-controls.cpp */; };
+		4D9B8EE6FAF4A9D9D3263587 /* sound-controls.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 54B7D301FC66090EA4BD3FA3 /* sound-controls.cpp */; };
+		35AB69F9842E1C6F9D3F8341 /* sound-groups.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 655CFA4395EAACE94ED25B90 /* sound-groups.cpp */; };
+		CD6B336601C1F31F8C943EE1 /* sound-groups.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 655CFA4395EAACE94ED25B90 /* sound-groups.cpp */; };
+		86CDD613D6A26A4EEB98CB92 /* sound-groups.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 655CFA4395EAACE94ED25B90 /* sound-groups.cpp */; };
+		4FCB5F1A601B6FBAC15EEC3F /* sound-settings.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B68C6949E14095CA01C4072E /* sound-settings.cpp */; };
+		48CD6F30CE8CE987273E9835 /* sound-settings.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B68C6949E14095CA01C4072E /* sound-settings.cpp */; };
+		BB300DEF092D599D91BB4976 /* sound-settings.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B68C6949E14095CA01C4072E /* sound-settings.cpp */; };
+		417F2C28B642FB0712A02D94 /* sound-emitter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = FEBFF6FB67FC3F9844B2E56B /* sound-emitter.cpp */; };
+		E7B04C7F9D8B82078F4D584F /* drawing-audio.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F6C419D03E875F2CB9979B64 /* drawing-audio.cpp */; };
+		51A4B89ACABD5E162D99833C /* sound-definition.cpp in Sources */ = {isa = PBXBuildFile; fileRef = FDBC3C54F08A240ECD12CBB1 /* sound-definition.cpp */; };
+		643C068424133896601FF0F5 /* sound-emitter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = FEBFF6FB67FC3F9844B2E56B /* sound-emitter.cpp */; };
+		1C8F368FE9B1DDBF4608A96C /* drawing-audio.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F6C419D03E875F2CB9979B64 /* drawing-audio.cpp */; };
+		D66F522CC4F4B07CF0CCA94E /* sound-definition.cpp in Sources */ = {isa = PBXBuildFile; fileRef = FDBC3C54F08A240ECD12CBB1 /* sound-definition.cpp */; };
+		36892FAA49A84C914FCCE489 /* sound-emitter.cpp in Sources */ = {isa = PBXBuildFile; fileRef = FEBFF6FB67FC3F9844B2E56B /* sound-emitter.cpp */; };
+		9FFA55E5DF4871F98C31D7DA /* drawing-audio.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F6C419D03E875F2CB9979B64 /* drawing-audio.cpp */; };
+		F04B53F7464A25BFC28B0069 /* sound-definition.cpp in Sources */ = {isa = PBXBuildFile; fileRef = FDBC3C54F08A240ECD12CBB1 /* sound-definition.cpp */; };
+		B00F2E7B2FCDB05E0CC125F1 /* sound-spatial.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 0A56B768FF95A5964B6E7022 /* sound-spatial.cpp */; };
+		3DC2A3955917821764BDD628 /* sound-spatial.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 0A56B768FF95A5964B6E7022 /* sound-spatial.cpp */; };
+		A53C236360407911D8053707 /* sound-spatial.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 0A56B768FF95A5964B6E7022 /* sound-spatial.cpp */; };
+		8F2EBFB48D548FBEFCD8AB4F /* sound-portable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 3D16C695EFE29E449624711F /* sound-portable.cpp */; };
+		99AED25C7F6AD90141B8BDDC /* sound-portable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 3D16C695EFE29E449624711F /* sound-portable.cpp */; };
+		3B73241889958CEB88160919 /* sound-portable.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 3D16C695EFE29E449624711F /* sound-portable.cpp */; };
+		DC1C0395C785833AAA213228 /* sound-output.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 345CC350042EEC74C9A68774 /* sound-output.cpp */; };
+		F94B0B673163EE7096CEC892 /* sound-output.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 345CC350042EEC74C9A68774 /* sound-output.cpp */; };
+		4B4C30DD9315ABFE28192B95 /* sound-output.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 345CC350042EEC74C9A68774 /* sound-output.cpp */; };
+		86D899CD1FC168759424B73E /* sound-wave.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 771D584F0610D1CBE5FB56B1 /* sound-wave.cpp */; };
+		5C66FA81164DA67C1D280A77 /* sound-wave.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 771D584F0610D1CBE5FB56B1 /* sound-wave.cpp */; };
+		61338ADD5C76CAE5A0436B3C /* sound-wave.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 771D584F0610D1CBE5FB56B1 /* sound-wave.cpp */; };
+		982C5A293F32B2187E871F65 /* sound-pitch.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8A5ED06F06BEA0ACBAE2DB7F /* sound-pitch.cpp */; settings = {COMPILER_FLAGS = "-O2"; }; };
+		DEBFD57B079079CA70617CDA /* sound-pitch.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8A5ED06F06BEA0ACBAE2DB7F /* sound-pitch.cpp */; settings = {COMPILER_FLAGS = "-O2"; }; };
+		357E7CF63A7B2319CBC1D8F8 /* sound-pitch.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8A5ED06F06BEA0ACBAE2DB7F /* sound-pitch.cpp */; settings = {COMPILER_FLAGS = "-O2"; }; };
+		5DB5442738D87B895573D798 /* sound-decoders.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BB6BCE806EE43C7144431011 /* sound-decoders.cpp */; settings = {COMPILER_FLAGS = "-O2"; }; };
+		C25D7A63064CA648B11E3FFB /* sound-decoders.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BB6BCE806EE43C7144431011 /* sound-decoders.cpp */; settings = {COMPILER_FLAGS = "-O2"; }; };
+		D9377E3ACFEB2E99B2307A74 /* sound-decoders.cpp in Sources */ = {isa = PBXBuildFile; fileRef = BB6BCE806EE43C7144431011 /* sound-decoders.cpp */; settings = {COMPILER_FLAGS = "-O2"; }; };
+		43E92F82D9CA2119EDACB766 /* sound-pcm-stream.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 3D317EF0C69B97DCFF64CDFC /* sound-pcm-stream.cpp */; };
+		087F8A425C463EBA3E5D3531 /* sound-pcm-stream.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 3D317EF0C69B97DCFF64CDFC /* sound-pcm-stream.cpp */; };
+		8DB9FDEDD51D0DD0FE700E60 /* sound-pcm-stream.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 3D317EF0C69B97DCFF64CDFC /* sound-pcm-stream.cpp */; };
+		F19A20261011000500000001 /* tilegrid.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F19A20261011000500000004 /* tilegrid.cpp */; };
+		F19A20261011000500000002 /* tilegrid.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F19A20261011000500000004 /* tilegrid.cpp */; };
+		F19A20261011000500000003 /* tilegrid.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F19A20261011000500000004 /* tilegrid.cpp */; };
+		F19A20261011000500000005 /* layergroup.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F19A20261011000500000008 /* layergroup.cpp */; };
+		F19A20261011000500000006 /* layergroup.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F19A20261011000500000008 /* layergroup.cpp */; };
+		F19A20261011000500000007 /* layergroup.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F19A20261011000500000008 /* layergroup.cpp */; };
+		722ED364DD5A7F4D4EB0BE2C /* physics-script.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8ADB0D1DECFAF8C843B72809 /* physics-script.cpp */; };
+		62E307FE4C1A5680D1186A6C /* physics-script.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8ADB0D1DECFAF8C843B72809 /* physics-script.cpp */; };
+		73CC86EB290865E05000FBC7 /* physics-script.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8ADB0D1DECFAF8C843B72809 /* physics-script.cpp */; };
+		A14105B7E8DD1690F5B41F55 /* gear.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 22DB28B41F8363C5BCC33829 /* gear.cpp */; };
+		F4F209BBE1F08364AB422355 /* gear.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 22DB28B41F8363C5BCC33829 /* gear.cpp */; };
+		75E5251695120B9949CEF4A7 /* gear.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 22DB28B41F8363C5BCC33829 /* gear.cpp */; };
+		08B01DA0BDA7926EFEEF6156 /* ik.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8E12A4DD22FB8E3E97DBC97C /* ik.cpp */; };
+		1CA302B31611C0D31C45107D /* ik.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8E12A4DD22FB8E3E97DBC97C /* ik.cpp */; };
+		218F23B13D7B4CD079E54DDB /* ik.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 8E12A4DD22FB8E3E97DBC97C /* ik.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		ED2026120800010000000002 /* ios_native_network.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = test/cxx/ios_native_network.mm; sourceTree = "<group>"; };
+        A10000000000000000000004 /* inputmanager.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = inputmanager.cpp; path = src/sys/inputmanager.cpp; sourceTree = "<group>"; };
 		ED2026100700030000000003 /* pdg_ios_network.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = pdg_ios_network.mm; sourceTree = "<group>"; };
 		ED2026100700030000000004 /* pdg_ios_network.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = pdg_ios_network.h; sourceTree = "<group>"; };
 		ED2026100700030000000005 /* Network.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Network.framework; path = System/Library/Frameworks/Network.framework; sourceTree = SDKROOT; };
 
 		F1A0030026A2000000000099 /* animatedattributes.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../src/sys/animatedattributes.cpp; sourceTree = SOURCE_ROOT; };
 		F20A20260920000100000001 /* physicsbody.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = physicsbody.cpp; path = src/sys/physicsbody.cpp; sourceTree = "<group>"; };
+		F20A20261013000100000001 /* jointattributes.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = jointattributes.cpp; path = src/sys/jointattributes.cpp; sourceTree = "<group>"; };
 		F20A20260923000500000001 /* particle.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = particle.cpp; path = src/sys/particle.cpp; sourceTree = "<group>"; };
 		F22C20260922000100000001 /* collider.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = collider.cpp; path = src/sys/collider.cpp; sourceTree = "<group>"; };
 		F1A0030026A2000000000001 /* attributes.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../src/sys/attributes.cpp; sourceTree = SOURCE_ROOT; };
@@ -448,7 +525,6 @@
 		F1A0030626A2000000000001 /* polygon.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../src/sys/polygon.cpp; sourceTree = SOURCE_ROOT; };
 		F1A0030726A2000000000001 /* port-renderer.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../src/sys/port-renderer.cpp; sourceTree = SOURCE_ROOT; };
 		F1A0030926A2000000000001 /* tinyxml2.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../deps/SpriterPlusPlus/tinyxml2/tinyxml2.cpp; sourceTree = SOURCE_ROOT; };
-		F1A0030A26A2000000000001 /* pugixml.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../deps/SpriterPlusPlus/pugixml/pugixml.cpp; sourceTree = SOURCE_ROOT; };
 		F1A0030B26A2000000000001 /* tinyxmlspriterfiledocumentwrapper.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../deps/SpriterPlusPlus/example/override/tinyxmlspriterfiledocumentwrapper.cpp; sourceTree = SOURCE_ROOT; };
 		F1A0030C26A2000000000001 /* tinyxmlspriterfileelementwrapper.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../deps/SpriterPlusPlus/example/override/tinyxmlspriterfileelementwrapper.cpp; sourceTree = SOURCE_ROOT; };
 		F1A0030D26A2000000000001 /* tinyxmlspriterfileattributewrapper.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../deps/SpriterPlusPlus/example/override/tinyxmlspriterfileattributewrapper.cpp; sourceTree = SOURCE_ROOT; };
@@ -750,6 +826,24 @@
 		ABF3CF0F1827CE58008D0C8D /* vm.js */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.javascript; path = vm.js; sourceTree = "<group>"; };
 		ABFB470217EBE93800F95C24 /* pdg_jsc_ios.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = pdg_jsc_ios.cpp; sourceTree = "<group>"; };
 		ABFB470317EBE93800F95C24 /* pdg_jsc_ios.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = pdg_jsc_ios.h; sourceTree = "<group>"; };
+		54B7D301FC66090EA4BD3FA3 /* sound-controls.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../src/sys/sound-controls.cpp; sourceTree = SOURCE_ROOT; };
+		655CFA4395EAACE94ED25B90 /* sound-groups.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../src/sys/sound-groups.cpp; sourceTree = SOURCE_ROOT; };
+		B68C6949E14095CA01C4072E /* sound-settings.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../src/sys/sound-settings.cpp; sourceTree = SOURCE_ROOT; };
+		FEBFF6FB67FC3F9844B2E56B /* sound-emitter.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../src/sys/sound-emitter.cpp; sourceTree = SOURCE_ROOT; };
+		F6C419D03E875F2CB9979B64 /* drawing-audio.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../src/sys/drawing-audio.cpp; sourceTree = SOURCE_ROOT; };
+		FDBC3C54F08A240ECD12CBB1 /* sound-definition.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../src/sys/sound-definition.cpp; sourceTree = SOURCE_ROOT; };
+		0A56B768FF95A5964B6E7022 /* sound-spatial.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../src/sys/sound-spatial.cpp; sourceTree = SOURCE_ROOT; };
+		3D16C695EFE29E449624711F /* sound-portable.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../src/sys/sound-portable.cpp; sourceTree = SOURCE_ROOT; };
+		345CC350042EEC74C9A68774 /* sound-output.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../src/sys/sound-output.cpp; sourceTree = SOURCE_ROOT; };
+		771D584F0610D1CBE5FB56B1 /* sound-wave.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../src/sys/sound-wave.cpp; sourceTree = SOURCE_ROOT; };
+		8A5ED06F06BEA0ACBAE2DB7F /* sound-pitch.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../src/sys/sound-pitch.cpp; sourceTree = SOURCE_ROOT; };
+		BB6BCE806EE43C7144431011 /* sound-decoders.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../src/sys/sound-decoders.cpp; sourceTree = SOURCE_ROOT; };
+		3D317EF0C69B97DCFF64CDFC /* sound-pcm-stream.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ../src/sys/sound-pcm-stream.cpp; sourceTree = SOURCE_ROOT; };
+		F19A20261011000500000004 /* tilegrid.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = tilegrid.cpp; path = src/sys/tilegrid.cpp; sourceTree = "<group>"; };
+		F19A20261011000500000008 /* layergroup.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = layergroup.cpp; path = src/sys/layergroup.cpp; sourceTree = "<group>"; };
+		8ADB0D1DECFAF8C843B72809 /* physics-script.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = "physics-script.cpp"; path = "src/sys/physics-script.cpp"; sourceTree = "<group>"; };
+		22DB28B41F8363C5BCC33829 /* gear.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = "gear.cpp"; path = "src/sys/gear.cpp"; sourceTree = "<group>"; };
+		8E12A4DD22FB8E3E97DBC97C /* ik.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = "ik.cpp"; path = "src/sys/ik.cpp"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -835,6 +929,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				ED2026120800030000000001 /* CoreText.framework in Frameworks */,
 				ABC330C417B9C61200AC84AC /* AudioToolbox.framework in Frameworks */,
 				AB4006A317B99C8100A66604 /* UIKit.framework in Frameworks */,
 				AB4006A517B99C8100A66604 /* Foundation.framework in Frameworks */,
@@ -1149,6 +1244,19 @@
 				ABCA57D619207EE300F0ECA3 /* internals-macosx.h */,
 				ABCA57D519207EE300F0ECA3 /* internals-macosx.mm */,
 				ABC330F917B9D99300AC84AC /* platform-events-macosx.cpp */,
+				54B7D301FC66090EA4BD3FA3 /* sound-controls.cpp */,
+				655CFA4395EAACE94ED25B90 /* sound-groups.cpp */,
+				B68C6949E14095CA01C4072E /* sound-settings.cpp */,
+				FEBFF6FB67FC3F9844B2E56B /* sound-emitter.cpp */,
+				F6C419D03E875F2CB9979B64 /* drawing-audio.cpp */,
+				FDBC3C54F08A240ECD12CBB1 /* sound-definition.cpp */,
+				0A56B768FF95A5964B6E7022 /* sound-spatial.cpp */,
+				3D16C695EFE29E449624711F /* sound-portable.cpp */,
+				345CC350042EEC74C9A68774 /* sound-output.cpp */,
+				771D584F0610D1CBE5FB56B1 /* sound-wave.cpp */,
+				8A5ED06F06BEA0ACBAE2DB7F /* sound-pitch.cpp */,
+				BB6BCE806EE43C7144431011 /* sound-decoders.cpp */,
+				3D317EF0C69B97DCFF64CDFC /* sound-pcm-stream.cpp */,
 				ABC330B717B9C50D00AC84AC /* sound-macosx.cpp */,
 				ABC330B817B9C50D00AC84AC /* sound-mgr-macosx.cpp */,
 			);
@@ -1214,6 +1322,7 @@
 				AB26240B1A66B7AC009E7936 /* step.wav */,
 				AB2624051A66B775009E7936 /* Peppy_The-Firing-Squad_YMXB.mp3 */,
 				AB2623FF1A649F7D009E7936 /* test.cpp */,
+				ED2026120800010000000002 /* ios_native_network.mm */,
 				ABA5DD641A96B6D700C32813 /* main.js */,
 				AB39C7EE17ED1611003CF18E /* main.js */,
 				ABE24AE8182C2DC200EAFEDB /* hero */,
@@ -1345,8 +1454,14 @@
 				ABF1950E17B9A239007B2570 /* animated.cpp */,
 				F19A20261003000100000004 /* camera.cpp */,
 				F19A20261007000200000004 /* scene.cpp */,
+				F19A20261011000500000004 /* tilegrid.cpp */,
+				F19A20261011000500000008 /* layergroup.cpp */,
 				F19A20261007000100000004 /* bone.cpp */,
 				F20A20260920000100000001 /* physicsbody.cpp */,
+				F20A20261013000100000001 /* jointattributes.cpp */,
+				8ADB0D1DECFAF8C843B72809 /* physics-script.cpp */,
+				22DB28B41F8363C5BCC33829 /* gear.cpp */,
+				8E12A4DD22FB8E3E97DBC97C /* ik.cpp */,
 				F20A20260923000500000001 /* particle.cpp */,
 				F22C20260922000100000001 /* collider.cpp */,
 				F19A20260919000100000001 /* animationpose.cpp */,
@@ -1362,6 +1477,7 @@
 				ABF1951117B9A23A007B2570 /* deserializer.cpp */,
 				ABF1951217B9A23A007B2570 /* eventemitter.cpp */,
 				ABF1951317B9A23A007B2570 /* eventmanager.cpp */,
+                A10000000000000000000004 /* inputmanager.cpp */,
 				AB2A82D318036F3B00168FEB /* font-impl.h */,
 				ABF1951417B9A23A007B2570 /* font-impl.cpp */,
 				ABF1951617B9A23A007B2570 /* graphics-manager.cpp */,
@@ -1452,6 +1568,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = AB7E802A17E6334700C9BA8F /* Build configuration list for PBXNativeTarget "pdg-js" */;
 			buildPhases = (
+				ED2026111000000000000001 /* Generate iOS JavaScript */,
 				ED2026100800010000000001 /* Build native WebTransport */,
 				AB7E7FCA17E6334700C9BA8F /* Sources */,
 				AB7E802017E6334700C9BA8F /* Frameworks */,
@@ -1476,6 +1593,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = ABE5AFB418256D150030BDBB /* Build configuration list for PBXNativeTarget "pdg-js-test" */;
 			buildPhases = (
+				ED2026111000000000000001 /* Generate iOS JavaScript */,
 				ED2026100800010000000001 /* Build native WebTransport */,
 				ABE5AF4718256D150030BDBB /* Sources */,
 				ABE5AFA218256D150030BDBB /* Frameworks */,
@@ -1603,6 +1721,8 @@
 			);
 			inputPaths = (
 				"$(SRCROOT)/../src/js/mvc-app",
+				"$(SRCROOT)/../src/js/interface_metadata.js",
+				"$(SRCROOT)/../src/js/interface_metadata_data.js",
 				"$(SRCROOT)/../src/js/pdg-defs.js",
 				"$(SRCROOT)/../test/cxx",
 				"$(SRCROOT)/../test/misc",
@@ -1619,7 +1739,19 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\nRESOURCE_DEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nMVC_DEST=\"${RESOURCE_DEST}/src/js\"\n/bin/mkdir -p \"${MVC_DEST}\" \"${RESOURCE_DEST}/perf_tests\"\n/usr/bin/ditto \"${SRCROOT}/../src/js/mvc-app\" \"${MVC_DEST}/mvc-app\"\n/usr/bin/ditto \"${SRCROOT}/../src/js/pdg-defs.js\" \"${MVC_DEST}/pdg-defs.js\"\n/usr/bin/ditto \"${SRCROOT}/../test/ui_tests\" \"${RESOURCE_DEST}/ui_tests\"\nfor TEST_DIR in cxx misc; do\n    /usr/bin/ditto \"${SRCROOT}/../test/${TEST_DIR}\" \"${RESOURCE_DEST}/${TEST_DIR}\"\ndone\n/usr/bin/ditto \"${SRCROOT}/../test/perf_tests/quick.js\" \"${RESOURCE_DEST}/perf_tests/quick.js\"\nfor PERF_DIR in bunnymark canvasmark2013 pdgmark; do\n    /usr/bin/ditto \"${SRCROOT}/../test/perf_tests/${PERF_DIR}\" \"${RESOURCE_DEST}/perf_tests/${PERF_DIR}\"\ndone\n";
+			shellScript = "set -e\nRESOURCE_DEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\"\nMVC_DEST=\"${RESOURCE_DEST}/src/js\"\n/bin/mkdir -p \"${MVC_DEST}\" \"${RESOURCE_DEST}/perf_tests\"\n/usr/bin/ditto \"${SRCROOT}/../src/js/mvc-app\" \"${MVC_DEST}/mvc-app\"\nif [ -d \"${SRCROOT}/../build/typescript/mvc-app\" ]; then\n    /usr/bin/ditto \"${SRCROOT}/../build/typescript/mvc-app\" \"${RESOURCE_DEST}/typescript/mvc-app\"\n    /usr/bin/ditto \"${SRCROOT}/../build/typescript/examples\" \"${RESOURCE_DEST}/typescript/examples\"\n    /usr/bin/ditto \"${SRCROOT}/../build/typescript/ios/index.d.ts\" \"${RESOURCE_DEST}/typescript/index.d.ts\"\nfi\n/usr/bin/ditto \"${SRCROOT}/../src/js/pdg-defs.js\" \"${MVC_DEST}/pdg-defs.js\"\n/usr/bin/ditto \"${SRCROOT}/../src/js/interface_metadata.js\" \"${MVC_DEST}/interface_metadata.js\"\n/usr/bin/ditto \"${SRCROOT}/../src/js/interface_metadata_data.js\" \"${MVC_DEST}/interface_metadata_data.js\"\n/usr/bin/ditto \"${SRCROOT}/../test/ui_tests\" \"${RESOURCE_DEST}/ui_tests\"\nfor TEST_DIR in cxx misc; do\n    /usr/bin/ditto \"${SRCROOT}/../test/${TEST_DIR}\" \"${RESOURCE_DEST}/${TEST_DIR}\"\ndone\n/usr/bin/ditto \"${SRCROOT}/../test/perf_tests/quick.js\" \"${RESOURCE_DEST}/perf_tests/quick.js\"\nfor PERF_DIR in bunnymark canvasmark2013 pdgmark; do\n    /usr/bin/ditto \"${SRCROOT}/../test/perf_tests/${PERF_DIR}\" \"${RESOURCE_DEST}/perf_tests/${PERF_DIR}\"\ndone\n";
+		};
+		ED2026111000000000000001 /* Generate iOS JavaScript */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = ();
+			name = "Generate iOS JavaScript";
+			outputPaths = ("$(SRCROOT)/../src/bindings/jsc-ios/pdg_natives.h",);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "cmake -P \"${SRCROOT}/../cmake/BuildEmbeddedJavaScript.cmake\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -1628,12 +1760,44 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				ED2026120800020000000000 /* attributes.cpp in Sources */,
+				ED2026120800020000000001 /* animatedattributes.cpp in Sources */,
+				ED2026120800020000000002 /* drawing.cpp in Sources */,
+				ED2026120800020000000003 /* font-fallback.cpp in Sources */,
+				ED2026120800020000000004 /* imagecache-opengl.cpp in Sources */,
+				ED2026120800020000000005 /* imagecache-opengl-v2.cpp in Sources */,
+				ED2026120800020000000006 /* opengl-state-cache.cpp in Sources */,
+				ED2026120800020000000007 /* polygon.cpp in Sources */,
+				ED2026120800020000000008 /* port-renderer.cpp in Sources */,
+				ED2026120800020000000009 /* tinyxml2.cpp in Sources */,
+				ED202612080002000000000A /* tinyxmlspriterfiledocumentwrapper.cpp in Sources */,
+				ED202612080002000000000B /* tinyxmlspriterfileelementwrapper.cpp in Sources */,
+				ED202612080002000000000C /* tinyxmlspriterfileattributewrapper.cpp in Sources */,
+				43E92F82D9CA2119EDACB766 /* sound-pcm-stream.cpp in Sources */,
+				5DB5442738D87B895573D798 /* sound-decoders.cpp in Sources */,
+				982C5A293F32B2187E871F65 /* sound-pitch.cpp in Sources */,
+				86D899CD1FC168759424B73E /* sound-wave.cpp in Sources */,
+				DC1C0395C785833AAA213228 /* sound-output.cpp in Sources */,
+				8F2EBFB48D548FBEFCD8AB4F /* sound-portable.cpp in Sources */,
+				B00F2E7B2FCDB05E0CC125F1 /* sound-spatial.cpp in Sources */,
+				417F2C28B642FB0712A02D94 /* sound-emitter.cpp in Sources */,
+				E7B04C7F9D8B82078F4D584F /* drawing-audio.cpp in Sources */,
+				51A4B89ACABD5E162D99833C /* sound-definition.cpp in Sources */,
+				4FCB5F1A601B6FBAC15EEC3F /* sound-settings.cpp in Sources */,
+				35AB69F9842E1C6F9D3F8341 /* sound-groups.cpp in Sources */,
+				A9DC22C314B02D4212F98E03 /* sound-controls.cpp in Sources */,
 				F1A0001026A1000000000001 /* audio_cleanup_manager.cpp in Sources */,
 				ABF1952917B9A23A007B2570 /* animated.cpp in Sources */,
 				F19A20261003000100000003 /* camera.cpp in Sources */,
 				F19A20261007000200000003 /* scene.cpp in Sources */,
+				F19A20261011000500000003 /* tilegrid.cpp in Sources */,
+				F19A20261011000500000007 /* layergroup.cpp in Sources */,
 				F19A20261007000100000003 /* bone.cpp in Sources */,
 				F20A20260920000100000004 /* physicsbody.cpp in Sources */,
+				F20A20261013000100000004 /* jointattributes.cpp in Sources */,
+				722ED364DD5A7F4D4EB0BE2C /* physics-script.cpp in Sources */,
+				A14105B7E8DD1690F5B41F55 /* gear.cpp in Sources */,
+				08B01DA0BDA7926EFEEF6156 /* ik.cpp in Sources */,
 				F20A20260923000500000004 /* particle.cpp in Sources */,
 				F22C20260922000100000004 /* collider.cpp in Sources */,
 				F19A20260919000100000005 /* animationpose.cpp in Sources */,
@@ -1646,6 +1810,7 @@
 				ABF1952C17B9A23A007B2570 /* deserializer.cpp in Sources */,
 				ABF1952D17B9A23A007B2570 /* eventemitter.cpp in Sources */,
 				ABF1952E17B9A23A007B2570 /* eventmanager.cpp in Sources */,
+                A10000000000000000000001 /* inputmanager.cpp in Sources */,
 				ABF1952F17B9A23A007B2570 /* font-impl.cpp in Sources */,
 				ABF1953117B9A23A007B2570 /* graphics-manager.cpp in Sources */,
 				ABF1953217B9A23A007B2570 /* graphics-opengl.cpp in Sources */,
@@ -1654,6 +1819,7 @@
 				ABF1953617B9A23A007B2570 /* log.cpp in Sources */,
 				ABF1953717B9A23A007B2570 /* pdg-lib.cpp in Sources */,
 				AB2624001A649F7D009E7936 /* test.cpp in Sources */,
+				ED2026120800010000000001 /* ios_native_network.mm in Sources */,
 				ABF1953817B9A23A007B2570 /* pdg-main.cpp in Sources */,
 				ABF1953917B9A23A007B2570 /* resource.cpp in Sources */,
 				ABF1953A17B9A23A007B2570 /* serializer.cpp in Sources */,
@@ -1737,6 +1903,19 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				087F8A425C463EBA3E5D3531 /* sound-pcm-stream.cpp in Sources */,
+				C25D7A63064CA648B11E3FFB /* sound-decoders.cpp in Sources */,
+				DEBFD57B079079CA70617CDA /* sound-pitch.cpp in Sources */,
+				5C66FA81164DA67C1D280A77 /* sound-wave.cpp in Sources */,
+				F94B0B673163EE7096CEC892 /* sound-output.cpp in Sources */,
+				99AED25C7F6AD90141B8BDDC /* sound-portable.cpp in Sources */,
+				3DC2A3955917821764BDD628 /* sound-spatial.cpp in Sources */,
+				643C068424133896601FF0F5 /* sound-emitter.cpp in Sources */,
+				1C8F368FE9B1DDBF4608A96C /* drawing-audio.cpp in Sources */,
+				D66F522CC4F4B07CF0CCA94E /* sound-definition.cpp in Sources */,
+				48CD6F30CE8CE987273E9835 /* sound-settings.cpp in Sources */,
+				CD6B336601C1F31F8C943EE1 /* sound-groups.cpp in Sources */,
+				43F5F95982673D12CFB48F92 /* sound-controls.cpp in Sources */,
 				F1A0020026A2000000000001 /* attributes.cpp in Sources */,
 				F1A0020026A2000000000099 /* animatedattributes.cpp in Sources */,
 				F1A0020126A2000000000001 /* drawing.cpp in Sources */,
@@ -1747,7 +1926,6 @@
 				F1A0020626A2000000000001 /* polygon.cpp in Sources */,
 				F1A0020726A2000000000001 /* port-renderer.cpp in Sources */,
 				F1A0020926A2000000000001 /* tinyxml2.cpp in Sources */,
-				F1A0020A26A2000000000001 /* pugixml.cpp in Sources */,
 				F1A0020B26A2000000000001 /* tinyxmlspriterfiledocumentwrapper.cpp in Sources */,
 				F1A0020C26A2000000000001 /* tinyxmlspriterfileelementwrapper.cpp in Sources */,
 				F1A0020D26A2000000000001 /* tinyxmlspriterfileattributewrapper.cpp in Sources */,
@@ -1755,8 +1933,14 @@
 				AB7E7FCB17E6334700C9BA8F /* animated.cpp in Sources */,
 				F19A20261003000100000001 /* camera.cpp in Sources */,
 				F19A20261007000200000001 /* scene.cpp in Sources */,
+				F19A20261011000500000001 /* tilegrid.cpp in Sources */,
+				F19A20261011000500000005 /* layergroup.cpp in Sources */,
 				F19A20261007000100000001 /* bone.cpp in Sources */,
 				F20A20260920000100000002 /* physicsbody.cpp in Sources */,
+				F20A20261013000100000002 /* jointattributes.cpp in Sources */,
+				62E307FE4C1A5680D1186A6C /* physics-script.cpp in Sources */,
+				F4F209BBE1F08364AB422355 /* gear.cpp in Sources */,
+				1CA302B31611C0D31C45107D /* ik.cpp in Sources */,
 				F20A20260923000500000002 /* particle.cpp in Sources */,
 				F22C20260922000100000002 /* collider.cpp in Sources */,
 				F19A20260919000100000003 /* animationpose.cpp in Sources */,
@@ -1769,6 +1953,7 @@
 				ABD52DF01AAA4A3800E4CDD3 /* memblock.cpp in Sources */,
 				AB7E7FCF17E6334700C9BA8F /* eventemitter.cpp in Sources */,
 				AB7E7FD017E6334700C9BA8F /* eventmanager.cpp in Sources */,
+                A10000000000000000000002 /* inputmanager.cpp in Sources */,
 				AB7E7FD117E6334700C9BA8F /* font-impl.cpp in Sources */,
 				AB1595A317E8145900557FF3 /* deserializer.cpp in Sources */,
 				AB7E7FD317E6334700C9BA8F /* graphics-manager.cpp in Sources */,
@@ -1862,6 +2047,19 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8DB9FDEDD51D0DD0FE700E60 /* sound-pcm-stream.cpp in Sources */,
+				D9377E3ACFEB2E99B2307A74 /* sound-decoders.cpp in Sources */,
+				357E7CF63A7B2319CBC1D8F8 /* sound-pitch.cpp in Sources */,
+				61338ADD5C76CAE5A0436B3C /* sound-wave.cpp in Sources */,
+				4B4C30DD9315ABFE28192B95 /* sound-output.cpp in Sources */,
+				3B73241889958CEB88160919 /* sound-portable.cpp in Sources */,
+				A53C236360407911D8053707 /* sound-spatial.cpp in Sources */,
+				36892FAA49A84C914FCCE489 /* sound-emitter.cpp in Sources */,
+				9FFA55E5DF4871F98C31D7DA /* drawing-audio.cpp in Sources */,
+				F04B53F7464A25BFC28B0069 /* sound-definition.cpp in Sources */,
+				BB300DEF092D599D91BB4976 /* sound-settings.cpp in Sources */,
+				86CDD613D6A26A4EEB98CB92 /* sound-groups.cpp in Sources */,
+				4D9B8EE6FAF4A9D9D3263587 /* sound-controls.cpp in Sources */,
 				F1A0020026A2000000000001 /* attributes.cpp in Sources */,
 				F1A0020026A2000000000099 /* animatedattributes.cpp in Sources */,
 				F1A0020126A2000000000001 /* drawing.cpp in Sources */,
@@ -1872,7 +2070,6 @@
 				F1A0020626A2000000000001 /* polygon.cpp in Sources */,
 				F1A0020726A2000000000001 /* port-renderer.cpp in Sources */,
 				F1A0020926A2000000000001 /* tinyxml2.cpp in Sources */,
-				F1A0020A26A2000000000001 /* pugixml.cpp in Sources */,
 				F1A0020B26A2000000000001 /* tinyxmlspriterfiledocumentwrapper.cpp in Sources */,
 				F1A0020C26A2000000000001 /* tinyxmlspriterfileelementwrapper.cpp in Sources */,
 				F1A0020D26A2000000000001 /* tinyxmlspriterfileattributewrapper.cpp in Sources */,
@@ -1880,8 +2077,14 @@
 				ABE5AF4918256D150030BDBB /* animated.cpp in Sources */,
 				F19A20261003000100000002 /* camera.cpp in Sources */,
 				F19A20261007000200000002 /* scene.cpp in Sources */,
+				F19A20261011000500000002 /* tilegrid.cpp in Sources */,
+				F19A20261011000500000006 /* layergroup.cpp in Sources */,
 				F19A20261007000100000002 /* bone.cpp in Sources */,
 				F20A20260920000100000003 /* physicsbody.cpp in Sources */,
+				F20A20261013000100000003 /* jointattributes.cpp in Sources */,
+				73CC86EB290865E05000FBC7 /* physics-script.cpp in Sources */,
+				75E5251695120B9949CEF4A7 /* gear.cpp in Sources */,
+				218F23B13D7B4CD079E54DDB /* ik.cpp in Sources */,
 				F20A20260923000500000003 /* particle.cpp in Sources */,
 				F22C20260922000100000003 /* collider.cpp in Sources */,
 				F19A20260919000100000004 /* animationpose.cpp in Sources */,
@@ -1894,6 +2097,7 @@
 				ABD52DF11AAA4A3800E4CDD3 /* memblock.cpp in Sources */,
 				ABE5AF4C18256D150030BDBB /* eventemitter.cpp in Sources */,
 				ABE5AF4D18256D150030BDBB /* eventmanager.cpp in Sources */,
+                A10000000000000000000003 /* inputmanager.cpp in Sources */,
 				ABE5AF4E18256D150030BDBB /* font-impl.cpp in Sources */,
 				ABE5AF4F18256D150030BDBB /* deserializer.cpp in Sources */,
 				ABE5AF5018256D150030BDBB /* graphics-manager.cpp in Sources */,
@@ -2066,9 +2270,7 @@
 					../deps/libtess2/Source,
 					../deps/SpriterPlusPlus,
 					../deps/SpriterPlusPlus/tinyxml2,
-					../deps/SpriterPlusPlus/pugixml,
 					../deps/SpriterPlusPlus/example,
-					../deps/SpriterPlusPlus/nlohmann-json,
 					../src/inc,
 					../src/sys,
 					../src/sys/macosx,
@@ -2096,9 +2298,7 @@
 					../deps/libtess2/Source,
 					../deps/SpriterPlusPlus,
 					../deps/SpriterPlusPlus/tinyxml2,
-					../deps/SpriterPlusPlus/pugixml,
 					../deps/SpriterPlusPlus/example,
-					../deps/SpriterPlusPlus/nlohmann-json,
 					../src/inc,
 					../src/sys,
 					../src/sys/macosx,
@@ -2130,9 +2330,7 @@
 					../deps/libtess2/Source,
 					../deps/SpriterPlusPlus,
 					../deps/SpriterPlusPlus/tinyxml2,
-					../deps/SpriterPlusPlus/pugixml,
 					../deps/SpriterPlusPlus/example,
-					../deps/SpriterPlusPlus/nlohmann-json,
 					../src/inc,
 					../src/sys,
 					../src/sys/macosx,
@@ -2167,9 +2365,7 @@
 					../deps/libtess2/Source,
 					../deps/SpriterPlusPlus,
 					../deps/SpriterPlusPlus/tinyxml2,
-					../deps/SpriterPlusPlus/pugixml,
 					../deps/SpriterPlusPlus/example,
-					../deps/SpriterPlusPlus/nlohmann-json,
 					../src/inc,
 					../src/sys,
 					../src/sys/macosx,
@@ -2191,6 +2387,7 @@
 				OTHER_LDFLAGS = ("$(inherited)", "$(BUILT_PRODUCTS_DIR)/webtransport/libpdg_webtransport_all.a", "-framework", Security,);
 				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
 				GCC_PREPROCESSOR_DEFINITIONS = (
+					"PDG_IOS_TEST_APP=1",
 					PDG_USE_WEBTRANSPORT,
 					"PDG_PROJECT=PDG_PROJECT_IOS_JS_APP",
 					"DEBUG=1",
@@ -2204,9 +2401,7 @@
 					../deps/libtess2/Source,
 					../deps/SpriterPlusPlus,
 					../deps/SpriterPlusPlus/tinyxml2,
-					../deps/SpriterPlusPlus/pugixml,
 					../deps/SpriterPlusPlus/example,
-					../deps/SpriterPlusPlus/nlohmann-json,
 					../src/inc,
 					../src/sys,
 					../src/sys/macosx,
@@ -2229,6 +2424,7 @@
 				OTHER_LDFLAGS = ("$(inherited)", "$(BUILT_PRODUCTS_DIR)/webtransport/libpdg_webtransport_all.a", "-framework", Security,);
 				FRAMEWORK_SEARCH_PATHS = "$(inherited)";
 				GCC_PREPROCESSOR_DEFINITIONS = (
+					"PDG_IOS_TEST_APP=1",
 					PDG_USE_WEBTRANSPORT,
 					"PDG_PROJECT=PDG_PROJECT_IOS_JS_APP",
 					NDEBUG,
@@ -2242,9 +2438,7 @@
 					../deps/libtess2/Source,
 					../deps/SpriterPlusPlus,
 					../deps/SpriterPlusPlus/tinyxml2,
-					../deps/SpriterPlusPlus/pugixml,
 					../deps/SpriterPlusPlus/example,
-					../deps/SpriterPlusPlus/nlohmann-json,
 					../src/inc,
 					../src/sys,
 					../src/sys/macosx,

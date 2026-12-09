@@ -1,32 +1,25 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <!-- custom header for pdg js docs -->
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" class="pdg-javascript">
 <head>
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Dust Game Engine: JavaScript MVC module inventory</title>
-<script type="text/javascript" src="jquery.js"></script>
-<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
 <script type="text/javascript" src="cookie.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen_js.css" rel="stylesheet" type="text/css" />
 <link href="editor.css" rel="stylesheet" type="text/css"/>
-<!-- block added for inline editing support -->
-<script type="text/javascript" src="Markdown.Converter.js"></script>
-<script type="text/javascript" src="Markdown.Sanitizer.js"></script>
-<script type="text/javascript" src="Markdown.DoxyConverter.js"></script>
-<script type="text/javascript" src="Markdown.Editor.js"></script>
-<script type="text/javascript" src="Markdown.DoxyEditor.js"></script>
-<!-- end of block added for inline editing support -->
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
-   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust-purple.png" height="56"/></div>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -486,7 +479,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">MessageDialog.MessageDialogBorderView  </td><td class="markdownTableBodyNone">class  </td><td class="markdownTableBodyNone">View  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">MessageDialog.MessageDialogView  </td><td class="markdownTableBodyNone">class  </td><td class="markdownTableBodyNone">View  </td></tr>
+<td class="markdownTableBodyNone">MessageDialog.MessageDialogView  </td><td class="markdownTableBodyNone">class  </td><td class="markdownTableBodyNone">MessageView  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">MessageDialogButtonText  </td><td class="markdownTableBodyNone">object  </td><td class="markdownTableBodyNone"></td></tr>
 <tr class="markdownTableRowEven">
@@ -823,7 +816,7 @@ Button.Button</h1>
 <li><code>isMouseInToolArea</code> (function).</li>
 <li><code>isPressed</code> (function).</li>
 <li><code>loadImages</code> (function).</li>
-<li><code>setAttributes</code> (function).</li>
+<li><code>resetAttributes</code> (function).</li>
 <li><code>setClickSound</code> (function).</li>
 <li><code>setClickState</code> (function).</li>
 <li><code>setText</code> (function).</li>
@@ -831,6 +824,7 @@ Button.Button</h1>
 <li><code>setTextSize</code> (function).</li>
 <li><code>setToolTipText</code> (function).</li>
 <li><code>showToolTip</code> (function).</li>
+<li><code>updateAttributes</code> (function).</li>
 <li><code>updateLayout</code> (function).</li>
 <li><code>viewAreaChanged</code> (function). </li>
 </ul>
@@ -854,13 +848,14 @@ Checkbox.Checkbox</h1>
 <li><code>getTextSize</code> (function).</li>
 <li><code>isChecked</code> (function).</li>
 <li><code>loadImages</code> (function).</li>
-<li><code>setAttributes</code> (function).</li>
+<li><code>resetAttributes</code> (function).</li>
 <li><code>setChecked</code> (function).</li>
 <li><code>setClickSound</code> (function).</li>
 <li><code>setEnabled</code> (function).</li>
 <li><code>setString</code> (function).</li>
 <li><code>setTextSize</code> (function).</li>
-<li><code>toggle</code> (function). </li>
+<li><code>toggle</code> (function).</li>
+<li><code>updateAttributes</code> (function). </li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="mvc_export_ControlAttributes_ControlAttributes"></a>
 ControlAttributes.ControlAttributes</h1>
@@ -978,6 +973,8 @@ Dialog.DialogBackgroundView</h1>
 <h1 class="doxsection"><a class="anchor" id="mvc_export_EditText_EditText"></a>
 EditText.EditText</h1>
 <p>Constructor signatures and instance properties are not inferred by constructing objects.</p><ul>
+<li><code>adjacentPosition</code> (function).</li>
+<li><code>animate</code> (function).</li>
 <li><code>calcClickableAreas</code> (function).</li>
 <li><code>canFitInDisplayArea</code> (function).</li>
 <li><code>clearSelection</code> (function).</li>
@@ -1009,6 +1006,9 @@ EditText.EditText</h1>
 <li><code>isCharAllowed</code> (function).</li>
 <li><code>isPrintableChar</code> (function).</li>
 <li><code>loadString</code> (function).</li>
+<li><code>moveCaret</code> (function).</li>
+<li><code>positions</code> (function).</li>
+<li><code>processKeyPress</code> (function).</li>
 <li><code>replaceSelection</code> (function).</li>
 <li><code>selectAll</code> (function).</li>
 <li><code>setBackgroundColor</code> (function).</li>
@@ -1118,6 +1118,8 @@ MessageView.MessageView</h1>
 <li><code>getScrollPercentage</code> (function).</li>
 <li><code>getTextAlignment</code> (function).</li>
 <li><code>getTextColor</code> (function).</li>
+<li><code>getTextHit</code> (function).</li>
+<li><code>getTextLayout</code> (function).</li>
 <li><code>getTextSize</code> (function).</li>
 <li><code>getTextStyle</code> (function).</li>
 <li><code>getTextX</code> (function).</li>
@@ -1259,16 +1261,17 @@ RadioButton.RadioButton</h1>
 <li><code>loadStrings</code> (function).</li>
 <li><code>moveSelection</code> (function).</li>
 <li><code>removeString</code> (function).</li>
+<li><code>resetAttributes</code> (function).</li>
 <li><code>selectFirst</code> (function).</li>
 <li><code>selectLast</code> (function).</li>
 <li><code>selectNext</code> (function).</li>
 <li><code>selectPrevious</code> (function).</li>
 <li><code>setAllStrings</code> (function).</li>
-<li><code>setAttributes</code> (function).</li>
 <li><code>setClickSound</code> (function).</li>
 <li><code>setSelectedIndex</code> (function).</li>
 <li><code>setString</code> (function).</li>
-<li><code>setTextSize</code> (function). </li>
+<li><code>setTextSize</code> (function).</li>
+<li><code>updateAttributes</code> (function). </li>
 </ul>
 <h1 class="doxsection"><a class="anchor" id="mvc_export_Scrollbar_Scrollbar"></a>
 Scrollbar.Scrollbar</h1>
@@ -1301,6 +1304,7 @@ Scrollbar.Scrollbar</h1>
 <li><code>loadImages</code> (function).</li>
 <li><code>notifyObservers</code> (function).</li>
 <li><code>removeObserver</code> (function).</li>
+<li><code>resetAttributes</code> (function).</li>
 <li><code>scrollDown</code> (function).</li>
 <li><code>scrollDownFullWindow</code> (function).</li>
 <li><code>scrollDownPressed</code> (function).</li>
@@ -1311,7 +1315,6 @@ Scrollbar.Scrollbar</h1>
 <li><code>scrollUpFullWindow</code> (function).</li>
 <li><code>scrollUpPressed</code> (function).</li>
 <li><code>scrollUpReleased</code> (function).</li>
-<li><code>setAttributes</code> (function).</li>
 <li><code>setCurrentPosition</code> (function).</li>
 <li><code>setMaxRange</code> (function).</li>
 <li><code>setMinRange</code> (function).</li>
@@ -1320,6 +1323,7 @@ Scrollbar.Scrollbar</h1>
 <li><code>setVisibleAmount</code> (function).</li>
 <li><code>thumbDimensions</code> (function).</li>
 <li><code>trackScrollSlider</code> (function).</li>
+<li><code>updateAttributes</code> (function).</li>
 <li><code>updateSliderPosition</code> (function).</li>
 <li><code>viewAreaChanged</code> (function). </li>
 </ul>
@@ -1503,6 +1507,8 @@ MessageViewStandalone</h1>
 <li><code>getScrollPercentage</code> (function).</li>
 <li><code>getTextAlignment</code> (function).</li>
 <li><code>getTextColor</code> (function).</li>
+<li><code>getTextHit</code> (function).</li>
+<li><code>getTextLayout</code> (function).</li>
 <li><code>getTextSize</code> (function).</li>
 <li><code>getTextStyle</code> (function).</li>
 <li><code>getTextX</code> (function).</li>
@@ -1547,23 +1553,9 @@ Subject</h1>
 </ul>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
-<div class="contents">
-	<h2 class="groupheader">User Comments</h2>
-	<div id="disqus_thread"></div>
-</div>
-<script type="text/javascript">
-var disqus_shortname = 'pdgdocs';
-(function() {
-	var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-	dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-	(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-})();
-</script>
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated by &#160;<a href="http://www.doxygen.org/index.html">
-<img class="footer" src="doxygen.png" alt="doxygen"/>
-</a> and a whole mess of custom scripts.
+Generated by &#160;<a href="https://www.doxygen.org/index.html">Doxygen 1.18.0</a> and a whole mess of custom scripts.
 </small></address>
 </body>
 </html>

@@ -59,15 +59,16 @@ if ! curl -fsS "$BASE_URL" >/dev/null 2>&1; then
     fi
 fi
 
-TESTS=(port font drawing astra shape-fill image animation particles animation-physics wheel-chains spriter-sound mvc control-gallery layer-serialization)
+TESTS=(port font drawing astra shape-fill image animation particles rig wheel-chains spriter-sound mvc control-gallery layer-serialization)
 if [ -n "$SELECTED_TEST" ]; then TESTS=("$SELECTED_TEST"); fi
 
 FAILED=0
 for TEST_ID in "${TESTS[@]}"; do
     RESULT_HTML="$RESULT_DIR/$TEST_ID.html"
     TEST_URL="$BASE_URL?test=$TEST_ID&automated=1"
+    AUDIO_OPTIONS=();if [ "$TEST_ID" = fireworks ];then AUDIO_OPTIONS=(--audio-no-gesture);fi
     "${PDG_NODE:-node}" "$PDG_ROOT/test/emscripten/run_ui_browser.js" \
-        "$BROWSER" "$TEST_URL" "$RESULT_HTML" >"$RESULT_DIR/$TEST_ID.log" 2>&1
+        "$BROWSER" "$TEST_URL" "$RESULT_HTML" pdg-ui-result-json 120000 "${AUDIO_OPTIONS[@]}" >"$RESULT_DIR/$TEST_ID.log" 2>&1
     BROWSER_EXIT=$?
     RESULT_JSON="$(sed -n 's/.*<pre id="pdg-ui-result-json">\([^<]*\)<\/pre>.*/\1/p' "$RESULT_HTML" | tail -1)"
     if [ -z "$RESULT_JSON" ]; then

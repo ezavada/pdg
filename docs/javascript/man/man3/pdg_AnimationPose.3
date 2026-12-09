@@ -1,0 +1,80 @@
+.TH "AnimationPose" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+AnimationPose \- Independent pose snapshot; bone and binding transforms are local to their parent\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "object \fBbones\fP"
+.br
+.RI "bones Type: Array of \fBAnimationBonePose\fP\&. Required\&. "
+.ti -1c
+.RI "object \fBrigObjects\fP"
+.br
+.RI "rigObjects Type: Array of \fBRigObjectPose\fP\&. Required\&. "
+.ti -1c
+.RI "string \fBrigRevision\fP"
+.br
+.RI "rigRevision Type: \fRstring\fP\&. Required\&. "
+.ti -1c
+.RI "object \fBtags\fP"
+.br
+.RI "tags Type: Array of \fBAnimationTags\fP\&. Required\&. "
+.ti -1c
+.RI "object \fBvariables\fP"
+.br
+.RI "variables Type: Array of \fBAnimationVariable\fP\&. Required\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+Independent pose snapshot; bone and binding transforms are local to their parent\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  bones  Array of \fBAnimationBonePose\fP  Required  rigObjects  Array of \fBRigObjectPose\fP  Required  rigRevision  \fRstring\fP  Required  tags  Array of \fBAnimationTags\fP  Required  variables  Array of \fBAnimationVariable\fP  Required   
+.RE
+.PP
+
+.SH "Member Data Documentation"
+.PP 
+.SS "object bones"
+
+.PP
+bones Type: Array of \fBAnimationBonePose\fP\&. Required\&. 
+.SS "object rigObjects"
+
+.PP
+rigObjects Type: Array of \fBRigObjectPose\fP\&. Required\&. 
+.SS "string rigRevision"
+
+.PP
+rigRevision Type: \fRstring\fP\&. Required\&. 
+.SS "object tags"
+
+.PP
+tags Type: Array of \fBAnimationTags\fP\&. Required\&. 
+.SS "object variables"
+
+.PP
+variables Type: Array of \fBAnimationVariable\fP\&. Required\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

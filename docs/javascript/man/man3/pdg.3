@@ -1,4 +1,4 @@
-.TH "pdg" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "pdg" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -22,9 +22,13 @@ pdg
 .br
 .RI "\fBDrawing\fP attributes with programmed movement and appearance animation\&. "
 .ti -1c
-.RI "struct \fBAnimationBindingPose\fP"
+.RI "struct \fBAnimatedValueGetter\fP"
 .br
-.RI "\fBAnimationBindingPose\fP\&. "
+.RI "\fBAnimatedValueGetter\fP\&. "
+.ti -1c
+.RI "struct \fBAnimatedValueSetter\fP"
+.br
+.RI "\fBAnimatedValueSetter\fP\&. "
 .ti -1c
 .RI "struct \fBAnimationBonePose\fP"
 .br
@@ -74,37 +78,9 @@ pdg
 .br
 .RI "Receives a lifecycle notification after the scheduler publishes its state\&. Return value is ignored\&. "
 .ti -1c
-.RI "struct \fBAnimationFABRIKOptions\fP"
-.br
-.RI "\fBAnimationFABRIKOptions\fP\&. "
-.ti -1c
 .RI "struct \fBAnimationHelperCallback\fP"
 .br
 .RI "\fBAnimationHelperCallback\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationIKOptions\fP"
-.br
-.RI "\fBAnimationIKOptions\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationIKResult\fP"
-.br
-.RI "\fBAnimationIKResult\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationJiggleJointOptions\fP"
-.br
-.RI "\fBAnimationJiggleJointOptions\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationJiggleKick\fP"
-.br
-.RI "\fBAnimationJiggleKick\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationJiggleOptions\fP"
-.br
-.RI "\fBAnimationJiggleOptions\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationJiggleSettings\fP"
-.br
-.RI "\fBAnimationJiggleSettings\fP\&. "
 .ti -1c
 .RI "struct \fBAnimationModifierCallback\fP"
 .br
@@ -114,26 +90,6 @@ pdg
 .br
 .RI "\fBAnimationModifierContext\fP\&. "
 .ti -1c
-.RI "struct \fBAnimationPhysicsBodyDefinition\fP"
-.br
-.RI "\fBAnimationPhysicsBodyDefinition\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationPhysicsDefinition\fP"
-.br
-.RI "\fBAnimationPhysicsDefinition\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationPhysicsDriveOptions\fP"
-.br
-.RI "\fBAnimationPhysicsDriveOptions\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationPhysicsDriveSettings\fP"
-.br
-.RI "\fBAnimationPhysicsDriveSettings\fP\&. "
-.ti -1c
-.RI "struct \fBAnimationPhysicsJointDefinition\fP"
-.br
-.RI "\fBAnimationPhysicsJointDefinition\fP\&. "
-.ti -1c
 .RI "struct \fBAnimationPose\fP"
 .br
 .RI "Independent pose snapshot; bone and binding transforms are local to their parent\&. "
@@ -141,6 +97,10 @@ pdg
 .RI "struct \fBAnimationPoseView\fP"
 .br
 .RI "\fBAnimationPoseView\fP\&. "
+.ti -1c
+.RI "class \fBAnimationRig\fP"
+.br
+.RI "Editable, serializable skeleton definitions independent of \fBSprite\fP playback\&. "
 .ti -1c
 .RI "class \fBAnimationScript\fP"
 .br
@@ -174,6 +134,10 @@ pdg
 .br
 .RI "Animate a single bone in a \fBSprite\fP's current rig\&. "
 .ti -1c
+.RI "class \fBBoneJointAttributes\fP"
+.br
+.RI "\fBJoint\fP attributes extended with longitudinal twist tuning\&. "
+.ti -1c
 .RI "struct \fBByteArray\fP"
 .br
 .RI "\fBByteArray\fP\&. "
@@ -181,6 +145,10 @@ pdg
 .RI "class \fBCamera\fP"
 .br
 .RI "\fBAnimated\fP view owned by a \fBPort\fP or shared by layers\&. "
+.ti -1c
+.RI "struct \fBCameraFacing\fP"
+.br
+.RI "\fBCameraFacing\fP\&. "
 .ti -1c
 .RI "struct \fBCameraMatchCutOptions\fP"
 .br
@@ -197,6 +165,18 @@ pdg
 .RI "struct \fBCameraZoomEventCallback\fP"
 .br
 .RI "\fBCameraZoomEventCallback\fP\&. "
+.ti -1c
+.RI "class \fBChipmunkConstraint\fP"
+.br
+.RI "Checked access to the current Chipmunk allocation of a \fBJoint\fP\&. Obtain through pdg\&.chipmunk\&.getConstraints()\&. Retains the logical \fBJoint\fP and checks its current allocation on each call, including after resetAttributes()\&. Disconnected or unprepared joints throw\&. No raw pointer escapes\&. Use \fBgetBodyA()\fP/getBodyB() for owner-independent endpoint access; Part-backed bodies are supported\&. Primitive-specific getters return undefined for incompatible types; setters throw\&. Mechanical joints expose their constituent stock constraints\&. An explicitly selected application closure reports "MechanicalJoint"\&. Backend writes apply to the current allocation\&. \fBJoint\fP attributes remain authoritative and may reapply settings on simulation steps or rebuilds; use attributes for persistent tuning\&. "
+.ti -1c
+.RI "class \fBChipmunkFactories\fP"
+.br
+.RI "Factories for exact Chipmunk constraints\&. "
+.ti -1c
+.RI "class \fBChipmunkSpace\fP"
+.br
+.RI "Checked access to the current Chipmunk space of a layer\&. Obtain through pdg\&.chipmunk\&.getSpace()\&. Each call resolves the retained layer's current space\&. A disposed layer throws\&. Layer relocation follows its new space\&. Ordinary Scene/layer updates advance simulation; calling \fBstep()\fP also advances it\&. "
 .ti -1c
 .RI "struct \fBClassTagCallback\fP"
 .br
@@ -217,10 +197,6 @@ pdg
 .RI "struct \fBColliderContactEvent\fP"
 .br
 .RI "\fBColliderContactEvent\fP\&. "
-.ti -1c
-.RI "struct \fBColliderContactEventCallback\fP"
-.br
-.RI "\fBColliderContactEventCallback\fP\&. "
 .ti -1c
 .RI "struct \fBColliderFilterCallback\fP"
 .br
@@ -274,6 +250,10 @@ pdg
 .br
 .RI "\fBDeviceOrientation\fP\&. "
 .ti -1c
+.RI "struct \fBDisposeCallback\fP"
+.br
+.RI "\fBDisposeCallback\fP\&. "
+.ti -1c
 .RI "class \fBDrawing\fP"
 .br
 .RI "Container for drawing elements (lines, shapes, images, text) that can be rendered to a \fBPort\fP\&. "
@@ -285,6 +265,9 @@ pdg
 .RI "struct \fBEasingFunction\fP"
 .br
 .RI "A PDG easing constant identifying a built-in easing function\&. "
+.ti -1c
+.RI "class \fBElementController\fP"
+.br
 .ti -1c
 .RI "class \fBElementRef\fP"
 .br
@@ -314,10 +297,6 @@ pdg
 .br
 .RI "\fBEventSubscription\fP\&. "
 .ti -1c
-.RI "struct \fBFABRIKResult\fP"
-.br
-.RI "\fBFABRIKResult\fP\&. "
-.ti -1c
 .RI "struct \fBFileFindData\fP"
 .br
 .RI "Native search handle\&. Obtain from findFirst and release using findClose\&. "
@@ -329,6 +308,14 @@ pdg
 .RI "class \fBFont\fP"
 .br
 .RI "font for text drawing and measuring (\fIGUI Only\fP) "
+.ti -1c
+.RI "class \fBGear\fP"
+.br
+.RI "A retained rotation coupling created with \fBpdg::gear()\fP\&. "
+.ti -1c
+.RI "struct \fBGearAttributes\fP"
+.br
+.RI "\fBGearAttributes\fP\&. "
 .ti -1c
 .RI "class \fBGraphicsManager\fP"
 .br
@@ -342,6 +329,37 @@ pdg
 .br
 .RI "Interface for any class which handles events\&. "
 .ti -1c
+.RI "class \fBIKController\fP"
+.br
+.ti -1c
+.RI "struct \fBIKOptions\fP"
+.br
+.RI "\fBIKOptions\fP\&. "
+.ti -1c
+.RI "struct \fBIKResult\fP"
+.br
+.RI "\fBIKResult\fP\&. "
+.ti -1c
+.RI "struct \fBIKSolverCallback\fP"
+.br
+.RI "\fBIKSolverCallback\fP\&. "
+.ti -1c
+.RI "struct \fBIKSolverInput\fP"
+.br
+.RI "\fBIKSolverInput\fP\&. "
+.ti -1c
+.RI "struct \fBIKSolverOutput\fP"
+.br
+.RI "\fBIKSolverOutput\fP\&. "
+.ti -1c
+.RI "class \fBIKTarget\fP"
+.br
+.RI "Animate a registered IK endpoint's desired position and orientation\&. Obtain through \fBPart::ik\fP\&. The \fBPart\fP owns its endpoint control; retained handles become inert when the \fBPart\fP is removed or no registered chain reaches it\&. Reading an absent association returns \fBIKTarget::NoIK\fP and never creates an IK chain\&. The default space is world (owning-layer coordinates)\&. Movement changes the endpoint target while preserving the chain's attachment offsets and lengths\&. Rotation controls endpoint orientation subject to the incoming \fBJoint\fP's limits\&. "
+.ti -1c
+.RI "struct \fBIKTargetSpace\fP"
+.br
+.RI "\fBIKTargetSpace\fP\&. "
+.ti -1c
 .RI "class \fBImage\fP"
 .br
 .RI "A bitmap image that can be blitted onto the screen\&. "
@@ -349,6 +367,94 @@ pdg
 .RI "class \fBImageStrip\fP"
 .br
 .RI "bitmap image containing a number of frames that can be blitted onto the screen "
+.ti -1c
+.RI "struct \fBInputActionOptions\fP"
+.br
+.RI "\fBInputActionOptions\fP\&. "
+.ti -1c
+.RI "struct \fBInputActionState\fP"
+.br
+.RI "\fBInputActionState\fP\&. "
+.ti -1c
+.RI "struct \fBInputBinding\fP"
+.br
+.RI "\fBInputBinding\fP\&. "
+.ti -1c
+.RI "struct \fBInputBounds\fP"
+.br
+.RI "\fBInputBounds\fP\&. "
+.ti -1c
+.RI "struct \fBInputCaptureOptions\fP"
+.br
+.RI "\fBInputCaptureOptions\fP\&. "
+.ti -1c
+.RI "struct \fBInputCaptureResult\fP"
+.br
+.RI "\fBInputCaptureResult\fP\&. "
+.ti -1c
+.RI "struct \fBInputConflict\fP"
+.br
+.RI "\fBInputConflict\fP\&. "
+.ti -1c
+.RI "class \fBInputContext\fP"
+.br
+.RI "Own action definitions and stable binding slots for an input context\&. Create through InputManager\&.createContext(name)\&. defineAction returns a numeric handle; bind, overrideBinding, updateBounds and resetOverrides return this\&. Context names must be unique; duplicate action or binding IDs throw TypeError\&. "
+.ti -1c
+.RI "struct \fBInputContextOptions\fP"
+.br
+.RI "\fBInputContextOptions\fP\&. "
+.ti -1c
+.RI "class \fBInputManager\fP"
+.br
+.RI "Resolve physical controls and virtual UI sources into named game actions\&. "
+.ti -1c
+.RI "struct \fBInputOverride\fP"
+.br
+.RI "\fBInputOverride\fP\&. "
+.ti -1c
+.RI "struct \fBInputOverrides\fP"
+.br
+.RI "\fBInputOverrides\fP\&. "
+.ti -1c
+.RI "struct \fBInputRecordedCancelEvent\fP"
+.br
+.RI "\fBInputRecordedCancelEvent\fP\&. "
+.ti -1c
+.RI "struct \fBInputRecordedCaptureEvent\fP"
+.br
+.RI "\fBInputRecordedCaptureEvent\fP\&. "
+.ti -1c
+.RI "struct \fBInputRecordedFrame\fP"
+.br
+.RI "\fBInputRecordedFrame\fP\&. "
+.ti -1c
+.RI "struct \fBInputRecordedSample\fP"
+.br
+.RI "\fBInputRecordedSample\fP\&. "
+.ti -1c
+.RI "struct \fBInputRecordedSampleEvent\fP"
+.br
+.RI "\fBInputRecordedSampleEvent\fP\&. "
+.ti -1c
+.RI "struct \fBInputReplayStatus\fP"
+.br
+.RI "\fBInputReplayStatus\fP\&. "
+.ti -1c
+.RI "struct \fBInputSample\fP"
+.br
+.RI "\fBInputSample\fP\&. "
+.ti -1c
+.RI "class \fBInputSnapshot\fP"
+.br
+.RI "Query an independent action snapshot without consuming state\&. state, pressed, held, released, axis and vector accept names or numeric action handles\&. advance is the only update boundary; polling never clears edges\&. "
+.ti -1c
+.RI "struct \fBInputStream\fP"
+.br
+.RI "\fBInputStream\fP\&. "
+.ti -1c
+.RI "struct \fBInputVector\fP"
+.br
+.RI "\fBInputVector\fP\&. "
 .ti -1c
 .RI "struct \fBInterfaceMetadata\fP"
 .br
@@ -362,21 +468,92 @@ pdg
 .br
 .RI "helper for drawing sprite overlays and add-on effects "
 .ti -1c
-.RI "struct \fBJiggleJointState\fP"
+.RI "class \fBJiggleAttributes\fP"
 .br
-.RI "\fBJiggleJointState\fP\&. "
+.RI "Configure desired-motion lag, tremor and imprecision on a joint coordinate\&. "
 .ti -1c
-.RI "struct \fBJiggleResult\fP"
+.RI "class \fBJoint\fP"
 .br
-.RI "\fBJiggleResult\fP\&. "
 .ti -1c
-.RI "struct \fBJiggleState\fP"
+.RI "class \fBJointAttributes\fP"
 .br
-.RI "\fBJiggleState\fP\&. "
 .ti -1c
-.RI "struct \fBJiggleTarget\fP"
+.RI "class \fBJointBreakCallback\fP"
 .br
-.RI "\fBJiggleTarget\fP\&. "
+.RI "\fBJointBreakCallback\fP\&. "
+.ti -1c
+.RI "struct \fBJointBreakInfo\fP"
+.br
+.RI "\fBJointBreakInfo\fP\&. "
+.ti -1c
+.RI "struct \fBJointChainIKResult\fP"
+.br
+.RI "\fBJointChainIKResult\fP\&. "
+.ti -1c
+.RI "struct \fBJointCoordinateSample\fP"
+.br
+.RI "\fBJointCoordinateSample\fP\&. "
+.ti -1c
+.RI "struct \fBJointDiagnostics\fP"
+.br
+.RI "\fBJointDiagnostics\fP\&. "
+.ti -1c
+.RI "struct \fBJointFrame\fP"
+.br
+.RI "\fBJointFrame\fP\&. "
+.ti -1c
+.RI "class \fBJointIKChain\fP"
+.br
+.ti -1c
+.RI "class \fBJointIKList\fP"
+.br
+.RI "\fBJointIKList\fP\&. "
+.ti -1c
+.RI "struct \fBJointIKOptions\fP"
+.br
+.RI "\fBJointIKOptions\fP\&. "
+.ti -1c
+.RI "class \fBJointIKReset\fP"
+.br
+.RI "\fBJointIKReset\fP\&. "
+.ti -1c
+.RI "class \fBJointIKSelect\fP"
+.br
+.RI "\fBJointIKSelect\fP\&. "
+.ti -1c
+.RI "struct \fBJointIKSolverSet\fP"
+.br
+.RI "\fBJointIKSolverSet\fP\&. "
+.ti -1c
+.RI "struct \fBJointIKTarget\fP"
+.br
+.RI "\fBJointIKTarget\fP\&. "
+.ti -1c
+.RI "class \fBJointMotionAttributes\fP"
+.br
+.ti -1c
+.RI "class \fBJointResponseCallback\fP"
+.br
+.RI "\fBJointResponseCallback\fP\&. "
+.ti -1c
+.RI "struct \fBJointSegmentDefinition\fP"
+.br
+.RI "\fBJointSegmentDefinition\fP\&. "
+.ti -1c
+.RI "struct \fBJointSlotDefinition\fP"
+.br
+.RI "\fBJointSlotDefinition\fP\&. "
+.ti -1c
+.RI "struct \fBJointSolverInfo\fP"
+.br
+.RI "\fBJointSolverInfo\fP\&. "
+.ti -1c
+.RI "class \fBJointSolvers\fP"
+.br
+.ti -1c
+.RI "struct \fBJointState\fP"
+.br
+.RI "\fBJointState\fP\&. "
 .ti -1c
 .RI "struct \fBJSONValue\fP"
 .br
@@ -398,6 +575,9 @@ pdg
 .br
 .RI "\fBKeyPressEventCallback\fP\&. "
 .ti -1c
+.RI "class \fBLayerGroup\fP"
+.br
+.ti -1c
 .RI "class \fBLogManager\fP"
 .br
 .RI "used for doing logging with variable debug levels "
@@ -405,6 +585,10 @@ pdg
 .RI "class \fBMemBlock\fP"
 .br
 .RI "Hold native memory for exchange between PDG APIs\&. "
+.ti -1c
+.RI "struct \fBMorphPreparationOptions\fP"
+.br
+.RI "\fBMorphPreparationOptions\fP\&. "
 .ti -1c
 .RI "struct \fBMouseEvent\fP"
 .br
@@ -414,21 +598,21 @@ pdg
 .br
 .RI "\fBMouseEventCallback\fP\&. "
 .ti -1c
-.RI "struct \fBMouseTrackingEvent\fP"
-.br
-.RI "Browser mouse tracking payload; the native V8 converter does not deliver these events\&. "
-.ti -1c
-.RI "struct \fBMouseTrackingEventCallback\fP"
-.br
-.RI "\fBMouseTrackingEventCallback\fP\&. "
-.ti -1c
 .RI "struct \fBNativeEventCallback\fP"
 .br
 .RI "\fBNativeEventCallback\fP\&. "
 .ti -1c
+.RI "struct \fBNativeWebTransportTLSOptions\fP"
+.br
+.RI "\fBNativeWebTransportTLSOptions\fP\&. "
+.ti -1c
 .RI "struct \fBNetAcceptCallback\fP"
 .br
 .RI "\fBNetAcceptCallback\fP\&. "
+.ti -1c
+.RI "struct \fBNetCertificateHash\fP"
+.br
+.RI "\fBNetCertificateHash\fP\&. "
 .ti -1c
 .RI "class \fBNetClient\fP"
 .br
@@ -482,6 +666,18 @@ pdg
 .br
 .RI "\fBNetworkError\fP\&. "
 .ti -1c
+.RI "struct \fBNetworkListenerAddress\fP"
+.br
+.RI "\fBNetworkListenerAddress\fP\&. "
+.ti -1c
+.RI "struct \fBNetworkListenerOptions\fP"
+.br
+.RI "\fBNetworkListenerOptions\fP\&. "
+.ti -1c
+.RI "struct \fBNetworkListeners\fP"
+.br
+.RI "\fBNetworkListeners\fP\&. "
+.ti -1c
 .RI "struct \fBNetworkMessage\fP"
 .br
 .RI "\fBNetworkMessage\fP\&. "
@@ -493,6 +689,18 @@ pdg
 .RI "struct \fBNetworkSocket\fP"
 .br
 .RI "\fBNetworkSocket\fP\&. "
+.ti -1c
+.RI "struct \fBNetworkTLSOptions\fP"
+.br
+.RI "\fBNetworkTLSOptions\fP\&. "
+.ti -1c
+.RI "struct \fBNodeNetworkSocket\fP"
+.br
+.RI "\fBNodeNetworkSocket\fP\&. "
+.ti -1c
+.RI "struct \fBNodeTLSConnectionOptions\fP"
+.br
+.RI "\fBNodeTLSConnectionOptions\fP\&. "
 .ti -1c
 .RI "class \fBOffset\fP"
 .br
@@ -506,9 +714,21 @@ pdg
 .br
 .RI "An independently animated part owned by a \fBSprite\fP\&. "
 .ti -1c
-.RI "struct \fBPartFABRIKOptions\fP"
+.RI "struct \fBPartDrawingTwistSample\fP"
 .br
-.RI "\fBPartFABRIKOptions\fP\&. "
+.RI "\fBPartDrawingTwistSample\fP\&. "
+.ti -1c
+.RI "struct \fBPartDrawingUpdate\fP"
+.br
+.RI "\fBPartDrawingUpdate\fP\&. "
+.ti -1c
+.RI "struct \fBPartDrawingUpdateCallback\fP"
+.br
+.RI "\fBPartDrawingUpdateCallback\fP\&. "
+.ti -1c
+.RI "struct \fBPartDrawingUpdateOptions\fP"
+.br
+.RI "\fBPartDrawingUpdateOptions\fP\&. "
 .ti -1c
 .RI "class \fBParticle\fP"
 .br
@@ -518,10 +738,6 @@ pdg
 .br
 .RI "\fBParticleBreakEvent\fP\&. "
 .ti -1c
-.RI "struct \fBParticleBreakEventCallback\fP"
-.br
-.RI "\fBParticleBreakEventCallback\fP\&. "
-.ti -1c
 .RI "class \fBParticleEmitter\fP"
 .br
 .RI "A configurable point source of independent particles\&. "
@@ -529,22 +745,6 @@ pdg
 .RI "struct \fBParticleTrailOptions\fP"
 .br
 .RI "\fBParticleTrailOptions\fP\&. "
-.ti -1c
-.RI "struct \fBPartJiggleJointOptions\fP"
-.br
-.RI "\fBPartJiggleJointOptions\fP\&. "
-.ti -1c
-.RI "struct \fBPartJiggleKick\fP"
-.br
-.RI "\fBPartJiggleKick\fP\&. "
-.ti -1c
-.RI "struct \fBPartJiggleOptions\fP"
-.br
-.RI "\fBPartJiggleOptions\fP\&. "
-.ti -1c
-.RI "struct \fBPartJiggleSettings\fP"
-.br
-.RI "\fBPartJiggleSettings\fP\&. "
 .ti -1c
 .RI "class \fBPhysicsBody\fP"
 .br
@@ -554,13 +754,16 @@ pdg
 .br
 .RI "\fBPhysicsBodyState\fP\&. "
 .ti -1c
-.RI "class \fBPhysicsConstraint\fP"
-.br
-.RI "A retained physical relationship between any two \fBPhysicsBody\fP owners\&. "
-.ti -1c
 .RI "struct \fBPhysicsDriveState\fP"
 .br
 .RI "\fBPhysicsDriveState\fP\&. "
+.ti -1c
+.RI "class \fBPhysicsScript\fP"
+.br
+.RI "Record physical body actions relative to an animation script\&. Records body mutations without reading or creating a live \fBPhysicsBody\fP\&. At playback, commands resolve the current body of the \fBSprite\fP, \fBPart\fP or \fBParticle\fP receiving them\&. A missing \fBPart\fP or NoPhysics makes commands inert\&. A body created or replaced before a later command is resolved at that later command\&. "
+.ti -1c
+.RI "class \fBPivotMotionAttributes\fP"
+.br
 .ti -1c
 .RI "class \fBPoint\fP"
 .br
@@ -578,17 +781,13 @@ pdg
 .br
 .RI "\fBPortDrawEvent\fP\&. "
 .ti -1c
-.RI "struct \fBPortDrawEventCallback\fP"
-.br
-.RI "\fBPortDrawEventCallback\fP\&. "
-.ti -1c
 .RI "struct \fBPortResizeEvent\fP"
 .br
 .RI "\fBPortResizeEvent\fP\&. "
 .ti -1c
-.RI "struct \fBPortResizeEventCallback\fP"
+.RI "struct \fBProceduralBoneOptions\fP"
 .br
-.RI "\fBPortResizeEventCallback\fP\&. "
+.RI "\fBProceduralBoneOptions\fP\&. "
 .ti -1c
 .RI "class \fBQuad\fP"
 .br
@@ -601,6 +800,26 @@ pdg
 .RI "class \fBResourceManager\fP"
 .br
 .RI "used for loading resources "
+.ti -1c
+.RI "struct \fBRigBoneDefinition\fP"
+.br
+.RI "\fBRigBoneDefinition\fP\&. "
+.ti -1c
+.RI "struct \fBRigBoneOptions\fP"
+.br
+.RI "\fBRigBoneOptions\fP\&. "
+.ti -1c
+.RI "struct \fBRigObjectPose\fP"
+.br
+.RI "\fBRigObjectPose\fP\&. "
+.ti -1c
+.RI "struct \fBRigPhysicsDriveOptions\fP"
+.br
+.RI "\fBRigPhysicsDriveOptions\fP\&. "
+.ti -1c
+.RI "struct \fBRigPhysicsDriveSettings\fP"
+.br
+.RI "\fBRigPhysicsDriveSettings\fP\&. "
 .ti -1c
 .RI "class \fBRotatedRect\fP"
 .br
@@ -621,10 +840,6 @@ pdg
 .RI "struct \fBScrollWheelEvent\fP"
 .br
 .RI "\fBScrollWheelEvent\fP\&. "
-.ti -1c
-.RI "struct \fBScrollWheelEventCallback\fP"
-.br
-.RI "\fBScrollWheelEventCallback\fP\&. "
 .ti -1c
 .RI "struct \fBSerializableFactory\fP"
 .br
@@ -654,9 +869,20 @@ pdg
 .br
 .RI "\fBShutdownEventCallback\fP\&. "
 .ti -1c
+.RI "class \fBSlideAttributes\fP"
+.br
+.ti -1c
 .RI "class \fBSound\fP"
 .br
 .RI "handles both short sounds and music (\fIGUI Only\fP) "
+.ti -1c
+.RI "class \fBSoundEmitter\fP"
+.br
+.RI "An independent sound voice that participates in animation and scripts\&. "
+.ti -1c
+.RI "struct \fBSoundEmitterDefinition\fP"
+.br
+.RI "\fBSoundEmitterDefinition\fP\&. "
 .ti -1c
 .RI "struct \fBSoundEvent\fP"
 .br
@@ -665,6 +891,10 @@ pdg
 .RI "struct \fBSoundEventCallback\fP"
 .br
 .RI "\fBSoundEventCallback\fP\&. "
+.ti -1c
+.RI "class \fBSoundGroup\fP"
+.br
+.RI "Named hierarchical gain, mute, pause, and animated fades\&. "
 .ti -1c
 .RI "class \fBSoundManager\fP"
 .br
@@ -690,10 +920,6 @@ pdg
 .br
 .RI "\fBSpriteBreakEvent\fP\&. "
 .ti -1c
-.RI "struct \fBSpriteBreakEventCallback\fP"
-.br
-.RI "\fBSpriteBreakEventCallback\fP\&. "
-.ti -1c
 .RI "struct \fBSpriteCollisionEvent\fP"
 .br
 .RI "\fBSpriteCollisionEvent\fP\&. "
@@ -705,6 +931,14 @@ pdg
 .RI "struct \fBSpriteDrawCallback\fP"
 .br
 .RI "\fBSpriteDrawCallback\fP\&. "
+.ti -1c
+.RI "struct \fBSpriteIKTargetEvent\fP"
+.br
+.RI "\fBSpriteIKTargetEvent\fP\&. "
+.ti -1c
+.RI "struct \fBSpriteIKTargetEventCallback\fP"
+.br
+.RI "\fBSpriteIKTargetEventCallback\fP\&. "
 .ti -1c
 .RI "class \fBSpriteLayer\fP"
 .br
@@ -730,13 +964,9 @@ pdg
 .br
 .RI "\fBSpriteTouchEvent\fP\&. "
 .ti -1c
-.RI "struct \fBSpriteTouchEventCallback\fP"
-.br
-.RI "\fBSpriteTouchEventCallback\fP\&. "
-.ti -1c
 .RI "struct \fBSpriteTouchNotification\fP"
 .br
-.RI "Touch convenience handlers expose the touched sprite, layer and touch type\&. "
+.RI "Convenience handlers expose full pointer data in graphical runtimes and the Sprite/layer identity summary in headless Node\&. "
 .ti -1c
 .RI "struct \fBSpriteTouchNotificationCallback\fP"
 .br
@@ -746,17 +976,17 @@ pdg
 .br
 .RI "\fBSpriteTriggerEvent\fP\&. "
 .ti -1c
-.RI "struct \fBSpriteTriggerEventCallback\fP"
+.RI "struct \fBStaggerOptions\fP"
 .br
-.RI "\fBSpriteTriggerEventCallback\fP\&. "
+.RI "\fBStaggerOptions\fP\&. "
 .ti -1c
-.RI "struct \fBStartupEvent\fP"
+.RI "struct \fBTileDrawCallback\fP"
 .br
-.RI "\fBStartupEvent\fP\&. "
+.RI "\fBTileDrawCallback\fP\&. "
 .ti -1c
-.RI "struct \fBStartupEventCallback\fP"
+.RI "struct \fBTileDrawContext\fP"
 .br
-.RI "\fBStartupEventCallback\fP\&. "
+.RI "\fBTileDrawContext\fP\&. "
 .ti -1c
 .RI "struct \fBTileInfo\fP"
 .br
@@ -790,6 +1020,14 @@ pdg
 .br
 .RI "Animate a collection of targets with one script clock\&. "
 .ti -1c
+.RI "struct \fBTwistArmDrawing\fP"
+.br
+.RI "\fBTwistArmDrawing\fP\&. "
+.ti -1c
+.RI "struct \fBTwistArmDrawingOptions\fP"
+.br
+.RI "\fBTwistArmDrawingOptions\fP\&. "
+.ti -1c
 .RI "class \fBVector\fP"
 .br
 .RI "vector (magnitude and direction) within a 2D coordinate system\&. "
@@ -806,6 +1044,10 @@ pdg
 .br
 .RI "Test sampled animation metadata for a tag\&. "
 .ti -1c
+.RI "\fBJointAttributes\fP \fBarmJoint\fP (\fBPoint\fP arm, \fBPivotMotionAttributes\fP motion=undefined, \fBPoint\fP anchorA=undefined, number mountingAngle=undefined)"
+.br
+.RI "Pivot an arm at A while keeping B rigidly oriented to its connector\&. "
+.ti -1c
 .RI "\fBcaptureConsole\fP ()"
 .br
 .ti -1c
@@ -821,6 +1063,9 @@ pdg
 .RI "free all the memory used by a \fBpdg\&.SpriteLayer\fP or \fBpdg\&.TileLayer\fP "
 .ti -1c
 .RI "\fBDrawing\fP \fBcreateDrawing\fP ()"
+.br
+.ti -1c
+.RI "\fBSpriteLayer\fP \fBcreateHexLayer\fP (\fBPort\fP port=null)"
 .br
 .ti -1c
 .RI "\fBISerializable\fP \fBcreateSerializableObject\fP (\fBSerializableImplementation\fP obj, uint classTag)"
@@ -850,6 +1095,10 @@ pdg
 .br
 .RI "create a new \fBTileLayer\fP attached to a particular port "
 .ti -1c
+.RI "\fBTwistArmDrawing\fP \fBcreateTwistArmDrawing\fP (\fBSprite\fP sprite, \fBTwistArmDrawingOptions\fP options=undefined)"
+.br
+.RI "Create stylized forearm and hand artwork that responds to axial twist\&. "
+.ti -1c
 .RI "\fBdebug\fP (string msg)"
 .br
 .ti -1c
@@ -867,9 +1116,16 @@ pdg
 .RI "\fBfatal\fP (string msg)"
 .br
 .ti -1c
+.RI "\fBJointAttributes\fP \fBfixedJoint\fP (\fBPoint\fP offset=undefined, number angle=undefined)"
+.br
+.RI "Lock relative translation and orientation\&. "
+.ti -1c
 .RI "\fBfs\fP"
 .br
 .RI "the singleton instance of the \fBFileManager\fP "
+.ti -1c
+.RI "\fBGear\fP \fBgear\fP (\fBAnimated\fP source, \fBAnimated\fP target, \fBGearAttributes\fP options=undefined)"
+.br
 .ti -1c
 .RI "\fBgetConfigManager\fP"
 .br
@@ -902,6 +1158,9 @@ pdg
 .RI "\fBgetGraphicsManager\fP"
 .br
 .RI "get the singleton instance of the \fBGraphicsManager\fP used by the pdg framework "
+.ti -1c
+.RI "\fBInputManager\fP \fBgetInputManager\fP ()"
+.br
 .ti -1c
 .RI "\fBInterfaceMetadata\fP \fBgetInterfaceMetadata\fP (string interfaceName=undefined, string memberName=undefined)"
 .br
@@ -942,6 +1201,18 @@ pdg
 .RI "\fBgfx\fP"
 .br
 .RI "the singleton instance of the \fBGraphicsManager\fP "
+.ti -1c
+.RI "\fBJointAttributes\fP \fBgrooveJoint\fP (\fBPoint\fP start, \fBVector\fP direction, number length, \fBPoint\fP anchorB=undefined, \fBSlideAttributes\fP travel=undefined, \fBPivotMotionAttributes\fP motion=undefined)"
+.br
+.RI "Permit track travel on A and independent rotation at B\&. "
+.ti -1c
+.RI "\fBJointAttributes\fP \fBgrooveSwivelJoint\fP (number connectorLength, \fBPoint\fP start, \fBVector\fP direction, number trackLength, \fBPoint\fP anchorB=undefined, \fBSlideAttributes\fP travel=undefined, \fBPivotMotionAttributes\fP motionA=undefined, \fBPivotMotionAttributes\fP motionB=undefined)"
+.br
+.RI "Connect an A-side track to B with a fixed-length connector hinged at both ends\&. "
+.ti -1c
+.RI "\fBJointAttributes\fP \fBhingeJoint\fP (\fBPoint\fP anchorA=undefined, \fBPoint\fP anchorB=undefined, \fBPivotMotionAttributes\fP motion=undefined, number referenceAngle=undefined)"
+.br
+.RI "Permit rotation about coincident body-local anchors\&. "
 .ti -1c
 .RI "\fBidle\fP ()"
 .br
@@ -988,6 +1259,9 @@ pdg
 .RI "\fBopenDebugger\fP ()"
 .br
 .ti -1c
+.RI "array \fBprepareMorph\fP (array polygons, \fBMorphPreparationOptions\fP options=undefined)"
+.br
+.ti -1c
 .RI "\fBquit\fP ()"
 .br
 .ti -1c
@@ -1014,12 +1288,30 @@ pdg
 .RI "\fBsetSerializationDebugMode\fP (boolean debugMode)"
 .br
 .ti -1c
+.RI "\fBJointAttributes\fP \fBslideJoint\fP (\fBVector\fP axis, \fBSlideAttributes\fP motion=undefined, \fBPoint\fP origin=undefined, number angle=undefined)"
+.br
+.RI "Permit translation along an attached axis while preserving orientation\&. "
+.ti -1c
+.RI "\fBJointAttributes\fP \fBslideSwivelJoint\fP (\fBSlideAttributes\fP extension, \fBPoint\fP anchorA=undefined, \fBPoint\fP anchorB=undefined, \fBPivotMotionAttributes\fP motionA=undefined, \fBPivotMotionAttributes\fP motionB=undefined)"
+.br
+.RI "Connect two anchors with a telescoping connector hinged at both ends\&. "
+.ti -1c
 .RI "\fBsnd\fP"
 .br
 .RI "the singleton instance of the \fBSoundManager\fP "
 .ti -1c
+.RI "\fBIKSolverOutput\fP \fBsolverCCDIK\fP (\fBIKSolverInput\fP input)"
+.br
+.ti -1c
+.RI "\fBIKSolverOutput\fP \fBsolverFABRIK\fP (\fBIKSolverInput\fP input)"
+.br
+.ti -1c
 .RI "\fBsrand\fP (uint seed)"
 .br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBswivelJoint\fP (number length, \fBPoint\fP anchorA=undefined, \fBPoint\fP anchorB=undefined, \fBPivotMotionAttributes\fP motionA=undefined, \fBPivotMotionAttributes\fP motionB=undefined)"
+.br
+.RI "Connect two anchors with a positive fixed-length connector hinged at both ends\&. "
 .ti -1c
 .RI "\fBtm\fP"
 .br
@@ -1050,9 +1342,6 @@ pdg
 .RI "const \fBaction_AnimationLoop\fP = 8"
 .br
 .RI "eventType_SpriteAnimate action: a sprite animation has completed and is looping back to the start "
-.ti -1c
-.RI "const \fBaction_AnimationPhysicsRecoveryComplete\fP = 17"
-.br
 .ti -1c
 .RI "const \fBaction_AnimationStart\fP = 44"
 .br
@@ -1093,6 +1382,12 @@ pdg
 .br
 .RI "eventType_SpriteAnimate action: a sprite fade-out has completed "
 .ti -1c
+.RI "const \fBaction_IKTargetObstructed\fP = 19"
+.br
+.ti -1c
+.RI "const \fBaction_IKTargetReached\fP = 18"
+.br
+.ti -1c
 .RI "const \fBaction_JointBreak\fP = 13"
 .br
 .ti -1c
@@ -1128,6 +1423,9 @@ pdg
 .br
 .RI "eventType_SpriteLayer action: about to render a particular \fBSpriteLayer\fP "
 .ti -1c
+.RI "const \fBaction_RigPhysicsRecoveryComplete\fP = 17"
+.br
+.ti -1c
 .RI "const \fBall_events\fP = 0"
 .br
 .RI "a special catch-all for events that weren't handled by specific event handlers "
@@ -1151,21 +1449,6 @@ pdg
 .br
 .ti -1c
 .RI "const \fBanimate_Unidirectional\fP = 0"
-.br
-.ti -1c
-.RI "const \fBanimationBinding_Box\fP = 2"
-.br
-.ti -1c
-.RI "const \fBanimationBinding_Image\fP = 0"
-.br
-.ti -1c
-.RI "const \fBanimationBinding_Point\fP = 1"
-.br
-.ti -1c
-.RI "const \fBanimationBody_Dynamic\fP = 0"
-.br
-.ti -1c
-.RI "const \fBanimationBody_Kinematic\fP = 1"
 .br
 .ti -1c
 .RI "const \fBanimationDebug_All\fP = 7"
@@ -1202,24 +1485,6 @@ pdg
 .br
 .ti -1c
 .RI "const \fBanimationIK_Stretch\fP = 1"
-.br
-.ti -1c
-.RI "const \fBanimationPhysics_Driven\fP = 2"
-.br
-.ti -1c
-.RI "const \fBanimationPhysics_Dynamic\fP = 1"
-.br
-.ti -1c
-.RI "const \fBanimationPhysics_Kinematic\fP = 0"
-.br
-.ti -1c
-.RI "const \fBanimationPhysics_Mixed\fP = 3"
-.br
-.ti -1c
-.RI "const \fBanimationRoot_Fixed\fP = 0"
-.br
-.ti -1c
-.RI "const \fBanimationRoot_Follow\fP = 1"
 .br
 .ti -1c
 .RI "const \fBanimationSource_Clip\fP = 0"
@@ -1320,6 +1585,9 @@ pdg
 .br
 .ti -1c
 .RI "\fBConfigManager\fP \fBcfg\fP"
+.br
+.ti -1c
+.RI "\fBChipmunkFactories\fP \fBchipmunk\fP"
 .br
 .ti -1c
 .RI "const \fBcollide_AlphaChannel\fP = 4"
@@ -1513,11 +1781,11 @@ pdg
 .ti -1c
 .RI "const \fBeventType_MouseEnter\fP = 22"
 .br
-.RI "the user moved the mouse into a tracking area (\fINOT IMPLEMENTED\fP) "
+.RI "Reserved raw event for the mouse pointer entering a port\&. "
 .ti -1c
 .RI "const \fBeventType_MouseLeave\fP = 23"
 .br
-.RI "the user moved the mouse out of a tracking area (\fINOT IMPLEMENTED\fP) "
+.RI "The mouse pointer leaves a port's window\&. "
 .ti -1c
 .RI "const \fBeventType_MouseMove\fP = 9"
 .br
@@ -1538,6 +1806,10 @@ pdg
 .RI "const \fBeventType_PortResized\fP = 15"
 .br
 .RI "a port was resized "
+.ti -1c
+.RI "const \fBeventType_QuitRequest\fP = 29"
+.br
+.RI "Let the application handle a user request to quit before shutdown\&. "
 .ti -1c
 .RI "const \fBeventType_ScrollWheel\fP = 16"
 .br
@@ -1688,24 +1960,23 @@ pdg
 .ti -1c
 .RI "const \fBinit_AppendToExisting\fP = 2"
 .br
+.RI "if an existing file is present, append to it "
 .ti -1c
 .RI "const \fBinit_CreateUniqueNewFile\fP = 0"
 .br
+.RI "append a timestamp to the base name to ensure a unique log files is created "
 .ti -1c
 .RI "const \fBinit_OverwriteExisting\fP = 1"
 .br
+.RI "if an existing file is present, overwrite it "
 .ti -1c
 .RI "const \fBinit_StdErr\fP = 4"
 .br
+.RI "don't create a file, send log output to stderr "
 .ti -1c
 .RI "const \fBinit_StdOut\fP = 3"
 .br
-.ti -1c
-.RI "const \fBjiggleMode_Chain\fP = 0"
-.br
-.ti -1c
-.RI "const \fBjiggleMode_IKTarget\fP = 1"
-.br
+.RI "don't create a file, send log output to stdout "
 .ti -1c
 .RI "const \fBkey_Backspace\fP = 8"
 .br
@@ -1905,6 +2176,9 @@ pdg
 .RI "const \fBmatchTargetAndSize\fP = 3"
 .br
 .ti -1c
+.RI "\fBAnimationRig\fP \fBNoRig\fP"
+.br
+.ti -1c
 .RI "const \fBpartId_None\fP = 4294967295"
 .br
 .ti -1c
@@ -1967,6 +2241,39 @@ pdg
 .RI "const \fBrgtTop\fP = 1"
 .br
 .ti -1c
+.RI "const \fBrigBody_Dynamic\fP = 0"
+.br
+.ti -1c
+.RI "const \fBrigBody_Kinematic\fP = 1"
+.br
+.ti -1c
+.RI "const \fBrigObject_Box\fP = 2"
+.br
+.ti -1c
+.RI "const \fBrigObject_Image\fP = 0"
+.br
+.ti -1c
+.RI "const \fBrigObject_Point\fP = 1"
+.br
+.ti -1c
+.RI "const \fBrigPhysics_Driven\fP = 2"
+.br
+.ti -1c
+.RI "const \fBrigPhysics_Dynamic\fP = 1"
+.br
+.ti -1c
+.RI "const \fBrigPhysics_Kinematic\fP = 0"
+.br
+.ti -1c
+.RI "const \fBrigPhysics_Mixed\fP = 3"
+.br
+.ti -1c
+.RI "const \fBrigRoot_Fixed\fP = 0"
+.br
+.ti -1c
+.RI "const \fBrigRoot_Follow\fP = 1"
+.br
+.ti -1c
 .RI "const \fBrotationDirection_AsSpecified\fP = 0"
 .br
 .ti -1c
@@ -2008,7 +2315,7 @@ pdg
 .ti -1c
 .RI "const \fBser_Full\fP = 18431"
 .br
-.RI "sprite layer serialization mode for recreating layer "
+.RI "Serialize the state needed to recreate a sprite layer\&. "
 .ti -1c
 .RI "const \fBser_HelperObjs\fP = 8192"
 .br
@@ -2064,6 +2371,15 @@ pdg
 .RI "\fBSoundManager\fP \fBsnd\fP"
 .br
 .ti -1c
+.RI "const \fBsoundClock_Manual\fP = 2"
+.br
+.ti -1c
+.RI "const \fBsoundClock_Real\fP = 0"
+.br
+.ti -1c
+.RI "const \fBsoundClock_Scene\fP = 1"
+.br
+.ti -1c
 .RI "const \fBsoundEvent_DonePlaying\fP = 0"
 .br
 .RI "sound event type for completion of a sound "
@@ -2075,6 +2391,36 @@ pdg
 .RI "const \fBsoundEvent_Looping\fP = 1"
 .br
 .RI "sound event type for a sound finishing and starting over "
+.ti -1c
+.RI "const \fBsoundPause_Automatic\fP = 0"
+.br
+.ti -1c
+.RI "const \fBsoundPause_ContinuePlayback\fP = 1"
+.br
+.ti -1c
+.RI "const \fBsoundPause_WithScene\fP = 2"
+.br
+.ti -1c
+.RI "const \fBsoundSpatial_Screen\fP = 0"
+.br
+.ti -1c
+.RI "const \fBsoundSpatial_World\fP = 1"
+.br
+.ti -1c
+.RI "const \fBsoundState_Failed\fP = 4"
+.br
+.ti -1c
+.RI "const \fBsoundState_Paused\fP = 3"
+.br
+.ti -1c
+.RI "const \fBsoundState_Playing\fP = 2"
+.br
+.ti -1c
+.RI "const \fBsoundState_Starting\fP = 1"
+.br
+.ti -1c
+.RI "const \fBsoundState_Stopped\fP = 0"
+.br
 .ti -1c
 .RI "const \fBspline_Cardinal\fP = 2"
 .br
@@ -2145,6 +2491,9 @@ pdg
 .RI "const \fBtouch_MouseLeave\fP = 21"
 .br
 .ti -1c
+.RI "const \fBtouch_MouseMove\fP = 25"
+.br
+.ti -1c
 .RI "const \fBtouch_MouseUp\fP = 23"
 .br
 .ti -1c
@@ -2175,1218 +2524,15 @@ pdg
 .RI "const \fBtype_Rect\fP = 4"
 .br
 .ti -1c
+.RI "const \fBtype_SoundEmitter\fP = 12"
+.br
+.ti -1c
 .RI "const \fBtype_Spline\fP = 2"
 .br
 .ti -1c
 .RI "const \fBtype_Text\fP = 11"
 .br
 .in -1c
-.SH "Class Documentation"
-.PP 
-.SH "struct pdg::AnimationDrawableCallback"
-.PP 
-Choose artwork during rendering\&. Return \fBDrawing\fP or null; undefined and Promises are invalid\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(context)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fR\fBDrawing\fP\fP or \fRnull\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter context: \fBAnimationDrawableContext\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::AnimationEvaluator"
-.PP 
-Observe the playback target and return a boolean\&. Promises and nonboolean results are invalid\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(context)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter context: \fBAnimationEvaluationContext\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::AnimationEventHandler"
-.PP 
-Receives a lifecycle notification after the scheduler publishes its state\&. Return value is ignored\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRvoid\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBAnimationEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::AnimationHelperCallback"
-.PP 
-\fBAnimationHelperCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(animated,deltaSeconds)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter animated: \fR\fBAnimated\fP\fP\&. Parameter deltaSeconds: \fRnumber\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::AnimationModifierCallback"
-.PP 
-\fBAnimationModifierCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(pose,context)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRundefined\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter pose: \fBAnimationPoseView\fP\&. Parameter context: \fBAnimationModifierContext\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::CameraZoomEventCallback"
-.PP 
-\fBCameraZoomEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBCameraZoomEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::ClassTagCallback"
-.PP 
-\fBClassTagCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback()\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRnumber\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. 
-.RE
-.PP
-
-.SH "struct pdg::ColliderContactCallback"
-.PP 
-\fBColliderContactCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(contact)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRvoid\fP\&. Parameter contact: \fBColliderContact\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::ColliderContactEventCallback"
-.PP 
-\fBColliderContactEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBColliderContactEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::ColliderFilterCallback"
-.PP 
-\fBColliderFilterCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(collider,other)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter collider: \fR\fBCollider\fP\fP\&. Parameter other: \fR\fBCollider\fP\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::CollisionQueryPredicate"
-.PP 
-\fBCollisionQueryPredicate\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. Lifetime: Synchronous; do not mutate geometry or scene membership, advance scenes, or recursively query\&.\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(collider)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. Parameter collider: \fR\fBCollider\fP\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::DeserializeCallback"
-.PP 
-\fBDeserializeCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(deserializer)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRvoid\fP\&. Parameter deserializer: \fR\fBDeserializer\fP\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::EasingCallback"
-.PP 
-\fBEasingCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(elapsed,begin,change,duration)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRnumber\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter elapsed: \fRnumber\fP\&. Parameter begin: \fRnumber\fP\&. Parameter change: \fRnumber\fP\&. Parameter duration: \fRnumber\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::EventCallback"
-.PP 
-\fBEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::KeyEventCallback"
-.PP 
-\fBKeyEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBKeyEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::KeyPressEventCallback"
-.PP 
-\fBKeyPressEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBKeyPressEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::MouseEventCallback"
-.PP 
-\fBMouseEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBMouseEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::MouseTrackingEventCallback"
-.PP 
-\fBMouseTrackingEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBMouseTrackingEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::NativeEventCallback"
-.PP 
-\fBNativeEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::NetAcceptCallback"
-.PP 
-\fBNetAcceptCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(connection)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter connection: \fR\fBNetConnection\fP\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::NetClientErrorCallback"
-.PP 
-\fBNetClientErrorCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(error,endpoint)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRvoid\fP\&. Parameter error: \fBNetworkError\fP\&. Parameter endpoint: \fR\fBNetClient\fP\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::NetCloseCallback"
-.PP 
-\fBNetCloseCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(connection)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRvoid\fP\&. Parameter connection: \fR\fBNetConnection\fP\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::NetConnectCallback"
-.PP 
-\fBNetConnectCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(connection)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRvoid\fP\&. Parameter connection: \fR\fBNetConnection\fP\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::NetMessageCallback"
-.PP 
-\fBNetMessageCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(message,connection,transport)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRvoid\fP\&. Parameter message: \fBNetworkMessage\fP\&. Parameter connection: \fR\fBNetConnection\fP\fP\&. Parameter transport: \fR"tcp"\fP or \fR"udp"\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::NetServerErrorCallback"
-.PP 
-\fBNetServerErrorCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(error,endpoint)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRvoid\fP\&. Parameter error: \fBNetworkError\fP\&. Parameter endpoint: \fR\fBNetServer\fP\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::NetworkSocket"
-.PP 
-\fBNetworkSocket\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBExternal type\fP
-.RS 4
-\fRSocket\fP from \fRnode:net\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::ParticleBreakEventCallback"
-.PP 
-\fBParticleBreakEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBParticleBreakEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::PortDrawEventCallback"
-.PP 
-\fBPortDrawEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBPortDrawEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::PortResizeEventCallback"
-.PP 
-\fBPortResizeEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBPortResizeEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::ScrollWheelEventCallback"
-.PP 
-\fBScrollWheelEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBScrollWheelEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::SerializableFactory"
-.PP 
-A no-argument constructor returning an \fBISerializable\fP instance\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRnew\fP callback() 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fR\fBISerializable\fP\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::SerializeCallback"
-.PP 
-\fBSerializeCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(serializer)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRvoid\fP\&. Parameter serializer: \fR\fBSerializer\fP\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::SerializedSizeCallback"
-.PP 
-\fBSerializedSizeCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(serializer)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRnumber\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter serializer: \fR\fBSerializer\fP\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::ShutdownEventCallback"
-.PP 
-\fBShutdownEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBShutdownEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::SoundEventCallback"
-.PP 
-\fBSoundEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBSoundEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::SpriteAnimationEventCallback"
-.PP 
-\fBSpriteAnimationEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBSpriteAnimationEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::SpriteBreakEventCallback"
-.PP 
-\fBSpriteBreakEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBSpriteBreakEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::SpriteCollisionEventCallback"
-.PP 
-\fBSpriteCollisionEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBSpriteCollisionEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::SpriteDrawCallback"
-.PP 
-\fBSpriteDrawCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(sprite,port)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter sprite: \fR\fBSprite\fP\fP\&. Parameter port: \fR\fBPort\fP\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::SpriteLayerEventCallback"
-.PP 
-\fBSpriteLayerEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBSpriteLayerEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::SpriteRecoveryEventCallback"
-.PP 
-\fBSpriteRecoveryEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBSpriteRecoveryEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::SpriteTouchEventCallback"
-.PP 
-\fBSpriteTouchEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBSpriteTouchEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::SpriteTouchNotificationCallback"
-.PP 
-\fBSpriteTouchNotificationCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBSpriteTouchNotification\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::SpriteTriggerEventCallback"
-.PP 
-\fBSpriteTriggerEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBSpriteTriggerEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::StartupEventCallback"
-.PP 
-\fBStartupEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBStartupEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::TimerEventCallback"
-.PP 
-\fBTimerEventCallback\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRboolean\fP\&. 
-.RE
-.PP
-\fBNote\fP
-.RS 4
-Must return synchronously\&. Parameter event: \fBTimerEvent\fP\&. 
-.RE
-.PP
-
-.SH "struct pdg::TimerNotification"
-.PP 
-\fBTimerNotification\fP\&. 
-
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&. 
-.RE
-.PP
-\fBCall signature\fP
-.RS 4
-\fRcallback(event)\fP 
-.RE
-.PP
-\fBResult\fP
-.RS 4
-\fRvoid\fP\&. Parameter event: \fBTimerEvent\fP\&. 
-.RE
-.PP
-
 .SH "Function Documentation"
 .PP 
 .SS "boolean animationHasTag (\fBAnimationPose\fP pose, string object, string tag)"
@@ -3430,6 +2576,42 @@ const touching = pdg\&.animationHasTag(sprite\&.getAnimationPose(), 'hand', 'con
 References \fBanimationHasTag()\fP\&.
 .PP
 Referenced by \fBanimationHasTag()\fP\&.
+.SS "\fBJointAttributes\fP armJoint (\fBPoint\fP arm, \fBPivotMotionAttributes\fP motion = \fRundefined\fP, \fBPoint\fP anchorA = \fRundefined\fP, number mountingAngle = \fRundefined\fP)"
+
+.PP
+Pivot an arm at A while keeping B rigidly oriented to its connector\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIarm\fP Fixed connector vector in the frame after the pivot\&. 
+.br
+\fImotion\fP Copied coordinate response settings; defaults to unrestricted motion without response\&. 
+.br
+\fIanchorA\fP Center-to-attachment offset in body A’s local coordinates; defaults to zero\&. 
+.br
+\fImountingAngle\fP Clockwise mounting orientation at B in radians; defaults to zero\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A copied connection definition for \fBPhysicsBody::createJoint()\fP\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Invalid geometry or unsupported coordinate settings throw\&. No bodies are moved by a factory\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+mechanical_joints 
+.RE
+.PP
+
+.PP
+References \fBarmJoint()\fP\&.
+.PP
+Referenced by \fBarmJoint()\fP\&.
 .SS "captureConsole ()"
 
 .PP
@@ -3448,6 +2630,19 @@ Referenced by \fBcleanupLayer()\fP\&.
 References \fBcreateDrawing()\fP\&.
 .PP
 Referenced by \fBcreateDrawing()\fP\&.
+.SS "\fBSpriteLayer\fP createHexLayer (\fBPort\fP port = \fRnull\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRport:\fP \fR\fBPort\fP\fP or \fRnull\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBcreateHexLayer()\fP\&.
+.PP
+Referenced by \fBcreateHexLayer()\fP\&.
 .SS "\fBISerializable\fP createSerializableObject (\fBSerializableImplementation\fP obj, uint classTag)"
 
 .PP
@@ -3515,6 +2710,69 @@ create a new \fBTileLayer\fP attached to a particular port
 .RE
 .PP
 
+.SS "\fBTwistArmDrawing\fP createTwistArmDrawing (\fBSprite\fP sprite, \fBTwistArmDrawingOptions\fP options = \fRundefined\fP)"
+
+.PP
+Create stylized forearm and hand artwork that responds to axial twist\&. Creates two independent Parts and two \fBDrawing\fP instances\&. Each drawing contains three retained elements: a forearm silhouette, shading polygon and surface line; a hand silhouette, palm crease and nail polygon\&. Cross-sections define a fixed rest shape in bone-local +x coordinates\&. The forearm interpolates from parent chain twist to its distal chain twist\&. The hand projects an elliptical profile and fades palm/back details according to chain twist\&. This is a stylized orthographic approximation, not a 3D anatomical mesh\&. Original rig artwork remains visible beneath the Parts\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fIsprite\fP Owner with enabled pose and named forearm and hand bones\&. 
+.br
+\fIoptions\fP Optional record described below\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+An object containing forearm and hand Parts, forearmDrawing and handDrawing, and dispose(), which removes the created Parts\&. Drawings remain editable handles\&.
+.RE
+.PP
+ 
+.PP
+\fBOptions\fP
+.RS 4
+
+.RE
+.PP
+Field  Default  Meaning  forearm, hand  left_forearm, left_hand  \fBBone\fP names\&. Configure twist assignment/limits yourself\&.  namePrefix  twist_arm  Nonempty prefix for two unique \fBPart\fP names; use different prefixes for multiple arms\&.  forearmLength, handLength  24, 10  Positive finite lengths in local drawing units\&.  forearmRadius, handRadius  3, 3\&.5  Positive finite transverse radii in local units\&.  restAngle  0  Finite rest orientation around the longitudinal axis, radians\&.  lineWidth  0\&.15  Positive finite stroke width in local units\&.  skin, outline  #d9a078, #583d32  \fBColor\fP strings for the silhouette and details\&.  
+
+.PP
+
+.PP
+\fBNote\fP
+.RS 4
+Requires a GUI build\&. Bone-local +x must point toward the limb tip\&. Lengths do not change bone lengths or child connections; match them to your rig\&. The example uses left arm names from the human reference rig\&. An unassigned upper arm stops the configured forearm/hand twist chain\&.
+.RE
+.PP
+\fBExample\fP
+.RS 4
+
+.PP
+.nf
+sprite\&.getBone('left_forearm')\&.setTwistChain(1, 4)
+    \&.setTwistLimits(\-Math\&.PI, Math\&.PI);
+sprite\&.getBone('left_hand')\&.setTwistChain(0, 4)\&.setTwistLimits(0, 0);
+const arm = pdg\&.createTwistArmDrawing(sprite);
+sprite\&.getBone('left_hand')\&.twistTo(Math\&.PI / 2, 0\&.5);
+// arm\&.dispose() removes its Parts when no longer needed\&.
+
+.fi
+.PP
+.RE
+.PP
+Run \&./test/ui twist-drawing --wait for the interactive example\&. 
+.PP
+\fBSee also\fP
+.RS 4
+\fBPart::setDrawingUpdater()\fP, \fBBone::setTwistChain()\fP 
+.RE
+.PP
+
+.PP
+References \fBcreateTwistArmDrawing()\fP\&.
+.PP
+Referenced by \fBcreateTwistArmDrawing()\fP\&.
 .SS "debug (string msg)"
 
 .PP
@@ -3561,6 +2819,44 @@ Referenced by \fBerror()\fP\&.
 References \fBfatal()\fP\&.
 .PP
 Referenced by \fBfatal()\fP\&.
+.SS "\fBJointAttributes\fP fixedJoint (\fBPoint\fP offset = \fRundefined\fP, number angle = \fRundefined\fP)"
+
+.PP
+Lock relative translation and orientation\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIoffset\fP Displacement in A’s frame; defaults to zero\&. 
+.br
+\fIangle\fP Clockwise mounting angle in radians; defaults to zero\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A copied connection definition for \fBPhysicsBody::createJoint()\fP\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Invalid geometry or unsupported coordinate settings throw\&. No bodies are moved by a factory\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+mechanical_joints 
+.RE
+.PP
+
+.PP
+References \fBfixedJoint()\fP\&.
+.PP
+Referenced by \fBfixedJoint()\fP\&.
+.SS "\fBGear\fP gear (\fBAnimated\fP source, \fBAnimated\fP target, \fBGearAttributes\fP options = \fRundefined\fP)"
+
+.PP
+References \fBgear()\fP\&.
+.PP
+Referenced by \fBgear()\fP\&.
 .SS "\fBConfigManager\fP getConfigManager ()"
 
 .PP
@@ -3605,6 +2901,12 @@ get the singleton instance of the \fBGraphicsManager\fP used by the pdg framewor
 .RE
 .PP
 
+.SS "\fBInputManager\fP getInputManager ()"
+
+.PP
+References \fBgetInputManager()\fP\&.
+.PP
+Referenced by \fBgetInputManager()\fP\&.
 .SS "\fBInterfaceMetadata\fP getInterfaceMetadata (string interfaceName = \fRundefined\fP, string memberName = \fRundefined\fP)"
 
 .PP
@@ -3691,6 +2993,126 @@ get the singleton instance of the \fBTimerManager\fP used by the pdg framework
 .RE
 .PP
 
+.SS "\fBJointAttributes\fP grooveJoint (\fBPoint\fP start, \fBVector\fP direction, number length, \fBPoint\fP anchorB = \fRundefined\fP, \fBSlideAttributes\fP travel = \fRundefined\fP, \fBPivotMotionAttributes\fP motion = \fRundefined\fP)"
+
+.PP
+Permit track travel on A and independent rotation at B\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIstart\fP Track start in body A’s local coordinates\&. 
+.br
+\fIdirection\fP Nonzero A-local track direction, normalized during construction\&. 
+.br
+\fIlength\fP Positive connector length for a swivel; nonnegative full track length for a groove, in world distance units\&. 
+.br
+\fIanchorB\fP Center-to-attachment offset in body B’s local coordinates; defaults to zero\&. 
+.br
+\fItravel\fP Copied track response; travel defaults to the full track\&. Supplied limits must remain within the track\&. 
+.br
+\fImotion\fP Copied coordinate response settings; defaults to unrestricted motion without response\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A copied connection definition for \fBPhysicsBody::createJoint()\fP\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Invalid geometry or unsupported coordinate settings throw\&. No bodies are moved by a factory\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+mechanical_joints 
+.RE
+.PP
+
+.PP
+References \fBgrooveJoint()\fP\&.
+.PP
+Referenced by \fBgrooveJoint()\fP\&.
+.SS "\fBJointAttributes\fP grooveSwivelJoint (number connectorLength, \fBPoint\fP start, \fBVector\fP direction, number trackLength, \fBPoint\fP anchorB = \fRundefined\fP, \fBSlideAttributes\fP travel = \fRundefined\fP, \fBPivotMotionAttributes\fP motionA = \fRundefined\fP, \fBPivotMotionAttributes\fP motionB = \fRundefined\fP)"
+
+.PP
+Connect an A-side track to B with a fixed-length connector hinged at both ends\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIconnectorLength\fP Positive connector length in world distance units\&. 
+.br
+\fIstart\fP Track start in body A’s local coordinates\&. 
+.br
+\fIdirection\fP Nonzero A-local track direction, normalized during construction\&. 
+.br
+\fItrackLength\fP Nonnegative full track length in world distance units\&. 
+.br
+\fIanchorB\fP Center-to-attachment offset in body B’s local coordinates; defaults to zero\&. 
+.br
+\fItravel\fP Copied track response; travel defaults to the full track\&. Supplied limits must remain within the track\&. 
+.br
+\fImotionA\fP Copied response for pivotA; defaults to unrestricted rotation\&. 
+.br
+\fImotionB\fP Copied response for pivotB; defaults to unrestricted rotation\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A copied connection definition for \fBPhysicsBody::createJoint()\fP\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Invalid geometry or unsupported coordinate settings throw\&. No bodies are moved by a factory\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+mechanical_joints 
+.RE
+.PP
+
+.PP
+References \fBgrooveSwivelJoint()\fP\&.
+.PP
+Referenced by \fBgrooveSwivelJoint()\fP\&.
+.SS "\fBJointAttributes\fP hingeJoint (\fBPoint\fP anchorA = \fRundefined\fP, \fBPoint\fP anchorB = \fRundefined\fP, \fBPivotMotionAttributes\fP motion = \fRundefined\fP, number referenceAngle = \fRundefined\fP)"
+
+.PP
+Permit rotation about coincident body-local anchors\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIanchorA\fP Center-to-attachment offset in body A’s local coordinates; defaults to zero\&. 
+.br
+\fIanchorB\fP Center-to-attachment offset in body B’s local coordinates; defaults to zero\&. 
+.br
+\fImotion\fP Copied coordinate response settings; defaults to unrestricted motion without response\&. 
+.br
+\fIreferenceAngle\fP Clockwise angular reference in radians; defaults to zero\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A copied connection definition for \fBPhysicsBody::createJoint()\fP\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Invalid geometry or unsupported coordinate settings throw\&. No bodies are moved by a factory\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+mechanical_joints 
+.RE
+.PP
+
+.PP
+References \fBhingeJoint()\fP\&.
+.PP
+Referenced by \fBhingeJoint()\fP\&.
 .SS "idle ()"
 
 .PP
@@ -3844,6 +3266,19 @@ Referenced by \fBopenConsole()\fP\&.
 References \fBopenDebugger()\fP\&.
 .PP
 Referenced by \fBopenDebugger()\fP\&.
+.SS "array prepareMorph (array polygons, \fBMorphPreparationOptions\fP options = \fRundefined\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRpolygons:\fP Array of \fR\fBPolygon\fP\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBprepareMorph()\fP\&.
+.PP
+Referenced by \fBprepareMorph()\fP\&.
 .SS "quit ()"
 
 .PP
@@ -3894,12 +3329,136 @@ Referenced by \fBrun()\fP\&.
 References \fBsetSerializationDebugMode()\fP\&.
 .PP
 Referenced by \fBsetSerializationDebugMode()\fP\&.
+.SS "\fBJointAttributes\fP slideJoint (\fBVector\fP axis, \fBSlideAttributes\fP motion = \fRundefined\fP, \fBPoint\fP origin = \fRundefined\fP, number angle = \fRundefined\fP)"
+
+.PP
+Permit translation along an attached axis while preserving orientation\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIaxis\fP Nonzero direction in A’s frame; normalized during construction\&. 
+.br
+\fImotion\fP Copied coordinate response settings; defaults to unrestricted motion without response\&. 
+.br
+\fIorigin\fP Origin in A’s frame; defaults to zero\&. 
+.br
+\fIangle\fP Clockwise mounting angle in radians; defaults to zero\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A copied connection definition for \fBPhysicsBody::createJoint()\fP\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Invalid geometry or unsupported coordinate settings throw\&. No bodies are moved by a factory\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+mechanical_joints 
+.RE
+.PP
+
+.PP
+References \fBslideJoint()\fP\&.
+.PP
+Referenced by \fBslideJoint()\fP\&.
+.SS "\fBJointAttributes\fP slideSwivelJoint (\fBSlideAttributes\fP extension, \fBPoint\fP anchorA = \fRundefined\fP, \fBPoint\fP anchorB = \fRundefined\fP, \fBPivotMotionAttributes\fP motionA = \fRundefined\fP, \fBPivotMotionAttributes\fP motionB = \fRundefined\fP)"
+
+.PP
+Connect two anchors with a telescoping connector hinged at both ends\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIextension\fP Copied extension limits and response; requires an explicit strictly positive minimum length\&. 
+.br
+\fIanchorA\fP Center-to-attachment offset in body A’s local coordinates; defaults to zero\&. 
+.br
+\fIanchorB\fP Center-to-attachment offset in body B’s local coordinates; defaults to zero\&. 
+.br
+\fImotionA\fP Copied response for pivotA; defaults to unrestricted rotation\&. 
+.br
+\fImotionB\fP Copied response for pivotB; defaults to unrestricted rotation\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A copied connection definition for \fBPhysicsBody::createJoint()\fP\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Invalid geometry or unsupported coordinate settings throw\&. No bodies are moved by a factory\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+mechanical_joints 
+.RE
+.PP
+
+.PP
+References \fBslideSwivelJoint()\fP\&.
+.PP
+Referenced by \fBslideSwivelJoint()\fP\&.
+.SS "\fBIKSolverOutput\fP solverCCDIK (\fBIKSolverInput\fP input)"
+
+.PP
+References \fBsolverCCDIK()\fP\&.
+.PP
+Referenced by \fBsolverCCDIK()\fP\&.
+.SS "\fBIKSolverOutput\fP solverFABRIK (\fBIKSolverInput\fP input)"
+
+.PP
+References \fBsolverFABRIK()\fP\&.
+.PP
+Referenced by \fBsolverFABRIK()\fP\&.
 .SS "srand (uint seed)"
 
 .PP
 References \fBsrand()\fP\&.
 .PP
 Referenced by \fBsrand()\fP\&.
+.SS "\fBJointAttributes\fP swivelJoint (number length, \fBPoint\fP anchorA = \fRundefined\fP, \fBPoint\fP anchorB = \fRundefined\fP, \fBPivotMotionAttributes\fP motionA = \fRundefined\fP, \fBPivotMotionAttributes\fP motionB = \fRundefined\fP)"
+
+.PP
+Connect two anchors with a positive fixed-length connector hinged at both ends\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIlength\fP Positive connector length for a swivel; nonnegative full track length for a groove, in world distance units\&. 
+.br
+\fIanchorA\fP Center-to-attachment offset in body A’s local coordinates; defaults to zero\&. 
+.br
+\fIanchorB\fP Center-to-attachment offset in body B’s local coordinates; defaults to zero\&. 
+.br
+\fImotionA\fP Copied response for pivotA; defaults to unrestricted rotation\&. 
+.br
+\fImotionB\fP Copied response for pivotB; defaults to unrestricted rotation\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+A copied connection definition for \fBPhysicsBody::createJoint()\fP\&. 
+.RE
+.PP
+\fBNote\fP
+.RS 4
+Invalid geometry or unsupported coordinate settings throw\&. No bodies are moved by a factory\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+mechanical_joints 
+.RE
+.PP
+
+.PP
+References \fBswivelJoint()\fP\&.
+.PP
+Referenced by \fBswivelJoint()\fP\&.
 .SS "trace (string msg)"
 
 .PP
@@ -3914,7 +3473,11 @@ References \fBwarn()\fP\&.
 Referenced by \fBwarn()\fP\&.
 .SH "Variable Documentation"
 .PP 
-.SS "const action_AnimationPhysicsRecoveryComplete = 17"
+.SS "const action_IKTargetObstructed = 19"
+
+.SS "const action_IKTargetReached = 18"
+
+.SS "const action_RigPhysicsRecoveryComplete = 17"
 
 .SS "const all_Frames = 0"
 
@@ -3933,16 +3496,6 @@ Referenced by \fBSprite::startFrameAnimation()\fP\&.
 .SS "const animate_StartToEnd = 0"
 
 .SS "const animate_Unidirectional = 0"
-
-.SS "const animationBinding_Box = 2"
-
-.SS "const animationBinding_Image = 0"
-
-.SS "const animationBinding_Point = 1"
-
-.SS "const animationBody_Dynamic = 0"
-
-.SS "const animationBody_Kinematic = 1"
 
 .SS "const animationDebug_All = 7"
 
@@ -3968,18 +3521,6 @@ Referenced by \fBSprite::startFrameAnimation()\fP\&.
 
 .SS "const animationIK_Stretch = 1"
 
-.SS "const animationPhysics_Driven = 2"
-
-.SS "const animationPhysics_Dynamic = 1"
-
-.SS "const animationPhysics_Kinematic = 0"
-
-.SS "const animationPhysics_Mixed = 3"
-
-.SS "const animationRoot_Fixed = 0"
-
-.SS "const animationRoot_Follow = 1"
-
 .SS "const animationSource_Clip = 0"
 
 .SS "const animationSource_Procedural = 2"
@@ -3989,11 +3530,9 @@ Referenced by \fBSprite::startFrameAnimation()\fP\&.
 .SS "const animationSpace_Local = 0"
 
 .PP
-Referenced by \fBSprite::getAnimationBindingTransform()\fP, and \fBSprite::getAnimationBoneTransform()\fP\&.
+Referenced by \fBSprite::getAnimationBoneTransform()\fP, and \fBSprite::getRigObjectTransform()\fP\&.
 .SS "const animationSpace_Rig = 1"
 
-.PP
-Referenced by \fBSprite::setAnimationIKTarget()\fP\&.
 .SS "const animationSpace_World = 2"
 
 .SS "const animationStage_Constraint = 1"
@@ -4066,6 +3605,8 @@ Referenced by \fBCamera::whipPanTo()\fP\&.
 .SS "const camera_WipeUp = 3"
 
 .SS "\fBConfigManager\fP cfg\fR [related]\fP"
+
+.SS "\fBChipmunkFactories\fP chipmunk"
 
 .SS "const collide_AlphaChannel = 4"
 
@@ -4150,7 +3691,7 @@ Referenced by \fBSprite::setMouseDetectMode()\fP\&.
 .SS "const easeInOutQuad = 3"
 
 .PP
-Referenced by \fBAnimated::changeCenterOffsetBy()\fP, \fBAnimated::changeCenterOffsetBy()\fP, \fBAnimated::changeCenterOffsetTo()\fP, \fBAnimated::changeCenterOffsetTo()\fP, \fBSound::changePitch()\fP, \fBAnimated::changeScaleBy()\fP, \fBAnimated::changeScaleTo()\fP, \fBAnimated::grow()\fP, \fBCamera::lumaFadeTo()\fP, \fBAnimated::moveBy()\fP, \fBAnimated::moveBy()\fP, \fBAnimated::moveTo()\fP, \fBAnimated::moveTo()\fP, \fBAnimated::resizeBy()\fP, \fBAnimated::resizeTo()\fP, \fBAnimated::rotateBy()\fP, \fBAnimated::rotateTo()\fP, \fBAnimated::stretch()\fP, \fBCamera::transitionTo()\fP, \fBCamera::whipPanTo()\fP, \fBCamera::zoom()\fP, and \fBCamera::zoomTo()\fP\&.
+Referenced by \fBAnimated::animateValueBy()\fP, \fBAnimated::animateValueTo()\fP, \fBAnimated::changeCenterOffsetBy()\fP, \fBAnimated::changeCenterOffsetBy()\fP, \fBAnimated::changeCenterOffsetTo()\fP, \fBAnimated::changeCenterOffsetTo()\fP, \fBSound::changePitch()\fP, \fBAnimated::changeScaleBy()\fP, \fBAnimated::changeScaleTo()\fP, \fBAnimated::grow()\fP, \fBCamera::lumaFadeTo()\fP, \fBElementController::morph()\fP, \fBAnimated::moveBy()\fP, \fBAnimated::moveBy()\fP, \fBAnimated::moveTo()\fP, \fBAnimated::moveTo()\fP, \fBAnimated::resizeBy()\fP, \fBAnimated::resizeTo()\fP, \fBAnimated::rotateBy()\fP, \fBAnimated::rotateTo()\fP, \fBAnimated::stretch()\fP, \fBCamera::transitionTo()\fP, \fBBone::twistBy()\fP, \fBBone::twistTo()\fP, \fBCamera::whipPanTo()\fP, \fBCamera::zoom()\fP, and \fBCamera::zoomTo()\fP\&.
 .SS "const easeInOutQuint = 12"
 
 .SS "const easeInOutSine = 15"
@@ -4263,17 +3804,63 @@ True when \fBNetServer\fP and incoming listeners are available\&. True in standa
 
 .SS "const init_AppendToExisting = 2"
 
+.PP
+if an existing file is present, append to it This flag is passed as initMode to \fBLogManager\&.initialize()\fP to cause the new log entries to be appended to an existing file\&. If no file exists, a new one will be created\&.
+
+.PP
+\fBSee also\fP
+.RS 4
+initialize() 
+.RE
+.PP
+
 .SS "const init_CreateUniqueNewFile = 0"
+
+.PP
+append a timestamp to the base name to ensure a unique log files is created This flag is passed as initMode to \fBLogManager\&.initialize()\fP to cause the a new unique log file to be created\&.
+
+.PP
+\fBSee also\fP
+.RS 4
+initialize() 
+.RE
+.PP
 
 .SS "const init_OverwriteExisting = 1"
 
+.PP
+if an existing file is present, overwrite it This flag is passed as initMode to \fBLogManager\&.initialize()\fP to cause the new log entries to overwrite an existing file with the same name\&. If no file exists, a new one will be created\&.
+
+.PP
+\fBSee also\fP
+.RS 4
+initialize() 
+.RE
+.PP
+
 .SS "const init_StdErr = 4"
+
+.PP
+don't create a file, send log output to stderr This flag is passed as initMode to \fBLogManager\&.initialize()\fP to cause the log entries to be sent to stderr instead of to a file\&. No existing files are altered and no new files are created\&.
+
+.PP
+\fBSee also\fP
+.RS 4
+initialize() 
+.RE
+.PP
 
 .SS "const init_StdOut = 3"
 
-.SS "const jiggleMode_Chain = 0"
+.PP
+don't create a file, send log output to stdout This flag is passed as initMode to \fBLogManager\&.initialize()\fP to cause the log entries to be sent to stdout instead of to a file\&. No existing files are altered and no new files are created\&.
 
-.SS "const jiggleMode_IKTarget = 1"
+.PP
+\fBSee also\fP
+.RS 4
+initialize() 
+.RE
+.PP
 
 .SS "const lftBot = 3"
 
@@ -4282,7 +3869,7 @@ True when \fBNetServer\fP and incoming listeners are available\&. True in standa
 .SS "const linearTween = 0"
 
 .PP
-Referenced by \fBAnimatedAttributes::changeAmbientLight()\fP, \fBAnimatedAttributes::changeAmbientLight()\fP, \fBAnimatedAttributes::changeAmbientLight()\fP, \fBAnimatedAttributes::changeFillColor()\fP, \fBAnimatedAttributes::changeFillColor()\fP, \fBAnimatedAttributes::changeFillColor()\fP, \fBAnimatedAttributes::changeFillGradient()\fP, \fBAnimatedAttributes::changeFillGradient()\fP, \fBAnimatedAttributes::changeFillGradient()\fP, \fBAnimatedAttributes::changeFillGradient()\fP, \fBAnimatedAttributes::changeFillGradient()\fP, \fBAnimatedAttributes::changeFillGradient()\fP, \fBAnimatedAttributes::changeFillGradient()\fP, \fBAnimatedAttributes::changeFillGradient()\fP, \fBAnimatedAttributes::changeFillGradient()\fP, \fBAnimatedAttributes::changeFillOpacity()\fP, \fBAnimatedAttributes::changeFillRadialGradient()\fP, \fBAnimatedAttributes::changeFillRadialGradient()\fP, \fBAnimatedAttributes::changeFillRadialGradient()\fP, \fBAnimatedAttributes::changeFillRadialGradient()\fP, \fBAnimatedAttributes::changeFillRadialGradient()\fP, \fBAnimatedAttributes::changeFillRadialGradient()\fP, \fBAnimatedAttributes::changeFillRadialGradient()\fP, \fBAnimatedAttributes::changeFillRadialGradient()\fP, \fBAnimatedAttributes::changeFillRadialGradient()\fP, \fBAnimatedAttributes::changeFrames()\fP, \fBAnimated::changeGrowingBy()\fP, \fBAnimated::changeGrowingTo()\fP, \fBAnimatedAttributes::changeLightOffset()\fP, \fBAnimatedAttributes::changeLineColor()\fP, \fBAnimatedAttributes::changeLineColor()\fP, \fBAnimatedAttributes::changeLineColor()\fP, \fBAnimatedAttributes::changeLineOpacity()\fP, \fBAnimatedAttributes::changeLineThickness()\fP, \fBAnimated::changeMovementBy()\fP, \fBAnimated::changeMovementBy()\fP, \fBAnimated::changeMovementTo()\fP, \fBAnimated::changeMovementTo()\fP, \fBSound::changeOffsetX()\fP, \fBAnimatedAttributes::changePolarOffset()\fP, \fBAnimatedAttributes::changeRoundedCorners()\fP, \fBAnimatedAttributes::changeSkew()\fP, \fBAnimatedAttributes::changeSphereRotation()\fP, \fBAnimated::changeSpinBy()\fP, \fBAnimated::changeSpinTo()\fP, \fBAnimated::changeStretchingBy()\fP, \fBAnimated::changeStretchingTo()\fP, \fBAnimatedAttributes::changeSubsection()\fP, \fBAnimatedAttributes::changeTextSize()\fP, \fBAnimatedAttributes::changeTransform()\fP, \fBSound::changeVolume()\fP, \fBAnimated::diminish()\fP, \fBBone::diminish()\fP, \fBCamera::fadeIn()\fP, \fBSound::fadeIn()\fP, \fBSprite::fadeIn()\fP, \fBSpriteLayer::fadeIn()\fP, \fBCamera::fadeOut()\fP, \fBSound::fadeOut()\fP, \fBSprite::fadeOut()\fP, \fBSpriteLayer::fadeOut()\fP, \fBCamera::fadeTo()\fP, \fBParticle::fadeTo()\fP, \fBSprite::fadeTo()\fP, \fBAnimated::increase()\fP, \fBAnimated::slowDown()\fP, and \fBAnimated::speedUp()\fP\&.
+Referenced by \fBAnimatedAttributes::changeAmbientLight()\fP, \fBAnimatedAttributes::changeAmbientLight()\fP, \fBAnimatedAttributes::changeAmbientLight()\fP, \fBElementController::changeAmbientLight()\fP, \fBElementController::changeAmbientLight()\fP, \fBElementController::changeAmbientLight()\fP, \fBAnimatedAttributes::changeFillColor()\fP, \fBAnimatedAttributes::changeFillColor()\fP, \fBAnimatedAttributes::changeFillColor()\fP, \fBElementController::changeFillColor()\fP, \fBElementController::changeFillColor()\fP, \fBElementController::changeFillColor()\fP, \fBAnimatedAttributes::changeFillGradient()\fP, \fBAnimatedAttributes::changeFillGradient()\fP, \fBAnimatedAttributes::changeFillGradient()\fP, \fBAnimatedAttributes::changeFillGradient()\fP, \fBAnimatedAttributes::changeFillGradient()\fP, \fBAnimatedAttributes::changeFillGradient()\fP, \fBAnimatedAttributes::changeFillGradient()\fP, \fBAnimatedAttributes::changeFillGradient()\fP, \fBAnimatedAttributes::changeFillGradient()\fP, \fBElementController::changeFillGradient()\fP, \fBElementController::changeFillGradient()\fP, \fBElementController::changeFillGradient()\fP, \fBElementController::changeFillGradient()\fP, \fBElementController::changeFillGradient()\fP, \fBElementController::changeFillGradient()\fP, \fBElementController::changeFillGradient()\fP, \fBElementController::changeFillGradient()\fP, \fBElementController::changeFillGradient()\fP, \fBAnimatedAttributes::changeFillOpacity()\fP, \fBElementController::changeFillOpacity()\fP, \fBAnimatedAttributes::changeFillRadialGradient()\fP, \fBAnimatedAttributes::changeFillRadialGradient()\fP, \fBAnimatedAttributes::changeFillRadialGradient()\fP, \fBAnimatedAttributes::changeFillRadialGradient()\fP, \fBAnimatedAttributes::changeFillRadialGradient()\fP, \fBAnimatedAttributes::changeFillRadialGradient()\fP, \fBAnimatedAttributes::changeFillRadialGradient()\fP, \fBAnimatedAttributes::changeFillRadialGradient()\fP, \fBAnimatedAttributes::changeFillRadialGradient()\fP, \fBElementController::changeFillRadialGradient()\fP, \fBElementController::changeFillRadialGradient()\fP, \fBElementController::changeFillRadialGradient()\fP, \fBElementController::changeFillRadialGradient()\fP, \fBElementController::changeFillRadialGradient()\fP, \fBElementController::changeFillRadialGradient()\fP, \fBElementController::changeFillRadialGradient()\fP, \fBElementController::changeFillRadialGradient()\fP, \fBElementController::changeFillRadialGradient()\fP, \fBAnimatedAttributes::changeFrames()\fP, \fBElementController::changeFrames()\fP, \fBAnimated::changeGrowingBy()\fP, \fBAnimated::changeGrowingTo()\fP, \fBAnimatedAttributes::changeLightOffset()\fP, \fBElementController::changeLightOffset()\fP, \fBAnimatedAttributes::changeLineColor()\fP, \fBAnimatedAttributes::changeLineColor()\fP, \fBAnimatedAttributes::changeLineColor()\fP, \fBElementController::changeLineColor()\fP, \fBElementController::changeLineColor()\fP, \fBElementController::changeLineColor()\fP, \fBAnimatedAttributes::changeLineOpacity()\fP, \fBElementController::changeLineOpacity()\fP, \fBAnimatedAttributes::changeLineThickness()\fP, \fBElementController::changeLineThickness()\fP, \fBAnimated::changeMovementBy()\fP, \fBAnimated::changeMovementBy()\fP, \fBAnimated::changeMovementTo()\fP, \fBAnimated::changeMovementTo()\fP, \fBSound::changeOffsetX()\fP, \fBSound::changePan()\fP, \fBSoundEmitter::changePan()\fP, \fBSoundEmitter::changePitch()\fP, \fBAnimatedAttributes::changePolarOffset()\fP, \fBElementController::changePolarOffset()\fP, \fBAnimatedAttributes::changeRoundedCorners()\fP, \fBElementController::changeRoundedCorners()\fP, \fBAnimatedAttributes::changeSkew()\fP, \fBElementController::changeSkew()\fP, \fBAnimatedAttributes::changeSphereRotation()\fP, \fBElementController::changeSphereRotation()\fP, \fBAnimated::changeSpinBy()\fP, \fBAnimated::changeSpinTo()\fP, \fBAnimated::changeStretchingBy()\fP, \fBAnimated::changeStretchingTo()\fP, \fBAnimatedAttributes::changeSubsection()\fP, \fBElementController::changeSubsection()\fP, \fBAnimatedAttributes::changeTextSize()\fP, \fBElementController::changeTextSize()\fP, \fBAnimatedAttributes::changeTransform()\fP, \fBElementController::changeTransform()\fP, \fBSound::changeVolume()\fP, \fBAnimated::diminish()\fP, \fBBone::diminish()\fP, \fBSound::fadeBy()\fP, \fBSoundEmitter::fadeBy()\fP, \fBSoundGroup::fadeBy()\fP, \fBCamera::fadeIn()\fP, \fBSound::fadeIn()\fP, \fBSoundEmitter::fadeIn()\fP, \fBSprite::fadeIn()\fP, \fBSpriteLayer::fadeIn()\fP, \fBCamera::fadeOut()\fP, \fBSound::fadeOut()\fP, \fBSoundEmitter::fadeOut()\fP, \fBSprite::fadeOut()\fP, \fBSpriteLayer::fadeOut()\fP, \fBCamera::fadeTo()\fP, \fBParticle::fadeTo()\fP, \fBSound::fadeTo()\fP, \fBSoundEmitter::fadeTo()\fP, \fBSoundGroup::fadeTo()\fP, \fBSprite::fadeTo()\fP, \fBAnimated::increase()\fP, \fBAnimated::slowDown()\fP, and \fBAnimated::speedUp()\fP\&.
 .SS "const lineStyle_Auto = 0"
 
 .SS "const lineStyle_DashDot = 5"
@@ -4307,6 +3894,8 @@ Referenced by \fBAnimatedAttributes::changeAmbientLight()\fP, \fBAnimatedAttribu
 
 .SS "const matchTargetAndSize = 3"
 
+.SS "\fBAnimationRig\fP NoRig"
+
 .SS "const partId_None = 4294967295"
 
 .SS "const partPlacement_PreserveWorld = 1"
@@ -4323,8 +3912,6 @@ Referenced by \fBPart::getContentBounds()\fP, and \fBPart::getTransform()\fP\&.
 
 .SS "const partSpace_World = 2"
 
-.PP
-Referenced by \fBPart::setIKDriveTarget()\fP, \fBPart::setIKTarget()\fP, and \fBPart::solveIK()\fP\&.
 .SS "const physicsBody_Dynamic = 1"
 
 .SS "const physicsBody_Kinematic = 2"
@@ -4349,10 +3936,32 @@ Referenced by \fBPart::setIKDriveTarget()\fP, \fBPart::setIKTarget()\fP, and \fB
 
 .SS "const rgtTop = 1"
 
+.SS "const rigBody_Dynamic = 0"
+
+.SS "const rigBody_Kinematic = 1"
+
+.SS "const rigObject_Box = 2"
+
+.SS "const rigObject_Image = 0"
+
+.SS "const rigObject_Point = 1"
+
+.SS "const rigPhysics_Driven = 2"
+
+.SS "const rigPhysics_Dynamic = 1"
+
+.SS "const rigPhysics_Kinematic = 0"
+
+.SS "const rigPhysics_Mixed = 3"
+
+.SS "const rigRoot_Fixed = 0"
+
+.SS "const rigRoot_Follow = 1"
+
 .SS "const rotationDirection_AsSpecified = 0"
 
 .PP
-Referenced by \fBAnimatedAttributes::changeSphereRotation()\fP, \fBSprite::disableAnimationPhysics()\fP, \fBAnimated::rotateBy()\fP, \fBAnimated::rotateTo()\fP, \fBSprite::setAnimationPhysicsMode()\fP, and \fBSprite::setAnimationPhysicsMode()\fP\&.
+Referenced by \fBAnimatedAttributes::changeSphereRotation()\fP, \fBElementController::changeSphereRotation()\fP, \fBSprite::removeRigPhysics()\fP, \fBAnimated::rotateBy()\fP, \fBAnimated::rotateTo()\fP, \fBSprite::setRigPhysicsMode()\fP, and \fBSprite::setRigPhysicsMode()\fP\&.
 .SS "const rotationDirection_Clockwise = 2"
 
 .SS "const rotationDirection_CounterClockwise = 3"
@@ -4360,7 +3969,7 @@ Referenced by \fBAnimatedAttributes::changeSphereRotation()\fP, \fBSprite::disab
 .SS "const rotationDirection_Shortest = 1"
 
 .PP
-Referenced by \fBPhysicsBody::setDriveTarget()\fP\&.
+Referenced by \fBPhysicsBody::setDriveTarget()\fP, and \fBPhysicsScript::setDriveTarget()\fP\&.
 .SS "boolean running"
 
 .SS "const screenPos_FaceDown = 5"
@@ -4382,7 +3991,7 @@ Referenced by \fBPhysicsBody::setDriveTarget()\fP\&.
 .SS "const ser_Full = 18431"
 
 .PP
-sprite layer serialization mode for recreating layer Everything needed to completely recreate the sprite layer\&.
+Serialize the state needed to recreate a sprite layer\&. Full snapshots support ordinary sprites and SCML-based rigs, including their animation pose, parts and supported physics state\&. Built-in serializable controllers are restored\&. Referenced artwork and rig assets must be available when deserializing; arbitrary JavaScript callbacks and custom runtime helpers must be reattached by the application\&.
 
 .PP
 \fBSee also\fP
@@ -4393,12 +4002,7 @@ sprite layer serialization mode for recreating layer Everything needed to comple
 \fBser_Update\fP 
 
 .PP
-\fBSpriteLayer\&.setSerializationFlags()\fP
-.RE
-.PP
-\fBWarning\fP
-.RS 4
-Helpers are not recreated\&.
+\fBSpriteLayer\&.setSerializationFlags()\fP 
 .RE
 .PP
 
@@ -4466,6 +4070,32 @@ sprite layer serialization mode for regular updates Used to update sprite layers
 
 .SS "\fBSoundManager\fP snd\fR [related]\fP"
 
+.SS "const soundClock_Manual = 2"
+
+.SS "const soundClock_Real = 0"
+
+.SS "const soundClock_Scene = 1"
+
+.SS "const soundPause_Automatic = 0"
+
+.SS "const soundPause_ContinuePlayback = 1"
+
+.SS "const soundPause_WithScene = 2"
+
+.SS "const soundSpatial_Screen = 0"
+
+.SS "const soundSpatial_World = 1"
+
+.SS "const soundState_Failed = 4"
+
+.SS "const soundState_Paused = 3"
+
+.SS "const soundState_Playing = 2"
+
+.SS "const soundState_Starting = 1"
+
+.SS "const soundState_Stopped = 0"
+
 .SS "const spline_Cardinal = 2"
 
 .SS "const spline_CubicBezier = 4"
@@ -4516,6 +4146,8 @@ Referenced by \fBPort::getCurrentFont()\fP, \fBFont::getFontAscent()\fP, \fBFont
 
 .SS "const touch_MouseLeave = 21"
 
+.SS "const touch_MouseMove = 25"
+
 .SS "const touch_MouseUp = 23"
 
 .SS "const type_Arc = 3"
@@ -4535,6 +4167,8 @@ Referenced by \fBPort::getCurrentFont()\fP, \fBFont::getFontAscent()\fP, \fBFont
 .SS "const type_Quad = 5"
 
 .SS "const type_Rect = 4"
+
+.SS "const type_SoundEmitter = 12"
 
 .SS "const type_Spline = 2"
 

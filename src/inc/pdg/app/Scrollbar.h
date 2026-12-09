@@ -43,7 +43,10 @@ public:
     Scrollbar(Controller* controller, const Rect& scrollBarRect, Orientation orientation, int initValue, int visibleAmount, int rangeSize);
 	~Scrollbar();
 
-	void setAttributes(const ControlAttributes& attributes);
+	/** Merge copied settings; unspecified fields retain their values. */
+    void updateAttributes(const ControlAttributes& attributes);
+    /** Replace overrides using built-in defaults, discarding prior overrides and theme. */
+    void resetAttributes(const ControlAttributes& attributes);
 	const ControlAttributes& getAttributes() const { return mAttributes; }
 	void calcClickableAreas();
 	void drawSelf() override;
@@ -109,6 +112,7 @@ private:
 	bool  mScrollDownFullWindowClicked;
 	bool  mScrollSliderClicked;
 	ControlAttributes mAttributes;
+    ControlAttributes mDefaultAttributes;
 };
 
 } // close namespace pdg

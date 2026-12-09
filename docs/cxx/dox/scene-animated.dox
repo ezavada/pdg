@@ -1,0 +1,77 @@
+/**
+\fn Scene& Scene::addAnimated(AnimatedBase& animated)
+\brief Advance a standalone animation using this Scene's clock.
+\param animated A standalone Animated or AnimatedAttributes object.
+\return This Scene for chaining.
+Registration is idempotent and borrowed: keep a reference to the animated object.
+The Scene supplies pause, time scale and fixed-step timing. An object may use only
+one Scene clock. Registering it with a second Scene throws without changing the
+first registration. Objects already updated by a Sprite, layer, camera or audio
+owner use that owner's attachment API instead.
+
+Live animated attributes in a Part's Drawing are registered automatically,
+including nested Drawings. Reusing them within one Scene advances them once;
+sharing them between Scenes throws. Static Drawing content can be shared freely.
+Troupe membership also supplies a Scene clock to standalone members.
+\code
+AnimatedAttributes<> glow;
+scene.addAnimated(glow);
+glow.changeFillOpacity(0.2f, 0.5);
+\endcode
+\see Scene::removeAnimated()
+*/
+/**
+\fn Scene& Scene::removeAnimated(AnimatedBase& animated)
+\brief Remove explicit standalone animation registration.
+\param animated The object previously registered with addAnimated().
+\return This Scene for chaining.
+Unknown registrations are ignored. This does not cancel scheduled animation or
+remove registrations supplied by Drawing attachments or Troupe membership.
+When no attachment remains, the object's state stops advancing until registered
+again. Disposing a Scene releases its registrations.
+*/
+/**
+\fn Troupe* SpriteLayer::createTroupe()
+\brief Create a Troupe owned by this layer and timed by its Scene.
+\return A new, empty Troupe.
+The layer must belong to a live Scene. Members may occupy different layers within
+that Scene. Sprites, Parts, Bones and standalone Animated objects can be members;
+Parts and Bones follow their owning Sprite's layer. Adding an object to another
+Troupe removes its previous direct membership. A standalone member adopts the
+Scene clock without receiving an extra update if it is also registered explicitly.
+*/
+/**
+\fn Troupe& Troupe::setLayer(SpriteLayer* layer)
+\brief Transfer this Troupe and its member Sprites to a layer.
+\param layer Destination layer in a live Scene.
+\return This Troupe for chaining.
+Transfers every owning Sprite of member Parts and Bones once. All member Sprites
+end up in the destination layer. Playback progress is preserved; subsequent
+updates use the destination Scene's clock, including pause and time scale.
+Moving an individual member Sprite to another Scene removes its Troupe membership
+and memberships of its Parts. Moving it between layers in the same Scene preserves
+membership. Shared live attributes cannot acquire two different Scene clocks.
+*/
+/**
+\fn SpriteLayer* Troupe::getLayer() const
+\brief Get the Troupe's owning layer.
+\return The owning layer, or nullptr after that layer has been destroyed.
+*/
+/**
+\fn AnimatedBase* Troupe::getNthMember(int index) const
+\brief Get a borrowed live direct member in insertion order.
+\param index Zero-based position among current live direct members.
+\return The member, or nullptr for a negative or out-of-range index. Expired
+members are skipped. Nested Troupes are returned directly rather than flattened.
+Use the concrete member for rig binding, attachment, physics/collider assembly,
+clock selection and controller setup. Troupe provides shared animation, appearance,
+playback and emission actions, plus Animated timing and scheduling.
+\code
+for (int index = 0; auto* member = troupe.getNthMember(index); ++index) {
+    if (auto* part = dynamic_cast<Part*>(member)) {
+        // Customize this Part and its own Sprite's rig here.
+        if (auto* joint = part->getJoint()) joint->setLag(0.15);
+    }
+}
+\endcode
+*/

@@ -2,13 +2,13 @@
 'use strict';
 module.exports=function(pdg,aim,scale,options) {
     const sprite=aim.sprite,P=(x,y)=>new pdg.Point(x,y);
-    sprite.setupPhysicsFromAnimationRig(options.mass,100*scale);
-    sprite.setAnimationPhysicsMode(pdg.animationPhysics_Kinematic,undefined,false,0);
+    sprite.setupRigPhysics(options.mass,100*scale);
+    sprite.setRigPhysicsMode(pdg.rigPhysics_Kinematic,undefined,false,0);
     sprite.getPartNames().forEach(name=> {
         const part=sprite.findPart(name),body=part.physics;
         if(body===pdg.PhysicsBody.NoPhysics)return;
         part.collider.setCollisionMask(0); // Keep the existing bouncing-ball scene independent.
-        sprite.setAnimationPhysicsDriveSettings({maxForce:body.getMass()*20000,
+        sprite.setRigPhysicsDriveSettings({maxForce:body.getMass()*20000,
             maxTorque:body.getMomentOfInertia()*1000,frequency:5,dampingRatio:2},name);
     });
     const hand=sprite.findPart(options.hand),limb=sprite.findPart(options.elbow);
@@ -16,7 +16,7 @@ module.exports=function(pdg,aim,scale,options) {
     const state={sprite,hand,limb,baseMass:options.mass,accessory:null,holding:false,
         phase:0,elapsed:0,running:false,completed:0,recoveries:0,reflections:0};
     let joint=null;
-    sprite.onAnimationPhysicsRecoveryComplete(()=>{state.recoveries++;return true;});
+    sprite.onRigPhysicsRecoveryComplete(()=>{state.recoveries++;return true;});
     state.setBones=visible=>sprite.setAnimationDebugDraw(visible?pdg.animationDebug_Bones:pdg.animationDebug_None);
     state.flip=axis=> {
         const before=hand.physics.getState(),body=hand.physics;
@@ -41,12 +41,12 @@ module.exports=function(pdg,aim,scale,options) {
         }
         const frame=hand.physics.getState();
         state.accessory.physics.teleport(P(frame.x,frame.y),frame.rotation).setVelocity(0,0).setAngularVelocity(0);
-        sprite.attachAnimationPhysicsPart(state.accessory,hand);
-        joint=hand.physics.createPivotJoint(state.accessory.physics);state.holding=true;
+        sprite.attachRigPhysicsPart(state.accessory,hand);
+        joint=hand.physics.createJoint(state.accessory.physics,pdg.hingeJoint());state.holding=true;
     };
     state.detach=()=> {
         if(!state.holding)return;
-        sprite.detachAnimationPhysicsPart(state.accessory);
+        sprite.detachRigPhysicsPart(state.accessory);
         if(joint.isActive())throw Error('Accessory boundary joint survived detach');
         joint=null;state.holding=false;
         state.accessory.physics.setVelocity(0,0).setAngularVelocity(0);
@@ -57,7 +57,7 @@ module.exports=function(pdg,aim,scale,options) {
         state.saved={paused:sprite.isAnimationPaused()};
         sprite.pauseAnimation();aim.physicsPaused=true;aim.aimWeight=0;
         state.attach();
-        sprite.setAnimationPhysicsMode(pdg.animationPhysics_Dynamic,options.elbow,true);
+        sprite.setRigPhysicsMode(pdg.rigPhysics_Dynamic,options.elbow,true);
         limb.physics.applyAngularImpulse(limb.physics.getMomentOfInertia()*.5);
     };
     state.update=seconds=> {
@@ -76,10 +76,10 @@ module.exports=function(pdg,aim,scale,options) {
             const detached=state.accessory.physics.getState();
             if(Math.hypot(rest.x-detached.x,rest.y-detached.y)>.001)throw Error('Detached accessory reflected with rig');
             state.flip('y');state.flip('x');
-            sprite.setAnimationPhysicsMode(pdg.animationPhysics_Kinematic,options.elbow,true,.5);
+            sprite.setRigPhysicsMode(pdg.rigPhysics_Kinematic,options.elbow,true,.5);
             state.phase=2;state.elapsed=0;
         } else if(state.phase===2) {
-            if(sprite.getAnimationPhysicsMode(options.elbow,true)===pdg.animationPhysics_Kinematic) {
+            if(sprite.getRigPhysicsMode(options.elbow,true)===pdg.rigPhysics_Kinematic) {
                 state.completed++;state.running=false;aim.physicsPaused=false;
                 if(!state.saved.paused)sprite.resumeAnimation();
                 console.log(options.label+' physics PASS: live reflection, accessory mass/detach and arm recovery');

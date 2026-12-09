@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDG map reader</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eee3cb;color:#463c2d;font:14px system-ui,sans-serif}
+header{padding:14px 18px;background:#e3d5b6;border-bottom:1px solid #b7a282;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+h1{font:24px Georgia,serif;margin:0 12px 0 0}button,select,input{font:inherit}button,select{background:#f8efdc;color:#463c2d;border:1px solid #b7a282;border-radius:3px;padding:6px 9px;cursor:pointer}button:hover{background:#fff8e9}
+main{display:grid;grid-template-columns:minmax(400px,1fr) 330px;height:calc(100vh - 112px)}
+#stage{overflow:hidden;background:#d6ccb6;touch-action:none}svg{width:100%;height:100%;cursor:grab;display:block}
+aside{padding:14px;border-left:1px solid #b7a282;overflow:auto;background:#f4ebd6}aside p{font-size:12px;line-height:1.5}h2{font-size:15px;margin:10px 0}textarea{font:12px ui-monospace,monospace;width:100%;height:300px;background:#fff9ec;color:#463c2d;border:1px solid #b7a282;padding:8px;resize:vertical}
+#status{padding:9px 18px;font-size:12px;border-bottom:1px solid #c6b492;min-height:35px}#candidates{width:100%;max-height:160px}input[type=range]{width:90px;vertical-align:middle}.selected{filter:drop-shadow(0 0 2px #b34527)}
+@media(max-width:800px){main{grid-template-columns:1fr;height:65vh}aside{border-left:0}header{gap:7px}h1{width:100%}}
+</style></head><body>
+<header><h1 id="title"></h1>
+<label>Source <input id="source-opacity" type="range" min="0" max="100" value="0"></label>
+<select id="mode" aria-label="Drawing tool"><option value="select">Select / move</option><option value="text">Add text</option><option value="road">Add road</option><option value="block">Add rectangle</option><option value="exclude">Exclude rectangle</option></select>
+<button id="fit">Fit sheet</button><button id="export-profile">Save recipe</button><button id="export-drawing">Save drawing</button>
+</header>
+<div id="status">Drag empty space or Shift-drag to pan. Wheel zooms. Drag a selected feature to move it.</div>
+<main><div id="stage"><svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Editable map interpretation"></svg></div>
+<aside><h2 id="selection">Select a feature</h2><textarea id="editor" aria-label="Selected feature JSON" spellcheck="false"></textarea>
+<p><button id="apply">Apply edit</button> <button id="delete">Remove</button> <button id="rectify">Make rectangle</button></p>
+<h2>Reading recipe</h2><p>The output contains text, fitted blocks, road-edge pairs and a few curved area outlines. Select an object to edit its coordinates or name. New roads and rectangles use two clicks.</p>
+<p>Save the recipe to its original profile location, then rerun the reader to repeat detection with your corrections. Saving a drawing exports the current interpreted geometry directly.</p>
+<p><button id="ocr-import">Import OCR candidates</button><input type="file" id="ocr-file" accept=".json" hidden></p>
+<select id="candidates" size="5" aria-label="Unreviewed OCR candidates"></select>
+<p><button id="ocr-use">Use selected text</button></p>
+<p id="stats"></p></aside></main>
+<script>
+'use strict';
+const bundle=/*MAP_READER_DATA*/;
+const profile=bundle.profile,drawing=bundle.drawing,svg=document.getElementById('map');
+const palette={paper:'#eee0b9',block:'#ccb991',blockEdge:'#9b8867',road:'#88765a',water:'#d5dfd2',park:'#dae0c0',text:'#514935'};
+let view=[...drawing.crop],selected=null,pointer=null,pendingPoint=null,serial=0,candidates=[];
+const removed=new Set(profile.remove||[]),changed=new Map();
+const clone=value=>JSON.parse(JSON.stringify(value));
+const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const collections=['areas','blocks','roads','labels','exclude'];
+function rectangle(f){const a=(f.angle||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>[f.center[0]+x*f.size[0]*c/2-y*f.size[1]*s/2,f.center[1]+x*f.size[0]*s/2+y*f.size[1]*c/2]);}
+function offsetRoad(f){if(!(f.width>0)||f.points.length<2)throw Error('A road needs positive width and at least two points.');const p=f.points,w=f.width/2,n=[];for(let i=1;i<p.length;i++){const dx=p[i][0]-p[i-1][0],dy=p[i][1]-p[i-1][1],d=Math.hypot(dx,dy);if(d<1e-6)throw Error('Duplicate road points');n.push([-dy/d,dx/d]);}const offsets=p.map((v,i)=>{if(!i)return n[0].map(v=>v*w);if(i===p.length-1)return n.at(-1).map(v=>v*w);let x=n[i-1][0]+n[i][0],y=n[i-1][1]+n[i][1],d=Math.hypot(x,y);if(d<1e-6)return n[i].map(v=>v*w);x/=d;y/=d;const m=Math.min(w*2,w/Math.max(.5,Math.abs(x*n[i][0]+y*n[i][1])));return[x*m,y*m];});return[1,-1].map(sign=>p.map((v,i)=>v.map((x,j)=>x+sign*offsets[i][j])));}
+function prepare(f,collection){if(collection==='blocks'&&f.kind!=='polygon')f.points=rectangle(f);if(collection==='roads')f.edges=offsetRoad(f);const footprint=collection==='roads'?f.edges.flat():f.points;if(footprint){const xs=footprint.map(p=>p[0]),ys=footprint.map(p=>p[1]);f.bounds=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];}return f;}
+function attr(f,collection){return `data-id="${escape(f.id)}" data-collection="${collection}" class="${selected?.id===f.id?'selected':''}"`;}
+function points(f){return f.map(p=>p.join(',')).join(' ');}
+function render(){
+ svg.setAttribute('viewBox',`${view[0]} ${view[1]} ${view[2]-view[0]} ${view[3]-view[1]}`);
+ let markup=`<rect x="${drawing.crop[0]}" y="${drawing.crop[1]}" width="${drawing.crop[2]-drawing.crop[0]}" height="${drawing.crop[3]-drawing.crop[1]}" fill="${palette.paper}"/>`;
+ for(const f of drawing.areas)markup+=`<path ${attr(f,'areas')} d="${f.commands.map(c=>c[0]+c.slice(1).join(' ')).join(' ')}" fill="${f.kind==='water'?palette.water:palette.park}" stroke="${palette.road}" stroke-width=".7"/>`;
+ for(const f of drawing.blocks)markup+=`<polygon ${attr(f,'blocks')} points="${points(f.points)}" fill="${palette.block}" stroke="${palette.blockEdge}" stroke-width=".4"/>`;
+ for(const f of drawing.roads)markup+=`<g ${attr(f,'roads')} fill="none" stroke="${palette.road}" stroke-width=".7">${f.edges.map(e=>`<polyline points="${points(e)}"/>`).join('')}</g>`;
+ for(const f of drawing.labels)markup+=`<text ${attr(f,'labels')} x="${f.position[0]}" y="${f.position[1]}" transform="rotate(${f.angle||0} ${f.position.join(' ')})" text-anchor="middle" font-family="Georgia,serif" font-size="${f.size}" fill="${palette.text}" stroke="${palette.paper}" stroke-width="1.6" paint-order="stroke" font-style="${f.kind==='water'?'italic':'normal'}">${escape(f.text)}</text>`;
+ for(const f of drawing.exclude)markup+=`<polygon ${attr(f,'exclude')} points="${points(f.points)}" fill="${palette.paper}" stroke="#ae6746" stroke-width="1" stroke-dasharray="5 4"/>`;
+ markup+=`<image href="${bundle.source}" width="${drawing.sourceSize[0]}" height="${drawing.sourceSize[1]}" opacity="${document.getElementById('source-opacity').value/100}" pointer-events="none"/>`;
+ if(selected){const f=selected.feature;let b=f.bounds;if(f.position)b=[f.position[0]-20,f.position[1]-f.size,f.position[0]+20,f.position[1]+4];if(b)markup+=`<rect x="${b[0]-2}" y="${b[1]-2}" width="${b[2]-b[0]+4}" height="${b[3]-b[1]+4}" fill="none" stroke="#b34527" stroke-width="1.5" pointer-events="none"/>`;}
+ if(pendingPoint)markup+=`<circle cx="${pendingPoint[0]}" cy="${pendingPoint[1]}" r="3" fill="#b34527"/>`;
+ svg.innerHTML=markup;
+ drawing.statistics={blocks:drawing.blocks.length,rectangles:drawing.blocks.filter(f=>f.kind==='rectangle').length,squares:drawing.blocks.filter(f=>f.kind==='square').length,polygons:drawing.blocks.filter(f=>f.kind==='polygon').length,roads:drawing.roads.length,labels:drawing.labels.length,curvedAreas:drawing.areas.filter(f=>f.curved).length};
+ const counts=drawing.statistics;document.getElementById('stats').textContent=`${drawing.blocks.length} blocks · ${drawing.roads.length} roads · ${drawing.labels.length} text objects. Source coordinates in pixels. ${drawing.date}.`;
+}
+function select(collection,id){const feature=(drawing[collection]||[]).find(f=>f.id===id);selected=feature?{collection,id,feature}:null;document.getElementById('selection').textContent=selected?collection+' / '+id:'Select a feature';document.getElementById('editor').value=selected?JSON.stringify(feature,null,2):'';render();}
+function status(message){document.getElementById('status').textContent=message;}
+function locationOf(event){const point=svg.createSVGPoint();point.x=event.clientX;point.y=event.clientY;const p=point.matrixTransform(svg.getScreenCTM().inverse());return[p.x,p.y];}
+function remember(f,collection){changed.set(f.id,{collection,feature:clone(f)});}
+function move(f,dx,dy){for(const key of ['points','edges'])if(f[key])f[key]=key==='edges'?f[key].map(edge=>edge.map(p=>[p[0]+dx,p[1]+dy])):f[key].map(p=>[p[0]+dx,p[1]+dy]);for(const key of ['position','center'])if(f[key])f[key]=[f[key][0]+dx,f[key][1]+dy];if(f.bounds)f.bounds=[f.bounds[0]+dx,f.bounds[1]+dy,f.bounds[2]+dx,f.bounds[3]+dy];if(f.commands)f.commands=f.commands.map(c=>[c[0],...c.slice(1).map((v,i)=>v+(i%2?dy:dx))]);}
+svg.addEventListener('pointerdown',event=>{if(event.button!==0)return;const point=locationOf(event),target=event.target.closest('[data-id]');const mode=document.getElementById('mode').value;if(mode!=='select'){addAt(mode,point);return;}if(target&&!event.shiftKey)select(target.dataset.collection,target.dataset.id);else select('',null);pointer={point,client:[event.clientX,event.clientY],view:[...view],feature:selected?clone(selected.feature):null,moved:false};svg.setPointerCapture(event.pointerId);event.preventDefault();});
+svg.addEventListener('pointermove',event=>{if(!pointer)return;const point=locationOf(event),dx=point[0]-pointer.point[0],dy=point[1]-pointer.point[1];if(Math.hypot(event.clientX-pointer.client[0],event.clientY-pointer.client[1])<3&&!pointer.moved)return;pointer.moved=true;if(selected&&pointer.feature){Object.assign(selected.feature,clone(pointer.feature));move(selected.feature,dx,dy);document.getElementById('editor').value=JSON.stringify(selected.feature,null,2);}else{view=[view[0]-dx,view[1]-dy,view[2]-dx,view[3]-dy];}render();});
+function release(){if(pointer?.moved&&selected)remember(selected.feature,selected.collection);pointer=null;}
+svg.addEventListener('pointerup',release);svg.addEventListener('pointercancel',release);
+svg.addEventListener('wheel',event=>{event.preventDefault();const p=locationOf(event),factor=Math.exp(Math.max(-200,Math.min(200,event.deltaY))*.0015);view=[p[0]+(view[0]-p[0])*factor,p[1]+(view[1]-p[1])*factor,p[0]+(view[2]-p[0])*factor,p[1]+(view[3]-p[1])*factor];render();},{passive:false});
+function addAt(mode,p){const id='user-'+mode+'-'+Date.now()+'-'+(++serial);let feature,collection;if(mode==='text'){feature={id,text:'Road name',position:p,angle:0,size:6,kind:'road',minZoom:11,priority:1,origin:'review'};collection='labels';}else{if(!pendingPoint){pendingPoint=p;status('Click the second endpoint or opposite corner.');render();return;}const a=pendingPoint;pendingPoint=null;if(Math.hypot(a[0]-p[0],a[1]-p[1])<2){status('Choose two distinct points.');return;}if(mode==='road'){collection='roads';feature={id,points:[a,p],width:7,origin:'review'};}else{const left=Math.min(a[0],p[0]),top=Math.min(a[1],p[1]),right=Math.max(a[0],p[0]),bottom=Math.max(a[1],p[1]);if(mode==='block'){collection='blocks';feature={id,kind:'rectangle',center:[(left+right)/2,(top+bottom)/2],size:[right-left,bottom-top],angle:0,origin:'review'};}else{collection='exclude';feature={id,reason:'Excluded in reader review',points:[[left,top],[right,top],[right,bottom],[left,bottom]]};}}}
+ prepare(feature,collection);drawing[collection].push(feature);remember(feature,collection);document.getElementById('mode').value='select';select(collection,id);status('Added feature. Edit its name or geometry, then save the recipe.');}
+document.getElementById('apply').onclick=()=>{if(!selected)return;try{const value=JSON.parse(document.getElementById('editor').value);if(value.id!==selected.id)throw Error('Keep the feature ID unchanged.');prepare(value,selected.collection);Object.assign(selected.feature,value);if(selected.collection==='areas'){selected.feature.commands=[['M',...value.points[0]],...value.points.slice(1).map(p=>['L',...p]),['Z']];selected.feature.curved=false;}remember(selected.feature,selected.collection);render();status('Edit applied. Save recipe to preserve it across conversion.');}catch(error){status(error.message);}};
+document.getElementById('delete').onclick=()=>{if(!selected)return;const {id,collection}=selected;drawing[collection]=drawing[collection].filter(f=>f.id!==id);removed.add(id);changed.delete(id);select('',null);status('Feature removed.');};
+document.getElementById('rectify').onclick=()=>{if(selected?.collection!=='blocks')return;const f=selected.feature,p=f.points,x=p.map(v=>v[0]),y=p.map(v=>v[1]);Object.assign(f,{kind:'rectangle',center:[(Math.min(...x)+Math.max(...x))/2,(Math.min(...y)+Math.max(...y))/2],size:[Math.max(...x)-Math.min(...x),Math.max(...y)-Math.min(...y)],angle:0});prepare(f,'blocks');remember(f,'blocks');select('blocks',f.id);};
+function exportedProfile(){const p=clone(profile);p.labels=clone(drawing.labels);p.areas=clone(drawing.areas);p.exclude=clone(drawing.exclude);p.blocks=drawing.blocks.filter(f=>f.origin!=='detected').map(clone);p.roads=drawing.roads.filter(f=>f.origin!=='detected').map(clone);p.remove=[...removed];p.overrides={...(p.overrides||{})};for(const [id,{collection,feature}]of changed){if(collection==='blocks'&&feature.origin==='detected'||collection==='roads'&&feature.origin==='detected')p.overrides[id]=feature;}return p;}
+function save(name,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+document.getElementById('export-profile').onclick=()=>save(profile.id+'.json',exportedProfile());
+document.getElementById('export-drawing').onclick=()=>save(profile.id+'-drawing.json',drawing);
+document.getElementById('fit').onclick=()=>{view=[...drawing.crop];render();};
+document.getElementById('source-opacity').oninput=render;
+document.getElementById('mode').onchange=()=>{pendingPoint=null;status(document.getElementById('mode').value==='select'?'Select a shape or drag empty space to pan.':'Click on the map to place the feature.');render();};
+document.getElementById('ocr-import').onclick=()=>document.getElementById('ocr-file').click();
+document.getElementById('ocr-file').onchange=async event=>{try{const data=JSON.parse(await event.target.files[0].text());if(data.sourceSHA256!==drawing.sourceSHA256)throw Error('OCR source does not match this scan.');candidates=data.candidates;document.getElementById('candidates').innerHTML=candidates.map((c,i)=>`<option value="${i}">${escape(c.text)} (${Math.round(c.confidence*100)}%)</option>`).join('');status('Candidates are unreviewed; use only names you can confirm on the scan.');}catch(error){status(error.message);}};
+document.getElementById('ocr-use').onclick=()=>{const candidate=candidates[Number(document.getElementById('candidates').value)];if(!candidate)return;const f={id:'user-text-'+Date.now(),text:candidate.text,position:candidate.position,angle:candidate.angle||0,size:candidate.size||6,kind:'road',minZoom:11,priority:1,origin:'review'};drawing.labels.push(f);remember(f,'labels');select('labels',f.id);status('Edit the candidate name/placement before saving.');};
+document.getElementById('title').textContent=`${drawing.title} · ${drawing.date} · map reader`;
+window.mapReader={profile,drawing,render,exportedProfile,select,addAt,changed};render();
+</script></body></html>

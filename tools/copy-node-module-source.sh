@@ -98,8 +98,13 @@ echo " * deps/glfw/src ==> $TARGET_DIR/deps/glfw/src"
 $RSYNC -r --delete --force deps/glfw/src/* $TARGET_DIR/deps/glfw/src/
 echo " * deps/glm ==> $TARGET_DIR/deps/glm"
 $RSYNC -r --delete --force deps/glm $TARGET_DIR/deps/glm
+echo " * deps/nlohmann ==> $TARGET_DIR/deps/nlohmann"
+$RSYNC -r --delete --force deps/nlohmann $TARGET_DIR/deps/
+for PDG_AUDIO_DEPENDENCY in dr-libs signalsmith-stretch signalsmith-linear; do
+    $RSYNC -r --delete --force "deps/$PDG_AUDIO_DEPENDENCY" "$TARGET_DIR/deps/"
+done
 echo " * deps/SpriterPlusPlus ==> $TARGET_DIR/deps/SpriterPlusPlus"
-$RSYNC -r --delete --force deps/SpriterPlusPlus $TARGET_DIR/deps/
+$RSYNC -r --delete --delete-excluded --force --exclude=SpriterPlusPlus/nlohmann-json --exclude=SpriterPlusPlus/pugixml deps/SpriterPlusPlus $TARGET_DIR/deps/
 echo " * deps/node/deps/zlib ==> $TARGET_DIR/deps/zlib"
 $RSYNC -r --delete --force deps/node/deps/zlib $TARGET_DIR/deps/
 echo " * deps/minizip ==> $TARGET_DIR/deps/minizip"
@@ -122,4 +127,6 @@ const manifest = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
 manifest.version = fs.readFileSync(path.join(targetDir, 'VERSION'), 'utf8').trim();
 fs.writeFileSync(packagePath, JSON.stringify(manifest, null, 2) + '\n');
 NODE
+"${PDG_NODE:-node}" "$PDG_ROOT/tools/typescript/build.js" || exit 1
+"${PDG_NODE:-node}" "$PDG_ROOT/tools/typescript/stage.js" node "$TARGET_DIR" || exit 1
 echo -e "${RESET} Copied all source files to $TARGET_DIR."

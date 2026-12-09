@@ -97,6 +97,9 @@ BINDING_CLASS(Serializer)
   METHOD(Serializer, Serialize_quad)
   METHOD(Serializer, Serialize_str)
   METHOD(Serializer, Serialize_mem)
+%#ifndef PDG_NO_GUI
+  METHOD(Serializer, SerializeDrawing)
+%#endif
   METHOD(Serializer, Serialize_obj)
   METHOD(Serializer, Serialize_ref)
   METHOD(Serializer, SerializedSize)
@@ -151,6 +154,9 @@ BINDING_CLASS(Deserializer)
   METHOD(Deserializer, Deserialize_strGetLen)
   METHOD(Deserializer, Deserialize_mem)
   METHOD(Deserializer, Deserialize_memGetLen)
+%#ifndef PDG_NO_GUI
+  METHOD(Deserializer, DeserializeDrawing)
+%#endif
   METHOD(Deserializer, Deserialize_obj)
   METHOD(Deserializer, Deserialize_ref)
   METHOD(Deserializer, SetDataPtr)

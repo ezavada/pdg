@@ -53,7 +53,7 @@ class ObjectWrap {
 //     assert(handle->InternalFieldCount() > 0);
     // Cast to ObjectWrap before casting to T.  A direct cast from void
     // to T won't work right when T has more than one base class.
-    void* ptr = handle->GetAlignedPointerFromInternalField(0);
+    void* ptr = handle->GetAlignedPointerFromInternalField(0, v8::kEmbedderDataTypeTagDefault);
     ObjectWrap* wrap = static_cast<ObjectWrap*>(ptr);
     return static_cast<T*>(wrap);
   }
@@ -78,7 +78,7 @@ class ObjectWrap {
   inline void Wrap(v8::Local<v8::Object> handle) {
     assert(persistent().IsEmpty());
     assert(handle->InternalFieldCount() > 0);
-    handle->SetAlignedPointerInInternalField(0, this);
+    handle->SetAlignedPointerInInternalField(0, this, v8::kEmbedderDataTypeTagDefault);
     persistent().Reset(v8::Isolate::GetCurrent(), handle);
     MakeWeak();
   }
@@ -121,8 +121,9 @@ class ObjectWrap {
  private:
   static void WeakCallback(
       const v8::WeakCallbackInfo<void>& data) {
-    v8::Isolate* isolate = data.GetIsolate();
-    v8::HandleScope scope(isolate);
+    // First-pass weak callbacks must reset the handle without entering the
+    // V8 API. They can also run during isolate disposal, after Node has
+    // released its Locker, so even opening a HandleScope here can abort.
     ObjectWrap* wrap = static_cast<ObjectWrap*>(data.GetParameter());
     assert(wrap->refs_ == 0);
     wrap->handle_.Reset();

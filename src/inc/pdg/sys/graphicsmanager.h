@@ -98,6 +98,7 @@ public:
     //! create a port for drawing in a Window. The Window's size and location are given by the rectangle passed in.
     //! bpp is the bits per pixel used for the back buffer of the window. Use bpp of zero (0) to match current screen
     //! color depth settings
+    //! Returns null if the platform cannot create the window; no port is registered.
     virtual Port*   createWindowPort(const Rect& rect, const char* windName = 0, int bpp = 0);
 
     //! Create a transparent RGBA drawing surface without a window.
@@ -114,6 +115,7 @@ public:
     //! erased to black
     //! if bpp is non-zero and doesn't match the current screen settings, then
     //! the screen depth will be changed to match, even if allowResChange is false
+    //! Returns null if the display or window cannot be created; no port is registered.
     virtual Port*   createFullScreenPort(const Rect& rect, int screenNum = screenNum_PrimaryScreen, 
     						bool allowResChange = true, int bpp = 0);
 
@@ -158,6 +160,26 @@ public:
 
     //! return true if main port is in fullscreen mode
     virtual bool    inFullScreenMode();
+
+    /** \brief Check whether an application graphics window has input focus.
+     * Returns true when any open window/fullscreen port has focus. Offscreen
+     * ports do not count; without an open window the result is false.
+     * Browser builds require a visible, focused document. On iOS the application
+     * must be active. Call on the application event thread, after event polling.
+     * \return Whether an application graphics window currently has input focus.
+     */
+    virtual bool    isApplicationFocused();
+
+    /** \brief Request input focus for an application window.
+     * The desktop or browser may deny or delay activation. Poll events before
+     * using isApplicationFocused() to check actual application focus.
+     * \param port Open window/fullscreen port; null selects the main port.
+     * \return True when a request was issued, not a guarantee of focus. False
+     * for a missing/offscreen port or an unsupported platform (including iOS).
+     * \note Call on the application event thread. Browser activation may require
+     * a user gesture.
+     */
+    virtual bool    requestWindowFocus(Port* port = 0);
 
 	//! return the current average frames per second
 	virtual float	getFPS();

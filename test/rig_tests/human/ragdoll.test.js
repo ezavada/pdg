@@ -7,6 +7,7 @@ const {bones,pixelsPerCm:scale}=require('../../data/human-rig/human');
 const {plantFeet}=require('../../data/human-rig/ground');
 const {createArmBlocker}=require('../../data/human-rig/arm-blocker');
 const {createRagdoll,platformHalfWidth}=require('../../data/human-rig/ragdoll');
+const {readJointCoordinate}=require('../../data/human-rig/joint-limits');
 const layer=pdg.createSpriteLayer();layer.setUseChipmunkPhysics(true);
 const sprite=layer.createSpriteFromSpriterFile(path.resolve(__dirname,'../../data/human-rig/human.scml'));
 const origin=new pdg.Point(422,668),now=()=>pdg.tm.getMilliseconds()/1000;
@@ -29,9 +30,10 @@ layer.onPreAnimateLayer(()=> {
     try {
         rig.updateGround();
         assert(Math.abs(sprite.physics.getMass()-50)<1e-8,'Control transition changed total mass');
-        for(const {name,joint} of rig.joints) {
-            const angle=joint.getBodyB().getState().rotation-joint.getBodyA().getState().rotation;
-            const excess=Math.max(0,joint.getMinAngle()-angle,angle-joint.getMaxAngle());
+        for(const record of rig.joints) {
+            const {name,joint}=record;
+            const angle=readJointCoordinate(record);
+            const excess=Math.max(0,joint.getAttributes().getSegments()[0].motion.getMinimum()-angle,angle-joint.getAttributes().getSegments()[0].motion.getMaximum());
             maxLimitExcursion=Math.max(maxLimitExcursion,excess);
             // Chipmunk corrects discrete impact overshoot over subsequent
             // steps. Reject escaped joints here; check the settled pose below.
@@ -41,15 +43,15 @@ layer.onPreAnimateLayer(()=> {
         if(phase==='settle' && elapsed>.15) {
             rig.drop();phase='fall';started=now();
         } else if(phase==='fall' && elapsed>2) {
-            assert(rig.contacts>0,'Ragdoll missed the physical floor');
+            assert(rig.contacts>0,'Ragdoll missed the physical floor: '+JSON.stringify(bones.map(b=>({name:b.name,state:sprite.findPart(b.name).physics.getState()}))));
             const before=bones.map(b=>sprite.findPart(b.name).physics.getState());
             rig.recover();
-            assert.strictEqual(sprite.getAnimationPhysicsMode(),pdg.animationPhysics_Dynamic,'Lift must leave the limbs free');
+            assert.strictEqual(sprite.getRigPhysicsMode(),pdg.rigPhysics_Dynamic,'Lift must leave the limbs free');
             for(let i=0;i<bones.length;i++)assert.deepStrictEqual(sprite.findPart(bones[i].name).physics.getState(),before[i],'Starting a lift teleported a body');
             phase=trial===2?'interrupt':'recover';started=now();
         } else if(phase==='interrupt' && elapsed>.25) {
             rig.drop();
-            assert.strictEqual(sprite.getAnimationPhysicsMode(),pdg.animationPhysics_Dynamic);
+            assert.strictEqual(sprite.getRigPhysicsMode(),pdg.rigPhysics_Dynamic);
             assert.strictEqual(rig.completions,trial,'Interrupted lift completed');
             phase='fallAgain';started=now();
         } else if(phase==='fallAgain' && elapsed>1) {
@@ -57,7 +59,7 @@ layer.onPreAnimateLayer(()=> {
         } else if(phase==='recover') {
             assert(elapsed<18,'Recovery stalled on slope '+slopes[trial]+': '+rig.phase+' '+JSON.stringify(rig.poseErrors));
             if(rig.phase==='lifting') {
-                assert.strictEqual(sprite.getAnimationPhysicsMode(),pdg.animationPhysics_Dynamic);
+                assert.strictEqual(sprite.getRigPhysicsMode(),pdg.rigPhysics_Dynamic);
                 for(const b of bones)assert(!sprite.findPart(b.name).physics.isDriveEnabled(),'Drive activated before torso lift finished');
             }
             if(rig.phase==='posing')posingSeen=true;
@@ -68,14 +70,15 @@ layer.onPreAnimateLayer(()=> {
             }
             if(rig.mode==='standing') {
                 assert(posingSeen && blendSeen,'Recovery skipped pose restoration or the blend');
-                assert.strictEqual(sprite.getAnimationPhysicsMode(),pdg.animationPhysics_Kinematic);
+                assert.strictEqual(sprite.getRigPhysicsMode(),pdg.rigPhysics_Kinematic);
                 assert(sprite.isAnimationPlaying(),'Weight shift did not resume');
                 assert.strictEqual(rig.recoveryEvents,trial+1,'Wrong number of recovery events');
                 assert.strictEqual(rig.completions,trial+1);
                 assert.strictEqual(rig.physicsWeight,0);
-                for(const {joint} of rig.joints) {
-                    const angle=joint.getBodyB().getState().rotation-joint.getBodyA().getState().rotation;
-                    assert(angle>=joint.getMinAngle()-1e-3 && angle<=joint.getMaxAngle()+1e-3,'Recovered joint exceeded its limit');
+                for(const record of rig.joints) {
+                    const {joint}=record;
+                    const angle=readJointCoordinate(record);
+                    assert(angle>=joint.getAttributes().getSegments()[0].motion.getMinimum()-1e-3 && angle<=joint.getAttributes().getSegments()[0].motion.getMaximum()+1e-3,'Recovered joint exceeded its limit');
                 }
                 for(const leg of ground.legs) {
                     const foot=sprite.getAnimationBoneTransform(leg.foot.name,pdg.animationSpace_Rig);

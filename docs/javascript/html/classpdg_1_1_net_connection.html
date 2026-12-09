@@ -1,32 +1,25 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <!-- custom header for pdg js docs -->
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" class="pdg-javascript">
 <head>
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Dust Game Engine: NetConnection Class Reference</title>
-<script type="text/javascript" src="jquery.js"></script>
-<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
 <script type="text/javascript" src="cookie.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen_js.css" rel="stylesheet" type="text/css" />
 <link href="editor.css" rel="stylesheet" type="text/css"/>
-<!-- block added for inline editing support -->
-<script type="text/javascript" src="Markdown.Converter.js"></script>
-<script type="text/javascript" src="Markdown.Sanitizer.js"></script>
-<script type="text/javascript" src="Markdown.DoxyConverter.js"></script>
-<script type="text/javascript" src="Markdown.Editor.js"></script>
-<script type="text/javascript" src="Markdown.DoxyEditor.js"></script>
-<!-- end of block added for inline editing support -->
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
-   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust-purple.png" height="56"/></div>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -114,12 +107,12 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a29621ba6f406b764dc821e23e5c56943" id="r_a29621ba6f406b764dc821e23e5c56943"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a29621ba6f406b764dc821e23e5c56943">NetConnection</a> (<a class="el" href="namespacepdg.html#structpdg_1_1_network_socket">NetworkSocket</a> socket)</td></tr>
+<tr class="memitem:a29621ba6f406b764dc821e23e5c56943" id="r_a29621ba6f406b764dc821e23e5c56943"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a29621ba6f406b764dc821e23e5c56943">NetConnection</a> (<a class="el" href="group___structured_data_types.html#structpdg_1_1_network_socket">NetworkSocket</a> socket)</td></tr>
 <tr class="memdesc:a29621ba6f406b764dc821e23e5c56943"><td class="mdescLeft">&#160;</td><td class="mdescRight">create a new net connection from a socket  <br /></td></tr>
 <tr class="memitem:a61aa5ed0cc5e4eec46bfe69aa2152dd4" id="r_a61aa5ed0cc5e4eec46bfe69aa2152dd4"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a61aa5ed0cc5e4eec46bfe69aa2152dd4">close</a> (boolean kill)</td></tr>
 <tr class="memdesc:a61aa5ed0cc5e4eec46bfe69aa2152dd4"><td class="mdescLeft">&#160;</td><td class="mdescRight">close a connection  <br /></td></tr>
 <tr class="memitem:a06b4fe3647aaac0f6f9c4eb4ea2f405f" id="r_a06b4fe3647aaac0f6f9c4eb4ea2f405f"><td class="memItemLeft"><a class="el" href="#a29621ba6f406b764dc821e23e5c56943">NetConnection</a>&#160;</td><td class="memItemRight"><a class="el" href="#a06b4fe3647aaac0f6f9c4eb4ea2f405f">onClose</a> (function callback)</td></tr>
-<tr class="memdesc:a06b4fe3647aaac0f6f9c4eb4ea2f405f"><td class="mdescLeft">&#160;</td><td class="mdescRight">set callback to handle connection closing  <br /></td></tr>
+<tr class="memdesc:a06b4fe3647aaac0f6f9c4eb4ea2f405f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register a callback for connection closure.  <br /></td></tr>
 <tr class="memitem:ad4ecef05283c168f9dc95a86ebd8c038" id="r_ad4ecef05283c168f9dc95a86ebd8c038"><td class="memItemLeft"><a class="el" href="#a29621ba6f406b764dc821e23e5c56943">NetConnection</a>&#160;</td><td class="memItemRight"><a class="el" href="#ad4ecef05283c168f9dc95a86ebd8c038">onMessage</a> (function callback)</td></tr>
 <tr class="memdesc:ad4ecef05283c168f9dc95a86ebd8c038"><td class="mdescLeft">&#160;</td><td class="mdescRight">set callback to handle receipt of a network message  <br /></td></tr>
 <tr class="memitem:ada348a89e428a8f5754d84a4f93cc15f" id="r_ada348a89e428a8f5754d84a4f93cc15f"><td class="memItemLeft"><a class="el" href="#a29621ba6f406b764dc821e23e5c56943">NetConnection</a>&#160;</td><td class="memItemRight"><a class="el" href="#ada348a89e428a8f5754d84a4f93cc15f">send</a> (<a class="el" href="classpdg_1_1_i_serializable.html">ISerializable</a> message)</td></tr>
@@ -179,7 +172,7 @@ Public Attributes</h2></td></tr>
         <tr>
           <td class="memname">NetConnection </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="namespacepdg.html#structpdg_1_1_network_socket">NetworkSocket</a></td>          <td class="paramname"><span class="paramname"><em>socket</em></span></td><td>)</td>
+          <td class="paramtype"><a class="el" href="group___structured_data_types.html#structpdg_1_1_network_socket">NetworkSocket</a></td>          <td class="paramname"><span class="paramname"><em>socket</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -188,7 +181,7 @@ Public Attributes</h2></td></tr>
 <p>create a new net connection from a socket </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">socket</td><td>A Node.js net.Socket; see <a class="el" href="namespacepdg.html#structpdg_1_1_network_socket" title="NetworkSocket">NetworkSocket</a>.</td></tr>
+    <tr><td class="paramname">socket</td><td>A Node.js net.Socket; see <a class="el" href="group___structured_data_types.html#structpdg_1_1_network_socket" title="NetworkSocket">NetworkSocket</a>.</td></tr>
   </table>
   </dd>
 </dl>
@@ -220,14 +213,14 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>close a connection </p>
-<p>The remote endpoint of the connection will get an <a class="el" href="#a06b4fe3647aaac0f6f9c4eb4ea2f405f" title="set callback to handle connection closing">onClose()</a> callback.</p>
+<p>The remote endpoint of the connection will get an <a class="el" href="#a06b4fe3647aaac0f6f9c4eb4ea2f405f" title="Register a callback for connection closure.">onClose()</a> callback.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">kill</td><td>true if the connection should be abruptly dropped rather than cleanly disconnected (defaults to false)</td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a06b4fe3647aaac0f6f9c4eb4ea2f405f" title="set callback to handle connection closing">NetConnection.onClose</a> </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a06b4fe3647aaac0f6f9c4eb4ea2f405f" title="Register a callback for connection closure.">NetConnection.onClose</a> </dd></dl>
 
 </div>
 </div>
@@ -246,16 +239,17 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>set callback to handle connection closing </p>
+<p>Register a callback for connection closure. </p>
 <dl class="section note"><dt>Note</dt><dd>Parameter <code>callback:</code> <a class="el" href="namespacepdg.html#structpdg_1_1_net_close_callback" title="NetCloseCallback">NetCloseCallback</a>.</dd></dl>
-<p>Whenever a network connection is dropped by the remote end (whether cleanly or abrubtly), you will get an onClose callback to the function specified.</p>
+<p>The callback is called as <span class="tt">callback(connection)</span> with this <a class="el" href="classpdg_1_1_net_connection.html" title="sends data between two network endpoints">NetConnection</a> when closure is processed, including local closure and remote disconnection. Closure is reported at most once per connection. Use onError() to receive error details; the close callback does not receive a separate error argument.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">callback</td><td>the function that should be called</td></tr>
+    <tr><td class="paramname">callback</td><td>Function receiving the closed <a class="el" href="classpdg_1_1_net_connection.html" title="sends data between two network endpoints">NetConnection</a>. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000003">Todo</a></b></dt><dd>no parameters are passed to the onClose callback but we should probably indicate if it was an error and pass a reference to the connection object</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>This <a class="el" href="classpdg_1_1_net_connection.html" title="sends data between two network endpoints">NetConnection</a> for chaining. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd>onError() </dd></dl>
 
 <p class="reference">References <a class="el" href="#a29621ba6f406b764dc821e23e5c56943">NetConnection()</a>.</p>
 
@@ -307,7 +301,7 @@ Public Attributes</h2></td></tr>
 
 <p>send a serializable object to the remote endpoint </p>
 <p>The object is sent guaranteed delivery (TCP), and will arrive in the order sent with other messages.</p>
-<p><a class="el" href="classpdg_1_1_net_connection.html" title="sends data between two network endpoints">NetConnection</a> handles packet framing for you, so the <a class="el" href="classpdg_1_1_net_connection.html" title="sends data between two network endpoints">NetConnection</a> on the remote endpoint will receive an onMessage callback with the object you sent. If the message cannot be sent, you will eventually get an <a class="el" href="#a06b4fe3647aaac0f6f9c4eb4ea2f405f" title="set callback to handle connection closing">onClose()</a> callback to indicate that the connection has been lost.</p>
+<p><a class="el" href="classpdg_1_1_net_connection.html" title="sends data between two network endpoints">NetConnection</a> handles packet framing for you, so the <a class="el" href="classpdg_1_1_net_connection.html" title="sends data between two network endpoints">NetConnection</a> on the remote endpoint will receive an onMessage callback with the object you sent. If the message cannot be sent, you will eventually get an <a class="el" href="#a06b4fe3647aaac0f6f9c4eb4ea2f405f" title="Register a callback for connection closure.">onClose()</a> callback to indicate that the connection has been lost.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">message</td><td>the serializable object to send</td></tr>
@@ -338,7 +332,7 @@ Public Attributes</h2></td></tr>
 
 <p>send a block of memory to the remote endpoint </p>
 <p>The block is sent guaranteed delivery (TCP), and will arrive in the order sent with other messages.</p>
-<p><a class="el" href="classpdg_1_1_net_connection.html" title="sends data between two network endpoints">NetConnection</a> handles packet framing for you, so the <a class="el" href="classpdg_1_1_net_connection.html" title="sends data between two network endpoints">NetConnection</a> on the remote endpoint will receive an onMessage callback with the string you sent. If the message cannot be sent, you will eventually get an <a class="el" href="#a06b4fe3647aaac0f6f9c4eb4ea2f405f" title="set callback to handle connection closing">onClose()</a> callback to indicate that the connection has been lost.</p>
+<p><a class="el" href="classpdg_1_1_net_connection.html" title="sends data between two network endpoints">NetConnection</a> handles packet framing for you, so the <a class="el" href="classpdg_1_1_net_connection.html" title="sends data between two network endpoints">NetConnection</a> on the remote endpoint will receive an onMessage callback with the string you sent. If the message cannot be sent, you will eventually get an <a class="el" href="#a06b4fe3647aaac0f6f9c4eb4ea2f405f" title="Register a callback for connection closure.">onClose()</a> callback to indicate that the connection has been lost.</p>
 <dl class="section note"><dt>Note</dt><dd>sending multiple <a class="el" href="classpdg_1_1_mem_block.html" title="Hold native memory for exchange between PDG APIs.">MemBlock</a> in a row is fine, they will all be received as separate onMessage callbacks each with the block as sent. They will not be combined.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -405,7 +399,7 @@ Public Attributes</h2></td></tr>
 
 <p>send a string to the remote endpoint </p>
 <p>The string is sent guaranteed delivery (TCP), and will arrive in the order sent with other messages.</p>
-<p><a class="el" href="classpdg_1_1_net_connection.html" title="sends data between two network endpoints">NetConnection</a> handles packet framing for you, so the <a class="el" href="classpdg_1_1_net_connection.html" title="sends data between two network endpoints">NetConnection</a> on the remote endpoint will receive an onMessage callback with the string you sent. If the message cannot be sent, you will eventually get an <a class="el" href="#a06b4fe3647aaac0f6f9c4eb4ea2f405f" title="set callback to handle connection closing">onClose()</a> callback to indicate that the connection has been lost.</p>
+<p><a class="el" href="classpdg_1_1_net_connection.html" title="sends data between two network endpoints">NetConnection</a> handles packet framing for you, so the <a class="el" href="classpdg_1_1_net_connection.html" title="sends data between two network endpoints">NetConnection</a> on the remote endpoint will receive an onMessage callback with the string you sent. If the message cannot be sent, you will eventually get an <a class="el" href="#a06b4fe3647aaac0f6f9c4eb4ea2f405f" title="Register a callback for connection closure.">onClose()</a> callback to indicate that the connection has been lost.</p>
 <dl class="section note"><dt>Note</dt><dd>sending multiple strings in a row is fine, they will all be received as separate onMessage callbacks each with the string as sent. They will not be combined.</dd></dl>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -679,23 +673,9 @@ Public Attributes</h2></td></tr>
 </div>
 </div>
 </div><!-- contents -->
-<div class="contents">
-	<h2 class="groupheader">User Comments</h2>
-	<div id="disqus_thread"></div>
-</div>
-<script type="text/javascript">
-var disqus_shortname = 'pdgdocs';
-(function() {
-	var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-	dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-	(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-})();
-</script>
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated by &#160;<a href="http://www.doxygen.org/index.html">
-<img class="footer" src="doxygen.png" alt="doxygen"/>
-</a> and a whole mess of custom scripts.
+Generated by &#160;<a href="https://www.doxygen.org/index.html">Doxygen 1.18.0</a> and a whole mess of custom scripts.
 </small></address>
 </body>
 </html>

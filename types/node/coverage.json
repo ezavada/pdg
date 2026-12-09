@@ -1,0 +1,178 @@
+{
+  "version": "1.3.0",
+  "runtimeProfile": {
+    "runtime": "node",
+    "capabilities": {
+      "graphics": false,
+      "sound": false,
+      "network": true
+    },
+    "scope": "Captured root exports, build capabilities and prototype descriptors; signatures are source-owned contracts."
+  },
+  "typePackages": [
+    "node"
+  ],
+  "emittedSignaturesAndProperties": 4273,
+  "nonConstructible": [
+    {
+      "symbol": "AnimationScript",
+      "factory": "Animated.defineScript",
+      "kind": "factory"
+    },
+    {
+      "symbol": "Bone",
+      "factory": "Sprite.getBone",
+      "kind": "factory"
+    },
+    {
+      "symbol": "ChipmunkConstraint",
+      "factory": "pdg.chipmunk.getConstraints",
+      "kind": "factory"
+    },
+    {
+      "symbol": "ChipmunkFactories",
+      "access": "pdg.chipmunk",
+      "kind": "singleton"
+    },
+    {
+      "symbol": "ChipmunkSpace",
+      "factory": "pdg.chipmunk.getSpace",
+      "kind": "factory"
+    },
+    {
+      "symbol": "Collider",
+      "factory": "Sprite.setupCollider or Part.setupCollider",
+      "kind": "factory"
+    },
+    {
+      "symbol": "ConfigManager",
+      "access": "pdg.cfg",
+      "kind": "singleton"
+    },
+    {
+      "symbol": "CpArbiter",
+      "kind": "borrowed"
+    },
+    {
+      "symbol": "CpConstraint",
+      "kind": "borrowed"
+    },
+    {
+      "symbol": "CpSpace",
+      "kind": "borrowed"
+    },
+    {
+      "symbol": "Drawing",
+      "factory": "pdg.createDrawing",
+      "kind": "factory"
+    },
+    {
+      "symbol": "ElementController",
+      "factory": "ElementRef.animator",
+      "kind": "factory"
+    },
+    {
+      "symbol": "ElementRef",
+      "factory": "Drawing.addLine and other element factories",
+      "kind": "factory"
+    },
+    {
+      "symbol": "EventManager",
+      "access": "pdg.evt",
+      "kind": "singleton"
+    },
+    {
+      "symbol": "FileManager",
+      "access": "pdg.fs",
+      "kind": "singleton"
+    },
+    {
+      "symbol": "Gear",
+      "access": "pdg.gear",
+      "kind": "factory"
+    },
+    {
+      "symbol": "IKController",
+      "access": "Sprite.createIK",
+      "kind": "factory"
+    },
+    {
+      "symbol": "IKTarget",
+      "factory": "Part.ik",
+      "kind": "factory"
+    },
+    {
+      "symbol": "InputContext",
+      "access": "InputManager.createContext",
+      "kind": "factory"
+    },
+    {
+      "symbol": "InputManager",
+      "access": "pdg.getInputManager",
+      "kind": "singleton"
+    },
+    {
+      "symbol": "InputSnapshot",
+      "access": "InputManager.advance",
+      "kind": "factory"
+    },
+    {
+      "symbol": "Joint",
+      "factory": "PhysicsBody.createJoint",
+      "kind": "factory"
+    },
+    {
+      "symbol": "JointSolvers",
+      "factory": "Joint.solvers",
+      "kind": "factory"
+    },
+    {
+      "symbol": "LogManager",
+      "access": "pdg.lm",
+      "kind": "singleton"
+    },
+    {
+      "symbol": "Part",
+      "factory": "Sprite.createPart",
+      "kind": "factory"
+    },
+    {
+      "symbol": "PhysicsBody",
+      "factory": "Sprite.setupPhysicsBody or Part.setupPhysicsBody",
+      "kind": "factory"
+    },
+    {
+      "symbol": "PhysicsScript",
+      "factory": "AnimationScript.physics",
+      "kind": "factory"
+    },
+    {
+      "symbol": "ResourceManager",
+      "access": "pdg.res",
+      "kind": "singleton"
+    },
+    {
+      "symbol": "SpriteLayer",
+      "factory": "createSpriteLayer",
+      "kind": "factory"
+    },
+    {
+      "symbol": "TileLayer",
+      "factory": "createTileLayer",
+      "kind": "factory"
+    },
+    {
+      "symbol": "TimerManager",
+      "access": "pdg.tm",
+      "kind": "singleton"
+    },
+    {
+      "symbol": "Troupe",
+      "access": "SpriteLayer.createTroupe",
+      "kind": "factory"
+    }
+  ],
+  "deferred": [],
+  "profile": "headless",
+  "unavailableMembers": []
+}

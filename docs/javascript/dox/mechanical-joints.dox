@@ -1,0 +1,261 @@
+/**
+\page mechanical_joints Mechanical joint attributes and IK
+
+JointAttributes describes an alternating path of slides and pivots. Fixed offsets
+are locked slides. Mechanical names such as hinge, groove and swivel label
+illustrations; callers use the same segment and attachment API for each form.
+Live attribute sources are not part of this API.
+
+\note createJoint() requires two distinct present PhysicsBody objects in the same
+world. Attached owners/worlds advance simulation. Creation and IK queries do not
+start another clock or teleport either endpoint.
+
+\code{.js}
+const attributes = new pdg.JointAttributes()
+    .addPivot("hinge", new pdg.PivotMotionAttributes().setLimits(-0.5, 0.5))
+    .setAnchorA(new pdg.Point(2, 1))
+    .setSlotA(new pdg.Vector(0, 1), 3);
+const joint = bodyA.createJoint(bodyB, attributes);
+joint.updateAttributes(new pdg.JointAttributes().setSlotAttributesA(
+    new pdg.SlideAttributes().setSpring(1, 40, 4)));
+\endcode
+
+Both anchors are center-to-attachment offsets in body-local distance coordinates.
+A slot begins at its anchor and extends along the normalized nonzero direction
+for the full supplied length. Thus (2,1), direction (0,1), length 3 describes a
+straight track ending at (2,4), not an angular sector. Pivot angle limits are
+separate. Slots rotate in world space with their owning body.
+
+Creation copies attributes. Later updateAttributes() applies a partial tuning patch
+atomically; changing the original preset changes no joint. Structural edits use
+resetAttributes(). Joint.clearSlotA/B() freezes the last sampled attachment into an
+anchor; clearing a slot on a JointAttributes definition simply removes that track.
+Physical closure treats orientations a full turn apart as equivalent; coordinate motion remains continuous across successive steps. Chipmunk subdivides fast articulated motion for directly authored joints as well as activated rigs. Edits during a physical solve throw. Detached handles remain safe and never
+reconnect implicitly. getBodyA/B() returns NoPhysics after disconnect.
+
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\anchor mechanical_joint_contract
+\par Coordinates and response settings
+
+| Setting | Meaning |
+|---|---|
+| addFixed(id, offset, frameAngle=0) | Fixed incoming-frame translation and mounting orientation. |
+| addSlide(id, axis, motion, origin, frameAngle=0) | Variable translation along a normalized incoming-frame axis. |
+| addPivot(id, motion, referenceAngle=0) | Relative rotation at the current path position. |
+| setAnchorA/B(offset) | Body-local center-to-attachment offset; defaults to zero. |
+| setSlotA/B(direction, length) | Straight endpoint track; travel is 0..length. |
+| setLimits(minimum, maximum) | Distance for slides, radians for pivots; equal bounds lock travel. |
+| setPosition(value) | Initial seed only; cannot be assigned through a running tuning patch. |
+| setSpring(rest, stiffness, damping) | Linear or angular restoring force with viscous damping. |
+| setFriction(value) | Friction force for a slide, torque for a pivot. |
+| setMotor(speed, effort) | Relative velocity target with a separate motor effort budget. |
+| setMaxEffort(value) | Cap on the complete coordinate response, distinct from the motor budget. |
+| setRatchet(step, phase=0) | Signed pivot stepping; motors cannot drive against its direction. |
+| setMaxForce/MaxTorque(value) | Whole-connection net enforcement budgets; Infinity is unlimited. |
+| setBreakForce/BreakTorque(value) | Whole-connection failure thresholds; zero disables breaking. |
+
+Defaults disable response behaviors and breaking, permit unbounded motion except
+slot travel, disable connected-body collisions, and leave enforcement uncapped.
+Rest position defaults to the resolved initial coordinate. Positive rotation is
+clockwise; angular speed is radians/second. All times are seconds. Spring stiffness
+is force/distance or torque/radian. Damping is force/(distance/second) or
+torque/(radian/second).
+
+IDs are unique UTF-8 strings up to 128 bytes. closure, ik, slotA and slotB are
+reserved. Paths contain one to five alternating segments and at most two pivots.
+Endpoint slots adjoin pivots. Frame geometry and initial references are independent
+of artwork scale. Explicit creation geometry can start with solver error.
+\htmlonly[block]
+</div>
+\endhtmlonly
+
+\par Attribute access
+
+Attribute storage is private. Use explicit getters to inspect values and chained
+setters to change them, for example \c attributes.getDamping() and
+\c attributes.setDamping(0). getPosition() reads the creation seed supplied by
+setPosition(); getRestPosition() and getMotorSpeed() read spring rest and motor
+speed settings. getSegments(), getSlotA/B() and getAnchorA/B() return copies;
+Anchor getters return copied pdg.Point instances, or undefined when unspecified.
+getSegments() returns an array of JointSegmentDefinition records; getSlotA/B()
+returns a JointSlotDefinition record or undefined. Their motion members are
+copied Attributes instances. Changing a returned record or its motion attributes does not update the preset.
+Use setSegmentAttributes() or setSlotAttributesA/B() to apply motion changes.
+
+\code{.js}
+const preset = new pdg.PivotMotionAttributes()
+    .setLimits(-0.5, 0.5)
+    .setDamping(2);
+const definition = new pdg.JointAttributes().addPivot("hinge", preset);
+console.log(preset.getDamping()); // 2
+const segments = definition.getSegments(); // copied definitions
+segments[0].motion.setDamping(4);
+definition.setSegmentAttributes("hinge", segments[0].motion);
+\endcode
+
+\par Unspecified values and explicit zero
+
+Attribute values may be \c undefined until supplied. In updateAttributes(),
+\c undefined means leave the current setting unchanged; zero is an explicit
+setting. For example, omitted damping preserves damping, while damping zero
+turns it off. Zero limits lock a coordinate at zero, and a zero force budget
+permits no enforcement force. Attribute definitions and patches therefore do
+not substitute zero for unspecified values. The generated reference displays
+these scalar getters as number or boolean and documents possible undefined
+results; TypeScript retains the complete union.
+
+\par Solver access and notification
+
+joint.solvers exposes list(), setCorrectionRate(), setIterations(), replace(),
+setResponse(), reset() and selectIK(). The world continues to own integration.
+A response receives an owned scalar sample {position, velocity, seconds} and
+returns synchronous finite force or torque. It replaces that coordinate's built-in
+response. Required closure restrictions require a registered native closure
+implementation, not an arbitrary script force callback.
+
+Fixed joints, single-pivot hinges/arms, fixed-axis slides and grooves use stock
+Chipmunk pivot, groove and angular constraints. Rotary springs, motors, friction
+and ratchets also use stock components; signed rail springs and bounded velocity
+motors use Chipmunk's radial spring/damper with a collinear offset anchor.
+Unbounded rails use a collinear groove window whose ends stay beyond current and
+predicted travel, preserving free travel without infinite native coordinates.
+Custom scalar force/torque responses supply a native spring's force callback;
+they do not replace stock geometric closure. Coordinate effort limits apply to
+the sum of that coordinate's spring, motor and friction response. Each world pass runs Chipmunk's native
+impulse functions and warm-starting, with no nonlinear path fit or extra local
+PDG sweeps. setIterations() does not add local sweeps to these stock compositions.
+Joint-wide force/torque caps and break diagnostics apply to the composition.
+Restoration discards native warm-start caches and rebuilds them on the next step.
+Spring damping follows Chipmunk integration; numerical trajectories can differ
+from the Basic backend.
+A zero correction rate retains a negligible native stop bias so enabled angular
+limits still block outward velocity (Chipmunk treats exactly zero bias as inactive).
+
+All other built-in physical paths also use stock Chipmunk constraints, without
+extra bodies. A fixed-length swivel uses a pin; an extending swivel uses a slide.
+Two-pivot angular stops use additional native distance constraints. They describe
+exact sectors at fixed connector length and approximate half-planes with extension.
+A groove/swivel uses a radial envelope centered on the track midpoint. Other
+complex paths, including SPSPS and coupled endpoint slots, use a conservative
+radial travel envelope (or a single groove for invariant parallel travel) and
+aggregate relative-angle limits.
+
+These reductions do not simulate every internal branch, stop or massless force
+balance. Multiple coordinate responses project onto the reduced relative angle
+and travel: each coordinate receives an equal share, with its motion direction
+preserved. Springs/dampers scale with the square of that share; effort caps scale
+with its magnitude, and motor rates scale inversely. Physical coordinate values
+are projected estimates within authored bounds, not independently simulated
+internal frames. A simple swivel's observable endpoint angles and extension are
+measured directly. Diagnostics compare the resulting pose to the authored path;
+a satisfied native approximation may therefore retain a nonzero path error.
+IK continues to use the original ordered geometry and individual limits.
+
+Explicit application-selected custom closure callbacks retain their requested
+iterations. The Basic backend retains its general path calculation; neither
+backend promises identical numerical trajectories. Built-in stock constraints
+have no optional PDG local refinement, so the Scene refinement budget does not
+shorten their native world passes.
+
+\code{.js}
+joint.solvers.setResponse("hinge", sample => -4 * sample.velocity);
+joint.onBreak(event => {
+    // event.joint is already disconnected; event.bodyA/bodyB are former endpoints.
+    console.log(event.reason, event.force, event.torque, event.threshold);
+});
+\endcode
+
+A break disconnects the whole path and delivers its handler once. Manual
+disconnection clears the handler without delivering a break. onBreak() with no
+argument clears it. Runtime callbacks reject portable snapshots; clear them or
+use registered native solver codecs. Snapshots preserve mechanical state and Part
+IK identity. Solver failures report diagnostics and require reset before retrying;
+already integrated world state is not rolled back.
+
+\par IK
+
+new JointIKChain(joints).solve(target, options) targets a world pose along a
+contiguous A-to-B chain of one to 64 Joints. A one-Joint chain supports individual
+mechanism queries. The call returns candidate coordinates/frames and convergence
+information without changing body transforms. Orientation matching defaults to
+whether target.angle was provided; set matchOrientation explicitly to override it.
+Tolerance defaults to 1e-6. The default iteration budget is 128. Angles are continuous radians. Singular/redundant solutions depend on
+the current coordinate seed and may not converge.
+
+Chain solver selection uses chain.solvers.select(implementation), list() and
+reset(). Native registrations supply custom single-path or chain algorithms;
+registered IDs must exist before selection and restoration. Dynamic bodies follow
+physical drive targets supplied by their controller, rather than direct pose
+writes from these queries.
+
+part.setIKJoint(joint) and bone.setIKJoint(joint) retain pure hinges for existing
+rotation-limited IK. Limits follow later committed tuning. Slots and telescopic
+segments require generalized path/chain solving; old analytic/FABRIK controllers
+remain hinge-chain algorithms. Part bindings require the existing aligned uniform
+frame and finite one-turn limits. Bone twist stays separate from planar rotation;
+position-only IK preserves authored twist.
+
+\par Copied bone tuning
+
+BoneJointAttributes separates pose rotation limits from longitudinal twist limits,
+chain weight/stiffness and twist breaking torque. Bone.getJoint().updateAttributes() applies shared tuning. Bone.getJoint() and
+Part.getJoint() return the same handle. JavaScript getAttributes() preserves the
+BoneJointAttributes subtype; native callers can construct BoneJointAttributes
+from the copied JointAttributes value to inspect longitudinal twist fields.
+These presets do not add a third physical dimension. Existing explicit twist
+and animation controls remain in use.
+*/
+
+/** \class pdg::BoneJointAttributes
+ * \ingroup Physics
+ */
+
+/** \class pdg::Joint
+ * \ingroup Physics
+ */
+
+/** \class pdg::JointAttributes
+ * \ingroup Physics
+ */
+
+/** \class pdg::JointBreakCallback
+ * \ingroup Physics
+ */
+
+/** \class pdg::JointIKChain
+ * \ingroup Physics
+ */
+
+/** \class pdg::JointIKList
+ * \ingroup Physics
+ */
+
+/** \class pdg::JointIKReset
+ * \ingroup Physics
+ */
+
+/** \class pdg::JointIKSelect
+ * \ingroup Physics
+ */
+
+/** \class pdg::JointMotionAttributes
+ * \ingroup Physics
+ */
+
+/** \class pdg::JointResponseCallback
+ * \ingroup Physics
+ */
+
+/** \class pdg::JointSolvers
+ * \ingroup Physics
+ */
+
+/** \class pdg::PivotMotionAttributes
+ * \ingroup Physics
+ */
+
+/** \class pdg::SlideAttributes
+ * \ingroup Physics
+ */

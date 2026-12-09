@@ -1,17 +1,23 @@
 <map id="AnimatedAttributesBase" name="AnimatedAttributesBase">
-<area shape="rect" id="Node000001" title=" " alt="" coords="459,76,622,102"/>
-<area shape="rect" id="Node000006" href="$classpdg_1_1_animated.html" title=" " alt="" coords="686,5,891,76"/>
-<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="625,70,683,61,688,60,626,75"/>
-<area shape="rect" id="Node000007" href="$classpdg_1_1_animated.html" title=" " alt="" coords="670,100,907,171"/>
-<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="628,102,672,113,666,113,627,108"/>
-<area shape="rect" id="Node000002" href="$classpdg_1_1_animated_base.html" title=" " alt="" coords="305,50,411,76"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="427,70,462,77,456,78,427,76"/>
-<area shape="rect" id="Node000003" href="$classpdg_1_1_i_serializable.html" title="Represents an object which can be serialized." alt="" coords="165,50,257,76"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="272,61,307,63,302,64,273,66"/>
-<area shape="rect" id="Node000004" href="$classpdg_1_1_ref_counted_obj.html" title=" " alt="" coords="5,50,117,76"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="132,61,167,62,162,64,133,66"/>
-<area shape="rect" id="Node000005" href="$classpdg_1_1_attributes.html" title=" " alt="" coords="320,100,397,126"/>
-<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="412,103,462,99,456,100,413,108"/>
-<area shape="rect" id="Node000008" href="$classpdg_1_1_animated_attributes.html" title="Drawing attributes with programmed movement and appearance animation." alt="" coords="955,122,1119,148"/>
-<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="923,133,957,135,952,135,923,138"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="459,122,622,148"/>
+<area shape="rect" id="Node000006" href="$classpdg_1_1_animated.html" title=" " alt="" coords="726,5,931,76"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="589,114,669,85,723,70,728,69,671,90,591,119"/>
+<area shape="rect" id="Node000007" href="$classpdg_1_1_animated.html" title=" " alt="" coords="710,100,947,171"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="637,133,712,135,706,136,637,138"/>
+<area shape="rect" id="Node000009" href="$classpdg_1_1_animated.html" title=" " alt="" coords="670,195,987,265"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="590,152,671,181,705,194,700,194,669,186,589,157"/>
+<area shape="rect" id="Node000002" href="$classpdg_1_1_animated_base.html" title=" " alt="" coords="305,97,411,123"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="427,117,462,124,456,124,427,122"/>
+<area shape="rect" id="Node000003" href="$classpdg_1_1_i_serializable.html" title="Represents an object which can be serialized." alt="" coords="165,97,257,123"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="272,107,307,109,302,111,273,113"/>
+<area shape="rect" id="Node000004" href="$classpdg_1_1_ref_counted_obj.html" title=" " alt="" coords="5,97,117,123"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="131,107,167,109,162,111,133,113"/>
+<area shape="rect" id="Node000005" href="$classpdg_1_1_attributes.html" title=" " alt="" coords="320,146,397,172"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="412,150,462,145,456,147,413,155"/>
+<area shape="rect" id="Node000008" href="$classpdg_1_1_animated_attributes.html" title="Drawing attributes with programmed movement and appearance animation." alt="" coords="1035,122,1199,148"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="962,133,1037,135,1032,136,963,138"/>
+<area shape="rect" id="Node000010" href="$classpdg_1_1_animated_attributes.html" title=" " alt="" coords="1042,210,1192,250"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="1002,227,1045,230,1039,230,1003,233"/>
+<area shape="rect" id="Node000011" href="$classpdg_1_1_element_controller.html" title=" " alt="" coords="1247,217,1373,243"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="1207,227,1250,230,1244,230,1207,233"/>
 </map>

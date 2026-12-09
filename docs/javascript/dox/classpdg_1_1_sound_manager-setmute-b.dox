@@ -8,6 +8,4 @@ When muted, sounds will all play at volume level 0, including any new sounds, un
 
 \param muted true to mute, false to unmute
 
-\todo NOT IMPLEMENTED
-
 **/ }

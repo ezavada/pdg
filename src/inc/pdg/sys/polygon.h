@@ -78,6 +78,8 @@ namespace pdg {
 		Point getPoint(size_t index) const;
 		Polygon& setPoint(size_t index, const Point& p);
 		Polygon& clearPoints();
+        /// Replace all vertices with a single geometry/cache invalidation.
+        Polygon& replacePoints(const std::vector<Point>& points);
 		
 		// Geometric operations
 		Rect getBounds() const;

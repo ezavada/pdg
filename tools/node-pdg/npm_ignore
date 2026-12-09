@@ -9,3 +9,4 @@ deps/zlib/Release/*
 
 
 webtransport-build/
+webtransport-deps/

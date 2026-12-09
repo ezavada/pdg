@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 #
 # Make beautifier
 #
@@ -12,12 +12,10 @@
 #
 # Usage : try --help
 
-from string import *
-import getopt
+import shlex
+import shutil
+import subprocess
 import sys
-import os
-from popen2 import Popen4
-import tempfile
 
 #MAKEPROG = "make"
 # Comment the previous line and uncomment the next line if you name your pretty-make.py 
@@ -42,7 +40,7 @@ DEBUG_MAKE = 0
 VERBOSE = 0
 
 ### Add more if I miss some!
-COMPILER_NAME = ["llvm-gcc", "llvm-gcc-4", "cc", "gcc", "g++", "cpp", "c++", "gcc3", "ccache", "ccdist" ]
+COMPILER_NAME = ["clang", "clang++", "llvm-gcc", "llvm-gcc-4", "cc", "gcc", "g++", "cpp", "c++", "gcc3", "ccache", "ccdist" ]
 
 HIDE_NAME = ["CompileC", "setenv", "cd", "PhaseScriptExecution", "sh", "Build", "ARCHS", "SDKROOT" ]
 
@@ -166,18 +164,18 @@ def processLine( words ):
 		if HIDE_DOPT == 0: formatOutput( defines, "dopt" )
 		if HIDE_LOPT == 0: formatOutput( libopt, "lopt" )
 		if HIDE_FOPT == 0: formatOutput( codegenopt, "fopt"  )
-		print
+		print()
 	else:
-		outputline( srcfile[1], "srcfile" )
+		outputline(srcfile[1] if len(srcfile) > 1 else " ".join(words), "srcfile")
 
 def outputline( line, colorcode ):
 	global USE_COLOR, colordict
 
 	if len( line ) == 0 : return
 	if USE_COLOR: sys.stdout.write(colordict[ colorcode ])
-	print line,
+	print(line, end=' ')
 	if USE_COLOR: sys.stdout.write( colordict[ "normal" ] )
-	print 
+	print()
 
 def formatOutput( words, colorcode, noindent = 0 ):
 	global USE_COLOR, colordict
@@ -193,21 +191,21 @@ def formatOutput( words, colorcode, noindent = 0 ):
 
 	for w in words:
 		if len(current) + len(w) + 1 >= SCREENWIDTH:
-			print current,
+			print(current, end=' ')
 			if USE_COLOR: sys.stdout.write(colordict[ colorcode ])
-			print
+			print()
 			current = intro
 		if len(current) > 1: current = current + " "
 		current = current + w
 	else:
-		if len(current) > len( intro ): print current, 
+		if len(current) > len( intro ): print(current, end=' ')
 
 	if USE_COLOR: sys.stdout.write( colordict[ "normal" ] )
-	print
+	print()
 
 
 def usage():
-	print "xcodebuild output beautifier. By default, run xcodebuild and beautify its output.\nOptions are:"
+	print("xcodebuild output beautifier. By default, run xcodebuild and beautify its output.\nOptions are:")
 
 	for o in opt_list:
 		so, lo, have_arg, desc = o
@@ -216,17 +214,17 @@ def usage():
 		if len(so) and len(lo): s = s + ","
 		if len(lo): s = s + lo
 		if have_arg: s = s + "=<arg>"
-		print "  ", s, "\t", desc
+		print("  ", s, "\t", desc)
 
-	print
-	print "All unrecognised options are passed to make."
-	print "Screen width is automatically deduced from the resize command"
-	print "Use in your shell with: alias make=pretty-make.py"
-	print "Use in vim with: set makeprg=pretty-make/pretty-make.py\ --no-colors"
-	print "Use within a compilation with: export MAKE=pretty-make.py"
-	print "Use within a configure with  : MAKE=pretty-make.py ./configure"
-	print "Use always: create a symlink named make to pretty-make, and change the default MAKEPROG value in pretty-make.py to the real make program, to avoid recursion."
-	print "You probably want to use colorgcc (it is a package in any modern distribution), and colorcvs: http://www.freekde.org/neil/colorcvs/"
+	print()
+	print("All unrecognised options are passed to xcodebuild.")
+	print("Screen width is detected from the terminal")
+	print("Use in your shell with: alias make=pretty-make.py")
+	print(r"Use in vim with: set makeprg=pretty-make/pretty-make.py\ --no-colors")
+	print("Use within a compilation with: export MAKE=pretty-make.py")
+	print("Use within a configure with  : MAKE=pretty-make.py ./configure")
+	print("Use always: create a symlink named make to pretty-make, and change the default MAKEPROG value in pretty-make.py to the real make program, to avoid recursion.")
+	print("You probably want to use colorgcc (it is a package in any modern distribution), and colorcvs: http://www.freekde.org/neil/colorcvs/")
 
 opt_list = [	
 	("-h", "--help", 		0, "\tThis description"),
@@ -288,7 +286,7 @@ def scan_args( args, option_list ):
 				continue
 
 		if arg.find("=") != -1:
-			l = split( arg, "=" )
+			l = arg.split("=", 1)
 			key = l[0]
 			val = l[1]
 		else:
@@ -308,12 +306,8 @@ def scan_args( args, option_list ):
 			
 
 def guessScreenWidth():
-	fname = tempfile.mktemp()
-	os.system("resize > " + fname + " 2> /dev/null" )
-	f = open(fname, "r")
-	setColumn( f.readlines() )
-	f.close()
-	os.remove(fname)
+	global SCREENWIDTH
+	SCREENWIDTH = shutil.get_terminal_size((80, 24)).columns
 
 
 def main():
@@ -343,7 +337,7 @@ def main():
 			if sys.stdout.isatty():
 				USE_COLOR = 1
 			else:
-				print "Not TTY, Ignoring --use-colors"
+				print("Not TTY, Ignoring --use-colors")
 				USE_COLOR = 0
 		elif o == "--no-colors":
 			USE_COLOR = 0
@@ -351,10 +345,10 @@ def main():
 			try:
 				SCREENWIDTH = int(a)
 			except ValueError:
-				print "Bad screen width argument : '%s'" % a
+				print("Bad screen width argument : '%s'" % a)
 				sys.exit(1)
 			if SCREENWIDTH <= 5:
-				print "Too small screen width : ", a
+				print("Too small screen width : ", a)
 				sys.exit(1)
 		elif o == "--makeprog":
 			MAKEPROG = a
@@ -390,32 +384,34 @@ def main():
 			DEBUG_MAKE = 1
 
 
-	# be careful about arguments that include spaces.
-	make_command = MAKEPROG
-	if len(args): make_command += " '" + "' '".join(args) + "'"
+	# Pass arguments directly so spaces and shell characters stay literal.
+	make_command = [MAKEPROG] + args
 
 	if DEBUG_MAKE:
 		# log options of make
 		log_file = open( "pretty-xcodebuild.log", "w")
-		log_file.write ( "\npretty-xcodebuild: " +  `sys.argv[:]` + '\n' )
-		log_file.write ( "\nmake: <<" + make_command + ">>\n" )
+		log_file.write ( "\npretty-xcodebuild: " +  repr(sys.argv[:]) + '\n' )
+		log_file.write ( "\nmake: <<" + shlex.join(make_command) + ">>\n" )
 		log_file.close()
 
 	if USE_STDIN == 1:
 		src = sys.stdin
 	else:
-		proc = Popen4( make_command )
-		src = proc.fromchild
-		# hop, src = os.popen4( join( MAKEPROG ) )
-		#hop, f = os.popen4( 'python -c "import sys; sys.stderr.write(\'hoperr\\n\'); sys.stdout.write(\'hopout\\n\');"')
+		try:
+			proc = subprocess.Popen(make_command, stdout=subprocess.PIPE,
+				stderr=subprocess.STDOUT, text=True, errors="replace")
+		except OSError as error:
+			print(f"pretty_xcodebuild: {error}", file=sys.stderr)
+			return 127
+		src = proc.stdout
+
+	ret_val = 0
 
 	try:
 		l = src.readline()
-		ret_val = 0
 		while len(l) :
-			l = l[:-1]
-			words = split( strip(l))
-			words = map( strip, words)
+			l = l.rstrip("\r\n")
+			words = l.split()
 
 
 			if len(words) == 0: 
@@ -429,7 +425,7 @@ def main():
 
 			if first_word == "/bin/sh":
 				if HIDE_LIBTOOL == 1:
-					print "<libtool line>"
+					print("<libtool line>")
 				else:
 					processLine( words )
 			elif   first_word in COMPILER_NAME: 
@@ -458,36 +454,21 @@ def main():
 				else:
 					outputline( l, "notice" )
 			else:
-				print l
+				print(l)
 
 			sys.stdout.flush()
 			l = src.readline()
 	except KeyboardInterrupt:
+		ret_val = 130
 		if USE_STDIN == 0:
-			os.kill(proc.pid,15)
+			proc.terminate()
 	src.close()
+	if USE_STDIN == 0:
+		status = proc.wait()
+		if status < 0:
+			status = 128 - status
+		return status or ret_val
 	return ret_val
-
-
-def setColumn( s ) :
-	global SCREENWIDTH
-
-	for i in s:
-		#print "Parsing ", i
-		if i.find("COLUMNS") == -1: continue
-		i = replace(i, '=',' ')
-		i = replace(i, "'",' ')
-		i = replace(i, ';',' ')
-		l = split( i )
-		#print "List:", l
-		for w in l:
-			try:
-				val = int(w)
-				if val > 5:
-					SCREENWIDTH = val
-					return
-			except ValueError:
-				continue
 
 
 if __name__ == "__main__":

@@ -1,0 +1,168 @@
+.TH "NetServerAddress" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+NetServerAddress \- \fBNetServerAddress\fP\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "number \fBcapabilityCacheTimeout\fP"
+.br
+.RI "capabilityCacheTimeout Type: \fRnumber\fP\&. Optional\&. "
+.ti -1c
+.RI "number \fBhandshakeTimeout\fP"
+.br
+.RI "handshakeTimeout Type: \fRnumber\fP\&. Optional\&. "
+.ti -1c
+.RI "string \fBhost\fP"
+.br
+.RI "host Type: \fRstring\fP\&. Optional\&. "
+.ti -1c
+.RI "number \fBmaxFrameSize\fP"
+.br
+.RI "maxFrameSize Type: \fRnumber\fP\&. Optional\&. "
+.ti -1c
+.RI "number \fBmaxPendingBytes\fP"
+.br
+.RI "maxPendingBytes Type: \fRnumber\fP\&. Optional\&. "
+.ti -1c
+.RI "number \fBport\fP"
+.br
+.RI "port Type: \fRnumber\fP\&. Optional\&. "
+.ti -1c
+.RI "boolean \fBsecure\fP"
+.br
+.RI "secure Type: \fRboolean\fP\&. Optional\&. "
+.ti -1c
+.RI "object \fBserverCertificateHashes\fP"
+.br
+.RI "serverCertificateHashes Type: Array of \fBNetCertificateHash\fP\&. Optional\&. "
+.ti -1c
+.RI "number \fBtimeout\fP"
+.br
+.RI "timeout Type: \fRnumber\fP\&. Optional\&. "
+.ti -1c
+.RI "object \fBtls\fP"
+.br
+.RI "tls Type: native/node: \fBNodeTLSConnectionOptions\fP or \fBNativeWebTransportTLSOptions\fP; ios: \fBNativeWebTransportTLSOptions\fP; browser: \fRnever\fP\&. Optional\&. "
+.ti -1c
+.RI "string \fBtransportPolicy\fP"
+.br
+.RI "transportPolicy Type: \fRstring\fP\&. Optional\&. "
+.ti -1c
+.RI "string \fBwebPath\fP"
+.br
+.RI "webPath Type: \fRstring\fP\&. Optional\&. "
+.ti -1c
+.RI "number \fBwebPort\fP"
+.br
+.RI "webPort Type: \fRnumber\fP\&. Optional\&. "
+.ti -1c
+.RI "string \fBwebSocketUrl\fP"
+.br
+.RI "webSocketUrl Type: \fRstring\fP\&. Optional\&. "
+.ti -1c
+.RI "number \fBwebTransportTimeout\fP"
+.br
+.RI "webTransportTimeout Type: \fRnumber\fP\&. Optional\&. "
+.ti -1c
+.RI "string \fBwebTransportUrl\fP"
+.br
+.RI "webTransportUrl Type: \fRstring\fP\&. Optional\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+\fBNetServerAddress\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  capabilityCacheTimeout  \fRnumber\fP  Optional  handshakeTimeout  \fRnumber\fP  Optional  host  \fRstring\fP  Optional  maxFrameSize  \fRnumber\fP  Optional  maxPendingBytes  \fRnumber\fP  Optional  port  \fRnumber\fP  Optional  secure  \fRboolean\fP  Optional  serverCertificateHashes  Array of \fBNetCertificateHash\fP  Optional  timeout  \fRnumber\fP  Optional  tls  native/node: \fBNodeTLSConnectionOptions\fP or \fBNativeWebTransportTLSOptions\fP; ios: \fBNativeWebTransportTLSOptions\fP; browser: \fRnever\fP  Optional  transportPolicy  \fRstring\fP  Optional  webPath  \fRstring\fP  Optional  webPort  \fRnumber\fP  Optional  webSocketUrl  \fRstring\fP  Optional  webTransportTimeout  \fRnumber\fP  Optional  webTransportUrl  \fRstring\fP  Optional   
+.RE
+.PP
+
+.SH "Member Data Documentation"
+.PP 
+.SS "number capabilityCacheTimeout"
+
+.PP
+capabilityCacheTimeout Type: \fRnumber\fP\&. Optional\&. 
+.SS "number handshakeTimeout"
+
+.PP
+handshakeTimeout Type: \fRnumber\fP\&. Optional\&. 
+.SS "string host"
+
+.PP
+host Type: \fRstring\fP\&. Optional\&. 
+.SS "number maxFrameSize"
+
+.PP
+maxFrameSize Type: \fRnumber\fP\&. Optional\&. 
+.SS "number maxPendingBytes"
+
+.PP
+maxPendingBytes Type: \fRnumber\fP\&. Optional\&. 
+.SS "number port"
+
+.PP
+port Type: \fRnumber\fP\&. Optional\&. 
+.SS "boolean secure"
+
+.PP
+secure Type: \fRboolean\fP\&. Optional\&. 
+.SS "object serverCertificateHashes"
+
+.PP
+serverCertificateHashes Type: Array of \fBNetCertificateHash\fP\&. Optional\&. 
+.SS "number timeout"
+
+.PP
+timeout Type: \fRnumber\fP\&. Optional\&. 
+.SS "object tls"
+
+.PP
+tls Type: native/node: \fBNodeTLSConnectionOptions\fP or \fBNativeWebTransportTLSOptions\fP; ios: \fBNativeWebTransportTLSOptions\fP; browser: \fRnever\fP\&. Optional\&. 
+.SS "string transportPolicy"
+
+.PP
+transportPolicy Type: \fRstring\fP\&. Optional\&. 
+.SS "string webPath"
+
+.PP
+webPath Type: \fRstring\fP\&. Optional\&. 
+.SS "number webPort"
+
+.PP
+webPort Type: \fRnumber\fP\&. Optional\&. 
+.SS "string webSocketUrl"
+
+.PP
+webSocketUrl Type: \fRstring\fP\&. Optional\&. 
+.SS "number webTransportTimeout"
+
+.PP
+webTransportTimeout Type: \fRnumber\fP\&. Optional\&. 
+.SS "string webTransportUrl"
+
+.PP
+webTransportUrl Type: \fRstring\fP\&. Optional\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

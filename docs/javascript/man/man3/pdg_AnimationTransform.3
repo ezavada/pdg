@@ -1,0 +1,88 @@
+.TH "AnimationTransform" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+AnimationTransform \- A plain transform record\&. All six fields must be finite numbers\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "number \fBalpha\fP"
+.br
+.RI "Opacity from zero to one\&. Type: \fRnumber\fP\&. Required\&. "
+.ti -1c
+.RI "number \fBrotation\fP"
+.br
+.RI "Clockwise radians\&. Type: \fRnumber\fP\&. Required\&. "
+.ti -1c
+.RI "number \fBscaleX\fP"
+.br
+.RI "Horizontal scale; platform frames require a nonzero value\&. Type: \fRnumber\fP\&. Required\&. "
+.ti -1c
+.RI "number \fBscaleY\fP"
+.br
+.RI "Vertical scale; platform frames require a nonzero value\&. Type: \fRnumber\fP\&. Required\&. "
+.ti -1c
+.RI "number \fBx\fP"
+.br
+.RI "Horizontal translation in the selected coordinate space\&. Type: \fRnumber\fP\&. Required\&. "
+.ti -1c
+.RI "number \fBy\fP"
+.br
+.RI "Vertical translation in the selected coordinate space\&. Type: \fRnumber\fP\&. Required\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+A plain transform record\&. All six fields must be finite numbers\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  alpha  \fRnumber\fP  Required  Opacity from zero to one\&.  rotation  \fRnumber\fP  Required  Clockwise radians\&.  scaleX  \fRnumber\fP  Required  Horizontal scale; platform frames require a nonzero value\&.  scaleY  \fRnumber\fP  Required  Vertical scale; platform frames require a nonzero value\&.  x  \fRnumber\fP  Required  Horizontal translation in the selected coordinate space\&.  y  \fRnumber\fP  Required  Vertical translation in the selected coordinate space\&.   
+.RE
+.PP
+
+.SH "Member Data Documentation"
+.PP 
+.SS "number alpha"
+
+.PP
+Opacity from zero to one\&. Type: \fRnumber\fP\&. Required\&. 
+.SS "number rotation"
+
+.PP
+Clockwise radians\&. Type: \fRnumber\fP\&. Required\&. 
+.SS "number scaleX"
+
+.PP
+Horizontal scale; platform frames require a nonzero value\&. Type: \fRnumber\fP\&. Required\&. 
+.SS "number scaleY"
+
+.PP
+Vertical scale; platform frames require a nonzero value\&. Type: \fRnumber\fP\&. Required\&. 
+.SS "number x"
+
+.PP
+Horizontal translation in the selected coordinate space\&. Type: \fRnumber\fP\&. Required\&. 
+.SS "number y"
+
+.PP
+Vertical translation in the selected coordinate space\&. Type: \fRnumber\fP\&. Required\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

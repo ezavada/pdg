@@ -108,7 +108,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "ConfigManager";
-            definition.staticFunctions = ConfigManager_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("ConfigManager", ConfigManager_staticFunctions);
             definition.staticValues = ConfigManager_staticValues;
             definition.callAsConstructor = ConfigManager_new;
             jsClass = JSClassCreate(&definition);

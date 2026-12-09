@@ -82,7 +82,7 @@ namespace pdg
             return v8::Local<v8::Object>();
         }
         v8::Local<v8::Object> instance = maybeInstance.ToLocalChecked();
-        v8::Persistent<v8::Object> obj(isolate, instance);
+        v8::Global<v8::Object> obj(isolate, instance);
         SerializerWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SerializerWrap>(instance);
         {
             [[maybe_unused]] v8::Local<v8::Object> obj = instance;
@@ -216,6 +216,13 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> Serialize_mem_Tpl =
             v8::FunctionTemplate::New(isolate, Serialize_mem, v8::Local<v8::Value>(), Serialize_mem_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "serialize_mem").ToLocalChecked(), Serialize_mem_Tpl);
+
+#ifndef PDG_NO_GUI
+        v8::Local<v8::Signature> SerializeDrawing_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> SerializeDrawing_Tpl =
+            v8::FunctionTemplate::New(isolate, SerializeDrawing, v8::Local<v8::Value>(), SerializeDrawing_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "serializeDrawing").ToLocalChecked(), SerializeDrawing_Tpl);
+#endif
         v8::Local<v8::Signature> Serialize_obj_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> Serialize_obj_Tpl =
             v8::FunctionTemplate::New(isolate, Serialize_obj, v8::Local<v8::Value>(), Serialize_obj_Sig);
@@ -1848,3 +1855,38 @@ namespace pdg
     }
 
 }
+
+
+#ifndef PDG_NO_GUI
+namespace pdg
+{
+
+    void SerializerWrap::SerializeDrawing(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        SerializerWrap* objWrapper = jswrap::ObjectWrap::Unwrap<SerializerWrap>(args.This());
+        Serializer* self = dynamic_cast<Serializer*>(objWrapper->cppPtr_);
+
+        ;
+        if (args.Length() != 1)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 1);
+            return;
+        }; REQUIRE_CPP_OBJECT_ARG(1, drawing, Drawing);
+        try { self->serializeDrawing(drawing); }
+        catch (const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+        args.GetReturnValue().SetUndefined();
+    }
+}
+#endif

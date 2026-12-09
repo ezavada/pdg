@@ -1,3 +1,8 @@
+#include "pdg/sys/inputmanager.h"
+#include "pdg/sys/inputkeys.h"
+#if defined(PLATFORM_MACOSX)
+#include "../macosx/input-modifiers.h"
+#endif
 // -----------------------------------------------
 // platform-events-glfw.cpp
 // 
@@ -58,13 +63,13 @@ void platform_init(int argc, const char* argv[]) {
 
 void platform_pollEvents() {
   #ifndef PDG_NO_GUI
-	glfwPollEvents();
+	if (glfwInitIfNeeded()) glfwPollEvents();
   #endif
 }
 
 void platform_cleanup() {
   #ifndef PDG_NO_GUI
-	glfwTerminate();
+	glfwCleanup();
   #endif
 }
 #endif
@@ -89,8 +94,8 @@ void setupGlfwCallbacks(GLFWwindow* window) {
 	glfwSetMouseButtonCallback(window, handle_mousebutton_callback);
 	glfwSetScrollCallback(window, handle_scroll_callback);
 	glfwSetFramebufferSizeCallback(window, handle_framebuffersize_callback);
-//	glfwSetWindowIconifyCallback(window, handle_windowiconify_callback);
-//	glfwSetWindowFocusCallback(window, handle_windowfocus_callback);
+	glfwSetWindowIconifyCallback(window, handle_windowiconify_callback);
+	glfwSetWindowFocusCallback(window, handle_windowfocus_callback);
 //	glfwSetWindowRefreshCallback(window, handle_windowrefresh_callback);
 	glfwSetWindowCloseCallback(window, handle_windowclose_callback);
 	glfwSetWindowSizeCallback(window, handle_windowsize_callback);
@@ -109,11 +114,20 @@ void handle_windowrefresh_callback(GLFWwindow* window) {
 }
 
 void handle_windowfocus_callback(GLFWwindow* window, int focused) {
-	// focused = GL_TRUE or GL_FALSE
+	if (!focused) { pdg::InputManager::getSingletonInstance()->cancel("focusLost"); pdg::main_cancelPointerInput(); }
+    else {
+        for(int key=GLFW_KEY_SPACE;key<=GLFW_KEY_LAST;++key) {
+            auto code=inputPhysicalKeyFromGlfw(key);if(code.empty() || glfwGetKey(window,key)!=GLFW_RELEASE)continue;
+            InputSample sample;sample.code=code;sample.down=false;InputManager::getSingletonInstance()->feed(sample);
+        }
+        for(int button=0;button<=GLFW_MOUSE_BUTTON_LAST;++button)if(glfwGetMouseButton(window,button)==GLFW_RELEASE) {
+            InputSample sample;sample.kind=InputSample::Kind::MouseButton;sample.button=button;InputManager::getSingletonInstance()->feed(sample);
+        }
+    }
 }
 
 void handle_windowiconify_callback(GLFWwindow* window, int iconified) {
-	// iconified = GL_TRUE or GL_FALSE
+	if (iconified) { pdg::InputManager::getSingletonInstance()->cancel("suspended"); pdg::main_cancelPointerInput(); }
 }
 
 void handle_mousebutton_callback(GLFWwindow* window, int button, int action, int mods) {
@@ -145,6 +159,7 @@ void handle_cursorpos_callback(GLFWwindow* window, double xpos, double ypos) {
 }
 
 void handle_cursorenter_callback(GLFWwindow* window, int entered) {
+    if(!entered)pdg::main_handlePointerLeave();
     // Clear the cached pointer when it leaves the window, including fast exits
     // that do not deliver a final out-of-bounds cursor-position callback.
     if (!entered) {
@@ -165,6 +180,15 @@ void handle_scroll_callback(GLFWwindow* window, double xoffset, double yoffset) 
 	}
 }
 
+static const char* inputKeyLabel(int key, int scancode) {
+#ifdef __EMSCRIPTEN__
+    // Emscripten's GLFW stub aborts here. Browser input supplies layout labels.
+    return nullptr;
+#else
+    return glfwGetKeyName(key, scancode);
+#endif
+}
+
 void handle_key_callback(GLFWwindow* window, int key, int scancode, int action, int mods) {
 	// Update modifier state first
 	sShift = ((mods & GLFW_MOD_SHIFT) != 0);
@@ -172,9 +196,28 @@ void handle_key_callback(GLFWwindow* window, int key, int scancode, int action, 
 	sAlt = ((mods & GLFW_MOD_ALT) != 0);
 	sCmd = ((mods & GLFW_MOD_SUPER) != 0);
 	
+#if defined(PLATFORM_MACOSX)
+    // Injected macOS shortcuts may supply modifier flags without separate
+    // modifier key callbacks. Reconcile before dispatching the ordinary key.
+    // Real modifier callbacks already supply their exact side and transition.
+    if (key < GLFW_KEY_LEFT_SHIFT || key > GLFW_KEY_RIGHT_SUPER) {
+        unsigned modifiers=(sShift?1:0)|(sControl?2:0)|(sAlt?4:0)|(sCmd?8:0);
+        reconcileMacModifiers(modifiers, -1, main_getRawKeyState,
+            [modifiers](int code, bool down) {
+                auto physical=inputPhysicalKeyFromNative(code);
+                if (down) main_handleKeyDown(code, 0, physical.c_str(), modifiers);
+                else main_handleKeyUp(code, 0, physical.c_str(), modifiers);
+            });
+    }
+#endif
 	unichar character = remapKeyboardChar(key, mods, sShift, sControl, sAlt, sCmd);
+#if defined(PLATFORM_MACOSX)
+    // Extended Apple keyboards report their dedicated Help key as Insert.
+    if (scancode == 114) character = key_Help;
+#endif
 	if (action == GLFW_PRESS) {
-		main_handleKeyDown(scancode, character ? character : key);
+		auto physical = character == key_Help ? std::string("Help") : inputPhysicalKeyFromGlfw(key);
+        main_handleKeyDown(scancode, character ? character : key, physical.c_str(), (sShift?1:0)|(sControl?2:0)|(sAlt?4:0)|(sCmd?8:0), inputKeyLabel(key, scancode));
 	}
 	if (action == GLFW_PRESS || action == GLFW_REPEAT) {
 		sRepeat = (action == GLFW_REPEAT);
@@ -194,7 +237,8 @@ void handle_key_callback(GLFWwindow* window, int key, int scancode, int action, 
 		}
 	}
 	if (action == GLFW_RELEASE) {
-		main_handleKeyUp(scancode, character ? character : key);
+		auto physical = character == key_Help ? std::string("Help") : inputPhysicalKeyFromGlfw(key);
+        main_handleKeyUp(scancode, character ? character : key, physical.c_str(), (sShift?1:0)|(sControl?2:0)|(sAlt?4:0)|(sCmd?8:0), inputKeyLabel(key, scancode));
 	}
 }
 

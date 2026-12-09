@@ -139,6 +139,7 @@ namespace pdg
     extern EventManager* EventManager_getSingletonInstance();
     extern JSObjectRef EventManager_getScriptSingletonInstance();
 
+    extern JSValueRef EventManager_InputCommand(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef EventManager_AddHandler(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef EventManager_RemoveHandler(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);
     extern JSValueRef EventManager_Clear(JSContextRef, JSObjectRef, JSObjectRef, size_t, const JSValueRef[], JSValueRef*);

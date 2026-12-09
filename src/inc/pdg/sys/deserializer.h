@@ -43,6 +43,7 @@
 #endif
 
 namespace pdg {
+    class Drawing;
 	
 	//! A class to serialize data into memory
 	//! \ingroup Serialization
@@ -162,6 +163,12 @@ namespace pdg {
 		 the internal pointer will still be advanced past the object to the start of the next entity in the buffer.
 		 */
 		virtual ISerializable* deserialize_obj();
+#ifndef PDG_NO_GUI
+        /** Restore a retained drawing from the stream.
+         * \return An owning wrapper (delete when finished), or null for a null record.
+         * Throws on invalid drawing data. Fonts must be available on this system. */
+        Drawing* deserializeDrawing();
+#endif
 
 		
 		// --------------------------------------------

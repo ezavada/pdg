@@ -5,19 +5,34 @@
 
 
 namespace pdg {
+template<> struct EmscriptenRetained<pdg::AnimatedBase> : std::true_type {};
+template<> struct EmscriptenRetained<pdg::AnimatedAttributesBase> : std::true_type {};
+template<> struct EmscriptenRetained<pdg::AnimationRig> : std::true_type {};
 template<> struct EmscriptenRetained<pdg::AnimationScript> : std::true_type {};
-#ifdef PDG_SPRITER_SUPPORT
 template<> struct EmscriptenRetained<pdg::Bone> : std::true_type {};
-#endif
 template<> struct EmscriptenRetained<pdg::Camera> : std::true_type {};
 template<> struct EmscriptenRetained<pdg::Collider> : std::true_type {};
 template<> struct EmscriptenRetained<pdg::CollisionQueryBuffer> : std::true_type {};
+template<> struct EmscriptenRetained<pdg::ElementController> : std::true_type {};
+template<> struct EmscriptenRetained<pdg::Gear> : std::true_type {};
+template<> struct EmscriptenRetained<pdg::IKController> : std::true_type {};
+template<> struct EmscriptenRetained<pdg::IKTarget> : std::true_type {};
+template<> struct EmscriptenRetained<pdg::Joint> : std::true_type {};
+template<> struct EmscriptenRetained<pdg::LayerGroup> : std::true_type {};
 template<> struct EmscriptenRetained<pdg::Part> : std::true_type {};
 template<> struct EmscriptenRetained<pdg::Particle> : std::true_type {};
 template<> struct EmscriptenRetained<pdg::ParticleEmitter> : std::true_type {};
 template<> struct EmscriptenRetained<pdg::PhysicsBody> : std::true_type {};
-template<> struct EmscriptenRetained<pdg::PhysicsConstraint> : std::true_type {};
 template<> struct EmscriptenRetained<pdg::Scene> : std::true_type {};
+#ifndef PDG_NO_SOUND
+template<> struct EmscriptenRetained<pdg::Sound> : std::true_type {};
+#endif
+#ifndef PDG_NO_SOUND
+template<> struct EmscriptenRetained<pdg::SoundEmitter> : std::true_type {};
+#endif
+#ifndef PDG_NO_SOUND
+template<> struct EmscriptenRetained<pdg::SoundGroup> : std::true_type {};
+#endif
 template<> struct EmscriptenRetained<pdg::Sprite> : std::true_type {};
 template<> struct EmscriptenRetained<pdg::Troupe> : std::true_type {};
 template<> struct EmscriptenBorrowedIdentity<pdg::SpriteLayer> : std::true_type {};
@@ -27,6 +42,8 @@ EMSCRIPTEN_BINDINGS(pdg) {
 
 using namespace pdg;
 using namespace emscripten;
+
+emscripten::constant("_chipmunkIncluded", pdg::chipmunkIncluded);
 
 emscripten::constant("blendMode_Additive", static_cast<int>(pdg::blendMode_Additive));
 
@@ -144,9 +161,17 @@ emscripten::constant("type_Spline", static_cast<int>(pdg::type_Spline));
 
 emscripten::constant("type_Text", static_cast<int>(pdg::type_Text));
 
+emscripten::function("__createGear", &pdg::browserGearFactory, emscripten::allow_raw_pointers());
+
+emscripten::function("_solverCCDIK", emscripten::select_overload<emscripten::val(const emscripten::val&)>(&pdg::browserCCDIKBuiltin));
+
+emscripten::function("_solverFABRIK", emscripten::select_overload<emscripten::val(const emscripten::val&)>(&pdg::browserIKBuiltin));
+
 emscripten::function("cleanupLayer", &pdg::cleanupLayer, emscripten::allow_raw_pointers());
 
 emscripten::function("createDrawing", &pdg::Drawing::create, emscripten::allow_raw_pointers());
+
+emscripten::function("_createHexLayer", &pdg::browserCreateHexLayer, emscripten::allow_raw_pointers());
 
 emscripten::function("_createSpriteLayer", &pdg::emscriptenCreateSpriteLayer, emscripten::allow_raw_pointers());
 
@@ -186,6 +211,8 @@ emscripten::function("setSerializationDebugMode", &pdg::setSerializationDebugMod
 
 emscripten::function("_srand", &pdg::srand, emscripten::allow_raw_pointers());
 
+emscripten::function("_prepareMorph", &pdg::emscriptenPrepareMorph);
+emscripten::function("_createElementControllerSnapshot", optional_override([]{return pdg::browserRetain(static_cast<pdg::ElementController*>(pdg::ElementController::CreateInstance()));}));
 emscripten::function("_initialize", &pdg::emscriptenInit);
 emscripten::function("_isQuitting", &pdg::emscriptenIsQuitting);
 emscripten::function("_createSpriteLayerForPort", &pdg::emscriptenCreateSpriteLayerForPort, emscripten::allow_raw_pointers());
@@ -223,10 +250,12 @@ emscripten::value_object<pdg::Vector>("_VectorValue")
     ;
 
 emscripten::class_<pdg::AnimatedBase>("Animated")
-    .constructor<>()
+    .smart_ptr_constructor("AnimatedHandle", &pdg::EmscriptenRetainedConstructor<pdg::AnimatedBase>::create)
+    .function("__staggerOptions", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(double, unsigned, unsigned, int, unsigned, pdg::EasingFunc)>>(&pdg::AnimatedBase::staggerOptions)>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_andAlso", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::andAlso>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_andThen", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::andThen>::pointer, true>::call, emscripten::return_value_policy::reference())
-    .function("_animate", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::animate>::pointer>::call)
+    .function("_animateValueBy", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(const std::string&, float, double, pdg::EasingFunc)>>(&pdg::AnimatedBase::animateValueBy)>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_animateValueTo", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(const std::string&, float, double, pdg::EasingFunc)>>(&pdg::AnimatedBase::animateValueTo)>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_batch", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::batch>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_cancelSchedule", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::cancelSchedule>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_changeCenterOffsetBy", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, pdg::EmscriptenSignatureCheck<static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(const pdg::Offset&, double, pdg::EasingFunc)>>(&pdg::AnimatedBase::changeCenterOffsetBy), pdg::EmscriptenAnyNativeType, pdg::Offset const&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
@@ -251,6 +280,7 @@ emscripten::class_<pdg::AnimatedBase>("Animated")
     .function("_flipY", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::flipY>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_getBoundingBox", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::getBoundingBox>::pointer>::call)
     .function("_getCenterOffset", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::getCenterOffset>::pointer>::call)
+    .function("_getDrawingSoundEmitter", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, pdg::EmscriptenSignatureCheck<&pdg::AnimatedBase::getDrawingSoundEmitter, pdg::SoundEmitter*, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("getHeight", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::getHeight>::pointer>::call)
     .function("_getLocation", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::getLocation>::pointer>::call)
     .function("_getMovement", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::getMovement>::pointer>::call)
@@ -283,6 +313,7 @@ emscripten::class_<pdg::AnimatedBase>("Animated")
     .function("_pauseIt", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::pauseIt>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_pauseSchedule", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::pauseSchedule>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_playScript", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::playScript>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_registerAnimatedValue", &pdg::browserRegisterAnimatedValue)
     .function("_repeat", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::repeat>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_resizeBy", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(float, float)>>(&pdg::AnimatedBase::resizeBy)>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_resizeTo", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::resizeTo>::pointer, true>::call, emscripten::return_value_policy::reference())
@@ -307,7 +338,7 @@ emscripten::class_<pdg::AnimatedBase>("Animated")
     .function("_setWidth", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::setWidth>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_slowDown", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::slowDown>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_speedUp", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::speedUp>::pointer, true>::call, emscripten::return_value_policy::reference())
-    .function("_stagger", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::stagger>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_stagger", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(double)>>(&pdg::AnimatedBase::stagger)>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_stopGrowing", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::stopGrowing>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_stopIt", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::stopIt>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_stopMovement", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::stopMovement>::pointer, true>::call, emscripten::return_value_policy::reference())
@@ -315,6 +346,7 @@ emscripten::class_<pdg::AnimatedBase>("Animated")
     .function("_stopStretching", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::stopStretching>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_stretch", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(float, float)>>(&pdg::AnimatedBase::stretch)>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_triggerEvent", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::triggerEvent>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_unregisterAnimatedValue", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::unregisterAnimatedValue>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_until", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::until>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_wait", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::wait>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_when", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::when>::pointer, true>::call, emscripten::return_value_policy::reference())
@@ -323,22 +355,21 @@ emscripten::class_<pdg::AnimatedBase>("Animated")
     .function("_removeBrowserAnimationHelper", &pdg::browserRemoveHelper)
     .function("getMyClassTag", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, &pdg::AnimatedBase::getMyClassTag>::pointer>::binding)
     .function("_animationIdentity", &pdg::browserAnimationIdentity)
-    .function("_moveToTimed", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(const pdg::Point&, double, pdg::EasingFunc)>>(&pdg::AnimatedBase::moveTo)>::pointer>::call, emscripten::return_value_policy::reference())
-    .function("_moveByTimed", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(const pdg::Offset&, double, pdg::EasingFunc)>>(&pdg::AnimatedBase::moveBy)>::pointer>::call, emscripten::return_value_policy::reference())
-    .function("_growTimed", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(float, double, pdg::EasingFunc)>>(&pdg::AnimatedBase::grow)>::pointer>::call, emscripten::return_value_policy::reference())
-    .function("_rotateToTimed", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(float, double, pdg::EasingFunc, int)>>(&pdg::AnimatedBase::rotateTo)>::pointer>::call, emscripten::return_value_policy::reference())
-    .function("_rotateByTimed", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(float, double, pdg::EasingFunc, int)>>(&pdg::AnimatedBase::rotateBy)>::pointer>::call, emscripten::return_value_policy::reference())
-    .function("_stretchTimed", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(float, float, double, pdg::EasingFunc)>>(&pdg::AnimatedBase::stretch)>::pointer>::call, emscripten::return_value_policy::reference())
-    .function("_resizeByTimed", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(float, float, double, pdg::EasingFunc)>>(&pdg::AnimatedBase::resizeBy)>::pointer>::call, emscripten::return_value_policy::reference())
+    .function("_moveToTimed", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(const pdg::Point&, double, pdg::EasingFunc)>>(&pdg::AnimatedBase::moveTo)>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_moveByTimed", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(const pdg::Offset&, double, pdg::EasingFunc)>>(&pdg::AnimatedBase::moveBy)>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_growTimed", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(float, double, pdg::EasingFunc)>>(&pdg::AnimatedBase::grow)>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_rotateToTimed", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(float, double, pdg::EasingFunc, int)>>(&pdg::AnimatedBase::rotateTo)>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_rotateByTimed", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(float, double, pdg::EasingFunc, int)>>(&pdg::AnimatedBase::rotateBy)>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_stretchTimed", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(float, float, double, pdg::EasingFunc)>>(&pdg::AnimatedBase::stretch)>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_resizeByTimed", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedBase, static_cast<pdg::EmscriptenMethodPointer<pdg::AnimatedBase, pdg::AnimatedBase&(float, float, double, pdg::EasingFunc)>>(&pdg::AnimatedBase::resizeBy)>::pointer, true>::call, emscripten::return_value_policy::reference())
 .function("getSerializedSize", emscripten::optional_override([](const pdg::AnimatedBase& owner,pdg::Serializer& serializer) { return pdg::browserPartCall([&] { return owner.getSerializedSize(&serializer); }); }))
 .function("serialize", emscripten::optional_override([](const pdg::AnimatedBase& owner,pdg::Serializer& serializer) { pdg::browserPartCall([&] { owner.serialize(&serializer); }); }))
 .function("deserialize", emscripten::optional_override([](pdg::AnimatedBase& owner,pdg::Deserializer& deserializer) { pdg::browserPartCall([&] { owner.deserialize(&deserializer); }); }))
     ;
 
 emscripten::class_<pdg::AnimatedAttributesBase, emscripten::base<pdg::AnimatedBase>>("AnimatedAttributes")
-    .constructor<>()
-    .constructor<const pdg::Attributes&>()
-    .function("_animate", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedAttributesBase, &pdg::AnimatedAttributesBase::animate>::pointer>::call)
+    .smart_ptr_constructor("AnimatedAttributesHandle", &pdg::EmscriptenRetainedConstructor<pdg::AnimatedAttributesBase>::create)
+    .constructor(&pdg::EmscriptenRetainedConstructor<pdg::AnimatedAttributesBase, const pdg::Attributes&>::create)
     .function("_changeAmbientLight", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedAttributesBase, pdg::EmscriptenSignatureCheck<&pdg::AnimatedAttributesBase::changeAmbientLight, pdg::EmscriptenAnyNativeType, pdg::Color const&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_changeFillColor", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedAttributesBase, pdg::EmscriptenSignatureCheck<&pdg::AnimatedAttributesBase::changeFillColor, pdg::EmscriptenAnyNativeType, pdg::Color const&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_changeFillGradient", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimatedAttributesBase, pdg::EmscriptenSignatureCheck<&pdg::AnimatedAttributesBase::changeFillGradient, pdg::EmscriptenAnyNativeType, pdg::Point const&, pdg::Color const&, pdg::Point const&, pdg::Color const&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
@@ -360,9 +391,33 @@ emscripten::class_<pdg::AnimatedAttributesBase, emscripten::base<pdg::AnimatedBa
 .function("_attributes", &pdg::emscriptenAnimatedAttributesBase, emscripten::return_value_policy::reference())
     ;
 
+emscripten::class_<pdg::AnimationRig>("AnimationRig")
+    .smart_ptr_constructor("AnimationRigHandle", &pdg::EmscriptenRetainedConstructor<pdg::AnimationRig>::create)
+    .function("_clone", &pdg::browserRigClone, emscripten::allow_raw_pointers())
+    .function("deserialize", &pdg::browserRigDeserialize, emscripten::allow_raw_pointers())
+    .function("getBoneCount", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimationRig, &pdg::AnimationRig::getBoneCount>::pointer>::call)
+    .function("getBoneDefinition", &pdg::browserRigBoneDefinition)
+    .function("getBoneNames", &pdg::browserRigNames)
+    .function("getMyClassTag", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimationRig, &pdg::AnimationRig::getMyClassTag>::pointer>::call)
+    .function("getSerializedSize", &pdg::browserRigSize, emscripten::allow_raw_pointers())
+    .function("isAttached", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimationRig, &pdg::AnimationRig::isAttached>::pointer>::call)
+    .function("isEditable", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimationRig, &pdg::AnimationRig::isEditable>::pointer>::call)
+    .function("isPresent", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimationRig, &pdg::AnimationRig::isPresent>::pointer>::call)
+    .function("isProcedural", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimationRig, &pdg::AnimationRig::isProcedural>::pointer>::call)
+    .function("_removeBone", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimationRig, &pdg::AnimationRig::removeBone>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("serialize", &pdg::browserRigSerialize, emscripten::allow_raw_pointers())
+.function("_getNativeIdentity",emscripten::optional_override([](const AnimationRig& rig){return reinterpret_cast<uintptr_t>(&rig);}))
+.function("_editBone",&pdg::browserRigEditBone,emscripten::return_value_policy::reference())
+    ;
+
 emscripten::class_<pdg::AnimationScript, emscripten::base<pdg::AnimatedBase>>("AnimationScript")
     .smart_ptr<std::shared_ptr<pdg::AnimationScript>>("AnimationScriptHandle")
+    .function("__getIKSelector", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimationScript, &pdg::AnimationScript::getIK>::pointer>::call)
     .function("_endScript", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::AnimationScript, &pdg::AnimationScript::endScript>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_getPart", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::AnimationScript, pdg::EmscriptenSignatureCheck<&pdg::AnimationScript::getPart, pdg::AnimationScript&, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call)
+.function("_recordPhysics", optional_override([](AnimationScript& script,double operation,const emscripten::val& values){
+    pdg::browserPartCall([&]{if(!std::isfinite(operation)||operation!=std::floor(operation)||operation<0||operation>100)throw std::invalid_argument("Invalid physics operation");script.recordPhysicsCommand(int(operation),pdg::browserJointValues(values));});
+}))
     ;
 
 emscripten::class_<pdg::Attributes>("Attributes")
@@ -428,27 +483,40 @@ emscripten::class_<pdg::Attributes>("Attributes")
     .function("_withAppearance", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Attributes, pdg::EmscriptenSignatureCheck<&pdg::Attributes::withAppearance, pdg::EmscriptenAnyNativeType, pdg::Attributes const&, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call)
     ;
 
-#ifdef PDG_SPRITER_SUPPORT
 emscripten::class_<pdg::Bone, emscripten::base<AnimatedBase>>("Bone")
     .smart_ptr<std::shared_ptr<pdg::Bone>>("BoneHandle")
-    .function("_animate", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::animate>::pointer>::binding)
-    .function("_clearIKLimits", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::clearIKLimits>::pointer, false>::call, emscripten::return_value_policy::reference())
-    .function("_diminish", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::diminish>::pointer, false>::call, emscripten::return_value_policy::reference())
-    .function("getId", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::getId>::pointer>::binding)
-    .function("getIKMaxAngle", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::getIKMaxAngle>::pointer>::binding)
-    .function("getIKMinAngle", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::getIKMinAngle>::pointer>::binding)
-    .function("getInfluence", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::getInfluence>::pointer>::binding)
-    .function("getName", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::getName>::pointer>::binding)
-    .function("_getSprite", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Bone, pdg::EmscriptenSignatureCheck<&pdg::Bone::getSprite, pdg::Sprite*>::pointer>::pointer>::binding, emscripten::allow_raw_pointers())
-    .function("hasIKLimits", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::hasIKLimits>::pointer>::binding)
-    .function("isAttached", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::isAttached>::pointer>::binding)
-    .function("_setIKLimits", &pdg::browserBoneSetIKLimits, emscripten::allow_raw_pointers())
+    .function("_applyTwistTorque", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::applyTwistTorque>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_clearTwistChain", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::clearTwistChain>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_clearTwistLimits", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::clearTwistLimits>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_diminish", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::diminish>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("getChainTwist", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::getChainTwist>::pointer>::call)
+    .function("getId", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::getId>::pointer>::call)
+    .function("getInfluence", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::getInfluence>::pointer>::call)
+    .function("_getJoint", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Bone, pdg::EmscriptenSignatureCheck<&pdg::Bone::getJoint, pdg::Joint*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("getName", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::getName>::pointer>::call)
+    .function("_getSprite", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Bone, pdg::EmscriptenSignatureCheck<&pdg::Bone::getSprite, pdg::Sprite*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("getTwist", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::getTwist>::pointer>::call)
+    .function("getTwistBreakTorque", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::getTwistBreakTorque>::pointer>::call)
+    .function("getTwistMaxAngle", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::getTwistMaxAngle>::pointer>::call)
+    .function("getTwistMinAngle", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::getTwistMinAngle>::pointer>::call)
+    .function("getTwistStiffness", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::getTwistStiffness>::pointer>::call)
+    .function("getTwistTorque", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::getTwistTorque>::pointer>::call)
+    .function("getTwistWeight", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::getTwistWeight>::pointer>::call)
+    .function("hasTwistChain", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::hasTwistChain>::pointer>::call)
+    .function("hasTwistLimits", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::hasTwistLimits>::pointer>::call)
+    .function("isAttached", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::isAttached>::pointer>::call)
+    .function("isTwistBroken", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::isTwistBroken>::pointer>::call)
+    .function("_resetTwistBreak", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::resetTwistBreak>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setTwistBreakTorque", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::setTwistBreakTorque>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setTwistChain", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::setTwistChain>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setTwistLimits", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::setTwistLimits>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_twistBy", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::twistBy>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_twistTo", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Bone, &pdg::Bone::twistTo>::pointer, true>::call, emscripten::return_value_policy::reference())
+
     ;
-#endif
 
 emscripten::class_<pdg::Camera, emscripten::base<pdg::AnimatedBase>>("Camera")
     .smart_ptr_constructor("CameraHandle", &pdg::EmscriptenRetainedConstructor<pdg::Camera>::create)
-    .function("animate", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Camera, &pdg::Camera::animate>::pointer>::call)
     .function("_clearViewBounds", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Camera, &pdg::Camera::clearViewBounds>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_cutTo", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Camera, pdg::EmscriptenSignatureCheck<&pdg::Camera::cutTo, pdg::EmscriptenAnyNativeType, pdg::Camera&>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_fadeIn", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Camera, &pdg::Camera::fadeIn>::pointer, true>::call, emscripten::return_value_policy::reference())
@@ -460,6 +528,7 @@ emscripten::class_<pdg::Camera, emscripten::base<pdg::AnimatedBase>>("Camera")
     .function("_getEffects", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Camera, pdg::EmscriptenSignatureCheck<&pdg::Camera::getEffects, pdg::Camera&>::pointer>::pointer>::call)
     .function("getFlashOpacity", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Camera, &pdg::Camera::getFlashOpacity>::pointer>::call)
     .function("_getFollowOffset", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Camera, &pdg::Camera::getFollowOffset>::pointer>::call)
+    .function("getInputEnabled", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Camera, &pdg::Camera::getInputEnabled>::pointer>::call)
     .function("getLookAhead", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Camera, &pdg::Camera::getLookAhead>::pointer>::call)
     .function("getOpacity", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Camera, &pdg::Camera::getOpacity>::pointer>::call)
     .function("getPixelSnapping", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Camera, &pdg::Camera::getPixelSnapping>::pointer>::call)
@@ -471,9 +540,11 @@ emscripten::class_<pdg::Camera, emscripten::base<pdg::AnimatedBase>>("Camera")
     .function("_hide", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Camera, &pdg::Camera::hide>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("isFollowing", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Camera, &pdg::Camera::isFollowing>::pointer>::call)
     .function("isHidden", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Camera, &pdg::Camera::isHidden>::pointer>::call)
+    .function("isInputEnabled", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Camera, &pdg::Camera::isInputEnabled>::pointer>::call)
     .function("_lumaFadeTo", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Camera, pdg::EmscriptenSignatureCheck<&pdg::Camera::lumaFadeTo, pdg::EmscriptenAnyNativeType, pdg::Camera&, pdg::EmscriptenAnyNativeType, pdg::Image*, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
     .function("_setDeadzone", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Camera, pdg::EmscriptenSignatureCheck<&pdg::Camera::setDeadzone, pdg::EmscriptenAnyNativeType, pdg::Rect const&>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_setFollowOffset", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Camera, pdg::EmscriptenSignatureCheck<&pdg::Camera::setFollowOffset, pdg::EmscriptenAnyNativeType, pdg::Offset const&>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setInputEnabled", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Camera, &pdg::Camera::setInputEnabled>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_setLookAhead", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Camera, &pdg::Camera::setLookAhead>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_setOpacity", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Camera, &pdg::Camera::setOpacity>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_setPixelSnapping", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Camera, &pdg::Camera::setPixelSnapping>::pointer, true>::call, emscripten::return_value_policy::reference())
@@ -685,6 +756,20 @@ emscripten::class_<pdg::CpConstraint>("CpConstraint")
     .function("_setSpringDamping", &pdg::EmscriptenCDispatch<void, nullptr, pdg::EmscriptenCCase<&cpDampedSpringSetDamping, &cpConstraintIsDampedSpring>, pdg::EmscriptenCCase<&cpDampedRotarySpringSetDamping, &cpConstraintIsDampedRotarySpring>>::call)
     .function("_setSpringRestLength", &pdg::EmscriptenCDispatch<void, nullptr, pdg::EmscriptenCCase<&cpDampedSpringSetRestLength, &cpConstraintIsDampedSpring>>::call)
     .function("_setSpringStiffness", &pdg::EmscriptenCDispatch<void, nullptr, pdg::EmscriptenCCase<&cpDampedSpringSetStiffness, &cpConstraintIsDampedSpring>, pdg::EmscriptenCCase<&cpDampedRotarySpringSetStiffness, &cpConstraintIsDampedRotarySpring>>::call)
+.function("getType", optional_override([](const CpConstraint& constraint){
+    auto* value=&constraint;
+    if(cpConstraintIsPinJoint(value))return std::string("PinJoint");
+    if(cpConstraintIsSlideJoint(value))return std::string("SlideJoint");
+    if(cpConstraintIsPivotJoint(value))return std::string("PivotJoint");
+    if(cpConstraintIsGrooveJoint(value))return std::string("GrooveJoint");
+    if(cpConstraintIsDampedSpring(value))return std::string("SpringJoint");
+    if(cpConstraintIsDampedRotarySpring(value))return std::string("RotarySpring");
+    if(cpConstraintIsRotaryLimitJoint(value))return std::string("RotaryLimit");
+    if(cpConstraintIsRatchetJoint(value))return std::string("Ratchet");
+    if(cpConstraintIsGearJoint(value))return std::string("Gear");
+    if(cpConstraintIsSimpleMotor(value))return std::string("Motor");
+    return std::string("MechanicalJoint");
+}))
     ;
 
 emscripten::class_<pdg::CpSpace>("CpSpace")
@@ -729,6 +814,7 @@ emscripten::class_<pdg::Deserializer>("Deserializer")
     .function("deserialize_str", &pdg::emscriptenDeserializerDeserializeString)
     .function("deserialize_uint", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Deserializer, &pdg::Deserializer::deserialize_uint>::pointer>::binding)
     .function("_deserialize_vector", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Deserializer, &pdg::Deserializer::deserialize_vector>::pointer>::binding)
+    .function("deserializeDrawing", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Deserializer, pdg::EmscriptenSignatureCheck<&pdg::Deserializer::deserializeDrawing, pdg::Drawing*>::pointer>::pointer>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::take_ownership())
     .function("setDataPtr", emscripten::select_overload<void(pdg::Deserializer&, const emscripten::val&)>(&pdg::emscriptenDeserializerSetData))
 .function("_syncSnapshotObjects", optional_override([](Deserializer& self,val values) {
     std::vector<ISerializable*> pointers;
@@ -750,9 +836,11 @@ emscripten::class_<pdg::Drawing>("Drawing")
     .function("addPolygon", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Drawing, pdg::EmscriptenSignatureCheck<&pdg::Drawing::addPolygon, pdg::ElementRef*, pdg::Polygon&&, pdg::Attributes const&>::pointer>::pointer>::binding, emscripten::allow_raw_pointers())
     .function("addQuad", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Drawing, pdg::EmscriptenSignatureCheck<&pdg::Drawing::addQuad, pdg::ElementRef*, pdg::Quad const&, pdg::Attributes const&>::pointer>::pointer>::binding, emscripten::allow_raw_pointers())
     .function("addRect", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Drawing, pdg::EmscriptenSignatureCheck<&pdg::Drawing::addRect, pdg::ElementRef*, pdg::Rect const&, pdg::Attributes const&>::pointer>::pointer>::binding, emscripten::allow_raw_pointers())
+    .function("addSoundEmitter", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Drawing, pdg::EmscriptenSignatureCheck<&pdg::Drawing::addSoundEmitter, pdg::ElementRef*, pdg::SoundEmitterDefinition const&>::pointer>::pointer>::binding, emscripten::allow_raw_pointers())
     .function("addSpline", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Drawing, pdg::EmscriptenSignatureCheck<&pdg::Drawing::addSpline, pdg::ElementRef*, pdg::Spline&&, pdg::Attributes const&>::pointer>::pointer>::binding, emscripten::allow_raw_pointers())
     .function("addText", &pdg::emscriptenDrawingAddText, emscripten::allow_raw_pointers())
     .function("_centerPoint", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Drawing, &pdg::Drawing::centerPoint>::pointer>::binding)
+    .function("_createSoundInstance", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Drawing, pdg::EmscriptenSignatureCheck<&pdg::Drawing::createSoundInstance, pdg::AnimatedBase*, pdg::Scene*>::pointer>::pointer>::binding, emscripten::allow_raw_pointers(), emscripten::return_value_policy::take_ownership())
     .function("empty", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Drawing, &pdg::Drawing::empty>::pointer>::binding)
     .function("_getBounds", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Drawing, &pdg::Drawing::getBounds>::pointer>::binding)
     .function("_getElement", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Drawing, pdg::EmscriptenSignatureCheck<&pdg::Drawing::getElement, pdg::ElementRef*, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::binding, emscripten::allow_raw_pointers())
@@ -760,12 +848,39 @@ emscripten::class_<pdg::Drawing>("Drawing")
     .function("getElementHitBy", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Drawing, pdg::EmscriptenSignatureCheck<&pdg::Drawing::getElementHitBy, pdg::ElementRef*, pdg::Point const&>::pointer>::pointer>::binding, emscripten::allow_raw_pointers())
     ;
 
+emscripten::class_<pdg::ElementController, emscripten::base<pdg::AnimatedAttributesBase>>("ElementController")
+    .smart_ptr<std::shared_ptr<pdg::ElementController>>("ElementControllerHandle")
+    .function("_changeAmbientLight", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::ElementController, pdg::EmscriptenSignatureCheck<&pdg::ElementController::changeAmbientLight, pdg::EmscriptenAnyNativeType, pdg::Color const&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changeFillColor", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::ElementController, pdg::EmscriptenSignatureCheck<&pdg::ElementController::changeFillColor, pdg::EmscriptenAnyNativeType, pdg::Color const&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changeFillGradient", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::ElementController, pdg::EmscriptenSignatureCheck<&pdg::ElementController::changeFillGradient, pdg::EmscriptenAnyNativeType, pdg::Point const&, pdg::Color const&, pdg::Point const&, pdg::Color const&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changeFillOpacity", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::ElementController, &pdg::ElementController::changeFillOpacity>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changeFillRadialGradient", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::ElementController, pdg::EmscriptenSignatureCheck<&pdg::ElementController::changeFillRadialGradient, pdg::EmscriptenAnyNativeType, pdg::Point const&, pdg::Color const&, pdg::EmscriptenAnyNativeType, pdg::Color const&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changeFrames", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::ElementController, &pdg::ElementController::changeFrames>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changeLightOffset", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::ElementController, pdg::EmscriptenSignatureCheck<&pdg::ElementController::changeLightOffset, pdg::EmscriptenAnyNativeType, pdg::Offset const&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changeLineColor", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::ElementController, pdg::EmscriptenSignatureCheck<&pdg::ElementController::changeLineColor, pdg::EmscriptenAnyNativeType, pdg::Color const&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changeLineOpacity", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::ElementController, &pdg::ElementController::changeLineOpacity>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changeLineThickness", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::ElementController, &pdg::ElementController::changeLineThickness>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changePolarOffset", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::ElementController, pdg::EmscriptenSignatureCheck<&pdg::ElementController::changePolarOffset, pdg::EmscriptenAnyNativeType, pdg::Offset const&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changeRoundedCorners", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::ElementController, &pdg::ElementController::changeRoundedCorners>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changeSkew", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::ElementController, &pdg::ElementController::changeSkew>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changeSphereRotation", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::ElementController, &pdg::ElementController::changeSphereRotation>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changeSubsection", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::ElementController, pdg::EmscriptenSignatureCheck<&pdg::ElementController::changeSubsection, pdg::EmscriptenAnyNativeType, pdg::Rect const&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changeTextSize", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::ElementController, &pdg::ElementController::changeTextSize>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changeTransform", &pdg::emscriptenAnimatedAttributesChangeTransform)
+    .function("getPolygon", &pdg::emscriptenControllerGetPolygon, emscripten::allow_raw_pointers())
+    .function("_morph", &pdg::emscriptenControllerMorph)
+    .function("_setPolygon", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::ElementController, pdg::EmscriptenSignatureCheck<&pdg::ElementController::setPolygon, pdg::EmscriptenAnyNativeType, pdg::Polygon const&>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
+.function("_attributes", optional_override([](ElementController& self){return static_cast<Attributes*>(&self);}), emscripten::return_value_policy::reference())
+    ;
+
 emscripten::class_<pdg::ElementRef>("ElementRef")
     .function("changeControlPoint", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::ElementRef, pdg::EmscriptenSignatureCheck<&pdg::ElementRef::changeControlPoint, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType, pdg::Point const&>::pointer>::pointer>::binding)
     .function("clearLiveAttributes", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::ElementRef, &pdg::ElementRef::clearLiveAttributes>::pointer>::binding)
+    .function("_getAnimator", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::ElementRef, pdg::EmscriptenSignatureCheck<&pdg::ElementRef::getAnimator, pdg::ElementController*>::pointer>::pointer>::binding, emscripten::allow_raw_pointers())
     .function("getAttributes", &pdg::emscriptenElementGetAttributes, emscripten::allow_raw_pointers())
     .function("_getControlPoint", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::ElementRef, pdg::EmscriptenSignatureCheck<&pdg::ElementRef::getControlPoint, pdg::Point const&, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::binding)
     .function("_getControlPoints", &pdg::emscriptenElementGetControlPoints)
+    .function("getSoundEmitterDefinition", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::ElementRef, &pdg::ElementRef::getSoundEmitterDefinition>::pointer>::binding)
     .function("getText", &pdg::emscriptenElementGetText)
     .function("hasLiveAttributes", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::ElementRef, &pdg::ElementRef::hasLiveAttributes>::pointer>::binding)
     .function("moveBackward", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::ElementRef, &pdg::ElementRef::moveBackward>::pointer>::binding)
@@ -773,8 +888,9 @@ emscripten::class_<pdg::ElementRef>("ElementRef")
     .function("moveToBack", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::ElementRef, &pdg::ElementRef::moveToBack>::pointer>::binding)
     .function("moveToFront", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::ElementRef, &pdg::ElementRef::moveToFront>::pointer>::binding)
     .function("remove", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::ElementRef, &pdg::ElementRef::remove>::pointer>::binding)
-    .function("setAttributes", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::ElementRef, pdg::EmscriptenSignatureCheck<&pdg::ElementRef::setAttributes, pdg::EmscriptenAnyNativeType, pdg::Attributes const&>::pointer>::pointer>::binding)
+    .function("resetAttributes", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::ElementRef, pdg::EmscriptenSignatureCheck<&pdg::ElementRef::resetAttributes, pdg::EmscriptenAnyNativeType, pdg::Attributes const&>::pointer>::pointer>::binding)
     .function("setLiveAttributes", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::ElementRef, pdg::EmscriptenSignatureCheck<&pdg::ElementRef::setLiveAttributes, pdg::EmscriptenAnyNativeType, pdg::Attributes const&>::pointer>::pointer>::binding)
+    .function("setSoundEmitterDefinition", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::ElementRef, pdg::EmscriptenSignatureCheck<&pdg::ElementRef::setSoundEmitterDefinition, pdg::EmscriptenAnyNativeType, pdg::SoundEmitterDefinition const&>::pointer>::pointer>::binding)
     .function("setText", &pdg::emscriptenElementSetText)
     .function("type", &pdg::emscriptenElementGetType)
     ;
@@ -813,6 +929,15 @@ emscripten::class_<pdg::Font>("Font")
     ;
 #endif
 
+emscripten::class_<pdg::Gear>("Gear")
+    .smart_ptr<std::shared_ptr<pdg::Gear>>("GearHandle")
+    .function("dispose", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Gear, &pdg::Gear::dispose>::pointer>::binding)
+    .function("getError", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Gear, &pdg::Gear::getError>::pointer>::binding)
+    .function("isActive", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Gear, &pdg::Gear::isActive>::pointer>::binding)
+.function("_getNativeIdentity", optional_override([](const Gear& gear){return reinterpret_cast<uintptr_t>(&gear);}))
+.function("_control", &pdg::browserGearControl)
+    ;
+
 #ifndef PDG_NO_GUI
 emscripten::class_<pdg::GraphicsManager>("GraphicsManager")
     .function("closeAllGraphicsPorts", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::GraphicsManager, &pdg::GraphicsManager::closeAllGraphicsPorts>::pointer>::binding)
@@ -830,6 +955,8 @@ emscripten::class_<pdg::GraphicsManager>("GraphicsManager")
     .function("_getScreenBounds", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::GraphicsManager, &pdg::GraphicsManager::getScreenBounds>::pointer>::binding)
     .function("getTargetFPS", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::GraphicsManager, &pdg::GraphicsManager::getTargetFPS>::pointer>::binding)
     .function("inFullScreenMode", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::GraphicsManager, &pdg::GraphicsManager::inFullScreenMode>::pointer>::binding)
+    .function("isApplicationFocused", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::GraphicsManager, &pdg::GraphicsManager::isApplicationFocused>::pointer>::binding)
+    .function("requestWindowFocus", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::GraphicsManager, pdg::EmscriptenSignatureCheck<&pdg::GraphicsManager::requestWindowFocus, pdg::EmscriptenAnyNativeType, pdg::Port*>::pointer>::pointer>::binding, emscripten::allow_raw_pointers())
     .function("setScreenMode", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::GraphicsManager, &pdg::GraphicsManager::setScreenMode>::pointer>::binding)
     .function("_setTargetFPS", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::GraphicsManager, &pdg::GraphicsManager::setTargetFPS>::pointer, false>::call, emscripten::return_value_policy::reference())
     ;
@@ -840,6 +967,29 @@ emscripten::class_<pdg::IAnimationHelper>("IAnimationHelper")
 
 emscripten::class_<pdg::IEventHandler>("IEventHandler")
     .constructor<>()
+    ;
+
+emscripten::class_<pdg::IKController>("IKController")
+    .smart_ptr<std::shared_ptr<pdg::IKController>>("IKControllerHandle")
+    .function("dispose", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::IKController, &pdg::IKController::dispose>::pointer>::binding)
+    .function("getError", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::IKController, &pdg::IKController::getError>::pointer>::binding)
+    .function("isPresent", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::IKController, &pdg::IKController::isPresent>::pointer>::binding)
+.function("_getNativeIdentity", optional_override([](const IKController& controller){return reinterpret_cast<uintptr_t>(&controller);}))
+.function("_control", &pdg::browserIKControl)
+    ;
+
+emscripten::class_<pdg::IKTarget, emscripten::base<AnimatedBase>>("IKTarget")
+    .smart_ptr<std::shared_ptr<pdg::IKTarget>>("IKTargetHandle")
+    .function("_activate", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::IKTarget, &pdg::IKTarget::activate>::pointer>::call)
+    .function("_clearTarget", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::IKTarget, &pdg::IKTarget::clearTarget>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("getError", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::IKTarget, &pdg::IKTarget::getError>::pointer>::call)
+    .function("getSpace", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::IKTarget, &pdg::IKTarget::getSpace>::pointer>::call)
+    .function("hasTarget", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::IKTarget, &pdg::IKTarget::hasTarget>::pointer>::call)
+    .function("isPresent", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::IKTarget, &pdg::IKTarget::isPresent>::pointer>::call)
+    .function("isTargetReached", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::IKTarget, &pdg::IKTarget::isTargetReached>::pointer>::call)
+    .function("_setPhysicsMode", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::IKTarget, &pdg::IKTarget::setPhysicsMode>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setSpace", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::IKTarget, &pdg::IKTarget::setSpace>::pointer, true>::call, emscripten::return_value_policy::reference())
+.function("_getNativeIdentity", optional_override([](const pdg::IKTarget& target){return reinterpret_cast<uintptr_t>(&target);}))
     ;
 
 emscripten::class_<pdg::Image>("Image")
@@ -883,6 +1033,43 @@ emscripten::class_<pdg::ISpriteDrawHelper>("ISpriteDrawHelper")
     ;
 #endif
 
+emscripten::class_<pdg::Joint>("Joint")
+    .smart_ptr<std::shared_ptr<pdg::Joint>>("JointHandle")
+    .function("_attachBodies", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Joint, pdg::EmscriptenSignatureCheck<&pdg::Joint::attachBodies, pdg::EmscriptenAnyNativeType, pdg::PhysicsBody&, pdg::PhysicsBody&>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("detachBodies", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Joint, &pdg::Joint::detachBodies>::pointer>::call)
+    .function("_getBodyA", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Joint, pdg::EmscriptenSignatureCheck<&pdg::Joint::getBodyA, pdg::PhysicsBody&>::pointer>::pointer>::call)
+    .function("_getBodyB", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Joint, pdg::EmscriptenSignatureCheck<&pdg::Joint::getBodyB, pdg::PhysicsBody&>::pointer>::pointer>::call)
+#ifdef PDG_USE_CHIPMUNK_PHYSICS
+.function("_getChipmunkConstraint", optional_override([](const Joint& joint,unsigned index){return static_cast<CpConstraint*>(joint.nativeChipmunkConstraint(index));}), allow_raw_pointers())
+#else
+.function("_getChipmunkConstraint", optional_override([](const Joint&,unsigned){return emscripten::val::null();}))
+#endif
+.function("_getNativeIdentity", optional_override([](const Joint& joint){return reinterpret_cast<uintptr_t>(&joint);}))
+.function("_command", &pdg::browserJointCommand)
+.function("_response", &pdg::browserJointResponse)
+.function("_break", &pdg::browserJointBreakHandler)
+    ;
+
+emscripten::class_<pdg::LayerGroup>("LayerGroup")
+    .smart_ptr_constructor("LayerGroupHandle", &pdg::EmscriptenRetainedConstructor<pdg::LayerGroup>::create)
+    .function("addLayer", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::LayerGroup, pdg::EmscriptenSignatureCheck<&pdg::LayerGroup::addLayer, pdg::EmscriptenAnyNativeType, pdg::SpriteLayer*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("dispose", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::LayerGroup, &pdg::LayerGroup::dispose>::pointer>::call)
+    .function("disposeLayer", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::LayerGroup, pdg::EmscriptenSignatureCheck<&pdg::LayerGroup::disposeLayer, pdg::EmscriptenAnyNativeType, pdg::SpriteLayer*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("_getCamera", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::LayerGroup, pdg::EmscriptenSignatureCheck<&pdg::LayerGroup::getCamera, pdg::Camera*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("_getLayer", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::LayerGroup, pdg::EmscriptenSignatureCheck<&pdg::LayerGroup::getLayer, pdg::SpriteLayer*, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
+    .function("getLayerCount", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::LayerGroup, &pdg::LayerGroup::getLayerCount>::pointer>::call)
+    .function("hide", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::LayerGroup, &pdg::LayerGroup::hide>::pointer>::call)
+    .function("isHidden", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::LayerGroup, &pdg::LayerGroup::isHidden>::pointer>::call)
+    .function("isInputEnabled", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::LayerGroup, &pdg::LayerGroup::isInputEnabled>::pointer>::call)
+    .function("moveLayer", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::LayerGroup, pdg::EmscriptenSignatureCheck<&pdg::LayerGroup::moveLayer, pdg::EmscriptenAnyNativeType, pdg::SpriteLayer*, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("removeLayer", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::LayerGroup, pdg::EmscriptenSignatureCheck<&pdg::LayerGroup::removeLayer, pdg::EmscriptenAnyNativeType, pdg::SpriteLayer*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("setCamera", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::LayerGroup, pdg::EmscriptenSignatureCheck<&pdg::LayerGroup::setCamera, pdg::EmscriptenAnyNativeType, pdg::Camera*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("setCoverageEnabled", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::LayerGroup, &pdg::LayerGroup::setCoverageEnabled>::pointer>::call)
+    .function("setInputEnabled", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::LayerGroup, &pdg::LayerGroup::setInputEnabled>::pointer>::call)
+    .function("show", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::LayerGroup, &pdg::LayerGroup::show>::pointer>::call)
+    .function("_getNativeIdentity", &pdg::browserLayerGroupIdentity)
+    ;
+
 emscripten::class_<pdg::LogManager>("LogManager")
     .function("getLogLevel", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::LogManager, &pdg::LogManager::getLogLevel>::pointer>::binding)
     .function("initialize", &pdg::emscriptenLogInitialize)
@@ -900,41 +1087,35 @@ emscripten::class_<pdg::MemBlock>("MemBlock")
 
 emscripten::class_<pdg::Part, emscripten::base<pdg::AnimatedBase>>("Part")
     .smart_ptr<std::shared_ptr<pdg::Part>>("PartHandle")
-    .function("_animate", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::animate>::pointer>::call)
     .function("_attachSprite", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, pdg::EmscriptenSignatureCheck<&pdg::Part::attachSprite, pdg::Part*, pdg::Sprite*, pdg::EmscriptenAnyNativeType, pdg::Part*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
-    .function("_bindToAnimationBinding", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::bindToAnimationBinding>::pointer, true>::call, emscripten::return_value_policy::reference())
-    .function("_bindToAnimationSocket", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::bindToAnimationSocket>::pointer, true>::call, emscripten::return_value_policy::reference())
-    .function("_bindToBone", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::bindToBone>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_bindToBone", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Part, static_cast<pdg::EmscriptenMethodPointer<pdg::Part, pdg::Part&(pdg::BoneId)>>(&pdg::Part::bindToBone)>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_bindToRigObject", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::bindToRigObject>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_bindToSocket", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::bindToSocket>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_clearContent", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::clearContent>::pointer, true>::call, emscripten::return_value_policy::reference())
-    .function("_clearIKLimits", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::clearIKLimits>::pointer, true>::call, emscripten::return_value_policy::reference())
-    .function("_clearIKTarget", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::clearIKTarget>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_clearDrawingUpdater", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::clearDrawingUpdater>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_detachSprite", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::detachSprite>::pointer, true>::call, emscripten::return_value_policy::reference())
-    .function("getAnimationBindingName", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::getAnimationBindingName>::pointer>::call)
-    .function("getAnimationSocketName", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::getAnimationSocketName>::pointer>::call)
     .function("_getAttachedSprite", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, pdg::EmscriptenSignatureCheck<&pdg::Part::getAttachedSprite, pdg::Sprite*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("getAttachmentError", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::getAttachmentError>::pointer>::call)
     .function("getBoneId", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::getBoneId>::pointer>::call)
     .function("_getContentBounds", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::getContentBounds>::pointer>::call)
+    .function("_getDrawingSoundEmitter", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, pdg::EmscriptenSignatureCheck<&pdg::Part::getDrawingSoundEmitter, pdg::SoundEmitter*, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("getDrawingUpdateError", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::getDrawingUpdateError>::pointer>::call)
     .function("getId", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::getId>::pointer>::call)
-    .function("getIKError", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::getIKError>::pointer>::call)
-    .function("getIKMaxAngle", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::getIKMaxAngle>::pointer>::call)
-    .function("getIKMinAngle", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::getIKMinAngle>::pointer>::call)
-    .function("getJiggleError", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::getJiggleError>::pointer>::call)
+    .function("_getJoint", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, pdg::EmscriptenSignatureCheck<&pdg::Part::getJoint, pdg::Joint*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("getName", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::getName>::pointer>::call)
     .function("_getParentPart", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, pdg::EmscriptenSignatureCheck<&pdg::Part::getParentPart, pdg::Part*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("getRigObjectName", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::getRigObjectName>::pointer>::call)
+    .function("getSocketName", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::getSocketName>::pointer>::call)
     .function("_getSprite", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, pdg::EmscriptenSignatureCheck<&pdg::Part::getSprite, pdg::Sprite*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("hasContent", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::hasContent>::pointer>::call)
-    .function("hasIKLimits", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::hasIKLimits>::pointer>::call)
-    .function("hasIKTarget", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::hasIKTarget>::pointer>::call)
+    .function("hasDrawingUpdater", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::hasDrawingUpdater>::pointer>::call)
+    .function("_invalidateDrawing", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::invalidateDrawing>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("isAttached", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::isAttached>::pointer>::call)
     .function("isBoundToBone", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::isBoundToBone>::pointer>::call)
-    .function("isIKDriven", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::isIKDriven>::pointer>::call)
-    .function("isIKTargetReached", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::isIKTargetReached>::pointer>::call)
     .function("removeCollider", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::removeCollider>::pointer>::call)
     .function("removePhysicsBody", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::removePhysicsBody>::pointer>::call)
     .function("_setDrawing", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Part, pdg::EmscriptenSignatureCheck<&pdg::Part::setDrawing, pdg::EmscriptenAnyNativeType, pdg::Drawing const&>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
-    .function("_setIKDriveTarget", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Part, pdg::EmscriptenSignatureCheck<&pdg::Part::setIKDriveTarget, pdg::EmscriptenAnyNativeType, pdg::Part*, pdg::Part*, pdg::Point const&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
-    .function("_setIKTarget", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Part, pdg::EmscriptenSignatureCheck<&pdg::Part::setIKTarget, pdg::EmscriptenAnyNativeType, pdg::Part*, pdg::Part*, pdg::Point const&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
+    .function("_setDrawingUpdater", &pdg::emscriptenPartSetDrawingUpdater)
     .function("_setImage", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Part, pdg::EmscriptenSignatureCheck<&pdg::Part::setImage, pdg::EmscriptenAnyNativeType, pdg::Image const&, pdg::Rect const&>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
     .function("_setParentPart", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Part, pdg::EmscriptenSignatureCheck<&pdg::Part::setParentPart, pdg::EmscriptenAnyNativeType, pdg::Part*>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
     .function("_setupAnimationCollider", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, pdg::EmscriptenSignatureCheck<&pdg::Part::setupAnimationCollider, pdg::Collider&, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call)
@@ -942,30 +1123,29 @@ emscripten::class_<pdg::Part, emscripten::base<pdg::AnimatedBase>>("Part")
     .function("_setupFrameCollider", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, pdg::EmscriptenSignatureCheck<&pdg::Part::setupFrameCollider, pdg::Collider&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call)
     .function("_setupPhysicsBody", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, pdg::EmscriptenSignatureCheck<&pdg::Part::setupPhysicsBody, pdg::PhysicsBody&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call)
     .function("_unbindFromBone", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::unbindFromBone>::pointer, true>::call, emscripten::return_value_policy::reference())
-.function("_procedural", &pdg::browserProcedural<pdg::Part>)
-.function("_setIKLimits", emscripten::optional_override([](Part& p,double lo,double hi) { pdg::browserPartCall([&] { p.setIKLimits(lo,hi); }); }))
-.function("_setIKConstraint", optional_override([](Part& p,PhysicsConstraint& c) { browserPartCall([&] { p.setIKLimits(c); }); }))
+    .function("updateDrawing", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Part, &pdg::Part::updateDrawing>::pointer>::call)
+.function("_readIK", optional_override([](Part& p){return browserPartCall([&]{return browserRetain(&static_cast<pdg::IKTarget&>(p.ik));});}))
 
 .function("_getNativeIdentity", emscripten::optional_override([](const Part& p) { return pdg::browserPartCall([&] { return reinterpret_cast<uintptr_t>(&p); }); }))
 
 .function("_getTransform", emscripten::optional_override([](const Part& p, int space) { return pdg::browserPartCall([&] { return p.getTransform(space); }); }))
 
-.function("_solveIK", emscripten::optional_override([](Part& p, std::shared_ptr<Part> middle, std::shared_ptr<Part> tip, const Point& target, int space, int bend, double influence) { return pdg::browserPartCall([&] { return p.solveIK(middle.get(),tip.get(),target,space,bend,influence); }); }))
 
 .function("_readCollider", emscripten::optional_override([](pdg::Part& p) { return pdg::browserPartCall([&] { return pdg::browserRetain(&static_cast<pdg::Collider&>(p.collider)); }); }))
 
 .function("_readPhysics", emscripten::optional_override([](Part& p) { return pdg::browserPartCall([&] { return browserRetain(&static_cast<PhysicsBody&>(p.physics)); }); }))
+.function("_setIKTargetSimple", &pdg::browserPartIKTarget)
     ;
 
 emscripten::class_<pdg::Particle, emscripten::base<pdg::AnimatedBase>>("Particle")
     .smart_ptr_constructor("ParticleHandle", &pdg::EmscriptenRetainedConstructor<pdg::Particle>::create)
-    .function("animate", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Particle, &pdg::Particle::animate>::pointer>::call)
     .function("_breakTrail", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Particle, &pdg::Particle::breakTrail>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_clearContent", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Particle, &pdg::Particle::clearContent>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_clearTrail", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Particle, &pdg::Particle::clearTrail>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("expire", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Particle, &pdg::Particle::expire>::pointer>::call)
     .function("_fadeTo", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Particle, &pdg::Particle::fadeTo>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("getAge", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Particle, &pdg::Particle::getAge>::pointer>::call)
+    .function("_getDrawingSoundEmitter", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Particle, pdg::EmscriptenSignatureCheck<&pdg::Particle::getDrawingSoundEmitter, pdg::SoundEmitter*, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("_getLayer", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Particle, pdg::EmscriptenSignatureCheck<&pdg::Particle::getLayer, pdg::SpriteLayer*>::pointer>::pointer>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
     .function("getLifetime", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Particle, &pdg::Particle::getLifetime>::pointer>::call)
     .function("getOpacity", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Particle, &pdg::Particle::getOpacity>::pointer>::call)
@@ -997,7 +1177,6 @@ emscripten::class_<pdg::Particle, emscripten::base<pdg::AnimatedBase>>("Particle
 
 emscripten::class_<pdg::ParticleEmitter, emscripten::base<pdg::AnimatedBase>>("ParticleEmitter")
     .smart_ptr_constructor("ParticleEmitterHandle", &pdg::EmscriptenRetainedConstructor<pdg::ParticleEmitter>::create)
-    .function("animate", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::ParticleEmitter, &pdg::ParticleEmitter::animate>::pointer>::call)
     .function("getEmissionRate", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::ParticleEmitter, &pdg::ParticleEmitter::getEmissionRate>::pointer>::call)
     .function("_getLayer", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::ParticleEmitter, pdg::EmscriptenSignatureCheck<&pdg::ParticleEmitter::getLayer, pdg::SpriteLayer*>::pointer>::pointer>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
     .function("getMaxParticleSpeed", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::ParticleEmitter, &pdg::ParticleEmitter::getMaxParticleSpeed>::pointer>::call)
@@ -1027,25 +1206,15 @@ emscripten::class_<pdg::PhysicsBody>("PhysicsBody")
     .function("addContinuousTorque", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, &pdg::PhysicsBody::addContinuousTorque>::pointer>::call)
     .function("_applyAngularImpulse", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, &pdg::PhysicsBody::applyAngularImpulse>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_clearDrive", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, &pdg::PhysicsBody::clearDrive>::pointer, true>::call, emscripten::return_value_policy::reference())
-    .function("_createGear", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, pdg::EmscriptenSignatureCheck<&pdg::PhysicsBody::createGear, pdg::PhysicsConstraint&, pdg::PhysicsBody&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call)
-    .function("_createGrooveJoint", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, pdg::EmscriptenSignatureCheck<&pdg::PhysicsBody::createGrooveJoint, pdg::PhysicsConstraint&, pdg::PhysicsBody&, pdg::Point const&, pdg::Point const&, pdg::Point const&>::pointer>::pointer>::call)
-    .function("_createMotor", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, pdg::EmscriptenSignatureCheck<&pdg::PhysicsBody::createMotor, pdg::PhysicsConstraint&, pdg::PhysicsBody&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call)
-    .function("_createPinJoint", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, pdg::EmscriptenSignatureCheck<&pdg::PhysicsBody::createPinJoint, pdg::PhysicsConstraint&, pdg::PhysicsBody&, pdg::Point const&, pdg::Point const&>::pointer>::pointer>::call)
-    .function("_createPivotJoint", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, pdg::EmscriptenSignatureCheck<&pdg::PhysicsBody::createPivotJoint, pdg::PhysicsConstraint&, pdg::PhysicsBody&, pdg::Point const&, pdg::Point const&>::pointer>::pointer>::call)
-    .function("_createRatchet", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, pdg::EmscriptenSignatureCheck<&pdg::PhysicsBody::createRatchet, pdg::PhysicsConstraint&, pdg::PhysicsBody&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call)
-    .function("_createRotaryLimit", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, pdg::EmscriptenSignatureCheck<&pdg::PhysicsBody::createRotaryLimit, pdg::PhysicsConstraint&, pdg::PhysicsBody&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call)
-    .function("_createRotarySpring", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, pdg::EmscriptenSignatureCheck<&pdg::PhysicsBody::createRotarySpring, pdg::PhysicsConstraint&, pdg::PhysicsBody&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call)
-    .function("_createSlideJoint", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, pdg::EmscriptenSignatureCheck<&pdg::PhysicsBody::createSlideJoint, pdg::PhysicsConstraint&, pdg::PhysicsBody&, pdg::Point const&, pdg::Point const&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call)
-    .function("_createSpring", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, pdg::EmscriptenSignatureCheck<&pdg::PhysicsBody::createSpring, pdg::PhysicsConstraint&, pdg::PhysicsBody&, pdg::Point const&, pdg::Point const&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call)
     .function("_disconnect", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, pdg::EmscriptenSignatureCheck<&pdg::PhysicsBody::disconnect, pdg::EmscriptenAnyNativeType, pdg::PhysicsBody*>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
     .function("getAngularDamping", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, &pdg::PhysicsBody::getAngularDamping>::pointer>::call)
     .function("getAngularMomentum", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, &pdg::PhysicsBody::getAngularMomentum>::pointer>::call)
     .function("getAngularVelocity", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, &pdg::PhysicsBody::getAngularVelocity>::pointer>::call)
     .function("getBreakAngularSpeed", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, &pdg::PhysicsBody::getBreakAngularSpeed>::pointer>::call)
     .function("_getBreakAngularSpeedReference", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, pdg::EmscriptenSignatureCheck<&pdg::PhysicsBody::getBreakAngularSpeedReference, pdg::PhysicsBody*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
-    .function("_getConstraint", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, pdg::EmscriptenSignatureCheck<&pdg::PhysicsBody::getConstraint, pdg::PhysicsConstraint&, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call)
-    .function("getConstraintCount", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, &pdg::PhysicsBody::getConstraintCount>::pointer>::call)
     .function("getFriction", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, &pdg::PhysicsBody::getFriction>::pointer>::call)
+    .function("_getJoint", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, pdg::EmscriptenSignatureCheck<&pdg::PhysicsBody::getJoint, pdg::Joint&, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call)
+    .function("getJointCount", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, &pdg::PhysicsBody::getJointCount>::pointer>::call)
     .function("getLinearDamping", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, &pdg::PhysicsBody::getLinearDamping>::pointer>::call)
     .function("getMass", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, &pdg::PhysicsBody::getMass>::pointer>::call)
     .function("getMode", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsBody, &pdg::PhysicsBody::getMode>::pointer>::call)
@@ -1085,37 +1254,9 @@ emscripten::class_<pdg::PhysicsBody>("PhysicsBody")
 .function("_applyForceAt", emscripten::optional_override([](PhysicsBody& p, const Vector& v, double seconds, double delay, const Point& at) { return pdg::browserPartCall([&] { return p.applyForce(v,at,seconds,delay); }); }))
 .function("_applyTorque", emscripten::optional_override([](PhysicsBody& p, double torque, double seconds, double delay) { return pdg::browserPartCall([&] { return p.applyTorque(torque,seconds,delay); }); }))
 .function("removeForce", emscripten::optional_override([](PhysicsBody& p, uint32_t id) { return pdg::browserPartCall([&] { return p.removeForce(id); }); }))
-.function("step", emscripten::optional_override([](PhysicsBody& p, double seconds) { return pdg::browserPartCall([&] { if (p.isAttached()) throw std::logic_error("Owned bodies advance with their Sprite or Part"); p.step(seconds); }); }))
-    ;
 
-emscripten::class_<pdg::PhysicsConstraint>("PhysicsConstraint")
-    .smart_ptr<std::shared_ptr<pdg::PhysicsConstraint>>("PhysicsConstraintHandle")
-    .function("disconnect", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, &pdg::PhysicsConstraint::disconnect>::pointer>::call)
-    .function("_getAnchorA", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, &pdg::PhysicsConstraint::getAnchorA>::pointer>::call)
-    .function("_getAnchorB", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, &pdg::PhysicsConstraint::getAnchorB>::pointer>::call)
-    .function("_getBodyA", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, pdg::EmscriptenSignatureCheck<&pdg::PhysicsConstraint::getBodyA, pdg::PhysicsBody&>::pointer>::pointer>::call)
-    .function("_getBodyB", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, pdg::EmscriptenSignatureCheck<&pdg::PhysicsConstraint::getBodyB, pdg::PhysicsBody&>::pointer>::pointer>::call)
-    .function("getBreakForce", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, &pdg::PhysicsConstraint::getBreakForce>::pointer>::call)
-    .function("getCollideBodies", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, &pdg::PhysicsConstraint::getCollideBodies>::pointer>::call)
-    .function("getForce", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, &pdg::PhysicsConstraint::getForce>::pointer>::call)
-    .function("_getGrooveEnd", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, &pdg::PhysicsConstraint::getGrooveEnd>::pointer>::call)
-    .function("_getGrooveStart", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, &pdg::PhysicsConstraint::getGrooveStart>::pointer>::call)
-    .function("getImpulse", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, &pdg::PhysicsConstraint::getImpulse>::pointer>::call)
-    .function("getMaxAngle", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, &pdg::PhysicsConstraint::getMaxAngle>::pointer>::call)
-    .function("getMaxForce", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, &pdg::PhysicsConstraint::getMaxForce>::pointer>::call)
-    .function("getMinAngle", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, &pdg::PhysicsConstraint::getMinAngle>::pointer>::call)
-    .function("getType", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, &pdg::PhysicsConstraint::getType>::pointer>::call)
-    .function("isActive", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, &pdg::PhysicsConstraint::isActive>::pointer>::call)
-    .function("isBroken", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, &pdg::PhysicsConstraint::isBroken>::pointer>::call)
-    .function("_setAnchorA", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, pdg::EmscriptenSignatureCheck<&pdg::PhysicsConstraint::setAnchorA, pdg::EmscriptenAnyNativeType, pdg::Point const&>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
-    .function("_setAnchorB", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, pdg::EmscriptenSignatureCheck<&pdg::PhysicsConstraint::setAnchorB, pdg::EmscriptenAnyNativeType, pdg::Point const&>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
-    .function("_setAnchors", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, pdg::EmscriptenSignatureCheck<&pdg::PhysicsConstraint::setAnchors, pdg::EmscriptenAnyNativeType, pdg::Point const&, pdg::Point const&>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
-    .function("_setAngleLimits", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, &pdg::PhysicsConstraint::setAngleLimits>::pointer, true>::call, emscripten::return_value_policy::reference())
-    .function("_setBreakForce", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, &pdg::PhysicsConstraint::setBreakForce>::pointer, true>::call, emscripten::return_value_policy::reference())
-    .function("_setCollideBodies", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, &pdg::PhysicsConstraint::setCollideBodies>::pointer, true>::call, emscripten::return_value_policy::reference())
-    .function("_setGroove", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, pdg::EmscriptenSignatureCheck<&pdg::PhysicsConstraint::setGroove, pdg::EmscriptenAnyNativeType, pdg::Point const&, pdg::Point const&>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
-    .function("_setMaxForce", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::PhysicsConstraint, &pdg::PhysicsConstraint::setMaxForce>::pointer, true>::call, emscripten::return_value_policy::reference())
-.function("_getNativeIdentity", optional_override([](const PhysicsConstraint& p) { return reinterpret_cast<uintptr_t>(&p); }))
+
+.function("_createJoint", &pdg::browserCreateJoint)
     ;
 
 emscripten::class_<pdg::Polygon>("Polygon")
@@ -1176,11 +1317,13 @@ emscripten::class_<pdg::Port>("Port")
     .function("_drawVector", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Port, pdg::EmscriptenSignatureCheck<&pdg::Port::drawVector, pdg::EmscriptenAnyNativeType, pdg::Vector const&, pdg::Attributes const&>::pointer>::pointer, false>::call, emscripten::return_value_policy::reference())
     .function("_getCamera", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Port, pdg::EmscriptenSignatureCheck<&pdg::Port::getCamera, pdg::Camera*>::pointer>::pointer>::binding, emscripten::allow_raw_pointers())
     .function("_getCameraAnchor", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Port, &pdg::Port::getCameraAnchor>::pointer>::binding)
+    .function("_getCameraAt", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Port, pdg::EmscriptenSignatureCheck<&pdg::Port::getCameraAt, pdg::Camera*, pdg::Point const&, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::binding, emscripten::allow_raw_pointers())
     .function("getCameraDrawingEnabled", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Port, &pdg::Port::getCameraDrawingEnabled>::pointer>::binding)
     .function("_getClipRect", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Port, &pdg::Port::getClipRect>::pointer>::binding)
     .function("getCurrentFont", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Port, pdg::EmscriptenSignatureCheck<&pdg::Port::getCurrentFont, pdg::Font*, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::binding, emscripten::allow_raw_pointers())
     .function("getCursor", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Port, pdg::EmscriptenSignatureCheck<&pdg::Port::getCursor, pdg::Image*>::pointer>::pointer>::binding, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
     .function("_getDrawingArea", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Port, &pdg::Port::getDrawingArea>::pointer>::binding)
+    .function("_getSpriteAt", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Port, pdg::EmscriptenSignatureCheck<&pdg::Port::getSpriteAt, pdg::Sprite*, pdg::Point const&, pdg::Camera*, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::binding, emscripten::allow_raw_pointers())
     .function("_getTextWidth", &pdg::emscriptenPortGetTextWidth)
     .function("_portToWorld", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Port, pdg::EmscriptenSignatureCheck<&pdg::Port::portToWorld, pdg::EmscriptenAnyNativeType, pdg::Point const&>::pointer>::pointer>::binding)
     .function("_resetClipRect", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Port, &pdg::Port::resetClipRect>::pointer, false>::call, emscripten::return_value_policy::reference())
@@ -1226,39 +1369,62 @@ emscripten::class_<pdg::Scene, emscripten::base<pdg::EventEmitter>>("Scene")
     .function("_overlapPoint", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, static_cast<pdg::EmscriptenMethodPointer<pdg::Scene, uint32_t(const pdg::Point&, pdg::CollisionQueryBuffer&)>>(&pdg::Scene::overlapPoint)>::pointer>::call)
     .function("_raycast", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, static_cast<pdg::EmscriptenMethodPointer<pdg::Scene, uint32_t(const pdg::Point&, const pdg::Point&, pdg::CollisionQueryBuffer&)>>(&pdg::Scene::raycast)>::pointer>::call)
     .function("_sweepCircle", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, static_cast<pdg::EmscriptenMethodPointer<pdg::Scene, uint32_t(const pdg::Point&, double, const pdg::Vector&, pdg::CollisionQueryBuffer&)>>(&pdg::Scene::sweepCircle)>::pointer>::call)
+    .function("_addAnimated", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Scene, pdg::EmscriptenSignatureCheck<&pdg::Scene::addAnimated, pdg::EmscriptenAnyNativeType, pdg::AnimatedBase&>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("addLayer", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, pdg::EmscriptenSignatureCheck<&pdg::Scene::addLayer, pdg::EmscriptenAnyNativeType, pdg::SpriteLayer*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("addLayerGroup", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, pdg::EmscriptenSignatureCheck<&pdg::Scene::addLayerGroup, pdg::EmscriptenAnyNativeType, pdg::LayerGroup*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("advance", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::advance>::pointer>::call)
     .function("cancelAllTimers", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::cancelAllTimers>::pointer>::call)
     .function("cancelTimer", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::cancelTimer>::pointer>::call)
+    .function("_createLayerGroup", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, pdg::EmscriptenSignatureCheck<&pdg::Scene::createLayerGroup, pdg::LayerGroup*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("_createSpriteLayer", &pdg::browserSceneCreateSpriteLayer, emscripten::allow_raw_pointers())
     .function("delayTimer", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::delayTimer>::pointer>::call)
     .function("dispose", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::dispose>::pointer>::call)
     .function("disposeLayer", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, pdg::EmscriptenSignatureCheck<&pdg::Scene::disposeLayer, pdg::EmscriptenAnyNativeType, pdg::SpriteLayer*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("disposeLayerGroup", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, pdg::EmscriptenSignatureCheck<&pdg::Scene::disposeLayerGroup, pdg::EmscriptenAnyNativeType, pdg::LayerGroup*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("exportAudioSettings", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::exportAudioSettings>::pointer>::call)
     .function("_getCamera", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, pdg::EmscriptenSignatureCheck<&pdg::Scene::getCamera, pdg::Camera*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("getDroppedTime", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::getDroppedTime>::pointer>::call)
     .function("getFixedStep", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::getFixedStep>::pointer>::call)
+    .function("getHoverEnabled", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::getHoverEnabled>::pointer>::call)
     .function("getInterpolationAlpha", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::getInterpolationAlpha>::pointer>::call)
     .function("_getLayer", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, pdg::EmscriptenSignatureCheck<&pdg::Scene::getLayer, pdg::SpriteLayer*, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
     .function("getLayerCount", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::getLayerCount>::pointer>::call)
+    .function("_getLayerEntry", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, pdg::EmscriptenSignatureCheck<&pdg::Scene::getLayerEntry, pdg::SpriteLayer*, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
+    .function("getLayerEntryCount", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::getLayerEntryCount>::pointer>::call)
+    .function("_getLayerGroup", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, pdg::EmscriptenSignatureCheck<&pdg::Scene::getLayerGroup, pdg::LayerGroup*, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("getPhysicsSolverBudget", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::getPhysicsSolverBudget>::pointer>::call)
     .function("getSimulationTime", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::getSimulationTime>::pointer>::call)
     .function("getTick", &pdg::browserSceneTick)
     .function("getTimeScale", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::getTimeScale>::pointer>::call)
     .function("getWhenTimerFiresNext", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::getWhenTimerFiresNext>::pointer>::call)
+    .function("_importAudioSettings", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::importAudioSettings>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("isDisposed", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::isDisposed>::pointer>::call)
     .function("isInputEnabled", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::isInputEnabled>::pointer>::call)
     .function("isInterpolationEnabled", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::isInterpolationEnabled>::pointer>::call)
     .function("isManual", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::isManual>::pointer>::call)
     .function("isPaused", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::isPaused>::pointer>::call)
     .function("isTimerPaused", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::isTimerPaused>::pointer>::call)
+    .function("moveLayerGroup", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, pdg::EmscriptenSignatureCheck<&pdg::Scene::moveLayerGroup, pdg::EmscriptenAnyNativeType, pdg::LayerGroup*, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("pause", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::pause>::pointer>::call)
     .function("pauseTimer", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::pauseTimer>::pointer>::call)
+    .function("_removeAnimated", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Scene, pdg::EmscriptenSignatureCheck<&pdg::Scene::removeAnimated, pdg::EmscriptenAnyNativeType, pdg::AnimatedBase&>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("removeLayer", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, pdg::EmscriptenSignatureCheck<&pdg::Scene::removeLayer, pdg::EmscriptenAnyNativeType, pdg::SpriteLayer*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("removeLayerGroup", &pdg::browserSceneRemoveLayerGroup, emscripten::allow_raw_pointers())
+    .function("_resetAudioMotionHistory", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::resetAudioMotionHistory>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("resume", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::resume>::pointer>::call)
+    .function("_setAudioDistances", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::setAudioDistances>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setAudioDoppler", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::setAudioDoppler>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setAudioListener", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Scene, pdg::EmscriptenSignatureCheck<&pdg::Scene::setAudioListener, pdg::EmscriptenAnyNativeType, pdg::Point const&>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setAudioOrientation", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::setAudioOrientation>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setAudioScale", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::setAudioScale>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setAudioStereoListeners", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Scene, pdg::EmscriptenSignatureCheck<&pdg::Scene::setAudioStereoListeners, pdg::EmscriptenAnyNativeType, pdg::Point const&, pdg::Point const&>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("setCamera", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, pdg::EmscriptenSignatureCheck<&pdg::Scene::setCamera, pdg::EmscriptenAnyNativeType, pdg::Camera*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("setFixedStep", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::setFixedStep>::pointer>::call)
+    .function("setHoverEnabled", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::setHoverEnabled>::pointer>::call)
     .function("setInputEnabled", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::setInputEnabled>::pointer>::call)
     .function("setInterpolation", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::setInterpolation>::pointer>::call)
     .function("setManual", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::setManual>::pointer>::call)
+    .function("setPhysicsSolverBudget", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::setPhysicsSolverBudget>::pointer>::call)
     .function("setTimeScale", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::setTimeScale>::pointer>::call)
     .function("startTimer", &pdg::browserSceneStartTimer)
     .function("unpauseTimer", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Scene, &pdg::Scene::unpauseTimer>::pointer>::call)
@@ -1293,6 +1459,7 @@ emscripten::class_<pdg::Serializer>("Serializer")
     .function("_serialize_str", &pdg::emscriptenSerializerSerializeString)
     .function("_serialize_uint", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Serializer, &pdg::Serializer::serialize_uint>::pointer>::binding)
     .function("serialize_vector", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Serializer, pdg::EmscriptenSignatureCheck<&pdg::Serializer::serialize_vector, pdg::EmscriptenAnyNativeType, pdg::Vector const&>::pointer>::pointer>::binding)
+    .function("serializeDrawing", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Serializer, pdg::EmscriptenSignatureCheck<&pdg::Serializer::serializeDrawing, pdg::EmscriptenAnyNativeType, pdg::Drawing const*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("_setResourceMode", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Serializer, &pdg::Serializer::setResourceMode>::pointer, false>::call, emscripten::return_value_policy::reference())
     .function("_sizeof_1", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Serializer, &pdg::Serializer::sizeof_1>::pointer>::binding)
     .function("_sizeof_1u", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Serializer, &pdg::Serializer::sizeof_1u>::pointer>::binding)
@@ -1330,34 +1497,168 @@ return self.measureObjectBody([&] { return measure().as<uint32>(); });
 
 #ifndef PDG_NO_SOUND
 emscripten::class_<pdg::Sound>("Sound")
-    .constructor(&pdg::emscriptenCreateSound, emscripten::allow_raw_pointers())
-    .function("changeOffsetX", &pdg::emscriptenSoundChangeOffset)
-    .function("changePitch", &pdg::emscriptenSoundChangePitch)
-    .function("changeVolume", &pdg::emscriptenSoundChangeVolume)
-    .function("fadeIn", &pdg::emscriptenSoundFadeIn)
-    .function("fadeOut", &pdg::emscriptenSoundFadeOut)
-    .function("getVolume", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::getVolume>::pointer>::binding)
-    .function("isLooping", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::isLooping>::pointer>::binding)
-    .function("isPaused", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::isPaused>::pointer>::binding)
-    .function("pause", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::pause>::pointer>::binding)
-    .function("_play", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::play>::pointer>::binding)
-    .function("resume", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::resume>::pointer>::binding)
-    .function("_setLooping", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::setLooping>::pointer, false>::call, emscripten::return_value_policy::reference())
-    .function("_setOffsetX", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::setOffsetX>::pointer, false>::call, emscripten::return_value_policy::reference())
-    .function("_setPitch", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::setPitch>::pointer, false>::call, emscripten::return_value_policy::reference())
-    .function("_setVolume", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::setVolume>::pointer, false>::call, emscripten::return_value_policy::reference())
-    .function("_skip", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::skip>::pointer, false>::call, emscripten::return_value_policy::reference())
-    .function("_skipTo", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::skipTo>::pointer, false>::call, emscripten::return_value_policy::reference())
-    .function("start", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::start>::pointer>::binding)
-    .function("stop", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::stop>::pointer>::binding)
+    .smart_ptr_constructor("SoundHandle", &pdg::emscriptenCreateSound)
+    .function("_changeOffsetX", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::changeOffsetX>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changePan", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::changePan>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changePitch", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::changePitch>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changeVolume", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::changeVolume>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_fadeBy", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::fadeBy>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_fadeIn", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::fadeIn>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_fadeOut", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::fadeOut>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_fadeTo", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::fadeTo>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("getChannelCount", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::getChannelCount>::pointer>::call)
+    .function("getEffectivePlaybackRate", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::getEffectivePlaybackRate>::pointer>::call)
+    .function("getEffectiveVolume", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::getEffectiveVolume>::pointer>::call)
+    .function("getFollowAnimClock", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::getFollowAnimClock>::pointer>::call)
+    .function("_getGroup", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sound, pdg::EmscriptenSignatureCheck<&pdg::Sound::getGroup, pdg::SoundGroup*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("getPan", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::getPan>::pointer>::call)
+    .function("getPausePolicy", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::getPausePolicy>::pointer>::call)
+    .function("getPitch", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::getPitch>::pointer>::call)
+    .function("getPitchCapabilities", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::getPitchCapabilities>::pointer>::call)
+    .function("getPlaybackError", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::getPlaybackError>::pointer>::call)
+    .function("getPlaybackRate", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::getPlaybackRate>::pointer>::call)
+    .function("getPlaybackState", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::getPlaybackState>::pointer>::call)
+    .function("_getScene", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sound, pdg::EmscriptenSignatureCheck<&pdg::Sound::getScene, pdg::Scene*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("getVolume", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::getVolume>::pointer>::call)
+    .function("isLooping", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::isLooping>::pointer>::call)
+    .function("isPaused", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::isPaused>::pointer>::call)
+    .function("_pause", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::pause>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_play", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::play>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_resume", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::resume>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setFollowAnimClock", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::setFollowAnimClock>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setGroup", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, pdg::EmscriptenSignatureCheck<&pdg::Sound::setGroup, pdg::EmscriptenAnyNativeType, pdg::SoundGroup*>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
+    .function("_setLooping", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::setLooping>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setOffsetX", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::setOffsetX>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setPan", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::setPan>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setPanSpanPixels", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::setPanSpanPixels>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setPausePolicy", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::setPausePolicy>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setPitch", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::setPitch>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setPlaybackRange", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::setPlaybackRange>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setPlaybackRate", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::setPlaybackRate>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setScene", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, pdg::EmscriptenSignatureCheck<&pdg::Sound::setScene, pdg::EmscriptenAnyNativeType, pdg::Scene*>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
+    .function("_setVolume", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::setVolume>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_skip", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::skip>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_skipTo", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::skipTo>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_start", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::start>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_stop", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::stop>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("supportsPitch", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sound, &pdg::Sound::supportsPitch>::pointer>::call)
+#ifndef PDG_NO_SOUND
+.function("_getNativeIdentity", optional_override([](const Sound& s) { return reinterpret_cast<uintptr_t>(&s); }))
+.function("_addNativeEventBridge", optional_override([](Sound& s,long type,const val& object) { emscriptenEventEmitterAddBridge(s,type,object); }))
+#endif
+    ;
+#endif
+
+#ifndef PDG_NO_SOUND
+emscripten::class_<pdg::SoundEmitter, emscripten::base<pdg::AnimatedBase>>("SoundEmitter")
+    .smart_ptr_constructor("SoundEmitterHandle", &pdg::browserCreateSoundEmitter)
+    .function("_attachToPart", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, pdg::EmscriptenSignatureCheck<&pdg::SoundEmitter::attachToPart, pdg::EmscriptenAnyNativeType, pdg::Part*, pdg::Point const&, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
+    .function("_attachToParticle", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, pdg::EmscriptenSignatureCheck<&pdg::SoundEmitter::attachToParticle, pdg::EmscriptenAnyNativeType, pdg::Particle*, pdg::Point const&, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
+    .function("_attachToSprite", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, pdg::EmscriptenSignatureCheck<&pdg::SoundEmitter::attachToSprite, pdg::EmscriptenAnyNativeType, pdg::Sprite*, pdg::Point const&, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
+    .function("_changePan", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::changePan>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_changePitch", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::changePitch>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_detach", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::detach>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("exportDefinition", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::exportDefinition>::pointer>::call)
+    .function("_fadeBy", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::fadeBy>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_fadeIn", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::fadeIn>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_fadeOut", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::fadeOut>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_fadeTo", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::fadeTo>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("getClock", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::getClock>::pointer>::call)
+    .function("getConfiguredVolume", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::getConfiguredVolume>::pointer>::call)
+    .function("getEffectivePlaybackRate", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::getEffectivePlaybackRate>::pointer>::call)
+    .function("getFollowAnimClock", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::getFollowAnimClock>::pointer>::call)
+    .function("_getGroup", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, pdg::EmscriptenSignatureCheck<&pdg::SoundEmitter::getGroup, pdg::SoundGroup*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("getPan", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::getPan>::pointer>::call)
+    .function("getPausePolicy", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::getPausePolicy>::pointer>::call)
+    .function("getPitch", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::getPitch>::pointer>::call)
+    .function("getPlaybackError", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::getPlaybackError>::pointer>::call)
+    .function("getPlaybackRate", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::getPlaybackRate>::pointer>::call)
+    .function("getPlaybackState", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::getPlaybackState>::pointer>::call)
+    .function("_getScene", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, pdg::EmscriptenSignatureCheck<&pdg::SoundEmitter::getScene, pdg::Scene*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("_getSound", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, pdg::EmscriptenSignatureCheck<&pdg::SoundEmitter::getSound, pdg::Sound*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("getSpatialMode", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::getSpatialMode>::pointer>::call)
+    .function("getVolume", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::getVolume>::pointer>::call)
+    .function("_getWorldPosition", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::getWorldPosition>::pointer>::call)
+    .function("_importDefinition", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::importDefinition>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("isAttached", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::isAttached>::pointer>::call)
+    .function("isLooping", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::isLooping>::pointer>::call)
+    .function("isPaused", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::isPaused>::pointer>::call)
+    .function("isPlaying", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::isPlaying>::pointer>::call)
+    .function("_pause", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::pause>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_resetMotionHistory", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::resetMotionHistory>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_resume", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::resume>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setAutomaticSpatialEffects", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::setAutomaticSpatialEffects>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setClock", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::setClock>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setFollowAnimClock", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::setFollowAnimClock>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setGroup", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, pdg::EmscriptenSignatureCheck<&pdg::SoundEmitter::setGroup, pdg::EmscriptenAnyNativeType, pdg::SoundGroup*>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
+    .function("_setLooping", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::setLooping>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setPan", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::setPan>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setPausePolicy", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::setPausePolicy>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setPitch", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::setPitch>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setPlaybackRange", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::setPlaybackRange>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setPlaybackRate", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::setPlaybackRate>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setScene", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, pdg::EmscriptenSignatureCheck<&pdg::SoundEmitter::setScene, pdg::EmscriptenAnyNativeType, pdg::Scene*>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
+    .function("_setSound", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, pdg::EmscriptenSignatureCheck<&pdg::SoundEmitter::setSound, pdg::EmscriptenAnyNativeType, pdg::Sound*>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
+    .function("_setSpatialMode", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::setSpatialMode>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setVolume", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::setVolume>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_skip", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::skip>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_skipTo", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::skipTo>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_start", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::start>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_stop", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundEmitter, &pdg::SoundEmitter::stop>::pointer, true>::call, emscripten::return_value_policy::reference())
+#ifndef PDG_NO_SOUND
+.function("_getNativeIdentity", optional_override([](const SoundEmitter& s) { return reinterpret_cast<uintptr_t>(&s); }))
+.function("_addNativeEventBridge", optional_override([](SoundEmitter& s,long type,const val& object) { emscriptenEventEmitterAddBridge(s,type,object); }))
+#endif
+    ;
+#endif
+
+#ifndef PDG_NO_SOUND
+emscripten::class_<pdg::SoundGroup, emscripten::base<pdg::AnimatedBase>>("SoundGroup")
+    .smart_ptr<std::shared_ptr<pdg::SoundGroup>>("SoundGroupHandle")
+    .function("_fadeBy", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundGroup, &pdg::SoundGroup::fadeBy>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_fadeTo", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundGroup, &pdg::SoundGroup::fadeTo>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("getClock", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundGroup, &pdg::SoundGroup::getClock>::pointer>::call)
+    .function("getConfiguredVolume", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundGroup, &pdg::SoundGroup::getConfiguredVolume>::pointer>::call)
+    .function("getEffectiveVolume", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundGroup, &pdg::SoundGroup::getEffectiveVolume>::pointer>::call)
+    .function("getName", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundGroup, &pdg::SoundGroup::getName>::pointer>::call)
+    .function("_getParent", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundGroup, pdg::EmscriptenSignatureCheck<&pdg::SoundGroup::getParent, pdg::SoundGroup*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("_getScene", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundGroup, pdg::EmscriptenSignatureCheck<&pdg::SoundGroup::getScene, pdg::Scene*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("getVolume", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundGroup, &pdg::SoundGroup::getVolume>::pointer>::call)
+    .function("isMuted", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundGroup, &pdg::SoundGroup::isMuted>::pointer>::call)
+    .function("isPaused", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundGroup, &pdg::SoundGroup::isPaused>::pointer>::call)
+    .function("isValid", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundGroup, &pdg::SoundGroup::isValid>::pointer>::call)
+    .function("_pause", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundGroup, &pdg::SoundGroup::pause>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_resume", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundGroup, &pdg::SoundGroup::resume>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setClock", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundGroup, pdg::EmscriptenSignatureCheck<&pdg::SoundGroup::setClock, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType, pdg::Scene*>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
+    .function("_setMute", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundGroup, &pdg::SoundGroup::setMute>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setParent", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundGroup, pdg::EmscriptenSignatureCheck<&pdg::SoundGroup::setParent, pdg::EmscriptenAnyNativeType, pdg::SoundGroup*>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
+    .function("_setVolume", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundGroup, &pdg::SoundGroup::setVolume>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_stop", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SoundGroup, &pdg::SoundGroup::stop>::pointer, true>::call, emscripten::return_value_policy::reference())
+#ifndef PDG_NO_SOUND
+.function("_getNativeIdentity", optional_override([](const SoundGroup& s) { return reinterpret_cast<uintptr_t>(&s); }))
+.function("_addNativeEventBridge", optional_override([](SoundGroup& s,long type,const val& object) { emscriptenEventEmitterAddBridge(s,type,object); }))
+#endif
     ;
 #endif
 
 #ifndef PDG_NO_SOUND
 emscripten::class_<pdg::SoundManager>("SoundManager")
-    .function("setMute", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::SoundManager, &pdg::SoundManager::setMute>::pointer>::binding)
-    .function("_setVolume", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::SoundManager, &pdg::SoundManager::setVolume>::pointer>::binding)
-    .function("stopAllSounds", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::SoundManager, &pdg::SoundManager::stopAllSounds>::pointer>::binding)
+    .function("_createGroup", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundManager, pdg::EmscriptenSignatureCheck<&pdg::SoundManager::createGroup, pdg::SoundGroup*, pdg::EmscriptenAnyNativeType, pdg::SoundGroup*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("exportSettings", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundManager, &pdg::SoundManager::exportSettings>::pointer>::call)
+    .function("getDeviceState", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundManager, &pdg::SoundManager::getDeviceState>::pointer>::call)
+    .function("_getGroup", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundManager, pdg::EmscriptenSignatureCheck<&pdg::SoundManager::getGroup, pdg::SoundGroup*, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("getLiveVoiceCount", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundManager, &pdg::SoundManager::getLiveVoiceCount>::pointer>::call)
+    .function("_getMasterGroup", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundManager, pdg::EmscriptenSignatureCheck<&pdg::SoundManager::getMasterGroup, pdg::SoundGroup*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("getVoiceLimit", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundManager, &pdg::SoundManager::getVoiceLimit>::pointer>::call)
+    .function("getVolume", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundManager, &pdg::SoundManager::getVolume>::pointer>::call)
+    .function("importSettings", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundManager, &pdg::SoundManager::importSettings>::pointer>::call)
+    .function("isMuted", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundManager, &pdg::SoundManager::isMuted>::pointer>::call)
+    .function("removeGroup", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundManager, pdg::EmscriptenSignatureCheck<&pdg::SoundManager::removeGroup, pdg::EmscriptenAnyNativeType, pdg::SoundGroup*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("resumeAudioDevice", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundManager, &pdg::SoundManager::resumeAudioDevice>::pointer>::call)
+    .function("setMute", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundManager, &pdg::SoundManager::setMute>::pointer>::call)
+    .function("setVoiceLimit", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundManager, &pdg::SoundManager::setVoiceLimit>::pointer>::call)
+    .function("_setVolume", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundManager, &pdg::SoundManager::setVolume>::pointer>::call)
+    .function("stopAllSounds", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SoundManager, &pdg::SoundManager::stopAllSounds>::pointer>::call)
     ;
 #endif
 
@@ -1378,15 +1679,8 @@ emscripten::class_<pdg::Sprite, emscripten::base<pdg::AnimatedBase>>("Sprite")
 #ifdef PDG_SPRITER_SUPPORT
     .function("activateSubEntity", &pdg::emscriptenSpriteActivateSubEntity)
 #endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("addAnimationDrawable", &pdg::emscriptenSpriteAddAnimationDrawable)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
-    .function("addAnimationIK", &pdg::emscriptenSpriteAddAnimationIK)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("addAnimationModifier", &pdg::emscriptenSpriteAddAnimationModifier)
-#endif
     .function("_addFramesImage", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::addFramesImage, pdg::EmscriptenAnyNativeType, pdg::Image*, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
 #ifdef PDG_SPRITER_SUPPORT
     .function("applyCharacterMap", &pdg::emscriptenSpriteApplyCharacterMap)
@@ -1394,9 +1688,7 @@ emscripten::class_<pdg::Sprite, emscripten::base<pdg::AnimatedBase>>("Sprite")
 #ifdef PDG_SPRITER_SUPPORT
     .function("areSpriterEventsEnabled", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::areSpriterEventsEnabled>::pointer>::call)
 #endif
-#ifdef PDG_SPRITER_SUPPORT
-    .function("_attachAnimationPhysicsPart", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::attachAnimationPhysicsPart, pdg::EmscriptenAnyNativeType, pdg::Part*, pdg::Part*>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
-#endif
+    .function("_attachRigPhysicsPart", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::attachRigPhysicsPart, pdg::EmscriptenAnyNativeType, pdg::Part*, pdg::Part*>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
 #ifdef PDG_SPRITER_SUPPORT
     .function("attachSprite", &pdg::emscriptenSpriteAttachSprite, emscripten::allow_raw_pointers())
 #endif
@@ -1404,32 +1696,19 @@ emscripten::class_<pdg::Sprite, emscripten::base<pdg::AnimatedBase>>("Sprite")
     .function("blendToAnimation", &pdg::emscriptenSpriteBlendToAnimation)
 #endif
     .function("changeFramesImage", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::changeFramesImage, pdg::EmscriptenAnyNativeType, pdg::Image*, pdg::Image*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
-#ifdef PDG_SPRITER_SUPPORT
     .function("clearAnimationBoneTransforms", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::clearAnimationBoneTransforms>::pointer>::call)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("clearAnimationDrawables", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::clearAnimationDrawables>::pointer>::call)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("clearAnimationModifiers", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::clearAnimationModifiers>::pointer>::call)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
-    .function("_clearAnimationPhysicsRoot", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::clearAnimationPhysicsRoot>::pointer, true>::call, emscripten::return_value_policy::reference())
-#endif
     .function("clearParts", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::clearParts>::pointer>::call)
+    .function("_clearRigPhysicsRoot", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::clearRigPhysicsRoot>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_createPart", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::createPart, pdg::Part*, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
-#ifdef PDG_SPRITER_SUPPORT
-    .function("_detachAnimationPhysicsPart", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::detachAnimationPhysicsPart, pdg::EmscriptenAnyNativeType, pdg::Part*, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
-#endif
+    .function("_createRig", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::createRig>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_createRigAsset", &pdg::browserSpriteCreateRigAsset, emscripten::allow_raw_pointers())
+    .function("_detachRigPhysicsPart", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::detachRigPhysicsPart, pdg::EmscriptenAnyNativeType, pdg::Part*, pdg::EmscriptenAnyNativeType>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
 #ifdef PDG_SPRITER_SUPPORT
     .function("detachSprite", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::detachSprite, pdg::EmscriptenAnyNativeType, pdg::Sprite*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
 #endif
-#ifdef PDG_SPRITER_SUPPORT
-    .function("disableAnimationPhysics", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::disableAnimationPhysics>::pointer>::call)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("disableAnimationPose", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::disableAnimationPose>::pointer>::call)
-#endif
 #ifdef PDG_SPRITER_SUPPORT
     .function("enableAnimationPose", &pdg::emscriptenSpriteEnableAnimationPose)
 #endif
@@ -1440,60 +1719,19 @@ emscripten::class_<pdg::Sprite, emscripten::base<pdg::AnimatedBase>>("Sprite")
     .function("_fadeOut", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::fadeOut>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_fadeTo", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::fadeTo>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_findPart", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::findPart, pdg::Part*, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
-#ifdef PDG_SPRITER_SUPPORT
-    .function("getAnimationBindingNames", &pdg::emscriptenSpriteGetAnimationBindingNames)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
-    .function("_getAnimationBindingTransform", &pdg::emscriptenSpriteGetAnimationBindingTransform)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("getAnimationBoneNames", &pdg::emscriptenSpriteGetAnimationBoneNames)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("_getAnimationBoneTransform", &pdg::emscriptenSpriteGetAnimationBoneTransform)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("getAnimationDebugDraw", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::getAnimationDebugDraw>::pointer>::call)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("_getAnimationDrawableError", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::getAnimationDrawableError>::pointer>::call)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("getAnimationDrawBounds", &pdg::emscriptenSpriteGetAnimationDrawBounds)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
-    .function("_getAnimationIKResult", &pdg::emscriptenSpriteGetAnimationIKResult)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("_getAnimationModifierError", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::getAnimationModifierError>::pointer>::call)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
-    .function("getAnimationPhysicsDriveSettings", &pdg::emscriptenSpriteGetAnimationPhysicsDriveSettings)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
-    .function("getAnimationPhysicsMode", &pdg::emscriptenSpriteGetAnimationPhysicsMode)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
-    .function("getAnimationPhysicsRoot", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::getAnimationPhysicsRoot>::pointer>::call)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
-    .function("getAnimationPhysicsSetupWarnings", &pdg::emscriptenSpriteGetAnimationPhysicsSetupWarnings)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("getAnimationPose", &pdg::emscriptenSpriteGetAnimationPose)
-#endif
 #ifdef PDG_SPRITER_SUPPORT
     .function("getAnimationProgress", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::getAnimationProgress>::pointer>::call)
 #endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("getAnimationRigError", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::getAnimationRigError>::pointer>::call)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("getAnimationSource", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::getAnimationSource>::pointer>::call)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("getAnimationTransitionProgress", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::getAnimationTransitionProgress>::pointer>::call)
-#endif
 #ifdef PDG_SPRITER_SUPPORT
     .function("getAppliedCharacterMaps", &pdg::emscriptenSpriteGetAppliedCharacterMaps)
 #endif
@@ -1504,9 +1742,8 @@ emscripten::class_<pdg::Sprite, emscripten::base<pdg::AnimatedBase>>("Sprite")
 #ifdef PDG_SPRITER_SUPPORT
     .function("getBlendProgress", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::getBlendProgress>::pointer>::call)
 #endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("_getBone", &pdg::browserSpriteGetBone, emscripten::allow_raw_pointers())
-#endif
+    .function("getCameraFacing", &pdg::emscriptenSpriteGetCameraFacing)
     .function("getCurrentFrame", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::getCurrentFrame>::pointer>::call)
     .function("_getFrameCenterOffset", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::getFrameCenterOffset, pdg::EmscriptenAnyNativeType, pdg::Image*, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("getFrameCount", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::getFrameCount>::pointer>::call)
@@ -1517,6 +1754,13 @@ emscripten::class_<pdg::Sprite, emscripten::base<pdg::AnimatedBase>>("Sprite")
     .function("getOpacity", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::getOpacity>::pointer>::call)
     .function("_getPart", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::getPart, pdg::Part*, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("getPartCount", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::getPartCount>::pointer>::call)
+    .function("getRigObjectNames", &pdg::emscriptenSpriteGetRigObjectNames)
+    .function("_getRigObjectTransform", &pdg::emscriptenSpriteGetRigObjectTransform)
+    .function("getRigPhysicsDriveSettings", &pdg::emscriptenSpriteGetRigPhysicsDriveSettings)
+    .function("getRigPhysicsMode", &pdg::emscriptenSpriteGetRigPhysicsMode)
+    .function("getRigPhysicsRoot", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::getRigPhysicsRoot>::pointer>::call)
+    .function("getRigPhysicsRootMode", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::getRigPhysicsRootMode>::pointer>::call)
+    .function("getRigPhysicsSetupWarnings", &pdg::emscriptenSpriteGetRigPhysicsSetupWarnings)
 #ifdef PDG_SPRITER_SUPPORT
     .function("_getSpriterCollisionBox", &pdg::emscriptenSpriteGetCollisionBox)
 #endif
@@ -1539,31 +1783,23 @@ emscripten::class_<pdg::Sprite, emscripten::base<pdg::AnimatedBase>>("Sprite")
 #ifdef PDG_SPRITER_SUPPORT
     .function("hasAttachPoint", &pdg::emscriptenSpriteHasAttachPoint)
 #endif
-#ifdef PDG_SPRITER_SUPPORT
+    .function("hasProceduralRig", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::hasProceduralRig>::pointer>::call)
+    .function("hasRigPhysics", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::hasRigPhysics>::pointer>::call)
+    .function("hitTestInCamera", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::hitTestInCamera, pdg::EmscriptenAnyNativeType, pdg::Point const&, pdg::Camera*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("isAnimationDrawingSupported", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::isAnimationDrawingSupported>::pointer>::call)
-#endif
 #ifdef PDG_SPRITER_SUPPORT
     .function("isAnimationPaused", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::isAnimationPaused>::pointer>::call)
 #endif
 #ifdef PDG_SPRITER_SUPPORT
-    .function("isAnimationPhysicsEnabled", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::isAnimationPhysicsEnabled>::pointer>::call)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
-    .function("isAnimationPhysicsPartAttached", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::isAnimationPhysicsPartAttached, pdg::EmscriptenAnyNativeType, pdg::Part const*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
-#endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("isAnimationPlaying", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::isAnimationPlaying>::pointer>::call)
 #endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("isAnimationPoseEnabled", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::isAnimationPoseEnabled>::pointer>::call)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("isAnimationTransitioning", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::isAnimationTransitioning>::pointer>::call)
-#endif
     .function("isBehind", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::isBehind, pdg::EmscriptenAnyNativeType, pdg::Sprite*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
 #ifdef PDG_SPRITER_SUPPORT
     .function("isBlending", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::isBlending>::pointer>::call)
 #endif
+    .function("isRigPhysicsPartAttached", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::isRigPhysicsPartAttached, pdg::EmscriptenAnyNativeType, pdg::Part const*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
 #ifdef PDG_SPRITER_SUPPORT
     .function("isSpriterCollisionActive", &pdg::emscriptenSpriteIsCollisionActive)
 #endif
@@ -1590,24 +1826,26 @@ emscripten::class_<pdg::Sprite, emscripten::base<pdg::AnimatedBase>>("Sprite")
 
 
 
+
+
+
 #ifdef PDG_SPRITER_SUPPORT
     .function("pauseAnimation", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::pauseAnimation>::pointer>::call)
 #endif
 #ifdef PDG_SPRITER_SUPPORT
     .function("removeAllCharacterMaps", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::removeAllCharacterMaps>::pointer>::call)
 #endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("_removeAnimationDrawable", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::removeAnimationDrawable>::pointer>::call)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("_removeAnimationModifier", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::removeAnimationModifier>::pointer>::call)
-#endif
+    .function("removeBone", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::removeBone>::pointer>::call)
 #ifdef PDG_SPRITER_SUPPORT
     .function("removeCharacterMap", &pdg::emscriptenSpriteRemoveCharacterMap)
 #endif
     .function("removeCollider", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::removeCollider>::pointer>::call)
     .function("_removePart", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::removePart>::pointer>::call)
     .function("removePhysicsBody", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::removePhysicsBody>::pointer>::call)
+    .function("removeRig", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::removeRig>::pointer>::call)
+    .function("removeRigPhysics", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::removeRigPhysics>::pointer>::call)
 #ifdef PDG_SPRITER_SUPPORT
     .function("resumeAnimation", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::resumeAnimation>::pointer>::call)
 #endif
@@ -1617,46 +1855,27 @@ emscripten::class_<pdg::Sprite, emscripten::base<pdg::AnimatedBase>>("Sprite")
 #ifdef PDG_SPRITER_SUPPORT
     .function("seekAnimation", &pdg::emscriptenSpriteSeekAnimation)
 #endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("setAnimationBoneTransform", &pdg::emscriptenSpriteSetAnimationBoneTransform)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("_setAnimationDebugDraw", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::setAnimationDebugDraw>::pointer>::call)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("setAnimationDrawableEnabled", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::setAnimationDrawableEnabled>::pointer>::call)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
-    .function("setAnimationIKTarget", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::setAnimationIKTarget>::pointer>::call)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
-    .function("_setAnimationPhysicsDriveSettings", &pdg::emscriptenSpriteSetAnimationPhysicsDriveSettings)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
-    .function("_setAnimationPhysicsMode", &pdg::emscriptenSpriteSetAnimationPhysicsMode)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
-    .function("_setAnimationPhysicsRoot", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, static_cast<pdg::EmscriptenMethodPointer<pdg::Sprite, pdg::Sprite&(pdg::AnimationBoneId)>>(&pdg::Sprite::setAnimationPhysicsRoot)>::pointer, true>::call, emscripten::return_value_policy::reference())
-#endif
-#ifdef PDG_SPRITER_SUPPORT
     .function("_setAnimationSource", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::setAnimationSource>::pointer>::call)
-#endif
+    .function("_setCameraFacing", &pdg::emscriptenSpriteSetCameraFacing)
     .function("_setFrame", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::setFrame>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_setFrameCollisionMask", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::setFrameCollisionMask, pdg::EmscriptenAnyNativeType, pdg::Image*, pdg::Image*>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
     .function("_setMouseDetectMode", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::setMouseDetectMode>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_setOpacity", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::setOpacity>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setRigPhysicsDriveSettings", &pdg::emscriptenSpriteSetRigPhysicsDriveSettings)
+    .function("_setRigPhysicsMode", &pdg::emscriptenSpriteSetRigPhysicsMode)
+    .function("_setRigPhysicsRoot", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, static_cast<pdg::EmscriptenMethodPointer<pdg::Sprite, pdg::Sprite&(pdg::AnimationBoneId)>>(&pdg::Sprite::setRigPhysicsRoot)>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setRigPhysicsRootMode", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::setRigPhysicsRootMode>::pointer, true>::call, emscripten::return_value_policy::reference())
 #ifdef PDG_SPRITER_SUPPORT
     .function("_setupAnimationCollider", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::setupAnimationCollider, pdg::Collider&>::pointer>::pointer>::call)
-#endif
-#ifdef PDG_SPRITER_SUPPORT
-    .function("setupAnimationPhysics", &pdg::emscriptenSpriteSetupAnimationPhysics)
 #endif
     .function("_setupCollider", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::setupCollider, pdg::Collider&>::pointer>::pointer>::call)
     .function("_setupFrameCollider", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::setupFrameCollider, pdg::Collider&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call)
     .function("_setupPhysicsBody", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, pdg::EmscriptenSignatureCheck<&pdg::Sprite::setupPhysicsBody, pdg::PhysicsBody&, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call)
-#ifdef PDG_SPRITER_SUPPORT
-    .function("_setupPhysicsFromAnimationRig", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::setupPhysicsFromAnimationRig>::pointer, true>::call, emscripten::return_value_policy::reference())
-#endif
+    .function("_setupRig", &pdg::browserSpriteSetupRig, emscripten::allow_raw_pointers())
+    .function("_setupRigPhysics", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, static_cast<pdg::EmscriptenMethodPointer<pdg::Sprite, pdg::Sprite&(double,double)>>(&pdg::Sprite::setupRigPhysics)>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_setWantsAnimEndEvents", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::setWantsAnimEndEvents>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_setWantsAnimLoopEvents", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::setWantsAnimLoopEvents>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("_setWantsClickEvents", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Sprite, &pdg::Sprite::setWantsClickEvents>::pointer, true>::call, emscripten::return_value_policy::reference())
@@ -1676,8 +1895,8 @@ emscripten::class_<pdg::Sprite, emscripten::base<pdg::AnimatedBase>>("Sprite")
     .function("transitionToAnimation", &pdg::emscriptenSpriteTransitionToAnimation)
 #endif
     .function("_addNativeEventBridge", &pdg::emscriptenSpriteAddEventBridge)
+.function("_readRig",&pdg::browserSpriteReadRig)
 #ifdef PDG_SPRITER_SUPPORT
-.function("_procedural", &pdg::browserProcedural<pdg::Sprite>)
 #endif
 .smart_ptr_constructor("SpriteHandle", &pdg::browserNewSprite)
 .function("_readCollider", emscripten::optional_override([](pdg::Sprite& p) { return pdg::browserPartCall([&] { return pdg::browserRetain(&static_cast<pdg::Collider&>(p.collider)); }); }))
@@ -1693,22 +1912,32 @@ emscripten::class_<pdg::Sprite, emscripten::base<pdg::AnimatedBase>>("Sprite")
 .function("isSpriterSprite", &pdg::Sprite::isSpriterSprite)
 #endif
 #ifdef PDG_SPRITER_SUPPORT
-.function("supportsAnimationPhysics", emscripten::optional_override([](const pdg::Sprite&){return pdg::Sprite::supportsAnimationPhysics();}))
-#endif
-#ifdef PDG_SPRITER_SUPPORT
 .function("getAttachedSprite", emscripten::optional_override([](const pdg::Sprite& sprite, const std::string& name) { return pdg::browserRetain(pdg::emscriptenSpriteGetAttachedSprite(sprite,name)); }))
 #endif
+.function("_editProceduralBone", &pdg::browserSpriteEditProceduralBone)
+.function("_createIK", &pdg::browserCreateIK)
+.function("_getIKControllerCount", &pdg::browserIKCount)
+.function("_getIKController", &pdg::browserIKAt)
     ;
 
 emscripten::class_<pdg::SpriteLayer>("SpriteLayer")
+#ifdef PDG_USE_CHIPMUNK_PHYSICS
+    .function("_getChipmunkSpace", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::getSpace, pdg::CpSpace*>::pointer>::pointer>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
+#endif
     .function("addParticle", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::addParticle, pdg::EmscriptenAnyNativeType, pdg::Particle*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("addSprite", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::addSprite, pdg::EmscriptenAnyNativeType, pdg::Sprite*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
 #ifdef PDG_SPRITER_SUPPORT
     .function("applyCharacterMapToAll", &pdg::emscriptenLayerApplyCharacterMap)
 #endif
+    .function("clearGrid", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::clearGrid>::pointer>::call)
+    .function("clearGridCell", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::clearGridCell>::pointer>::call)
+    .function("configureHexGrid", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::configureHexGrid>::pointer>::call)
+    .function("configureTileGrid", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::configureTileGrid>::pointer>::call)
     .function("_createParticle", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::createParticle, pdg::Particle*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("_createParticleEmitter", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::createParticleEmitter, pdg::ParticleEmitter*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("_createSprite", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::createSprite, pdg::Sprite*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("_createTroupe", &pdg::browserCreateTroupe, emscripten::allow_raw_pointers())
+    .function("defineGridSheet", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::defineGridSheet, pdg::EmscriptenAnyNativeType, pdg::Image*, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("deserialize", &pdg::emscriptenSpriteLayerDeserialize, emscripten::allow_raw_pointers())
     .function("disableCollisions", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::disableCollisions>::pointer>::call)
     .function("disableCollisionsWithLayer", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::disableCollisionsWithLayer, pdg::EmscriptenAnyNativeType, pdg::SpriteLayer*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
@@ -1722,6 +1951,10 @@ emscripten::class_<pdg::SpriteLayer>("SpriteLayer")
     .function("_findSprite", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::findSprite, pdg::Sprite*, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("_getCamera", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::getCamera, pdg::Camera*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("_getEffectiveCamera", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::getEffectiveCamera, pdg::Camera*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
+    .function("getGridCell", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::getGridCell>::pointer>::call)
+    .function("getGridCoveredCount", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::getGridCoveredCount>::pointer>::call)
+    .function("getGridDrawnCount", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::getGridDrawnCount>::pointer>::call)
+    .function("getHoverEnabled", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::getHoverEnabled>::pointer>::call)
     .function("getMaxParticles", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::getMaxParticles>::pointer>::call)
     .function("getMyClassTag", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::getMyClassTag>::pointer>::call)
     .function("_getNthParticle", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::getNthParticle, pdg::Particle*, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
@@ -1730,11 +1963,11 @@ emscripten::class_<pdg::SpriteLayer>("SpriteLayer")
     .function("getParticleTrailCount", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::getParticleTrailCount>::pointer>::call)
     .function("getQueryBits", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::getQueryBits>::pointer>::call)
     .function("getSerializedSize", &pdg::emscriptenSpriteLayerGetSerializedSize, emscripten::allow_raw_pointers())
-    .function("getSpace", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::getSpace, pdg::CpSpace*>::pointer>::pointer>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
     .function("getSpritePort", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::getSpritePort, pdg::Port*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("getSpriteZOrder", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::getSpriteZOrder, pdg::EmscriptenAnyNativeType, pdg::Sprite*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("_getWorldBounds", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::getWorldBounds>::pointer>::call)
     .function("getZOrder", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::getZOrder>::pointer>::call)
+    .function("_gridToWorld", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::gridToWorld>::pointer>::call)
     .function("hasSprite", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::hasSprite, pdg::EmscriptenAnyNativeType, pdg::Sprite*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("hide", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::hide>::pointer>::call)
     .function("isHidden", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::isHidden>::pointer>::call)
@@ -1744,10 +1977,13 @@ emscripten::class_<pdg::SpriteLayer>("SpriteLayer")
     .function("_layerToPortQuad", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<pdg::EmscriptenValueMethod<pdg::SpriteLayer, pdg::Quad, pdg::Quad>::select(&pdg::SpriteLayer::layerToPort), pdg::EmscriptenAnyNativeType, pdg::Quad const&>::pointer>::pointer>::call)
     .function("_layerToPortRect", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<pdg::EmscriptenValueMethod<pdg::SpriteLayer, pdg::RotatedRect, pdg::RotatedRect>::select(&pdg::SpriteLayer::layerToPort), pdg::EmscriptenAnyNativeType, pdg::RotatedRect const&>::pointer>::pointer>::call)
     .function("_layerToPortVector", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<pdg::EmscriptenValueMethod<pdg::SpriteLayer, pdg::Vector, pdg::Vector>::select(&pdg::SpriteLayer::layerToPort), pdg::EmscriptenAnyNativeType, pdg::Vector const&>::pointer>::pointer>::call)
+    .function("_loadGridChunk", &pdg::browserLoadGridChunk)
+    .function("_loadGridRegion", &pdg::browserLoadGridRegion)
     .function("moveBehind", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::moveBehind, pdg::EmscriptenAnyNativeType, pdg::SpriteLayer*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("moveInFrontOf", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::moveInFrontOf, pdg::EmscriptenAnyNativeType, pdg::SpriteLayer*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
     .function("moveToBack", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::moveToBack>::pointer>::call)
     .function("moveToFront", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::moveToFront>::pointer>::call)
+
 
 
 
@@ -1796,12 +2032,20 @@ emscripten::class_<pdg::SpriteLayer>("SpriteLayer")
     .function("_setDamping", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::setDamping>::pointer>::call)
 #endif
 #endif
+    .function("_setDrawTileCallback", &pdg::browserSetDrawTileCallback)
 #ifdef PDG_SPRITER_SUPPORT
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
     .function("_setGravity", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::setGravity>::pointer>::call)
 #endif
 #endif
+    .function("_setGridAnimation", &pdg::browserSetGridAnimation)
+    .function("setGridCallbackPadding", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::setGridCallbackPadding>::pointer>::call)
+    .function("setGridCell", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::setGridCell>::pointer>::call)
+    .function("setGridIndexShift", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::setGridIndexShift>::pointer>::call)
+    .function("setGridOrigin", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::setGridOrigin, pdg::EmscriptenAnyNativeType, pdg::Point const&>::pointer>::pointer>::call)
+    .function("setHoverEnabled", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::setHoverEnabled>::pointer>::call)
     .function("_setMaxParticles", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::setMaxParticles>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setPostDrawTileCallback", &pdg::browserSetPostDrawTileCallback)
     .function("setQueryBits", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::setQueryBits>::pointer>::call)
     .function("_setSerializationFlags", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::setSerializationFlags>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("setSpritePort", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::setSpritePort, pdg::EmscriptenAnyNativeType, pdg::Port*>::pointer>::pointer>::call, emscripten::allow_raw_pointers())
@@ -1813,6 +2057,7 @@ emscripten::class_<pdg::SpriteLayer>("SpriteLayer")
     .function("show", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::show>::pointer>::call)
     .function("startAnimations", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::startAnimations>::pointer>::call)
     .function("stopAnimations", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, &pdg::SpriteLayer::stopAnimations>::pointer>::call)
+    .function("_worldToGrid", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::SpriteLayer, pdg::EmscriptenSignatureCheck<&pdg::SpriteLayer::worldToGrid, pdg::EmscriptenAnyNativeType, pdg::Point const&>::pointer>::pointer>::call)
     .function("_addNativeEventBridge", &pdg::emscriptenSpriteLayerAddEventBridge)
 .function("_getNativeIdentity", emscripten::optional_override([](const pdg::SpriteLayer& layer){return reinterpret_cast<uintptr_t>(&layer);}))
 
@@ -1825,6 +2070,9 @@ emscripten::class_<pdg::SpriteLayer>("SpriteLayer")
     ;
 
 emscripten::class_<pdg::TileLayer, emscripten::base<pdg::SpriteLayer>>("TileLayer")
+#ifdef PDG_USE_CHIPMUNK_PHYSICS
+    .function("_getChipmunkSpace", &pdg::SpriteLayer::getSpace, emscripten::allow_raw_pointers())
+#endif
     .function("_defineTileSet", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::TileLayer, pdg::EmscriptenSignatureCheck<&pdg::TileLayer::defineTileSet, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType, pdg::Image*, pdg::EmscriptenAnyNativeType, pdg::EmscriptenAnyNativeType>::pointer>::pointer>::binding, emscripten::allow_raw_pointers())
     .function("getTileSetImage", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::TileLayer, pdg::EmscriptenSignatureCheck<&pdg::TileLayer::getTileSetImage, pdg::Image*>::pointer>::pointer>::binding, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
     .function("_getTileSize", pdg::EmscriptenMethod<pdg::EmscriptenOwnMethod<pdg::TileLayer, &pdg::TileLayer::getTileSize>::pointer>::binding)
@@ -1851,13 +2099,15 @@ emscripten::class_<pdg::TimerManager>("TimerManager")
     ;
 
 emscripten::class_<pdg::Troupe, emscripten::base<pdg::AnimatedBase>>("Troupe")
-    .smart_ptr_constructor("TroupeHandle", &pdg::EmscriptenRetainedConstructor<pdg::Troupe>::create)
+    .smart_ptr<std::shared_ptr<pdg::Troupe>>("TroupeHandle")
     .function("_add", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Troupe, pdg::EmscriptenSignatureCheck<&pdg::Troupe::add, pdg::EmscriptenAnyNativeType, pdg::AnimatedBase&>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
-    .function("_animate", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Troupe, &pdg::Troupe::animate>::pointer>::call)
     .function("_clear", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Troupe, &pdg::Troupe::clear>::pointer, true>::call, emscripten::return_value_policy::reference())
     .function("contains", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Troupe, pdg::EmscriptenSignatureCheck<&pdg::Troupe::contains, pdg::EmscriptenAnyNativeType, pdg::AnimatedBase const&>::pointer>::pointer>::call)
+    .function("_getLayer", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Troupe, pdg::EmscriptenSignatureCheck<&pdg::Troupe::getLayer, pdg::SpriteLayer*>::pointer>::pointer>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
     .function("getMemberCount", &pdg::EmscriptenCheckedMethod<pdg::EmscriptenOwnMethod<pdg::Troupe, &pdg::Troupe::getMemberCount>::pointer>::call)
+    .function("_getNthMember", &pdg::browserTroupeMember, emscripten::allow_raw_pointers())
     .function("_remove", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Troupe, pdg::EmscriptenSignatureCheck<&pdg::Troupe::remove, pdg::EmscriptenAnyNativeType, pdg::AnimatedBase&>::pointer>::pointer, true>::call, emscripten::return_value_policy::reference())
+    .function("_setLayer", &pdg::EmscriptenReceiverMethod<pdg::EmscriptenOwnMethod<pdg::Troupe, pdg::EmscriptenSignatureCheck<&pdg::Troupe::setLayer, pdg::EmscriptenAnyNativeType, pdg::SpriteLayer*>::pointer>::pointer, true>::call, emscripten::allow_raw_pointers(), emscripten::return_value_policy::reference())
     ;
 
 }

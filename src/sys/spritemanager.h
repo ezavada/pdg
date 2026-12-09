@@ -94,6 +94,11 @@ public:
 	SpriteManager(EventManager* eventMgr, TimerManager* timerMgr, Scene* scene = nullptr);
     Scene* mScene = nullptr;
     void advance(double milliseconds);
+#ifndef PDG_NO_GUI
+    static bool dispatchPointer(EventEmitter*, long, void*, bool scenesOnly = false, bool refresh = false);
+    static void refreshPointerHover(Port*);
+    static void cancelPointerInput();
+#endif
 	virtual ~SpriteManager();
     
 	void addLayer(SpriteLayer* layer);
@@ -119,7 +124,7 @@ public:
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
     static void registerBody(cpBody* body, Sprite* sprite);
     static Sprite* bodyOwner(cpBody* body);
-    void stepAnimationPhysics(double elapsed);
+    void stepRigPhysics(double elapsed);
     cpSpace* mSpace; 
 
     static cpBool  ChipmunkSpriteCollisionBeginFunc(cpArbiter *arb, struct cpSpace *space, void *data);
@@ -135,4 +140,3 @@ public:
 } // end namespace pdg
 
 #endif // PDG_SPRITEMANAGER_H_INCLUDED
-

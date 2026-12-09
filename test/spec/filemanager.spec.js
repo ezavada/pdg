@@ -161,9 +161,10 @@ describe("FileManager", function() {
     it("can find specific files", function() {
       var files = fileManager.findFiles('spec/net*.spec.js');
       console.log(files);
-      expect(files.length).toEqual(6);
+      expect(files.length).toEqual(7);
       expect(files).toEqual([
         'net_ios.spec.js',
+        'net_raw.spec.js',
         'net_websocket.spec.js',
         'net_webtransport.spec.js',
         'netclient.spec.js',
@@ -212,8 +213,10 @@ describe("FileManager", function() {
     });
 
     it("can find files with absolute paths", function() {
-      var files = fileManager.findFiles('/*');
+      var directory = fileManager.getApplicationDirectory().replace(/[\\\/]$/, '');
+      var files = fileManager.findFiles(directory + '/spec/*.js');
       expect(files.length).toBeGreaterThan(0);
+      expect(files).toContain('filemanager.spec.js');
     });
 
     it("returns empty array for non-existent patterns", function() {

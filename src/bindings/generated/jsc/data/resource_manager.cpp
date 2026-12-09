@@ -113,7 +113,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "ResourceManager";
-            definition.staticFunctions = ResourceManager_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("ResourceManager", ResourceManager_staticFunctions);
             definition.staticValues = ResourceManager_staticValues;
             definition.callAsConstructor = ResourceManager_new;
             jsClass = JSClassCreate(&definition);

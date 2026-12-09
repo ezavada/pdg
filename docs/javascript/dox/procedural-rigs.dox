@@ -1,0 +1,107 @@
+/** \page procedural_rig_asset_api Procedural rig assets
+Prefer Sprite::setupRig(), Sprite::rig and AnimationRig for new definition authoring.
+The Sprite helpers below remain available for existing code.
+*/
+/**
+\fn pdg::Sprite::createRig()
+\brief Initialize an empty native skeleton on this Sprite.
+
+Creates a rig without an imported animation file. Add Bones incrementally with
+createBone(), then bind artwork Parts to them. Available without Spriter support.
+An existing rig or imported entity cannot be replaced with this call.
+\return This Sprite.
+
+\par Example
+\code{.js}
+const character = new pdg.Sprite();
+character.createRig();
+character.createBone('torso', {length: 40});
+character.createBone('arm', {parent: 'torso', x: 40, length: 25});
+const sleeve = character.createPart('sleeve');
+sleeve.setDrawing(armDrawing); // Drawing authored by the application
+sleeve.bindToBone(character.getBone('arm'));
+\endcode
+\see createBone(), createRigAsset()
+*/
+
+/**
+\fn pdg::Sprite::createBone(string name, object options)
+\brief Append a Bone to a procedural rig.
+\param name Unique Bone name.
+\param options Optional reference definition; see \ref procedural_bone_options.
+\return The new Bone.
+
+\note Topology changes detach existing Bone handles and dispose IK controllers.
+Reacquire Bones by name after each edit. Artwork Parts survive and rebind by name;
+artwork attached to a removed Bone becomes unbound. Remove rig physics before
+editing topology. Edit outside animation callbacks.
+
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\anchor procedural_bone_options
+\par Reference definition
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| parent | null | Parent name or attached Bone from this Sprite; null creates a root. |
+| x, y | 0 | Reference position in parent-local pixels. |
+| rotation | 0 | Reference rotation in radians. |
+| scaleX, scaleY | 1 | Reference scale factors. |
+| alpha | 1 | Reference opacity in [0, 1]. |
+| length | 0 | Nonnegative Bone length in pixels; used by physical capsule generation. |
+
+All numeric fields must be finite. Unknown option fields, duplicate names,
+missing parents and cycles throw. A Bone is a real pose/Joint control; procedural
+rig creation does not author animation clips.
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+
+/**
+\fn pdg::Sprite::setBoneDefinition(string name, object options)
+\brief Replace a procedural Bone's complete reference definition.
+\param name Existing Bone name.
+\param options Complete definition using \ref procedural_bone_options; omitted fields reset to defaults.
+\return The replacement Bone handle.
+
+The topology-edit lifetime and physics restrictions of createBone() apply.
+*/
+
+/**
+\fn pdg::Sprite::removeBone(string name, boolean includeDescendants)
+\brief Remove a procedural Bone and optionally its descendants.
+\param name Existing Bone name.
+\param includeDescendants Default false; without it, removing a Bone with children throws.
+
+The topology-edit lifetime and physics restrictions of createBone() apply.
+*/
+
+/**
+\fn pdg::Sprite::hasProceduralRig()
+\brief Report whether this Sprite owns a native procedural skeleton.
+\return True for a procedural rig, false otherwise.
+*/
+
+/**
+\fn pdg::Sprite::createRigAsset()
+\brief Create a reusable reference-pose Sprite containing this procedural rig.
+
+Copies the skeleton, artwork Parts, mounts and authored Joint settings. Drawing
+content is shared until serialization. Active Bone schedules, IK controllers and
+live physics bodies are excluded. Full Sprite serialization instead preserves
+current Bone controls, builtin IK and rig-physics state as well as the definition.
+Custom callbacks retain the existing serialization restrictions.
+\return A new Sprite managed by the JavaScript runtime.
+
+\par Example
+\code{.js}
+const writer = new pdg.Serializer();
+writer.serialize_obj(character.createRigAsset());
+const reader = new pdg.Deserializer();
+reader.setDataPtr(writer.getDataPtr());
+const editableCharacter = reader.deserialize_obj();
+\endcode
+\see createRig(), serialize(), deserialize()
+*/

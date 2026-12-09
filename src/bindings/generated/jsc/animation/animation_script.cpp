@@ -27,6 +27,7 @@
 #include "pdg-lib.h"
 
 #include <cstdlib>
+#include <cmath>
 #include "pdg/sys/animationrecorder.h"
 #include "../../common/animation/particle_trail_options.h"
 
@@ -107,6 +108,11 @@ namespace pdg
             { "endSeries", AnimationScript_EndSeries, kJSPropertyAttributeDontDelete },
             { "andAlso", AnimationScript_AndAlso, kJSPropertyAttributeDontDelete },
             { "stagger", AnimationScript_Stagger, kJSPropertyAttributeDontDelete },
+            { "registerAnimatedValue", AnimationScript_RegisterAnimatedValue, kJSPropertyAttributeDontDelete },
+            { "unregisterAnimatedValue", AnimationScript_UnregisterAnimatedValue, kJSPropertyAttributeDontDelete },
+            { "animateValueTo", AnimationScript_AnimateValueTo, kJSPropertyAttributeDontDelete },
+            { "animateValueBy", AnimationScript_AnimateValueBy, kJSPropertyAttributeDontDelete },
+            { "_staggerOptions", AnimationScript_StaggerOptions, kJSPropertyAttributeDontDelete },
             { "mark", AnimationScript_Mark, kJSPropertyAttributeDontDelete },
             { "jumpToMark", AnimationScript_JumpToMark, kJSPropertyAttributeDontDelete },
             { "on", AnimationScript_ScriptOn, kJSPropertyAttributeDontDelete },
@@ -197,6 +203,9 @@ namespace pdg
             { "removeAnimationHelper", AnimationScript_RemoveAnimationHelper, kJSPropertyAttributeDontDelete },
             { "clearAnimationHelpers", AnimationScript_ClearAnimationHelpers, kJSPropertyAttributeDontDelete },
             { "_recordAnimationCommand", AnimationScript_RecordCommand, kJSPropertyAttributeDontDelete },
+            { "_recordPhysics", AnimationScript_RecordPhysics, kJSPropertyAttributeDontDelete },
+            { "getPart", AnimationScript_GetPart, kJSPropertyAttributeDontDelete },
+            { "_getIKSelector", AnimationScript_GetIK, kJSPropertyAttributeDontDelete },
             { "endScript", AnimationScript_EndScript, kJSPropertyAttributeDontDelete },
             { 0, 0, 0 }
         };
@@ -207,7 +216,7 @@ namespace pdg
             definition.parentClass = AnimatedBase_class();
             definition.finalize = AnimationScript_finalize;
             definition.className = "AnimationScript";
-            definition.staticFunctions = AnimationScript_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("AnimationScript", AnimationScript_staticFunctions);
             definition.staticValues = AnimationScript_staticValues;
             definition.callAsConstructor = AnimationScript_new;
             jsClass = JSClassCreate(&definition);
@@ -360,6 +369,177 @@ namespace pdg
                 return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""intervalSeconds"")");
             double intervalSeconds = JSValueToNumber(ctx, arguments[1 -1], exception);
             self->stagger(intervalSeconds); return thisObject;
+        }
+        catch(const std::exception& error)
+        {
+            {
+                JSStringRef errorMessage = JSStringCreateWithUTF8CString(error.what());
+                JSValueRef errorValue = JSValueMakeString(ctx, errorMessage);
+                JSStringRelease(errorMessage);
+                *exception = JSObjectMakeError(ctx, 1, &errorValue, nullptr);
+                return JSValueMakeNull(ctx);
+            };
+        }
+    }
+    JSValueRef AnimationScript_RegisterAnimatedValue(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        AnimationScript* self = static_cast<AnimationScript*>(JSObjectGetPrivate(thisObject));
+        try
+        {
+            ;
+            if (argumentCount != 3)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 3); if (!JSValueIsString(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a string (""name"")");
+            JSStringRef name_Str = JSValueToStringCopy(ctx, arguments[1 -1], exception);
+            MemBlock name_Mem(JSStringGetMaximumUTF8CStringSize(name_Str));
+            JSStringGetUTF8CString(name_Str, name_Mem.ptr, name_Mem.bytes);
+            const char* name = (const char*)name_Mem.ptr;
+            JSStringRelease(name_Str); JSObjectRef getter = JSValueToObject(ctx, arguments[2 -1], exception);
+            if (!getter || !JSObjectIsFunction(ctx, getter) )
+                return JSC_ThrowArgTypeException(ctx, exception, 2, "a function (""getter"")"); JSObjectRef setter = JSValueToObject(ctx, arguments[3 -1], exception);
+            if (!setter || !JSObjectIsFunction(ctx, setter) )
+                return JSC_ThrowArgTypeException(ctx, exception, 3, "a function (""setter"")");
+            RegisterScriptAnimatedValue(*self,name,getter,setter); return thisObject;
+        }
+        catch(const std::exception& error)
+        {
+            {
+                JSStringRef errorMessage = JSStringCreateWithUTF8CString(error.what());
+                JSValueRef errorValue = JSValueMakeString(ctx, errorMessage);
+                JSStringRelease(errorMessage);
+                *exception = JSObjectMakeError(ctx, 1, &errorValue, nullptr);
+                return JSValueMakeNull(ctx);
+            };
+        }
+    }
+    JSValueRef AnimationScript_UnregisterAnimatedValue(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        AnimationScript* self = static_cast<AnimationScript*>(JSObjectGetPrivate(thisObject));
+        try
+        {
+            ;
+            if (argumentCount != 1)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1); if (!JSValueIsString(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a string (""name"")");
+            JSStringRef name_Str = JSValueToStringCopy(ctx, arguments[1 -1], exception);
+            MemBlock name_Mem(JSStringGetMaximumUTF8CStringSize(name_Str));
+            JSStringGetUTF8CString(name_Str, name_Mem.ptr, name_Mem.bytes);
+            const char* name = (const char*)name_Mem.ptr;
+            JSStringRelease(name_Str); self->unregisterAnimatedValue(name); return thisObject;
+        }
+        catch(const std::exception& error)
+        {
+            {
+                JSStringRef errorMessage = JSStringCreateWithUTF8CString(error.what());
+                JSValueRef errorValue = JSValueMakeString(ctx, errorMessage);
+                JSStringRelease(errorMessage);
+                *exception = JSObjectMakeError(ctx, 1, &errorValue, nullptr);
+                return JSValueMakeNull(ctx);
+            };
+        }
+    }
+    JSValueRef AnimationScript_AnimateValueTo(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        AnimationScript* self = static_cast<AnimationScript*>(JSObjectGetPrivate(thisObject));
+        try
+        {
+            ;
+            if (argumentCount < 3)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 3, true); if(argumentCount>4)
+            {
+                if (argumentCount != 4)
+                    return JSC_ThrowArgCountException(ctx, exception, argumentCount, 4);
+            }
+            if (!JSValueIsString(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a string (""name"")");
+            JSStringRef name_Str = JSValueToStringCopy(ctx, arguments[1 -1], exception);
+            MemBlock name_Mem(JSStringGetMaximumUTF8CStringSize(name_Str));
+            JSStringGetUTF8CString(name_Str, name_Mem.ptr, name_Mem.bytes);
+            const char* name = (const char*)name_Mem.ptr;
+            JSStringRelease(name_Str); if (argumentCount < 2 || !JSValueIsNumber(ctx, arguments[2 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""value"")");
+            double value = JSValueToNumber(ctx, arguments[2 -1], exception); if (argumentCount < 3 || !JSValueIsNumber(ctx, arguments[3 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""seconds"")");
+            double seconds = JSValueToNumber(ctx, arguments[3 -1], exception);
+            if (argumentCount >= 4 && !JSValueIsNumber(ctx, arguments[4 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 4, "a number (""easingValue"")");
+            double easingValue = (argumentCount<4) ? static_cast<int>(EasingFuncRef::easeInOutQuad) : JSValueToNumber(ctx, arguments[4 -1], exception);
+            if(!std::isfinite(easingValue) || easingValue!=std::floor(easingValue) || easingValue<0 || easingValue>=NUM_EASING_FUNCTIONS || !gEasingFunctions[int(easingValue)]) throw std::invalid_argument("Invalid easing constant");
+            self->animateValueTo(name,value,seconds,gEasingFunctions[int(easingValue)]); return thisObject;
+        }
+        catch(const std::exception& error)
+        {
+            {
+                JSStringRef errorMessage = JSStringCreateWithUTF8CString(error.what());
+                JSValueRef errorValue = JSValueMakeString(ctx, errorMessage);
+                JSStringRelease(errorMessage);
+                *exception = JSObjectMakeError(ctx, 1, &errorValue, nullptr);
+                return JSValueMakeNull(ctx);
+            };
+        }
+    }
+    JSValueRef AnimationScript_AnimateValueBy(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        AnimationScript* self = static_cast<AnimationScript*>(JSObjectGetPrivate(thisObject));
+        try
+        {
+            ;
+            if (argumentCount < 3)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 3, true); if(argumentCount>4)
+            {
+                if (argumentCount != 4)
+                    return JSC_ThrowArgCountException(ctx, exception, argumentCount, 4);
+            }
+            if (!JSValueIsString(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a string (""name"")");
+            JSStringRef name_Str = JSValueToStringCopy(ctx, arguments[1 -1], exception);
+            MemBlock name_Mem(JSStringGetMaximumUTF8CStringSize(name_Str));
+            JSStringGetUTF8CString(name_Str, name_Mem.ptr, name_Mem.bytes);
+            const char* name = (const char*)name_Mem.ptr;
+            JSStringRelease(name_Str); if (argumentCount < 2 || !JSValueIsNumber(ctx, arguments[2 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""value"")");
+            double value = JSValueToNumber(ctx, arguments[2 -1], exception); if (argumentCount < 3 || !JSValueIsNumber(ctx, arguments[3 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""seconds"")");
+            double seconds = JSValueToNumber(ctx, arguments[3 -1], exception);
+            if (argumentCount >= 4 && !JSValueIsNumber(ctx, arguments[4 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 4, "a number (""easingValue"")");
+            double easingValue = (argumentCount<4) ? static_cast<int>(EasingFuncRef::easeInOutQuad) : JSValueToNumber(ctx, arguments[4 -1], exception);
+            if(!std::isfinite(easingValue) || easingValue!=std::floor(easingValue) || easingValue<0 || easingValue>=NUM_EASING_FUNCTIONS || !gEasingFunctions[int(easingValue)]) throw std::invalid_argument("Invalid easing constant");
+            self->animateValueBy(name,value,seconds,gEasingFunctions[int(easingValue)]); return thisObject;
+        }
+        catch(const std::exception& error)
+        {
+            {
+                JSStringRef errorMessage = JSStringCreateWithUTF8CString(error.what());
+                JSValueRef errorValue = JSValueMakeString(ctx, errorMessage);
+                JSStringRelease(errorMessage);
+                *exception = JSObjectMakeError(ctx, 1, &errorValue, nullptr);
+                return JSValueMakeNull(ctx);
+            };
+        }
+    }
+    JSValueRef AnimationScript_StaggerOptions(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        AnimationScript* self = static_cast<AnimationScript*>(JSObjectGetPrivate(thisObject));
+        try
+        {
+            ;
+            if (argumentCount != 6)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 6); if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""seconds"")");
+            double seconds = JSValueToNumber(ctx, arguments[1 -1], exception); if (!JSValueIsNumber(ctx, arguments[2 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 2, "a number (""rows"")");
+            uint32 rows = pdg::JSC_NumberToUint32(JSValueToNumber(ctx, arguments[2 -1], exception)); if (!JSValueIsNumber(ctx, arguments[3 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 3, "a number (""columns"")");
+            uint32 columns = pdg::JSC_NumberToUint32(JSValueToNumber(ctx, arguments[3 -1], exception)); if (!JSValueIsNumber(ctx, arguments[4 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 4, "a number (""origin"")");
+            int32 origin = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[4 -1], exception)); if (!JSValueIsNumber(ctx, arguments[5 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 5, "a number (""index"")");
+            uint32 index = pdg::JSC_NumberToUint32(JSValueToNumber(ctx, arguments[5 -1], exception)); if (!JSValueIsNumber(ctx, arguments[6 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 6, "a number (""easing"")");
+            int32 easing = pdg::JSC_NumberToInt32(JSValueToNumber(ctx, arguments[6 -1], exception));
+            if(easing<0 || easing>=NUM_EASING_FUNCTIONS || !gEasingFunctions[easing]) throw std::invalid_argument("Invalid easing constant");
+            self->staggerOptions(seconds,rows,columns,origin,index,gEasingFunctions[easing]); return thisObject;
         }
         catch(const std::exception& error)
         {
@@ -3351,6 +3531,25 @@ namespace pdg
                     JSStringRelease(text_Str); return std::string(text);
                 }
                 if(kind=="EasingFunc") return easing(value);
+                if(kind=="Polygon")
+                {
+                    if(!JSValueIsObjectOfClass(ctx, value, Polygon_class()))throw std::invalid_argument("Expected Polygon");Polygon* object = 0;
+                    if (JSValueIsObject(ctx, value))
+                    {
+                        JSObjectRef object_obj_ = JSValueToObject(ctx, value, exception);
+                        object = Polygon_getCppObject(object_obj_);
+                        if (!object)
+                        {
+                            JSValueRef protoVal_ = JSObjectGetPrototype(ctx, object_obj_);
+                            if (protoVal_ && JSValueIsObject(ctx, protoVal_))
+                            {
+                                JSObjectRef protoObj_ = JSValueToObject(ctx, protoVal_, exception);
+                                object = Polygon_getCppObject(protoObj_);
+                            }
+                        }
+                    };
+                    if(!object)throw std::invalid_argument("Expected Polygon");return captureAnimationArgument(*object);
+                }
                 if(kind=="Point")
                 {
                     Point result; auto ok=JSC_ValueIsPoint(ctx, value, result, exception); if(!ok.has_value() || !*ok)
@@ -3487,32 +3686,6 @@ namespace pdg
                     }
                     return captureAnimationArgument(*object);
                 }
-                if(kind=="PhysicsConstraint")
-                {
-                    if(JSValueIsNull(ctx, value))
-                    {
-                        return captureAnimationArgument(nullptr);
-                    } PhysicsConstraint* object = 0;
-                    if (JSValueIsObject(ctx, value))
-                    {
-                        JSObjectRef object_obj_ = JSValueToObject(ctx, value, exception);
-                        object = PhysicsConstraint_getCppObject(object_obj_);
-                        if (!object)
-                        {
-                            JSValueRef protoVal_ = JSObjectGetPrototype(ctx, object_obj_);
-                            if (protoVal_ && JSValueIsObject(ctx, protoVal_))
-                            {
-                                JSObjectRef protoObj_ = JSValueToObject(ctx, protoVal_, exception);
-                                object = PhysicsConstraint_getCppObject(protoObj_);
-                            }
-                        }
-                    };
-                    if(!object)
-                    {
-                        throw std::invalid_argument("Expected PhysicsConstraint");
-                    }
-                    return captureAnimationArgument(*object);
-                }
                 if(kind=="Animated")
                 {
                     if(JSValueIsNull(ctx, value))
@@ -3623,6 +3796,113 @@ namespace pdg
                     return captureAnimationArgument(*object);
                 }
 #endif
+#ifndef PDG_NO_SOUND
+                if(kind=="Sound")
+                {
+                    if(JSValueIsNull(ctx, value))
+                    {
+                        return captureAnimationArgument(nullptr);
+                    } Sound* object = 0;
+                    if (JSValueIsObject(ctx, value))
+                    {
+                        JSObjectRef object_obj_ = JSValueToObject(ctx, value, exception);
+                        object = Sound_getCppObject(object_obj_);
+                        if (!object)
+                        {
+                            JSValueRef protoVal_ = JSObjectGetPrototype(ctx, object_obj_);
+                            if (protoVal_ && JSValueIsObject(ctx, protoVal_))
+                            {
+                                JSObjectRef protoObj_ = JSValueToObject(ctx, protoVal_, exception);
+                                object = Sound_getCppObject(protoObj_);
+                            }
+                        }
+                    };
+                    if(!object)
+                    {
+                        throw std::invalid_argument("Expected Sound");
+                    }
+                    return captureAnimationArgument(object);
+                }
+                if(kind=="SoundGroup")
+                {
+                    if(JSValueIsNull(ctx, value))
+                    {
+                        return captureAnimationArgument(nullptr);
+                    } SoundGroup* object = 0;
+                    if (JSValueIsObject(ctx, value))
+                    {
+                        JSObjectRef object_obj_ = JSValueToObject(ctx, value, exception);
+                        object = SoundGroup_getCppObject(object_obj_);
+                        if (!object)
+                        {
+                            JSValueRef protoVal_ = JSObjectGetPrototype(ctx, object_obj_);
+                            if (protoVal_ && JSValueIsObject(ctx, protoVal_))
+                            {
+                                JSObjectRef protoObj_ = JSValueToObject(ctx, protoVal_, exception);
+                                object = SoundGroup_getCppObject(protoObj_);
+                            }
+                        }
+                    };
+                    if(!object)
+                    {
+                        throw std::invalid_argument("Expected SoundGroup");
+                    }
+                    return captureAnimationArgument(object);
+                }
+                if(kind=="SoundEmitter")
+                {
+                    if(JSValueIsNull(ctx, value))
+                    {
+                        return captureAnimationArgument(nullptr);
+                    } SoundEmitter* object = 0;
+                    if (JSValueIsObject(ctx, value))
+                    {
+                        JSObjectRef object_obj_ = JSValueToObject(ctx, value, exception);
+                        object = SoundEmitter_getCppObject(object_obj_);
+                        if (!object)
+                        {
+                            JSValueRef protoVal_ = JSObjectGetPrototype(ctx, object_obj_);
+                            if (protoVal_ && JSValueIsObject(ctx, protoVal_))
+                            {
+                                JSObjectRef protoObj_ = JSValueToObject(ctx, protoVal_, exception);
+                                object = SoundEmitter_getCppObject(protoObj_);
+                            }
+                        }
+                    };
+                    if(!object)
+                    {
+                        throw std::invalid_argument("Expected SoundEmitter");
+                    }
+                    return captureAnimationArgument(object);
+                }
+#endif
+                if(kind=="Scene")
+                {
+                    if(JSValueIsNull(ctx, value))
+                    {
+                        return captureAnimationArgument(nullptr);
+                    } Scene* object = 0;
+                    if (JSValueIsObject(ctx, value))
+                    {
+                        JSObjectRef object_obj_ = JSValueToObject(ctx, value, exception);
+                        object = Scene_getCppObject(object_obj_);
+                        if (!object)
+                        {
+                            JSValueRef protoVal_ = JSObjectGetPrototype(ctx, object_obj_);
+                            if (protoVal_ && JSValueIsObject(ctx, protoVal_))
+                            {
+                                JSObjectRef protoObj_ = JSValueToObject(ctx, protoVal_, exception);
+                                object = Scene_getCppObject(protoObj_);
+                            }
+                        }
+                    };
+                    if(!object)
+                    {
+                        throw std::invalid_argument("Expected Scene");
+                    }
+                    return captureAnimationArgument(object);
+                }
+                if(kind=="SoundClock" || kind=="SoundPausePolicy" || kind=="SoundSpatialMode") return number(value);
                 if(kind=="AffineTransform") { glm::mat3 m(1.f); m[0][0]=number(get(value,"a"));m[0][1]=number(get(value,"b"));m[1][0]=number(get(value,"c"));m[1][1]=number(get(value,"d"));m[2][0]=number(get(value,"tx"));m[2][1]=number(get(value,"ty"));return m; }
                 auto numericField = [&](const char* key,double fallback) { auto v=get(value,key); return JSValueIsUndefined(ctx, v)?fallback:number(v); };
                 if(kind=="ParticleTrailOptions") return readParticleTrailOptions(numericField,[&](Color fallback)
@@ -3633,7 +3913,7 @@ namespace pdg
                     }
                     return result;
                 });
-                if(kind=="AnimationPhysicsDriveSettings") { AnimationPhysicsDriveSettings s; s.maxForce=numericField("maxForce",s.maxForce);s.maxTorque=numericField("maxTorque",s.maxTorque);s.frequency=numericField("frequency",s.frequency);s.dampingRatio=numericField("dampingRatio",s.dampingRatio);s.direction=int(numericField("direction",s.direction));return s; }
+                if(kind=="RigPhysicsDriveSettings") { RigPhysicsDriveSettings s; s.maxForce=numericField("maxForce",s.maxForce);s.maxTorque=numericField("maxTorque",s.maxTorque);s.frequency=numericField("frequency",s.frequency);s.dampingRatio=numericField("dampingRatio",s.dampingRatio);s.direction=int(numericField("direction",s.direction));return s; }
                 if(kind=="CameraMatchOptions")
                 {
                     CameraMatchOptions s;
@@ -3689,6 +3969,62 @@ namespace pdg
         }
 
     }
+    JSValueRef AnimationScript_GetPart(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        AnimationScript* self = static_cast<AnimationScript*>(JSObjectGetPrivate(thisObject));
+        ;
+        if (argumentCount != 1)
+            return JSC_ThrowArgCountException(ctx, exception, argumentCount, 1);if (!JSValueIsString(ctx, arguments[1 -1]))
+            return JSC_ThrowArgTypeException(ctx, exception, 1, "a string (""name"")");
+        JSStringRef name_Str = JSValueToStringCopy(ctx, arguments[1 -1], exception);
+        MemBlock name_Mem(JSStringGetMaximumUTF8CStringSize(name_Str));
+        JSStringGetUTF8CString(name_Str, name_Mem.ptr, name_Mem.bytes);
+        const char* name = (const char*)name_Mem.ptr;
+        JSStringRelease(name_Str);try
+        {
+            auto* selected=&self->getPart(name);if (!selected) return JSValueMakeNull(ctx);
+            if (!selected->mAnimationScriptScriptObj)
+            {
+                return AnimationScript_newFromCpp(ctx, selected);
+            }
+            else
+            {
+                return selected->mAnimationScriptScriptObj;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
+    JSValueRef AnimationScript_GetIK(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        AnimationScript* self = static_cast<AnimationScript*>(JSObjectGetPrivate(thisObject));
+        ;
+        if (argumentCount != 0)
+            return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);try
+        {
+            auto* selected=&self->getIK();if (!selected) return JSValueMakeNull(ctx);
+            if (!selected->mAnimationScriptScriptObj)
+            {
+                return AnimationScript_newFromCpp(ctx, selected);
+            }
+            else
+            {
+                return selected->mAnimationScriptScriptObj;
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
     JSValueRef AnimationScript_EndScript(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
     {
         AnimationScript* self = static_cast<AnimationScript*>(JSObjectGetPrivate(thisObject));
@@ -3724,6 +4060,78 @@ namespace pdg
         NativeScriptEvaluator(v8::Isolate* engine,v8::Local<v8::Function> callback)
             : isolate(engine),context(engine,engine->GetCurrentContext()),function(engine,callback) {}
         void clear() { context.Reset(); function.Reset(); }
+#endif
+        float invokeValue(const float* value=nullptr)
+        {
+#ifdef PDG_USING_JAVASCRIPT_CORE
+            auto ctx=context; JSValueRef error=nullptr;
+            JSValueRef argument=value?JSValueMakeNumber(ctx,*value):JSValueMakeUndefined(ctx);
+            auto result=JSObjectCallAsFunction(ctx,function,nullptr,value?1:0,value?&argument:nullptr,&error);
+            if(error) throw std::runtime_error("Animated property callback failed");
+            if(value)
+            {
+                if(!JSValueIsUndefined(ctx,result) && !JSValueIsNull(ctx,result)) throw std::runtime_error("Animated property setter must return undefined");
+                return 0;
+            }
+            if(!JSValueIsNumber(ctx,result)) throw std::runtime_error("Animated property getter must return a number");
+            return JSValueToNumber(ctx,result,&error);
+#else
+            if(function.IsEmpty()) throw std::runtime_error("Animated property environment is closed");
+            v8::HandleScope handles(isolate); auto ctx=context.Get(isolate); v8::Context::Scope scope(ctx); v8::TryCatch catcher(isolate);
+            v8::Local<v8::Value> argument=value?v8::Local<v8::Value>(v8::Number::New(isolate,*value)):v8::Local<v8::Value>(v8::Undefined(isolate)),result;
+            if(!function.Get(isolate)->Call(ctx,v8::Undefined(isolate),value?1:0,value?&argument:nullptr).ToLocal(&result)) throw std::runtime_error("Animated property callback failed");
+            if(value)
+            {
+                if(!result->IsUndefined() && !result->IsNull()) throw std::runtime_error("Animated property setter must return undefined");
+                return 0;
+            }
+            if(!result->IsNumber()) throw std::runtime_error("Animated property getter must return a number");
+            return result.As<v8::Number>()->Value();
+#endif
+        }
+#ifndef PDG_NO_GUI
+        void invokeGrid(const TileDrawContext& info)
+        {
+#ifdef PDG_USING_JAVASCRIPT_CORE
+            auto ctx=context;JSValueRef error=nullptr;auto object=JSObjectMake(ctx,nullptr,nullptr);
+            auto set=[&](const char* name,JSValueRef value){auto key=JSStringCreateWithUTF8CString(name);JSObjectSetProperty(ctx,object,key,value,kJSPropertyAttributeNone,&error);JSStringRelease(key);};
+            set("word",JSValueMakeNumber(ctx,info.word));set("userData",JSValueMakeNumber(ctx,info.userData));set("q",JSValueMakeNumber(ctx,info.cell.q));set("r",JSValueMakeNumber(ctx,info.cell.r));
+            set("port",info.port->mPortScriptObj?info.port->mPortScriptObj:Port_newFromCpp(ctx,info.port));
+            auto corners=JSObjectMakeArray(ctx,0,nullptr,&error);
+            for(unsigned i=0;i<info.cornerCount;++i){auto point=info.corners[i];JSObjectSetPropertyAtIndex(ctx,corners,i,JSC_PointToValue(ctx,point,&error),&error);}
+            set("corners",corners);
+            JSValueRef argument=object;auto result=JSObjectCallAsFunction(ctx,function,nullptr,1,&argument,&error);
+            if(!error&&JSValueIsObject(ctx,result))
+            {
+                auto key=JSStringCreateWithUTF8CString("then");auto then=JSObjectGetProperty(ctx,JSValueToObject(ctx,result,&error),key,&error);JSStringRelease(key);if(!error&&JSValueIsObject(ctx,then)&&JSObjectIsFunction(ctx,JSValueToObject(ctx,then,&error)))
+                {
+                    s_SavedError.str(""); s_SavedError.clear();
+                    s_SavedError << "Type Error: " << "Tile draw callbacks must complete synchronously";
+                    s_HaveSavedError = true;
+                }
+            }
+            if(error)
+            {
+                s_SavedError.str(""); s_SavedError.clear();
+                s_SavedError << "Tile draw callback failed";
+                s_HaveSavedError = true;
+            }
+#else
+            if(function.IsEmpty())return;v8::HandleScope handles(isolate);auto ctx=context.Get(isolate);v8::Context::Scope scope(ctx);v8::TryCatch catcher(isolate);
+            auto object=v8::Object::New(isolate);auto set=[&](const char* name,v8::Local<v8::Value> value){object->Set(ctx,v8::String::NewFromUtf8(isolate,name).ToLocalChecked(),value).Check();};
+            set("word",v8::Integer::NewFromUnsigned(isolate,info.word));set("userData",v8::Integer::NewFromUnsigned(isolate,info.userData));set("q",v8::Integer::New(isolate,info.cell.q));set("r",v8::Integer::New(isolate,info.cell.r));
+            set("port",info.port->mPortScriptObj.IsEmpty()?PortWrap::NewFromCpp(isolate,info.port):v8::Local<v8::Object>::New(isolate,info.port->mPortScriptObj));
+            auto corners=v8::Array::New(isolate,info.cornerCount);for(unsigned i=0;i<info.cornerCount;++i){auto point=info.corners[i];corners->Set(ctx,i,v8_MakeJavascriptPoint(isolate,point)).Check();}
+            set("corners",corners);
+            v8::Local<v8::Value> argument=object,result;if(!function.Get(isolate)->Call(ctx,v8::Undefined(isolate),1,&argument).ToLocal(&result)){s_SavedError.Reset(isolate,catcher.Exception());s_HaveSavedError=true;}
+            else if(result->IsPromise())
+            {
+                s_SavedError.str(""); s_SavedError.clear();
+                s_SavedError << "Type Error: " << "Tile draw callbacks must complete synchronously";
+                s_HaveSavedError = true;
+            }
+#endif
+        }
 #endif
         bool invoke(const AnimationEvaluationContext& info, const AnimationEvent* event=nullptr)
         {
@@ -3787,6 +4195,23 @@ namespace pdg
         AnimatedBase::clearScriptLibrary();
     }
 #endif
+    void RegisterScriptAnimatedValue(AnimatedBase& owner,const std::string& name,JSObjectRef getter,JSObjectRef setter)
+    {
+#ifdef PDG_USING_JAVASCRIPT_CORE
+        auto read=std::make_shared<NativeScriptEvaluator>(gMainContext,getter),write=std::make_shared<NativeScriptEvaluator>(gMainContext,setter);
+#else
+        auto read=std::make_shared<NativeScriptEvaluator>(v8::Isolate::GetCurrent(),getter),write=std::make_shared<NativeScriptEvaluator>(v8::Isolate::GetCurrent(),setter);
+        scriptEvaluators.push_back(read); scriptEvaluators.push_back(write);
+#endif
+        owner.registerAnimatedValue(name,[read]
+        {
+            return read->invokeValue();
+        }
+        ,[write](float value)
+        {
+            write->invokeValue(&value);
+        });
+    }
     AnimationEvaluator MakeAnimationEvaluator(JSObjectRef function)
     {
 #ifdef PDG_USING_JAVASCRIPT_CORE
@@ -3819,4 +4244,54 @@ namespace pdg
         };
     }
 
+    TileDrawCallback MakeTileDrawCallback(JSObjectRef function)
+    {
+#ifdef PDG_USING_JAVASCRIPT_CORE
+        auto callback=std::make_shared<NativeScriptEvaluator>(gMainContext,function);
+#else
+        auto callback=std::make_shared<NativeScriptEvaluator>(v8::Isolate::GetCurrent(),function);scriptEvaluators.push_back(callback);
+#endif
+        return [callback](const TileDrawContext& info)
+        {
+#ifndef PDG_NO_GUI
+            callback->invokeGrid(info);
+#endif
+        };
+    }
+}
+
+
+namespace pdg
+{
+    JSValueRef AnimationScript_RecordPhysics(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        AnimationScript* self = static_cast<AnimationScript*>(JSObjectGetPrivate(thisObject));
+        ;
+        try
+        {
+            if (argumentCount != 2)
+                return JSC_ThrowArgCountException(ctx, exception, argumentCount, 2);if (argumentCount < 1 || !JSValueIsNumber(ctx, arguments[1 -1]))
+                return JSC_ThrowArgTypeException(ctx, exception, 1, "a number (""operation"")");
+            double operation = JSValueToNumber(ctx, arguments[1 -1], exception);
+            std::vector<double> input;
+#ifdef PDG_USING_JAVASCRIPT_CORE
+            if(!JSValueIsArray(ctx,arguments[1]))throw std::invalid_argument("Expected physics values");
+            auto array=JSValueToObject(ctx,arguments[1],exception);auto key=JSStringCreateWithUTF8CString("length");double size=JSValueToNumber(ctx,JSObjectGetProperty(ctx,array,key,exception),exception);JSStringRelease(key);
+            if(*exception||size>8)throw std::invalid_argument("Invalid physics array");
+            for(unsigned i=0;i<size;++i){auto v=JSObjectGetPropertyAtIndex(ctx,array,i,exception);if(*exception||!JSValueIsNumber(ctx,v))throw std::invalid_argument("Invalid physics number");input.push_back(JSValueToNumber(ctx,v,exception));}
+#else
+            if(!arguments[1]->IsArray())throw std::invalid_argument("Expected physics values");auto array=arguments[1].As<v8::Array>();if(array->Length()>8)throw std::invalid_argument("Physics array too large");
+            for(unsigned i=0;i<array->Length();++i){v8::Local<v8::Value> v;if(!array->Get(isolate->GetCurrentContext(),i).ToLocal(&v)||!v->IsNumber())throw std::invalid_argument("Invalid physics number");input.push_back(v.As<v8::Number>()->Value());}
+#endif
+            if(!std::isfinite(operation)||operation!=std::floor(operation)||operation<0||operation>100)throw std::invalid_argument("Invalid physics operation");
+            self->recordPhysicsCommand(int(operation),input);return thisObject;
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx);
+        }
+    }
 }

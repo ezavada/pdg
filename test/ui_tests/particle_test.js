@@ -1,5 +1,5 @@
 // Whole-body particles, optional physics, and particles with their own emitters.
-const port = pdg.gfx.createWindowPort(new pdg.Rect(40, 40, 940, 660), 'Particle effects');
+const port = pdg.gfx.createWindowPort(new pdg.Rect(900, 620).center(pdg.gfx.getScreenBounds()), 'Particle effects');
 const layer = pdg.createSpriteLayer(port);
 // Keep the normal PortDraw event visible to the UI test harness.
 pdg.on(pdg.eventType_PortDraw, function() { return false; });

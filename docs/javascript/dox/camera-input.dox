@@ -1,0 +1,218 @@
+/**
+\fn Camera pdg::Camera::setInputEnabled(boolean enabled)
+\brief Set this camera's input preference.
+
+\param enabled Whether visible views through this camera may receive pointer input.
+\return This camera for chaining.
+
+New cameras enable input. Hidden cameras always reject input, even when this
+preference is true. Showing a camera restores eligibility according to the stored
+preference. Disabling input leaves rendering and simulation running, useful for a
+spectator view, decorative minimap or gameplay view behind a pause menu.
+
+This is an immediate runtime setting; it is not scheduled or saved in camera
+snapshots. Scene and layer-group input switches also gate their layers. Active
+transition destinations remain ineligible until the existing transition handoff.
+The switch controls Sprite picking and camera-under-pointer queries. Global raw
+pointer events and InputManager action contexts remain independent.
+
+\code{.js}
+const camera = scene.getCamera();
+camera.setInputEnabled(false); // Keep drawing while a menu handles input.
+camera.hide().setInputEnabled(true);
+// The preference is true, but the hidden camera still cannot receive input.
+camera.show();
+\endcode
+\see getInputEnabled(), isInputEnabled(), hide(), Port.getCameraAt()
+*/
+
+/**
+\fn boolean pdg::Camera::getInputEnabled()
+\brief Read the stored input preference.
+\return The preference, including while hidden.
+\see setInputEnabled(), isInputEnabled()
+*/
+
+/**
+\fn boolean pdg::Camera::isInputEnabled()
+\brief Test the camera's input preference and visibility.
+\return True when enabled and not hidden. Scene, layer-group and transition
+eligibility must also hold for pointer delivery.
+\see getInputEnabled(), Port.getCameraAt()
+*/
+
+/**
+\fn Camera pdg::Port::getCameraAt(Point point, uint index = 0)
+\brief Find a camera under a port-coordinate point.
+\param point Finite pointer position in this Port's coordinates.
+\param index Zero-based index among unique matching cameras, from front to back.
+\return The matching Camera, or null outside the Port or when the index is exhausted.
+
+Scene layers are considered in reverse drawing order, then legacy layers, with
+the Port's built-in camera as the final fallback. Shared cameras occur only once.
+Hidden layers, disabled scenes or layer groups, hidden or input-disabled cameras,
+and ineligible transition destinations are skipped. No Sprite hit or click-event
+subscription is required. Viewport left/top edges are included; right/bottom edges
+are excluded. Camera opacity and Port camera-drawing enable do not alter eligibility.
+Nonfinite positions and noninteger, negative or out-of-range indices throw.
+
+\note Requires graphics. Use the Port which supplied the pointer coordinates.
+
+\code{.js}
+pdg.onMouseMove(function(event) {
+    const port = pdg.gfx.getMainPort();
+    for (let index = 0, camera; (camera = port.getCameraAt(event.mousePos, index)); ++index) {
+        const worldPosition = camera.viewToWorld(event.mousePos);
+        console.log(index, worldPosition.x, worldPosition.y);
+    }
+    return false;
+});
+\endcode
+\see Camera.viewToWorld(), SpriteLayer.portToLayer()
+*/
+
+/**
+\fn boolean pdg::Sprite::hitTestInCamera(Point point, Camera camera)
+\brief Test this Sprite's geometry through its effective camera.
+\param point Pointer location in the Sprite's Port coordinates.
+\param camera Explicit camera; must be the layer's effective camera.
+\return True for an eligible geometric hit; false for a detached Sprite, another
+camera, disabled input, hidden layer/view, or a point outside the Port/viewport.
+
+Uses the existing mouse-detection mode and authoritative geometry, including
+layer transforms, camera zoom/rotation and layer parallax. Click subscriptions
+and scene/layer hover gates do not affect queries. Nonfinite points and an invalid
+camera throw. The query does not emit events or alter hover/pressed targets.
+\see Port.getSpriteAt(), Sprite.setMouseDetectMode()
+*/
+
+/**
+\fn Sprite pdg::Port::getSpriteAt(Point point, Camera camera, uint index = 0)
+\brief Enumerate Sprite hits through one explicit camera.
+\param point Finite point in this Port's coordinates.
+\param camera Camera to query; only layers using this effective camera participate.
+\param index Zero-based hit index, in front-to-back drawing order.
+\return Matching Sprite, or null outside the Port/viewport or when exhausted.
+
+Scenes are considered in reverse drawing order, followed by legacy layers. Layers
+and Sprites are considered front to back. Covered hits remain queryable by index,
+independently of event subscriptions, hover settings and event consumption. Scene
+input, layer-group input, layer visibility, camera input/visibility and transition
+eligibility all apply. Sprites use their existing mouse-detection geometry;
+opacity alone does not disable picking. The native result is borrowed.
+Invalid cameras, nonfinite points and negative/noninteger indices throw.
+
+\note Requires graphics and Sprites attached to layers on this Port.
+\code{.js}
+const port = pdg.gfx.getMainPort();
+const camera = scene.getCamera();
+const sprite = port.getSpriteAt(pointerPosition, camera);
+if (sprite) console.log(sprite.spriteId);
+\endcode
+\see Sprite.hitTestInCamera(), Port.getCameraAt()
+*/
+
+/**
+\fn void pdg::SpriteLayer::setHoverEnabled(boolean enabled = true)
+\brief Enable or disable hover delivery for this layer.
+\param enabled Layer hover preference; defaults to true when omitted.
+
+New layers have hover disabled. A Sprite must additionally opt in using
+setWantsMouseOverEvents(true). Registering onMouseEnter/onMouseMove/onMouseLeave
+does not enable either gate. Scene.getHoverEnabled() must also permit delivery.
+This setting affects hover only; click delivery and explicit queries remain
+available. It is a runtime preference, not a scheduled animation operation.
+\see getHoverEnabled(), Scene.setHoverEnabled(), Sprite.onMouseMove()
+*/
+
+/**
+\fn boolean pdg::SpriteLayer::getHoverEnabled()
+\brief Read this layer's hover preference, initially false.
+\return Stored preference, including while the scene hover gate is disabled.
+\see setHoverEnabled(), Scene.getHoverEnabled()
+*/
+
+/**
+\fn void pdg::Scene::setHoverEnabled(boolean enabled = true)
+\brief Gate hover delivery across all layers without changing their preferences.
+\param enabled Scene hover gate; defaults to true when omitted.
+
+New scenes enable this gate. Disabling it suppresses hover across every owned
+layer; re-enabling it preserves each layer's enabled/disabled setting. Clicks and
+explicit hit queries are unaffected. Scene.setInputEnabled(false) separately
+suppresses all picking and Sprite pointer delivery.
+\see getHoverEnabled(), SpriteLayer.setHoverEnabled()
+*/
+
+/**
+\fn boolean pdg::Scene::getHoverEnabled()
+\brief Read the scene-wide hover gate, initially true.
+\return The stored scene gate; layer and Sprite opt-ins are still required.
+\see setHoverEnabled(), SpriteLayer.getHoverEnabled()
+*/
+
+/**
+\fn IEventHandler pdg::Sprite::onMouseMove(function func)
+\brief Subscribe to hover movement over this Sprite.
+\param func Synchronous callback receiving a SpriteTouchNotification. Return true
+ to consume pointer delivery, or false to permit propagation.
+\return Handler token; removeHandler(token, eventType_SpriteTouch) disconnects it.
+
+\anchor camera_pointer_delivery
+\par Pointer delivery and propagation
+Eligible hits are visited front to back across scenes, layers and Sprites, with
+legacy layers behind scenes. For each hit, SpriteTouch handlers run on the Sprite,
+then its layer, then its Scene, then global EventManager SpriteTouch handlers.
+The first handler returning true stops bubbling and delivery to lower hits.
+When every handler returns false, the raw event remains unconsumed. Raw handlers
+retain their existing registration order; ones reached before Sprite routing can
+consume it. InputManager normalized samples are fed before raw dispatch, so
+Sprite consumption does not cancel action-context input.
+
+Hover requires the scene gate, explicit layer gate and Sprite mouse-over opt-in.
+The first eligible mouse sample sends touch_MouseEnter followed by touch_MouseMove;
+continuing samples send only touch_MouseMove. Moving off, Port exit, view changes,
+disabled gates and newly consuming foreground hits cause touch_MouseLeave.
+Previously hovered lower targets receive leave cleanup even when a foreground hit
+consumes the new sample. Leave return values do not block that cleanup. Each draw
+reconciles stationary hover without generating extra move notifications. Layer
+preferences survive scene gate changes. Touch contacts do not synthesize hover.
+Focus loss/suspension closes hover with cancelled:true and clears pressed targets.
+
+Mouse down/up recipients follow the same hit order and consumption rules.
+Clicks require matching Sprite/layer/camera, source Port, button and touch contact
+across down/up. A release without a matching press or a cancelled release cannot
+click. There is no implicit drag capture; release outside the target clears the
+press without a click. Enter/move and up/click pairs complete for the current
+recipient; consumption prevents delivery to later hits. Callback removal/disposal
+is checked before delivering to queued targets. New targets introduced during a
+callback participate in subsequent samples.
+
+Both generic and convenience handlers receive mousePos in Port coordinates,
+cameraPos through the hit camera, layerPos with layer parallax, the camera,
+source port, touchedSprite/inLayer, button/modifiers and cancellation/contact
+fields. Leave uses the exiting pointer position; when a layer changes camera its
+previous hover association supplies the camera and last layer position.
+
+\note Requires graphics. Enable the layer and Sprite opt-ins before expecting hover.
+\code{.js}
+const layer = scene.createSpriteLayer();
+layer.setHoverEnabled(true);
+const sprite = layer.createSprite().setSize(40, 40);
+sprite.setWantsMouseOverEvents(true);
+sprite.onMouseEnter(function(event) { console.log('enter'); return false; });
+sprite.onMouseMove(function(event) { console.log(event.layerPos); return true; });
+sprite.onMouseLeave(function(event) { console.log('leave'); return false; });
+scene.setHoverEnabled(false); // Suppress all owned layers.
+scene.setHoverEnabled(true);  // Restore their individual preferences.
+\endcode
+\see onMouseEnter(), onMouseLeave(), SpriteLayer.onMouseMove()
+*/
+
+/**
+\fn IEventHandler pdg::SpriteLayer::onMouseMove(function func)
+\brief Subscribe to unconsumed Sprite hover movement bubbling through this layer.
+\param func Synchronous SpriteTouchNotification callback returning a boolean.
+\return Handler token for removal with eventType_SpriteTouch.
+\see Sprite.onMouseMove(), SpriteLayer.setHoverEnabled()
+*/

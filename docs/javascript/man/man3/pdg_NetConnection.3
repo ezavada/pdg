@@ -1,4 +1,4 @@
-.TH "NetConnection" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "NetConnection" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -23,7 +23,7 @@ NetConnection \- sends data between two network endpoints
 .ti -1c
 .RI "\fBNetConnection\fP \fBonClose\fP (function callback)"
 .br
-.RI "set callback to handle connection closing "
+.RI "Register a callback for connection closure\&. "
 .ti -1c
 .RI "\fBNetConnection\fP \fBonMessage\fP (function callback)"
 .br
@@ -183,19 +183,29 @@ close a connection The remote endpoint of the connection will get an \fBonClose(
 .SS "\fBNetConnection\fP onClose (function callback)"
 
 .PP
-set callback to handle connection closing 
+Register a callback for connection closure\&. 
 .PP
 \fBNote\fP
 .RS 4
 Parameter \fRcallback:\fP \fBNetCloseCallback\fP\&.
 .RE
 .PP
-Whenever a network connection is dropped by the remote end (whether cleanly or abrubtly), you will get an onClose callback to the function specified\&.
+The callback is called as \fRcallback(connection)\fP with this \fBNetConnection\fP when closure is processed, including local closure and remote disconnection\&. Closure is reported at most once per connection\&. Use onError() to receive error details; the close callback does not receive a separate error argument\&.
 
 .PP
 \fBParameters\fP
 .RS 4
-\fIcallback\fP the function that should be called
+\fIcallback\fP Function receiving the closed \fBNetConnection\fP\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBNetConnection\fP for chaining\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+onError() 
 .RE
 .PP
 

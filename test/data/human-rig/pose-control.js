@@ -1,7 +1,6 @@
 // Held, kinematic posing through the public animation modifier and IK APIs.
 'use strict';
 const {bones}=require('./human');
-const {limitPose}=require('./joint-limits');
 const rad=Math.PI/180,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function createPoseControl(pdg,sprite,ground,rig,clock) {
     const state={mode:'off',selected:null,dragging:false,completions:0};
@@ -24,23 +23,20 @@ function createPoseControl(pdg,sprite,ground,rig,clock) {
         return {x:t.x+Math.cos(t.rotation)*length*t.scaleX,y:t.y+Math.sin(t.rotation)*length*t.scaleX};
     };
     const refresh=()=> {
-        for(const c of chains)if(c.ik)sprite.setAnimationIKTarget(c.ik,c.target.x,c.target.y,pdg.animationSpace_Rig);
+        for(const c of chains)if(c.ik){sprite.findPart(c.name).ik.setSpace(pdg.partSpace_Sprite).moveTo(new pdg.Point(c.target.x,c.target.y));
+            if(!c.arm)sprite.findPart(c.name).ik.rotateTo(c.angle);
+        }
     };
     const installIK=c=> {
-        if(c.ik)sprite.removeAnimationModifier(c.ik);
+        if(c.ik)c.ik.dispose();
         if(c.arm)rig.armTwist.setPoseReversed(c.side,c.reversed);
-        // Root envelopes cross +/-pi in this frontal rig; the shared limitPose
-        // pass clamps their continuous bind-pose branch after the IK solve.
-        const positive=c.arm?(c.reversed?c.side==='left':c.side==='right'):c.side==='left';
-        c.ik=sprite.addAnimationIK({root:c.root,middle:c.middle,tip:c.name,
-            targetX:c.target.x,targetY:c.target.y,space:pdg.animationSpace_Rig,
-            bendDirection:positive?-1:1,middleMin:(positive?(c.arm?2:0):-150)*rad,
-            middleMax:(positive?150:(c.arm?-2:0))*rad,stretch:pdg.animationIK_NoStretch,
-            matchOrientation:!c.arm,targetRotation:c.angle});
+        c.ik=sprite.createIK([c.root,c.middle,c.name]);
+        sprite.findPart(c.name).ik.setSpace(pdg.partSpace_Sprite).moveTo(new pdg.Point(c.target.x,c.target.y));
+        if(!c.arm)sprite.findPart(c.name).ik.rotateTo(c.angle);
     };
     const removeControllers=()=> {
         for(const c of chains) {
-            if(c.ik)sprite.removeAnimationModifier(c.ik);c.ik=0;
+            if(c.ik)c.ik.dispose();c.ik=null;
             if(c.arm)rig.armTwist.setPoseReversed(c.side,null);
         }
         controllers.forEach(id=>sprite.removeAnimationModifier(id));controllers=[];
@@ -50,7 +46,6 @@ function createPoseControl(pdg,sprite,ground,rig,clock) {
             bones.forEach(b=>view.setLocalTransform(b.name,held[b.id]));
         },pdg.animationStage_PreConstraint,-200));
         for(const c of chains)installIK(c);
-        controllers.push(sprite.addAnimationModifier(view=>limitPose(view,rig.joints),pdg.animationStage_PostConstraint,2));
     };
     const captureTargets=(read=(name,space)=>sprite.getAnimationBoneTransform(name,space))=> {
         for(const c of chains) {
@@ -60,23 +55,36 @@ function createPoseControl(pdg,sprite,ground,rig,clock) {
             c.reversed=c.arm && (c.side==='left'?1:-1)*wrap(middle.rotation)>8*rad;
         }
     };
+    const captureHeld=view=> {
+        // Arm projection changes update the limits in a post-constraint callback.
+        // Bound the reference before deriving endpoint targets from that pose.
+        for(const limit of rig.joints){
+            const bone=bones.find(b=>b.name===limit.name),t=view.getLocalTransform(limit.name);
+            const angle=bone.local.angle+wrap(t.rotation-bone.local.angle);
+            t.rotation=Math.max(limit.min*rad,Math.min(limit.max*rad,angle));
+            view.setLocalTransform(limit.name,t);
+        }
+        held=bones.map(b=>view.getLocalTransform(b.name));
+        captureTargets((name,space)=>view.getTransform(name,space));
+    };
     state.enter=()=> {
         if(state.mode!=='off')return false;
-        held=localSnapshot();captureTargets();sprite.pauseAnimation();ground.setEnabled(false);
+        sprite.setRigPhysicsMode(pdg.rigPhysics_Kinematic,undefined,false,0,pdg.rotationDirection_Shortest);
+        sprite.pauseAnimation();
+        const capture=sprite.addAnimationModifier(captureHeld,pdg.animationStage_PostConstraint,50);
+        sprite.getAnimationPose();sprite.removeAnimationModifier(capture);ground.setEnabled(false);
         state.mode='posing';state.selected='left_hand';install();
-        sprite.setAnimationPhysicsMode(pdg.animationPhysics_Kinematic,undefined,false,0,pdg.rotationDirection_Shortest);
         return true;
     };
     state.reset=()=> {
         if(state.mode!=='posing')return false;
         removeControllers();ground.setEnabled(true);
         sprite.seekAnimation('reference',0);sprite.pauseAnimation();
+        // Let the reference pose restore the arm's normal Joint limits before capture.
+        sprite.getAnimationPose();
         // Read the new desired reference after ground IK. The published physical
         // pose still contains the previous edit until the next simulation tick.
-        const capture=sprite.addAnimationModifier(view=> {
-            held=bones.map(b=>view.getLocalTransform(b.name));
-            captureTargets((name,space)=>view.getTransform(name,space));
-        },pdg.animationStage_PostConstraint,50);
+        const capture=sprite.addAnimationModifier(captureHeld,pdg.animationStage_PostConstraint,50);
         sprite.getAnimationPose();sprite.removeAnimationModifier(capture);ground.setEnabled(false);
         state.dragging=false;grab=null;install();return true;
     };
@@ -158,9 +166,9 @@ function createPoseControl(pdg,sprite,ground,rig,clock) {
             const actual=sprite.getAnimationBoneTransform(c.name,pdg.animationSpace_Rig);
             return {name:c.name,target:c.target && {...c.target},reversed:c.reversed,
                 error:c.target?Math.hypot(actual.x-c.target.x,actual.y-c.target.y):0,
-                result:c.ik?sprite.getAnimationIKResult(c.ik):null};
+                result:c.ik?c.ik.getResult():null};
         }),
-        errors:controllers.concat(chains.map(c=>c.ik).filter(Boolean)).map(id=>sprite.getAnimationModifierError(id)).filter(Boolean)});
+        errors:controllers.map(id=>sprite.getAnimationModifierError(id)).concat(chains.filter(c=>c.ik).map(c=>c.ik.getError())).filter(Boolean)});
     return state;
 }
 module.exports={createPoseControl};

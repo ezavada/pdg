@@ -58,6 +58,7 @@ GLFW_TARG="glfw"
 USE_SYSTEM_NODE="no"
 USE_JAVASCRIPTCORE="no"
 BUILD_JAVASCRIPTCORE="no"
+JSC_TARG=""
 BUILD_EMSCRIPTEN="no"
 INSTALL_NODE_APP="no"
 HAVE_EMSCRIPTEN="no"
@@ -69,11 +70,11 @@ PDG_CMAKE_OPTIONS=""
 HAVE_CMAKE="no"
 HAVE_XCODE="no"
 PARALLEL_MAKE_OPTIONS="--jobs=8"
-NODE_RUNTIME_CONFIGURE_OPTIONS=""
+NODE_RUNTIME_CONFIGURE_OPTIONS="--v8-enable-temporal-support"
 LIBJPEG_TARG="libjpeg-turbo"
 
 if [ "$PLATFORM" == "linux" ]; then
-    NODE_RUNTIME_CONFIGURE_OPTIONS="--dest-cpu=$NODE_DEST_CPU --without-node-snapshot"
+    NODE_RUNTIME_CONFIGURE_OPTIONS="$NODE_RUNTIME_CONFIGURE_OPTIONS --dest-cpu=$NODE_DEST_CPU --without-node-snapshot"
     LIBJPEG_TARG=""
 fi
 
@@ -100,7 +101,7 @@ NODE_OUT_DIR="$PDG_ROOT/build/$BUILD_SUBDIR/node/out"
 # `python3` selected by its shell launcher.
 find_node_python () {
     for candidate in "${PDG_NODE_PYTHON:-}" "${PYTHON:-}" \
-        python3.14 python3.13 python3.12 python3.11 python3.10 python3.9 /usr/bin/python3; do
+        python3.15 python3.14 python3.13 python3.12 python3.11 python3.10 /usr/bin/python3; do
         if [ -z "$candidate" ]; then
             continue
         fi
@@ -110,7 +111,7 @@ find_node_python () {
             candidate_path="$(command -v "$candidate" 2>/dev/null || true)"
         fi
         if [ -n "$candidate_path" ] && "$candidate_path" -c \
-            'import sys; raise SystemExit(not ((3, 9) <= sys.version_info[:2] <= (3, 14)))' \
+            'import sys; raise SystemExit(not ((3, 10) <= sys.version_info[:2] <= (3, 15)))' \
             2>/dev/null; then
             echo "$candidate_path"
             return 0
@@ -119,18 +120,13 @@ find_node_python () {
     return 1
 }
 
+source "$PDG_ROOT/tools/configure-features.sh"
+pdg_parse_features "$@"
 NODE_PYTHON_PATH="$(find_node_python || true)"
-if [ -z "$NODE_PYTHON_PATH" ]; then
-    echo -e "${ERR}FATAL ERROR: Node.js requires Python 3.9 through 3.14.${RESET}"
-    echo "Install a supported Python or set PDG_NODE_PYTHON to its executable."
-    exit 1
-fi
-echo "-- Node.js Python: $NODE_PYTHON_PATH ($("$NODE_PYTHON_PATH" --version 2>&1))"
-
 PDG_BUILD_BIN_DIR="\$(PDG_ROOT)/build/$BUILD_SUBDIR/pdg/src"
 
 # Process command line arguments
-for arg in "$@"; do
+for arg in "${PDG_LEGACY_ARGS[@]}"; do
     case "$arg" in
         --help)
             echo "Configure Options: "
@@ -139,6 +135,10 @@ for arg in "$@"; do
                 echo "  --with-native-window  - use native windowing system on Mac OS X builds"
             fi
             echo "  --headless            - build without GUI/graphics support"
+            echo "  --FEATURE=auto|on|off  - select sound, graphics, node, ios, chipmunk,"
+            echo "                          spriter, bindings-gen, docs-gen, bcpp, glfw, jsc, pure-js, webtransport, xcode"
+            echo "                          (all default to auto)"
+            echo "  --skip-install        - do not prompt to install dependencies"
             echo "  --use-system-node     - Use the Node.js tools already installed"
             echo "  --pure-js             - Build the pure JavaScript version of PDG using Emscripten"
             echo "  --enable-interface-tools - Build bcpp and enable JavaScript interface regeneration"
@@ -150,6 +150,10 @@ for arg in "$@"; do
             GLFW_TARG=""
             PDG_CMAKE_OPTIONS="-DPDG_HEADLESS=ON $PDG_CMAKE_OPTIONS"
             ;;
+        --sound=auto) PDG_CMAKE_OPTIONS="-DPDG_SOUND=AUTO $PDG_CMAKE_OPTIONS" ;;
+        --sound=on) PDG_CMAKE_OPTIONS="-DPDG_SOUND=ON $PDG_CMAKE_OPTIONS" ;;
+        --sound=off) PDG_CMAKE_OPTIONS="-DPDG_SOUND=OFF $PDG_CMAKE_OPTIONS" ;;
+        --sound=*) echo "Expected --sound=auto, --sound=on or --sound=off"; exit 1 ;;
         --use-system-node)
             USE_SYSTEM_NODE="yes"
             ;;
@@ -169,7 +173,7 @@ for arg in "$@"; do
             fi
             ;;
         *)
-            echo "-- Warning: Unknown option '$arg'"
+            echo "Unknown option '$arg'"; exit 1
             ;;
     esac
 done
@@ -208,6 +212,8 @@ else
     SHARED_LIB_EXT="so"
 fi
 
+
+pdg_resolve_features
 
 # ---------- Create .pdgrc --------------
 
@@ -252,50 +258,6 @@ command_exists () {
     type "$1" &> /dev/null ;
 }
 
-build_bcpp () {
-    local archive="$PDG_ROOT/tools/bcpp.tar.zip"
-    local source_root="$PDG_ROOT/build/$BUILD_SUBDIR/bcpp-src"
-    local source_dir="$source_root/bcpp-20120318/code"
-    local build_dir="$PDG_ROOT/build/$BUILD_SUBDIR/bcpp"
-
-    if [ ! -f "$archive" ]; then
-        echo -e "${ERR}FATAL ERROR: Missing $archive${RESET}"
-        return 1
-    fi
-
-    echo -e "${HEAD}Building C++ Pretty Print...${RESET}"
-    mkdir -p "$source_root" "$build_dir"
-
-    if ! (cd "$source_root" && cmake -E tar xvf "$archive" --format=zip >/dev/null); then
-        echo -e "${ERR}FATAL ERROR: Could not extract tools/bcpp.tar.zip${RESET}"
-        return 1
-    fi
-
-    if ! (cd "$source_root" && cmake -E tar xvf bcpp.tar >/dev/null); then
-        echo -e "${ERR}FATAL ERROR: Could not extract bcpp.tar${RESET}"
-        return 1
-    fi
-
-    if ! cmake -S "$PDG_ROOT/tools/bcpp" -B "$build_dir" \
-        -DBCPP_SOURCE_DIR="$source_dir" -DCMAKE_BUILD_TYPE=Release; then
-        echo -e "${ERR}FATAL ERROR: Could not configure bcpp${RESET}"
-        return 1
-    fi
-    if ! cmake --build "$build_dir" --config Release; then
-        echo -e "${ERR}FATAL ERROR: Could not build bcpp${RESET}"
-        return 1
-    fi
-    if [ ! -x "$build_dir/bcpp" ]; then
-        echo -e "${ERR}FATAL ERROR: bcpp executable not found at $build_dir/bcpp${RESET}"
-        return 1
-    fi
-
-    BCPP_PATH="$build_dir/bcpp"
-    PATH="$build_dir:$PATH"
-    export PATH
-    echo "-- Built C++ Pretty Print: $BCPP_PATH - OK"
-}
-
 if command_exists cmake ; then
     CMAKE_INFO=`cmake -version`
     CMAKE_INFO=(${CMAKE_INFO// / })
@@ -308,7 +270,7 @@ else
 fi
 
 if [ "$PLATFORM" == "darwin" ]; then 
-    if command_exists xcodebuild ; then
+    if [ "$PDG_XCODE_ENABLED" == "yes" ] && command_exists xcodebuild ; then
         HAVE_XCODE="yes"
         XCODE_PATH=`which xcodebuild`
         XCODE_VERS=`xcodebuild -version | head -n 1 | sed 's/[^0-9.]*\([0-9.]*\).*/\1/'`
@@ -320,19 +282,10 @@ if [ "$PLATFORM" == "darwin" ]; then
     fi
 fi
 
-if [ "$ENABLE_INTERFACE_TOOLS" == "yes" ]; then
-    echo "-- Option: Build bcpp and enable JavaScript interface regeneration"
-	CAN_BUILD_INTERFACES="pending"
-elif command_exists bcpp ; then
-    BCPP_PATH=`which bcpp`
-    echo "-- Check for C++ Pretty Print: $BCPP_PATH - OK"
-	CAN_BUILD_INTERFACES="yes"
-	PDG_CMAKE_OPTIONS="-DCAN_BUILD_INTERFACES=ON $PDG_CMAKE_OPTIONS"
-else
-    echo -e "-- Check for C++ Pretty Print - ${WARN}NOT FOUND${RESET}"
-    echo "     Optional: rerun with --enable-interface-tools to build bcpp"
-	CAN_BUILD_INTERFACES="no"
-fi
+CAN_BUILD_INTERFACES="$PDG_BINDINGS_GEN_ENABLED"
+PDG_CMAKE_OPTIONS="$PDG_CMAKE_OPTIONS -DCAN_BUILD_JSC_INTERFACES=$(pdg_bool "$USE_JAVASCRIPTCORE")"
+# The POSIX interface generator finds bcpp through the configured PATH.
+PDG_CMAKE_OPTIONS="-DCAN_BUILD_INTERFACES=$(pdg_bool "$CAN_BUILD_INTERFACES") $PDG_CMAKE_OPTIONS"
 
 if [ "$BUILD_EMSCRIPTEN" == "yes" ]; then
     if command_exists em++ ; then
@@ -389,42 +342,6 @@ else
     fi
 fi
 
-echo -e "${HEAD}Checking required source dependencies...${RESET}"
-if ! ensure_repo_submodule "$PDG_ROOT" "deps/node" "deps/node/src/node_version.h" "Node.js source checkout"; then
-    echo -e "${ERR}FATAL ERROR: Missing Node.js source checkout${RESET}"
-    exit 1
-fi
-if ! ensure_repo_submodule "$PDG_ROOT" "deps/SpriterPlusPlus" "deps/SpriterPlusPlus/spriterengine/spriterengine.h" "SpriterPlusPlus source checkout"; then
-    echo -e "${ERR}FATAL ERROR: Missing SpriterPlusPlus source checkout${RESET}"
-    exit 1
-fi
-
-echo -e "${HEAD}Cleaning up old junk...${RESET}"
-rm -rf test/node_modules
-
-# die if we don't have CMake
-
-if [ "$HAVE_CMAKE" == "no" ]; then
-	echo -e "${ERR}FATAL ERROR: Missing CMake${RESET}"
-	echo "REQUIRED: Please install CMake v2.6 or later"
-	echo "and make sure it can be found in your PATH."
-	echo "CMake can be found at: <http://www.cmake.org/download/>"
-	exit 1
-fi
-
-if [ "$USE_SYSTEM_NODE" == "yes" ]; then
-    if [ "$HAVE_NODE" == "no" ]; then
-        echo -e "${ERR}FATAL ERROR: Missing Node.js${RESET}"
-        echo "REQUIRED: you chose configure option --use-system-node, but"
-        echo "no Node.js version was found on your system."
-        echo "Please install Node.js 4.2 or later and make sure it "
-        echo "can be found in your PATH."
-        echo "Node.js can be found at: <https://nodejs.org/en/download/>"
-        exit 1
-    fi
-fi
-
-
 # ----------- Configure everything ----------
 
 # echo -e "${HEAD}Configuring Node.js Library...${RESET}"
@@ -446,6 +363,7 @@ mkdir -p build/wasm/wasm32/pdg
 # Node's build system always writes to deps/node/out. Point that location at
 # an architecture-specific cache so switching Linux architectures cannot reuse
 # incompatible V8, OpenSSL, or Node object files.
+if [ "$PDG_NODE_ENABLED" == "yes" ]; then
 NODE_OUT_LINK="$PDG_ROOT/deps/node/out"
 mkdir -p "$NODE_OUT_DIR"
 if [ -L "$NODE_OUT_LINK" ]; then
@@ -459,24 +377,18 @@ fi
 ln -s "$NODE_OUT_DIR" "$NODE_OUT_LINK"
 echo "-- Node/V8 output: $NODE_OUT_DIR"
 
-if [ "$ENABLE_INTERFACE_TOOLS" == "yes" ]; then
-    cd "$PDG_ROOT"
-    if ! build_bcpp; then
-        exit 1
-    fi
-    CAN_BUILD_INTERFACES="yes"
-    PDG_CMAKE_OPTIONS="-DCAN_BUILD_INTERFACES=ON $PDG_CMAKE_OPTIONS"
 fi
 
+if [ "$PDG_CHIPMUNK_ENABLED" == "yes" ]; then
 echo -e "${HEAD}Configuring Chipmunk Library...${RESET}"
 CMAKE_OPTIONS="-Wno-dev -DBUILD_DEMOS=OFF"
 echo "-- CMake options: $CMAKE_OPTIONS"
 cd "$PDG_ROOT/build/$BUILD_SUBDIR/chipmunk"
 if ! cmake $CMAKE_OPTIONS "$PDG_ROOT/deps/chipmunk"; then
-    echo -e "${ERR}FATAL ERROR: Could not configure Chipmunk${RESET}"
-    exit 1
+    pdg_feature_failed chipmunk "Chipmunk CMake configuration failed"
 fi
 cd $PDG_ROOT
+fi
 
 if [ "$USE_GLFW" == "yes" ]; then
     echo -e "${HEAD}Configuring GLFW Library...${RESET}"
@@ -484,8 +396,9 @@ if [ "$USE_GLFW" == "yes" ]; then
     echo "-- CMake options: $CMAKE_OPTIONS"
     cd "$PDG_ROOT/build/$BUILD_SUBDIR/glfw"
     if ! cmake $CMAKE_OPTIONS "$PDG_ROOT/deps/glfw"; then
-        echo -e "${ERR}FATAL ERROR: Could not configure GLFW${RESET}"
-        exit 1
+        pdg_feature_failed graphics "GLFW CMake configuration failed"
+        USE_GLFW=no; GLFW_TARG=""; HEADLESS_BUILD=yes
+        PDG_CMAKE_OPTIONS="-DPDG_HEADLESS=ON $PDG_CMAKE_OPTIONS"
     fi
     cd $PDG_ROOT
 else
@@ -514,19 +427,28 @@ else
     echo "-- Skipping libjpeg-turbo configuration (not needed on macOS)"
 fi
 
+PDG_CMAKE_OPTIONS="$PDG_CMAKE_OPTIONS -DUSE_CHIPMUNK=$(pdg_bool "$PDG_CHIPMUNK_ENABLED")"
+if [ "$PDG_CONFIG_FAILED" = yes ]; then pdg_report; pdg_write_failed_makefile; exit 1; fi
+if [ "$PDG_NODE_ENABLED" == "yes" ]; then
 echo -e "${HEAD}Configuring PDG...${RESET}"
 CMAKE_OPTIONS="$PDG_CMAKE_OPTIONS"
 echo "-- CMake options: $CMAKE_OPTIONS"
 cd "$PDG_ROOT/build/$BUILD_SUBDIR/pdg"
 if ! cmake $CMAKE_OPTIONS -DPDG_NODE_OUT_DIR="$NODE_OUT_DIR" "$PDG_ROOT"; then
-    echo -e "${ERR}FATAL ERROR: Could not configure PDG${RESET}"
+    pdg_report
+    pdg_write_failed_makefile
+    echo "PDG configuration failed; see CMake diagnostics above."
     exit 1
 fi
 cd $PDG_ROOT
 
+else
+    echo "-- Skipping native PDG configuration (Node support unavailable or disabled)"
+fi
+
 PDG_RUNTIME_NAME="pdg"
 PDG_BUILD_TYPE="$(sed -n 's/^CMAKE_BUILD_TYPE:STRING=//p' \
-    "$PDG_ROOT/build/$BUILD_SUBDIR/pdg/CMakeCache.txt")"
+    "$PDG_ROOT/build/$BUILD_SUBDIR/pdg/CMakeCache.txt" 2>/dev/null)"
 case "$PLATFORM:$PDG_BUILD_TYPE" in
     # CMake ignores DEBUG_POSTFIX for macOS app bundles.
     darwin:*) ;;
@@ -607,11 +529,11 @@ echo "" >> Makefile
 # -- target: pdg
 
 if [ "$PLATFORM" != "darwin" ]; then
-    echo "pdg: $GLFW_TARG chipmunk $LIBJPEG_TARG pdg-cmake-refresh $JS_INTERFACES_TARG" >> Makefile
+    echo "pdg: $GLFW_TARG $PDG_CHIPMUNK_TARG $LIBJPEG_TARG pdg-cmake-refresh $JS_INTERFACES_TARG" >> Makefile
 else
-    echo "pdg: $GLFW_TARG chipmunk pdg-cmake-refresh $JS_INTERFACES_TARG" >> Makefile
+    echo "pdg: $GLFW_TARG $PDG_CHIPMUNK_TARG pdg-cmake-refresh $JS_INTERFACES_TARG" >> Makefile
 fi
-echo "	+\$(MAKE) \$(PDG_SUBMAKE_OPTIONS) -C \$(PDG_ROOT)/build/$BUILD_SUBDIR/pdg" >> Makefile
+echo "	+\$(MAKE) \$(PDG_SUBMAKE_OPTIONS) -C \$(PDG_ROOT)/build/$BUILD_SUBDIR/pdg pdg" >> Makefile
 if [ "$PLATFORM" == "linux" ] && [ "$HEADLESS_BUILD" == "yes" ]; then
     echo "	ln -sf \$(PDG_ROOT)/tools/pdg-headless-runner.sh \$(PDG_ROOT)/pdg" >> Makefile
     echo "	ln -sf \$(PDG_ROOT)/tools/pdg-headless-runner.sh \$(PDG_ROOT)/test/pdg" >> Makefile
@@ -661,7 +583,7 @@ if [ "$HEADLESS_BUILD" == "yes" ]; then
     echo "	@echo \"pdg-tests is unavailable for headless builds. Re-run ./configure without --headless to build GUI performance tests.\"" >> Makefile
     echo "	@false" >> Makefile
 else
-echo "pdg-tests: $GLFW_TARG chipmunk pdg-cmake-refresh $JS_INTERFACES_TARG" >> Makefile
+echo "pdg-tests: $GLFW_TARG $PDG_CHIPMUNK_TARG pdg-cmake-refresh $JS_INTERFACES_TARG" >> Makefile
 echo "	@echo \"Building C++ performance tests...\"" >> Makefile
 echo "	+\$(MAKE) -C \$(PDG_ROOT)/build/$BUILD_SUBDIR/pdg bunnymark pdgmark" >> Makefile
 echo "	@rm -f \$(PDG_ROOT)/test/perf_tests/cpp-bunnymark/bunnymark" >> Makefile
@@ -692,7 +614,7 @@ echo "" >> Makefile
 
 # -- target: pdg-libs
 
-echo "pdg-libs: $GLFW_TARG chipmunk pdg-cmake-refresh $JS_INTERFACES_TARG" >> Makefile
+echo "pdg-libs: $GLFW_TARG $PDG_CHIPMUNK_TARG pdg-cmake-refresh $JS_INTERFACES_TARG" >> Makefile
 echo "	@echo \"Building PDG C++ libraries (debug and optimized)...\"" >> Makefile
 echo "	+\$(MAKE) -C \$(PDG_ROOT)/build/$BUILD_SUBDIR/pdg pdg-libs" >> Makefile
 echo "	@echo \"\"" >> Makefile
@@ -708,8 +630,8 @@ echo "" >> Makefile
 
 if [ "$BUILD_IOS" == "yes" ]; then
     echo "pdg-ios: $JSC_TARG" >> Makefile
-    echo "	@\$(PDG_ROOT)/tools/pretty_xcodebuild.py -configuration Debug -project \$(PDG_ROOT)/ios/pdg.xcodeproj -target pdg-js -sdk iphonesimulator" >> Makefile
-    echo "	@\$(PDG_ROOT)/tools/pretty_xcodebuild.py -project \$(PDG_ROOT)/ios/pdg.xcodeproj -target pdg-js -sdk iphoneos -arch \"armv6 armv7\"  CODE_SIGN_IDENTITY=\"\" CODE_SIGNING_REQUIRED=NO" >> Makefile
+    echo "	@\"\$(PDG_NODE_PYTHON)\" \"\$(PDG_ROOT)/tools/pretty_xcodebuild.py\" -configuration Debug -project \$(PDG_ROOT)/ios/pdg.xcodeproj -target pdg-js -sdk iphonesimulator" >> Makefile
+    echo "	@\"\$(PDG_NODE_PYTHON)\" \"\$(PDG_ROOT)/tools/pretty_xcodebuild.py\" -project \$(PDG_ROOT)/ios/pdg.xcodeproj -target pdg-js -sdk iphoneos -arch \"armv6 armv7\"  CODE_SIGN_IDENTITY=\"\" CODE_SIGNING_REQUIRED=NO" >> Makefile
     echo "	@ln -sf \$(PDG_ROOT)/build/Debug-iphonesimulator/pdg-js.app \$(PDG_ROOT)/ios/pdg-js-sim.app" >> Makefile
     echo "	@ln -sf \$(PDG_ROOT)/build/Release-iphoneos/pdg-js.app \$(PDG_ROOT)/ios/pdg-js.app" >> Makefile
     echo "" >> Makefile
@@ -764,7 +686,7 @@ fi
 # -- target: js-interfaces
 
 if [ "$CAN_BUILD_INTERFACES" == "yes" ]; then
-    echo "js-interfaces: pdg-cmake-refresh" >> Makefile
+    echo "js-interfaces: bcpp pdg-cmake-refresh" >> Makefile
     echo "	+\$(MAKE) -C \$(PDG_ROOT)/build/$BUILD_SUBDIR/pdg pdg_js2native" >> Makefile
     echo "	+\$(MAKE) -C \$(PDG_ROOT)/build/$BUILD_SUBDIR/pdg pdg_common_interfaces" >> Makefile
     echo "	+\$(MAKE) -C \$(PDG_ROOT)/build/$BUILD_SUBDIR/pdg pdg_v8_interfaces" >> Makefile
@@ -797,10 +719,10 @@ echo "" >> Makefile
 
 if [ "$BUILD_JAVASCRIPTCORE" == "yes" ]; then
     echo "jsc:" >> Makefile
-    echo "	@\$(PDG_ROOT)/tools/pretty_xcodebuild.py -configuration Debug -project \$(PDG_ROOT)/deps/javascriptcore/JavaScriptCore.xcodeproj -target iOSJavaScriptCore -sdk iphoneos" >> Makefile
-    echo "	@\$(PDG_ROOT)/tools/pretty_xcodebuild.py -configuration Debug -project \$(PDG_ROOT)/deps/javascriptcore/JavaScriptCore.xcodeproj -target iOSJavaScriptCore -sdk iphonesimulator" >> Makefile
-    echo "	@\$(PDG_ROOT)/tools/pretty_xcodebuild.py -project \$(PDG_ROOT)/deps/javascriptcore/JavaScriptCore.xcodeproj -target iOSJavaScriptCore -sdk iphoneos -arch \"armv6 armv7\"" >> Makefile
-    echo "	@tools/pretty_xcodebuild.py -project \$(PDG_ROOT)/deps/javascriptcore/JavaScriptCore.xcodeproj -target iOSJavaScriptCore -sdk iphonesimulator" >> Makefile
+    echo "	@\"\$(PDG_NODE_PYTHON)\" \"\$(PDG_ROOT)/tools/pretty_xcodebuild.py\" -configuration Debug -project \$(PDG_ROOT)/deps/javascriptcore/JavaScriptCore.xcodeproj -target iOSJavaScriptCore -sdk iphoneos" >> Makefile
+    echo "	@\"\$(PDG_NODE_PYTHON)\" \"\$(PDG_ROOT)/tools/pretty_xcodebuild.py\" -configuration Debug -project \$(PDG_ROOT)/deps/javascriptcore/JavaScriptCore.xcodeproj -target iOSJavaScriptCore -sdk iphonesimulator" >> Makefile
+    echo "	@\"\$(PDG_NODE_PYTHON)\" \"\$(PDG_ROOT)/tools/pretty_xcodebuild.py\" -project \$(PDG_ROOT)/deps/javascriptcore/JavaScriptCore.xcodeproj -target iOSJavaScriptCore -sdk iphoneos -arch \"armv6 armv7\"" >> Makefile
+    echo "	@\"\$(PDG_NODE_PYTHON)\" \"\$(PDG_ROOT)/tools/pretty_xcodebuild.py\" -project \$(PDG_ROOT)/deps/javascriptcore/JavaScriptCore.xcodeproj -target iOSJavaScriptCore -sdk iphonesimulator" >> Makefile
     echo "	@cd \$(PDG_ROOT)/build/javascriptcore; lipo -create Production-iphoneos/libiOSJavaScriptCore.a Production-iphonesimulator/libiOSJavaScriptCore.a -output libiOSJavaScriptCore.a" >> Makefile
     echo "	@cd \$(PDG_ROOT)/build/javascriptcore; lipo -create Debug-iphoneos/libiOSJavaScriptCore.a Debug-iphonesimulator/libiOSJavaScriptCore.a -output libiOSJavaScriptCore-Debug.a" >> Makefile
     echo "	@ln -sf Production-iphoneos/JavaScriptCore \$(PDG_ROOT)/build/javascriptcore/JavaScriptCore" >> Makefile
@@ -814,7 +736,7 @@ fi
 # -- target: node
 
 echo "node:" >> Makefile
-# Node 24.21 builds both node and libnode.a; --enable-static is deprecated.
+# Node 26 builds both node and libnode.a; --enable-static is deprecated.
 echo "	bash \"\$(PDG_ROOT)/tools/build-node.sh\" \"\$(PDG_ROOT)\" \"\$(PDG_NODE_OUT_DIR)\" \"\$(PDG_NODE_PYTHON)\" 8 $NODE_RUNTIME_CONFIGURE_OPTIONS" >> Makefile
 if [ "$USE_SYSTEM_NODE" == "yes" ]; then
 echo "	@command -v \$(PDG_NODE) >/dev/null || { echo \"System Node.js executable '\$(PDG_NODE)' was not found in PATH.\"; false; }" >> Makefile
@@ -832,7 +754,7 @@ echo "" >> Makefile
 
 # A clean build creates Node's static archives after the initial CMake pass.
 # Refresh CMake now so those archives are included in the linker command.
-echo "pdg-cmake-refresh: node" >> Makefile
+echo "pdg-cmake-refresh: $PDG_NODE_TARG" >> Makefile
 echo "	cd \$(PDG_ROOT)/build/$BUILD_SUBDIR/pdg; cmake -DPDG_NODE_OUT_DIR=\$(PDG_NODE_OUT_DIR) \$(PDG_ROOT)" >> Makefile
 echo "" >> Makefile
 
@@ -1035,10 +957,20 @@ else
     echo "PDG_NODE_INSPECTOR=$PDG_ROOT/tools/node-inspector" >> .pdgrc.mak
     echo "PDG_REPL=$PDG_ROOT/tools/repl" >> .pdgrc.mak
 fi
-echo "export PATH:=$PDG_ROOT/tools:\$(PATH)" >> .pdgrc.mak
+echo "export PATH:=$PDG_ROOT/build/$BUILD_SUBDIR/bcpp:$PDG_ROOT/tools:\$(PATH)" >> .pdgrc.mak
 
 echo "-- created .pdgrc.mak"
 
+printf 'export PDG_WEBTRANSPORT_CACHE=%q\n' "$PDG_WEBTRANSPORT_CACHE" >> .pdgrc
+printf 'export PDG_WEBTRANSPORT_CACHE_SUFFIX=%q\n' "${PDG_WEBTRANSPORT_CACHE_SUFFIX:-}" >> .pdgrc
+for feature in SOUND CHIPMUNK SPRITER WEBTRANSPORT; do
+    value_var="PDG_${feature}_ENABLED"
+    echo "export $value_var=${!value_var}" >> .pdgrc
+done
+pdg_finalize_makefile
+pdg_report
+if [ "$PDG_CONFIG_FAILED" == "yes" ]; then exit 1; fi
+rm -f "$PDG_ROOT/.pdg-config-failed"
 echo -e "${GOOD}Done.${RESET}"
 if [ "$USE_SYSTEM_NODE" == "yes" ]; then
     echo "Add 'source $PDG_ROOT/.pdgrc' to your bash profile to use your system Node.js tools with PDG."

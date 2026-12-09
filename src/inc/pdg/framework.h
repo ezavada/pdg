@@ -33,6 +33,8 @@
 
 #define PDG_FRAMEWORK
 
+#include "pdg/sys/inputmanager.h"
+
 #include "pdg_project.h"
 
 // some defines you can use to disable features
@@ -110,12 +112,17 @@
 #include "pdg/sys/animated.h"
 #include "pdg/sys/bone.h"
 #include "pdg/sys/animatedattributes.h"
+#include "pdg/sys/elementcontroller.h"
 #include "pdg/sys/camera.h"
 #include "pdg/sys/scene.h"
 #include "pdg/sys/part.h"
 #include "pdg/sys/particle.h"
 #include "pdg/sys/particleemitter.h"
 #include "pdg/sys/physicsbody.h"
+#include "pdg/sys/jointattributes.h"
+#include "pdg/sys/joint.h"
+#include "pdg/sys/gear.h"
+#include "pdg/sys/ik.h"
 #include "pdg/sys/serializer.h"
 #include "pdg/sys/deserializer.h"
 #include "pdg/sys/serializable.h"
@@ -135,12 +142,16 @@
 
 #ifndef PDG_NO_SOUND
   #include "pdg/sys/sound.h"
+#include "pdg/sys/soundgroup.h"
+#include "pdg/sys/soundemitter.h"
 #endif
 
 // Parts of the animation system that still work without a GUI
 #include "pdg/sys/sprite.h"
 #include "pdg/sys/spritelayer.h"
 #include "pdg/sys/tilelayer.h"
+#include "pdg/sys/hexlayer.h"
+#include "pdg/sys/layergroup.h"
 
 #ifndef PDG_NO_APP_FRAMEWORK
   // Application Framework

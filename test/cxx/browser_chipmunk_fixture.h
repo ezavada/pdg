@@ -52,6 +52,9 @@ public:
     }
 };
 EMSCRIPTEN_BINDINGS(pdg_chipmunk_test_fixture) {
+    emscripten::function("_drawGridForTest", +[](pdg::SpriteLayer* layer) {
+        pdg::browserPartCall([&]{ layer->drawLayer(); });
+    }, emscripten::allow_raw_pointers());
     emscripten::class_<BrowserChipmunkFixture>("_ChipmunkTestFixture")
         .constructor<>()
         .function("space", &BrowserChipmunkFixture::space, emscripten::return_value_policy::reference())

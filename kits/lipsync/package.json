@@ -1,0 +1,12 @@
+{
+  "name": "pdg-lipsync-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PDG Kokoro phoneme and viseme inspector",
+  "main": "src/track.js",
+  "scripts": {
+    "start": "../../pdg demo.js",
+    "test": "node test-lipsync.cjs && node test-anime.cjs && node test-components.cjs && node test-publication.cjs",
+    "test:pdg": "../../pdg demo.js --smoke"
+  }
+}

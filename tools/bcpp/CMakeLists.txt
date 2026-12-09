@@ -1,5 +1,5 @@
 # Build the bcpp C++ beautifier (used by gen-script-interface.*) from the
-# sources shipped in tools/bcpp.tar.zip (extracted by the platform configure script).
+# sources shipped in tools/bcpp.tar.zip (extracted by the on-demand build helper).
 cmake_minimum_required(VERSION 3.16)
 project(bcpp LANGUAGES CXX)
 

@@ -1,5 +1,19 @@
+#include "joint-solver-budget.h"
+#include "pdg/sys/layergroup.h"
 #include "pdg/sys/scene.h"
+#ifndef PDG_NO_SOUND
+#include "pdg/sys/sound.h"
+#endif
 #include "pdg/sys/sprite.h"
+#include "pdg/sys/part.h"
+#include "pdg/sys/ik.h"
+#include "pdg/sys/bone.h"
+#include "pdg/sys/particleemitter.h"
+#ifndef PDG_NO_SOUND
+#include "pdg/sys/soundgroup.h"
+#include "pdg/sys/soundemitter.h"
+#endif
+#include "pdg/sys/drawing.h"
 #include "pdg/sys/spritelayer.h"
 #include "pdg/sys/camera.h"
 #include "pdg/sys/particle.h"
@@ -58,7 +72,7 @@ Scene::Scene() {
     mManager=std::make_unique<SpriteManager>(&EventManager::instance(),&TimerManager::instance(),this);
     mLastHost=now();setCamera(new Camera());scenes().push_back(this);
 }
-Scene::~Scene(){dispose();finishDisposal();}
+Scene::~Scene(){dispose();finishDisposal();*mAudioLife=nullptr;}
 void Scene::requireLive()const{if(mDisposed)throw std::logic_error("Scene is disposed");}
 uint32_t Scene::query(const CollisionQueryGeometry& geometry, const CollisionQueryOptions& options, CollisionQueryBuffer& results) {
     requireLive();
@@ -154,6 +168,7 @@ std::optional<CollisionQueryHit> Scene::nearestPoint(const Point& point,double m
 }
 void Scene::claimCamera(Camera* camera,Scene* scene){
     if(!camera || !scene)return;
+    if(auto* registered=animationScene(*camera);registered && registered!=scene)throw std::logic_error("Camera animation belongs to another Scene");
     if(camera->mSceneOwner && camera->mSceneOwner!=scene)throw std::logic_error("Camera is already advanced by another scene");
     camera->mSceneOwner=scene;++scene->mCameras[camera];
 }
@@ -167,11 +182,60 @@ void Scene::setCamera(Camera* camera){
     claimCamera(camera,this);camera->attach();auto* old=mCamera;mCamera=camera;
     if(old){releaseCamera(old,this);old->detach();}
 }
+void Scene::forgetLayerEntry(SpriteLayer* layer){std::erase_if(mLayerEntries,[layer](const LayerEntry& e){return e.layer==layer;});}
+void Scene::rebuildLayerOrder(){
+    if(!mManager)return;SpriteLayer* previous=nullptr;mManager->mFirstLayer=nullptr;
+    auto append=[&](SpriteLayer* l){if(!l||l->mManager!=mManager.get())return;l->mPrevLayer=previous;l->mNextLayer=nullptr;if(previous)previous->mNextLayer=l;else mManager->mFirstLayer=l;previous=l;};
+    for(auto entry:mLayerEntries){if(entry.layer)append(entry.layer);else if(entry.group)for(auto* l:entry.group->mLayers)append(l);}mManager->mLastLayer=previous;
+}
+LayerGroup* Scene::getLayerGroup(int i)const{return i<0||i>=int(mLayerEntries.size())?nullptr:mLayerEntries[i].group;}
+SpriteLayer* Scene::getLayerEntry(int i)const{return i<0||i>=int(mLayerEntries.size())?nullptr:mLayerEntries[i].layer;}
+void Scene::moveLayerGroup(LayerGroup* group,unsigned index){requireLive();if(mAdvancing||mQuerying||mManager->mLayerUpdateDepth)throw std::logic_error("Reorder outside traversal");if(!group||group->mScene!=this||index>=mLayerEntries.size())throw std::invalid_argument("Invalid group order");auto found=std::find_if(mLayerEntries.begin(),mLayerEntries.end(),[group](const LayerEntry& e){return e.group==group;});auto entry=*found;mLayerEntries.erase(found);mLayerEntries.insert(mLayerEntries.begin()+index,entry);rebuildLayerOrder();}
+void Scene::moveLayerEntry(SpriteLayer* l,SpriteLayer* anchor,bool front){
+    requireLive();if(mAdvancing||mQuerying||mManager->mLayerUpdateDepth)throw std::logic_error("Reorder outside traversal");if(anchor==l)return;
+    if(l->mLayerGroup||(anchor&&(anchor->mLayerGroup||anchor->mManager!=mManager.get())))throw std::logic_error("Use group operations for grouped order");
+    auto found=std::find_if(mLayerEntries.begin(),mLayerEntries.end(),[l](const LayerEntry& e){return e.layer==l;});if(found==mLayerEntries.end())throw std::invalid_argument("Layer is not a scene entry");auto entry=*found;mLayerEntries.erase(found);
+    auto target=anchor?std::find_if(mLayerEntries.begin(),mLayerEntries.end(),[anchor](const LayerEntry& e){return e.layer==anchor;}):(front?mLayerEntries.end():mLayerEntries.begin());if(anchor&&front)++target;mLayerEntries.insert(target,entry);rebuildLayerOrder();
+}
+void Scene::addLayerGroup(LayerGroup* group){
+    requireLive();if(!group)throw std::invalid_argument("Expected group");if(group->mScene==this)return;if(group->mScene)throw std::logic_error("Remove group from old scene first");
+    if(mAdvancing||mManager->mLayerUpdateDepth||mQuerying)throw std::logic_error("Attach groups outside traversal");
+    if(group->mCamera&&group->mCamera->mSceneOwner&&group->mCamera->mSceneOwner!=this)throw std::logic_error("Group camera belongs to another scene");
+    // Validate camera and ownership before adopting any leaf.
+    for(auto* l:group->mLayers){if(l->mManager&&l->mManager->mScene)throw std::logic_error("Group child already belongs to a scene");if(l->mCamera&&l->mCamera->mSceneOwner&&l->mCamera->mSceneOwner!=this)throw std::logic_error("Group camera belongs to another scene");}
+    mLayerEntries.reserve(mLayerEntries.size()+group->mLayers.size()+1);mLayerGroups.reserve(mLayerGroups.size()+1);
+#ifdef PDG_USE_CHIPMUNK_PHYSICS
+    SpriteLayer::movePhysicsLayers(group->mLayers,mManager->mSpace);
+    // Borrow destination storage until each child has its actual scene owner.
+    for(auto* l:group->mLayers)l->mDetachedSpace=std::shared_ptr<cpSpace>(mManager->mSpace,[](cpSpace*){});
+    group->mDetachedSpace.reset();
+#endif
+    for(auto* l:group->mLayers){l->mLayerGroup=nullptr;addLayer(l);l->mLayerGroup=group;}
+    for(auto* l:group->mLayers)forgetLayerEntry(l);
+    group->mScene=this;claimCamera(group->mCamera,this);group->addRef();mLayerGroups.push_back(group);mLayerEntries.push_back({nullptr,group});rebuildLayerOrder();
+}
+LayerGroup* Scene::createLayerGroup(){requireLive();auto group=std::make_unique<LayerGroup>();addLayerGroup(group.get());return group.release();}
+void Scene::removeLayerGroup(LayerGroup* group){
+    requireLive();if(!group||group->mScene!=this)throw std::invalid_argument("Group is not in scene");
+    if(mAdvancing||mManager->mLayerUpdateDepth||mQuerying)throw std::logic_error("Detach groups outside traversal");
+#ifdef PDG_USE_CHIPMUNK_PHYSICS
+    auto storage=std::shared_ptr<cpSpace>(cpSpaceNew(),cpSpaceFree);
+    SpriteLayer::movePhysicsLayers(group->mLayers,storage.get()); // validates all links before moving anything
+    group->mDetachedSpace=storage;for(auto* l:group->mLayers)l->mDetachedSpace=storage;
+#endif
+    for(auto* l:group->mLayers){releaseCamera(l->mCamera,this);mManager->removeLayer(l);forgetLayerEntry(l);}mHistory.clear();
+    releaseCamera(group->mCamera,this);group->mScene=nullptr;std::erase(mLayerGroups,group);std::erase_if(mLayerEntries,[group](const LayerEntry& e){return e.group==group;});rebuildLayerOrder(); // transfer the scene reference to the caller
+}
+void Scene::disposeLayerGroup(LayerGroup* group){requireLive();if(mAdvancing||mQuerying||mManager->mLayerUpdateDepth)throw std::logic_error("Dispose groups outside traversal");if(!group||group->mScene!=this)throw std::invalid_argument("Group is not in scene");group->dispose();removeLayerGroup(group);group->release();}
 void Scene::addLayer(SpriteLayer* layer){
     if(mQuerying)throw std::logic_error("Cannot change scene membership in a query predicate");
     requireLive();if(!layer)throw std::invalid_argument("Expected a layer");
+    if(layer->mLayerGroup)throw std::logic_error("Layer belongs to a group");
     if(layer->mManager==mManager.get())return;
     if(mAdvancing || (layer->mManager && layer->mManager->mLayerUpdateDepth))throw std::logic_error("Attach layers outside scene traversal");
+    std::vector<Sprite*> entering;
+    for(auto* sprite=layer->mFirstSprite;sprite;sprite=sprite->mNextSprite)entering.push_back(sprite);
+    refreshAnimationOwners(entering,this,nullptr,true);
     // Legacy factories create layers in the default scene; adopt them conveniently.
     if(layer->mManager && layer->mManager->mScene)throw std::logic_error("Remove layer from its scene before attaching");
     if(layer->mCamera && layer->mCamera->mSceneOwner && layer->mCamera->mSceneOwner!=this)throw std::logic_error("Layer camera belongs to another scene");
@@ -180,28 +244,57 @@ void Scene::addLayer(SpriteLayer* layer){
 #endif
     if(layer->mManager)layer->mManager->removeLayer(layer);
     mManager->addLayer(layer);claimCamera(layer->mCamera,this);
+#ifdef PDG_USE_CHIPMUNK_PHYSICS
+    layer->mDetachedSpace.reset();
+#endif
+    mLayerEntries.push_back({layer,nullptr});
     mHistory.clear();
 }
 void Scene::removeLayer(SpriteLayer* layer){
     if(mQuerying)throw std::logic_error("Cannot change scene membership in a query predicate");
     requireLive();if(!layer || layer->mManager!=mManager.get())throw std::invalid_argument("Layer is not in this scene");
     if(mAdvancing || mManager->mLayerUpdateDepth)throw std::logic_error("Detach layers outside scene traversal");
+    if(layer->mLayerGroup)throw std::logic_error("Detach through the owning group");
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-    if(!layer->mDetachedSpace)layer->mDetachedSpace=cpSpaceNew();
-    layer->movePhysicsTo(layer->mDetachedSpace);
+    if(!layer->mDetachedSpace)layer->mDetachedSpace=std::shared_ptr<cpSpace>(cpSpaceNew(),cpSpaceFree);
+    layer->movePhysicsTo(layer->mDetachedSpace.get());
 #endif
-    releaseCamera(layer->mCamera,this);mManager->removeLayer(layer);mHistory.clear();
+    releaseCamera(layer->mCamera,this);mManager->removeLayer(layer);forgetLayerEntry(layer);mHistory.clear();
 }
 void Scene::disposeLayer(SpriteLayer* layer){requireLive();if(mQuerying)throw std::logic_error("Cannot dispose a layer in a query predicate");if(!layer || layer->mManager!=mManager.get())throw std::invalid_argument("Layer is not in this scene");SpriteManager::cleanupLayer(layer);}
-SpriteLayer* Scene::createSpriteLayer(){requireLive();if(mQuerying)throw std::logic_error("Cannot create layers in a query predicate");auto* layer=SpriteManager::createSpriteLayer();mManager->addLayer(layer);return layer;}
+SpriteLayer* Scene::createSpriteLayer(){requireLive();if(mQuerying)throw std::logic_error("Cannot create layers in a query predicate");auto* layer=SpriteManager::createSpriteLayer();mManager->addLayer(layer);mLayerEntries.push_back({layer,nullptr});return layer;}
 #ifndef PDG_NO_GUI
-SpriteLayer* Scene::createSpriteLayer(Port* port){requireLive();if(mQuerying)throw std::logic_error("Cannot create layers in a query predicate");auto* layer=SpriteManager::createSpriteLayer(port);mManager->addLayer(layer);return layer;}
+SpriteLayer* Scene::createSpriteLayer(Port* port){requireLive();if(mQuerying)throw std::logic_error("Cannot create layers in a query predicate");auto* layer=SpriteManager::createSpriteLayer(port);mManager->addLayer(layer);mLayerEntries.push_back({layer,nullptr});return layer;}
 #endif
 int Scene::getLayerCount()const{if(!mManager)return 0;int n=0;for(auto* l=mManager->mFirstLayer;l;l=l->mNextLayer)++n;return n;}
 SpriteLayer* Scene::getLayer(int index)const{if(index<0||!mManager)return nullptr;auto* l=mManager->mFirstLayer;while(l && index--)l=l->mNextLayer;return l;}
-void Scene::pause(){requireLive();if(!mPaused){mFrozenAlpha=getInterpolationAlpha();mPaused=true;if(mFixedStep)mAccumulator=std::fmod(mAccumulator,mFixedStep);}}
-void Scene::resume(){requireLive();mPaused=false;mLastHost=now();}
-void Scene::setTimeScale(double scale){requireLive();nonnegative(scale);if(!scale && mScale)mFrozenAlpha=getInterpolationAlpha();mScale=scale;mLastHost=now();}
+void Scene::pause(){requireLive();if(!mPaused){mFrozenAlpha=getInterpolationAlpha();mPaused=true;if(mFixedStep)mAccumulator=std::fmod(mAccumulator,mFixedStep);
+#ifndef PDG_NO_SOUND
+SoundManager::sceneChanged(this);
+#endif
+}}
+void Scene::resume(){requireLive();mPaused=false;mLastHost=now();
+#ifndef PDG_NO_SOUND
+SoundManager::sceneChanged(this);
+#endif
+}
+Scene& Scene::setAudioListener(const Point& point) {requireLive();auto p=mAudioProfile;p.listener=point;if(p.stereoPair)++p.revision;p.stereoPair=false;p.validate();mAudioProfile=p;return *this;}
+Scene& Scene::importAudioSettings(const std::string& json) {
+    if(mDisposed)throw std::logic_error("disposed Scene cannot change its audio profile");
+    auto profile=SoundSpatialProfile::importDefinition(json);profile.revision=mAudioProfile.revision+1;mAudioProfile=profile;return *this;
+}
+Scene& Scene::resetAudioMotionHistory(){requireLive();++mAudioProfile.revision;return *this;}
+Scene& Scene::setAudioStereoListeners(const Point& left,const Point& right) {requireLive();auto p=mAudioProfile;p.left=left;p.right=right;if(!p.stereoPair)++p.revision;p.stereoPair=true;p.validate();mAudioProfile=p;return *this;}
+Scene& Scene::setAudioScale(double scale) {requireLive();auto p=mAudioProfile;p.unitsPerMeter=scale;p.validate();++p.revision;mAudioProfile=p;return *this;}
+Scene& Scene::setAudioOrientation(double radians) {requireLive();auto p=mAudioProfile;p.orientation=radians;p.validate();++p.revision;mAudioProfile=p;return *this;}
+Scene& Scene::setAudioDistances(double reference,double maximum,double pan) {requireLive();auto p=mAudioProfile;p.referenceDistance=reference;p.maximumDistance=maximum;p.panDistance=pan;p.validate();++p.revision;mAudioProfile=p;return *this;}
+Scene& Scene::setAudioDoppler(double strength,double speed,double maximum,double smoothing) {requireLive();auto p=mAudioProfile;p.dopplerStrength=strength;p.propagationSpeed=speed;p.maximumPitchRatio=maximum;p.smoothingSeconds=smoothing;p.validate();++p.revision;mAudioProfile=p;return *this;}
+void Scene::setTimeScale(double scale){requireLive();nonnegative(scale);if(!scale && mScale)mFrozenAlpha=getInterpolationAlpha();mScale=scale;mLastHost=now();
+#ifndef PDG_NO_SOUND
+    SoundManager::sceneChanged(this);
+#endif
+}
+void Scene::setPhysicsSolverBudget(double milliseconds){requireLive();nonnegative(milliseconds);if(mAdvancing)throw std::logic_error("Change solver budget outside updates");mPhysicsSolverBudget=milliseconds;}
 void Scene::setFixedStep(double seconds){requireLive();nonnegative(seconds);if(mAdvancing)throw std::logic_error("Change fixed step outside updates");mFixedStep=seconds;mAccumulator=0;mHistory.clear();}
 void Scene::setInterpolation(bool enabled){requireLive();mInterpolate=enabled;mHistory.clear();}
 void Scene::setManual(bool manual){requireLive();mManual=manual;mLastHost=now();}
@@ -247,6 +340,120 @@ SpatialTransform Scene::presentationTransform(Sprite* sprite)const{
     auto shown=SpatialTransform::fromTRS(mix(a.x,b.x),mix(a.y,b.y),a.angle+std::remainder(b.angle-a.angle,2*std::acos(-1.0))*alpha,mix(a.sx,b.sx),mix(a.sy,b.sy));
     return SpatialTransform::compose(shown,current.inverse());
 }
+bool Scene::hasAnimationOwner(const AnimatedBase& a) {
+    return dynamic_cast<const Sprite*>(&a) || (dynamic_cast<const Part*>(&a) && static_cast<const Part&>(a).getSprite()) || (dynamic_cast<const Camera*>(&a) && static_cast<const Camera&>(a).mSceneOwner) || (dynamic_cast<const Particle*>(&a) && static_cast<const Particle&>(a).getLayer()) || (dynamic_cast<const ParticleEmitter*>(&a) && static_cast<const ParticleEmitter&>(a).getLayer()) || dynamic_cast<const IKTarget*>(&a)
+        || dynamic_cast<const Bone*>(&a)
+#ifndef PDG_NO_SOUND
+        || (dynamic_cast<const SoundGroup*>(&a) && static_cast<const SoundGroup&>(a).getClock()!=soundClock_Manual) || (dynamic_cast<const SoundEmitter*>(&a) && static_cast<const SoundEmitter&>(a).getClock()!=soundClock_Manual)
+#endif
+        ;
+}
+Scene* Scene::intrinsicAnimationScene(const AnimatedBase& a) {
+    auto spriteScene=[](Sprite* s){return s?findSceneForLayer(s->getLayer()):nullptr;};
+    if(auto* s=dynamic_cast<const Sprite*>(&a))return spriteScene(const_cast<Sprite*>(s));
+    if(auto* p=dynamic_cast<const Part*>(&a))return spriteScene(p->getSprite());
+    if(auto* b=dynamic_cast<const Bone*>(&a))return spriteScene(b->getSprite());
+    if(auto* ik=dynamic_cast<const IKTarget*>(&a))return ik->animationPart()?spriteScene(ik->animationPart()->getSprite()):nullptr;
+    if(auto* c=dynamic_cast<const Camera*>(&a))return c->mSceneOwner;
+    if(auto* p=dynamic_cast<const Particle*>(&a))return findSceneForLayer(p->getLayer());
+    if(auto* p=dynamic_cast<const ParticleEmitter*>(&a))return findSceneForLayer(p->getLayer());
+#ifndef PDG_NO_SOUND
+    if(auto* g=dynamic_cast<const SoundGroup*>(&a))return g->getScene();
+    if(auto* e=dynamic_cast<const SoundEmitter*>(&a))return e->getScene();
+#endif
+    return nullptr;
+}
+Scene* Scene::animationScene(const AnimatedBase& animated) {
+    if(hasAnimationOwner(animated))return intrinsicAnimationScene(animated);
+    for(auto* scene:scenes())for(const auto& weak:scene->mSceneAnimated)
+        if(auto life=weak.lock();life && *life==&animated)return scene;
+    return nullptr;
+}
+void Scene::refreshAnimationOwners(const std::vector<Sprite*>& moving,Scene* destination,Troupe* transferring,bool validateOnly) {
+    auto moved=[&](Sprite* sprite){
+        for(auto* current=sprite;current;) {
+            if(std::find(moving.begin(),moving.end(),current)!=moving.end())return true;
+            auto* mount=current->getAttachmentPart();current=mount?mount->getSprite():nullptr;
+        }
+        return false;
+    };
+    std::set<Sprite*> visitedSprites;
+    std::map<AnimatedBase*,Scene*> owners;
+    std::map<Scene*,std::vector<std::weak_ptr<AnimatedBase*>>> next;
+    auto claim=[&](AnimatedBase* target,Scene* scene){
+        if(!scene)return;
+        auto [it,inserted]=owners.emplace(target,scene);
+        if(!inserted && it->second!=scene)throw std::logic_error("An Animated object cannot use two Scene clocks; use separate animated attributes");
+        if(inserted)next[scene].push_back(target->animationLifetime());
+    };
+    for(auto* scene:scenes()) {
+        if(scene->mDisposed)continue;
+        std::erase_if(scene->mExplicitAnimated,[](const auto& weak){auto life=weak.lock();return !life || !*life;});
+        for(const auto& weak:scene->mExplicitAnimated)if(auto life=weak.lock();life && *life) {
+            if(!hasAnimationOwner(**life))claim(*life,scene);
+            else if(intrinsicAnimationScene(**life)!=scene)throw std::logic_error("Animated registration conflicts with its current owner Scene");
+        }
+        for(auto* layer=scene->mManager->mFirstLayer;layer;layer=layer->mNextLayer) {
+            for(auto* sprite=layer->mFirstSprite;sprite;sprite=sprite->mNextSprite) {
+                visitedSprites.insert(sprite);
+                std::vector<AnimatedBase*> targets;
+                for(const auto& name:sprite->getPartNames())if(auto* drawing=sprite->findPart(name)->animationDrawing())drawing->collectAnimated(targets);
+                for(auto* target:targets)claim(target,moved(sprite)?destination:scene);
+            }
+            for(auto* troupe:layer->mTroupes) {
+                auto* owner=(troupe==transferring || (transferring && troupe->mTransferring))?destination:scene;
+                claim(troupe,owner);
+                for(auto* member:troupe->animationTargets()) {
+                    if(!hasAnimationOwner(*member))claim(member,owner);
+                    else if(!validateOnly && intrinsicAnimationScene(*member)!=owner)
+                        throw std::logic_error("Troupe member belongs to another Scene");
+                }
+            }
+        }
+    }
+    // Detached/legacy sprites are outside scenes(), but their Drawings still
+    // need validation before entering a destination Scene.
+    auto pending=moving;
+    for(size_t i=0;i<pending.size();++i) {
+        auto* sprite=pending[i];
+        for(const auto& name:sprite->getPartNames()) {
+            auto* part=sprite->findPart(name);
+            if(!visitedSprites.count(sprite))if(auto* drawing=part->animationDrawing()) {
+                std::vector<AnimatedBase*> targets;drawing->collectAnimated(targets);
+                for(auto* target:targets)claim(target,destination);
+            }
+            if(auto* attached=part->getAttachedSprite())
+                if(std::find(pending.begin(),pending.end(),attached)==pending.end())pending.push_back(attached);
+        }
+    }
+    if(validateOnly)return;
+    for(auto* scene:scenes()) {
+        auto& entries=next[scene];
+        std::stable_partition(entries.begin(),entries.end(),[](const auto& weak){auto life=weak.lock();return life && *life && (*life)->isTroupe();});
+        scene->mSceneAnimated=std::move(entries);
+    }
+}
+Scene& Scene::addAnimated(AnimatedBase& animated) {
+    requireLive();
+    // Objects with an existing update owner must continue through that owner.
+    if(hasAnimationOwner(animated))
+        throw std::invalid_argument("Register standalone Animated objects; attach Scene-owned objects through their owner");
+    for(const auto& weak:mExplicitAnimated)if(auto life=weak.lock();life && *life==&animated)return *this;
+    mExplicitAnimated.push_back(animated.animationLifetime());
+    try { refreshAnimationOwners(); }catch(...) {mExplicitAnimated.pop_back();throw;}
+#ifndef PDG_NO_SOUND
+    SoundManager::sceneChanged(this);
+#endif
+    return *this;
+}
+Scene& Scene::removeAnimated(AnimatedBase& animated) {
+    requireLive();std::erase_if(mExplicitAnimated,[&](const auto& weak){auto life=weak.lock();return !life || !*life || *life==&animated;});
+    refreshAnimationOwners();
+#ifndef PDG_NO_SOUND
+    SoundManager::sceneChanged(this);
+#endif
+    return *this;
+}
 void Scene::step(double seconds){
     const auto limit=mTimerOrder;mTime+=seconds;++mTick;
     std::vector<std::shared_ptr<Timer>> due;
@@ -260,15 +467,25 @@ void Scene::step(double seconds){
         postEvent(eventType_Timer,&info);
     }
     if(mDisposed)return;
+    refreshAnimationOwners();
+    const auto animations=mSceneAnimated;
+    for(const auto& weak:animations)if(!mDisposed)if(auto life=weak.lock();life && *life && animationScene(**life)==this) {
+        auto lease=(*life)->animationUpdateLease();(*life)->animate(seconds);
+    }
+    if(mDisposed)return;
     if(mInterpolate)capture(true);
     mManager->advance(seconds*1000);
     if(mDisposed)return;
     if(mInterpolate)capture(false);
     std::vector<Camera*> cameras;for(auto& [c,count]:mCameras){c->addRef();cameras.push_back(c);}
     for(auto* c:cameras){if(!mDisposed && c->mSceneOwner==this)c->animate(seconds);c->release();}
+#ifndef PDG_NO_SOUND
+    if (!mDisposed) SoundManager::advanceSceneAudio(this,seconds);
+#endif
 }
 void Scene::advance(double seconds){
     requireLive();nonnegative(seconds);if(mAdvancing || mQuerying)throw std::logic_error("Scene update cannot reenter or run in a query predicate");if(mPaused||!mScale)return;
+    detail::JointSolverBudget solverBudget(mPhysicsSolverBudget);
     mAdvancing=true;
     try{
         double admitted=std::min(seconds,.25);mDropped+=(seconds-admitted)*mScale;
@@ -285,46 +502,57 @@ void Scene::advanceAll(){
     for(std::size_t i=0;i<snapshot.size();++i)if(retained[i])snapshot[i]->release();
 }
 std::vector<SpriteLayer*> Scene::layersInDrawOrder(){std::vector<SpriteLayer*> result;for(auto* s:scenes())for(auto* l=s->mManager->mFirstLayer;l;l=l->mNextLayer)result.push_back(l);return result;}
+Scene* Scene::findSceneForLayer(SpriteLayer* layer) { if (!layer) return nullptr; for (auto* scene:scenes()) if (layer->mManager==scene->mManager.get()) return scene; return nullptr; }
 void Scene::disposeAll(){auto snapshot=scenes();for(auto* s:snapshot)s->dispose();}
 SpriteLayer* Scene::findLayer(long id){for(auto* s:scenes())for(auto* l=s->mManager->mFirstLayer;l;l=l->mNextLayer)if(l->layerId==id)return l;return nullptr;}
-void Scene::dispatch(EventEmitter* emitter,long type,void* data){
+bool Scene::dispatch(EventEmitter* emitter,long type,void* data){
+#ifndef PDG_NO_GUI
+    if(type==eventType_MouseDown || type==eventType_MouseUp || type==eventType_MouseMove ||
+       type==eventType_MouseEnter || type==eventType_MouseLeave)
+        return SpriteManager::dispatchPointer(emitter,type,data,true);
+#endif
     auto snapshot=scenes();std::vector<bool> retained;for(auto* s:snapshot){retained.push_back(s->refs>0);if(retained.back())s->addRef();}
     for(auto* s:snapshot){if(!s->mDisposed)s->mManager->handleEvent(emitter,type,data);s->finishDisposal();}
     for(std::size_t i=0;i<snapshot.size();++i)if(retained[i])snapshot[i]->release();
+    return false;
 }
-void Scene::dispose(){if(mDisposed)return;if(mQuerying)throw std::logic_error("Cannot dispose a scene in a query predicate");mDisposed=true;mQueryResults.clear();if(mQueryBuffer)mQueryBuffer->clear();std::erase(scenes(),this);cancelAllTimers();mSubscriptions.clear();finishDisposal();}
+void Scene::dispose(){if(mDisposed)return;if(mQuerying)throw std::logic_error("Cannot dispose a scene in a query predicate");mDisposed=true;
+#ifndef PDG_NO_SOUND
+SoundManager::sceneChanged(this);
+#endif
+mQueryResults.clear();if(mQueryBuffer)mQueryBuffer->clear();std::erase(scenes(),this);cancelAllTimers();mSubscriptions.clear();finishDisposal();}
 void Scene::finishDisposal(){
     if(!mDisposed || mAdvancing || mEventDepth || !mManager || mManager->mLayerUpdateDepth)return;
+    mExplicitAnimated.clear();mSceneAnimated.clear();
     clear();
     while(mManager->mFirstLayer)SpriteManager::cleanupLayer(mManager->mFirstLayer);
+    for(auto* group:mLayerGroups){releaseCamera(group->mCamera,this);group->mScene=nullptr;group->release();}mLayerGroups.clear();mLayerEntries.clear();
     if(mCamera){auto* camera=mCamera;mCamera=nullptr;releaseCamera(camera,this);camera->detach();}
     mHistory.clear();mManager.reset();
 }
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-void SpriteLayer::movePhysicsTo(cpSpace* destination){
-    if(!mUseChipmunkPhysics)return;
-    auto* source=getSpace();if(source==destination)return;
-    if(cpSpaceIsLocked(source)||cpSpaceIsLocked(destination))throw std::logic_error("Move layers outside locked physics worlds");
-    std::set<cpBody*> bodies;
-    for(auto* s=mFirstSprite;s;s=s->mNextSprite){
-        if(s->physics!=PhysicsBody::NoPhysics)if(auto* b=static_cast<cpBody*>(s->physics->nativeBody()))bodies.insert(b);
-        for(auto* part:s->mParts)if(part->physics!=PhysicsBody::NoPhysics)if(auto* b=static_cast<cpBody*>(part->physics->nativeBody()))bodies.insert(b);
-#ifdef PDG_SPRITER_SUPPORT
-        if(s->mAnimationPhysics)for(std::uint32_t i=0;i<s->mAnimationPhysics->definition().bodies.size();++i)if(auto* b=s->mAnimationPhysics->body(i))bodies.insert(b);
-#endif
+void SpriteLayer::movePhysicsTo(cpSpace* destination){movePhysicsLayers({this},destination);}
+void SpriteLayer::movePhysicsLayers(const std::vector<SpriteLayer*>& layers,cpSpace* destination){
+    if(cpSpaceIsLocked(destination))throw std::logic_error("Move layers outside locked physics worlds");
+    std::set<cpSpace*> sources;std::set<cpBody*> bodies;
+    for(auto* layer:layers){if(!layer->mUseChipmunkPhysics)continue;auto* source=layer->getSpace();if(cpSpaceIsLocked(source))throw std::logic_error("Move layers outside locked physics worlds");sources.insert(source);
+        for(auto* s=layer->mFirstSprite;s;s=s->mNextSprite){
+            if(s->physics!=PhysicsBody::NoPhysics)if(auto* body=static_cast<cpBody*>(s->physics->nativeBody()))bodies.insert(body);
+            for(auto* part:s->mParts)if(part->physics!=PhysicsBody::NoPhysics)if(auto* body=static_cast<cpBody*>(part->physics->nativeBody()))bodies.insert(body);
+            if(s->mRigPhysics)for(std::uint32_t i=0;i<s->mRigPhysics->definition().bodies.size();++i)if(auto* body=s->mRigPhysics->body(i))bodies.insert(body);
+        }
+        for(auto* particle:layer->mParticles)if(particle->physics.isPresent())if(auto* body=static_cast<cpBody*>(particle->physics->nativeBody()))bodies.insert(body);
     }
-    for(auto* p:mParticles)if(p->physics.isPresent())if(auto* b=static_cast<cpBody*>(p->physics->nativeBody()))bodies.insert(b);
+    if(sources.empty()||(sources.size()==1&&*sources.begin()==destination))return;
     std::set<cpConstraint*> joints;std::set<cpShape*> shapes;
-    for(auto* b:bodies){cpBodyEachConstraint(b,[](cpBody*,cpConstraint* c,void* data){static_cast<std::set<cpConstraint*>*>(data)->insert(c);},&joints);cpBodyEachShape(b,[](cpBody*,cpShape* s,void* data){static_cast<std::set<cpShape*>*>(data)->insert(s);},&shapes);}
-    for(auto* c:joints)if(!bodies.contains(cpConstraintGetBodyA(c))||!bodies.contains(cpConstraintGetBodyB(c)))throw std::logic_error("Disconnect cross-layer/world constraints before detaching");
-    for(auto* c:joints)if(cpSpaceContainsConstraint(source,c))cpSpaceRemoveConstraint(source,c);
-    for(auto* shape:shapes)if(cpSpaceContainsShape(source,shape))cpSpaceRemoveShape(source,shape);
-    for(auto* b:bodies)if(cpSpaceContainsBody(source,b)){cpSpaceRemoveBody(source,b);cpSpaceAddBody(destination,b);}
+    for(auto* body:bodies){cpBodyEachConstraint(body,[](cpBody*,cpConstraint* c,void* data){static_cast<std::set<cpConstraint*>*>(data)->insert(c);},&joints);cpBodyEachShape(body,[](cpBody*,cpShape* shape,void* data){static_cast<std::set<cpShape*>*>(data)->insert(shape);},&shapes);}
+    for(auto* joint:joints)if(!bodies.contains(cpConstraintGetBodyA(joint))||!bodies.contains(cpConstraintGetBodyB(joint)))throw std::logic_error("Disconnect constraints crossing the transferred layer/group boundary");
+    for(auto* source:sources){for(auto* joint:joints)if(cpSpaceContainsConstraint(source,joint))cpSpaceRemoveConstraint(source,joint);for(auto* shape:shapes)if(cpSpaceContainsShape(source,shape))cpSpaceRemoveShape(source,shape);}
+    for(auto* body:bodies){auto* source=cpBodyGetSpace(body);if(source!=destination){if(source)cpSpaceRemoveBody(source,body);cpSpaceAddBody(destination,body);}}
     for(auto* shape:shapes)cpSpaceAddShape(destination,shape);
-    for(auto* c:joints)cpSpaceAddConstraint(destination,c);
-#ifdef PDG_SPRITER_SUPPORT
-    for(auto* s=mFirstSprite;s;s=s->mNextSprite)if(s->mAnimationPhysics)s->mAnimationPhysics->adoptMovedSpace(destination);
-#endif
+    for(auto* joint:joints)cpSpaceAddConstraint(destination,joint);
+    for(auto* layer:layers)for(auto* s=layer->mFirstSprite;s;s=s->mNextSprite)if(s->mRigPhysics)s->mRigPhysics->adoptMovedSpace(destination);
 }
+
 #endif
 }

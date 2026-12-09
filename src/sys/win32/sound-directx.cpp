@@ -29,6 +29,7 @@
 
 
 #include "pdg_project.h"
+#ifndef PDG_NO_SOUND
 
 #ifndef PDG_NO_SOUND
 
@@ -37,6 +38,7 @@
 #include <dshow.h>
 #undef THIS // eliminate warning about Windows duplicate Macro
 #include "sound-directx.h"
+#include "sound-portable.h"
 #include "sound-mgr-directx.h"
 #include "pdg/framework.h"
 #include <stdio.h>
@@ -96,7 +98,8 @@ SoundDirectX::SoundDirectX(SoundManager* sndMgr, const char* soundName, const ch
 #ifndef NO_SOUND
     SOUND_DEBUG_ONLY( OS::_DOUT("Sound::__ct [%s]", mRealFilename.c_str()); )
 	DEBUG_ASSERT(mSndMgr != 0, "mSndMgr is NULL!");
-	setupDXStuff();
+	bindSoundManager(mSndMgr);
+    setupDXStuff();
 #endif
 }
 
@@ -118,7 +121,8 @@ SoundDirectX::SoundDirectX(SoundDirectX* snd)
 #ifndef NO_SOUND
     SOUND_DEBUG_ONLY( OS::_DOUT("Sound::__ct copy [%s]", mRealFilename.c_str()); )
 	DEBUG_ASSERT(mSndMgr != 0, "mSndMgr is NULL!");
-	setupDXStuff();
+	bindSoundManager(mSndMgr);
+    setupDXStuff();
 	if (snd->mTempFilename) {
 		// the original was allocated from data and created a temporary file
 		// the original will delete that temporary file, but we do need to addRef 
@@ -166,28 +170,33 @@ SoundDirectX::~SoundDirectX()
 #endif
 }
 
-void SoundDirectX::play(float vol, int32 offsetX, float pitch, ms_time fromMs, ms_delta lenMs) {
+Sound& SoundDirectX::play(float vol, int32 offsetX, float pitch, double fromSeconds, double lengthSeconds) {
+        const ms_time fromMs = soundSecondsToMilliseconds(fromSeconds, false);
+        validateSoundSeconds(lengthSeconds, true);
+        const ms_delta lenMs = lengthSeconds < 0 ? -1 : soundSecondsToMilliseconds(lengthSeconds, false);
+
 #ifndef NO_SOUND
 	SOUND_DEBUG_ONLY( OS::_DOUT("Sound::play [%p]", this); )
-	SoundDirectX* snd = new SoundDirectX(this);
-	snd->setVolume(vol).setOffsetX(offsetX).setPitch(pitch).skipTo(fromMs);
+	if (lengthSeconds==0) return *this;
+    SoundDirectX* snd = new SoundDirectX(this);
+    snd->copySoundConfiguration(*this);
+	snd->setVolume(vol).setOffsetX(offsetX).setPitch(pitch).skipTo(fromSeconds);
 	snd->dieAt( (lenMs > 0) ? OS::getMilliseconds() + fromMs + lenMs : -1 );
 	snd->start();
 #endif
+
+        return *this;
 }
 
-void SoundDirectX::start()
+Sound& SoundDirectX::start()
 {
+    applyPlaybackRate(getEffectivePlaybackRate()>0?getEffectivePlaybackRate():mPlaybackRate);
+    if (!beginVoice(mDieAt==0)) return *this;
 #ifndef NO_SOUND
-	if(!mLoadedOk) return;
+	if(!mLoadedOk) return *this;
 
 	SOUND_DEBUG_ONLY( OS::_DOUT("Sound::start [%s]", mRealFilename.c_str()); )
 	mPaused = false;
-	if(mSndMgr && mSndMgr->isMuted())
-	{
-		SOUND_DEBUG_ONLY( OS::_DOUT("NOT Playing sound: Muted. [%s]", mRealFilename.c_str()); )
-		return; // Don't play if we are muted or the sound didn't load
-	}
 
 	// Re-seek the graph to the beginning
     if(mpMediaSeeking)
@@ -217,12 +226,16 @@ void SoundDirectX::start()
 	}
 
 #endif
+
+        return *this;
 }
 
-void SoundDirectX::stop()
+Sound& SoundDirectX::stop()
 {
+    cancelSoundControls();
+    endVoice();
 #ifndef NO_SOUND
-	if(!mLoadedOk) return;
+	if(!mLoadedOk) return *this;
 
     SOUND_DEBUG_ONLY( OS::_DOUT("Sound::stop [%s]", mRealFilename.c_str()); )
 	mPaused = false;
@@ -239,13 +252,16 @@ void SoundDirectX::stop()
 		mPlaying = false;
 	}
 #endif
+
+        return *this;
 }
 
 // pauses playback
-void    SoundDirectX::pause()
+Sound& SoundDirectX::pause()
 {
+    if (!mUpdatingPause) { if (!mVoiceActive) return *this; mCallerPaused=true; reconcileVoicePause(); return *this; }
 #ifndef NO_SOUND
-	if(!mLoadedOk) return;
+	if(!mLoadedOk) return *this;
 
 	SOUND_DEBUG_ONLY( OS::_DOUT("Sound::pause [%s]", mRealFilename.c_str()); )
     // Stop playback
@@ -259,18 +275,17 @@ void    SoundDirectX::pause()
 		}
 	}
 #endif //NO_SOUND
+
+        return *this;
 }
 
 // resumes playback after pausing
-void    SoundDirectX::resume()
+Sound& SoundDirectX::resume()
 {
+    if (!mUpdatingPause) { if (!mVoiceActive) return *this; mCallerPaused=false; reconcileVoicePause(); return *this; }
 #ifndef NO_SOUND
-	if(!mLoadedOk) return;
+	if(!mLoadedOk) return *this;
 
-	if(mSndMgr && mSndMgr->isMuted())
-	{
-		return; // Don't play if we are muted
-	}
     SOUND_DEBUG_ONLY( OS::_DOUT("Sound::resume [%s]", mRealFilename.c_str()); )
 
 	// Start playback
@@ -284,83 +299,83 @@ void    SoundDirectX::resume()
 		}
 	}
 #endif //NO_SOUND
+
+        return *this;
 }
 
 // set pitch for this sound only
+void SoundDirectX::applyPlaybackRate(float rate) {
+    if(rate!=1)throw std::logic_error("pitch-preserving rate processing is unavailable for this legacy DirectShow codec; use a portable PCM resource");
+}
 Sound& SoundDirectX::setPitch(float pitchOffset)
 {
-	return *this;
-}
+        if (!std::isfinite(pitchOffset)) throw std::invalid_argument("pitch must be finite");
+        if (pitchOffset!=0) throw std::runtime_error("duration-preserving Windows pitch processor is not initialized");
+        soundPitchEdited(pitchOffset);
+        return *this;
+	}
 
 // change the pitch level over time
-void SoundDirectX::changePitch(float targetOffset, ms_delta msDuration, EasingFunc easing)
+Sound& SoundDirectX::changePitch(float targetOffset, double durationSeconds, EasingFunc easing)
 {
-}
+        return scheduleSoundPitch(targetOffset, durationSeconds, easing);
+	}
 
 // set the X offset from the center of the screen for this sound only
 Sound& SoundDirectX::setOffsetX(int32 offsetX)
 {
-	long width = 1000;
-  #ifndef PDG_NO_GUI
-	Port* port = GraphicsManager::instance().getMainPort();
-	if (port) {
-		width = port->getDrawingArea().width();
+        return setPan(offsetToPan(offsetX));
 	}
-  #endif
-	long pan = (5000L * offsetX)/width;
-	if (pan < -10000L) pan = -10000L;
-	if (pan > 10000L) pan = 10000L;
-    if (mpBasicAudio)
-    {
-		SOUND_DEBUG_ONLY( OS::_DOUT("Sound::setOffsetX [%p] [%ld] setting pan to [%ld]", this, offsetX, pan) );
-        HRESULT hr = mpBasicAudio->put_Balance(pan);
-		if(FAILED(hr))
-		{
-			DEBUG_ONLY( OS::_DOUT("SOUND Error: Failed to put_Balance for sound. %s", os_getPlatformErrorMessage(hr)); )
-		}
-    }
-	return *this;
+
+Sound& SoundDirectX::setPan(float pan) {
+    soundPanEdited(pan);
+#ifndef NO_SOUND
+    if (mpBasicAudio) mpBasicAudio->put_Balance(static_cast<long>(mPan*10000));
+#endif
+    return *this;
 }
 
 // change the X offset from the center of the screen over time
-void SoundDirectX::changeOffsetX(int32 targetOffset, ms_delta msDuration, EasingFunc easing)
+Sound& SoundDirectX::changeOffsetX(int32 targetOffset, double durationSeconds, EasingFunc easing)
 {
-}
+        return changePan(offsetToPan(targetOffset), durationSeconds, easing);
+	}
 
 
  // Fade to zero volume and stop over the course of fadeMs milliseconds
-void SoundDirectX::fadeOut(ms_delta fadeMs, EasingFunc easing) {
-  	if (mPlaying || mPaused) {
-		changeVolume(0.0f, fadeMs, easing);
-  	} else {
-		setVolume(0.0f);
-  	}
-}
+Sound& SoundDirectX::fadeOut(double durationSeconds, EasingFunc easing) {
+        validateSoundSeconds(durationSeconds);
+        return scheduleSoundVolume(0, durationSeconds, easing, true);
+	}
 
 // Fade in to full volume over fadeMs milliseconds. If the sound was not already playing, start it.
-void SoundDirectX::fadeIn(ms_delta fadeMs, EasingFunc easing) {
-	setVolume(0.0f);
-	changeVolume(1.0f, fadeMs, easing);
-}
+Sound& SoundDirectX::fadeIn(double durationSeconds, EasingFunc easing) {
+        validateSoundSeconds(durationSeconds);
+        const float target=1.0f;
+        setVolume(0);mConfiguredVolume=target;
+        return changeVolume(target, durationSeconds, easing);
+	}
 
 // Fade up or down to reach a new volume level over fadeMs milliseconds. If the sound was not already playing, start it.
-void SoundDirectX::changeVolume(float level, ms_delta fadeMs, EasingFunc easing) {
-	mTargetVolume = level;
-	mStartingVolume = mCurrentVolume;
-	mDeltaVolumePerMs = mCurrentVolume / (float)fadeMs;
-	mStartedFadeMs = OS::getMilliseconds();
-	if (!mPlaying && !mPaused) {
-		start();
+Sound& SoundDirectX::changeVolume(float level, double durationSeconds, EasingFunc easing) {
+        validateSoundSeconds(durationSeconds);
+        if (!std::isfinite(level) || !easing) throw std::invalid_argument("invalid sound fade");
+        if (!mPlaying && !mPaused) start();
+        return scheduleSoundVolume(level, durationSeconds, easing);
 	}
-}
 
 // skip forward (positive value) or backward (negative value) by skipMilliseconds
-Sound& SoundDirectX::skip(ms_delta skipMilleconds) {
+Sound& SoundDirectX::skip(double deltaSeconds) {
+        const ms_delta skipMilleconds = soundSecondsToMilliseconds(deltaSeconds, true);
+
 	return *this;
 }
 
 // skip to a specific point in the sound
-Sound& SoundDirectX::skipTo(ms_time timeMs) {
+Sound& SoundDirectX::skipTo(double positionSeconds) {
+        validateSoundSeconds(positionSeconds, true);
+        const ms_time timeMs = soundSecondsToMilliseconds(std::max(0.0, positionSeconds), false);
+
 	return *this;
 }
 	
@@ -438,49 +453,20 @@ bool SoundDirectX::createFromFile(const char* filename)
 
 // set volume level for this sound only
 // 1.0 is max, 0.0 is silent
-Sound& SoundDirectX::setVolume(float level)
-{
-	mCurrentVolume = level;
+Sound& SoundDirectX::setVolume(float level) {
+    soundVolumeEdited(level); refreshSoundOutput(); return *this;
+}
+void SoundDirectX::applyOutputGain(float gain) {
 #ifndef NO_SOUND
-	if(!mLoadedOk) return *this;
-
-	if(mpBasicAudio)
-	{
-		// Change our volume level range from 0.0 -> 1.0 to 0.1 -> 1.0 since log10(.1)=-1 and log10(1)=0
-		double newVolumeLevel = 0.1f + (level * (1.0f - 0.1f));
-		// Change linear scale to logarithmic decibels
-		double hundrethDecibelVolume = 4000.0*log10(newVolumeLevel);
-		// Check to see if we are at the lowest volume level...if so make it even lower :-)
-		hundrethDecibelVolume = ((long)hundrethDecibelVolume < -3998) ? MAXIMUM_ATTENUATION : hundrethDecibelVolume;
-		// Finally set the volume
-		mpBasicAudio->put_Volume((long)hundrethDecibelVolume);
-	}
+    if (mpBasicAudio) mpBasicAudio->put_Volume(gain<=0?-10000:static_cast<long>(std::max(-10000.0f,2000*std::log10(gain))));
 #endif
-	return *this;
 }
 
 
 void SoundDirectX::idle() 
 {
-	if (mPlaying && !mPaused) {
-		// do volume fading if needed
-		if (mStartedFadeMs) {
-			ms_delta msElapsed = OS::getMilliseconds() - mStartedFadeMs;
-			float newVolume = mStartingVolume + ((float)msElapsed * mDeltaVolumePerMs);
-			if ( ((mDeltaVolumePerMs < 0.0f) && (newVolume < mTargetVolume)) 
-				|| ((mDeltaVolumePerMs > 0.0f) && (newVolume > mTargetVolume)) ) {
-				newVolume = mTargetVolume;
-				mStartedFadeMs = 0;  // done fading
-			}
-			if (newVolume > 1.0f) {
-				newVolume = 1.0f;
-			} else if (newVolume < 0.0f) {
-				newVolume = 0.0f;
-			}
-			setVolume(newVolume);
-		}
+        advanceSoundControls();
 	}
-}
 
 void SoundDirectX::handleGraphEvent(void)
 {
@@ -604,23 +590,31 @@ static std::string getfileext(std::string filename) {
 
 Sound* 
 Sound::createSoundFromData(const char* soundName, char* soundData, long soundDataLen) {
-	std::string extension = getfileext(soundName);
+	if(!soundName || !soundData || soundDataLen<=0 || soundDataLen>256*1024*1024)return nullptr;
+    const std::string filename(soundName);
+    if(filename.ends_with(".ref")){std::string path(soundData,soundDataLen);while(!path.empty() && !path.back())path.pop_back();return createSoundFromFile(path.c_str());}
+    try{auto* sound=createPcmSoundFromData(SoundManager::getSingletonInstance(),std::make_shared<const std::vector<uint8_t>>(soundData,soundData+soundDataLen));sound->setResourceKey(soundName);return sound;}catch(const std::runtime_error&){}
+    std::string extension = getfileext(soundName);
 	SoundDirectX* sndX = new SoundDirectX(SoundManager::getSingletonInstance(), soundName, extension.c_str());
 	if (sndX && !sndX->createFromData(soundData, soundDataLen)) {
 	    delete sndX;
 	    sndX = 0;
 	}
+    if(sndX)sndX->setResourceKey(soundName);
 	return sndX;
 }
 
 Sound* 
 Sound::createSoundFromFile(const char* soundFileName) {
-	std::string extension = getfileext(soundFileName);
+	if(!soundFileName)return nullptr;
+    try{return createPcmSoundFromFile(SoundManager::getSingletonInstance(),soundFileName);}catch(const std::runtime_error&){}
+    std::string extension = getfileext(soundFileName);
 	SoundDirectX* sndX = new SoundDirectX(SoundManager::getSingletonInstance(), soundFileName, extension.c_str());
 	if (sndX && !sndX->createFromFile(soundFileName)) {
 	    delete sndX;
 	    sndX = 0;
 	}
+    if(sndX)sndX->setResourceKey(soundFileName);
 	return sndX;
 }
 
@@ -637,3 +631,4 @@ Sound::createSoundFromFile(const char* soundFileName) {
 
 
 
+#endif // PDG_NO_SOUND

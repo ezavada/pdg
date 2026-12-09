@@ -143,6 +143,26 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> Stagger_Tpl =
             v8::FunctionTemplate::New(isolate, Stagger, v8::Local<v8::Value>(), Stagger_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "stagger").ToLocalChecked(), Stagger_Tpl);
+        v8::Local<v8::Signature> RegisterAnimatedValue_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> RegisterAnimatedValue_Tpl =
+            v8::FunctionTemplate::New(isolate, RegisterAnimatedValue, v8::Local<v8::Value>(), RegisterAnimatedValue_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "registerAnimatedValue").ToLocalChecked(), RegisterAnimatedValue_Tpl);
+        v8::Local<v8::Signature> UnregisterAnimatedValue_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> UnregisterAnimatedValue_Tpl =
+            v8::FunctionTemplate::New(isolate, UnregisterAnimatedValue, v8::Local<v8::Value>(), UnregisterAnimatedValue_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "unregisterAnimatedValue").ToLocalChecked(), UnregisterAnimatedValue_Tpl);
+        v8::Local<v8::Signature> AnimateValueTo_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> AnimateValueTo_Tpl =
+            v8::FunctionTemplate::New(isolate, AnimateValueTo, v8::Local<v8::Value>(), AnimateValueTo_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "animateValueTo").ToLocalChecked(), AnimateValueTo_Tpl);
+        v8::Local<v8::Signature> AnimateValueBy_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> AnimateValueBy_Tpl =
+            v8::FunctionTemplate::New(isolate, AnimateValueBy, v8::Local<v8::Value>(), AnimateValueBy_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "animateValueBy").ToLocalChecked(), AnimateValueBy_Tpl);
+        v8::Local<v8::Signature> StaggerOptions_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> StaggerOptions_Tpl =
+            v8::FunctionTemplate::New(isolate, StaggerOptions, v8::Local<v8::Value>(), StaggerOptions_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "_staggerOptions").ToLocalChecked(), StaggerOptions_Tpl);
         v8::Local<v8::Signature> Mark_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> Mark_Tpl =
             v8::FunctionTemplate::New(isolate, Mark, v8::Local<v8::Value>(), Mark_Sig);
@@ -583,6 +603,12 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> HasContent_Tpl =
             v8::FunctionTemplate::New(isolate, HasContent, v8::Local<v8::Value>(), HasContent_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "hasContent").ToLocalChecked(), HasContent_Tpl);
+#ifndef PDG_NO_SOUND
+        v8::Local<v8::Signature> GetDrawingSoundEmitter_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> GetDrawingSoundEmitter_Tpl =
+            v8::FunctionTemplate::New(isolate, GetDrawingSoundEmitter, v8::Local<v8::Value>(), GetDrawingSoundEmitter_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getDrawingSoundEmitter").ToLocalChecked(), GetDrawingSoundEmitter_Tpl);
+#endif
         v8::Local<v8::Signature> SetOpacity_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> SetOpacity_Tpl =
             v8::FunctionTemplate::New(isolate, SetOpacity, v8::Local<v8::Value>(), SetOpacity_Sig);
@@ -619,10 +645,6 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> GetLayer_Tpl =
             v8::FunctionTemplate::New(isolate, GetLayer, v8::Local<v8::Value>(), GetLayer_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "getLayer").ToLocalChecked(), GetLayer_Tpl);
-        v8::Local<v8::Signature> Animate_Sig = v8::Signature::New(isolate, t);
-        v8::Local<v8::FunctionTemplate> Animate_Tpl =
-            v8::FunctionTemplate::New(isolate, Animate, v8::Local<v8::Value>(), Animate_Sig);
-        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "animate").ToLocalChecked(), Animate_Tpl);
 #ifndef PDG_NO_GUI
         v8::Local<v8::Signature> SetImage_Sig = v8::Signature::New(isolate, t);
         v8::Local<v8::FunctionTemplate> SetImage_Tpl =
@@ -846,6 +868,275 @@ namespace pdg
             }
             double intervalSeconds = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();
             self->stagger(intervalSeconds); { args.GetReturnValue().Set( args.This() ); return; };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void ParticleWrap::RegisterAnimatedValue(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        ParticleWrap* objWrapper = jswrap::ObjectWrap::Unwrap<ParticleWrap>(args.This());
+        Particle* self = dynamic_cast<Particle*>(objWrapper->cppPtr_);
+
+        try
+        {
+            ;
+            if (args.Length() != 3)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 3);
+                return;
+            };
+            if (!args[1 -1]->IsString())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a string  (""name"")");
+                return;
+            }
+            v8::String::Utf8Value name_Str(isolate, args[1 -1]->ToString(isolate->GetCurrentContext()).ToLocalChecked());
+            const char* name = *name_Str;; if (!args[2 -1]->IsFunction())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a function (""getter"")");
+                return;
+            }
+            v8::Local<v8::Function> getter = v8::Local<v8::Function>::Cast(args[2 -1]);; if (!args[3 -1]->IsFunction())
+            {
+                v8_ThrowArgTypeException(isolate, 3, "a function (""setter"")");
+                return;
+            }
+            v8::Local<v8::Function> setter = v8::Local<v8::Function>::Cast(args[3 -1]);;
+            RegisterScriptAnimatedValue(*self,name,getter,setter); { args.GetReturnValue().Set( args.This() ); return; };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void ParticleWrap::UnregisterAnimatedValue(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        ParticleWrap* objWrapper = jswrap::ObjectWrap::Unwrap<ParticleWrap>(args.This());
+        Particle* self = dynamic_cast<Particle*>(objWrapper->cppPtr_);
+
+        try
+        {
+            ;
+            if (args.Length() != 1)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 1);
+                return;
+            };
+            if (!args[1 -1]->IsString())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a string  (""name"")");
+                return;
+            }
+            v8::String::Utf8Value name_Str(isolate, args[1 -1]->ToString(isolate->GetCurrentContext()).ToLocalChecked());
+            const char* name = *name_Str;; self->unregisterAnimatedValue(name); { args.GetReturnValue().Set( args.This() ); return; };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void ParticleWrap::AnimateValueTo(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        ParticleWrap* objWrapper = jswrap::ObjectWrap::Unwrap<ParticleWrap>(args.This());
+        Particle* self = dynamic_cast<Particle*>(objWrapper->cppPtr_);
+
+        try
+        {
+            ;
+            if (args.Length() < 3)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 3, true);
+                return;
+            };
+            if(args.Length()>4)
+            {
+                if (args.Length() != 4)
+                {
+                    v8_ThrowArgCountException(isolate, args.Length(), 4);
+                    return;
+                };
+            }
+            if (!args[1 -1]->IsString())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a string  (""name"")");
+                return;
+            }
+            v8::String::Utf8Value name_Str(isolate, args[1 -1]->ToString(isolate->GetCurrentContext()).ToLocalChecked());
+            const char* name = *name_Str;; if (!args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""value"")");
+                return;
+            }
+            double value = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (!args[3 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 3, "a number (""seconds"")");
+                return;
+            }
+            double seconds = args[3 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();
+            if (args.Length() >= 4 && !args[4 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 4, "a number (""easingValue"")");
+                return;
+            }
+            double easingValue = (args.Length()<4) ? static_cast<int>(EasingFuncRef::easeInOutQuad) : args[4 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();;
+            if(!std::isfinite(easingValue) || easingValue!=std::floor(easingValue) || easingValue<0 || easingValue>=NUM_EASING_FUNCTIONS || !gEasingFunctions[int(easingValue)]) throw std::invalid_argument("Invalid easing constant");
+            self->animateValueTo(name,value,seconds,gEasingFunctions[int(easingValue)]); { args.GetReturnValue().Set( args.This() ); return; };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void ParticleWrap::AnimateValueBy(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        ParticleWrap* objWrapper = jswrap::ObjectWrap::Unwrap<ParticleWrap>(args.This());
+        Particle* self = dynamic_cast<Particle*>(objWrapper->cppPtr_);
+
+        try
+        {
+            ;
+            if (args.Length() < 3)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 3, true);
+                return;
+            };
+            if(args.Length()>4)
+            {
+                if (args.Length() != 4)
+                {
+                    v8_ThrowArgCountException(isolate, args.Length(), 4);
+                    return;
+                };
+            }
+            if (!args[1 -1]->IsString())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a string  (""name"")");
+                return;
+            }
+            v8::String::Utf8Value name_Str(isolate, args[1 -1]->ToString(isolate->GetCurrentContext()).ToLocalChecked());
+            const char* name = *name_Str;; if (!args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""value"")");
+                return;
+            }
+            double value = args[2 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (!args[3 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 3, "a number (""seconds"")");
+                return;
+            }
+            double seconds = args[3 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();
+            if (args.Length() >= 4 && !args[4 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 4, "a number (""easingValue"")");
+                return;
+            }
+            double easingValue = (args.Length()<4) ? static_cast<int>(EasingFuncRef::easeInOutQuad) : args[4 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();;
+            if(!std::isfinite(easingValue) || easingValue!=std::floor(easingValue) || easingValue<0 || easingValue>=NUM_EASING_FUNCTIONS || !gEasingFunctions[int(easingValue)]) throw std::invalid_argument("Invalid easing constant");
+            self->animateValueBy(name,value,seconds,gEasingFunctions[int(easingValue)]); { args.GetReturnValue().Set( args.This() ); return; };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+
+    void ParticleWrap::StaggerOptions(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        ParticleWrap* objWrapper = jswrap::ObjectWrap::Unwrap<ParticleWrap>(args.This());
+        Particle* self = dynamic_cast<Particle*>(objWrapper->cppPtr_);
+
+        try
+        {
+            ;
+            if (args.Length() != 6)
+            {
+                v8_ThrowArgCountException(isolate, args.Length(), 6);
+                return;
+            };
+            if (!args[1 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a number (""seconds"")");
+                return;
+            }
+            double seconds = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked(); if (!args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""rows"")");
+                return;
+            }
+            unsigned long rows = args[2 -1]->Uint32Value(isolate->GetCurrentContext()).ToChecked(); if (!args[3 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 3, "a number (""columns"")");
+                return;
+            }
+            unsigned long columns = args[3 -1]->Uint32Value(isolate->GetCurrentContext()).ToChecked(); if (!args[4 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 4, "a number (""origin"")");
+                return;
+            }
+            long origin = args[4 -1]->Int32Value(isolate->GetCurrentContext()).ToChecked(); if (!args[5 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 5, "a number (""index"")");
+                return;
+            }
+            unsigned long index = args[5 -1]->Uint32Value(isolate->GetCurrentContext()).ToChecked(); if (!args[6 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 6, "a number (""easing"")");
+                return;
+            }
+            long easing = args[6 -1]->Int32Value(isolate->GetCurrentContext()).ToChecked();
+            if(easing<0 || easing>=NUM_EASING_FUNCTIONS || !gEasingFunctions[easing]) throw std::invalid_argument("Invalid easing constant");
+            self->staggerOptions(seconds,rows,columns,origin,index,gEasingFunctions[easing]); { args.GetReturnValue().Set( args.This() ); return; };
         }
         catch(const std::exception& error)
         {
@@ -5460,11 +5751,11 @@ namespace pdg
             self->mAnimatedScriptObj.Reset(isolate, args.This()); self->mAnimatedScriptObj.SetWeak();
             SCRIPT_DEBUG_ONLY( if (args[0].IsEmpty())
             {
-                std::cerr << __func__<<":"<< 77 << " - NIL JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<")\n";
+                std::cerr << __func__<<":"<< 80 << " - NIL JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<")\n";
             }
             else if (!args[0]->IsObject())
             {
-                std::cerr << __func__<<":"<< 77 << " - NOT JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<") : " << (args[0].IsEmpty() ? "empty" : args[0]->IsArray() ? "array" : args[0]->IsFunction() ? "function" : args[0]->IsStringObject() ? "string (object)" : args[0]->IsString() ? "string" : args[0]->IsNull() ? "null" : args[0]->IsUndefined() ? "undefined" : args[0]->IsNumberObject() ? "number (object)" : args[0]->IsNumber() ? "number" : args[0]->IsBoolean() ? "boolean" : args[0]->IsDate() ? "date" : args[0]->IsRegExp() ? "regexp" : args[0]->IsNativeError() ? "error" : args[0]->IsObject() ? "object" : "unknown") << "\n";
+                std::cerr << __func__<<":"<< 80 << " - NOT JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<") : " << (args[0].IsEmpty() ? "empty" : args[0]->IsArray() ? "array" : args[0]->IsFunction() ? "function" : args[0]->IsStringObject() ? "string (object)" : args[0]->IsString() ? "string" : args[0]->IsNull() ? "null" : args[0]->IsUndefined() ? "undefined" : args[0]->IsNumberObject() ? "number (object)" : args[0]->IsNumber() ? "number" : args[0]->IsBoolean() ? "boolean" : args[0]->IsDate() ? "date" : args[0]->IsRegExp() ? "regexp" : args[0]->IsNativeError() ? "error" : args[0]->IsObject() ? "object" : "unknown") << "\n";
             }
             else
             {
@@ -5482,17 +5773,17 @@ namespace pdg
                     }
                     if (obj__)
                     {
-                        std::cout << __func__<<":"<< 77 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - is a subclass of C++ ""IAnimationHelper""\n";
+                        std::cout << __func__<<":"<< 80 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - is a subclass of C++ ""IAnimationHelper""\n";
                     }
                     else
                     {
-                        std::cout << __func__<<":"<< 77 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - does not wrap ""IAnimationHelper""\n";
+                        std::cout << __func__<<":"<< 80 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - does not wrap ""IAnimationHelper""\n";
                     }
                 }
                 else
                 {
                     IAnimationHelper* obj = dynamic_cast<IAnimationHelper*>(obj__->getCppObject());
-                        std::cout << __func__<<":"<< 77 << " - JS Object (""args[0]""|" << *((void**)&(args[0])) << "): " << objName<<" - wraps C++ ""IAnimationHelper"" ("<<(void*)obj<<")\n";
+                        std::cout << __func__<<":"<< 80 << " - JS Object (""args[0]""|" << *((void**)&(args[0])) << "): " << objName<<" - wraps C++ ""IAnimationHelper"" ("<<(void*)obj<<")\n";
                 }
             } );
             if (args.Length() != 1)
@@ -5596,11 +5887,11 @@ namespace pdg
         REQUIRE_CPP_OBJECT_OR_SUBCLASS_ARG(1, inHandler, IEventHandler);
         SCRIPT_DEBUG_ONLY( if (args[0].IsEmpty())
         {
-            std::cerr << __func__<<":"<< 78 << " - NIL JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<")\n";
+            std::cerr << __func__<<":"<< 81 << " - NIL JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<")\n";
         }
         else if (!args[0]->IsObject())
         {
-            std::cerr << __func__<<":"<< 78 << " - NOT JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<") : " << (args[0].IsEmpty() ? "empty" : args[0]->IsArray() ? "array" : args[0]->IsFunction() ? "function" : args[0]->IsStringObject() ? "string (object)" : args[0]->IsString() ? "string" : args[0]->IsNull() ? "null" : args[0]->IsUndefined() ? "undefined" : args[0]->IsNumberObject() ? "number (object)" : args[0]->IsNumber() ? "number" : args[0]->IsBoolean() ? "boolean" : args[0]->IsDate() ? "date" : args[0]->IsRegExp() ? "regexp" : args[0]->IsNativeError() ? "error" : args[0]->IsObject() ? "object" : "unknown") << "\n";
+            std::cerr << __func__<<":"<< 81 << " - NOT JS Object (" "args[0]" "|"<<*((void**)&(args[0]))<<") : " << (args[0].IsEmpty() ? "empty" : args[0]->IsArray() ? "array" : args[0]->IsFunction() ? "function" : args[0]->IsStringObject() ? "string (object)" : args[0]->IsString() ? "string" : args[0]->IsNull() ? "null" : args[0]->IsUndefined() ? "undefined" : args[0]->IsNumberObject() ? "number (object)" : args[0]->IsNumber() ? "number" : args[0]->IsBoolean() ? "boolean" : args[0]->IsDate() ? "date" : args[0]->IsRegExp() ? "regexp" : args[0]->IsNativeError() ? "error" : args[0]->IsObject() ? "object" : "unknown") << "\n";
         }
         else
         {
@@ -5618,17 +5909,17 @@ namespace pdg
                 }
                 if (obj__)
                 {
-                    std::cout << __func__<<":"<< 78 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - is a subclass of C++ ""IEventHandler""\n";
+                    std::cout << __func__<<":"<< 81 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - is a subclass of C++ ""IEventHandler""\n";
                 }
                 else
                 {
-                    std::cout << __func__<<":"<< 78 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - does not wrap ""IEventHandler""\n";
+                    std::cout << __func__<<":"<< 81 << " - JS Object (""args[0]""|"<<*((void**)&(args[0]))<<"): " << objName << " - does not wrap ""IEventHandler""\n";
                 }
             }
             else
             {
                 IEventHandler* obj = dynamic_cast<IEventHandler*>(obj__->getCppObject());
-                    std::cout << __func__<<":"<< 78 << " - JS Object (""args[0]""|" << *((void**)&(args[0])) << "): " << objName<<" - wraps C++ ""IEventHandler"" ("<<(void*)obj<<")\n";
+                    std::cout << __func__<<":"<< 81 << " - JS Object (""args[0]""|" << *((void**)&(args[0])) << "): " << objName<<" - wraps C++ ""IEventHandler"" ("<<(void*)obj<<")\n";
             }
         } );
         if (args.Length() >= 2 && !args[2 -1]->IsNumber())
@@ -6077,44 +6368,6 @@ namespace pdg
             };
             {
                 args.GetReturnValue().Set( v8::Boolean::New(isolate, self->isAlive()) ); return;
-            };
-        }
-        catch (const std::exception& error)
-        {
-            std::ostringstream excpt_;
-            excpt_ << error.what();
-            isolate->ThrowException( v8::Exception::Error( ([&]()
-            {
-                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
-                    return maybe.IsEmpty() ?
-                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
-            }
-            ())));
-        }
-    }
-
-    void ParticleWrap::Animate(const v8::FunctionCallbackInfo<v8::Value>& args)
-    {
-        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
-        ParticleWrap* objWrapper = jswrap::ObjectWrap::Unwrap<ParticleWrap>(args.This());
-        Particle* self = dynamic_cast<Particle*>(objWrapper->cppPtr_);
-
-        ;
-        try
-        {
-            if (args.Length() != 1)
-            {
-                v8_ThrowArgCountException(isolate, args.Length(), 1);
-                return;
-            };
-            if (!args[1 -1]->IsNumber())
-            {
-                v8_ThrowArgTypeException(isolate, 1, "a number (""seconds"")");
-                return;
-            }
-            double seconds = args[1 -1]->NumberValue(isolate->GetCurrentContext()).ToChecked();
-            {
-                args.GetReturnValue().Set( v8::Boolean::New(isolate, self->animate(seconds)) ); return;
             };
         }
         catch (const std::exception& error)
@@ -6785,3 +7038,55 @@ namespace pdg
 #endif
 
 }
+
+
+#ifndef PDG_NO_SOUND
+namespace pdg
+{
+
+    void ParticleWrap::GetDrawingSoundEmitter(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        ParticleWrap* objWrapper = jswrap::ObjectWrap::Unwrap<ParticleWrap>(args.This());
+        Particle* self = dynamic_cast<Particle*>(objWrapper->cppPtr_);
+
+        ;
+        try
+        {
+            if (!args[1 -1]->IsString())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "a string  (""name"")");
+                return;
+            }
+            v8::String::Utf8Value name_Str(isolate, args[1 -1]->ToString(isolate->GetCurrentContext()).ToLocalChecked());
+            const char* name = *name_Str;;if (args.Length() >= 2 && !args[2 -1]->IsNumber())
+            {
+                v8_ThrowArgTypeException(isolate, 2, "a number (""occurrence"")");
+                return;
+            }
+            unsigned long occurrence = (args.Length()<2) ? 0 : args[2 -1]->Uint32Value(isolate->GetCurrentContext()).ToChecked();;if (!self->getDrawingSoundEmitter(name,occurrence)) { args.GetReturnValue().SetNull(); return; };
+            if (self->getDrawingSoundEmitter(name,occurrence)->mSoundEmitterScriptObj.IsEmpty())
+            {
+                { args.GetReturnValue().Set( SoundEmitterWrap::NewFromCpp(isolate, self->getDrawingSoundEmitter(name,occurrence)) ); return; };
+            }
+            else
+            {
+                v8::Local<v8::Object> obj__ = v8::Local<v8::Object>::New(isolate, self->getDrawingSoundEmitter(name,occurrence)->mSoundEmitterScriptObj );
+                { args.GetReturnValue().Set( obj__ ); return; };
+            };
+        }
+        catch(const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << error.what();
+            isolate->ThrowException( v8::Exception::Error( ([&]()
+            {
+                v8::MaybeLocal<v8::String> maybe = v8::String::NewFromUtf8(isolate, excpt_.str().c_str());
+                    return maybe.IsEmpty() ?
+                    v8::String::NewFromUtf8Literal(isolate, "[String creation failed]") : maybe.ToLocalChecked();
+            }
+            ())));
+        }
+    }
+}
+#endif

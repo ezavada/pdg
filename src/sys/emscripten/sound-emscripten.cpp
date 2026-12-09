@@ -1,263 +1,158 @@
 #include "pdg_project.h"
-
+#ifndef PDG_NO_SOUND
 #include "pdg/sys/sound.h"
+#include "pdg/sys/soundgroup.h"
+#include "pdg/sys/events.h"
+#include "sound-pcm.h"
 #include "pdg-lib.h"
-
 #include <emscripten.h>
-
-#include <algorithm>
-#include <cmath>
 #include <fstream>
-#include <iterator>
-#include <string>
-#include <vector>
-
 namespace pdg {
-
 MemStats gSoundStats;
-
-EM_JS(int, pdg_audio_create, (const char* data, int length, const char* mime), {
-    if (typeof Audio === 'undefined' || typeof Blob === 'undefined' ||
-        typeof URL === 'undefined') return 0;
-    Module.pdgAudioObjects = Module.pdgAudioObjects || new Map();
-    Module.pdgNextAudioId = (Module.pdgNextAudioId || 0) + 1;
-    var bytes = HEAPU8.slice(data, data + length);
-    var url = URL.createObjectURL(new Blob([bytes], { type: UTF8ToString(mime) }));
-    var audio = new Audio(url);
-    audio.preload = 'auto';
-    Module.pdgAudioObjects.set(Module.pdgNextAudioId, { audio: audio, url: url, stopTimer: 0 });
-    return Module.pdgNextAudioId;
-});
-
-EM_JS(void, pdg_audio_destroy, (int id), {
-    var objects = Module.pdgAudioObjects;
-    var entry = objects && objects.get(id);
-    if (!entry) return;
-    if (entry.stopTimer) clearTimeout(entry.stopTimer);
-    entry.audio.pause();
-    entry.audio.removeAttribute('src');
-    entry.audio.load();
-    URL.revokeObjectURL(entry.url);
-    objects.delete(id);
-});
-
-EM_JS(void, pdg_audio_play, (int id, double fromSeconds, double lengthSeconds), {
-    var entry = Module.pdgAudioObjects && Module.pdgAudioObjects.get(id);
-    if (!entry) return;
-    if (entry.stopTimer) clearTimeout(entry.stopTimer);
-    try { entry.audio.currentTime = Math.max(0, fromSeconds); } catch (_) {}
-    var promise = entry.audio.play();
-    if (promise && promise.catch) promise.catch(function() {});
-    if (lengthSeconds >= 0) {
-        entry.stopTimer = setTimeout(function() { entry.audio.pause(); }, lengthSeconds * 1000);
-    }
-});
-
-EM_JS(void, pdg_audio_stop, (int id, int rewind), {
-    var entry = Module.pdgAudioObjects && Module.pdgAudioObjects.get(id);
-    if (!entry) return;
-    if (entry.stopTimer) clearTimeout(entry.stopTimer);
-    entry.audio.pause();
-    if (rewind) try { entry.audio.currentTime = 0; } catch (_) {}
-});
-
-EM_JS(void, pdg_audio_resume, (int id), {
-    var entry = Module.pdgAudioObjects && Module.pdgAudioObjects.get(id);
-    if (!entry) return;
-    var promise = entry.audio.play();
-    if (promise && promise.catch) promise.catch(function() {});
-});
-
-EM_JS(void, pdg_audio_set_loop, (int id, int loop), {
-    var entry = Module.pdgAudioObjects && Module.pdgAudioObjects.get(id);
-    if (entry) entry.audio.loop = !!loop;
-});
-
-EM_JS(void, pdg_audio_set_volume, (int id, double volume), {
-    var entry = Module.pdgAudioObjects && Module.pdgAudioObjects.get(id);
-    if (entry) entry.audio.volume = Math.max(0, Math.min(1, volume));
-});
-
-EM_JS(void, pdg_audio_set_rate, (int id, double rate), {
-    var entry = Module.pdgAudioObjects && Module.pdgAudioObjects.get(id);
-    if (entry) entry.audio.playbackRate = Math.max(0.0625, Math.min(16, rate));
-});
-
-EM_JS(void, pdg_audio_seek, (int id, double seconds, int relative), {
-    var entry = Module.pdgAudioObjects && Module.pdgAudioObjects.get(id);
-    if (!entry) return;
+EM_JS(void,webMetadataReply,(unsigned channels,double frames,unsigned rate),{Module.pdgSoundMetadata=channels?{channels,frames,rate}:null;});
+extern "C" EMSCRIPTEN_KEEPALIVE void pdg_web_sound_metadata(const uint8_t* data,size_t length) {
+    webMetadataReply(0,0,0);
+    if(!data || !length || length>64*1024*1024)return;
     try {
-        var target = relative ? entry.audio.currentTime + seconds : seconds;
-        entry.audio.currentTime = Math.max(0, target);
-    } catch (_) {}
+        auto encoded=std::make_shared<const std::vector<uint8_t>>(data,data+length);
+        auto decoder=SoundDecoder::openMemory(std::move(encoded));
+        webMetadataReply(decoder->channels,decoder->frameCount,decoder->sampleRate);
+    }catch(const std::exception&){}
+}
+EM_JS(void,webInstallMetadataProbe,(),{
+    Module.pdgProbeSound=bytes=>{
+        if(!bytes.length || bytes.length>64*1024*1024)return null;
+        const address=_malloc(bytes.length);if(!address)throw Error('sound metadata allocation failed');
+        try{HEAPU8.set(bytes,address);_pdg_web_sound_metadata(address,bytes.length);return Module.pdgSoundMetadata;}
+        finally{_free(address);}
+    };
 });
-
-class SoundEmscripten;
-static class SoundManagerEmscripten* sSoundManager = nullptr;
-
-class SoundManagerEmscripten : public SoundManager {
+EM_JS(int,webResource,(const uint8_t* data,int length,const char* mime,int channels,double frames,int rate),{try{return Module.pdgAudio.resource(HEAPU8.subarray(data,data+length),UTF8ToString(mime),channels,frames,rate);}catch(e){return 0;}});
+EM_JS(void,webDeviceState,(char* data,int length),{stringToUTF8(Module.pdgAudio.deviceState(),data,length);});
+EM_JS(void,webUnlock,(),{Module.pdgAudio.unlock();});
+EM_JS(int,webPitchAvailable,(),{return Module.pdgAudio.pitchAvailable()?1:0;});
+EM_JS(double,webLatency,(int id),{return Module.pdgAudio.latency(id);});
+EM_JS(int,webResourceURL,(const char* url),{try{return Module.pdgAudio.resourceURL(UTF8ToString(url));}catch(e){return 0;}});
+EM_JS(void,webReleaseResource,(int id),{Module.pdgAudio.releaseResource(id);});
+EM_JS(int,webCreateVoice,(int id),{return Module.pdgAudio.create(id);});
+EM_JS(void,webDestroyVoice,(int id),{Module.pdgAudio.destroy(id);});
+EM_JS(void,webStart,(int id,double from,double length,int loop,double position),{Module.pdgAudio.start(id,from,length,loop,position);});
+EM_JS(double,webLoops,(int id),{return Module.pdgAudio.loops(id);});
+EM_JS(void,webPause,(int id,int paused),{Module.pdgAudio.pause(id,!!paused);});
+EM_JS(void,webStop,(int id),{Module.pdgAudio.stop(id);});
+EM_JS(int,webState,(int id),{return Module.pdgAudio.state(id);});
+EM_JS(int,webChannels,(int id),{return Module.pdgAudio.channels(id);});
+EM_JS(void,webError,(int id,char* data,int length),{stringToUTF8(Module.pdgAudio.error(id),data,length);});
+EM_JS(double,webCursor,(int id),{return Module.pdgAudio.cursor(id);});
+EM_JS(void,webVolume,(int id,double gain),{Module.pdgAudio.volume(id,gain);});
+EM_JS(void,webPan,(int id,double pan),{Module.pdgAudio.pan(id,pan);});
+EM_JS(void,webLooping,(int id,int enabled),{Module.pdgAudio.looping(id,!!enabled);});
+EM_JS(void,webPitch,(int id,double pitch),{Module.pdgAudio.pitch(id,pitch);});
+EM_JS(void,webPlaybackRate,(int id,double rate),{Module.pdgAudio.playbackRate(id,rate);});
+EM_JS(void,webSpatial,(int id,double left,double right),{Module.pdgAudio.spatial(id,left,right);});
+namespace {
+struct WebResource {int id=0;~WebResource(){if(id)webReleaseResource(id);}};
+std::string mimeForName(std::string name) {
+    auto dot=name.find_last_of('.');name=dot==std::string::npos?"":name.substr(dot+1);
+    std::transform(name.begin(),name.end(),name.begin(),[](unsigned char c){return std::tolower(c);});
+    if(name=="mp3")return "audio/mpeg";if(name=="ogg" || name=="oga" || name=="opus")return "audio/ogg";
+    if(name=="m4a" || name=="mp4")return "audio/mp4";if(name=="aac")return "audio/aac";if(name=="flac")return "audio/flac";return "audio/wav";
+}
+class WebSound final : public Sound {
+    std::shared_ptr<WebResource> resource;
+    int handle=0;double from=0,length=-1,seekPosition=0;bool independent=false;uint64_t notifiedLoops=0;
+    void fail(const std::string& message){stop();mPlaybackState=soundState_Failed;mPlaybackError=message;notifySoundEvent(soundEvent_FailedToPlay);}
 public:
-    SoundManagerEmscripten() : mVolume(1.0f), mMuted(false) { sSoundManager = this; }
-    ~SoundManagerEmscripten() override { sSoundManager = nullptr; }
-
-    void setVolume(float level) override;
-    void setMute(bool muted) override;
-    void idle() override {}
-    void stopAllSounds() override;
-    bool isShuttingDown() const override { return pdg_LibIsQuitting(); }
-
-    void add(SoundEmscripten* sound) { mSounds.push_back(sound); }
-    void remove(SoundEmscripten* sound) {
-        std::erase(mSounds, sound);
+    WebSound(SoundManager* manager,std::shared_ptr<WebResource> data,Sound* origin=nullptr):resource(std::move(data)) {
+        bindSoundManager(manager);if(resource)handle=webCreateVoice(resource->id);mCurrentVolume=1;if(origin)copySoundConfiguration(*origin);
     }
-    float outputVolume(float volume) const { return mMuted ? 0.0f : volume * mVolume; }
-
-private:
-    std::vector<SoundEmscripten*> mSounds;
-    float mVolume;
-    bool mMuted;
+    ~WebSound() override {if(handle)webDestroyVoice(handle);}
+    unsigned getChannelCount() const override {return resource?webChannels(resource->id):0;}
+    std::string getPitchProcessor() const override {return webPitchAvailable()?"signalsmith-stretch-worklet":"none";}
+    double getPitchLatencySeconds() const override {return handle?webLatency(handle):-1;}
+    bool supportsPitch(float pitch) const override {return std::isfinite(pitch) && std::abs(pitch)<=2 && (pitch==0 || webPitchAvailable());}
+    Sound* createVoiceCopy() override {auto* copy=new WebSound(audioManager(),resource,this);copy->setVolume(mCurrentVolume).setPitch(mPitchOffset).setPan(mPan);return copy;}
+    Sound* createSpatialVoiceCopy() override {if(getChannelCount()>1)throw std::invalid_argument("world emitters require a mono resource");return createVoiceCopy();}
+    void setSpatialChannelGains(float left,float right) override {if(!std::isfinite(left)||!std::isfinite(right)||left<0||right<0||left>1||right>1)throw std::invalid_argument("invalid spatial gains");if(handle)webSpatial(handle,left,right);}
+    Sound& play(float gain,int32 offset,float pitch,double position,double duration) override {
+        validateSoundSeconds(position);validateSoundSeconds(duration,true);
+        if(duration<0 && duration!=-1)throw std::invalid_argument("sound length must be nonnegative or -1");
+        if(!supportsPitch(pitch))throw std::out_of_range("pitch outside [-2,2] octaves");if(duration==0)return *this;
+        auto* copy=static_cast<WebSound*>(createVoiceCopy());copy->addRef();const std::shared_ptr<WebSound> owned(copy,[](WebSound* v){v->release();});
+        copy->from=copy->seekPosition=position;copy->length=duration;copy->independent=true;copy->setVolume(gain).setOffsetX(offset).setPitch(pitch);copy->start();return *this;
+    }
+    Sound& setPlaybackRange(double position,double duration) override {
+        validateSoundSeconds(position);validateSoundSeconds(duration,true);
+        if(duration<0 && duration!=-1)throw std::invalid_argument("sound length must be nonnegative or -1");
+        if(mVoiceActive)throw std::logic_error("stop playback before changing its range");
+        from=position;length=duration;seekPosition=position;return *this;
+    }
+    Sound& start() override {
+        if(!handle){mPlaybackState=soundState_Failed;mPlaybackError="sound resource is not loaded";return *this;}
+        if(!beginVoice(!independent))return *this;mPaused=false;audioManager()->retainPortableVoice(this);
+        notifiedLoops=0;mAppliedPlaybackRate=getEffectivePlaybackRate()>0?getEffectivePlaybackRate():mPlaybackRate;webPlaybackRate(handle,mAppliedPlaybackRate);webStart(handle,from,length,mLoopSound,seekPosition);refreshSoundOutput();reconcileVoicePause();if(!mPaused)mPlaybackState=soundState_Starting;return *this;
+    }
+    Sound& stop() override {if(handle)webStop(handle);cancelSoundControls();mPaused=false;endVoice();if(auto* m=audioManager())m->releasePortableVoice(this);return *this;}
+    Sound& pause() override {if(!mUpdatingPause){if(!mVoiceActive)return *this;mCallerPaused=true;reconcileVoicePause();return *this;}mPaused=true;if(handle)webPause(handle,1);return *this;}
+    Sound& resume() override {if(!mUpdatingPause){if(!mVoiceActive)return *this;mCallerPaused=false;reconcileVoicePause();return *this;}mPaused=false;if(handle)webPause(handle,0);return *this;}
+    Sound& setLooping(bool looping) override {mLoopSound=looping;if(handle)webLooping(handle,looping);reconcileVoicePause();return *this;}
+    Sound& setVolume(float gain) override {soundVolumeEdited(gain);refreshSoundOutput();return *this;}
+    void applyOutputGain(float gain) override {if(handle)webVolume(handle,gain);}
+    void applyPlaybackRate(float rate) override {if(handle)webPlaybackRate(handle,rate);}
+    Sound& setPitch(float pitch) override {if(!supportsPitch(pitch))throw std::out_of_range("pitch outside [-2,2] octaves");soundPitchEdited(pitch);if(handle)webPitch(handle,pitch);return *this;}
+    Sound& setPan(float pan) override {soundPanEdited(pan);if(handle)webPan(handle,mPan);return *this;}
+    Sound& setOffsetX(int32 x) override {return setPan(offsetToPan(x));}
+    Sound& changePitch(float pitch,double seconds,EasingFunc easing) override {return scheduleSoundPitch(pitch,seconds,easing);}
+    Sound& changeOffsetX(int32 offset,double seconds,EasingFunc easing) override {return changePan(offsetToPan(offset),seconds,easing);}
+    Sound& changeVolume(float volume,double seconds,EasingFunc easing) override {validateSoundSeconds(seconds);if(!std::isfinite(volume) || !easing)throw std::invalid_argument("invalid sound fade");if(!mVoiceActive)start();return scheduleSoundVolume(volume,seconds,easing);}
+    Sound& fadeOut(double seconds,EasingFunc easing) override {return scheduleSoundVolume(0,seconds,easing,true);}
+    Sound& fadeIn(double seconds,EasingFunc easing) override {validateSoundSeconds(seconds);if(!easing)throw std::invalid_argument("invalid easing");const auto target=1.0f;setVolume(0);mConfiguredVolume=target;if(!mVoiceActive)start();return scheduleSoundVolume(target,seconds,easing);}
+    Sound& skip(double seconds) override {validateSoundSeconds(seconds,true);return skipTo(std::max(0.0,(handle?webCursor(handle):seekPosition)+seconds));}
+    Sound& skipTo(double seconds) override {validateSoundSeconds(seconds,true);seekPosition=std::max(0.0,seconds);if(mVoiceActive){const bool paused=mCallerPaused;start();mCallerPaused=paused;reconcileVoicePause();}return *this;}
+    void serviceVoice() override {
+        if(!mVoiceActive || !handle)return;advanceSoundControls();if(!mVoiceActive)return;const auto state=webState(handle);
+        if(state==4){char message[1024]{};webError(handle,message,sizeof(message));fail(message);}
+        else if(state==5){const bool notify=!independent;stop();if(notify)notifySoundEvent(soundEvent_DonePlaying);}
+        else if(state>=1 && state<=3){mPlaybackState=static_cast<SoundPlaybackState>(state);
+            const auto generation=mPlaybackGeneration;const uint64_t loops=webLoops(handle);
+            while(notifiedLoops<loops){++notifiedLoops;notifySoundEvent(soundEvent_Looping);if(!mVoiceActive || generation!=mPlaybackGeneration)return;}
+        }
+    }
 };
-
-class SoundEmscripten : public Sound {
+class WebManager final : public SoundManager {
 public:
-    SoundEmscripten(SoundManagerEmscripten* manager, const char* name,
-                    const char* data, long length)
-        : mManager(manager), mHandle(0), mPitch(0.0f), mOffsetX(0) {
-        std::string mime = mimeForName(name ? name : "");
-        mHandle = pdg_audio_create(data, static_cast<int>(length), mime.c_str());
-        mCurrentVolume = 1.0f;
-        mManager->add(this);
-        gSoundStats.cxxObjsAllocated++;
-    }
-
-    ~SoundEmscripten() override {
-        if (sSoundManager == mManager) mManager->remove(this);
-        pdg_audio_destroy(mHandle);
-        gSoundStats.cxxObjsFreed++;
-    }
-
-    void play(float vol, int32 offsetX, float pitch, ms_time fromMs, ms_delta lenMs) override {
-        setVolume(vol);
-        setOffsetX(offsetX);
-        setPitch(pitch);
-        mPaused = false;
-        pdg_audio_set_loop(mHandle, mLoopSound);
-        pdg_audio_play(mHandle, static_cast<double>(fromMs) / 1000.0,
-                       lenMs < 0 ? -1.0 : static_cast<double>(lenMs) / 1000.0);
-    }
-
-    void start() override { play(mCurrentVolume, mOffsetX, mPitch, 0, -1); }
-    void stop() override { mPaused = false; pdg_audio_stop(mHandle, true); }
-    void pause() override { mPaused = true; pdg_audio_stop(mHandle, false); }
-    void resume() override { mPaused = false; pdg_audio_resume(mHandle); }
-
-    Sound& setLooping(bool looping) override {
-        Sound::setLooping(looping);
-        pdg_audio_set_loop(mHandle, looping);
-        return *this;
-    }
-
-    Sound& setVolume(float level) override {
-        mCurrentVolume = std::max(0.0f, std::min(1.0f, level));
-        applyVolume();
-        return *this;
-    }
-
-    Sound& setPitch(float pitchOffset) override {
-        mPitch = pitchOffset;
-        pdg_audio_set_rate(mHandle, std::pow(2.0, static_cast<double>(pitchOffset)));
-        return *this;
-    }
-
-    void changePitch(float targetOffset, ms_delta, EasingFunc) override { setPitch(targetOffset); }
-
-    Sound& setOffsetX(int32 offsetX) override {
-        // HTMLAudioElement has no portable panner; keep the value so a future
-        // WebAudio graph can adopt it without changing the public contract.
-        mOffsetX = offsetX;
-        return *this;
-    }
-
-    void changeOffsetX(int32 targetOffset, ms_delta, EasingFunc) override { setOffsetX(targetOffset); }
-    void fadeOut(ms_delta fadeMs, EasingFunc easing) override {
-        changeVolume(0.0f, fadeMs, easing);
-        if (fadeMs == 0) stop();
-    }
-    void fadeIn(ms_delta fadeMs, EasingFunc easing) override {
-        setVolume(0.0f);
-        start();
-        changeVolume(1.0f, fadeMs, easing);
-    }
-    void changeVolume(float level, ms_delta, EasingFunc) override { setVolume(level); }
-
-    Sound& skip(ms_delta milliseconds) override {
-        pdg_audio_seek(mHandle, static_cast<double>(milliseconds) / 1000.0, true);
-        return *this;
-    }
-    Sound& skipTo(ms_time milliseconds) override {
-        pdg_audio_seek(mHandle, static_cast<double>(milliseconds) / 1000.0, false);
-        return *this;
-    }
-
-    void applyVolume() { pdg_audio_set_volume(mHandle, mManager->outputVolume(mCurrentVolume)); }
-
-private:
-    static std::string mimeForName(const std::string& name) {
-        std::string::size_type dot = name.find_last_of('.');
-        std::string ext = dot == std::string::npos ? "" : name.substr(dot + 1);
-        std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
-        if (ext == "mp3") return "audio/mpeg";
-        if (ext == "ogg" || ext == "oga") return "audio/ogg";
-        if (ext == "m4a" || ext == "mp4") return "audio/mp4";
-        if (ext == "aac") return "audio/aac";
-        return "audio/wav";
-    }
-
-    SoundManagerEmscripten* mManager;
-    int mHandle;
-    float mPitch;
-    int32 mOffsetX;
+    WebManager(){webInstallMetadataProbe();}
+    std::string getDeviceState() const override {char state[64]{};webDeviceState(state,sizeof(state));return state;}
+    void resumeAudioDevice() override {webUnlock();}
+    void setVolume(float volume) override {getMasterGroup()->setVolume(volume);}
+    void setMute(bool muted) override {getMasterGroup()->setMute(muted);}
+    void idle() override {advanceAudio();}
+    void stopAllSounds() override {stopGroup(getMasterGroup());}
+    bool isShuttingDown() const override {return pdg_LibIsQuitting();}
 };
-
-void SoundManagerEmscripten::setVolume(float level) {
-    mVolume = std::max(0.0f, std::min(1.0f, level));
-    for (SoundEmscripten* sound : mSounds) sound->applyVolume();
 }
-
-void SoundManagerEmscripten::setMute(bool muted) {
-    mMuted = muted;
-    for (SoundEmscripten* sound : mSounds) sound->applyVolume();
+SoundManager* SoundManager::createSingletonInstance(){return new WebManager();}
+Sound* Sound::createSoundFromData(const char* name,char* data,long length) {
+    if(!name || !data || length<=0 || length>256*1024*1024)return nullptr;const std::string filename(name);
+    if(filename.ends_with(".ref")){std::string path(data,length);while(!path.empty() && path.back()==0)path.pop_back();return createSoundFromFile(path.c_str());}
+    try {
+        unsigned channels=0,rate=0;uint64_t frames=0;auto encoded=std::make_shared<const std::vector<uint8_t>>(data,data+length);
+        try{auto decoder=SoundDecoder::openMemory(encoded);channels=decoder->channels;rate=decoder->sampleRate;frames=decoder->frameCount;}catch(const std::runtime_error&){}
+        auto resource=std::make_shared<WebResource>();const auto mime=mimeForName(filename);
+        resource->id=webResource(encoded->data(),encoded->size(),mime.c_str(),channels,frames,rate);if(!resource->id)return nullptr;
+        auto* sound=new WebSound(SoundManager::getSingletonInstance(),std::move(resource));sound->setResourceKey(filename);return sound;
+    }catch(const std::exception&){return nullptr;}
 }
-
-void SoundManagerEmscripten::stopAllSounds() {
-    std::vector<SoundEmscripten*> sounds = mSounds;
-    for (SoundEmscripten* sound : sounds) if (sound) sound->stop();
+Sound* Sound::createSoundFromFile(const char* name) {
+    if(!name)return nullptr;std::ifstream file(name,std::ios::binary|std::ios::ate);if(!file){
+        auto resource=std::make_shared<WebResource>();resource->id=webResourceURL(name);if(!resource->id)return nullptr;
+        auto* sound=new WebSound(SoundManager::getSingletonInstance(),std::move(resource));sound->setResourceKey(name);return sound;
+    }
+    const auto length=file.tellg();if(length<=0 || length>256*1024*1024)return nullptr;file.seekg(0);
+    std::vector<char> bytes(size_t(length),0);if(!file.read(bytes.data(),bytes.size()))return nullptr;return createSoundFromData(name,bytes.data(),bytes.size());
 }
-
-SoundManager* SoundManager::createSingletonInstance() {
-    return new SoundManagerEmscripten();
-}
-
-Sound* Sound::createSoundFromData(const char* soundName, char* soundData, long soundDataLen) {
-    if (!soundData || soundDataLen <= 0) return nullptr;
-    return new SoundEmscripten(static_cast<SoundManagerEmscripten*>(
-        SoundManager::getSingletonInstance()), soundName, soundData, soundDataLen);
-}
-
-Sound* Sound::createSoundFromFile(const char* soundFileName) {
-    if (!soundFileName) return nullptr;
-    std::ifstream file(soundFileName, std::ios::binary);
-    if (!file) return nullptr;
-    std::vector<char> bytes((std::istreambuf_iterator<char>(file)),
-                            std::istreambuf_iterator<char>());
-    return bytes.empty() ? nullptr : createSoundFromData(soundFileName, bytes.data(), bytes.size());
-}
-
 #ifdef PDG_COMPILING_FOR_SCRIPT_BINDINGS
-Sound* Sound::createEmptySoundForIntrospection() {
-    static const char emptyWav[] = { 'R', 'I', 'F', 'F' };
-    return createSoundFromData("empty.wav", const_cast<char*>(emptyWav), sizeof(emptyWav));
+Sound* Sound::createEmptySoundForIntrospection(){return new WebSound(SoundManager::getSingletonInstance(),{});}
+#endif
 }
 #endif
-
-} // namespace pdg

@@ -29,10 +29,12 @@
 
 
 #include "pdg_project.h"
+#ifndef PDG_NO_SOUND
 
 #include "sound-mgr-macosx.h"
 #include "sound-macosx.h"
 #include "pdg/sys/resource.h"
+#include "pdg/sys/soundgroup.h"
 #include "pdg-lib.h"
 #include <algorithm>
 #include <utility>
@@ -47,24 +49,26 @@ SoundManagerMac::SoundManagerMac() {
 SoundManagerMac::~SoundManagerMac() {
     // Sound destructors call soundStopped(); detach the list before releasing it.
     auto sounds = std::exchange(mSounds, {});
+    for (const auto& sound:sounds) sound->stop();
 }
 
 // set volume for all sounds. Individual sounds may have separate volumes, but they are 
 // treated as a relative volume with this being max
 // 1.0 is max, 0.0 is silent
 void    
-SoundManagerMac::setVolume(float level) {
+SoundManagerMac::setVolume(float level) { getMasterGroup()->setVolume(level);
 }
 
 // turn on and off the playing of sounds altogether. setMute(false) restores all sounds 
 // to previous levels
 void    
-SoundManagerMac::setMute(bool muted) {
+SoundManagerMac::setMute(bool muted) { getMasterGroup()->setMute(muted);
 }
 
 // give time to the sound layer to do anything it may need to do, such as refilling buffers
 void    
 SoundManagerMac::idle() {
+    advanceAudio();
     // Completion handlers may stop, restart, or add sounds. Keep this pass alive
     // independently of the live list, and skip sounds stopped by earlier handlers.
     const auto sounds = mSounds;
@@ -87,20 +91,10 @@ SoundManagerMac::isShuttingDown() const {
 // stop all currently playing sounds
 void
 SoundManagerMac::stopAllSounds() {
+    stopGroup(getMasterGroup());
     // Make a copy of the sounds list to avoid issues when sounds remove themselves
     SoundsList sounds = mSounds;
     SoundsList::iterator it;
-    
-    // Set all volumes to 0 to prevent pops/clicks
-    for (it = sounds.begin(); it != sounds.end(); ++it) {
-        if (*it) {
-            (*it)->setVolume(0.0f);
-        }
-    }
-    
-    // Wait for volume change to propagate through the audio pipeline
-    // This prevents buffer repeating and pops when we flush
-    PosixAPI::usleep(500 * 1000); // 500ms
     
     // Now stop all sounds (this will flush buffers and stop immediately during shutdown)
     for (it = sounds.begin(); it != sounds.end(); ++it) {
@@ -139,3 +133,4 @@ SoundManager* SoundManager::createSingletonInstance() {
 
 } // end namespace pdg
 
+#endif // PDG_NO_SOUND

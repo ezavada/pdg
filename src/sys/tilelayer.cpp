@@ -63,6 +63,7 @@
 namespace pdg {
 
 uint32 TileLayer::getSerializedSize(ISerializer* serializer) const {
+    if(getTileGrid())throw std::logic_error("Modern grid snapshots require model persistence");
 	uint32 totalSize = 0;
 #ifdef PDG_TAG_SERIALIZED_DATA
 	totalSize += 4;  // size of request magic number
@@ -73,6 +74,7 @@ uint32 TileLayer::getSerializedSize(ISerializer* serializer) const {
 
 
 void TileLayer::serialize(ISerializer* serializer) const {
+    if(getTileGrid())throw std::logic_error("Modern grid snapshots require model persistence");
 #ifdef PDG_TAG_SERIALIZED_DATA
 	serializer->serialize_4(PDG_TILE_LAYER_MAGIC_NUMBER);
 #endif
@@ -80,26 +82,20 @@ void TileLayer::serialize(ISerializer* serializer) const {
 
 
 void TileLayer::deserialize(IDeserializer* deserializer) {
+    if(getTileGrid())throw std::logic_error("Modern grid snapshots require model persistence");
 #ifdef PDG_TAG_SERIALIZED_DATA
 	uint32 tag = deserializer->deserialize_4();
 	DEBUG_ASSERT(tag == PDG_TILE_LAYER_MAGIC_NUMBER, "OUT OF SYNC: expected tag for Tile Layer object");
 #endif
 }
 
-void	
-TileLayer::setWorldSize(long width, long height, bool repeatingX, bool repeatingY) {
-	// save the world size and repeating flags
-	mWorldWidth = width;
-	mWorldHeight = height;
-	mRepeatingX = repeatingX;
-	mRepeatingY = repeatingY;
-	
-	setWorldBounds(Rect(mWorldWidth*mSrcTileWidth,mWorldHeight*mSrcTileHeight));
-	mDataSize = mWorldWidth * mWorldHeight;
-	
-	// allocate a datablock for the layer
-	mTileData = (uint8*) std::malloc( mDataSize );
-	std::memset(mTileData, 0, mDataSize);
+void
+TileLayer::setWorldSize(long width,long height,bool repeatingX,bool repeatingY){
+    if(getTileGrid())throw std::logic_error("Use modern grid cell operations after configuring a grid");
+    if(width<0||height<0||uint64_t(width)*uint64_t(height)>UINT32_MAX)throw std::invalid_argument("Invalid tile world dimensions");
+    size_t count=size_t(width)*size_t(height);auto* data=static_cast<uint8*>(std::calloc(count?count:1,1));if(!data)throw std::bad_alloc();
+    std::free(mTileData);mTileData=data;mDataSize=uint32(count);mWorldWidth=width;mWorldHeight=height;mRepeatingX=repeatingX;mRepeatingY=repeatingY;
+    setWorldBounds(Rect(double(width)*mSrcTileWidth,double(height)*mSrcTileHeight));
 }
 
 Rect
@@ -109,6 +105,8 @@ TileLayer::getWorldSize() {
 	
 void
 TileLayer::defineTileSet(int tileWidth, int tileHeight, Image* tiles, bool hasTransparency, bool flipTiles) {
+    if(getTileGrid())throw std::logic_error("Use defineGridSheet after configuring a grid");
+    if(!tiles||tileWidth<=0||tileHeight<=0||tiles->getWidth()<tileWidth||tiles->getHeight()<tileHeight)throw std::invalid_argument("Invalid legacy tile sheet");
 	// save tile width and height
 	mSrcTileWidth = tileWidth;
 	mSrcTileHeight = tileHeight;
@@ -157,41 +155,30 @@ TileLayer::defineTileSet(int tileWidth, int tileHeight, Image* tiles, bool hasTr
 	)
 	
 	// save image
+	tiles->addRef();if(mTiles)mTiles->release();
 	mTiles = tiles;
-	mTiles->addRef();
 	mTiles->setEdgeClamping(true);
 }
 
 void
-TileLayer::loadMapData(const uint8* dataPtr, long mapWidth, long mapHeight, long dstX, long dstY) {
-	// copy the data into the allocated block, row by row, starting at dstX, dstY
-	// and taking mapWidth as row length to copy and mapHeight as number of rows to copy
-	/*
-	long length = mapWidth - dstX;
-	uint8* ptr = mTileData + dstX;
-	for (int i=dstY; i<mapHeight; i++) {
-		memcpy(ptr, dataPtr, length);
-		ptr += mapWidth;
-	}
-	*/
-	
-	memcpy(mTileData, dataPtr, mapWidth*mapHeight);
+TileLayer::loadMapData(const uint8* data,long width,long height,long x,long y){
+    if(getTileGrid())throw std::logic_error("Use loadGridRegion for modern cells");
+    if(width==0)width=mWorldWidth-x;if(height==0)height=mWorldHeight-y;
+    if(!data||!mTileData||width<0||height<0||x<0||y<0||x>mWorldWidth||y>mWorldHeight||width>mWorldWidth-x||height>mWorldHeight-y)throw std::out_of_range("Invalid tile map region");
+    for(long row=0;row<height;++row)std::memcpy(mTileData+(y+row)*mWorldWidth+x,data+row*width,width);
 }
-
-uint8*
-TileLayer::getMapData(long mapWidth, long mapHeight, long srcX, long srcY) {
-	// allocate a buffer and copy the rows of data starting at dstX, dstY into it
-	// taking mapWidth as row length to copy and mapHeight as number of rows to copy
-	// return NIL if the copy would go outside the bounds of the currently allocated world
-	
-	// one byte for each tile
-	uint8 * data = (uint8 *) malloc(mapWidth*mapHeight);
-	memcpy(data, mTileData, mapWidth*mapHeight);
-	return data;
+uint8* TileLayer::getMapData(long width,long height,long x,long y){
+    if(getTileGrid())throw std::logic_error("Use modern grid cell accessors");
+    if(width==0)width=mWorldWidth-x;if(height==0)height=mWorldHeight-y;
+    if(!mTileData||width<0||height<0||x<0||y<0||x>mWorldWidth||y>mWorldHeight||width>mWorldWidth-x||height>mWorldHeight-y)throw std::out_of_range("Invalid tile map region");
+    auto* data=static_cast<uint8*>(std::malloc(size_t(width)*height+1));if(!data)throw std::bad_alloc();
+    for(long row=0;row<height;++row)std::memcpy(data+row*width,mTileData+(y+row)*mWorldWidth+x,width);return data;
 }
 
 uint8
 TileLayer::getTileTypeAt(long x, long y, TFacing* outFacing) const {
+    if(getTileGrid())throw std::logic_error("Use getGridCell for modern cells");
+    if(!mWorldWidth||!mWorldHeight||!mTileData)return 0;
 	// look up tile at specific position and return it's value
 	if (outFacing) {
 		*outFacing = facing_North;
@@ -235,6 +222,8 @@ TileLayer::getTileTypeAt(long x, long y, TFacing* outFacing) const {
 
 void
 TileLayer::setTileTypeAt(long x, long y, uint8 t, TFacing facing) {
+    if(getTileGrid())throw std::logic_error("Use setGridCell for modern cells");
+    if(!mWorldWidth||!mWorldHeight||!mTileData)return;
 	// set tile at specific position
 	// be sure not to write outside our allocated data
 	if (mRepeatingX) {
@@ -344,6 +333,7 @@ TileLayer::checkCollision(Sprite *movingSprite, uint8 alphaThreshold, bool short
 void
 TileLayer::drawLayer() {
     if (mHidden || !mPort) return;
+    if(getTileGrid()){SpriteLayer::drawLayer();return;}
     ScopedOffscreenDrawing offscreenDrawing(mPort);
     Port::ScreenDrawingScope screenDrawing(*mPort);
     if (!mTiles || !mTileData || !mDataSize || mSrcTileWidth<=0 || mSrcTileHeight<=0 ||

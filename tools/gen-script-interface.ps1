@@ -239,7 +239,7 @@ if ([string]::IsNullOrEmpty($BcppExe)) {
     if (Test-Path $defaultBcpp) { $BcppExe = $defaultBcpp }
 }
 if ([string]::IsNullOrEmpty($BcppExe)) {
-    throw "bcpp not found. Set BCPP_EXE or build it with configure.ps1 under build\win32\ARCH\bcpp."
+    throw "bcpp not found. Set BCPP_EXE or build it with make -Target bcpp under build\win32\ARCH\bcpp."
 }
 $BcppExe = (Resolve-Path $BcppExe).Path
 

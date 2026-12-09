@@ -1,32 +1,25 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <!-- custom header for pdg js docs -->
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" class="pdg-javascript">
 <head>
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Dust Game Engine: Class Hierarchy</title>
-<script type="text/javascript" src="jquery.js"></script>
-<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
 <script type="text/javascript" src="cookie.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen_js.css" rel="stylesheet" type="text/css" />
 <link href="editor.css" rel="stylesheet" type="text/css"/>
-<!-- block added for inline editing support -->
-<script type="text/javascript" src="Markdown.Converter.js"></script>
-<script type="text/javascript" src="Markdown.Sanitizer.js"></script>
-<script type="text/javascript" src="Markdown.DoxyConverter.js"></script>
-<script type="text/javascript" src="Markdown.Editor.js"></script>
-<script type="text/javascript" src="Markdown.DoxyEditor.js"></script>
-<!-- end of block added for inline editing support -->
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
-   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust-purple.png" height="56"/></div>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -110,116 +103,129 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 </td></tr>
 <tr><td><img src="inherit_graph_1.png" border="0" usemap="#a_animated" loading="lazy" alt=""/>
 <map name="a_animated" id="a_animated">
-<area shape="rect" href="classpdg_1_1_animated.html" title="something that can be automatically moved, spun or resized over time." alt="" coords="16,203,92,228"/>
-<area shape="rect" href="classpdg_1_1_animated_attributes.html" title="Drawing attributes with programmed movement and appearance animation." alt="" coords="151,5,283,31"/>
-<area shape="poly" title=" " alt="" coords="61,187,74,154,92,114,117,75,149,40,169,29,166,34,152,44,121,78,97,117,79,156,66,189"/>
-<area shape="rect" href="classpdg_1_1_animation_script.html" title="Library&#45;owned recorder for reusable native animation commands." alt="" coords="160,153,274,179"/>
-<area shape="poly" title=" " alt="" coords="105,198,173,178,170,182,109,202"/>
-<area shape="rect" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig." alt="" coords="191,203,242,228"/>
-<area shape="poly" title=" " alt="" coords="106,213,192,214,189,217,109,218"/>
-<area shape="rect" href="classpdg_1_1_camera.html" title="Animated view owned by a Port or shared by layers." alt="" coords="183,301,250,327"/>
-<area shape="poly" title=" " alt="" coords="80,236,114,263,152,288,185,303,180,305,149,293,111,267,81,241"/>
-<area shape="rect" href="classpdg_1_1_part.html" title="An independently animated part owned by a Sprite." alt="" coords="194,252,240,278"/>
-<area shape="poly" title=" " alt="" coords="106,229,196,257,192,260,108,234"/>
-<area shape="rect" href="classpdg_1_1_particle.html" title="Lightweight whole&#45;body artwork and optional physics." alt="" coords="184,351,250,376"/>
-<area shape="poly" title=" " alt="" coords="69,239,105,290,127,315,152,337,186,355,182,357,149,342,123,319,101,293,70,245"/>
-<area shape="rect" href="classpdg_1_1_particle_emitter.html" title="A configurable point source of independent particles." alt="" coords="163,55,270,80"/>
-<area shape="poly" title=" " alt="" coords="67,188,101,138,123,112,149,89,171,79,168,83,152,94,127,116,105,141,72,190"/>
-<area shape="rect" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn" alt="" coords="189,400,244,426"/>
-<area shape="poly" title=" " alt="" coords="63,240,79,275,97,314,121,353,152,387,170,398,191,407,186,408,168,403,149,391,117,356,92,317,74,277,64,246"/>
-<area shape="rect" href="classpdg_1_1_troupe.html" title="Animate a collection of targets with one script clock." alt="" coords="186,104,248,130"/>
-<area shape="poly" title=" " alt="" coords="78,191,111,164,149,138,187,124,184,128,152,143,114,168,83,194"/>
+<area shape="rect" href="classpdg_1_1_animated.html" title="something that can be automatically moved, spun or resized over time." alt="" coords="16,303,92,328"/>
+<area shape="rect" href="classpdg_1_1_animated_attributes.html" title="Drawing attributes with programmed movement and appearance animation." alt="" coords="151,31,283,56"/>
+<area shape="poly" title=" " alt="" coords="56,287,65,240,81,181,109,119,127,91,149,66,167,55,164,59,152,69,131,94,113,122,86,182,70,241,61,288"/>
+<area shape="rect" href="classpdg_1_1_animation_script.html" title="Library&#45;owned recorder for reusable native animation commands." alt="" coords="160,228,274,254"/>
+<area shape="poly" title=" " alt="" coords="89,293,150,262,178,252,175,256,152,267,94,297"/>
+<area shape="rect" href="classpdg_1_1_bone.html" title="Animate a single bone in a Sprite&#39;s current rig." alt="" coords="191,277,242,303"/>
+<area shape="poly" title=" " alt="" coords="106,305,192,292,189,296,109,309"/>
+<area shape="rect" href="classpdg_1_1_camera.html" title="Animated view owned by a Port or shared by layers." alt="" coords="183,524,250,550"/>
+<area shape="poly" title=" " alt="" coords="61,341,75,380,93,425,119,471,152,511,167,521,185,529,180,531,164,525,149,515,114,474,89,427,70,382,62,346"/>
+<area shape="rect" href="classpdg_1_1_i_k_target.html" title="Animate a registered IK endpoint&#39;s desired position and orientation. Obtain through Part::ik...." alt="" coords="182,327,252,352"/>
+<area shape="poly" title=" " alt="" coords="106,321,183,333,179,336,109,326"/>
+<area shape="rect" href="classpdg_1_1_part.html" title="An independently animated part owned by a Sprite." alt="" coords="194,80,240,106"/>
+<area shape="poly" title=" " alt="" coords="59,287,70,249,88,203,114,156,149,115,171,101,196,94,192,98,173,106,152,119,119,159,93,205,75,250,64,288"/>
+<area shape="rect" href="classpdg_1_1_particle.html" title="Lightweight whole&#45;body artwork and optional physics." alt="" coords="184,376,250,402"/>
+<area shape="poly" title=" " alt="" coords="91,333,152,362,186,377,181,379,150,367,93,338"/>
+<area shape="rect" href="classpdg_1_1_particle_emitter.html" title="A configurable point source of independent particles." alt="" coords="163,129,270,155"/>
+<area shape="poly" title=" " alt="" coords="64,288,96,226,120,193,149,164,169,153,166,158,152,168,124,196,101,229,69,289"/>
+<area shape="rect" href="classpdg_1_1_sound_emitter.html" title="An independent sound voice that participates in animation and scripts." alt="" coords="167,425,267,451"/>
+<area shape="poly" title=" " alt="" coords="74,338,109,376,152,412,173,424,169,426,149,416,106,380,75,343"/>
+<area shape="rect" href="classpdg_1_1_sound_group.html" title="Named hierarchical gain, mute, pause, and animated fades." alt="" coords="170,475,264,500"/>
+<area shape="poly" title=" " alt="" coords="66,340,101,402,124,434,152,461,172,474,167,476,149,466,120,437,96,404,66,345"/>
+<area shape="rect" href="classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn" alt="" coords="189,721,244,747"/>
+<area shape="poly" title=" " alt="" coords="61,341,105,548,131,652,143,689,153,708,170,721,191,730,186,731,167,725,149,712,138,691,126,654,100,549,60,346"/>
+<area shape="rect" href="classpdg_1_1_troupe.html" title="Animate a collection of targets with one script clock." alt="" coords="186,179,248,204"/>
+<area shape="poly" title=" " alt="" coords="71,289,105,250,149,213,187,197,184,201,152,218,109,254,76,292"/>
+<area shape="rect" href="classpdg_1_1_element_controller.html" title=" " alt="" coords="331,5,456,31"/>
+<area shape="poly" title=" " alt="" coords="297,30,333,25,329,29,300,34"/>
 <area shape="rect" href="classpdg_1_1_attributes.html" title="Container for styling and transformation attributes used in drawing operations." alt="" coords="15,5,93,31"/>
-<area shape="poly" title=" " alt="" coords="107,16,152,16,148,20,110,20"/>
-<area shape="rect" href="classpdg_1_1_event_emitter.html" title="Distributes events to event handlers." alt="" coords="5,475,103,500"/>
-<area shape="poly" title=" " alt="" coords="86,463,101,449,116,419,122,391,129,364,149,336,164,325,185,319,181,323,167,330,153,340,134,366,127,393,121,421,105,452,91,466"/>
-<area shape="poly" title=" " alt="" coords="84,463,101,448,114,431,123,416,133,401,149,385,186,369,182,373,152,390,137,404,128,419,119,434,105,452,88,467"/>
-<area shape="poly" title=" " alt="" coords="90,465,150,434,191,420,187,424,152,439,93,469"/>
-<area shape="rect" href="classpdg_1_1_event_manager.html" title="Distributes events to event handlers." alt="" coords="164,597,270,623"/>
-<area shape="poly" title=" " alt="" coords="74,510,109,548,152,584,174,596,168,597,149,588,106,552,74,515"/>
-<area shape="rect" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time." alt="" coords="188,647,246,672"/>
-<area shape="poly" title=" " alt="" coords="67,512,101,574,124,606,152,633,170,644,190,654,185,653,167,649,149,638,120,609,96,576,65,517"/>
-<area shape="rect" href="classpdg_1_1_sound.html" title="handles both short sounds and music (GUI Only)" alt="" coords="188,499,246,524"/>
-<area shape="poly" title=" " alt="" coords="117,494,190,506,185,509,118,499"/>
-<area shape="rect" href="classpdg_1_1_sprite_layer.html" title="creates and tracks collections of sprites" alt="" coords="173,449,260,475"/>
-<area shape="poly" title=" " alt="" coords="117,475,175,467,171,471,119,480"/>
-<area shape="rect" href="classpdg_1_1_timer_manager.html" title="manages timers that can fire at a particular time, or repeatedly at an interval" alt="" coords="165,548,269,574"/>
-<area shape="poly" title=" " alt="" coords="92,505,152,534,179,547,174,548,150,539,92,511"/>
-<area shape="rect" href="classpdg_1_1_tile_layer.html" title="efficiently handles large tile datasets, useful for backgrounds, terrains, etc..." alt="" coords="331,449,405,475"/>
-<area shape="poly" title=" " alt="" coords="275,460,333,461,328,463,277,465"/>
-<area shape="rect" href="classpdg_1_1_i_serializable.html" title="Interface for an object which can be serialized." alt="" coords="8,412,100,438"/>
-<area shape="poly" title=" " alt="" coords="115,418,191,413,187,417,117,423"/>
-<area shape="poly" title=" " alt="" coords="115,436,175,451,170,454,116,441"/>
+<area shape="poly" title=" " alt="" coords="107,24,152,32,148,35,110,29"/>
+<area shape="poly" title=" " alt="" coords="107,16,333,16,329,20,109,20"/>
+<area shape="rect" href="classpdg_1_1_event_emitter.html" title="Distributes events to event handlers." alt="" coords="5,599,103,624"/>
+<area shape="poly" title=" " alt="" coords="90,589,150,558,185,546,181,550,152,563,93,593"/>
+<area shape="poly" title=" " alt="" coords="59,583,70,545,88,499,114,452,149,411,165,400,186,393,182,397,168,405,152,415,119,455,93,501,75,546,64,584"/>
+<area shape="poly" title=" " alt="" coords="64,583,96,522,120,489,149,460,169,450,166,454,152,464,124,492,101,525,69,585"/>
+<area shape="poly" title=" " alt="" coords="71,585,105,546,149,509,173,499,169,503,152,514,109,550,76,588"/>
+<area shape="poly" title=" " alt="" coords="74,634,109,672,152,708,192,726,186,728,149,712,106,676,74,639"/>
+<area shape="rect" href="classpdg_1_1_event_manager.html" title="Distributes events to event handlers." alt="" coords="164,672,270,698"/>
+<area shape="poly" title=" " alt="" coords="92,629,152,658,179,670,174,672,150,663,93,635"/>
+<area shape="rect" href="classpdg_1_1_scene.html" title="Own layers, an isolated physics world, a camera, timers and simulation time." alt="" coords="188,771,246,796"/>
+<area shape="poly" title=" " alt="" coords="67,636,101,698,124,730,152,757,170,768,190,777,185,778,167,773,149,762,120,733,96,700,66,641"/>
+<area shape="rect" href="classpdg_1_1_sound.html" title="handles both short sounds and music (GUI Only)" alt="" coords="188,573,246,599"/>
+<area shape="poly" title=" " alt="" coords="117,599,189,589,185,593,119,604"/>
+<area shape="rect" href="classpdg_1_1_sprite_layer.html" title="creates and tracks collections of sprites" alt="" coords="173,820,260,846"/>
+<area shape="poly" title=" " alt="" coords="62,637,75,676,93,721,119,767,152,807,175,822,170,823,149,811,114,770,89,723,70,678,61,642"/>
+<area shape="rect" href="classpdg_1_1_timer_manager.html" title="manages timers that can fire at a particular time, or repeatedly at an interval" alt="" coords="165,623,269,648"/>
+<area shape="poly" title=" " alt="" coords="117,618,167,626,162,629,119,623"/>
+<area shape="rect" href="classpdg_1_1_tile_layer.html" title="efficiently handles large tile datasets, useful for backgrounds, terrains, etc..." alt="" coords="356,820,431,846"/>
+<area shape="poly" title=" " alt="" coords="276,830,359,832,353,833,276,835"/>
+<area shape="rect" href="classpdg_1_1_i_serializable.html" title="Interface for an object which can be serialized." alt="" coords="8,820,100,846"/>
+<area shape="poly" title=" " alt="" coords="79,808,111,781,149,756,191,740,187,744,152,761,114,785,82,811"/>
+<area shape="poly" title=" " alt="" coords="115,830,175,832,170,834,116,835"/>
+<area shape="rect" href="classpdg_1_1_animation_rig.html" title="Editable, serializable skeleton definitions independent of Sprite playback." alt="" coords="167,869,266,895"/>
+<area shape="poly" title=" " alt="" coords="114,848,174,868,169,869,113,853"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_2.png" border="0" usemap="#a_animation_binding_pose" loading="lazy" alt=""/>
-<map name="a_animation_binding_pose" id="a_animation_binding_pose">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_binding_pose" title="AnimationBindingPose." alt="" coords="5,5,158,31"/>
+<tr><td><img src="inherit_graph_2.png" border="0" usemap="#a_animated_value_getter" loading="lazy" alt=""/>
+<map name="a_animated_value_getter" id="a_animated_value_getter">
+<area shape="rect" href="namespacepdg.html#structpdg_1_1_animated_value_getter" title="AnimatedValueGetter." alt="" coords="5,5,150,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_3.png" border="0" usemap="#a_animation_bone_pose" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_3.png" border="0" usemap="#a_animated_value_setter" loading="lazy" alt=""/>
+<map name="a_animated_value_setter" id="a_animated_value_setter">
+<area shape="rect" href="namespacepdg.html#structpdg_1_1_animated_value_setter" title="AnimatedValueSetter." alt="" coords="5,5,149,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_4.png" border="0" usemap="#a_animation_bone_pose" loading="lazy" alt=""/>
 <map name="a_animation_bone_pose" id="a_animation_bone_pose">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_bone_pose" title="AnimationBonePose." alt="" coords="5,5,145,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_4.png" border="0" usemap="#a_animation_contact_state" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_5.png" border="0" usemap="#a_animation_contact_state" loading="lazy" alt=""/>
 <map name="a_animation_contact_state" id="a_animation_contact_state">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_contact_state" title="An independent contact position and influence sample." alt="" coords="5,5,162,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_5.png" border="0" usemap="#a_animation_contact_target" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_6.png" border="0" usemap="#a_animation_contact_target" loading="lazy" alt=""/>
 <map name="a_animation_contact_target" id="a_animation_contact_target">
 <area shape="rect" href="classpdg_1_1_animation_contact_target.html" title="World and platform contact locks with timed release." alt="" coords="5,5,167,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_6.png" border="0" usemap="#a_animation_drawable_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_7.png" border="0" usemap="#a_animation_drawable_callback" loading="lazy" alt=""/>
 <map name="a_animation_drawable_callback" id="a_animation_drawable_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_animation_drawable_callback" title="Choose artwork during rendering. Return Drawing or null; undefined and Promises are invalid." alt="" coords="5,5,191,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_7.png" border="0" usemap="#a_animation_drawable_context" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_8.png" border="0" usemap="#a_animation_drawable_context" loading="lazy" alt=""/>
 <map name="a_animation_drawable_context" id="a_animation_drawable_context">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_drawable_context" title="Borrowed drawing context; expires when the synchronous callback returns." alt="" coords="5,5,186,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_8.png" border="0" usemap="#a_animation_drawable_options" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_9.png" border="0" usemap="#a_animation_drawable_options" loading="lazy" alt=""/>
 <map name="a_animation_drawable_options" id="a_animation_drawable_options">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_drawable_options" title="Options shared by both Sprite.addAnimationDrawable overloads." alt="" coords="5,5,185,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_9.png" border="0" usemap="#a_animation_draw_bounds" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_10.png" border="0" usemap="#a_animation_draw_bounds" loading="lazy" alt=""/>
 <map name="a_animation_draw_bounds" id="a_animation_draw_bounds">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_draw_bounds" title="AnimationDrawBounds." alt="" coords="5,5,160,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_10.png" border="0" usemap="#a_animation_drawing_bounds" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_11.png" border="0" usemap="#a_animation_drawing_bounds" loading="lazy" alt=""/>
 <map name="a_animation_drawing_bounds" id="a_animation_drawing_bounds">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_drawing_bounds" title="Finite bone&#45;local artwork bounds, including stroke extents." alt="" coords="5,5,177,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_11.png" border="0" usemap="#a_animation_evaluation_context" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_12.png" border="0" usemap="#a_animation_evaluation_context" loading="lazy" alt=""/>
 <map name="a_animation_evaluation_context" id="a_animation_evaluation_context">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_evaluation_context" title="Borrowed synchronous evaluator context. Do not retain it after the call." alt="" coords="5,5,192,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_12.png" border="0" usemap="#a_animation_evaluator" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_13.png" border="0" usemap="#a_animation_evaluator" loading="lazy" alt=""/>
 <map name="a_animation_evaluator" id="a_animation_evaluator">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_animation_evaluator" title="Observe the playback target and return a boolean. Promises and nonboolean results are invalid." alt="" coords="5,5,140,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_13.png" border="0" usemap="#a_animation_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_14.png" border="0" usemap="#a_animation_event" loading="lazy" alt=""/>
 <map name="a_animation_event" id="a_animation_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_event" title="AnimationEvent." alt="" coords="5,5,119,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_14.png" border="0" usemap="#a_animation_event_handler" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_15.png" border="0" usemap="#a_animation_event_handler" loading="lazy" alt=""/>
 <map name="a_animation_event_handler" id="a_animation_event_handler">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_animation_event_handler" title="Receives a lifecycle notification after the scheduler publishes its state. Return value is ignored." alt="" coords="5,5,164,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_15.png" border="0" usemap="#a_animation_f_a_b_r_i_k_options" loading="lazy" alt=""/>
-<map name="a_animation_f_a_b_r_i_k_options" id="a_animation_f_a_b_r_i_k_options">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_f_a_b_r_i_k_options" title="AnimationFABRIKOptions." alt="" coords="5,5,179,31"/>
 </map>
 </td></tr>
 <tr><td><img src="inherit_graph_16.png" border="0" usemap="#a_animation_helper_callback" loading="lazy" alt=""/>
@@ -227,484 +233,750 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_animation_helper_callback" title="AnimationHelperCallback." alt="" coords="5,5,174,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_17.png" border="0" usemap="#a_animation_i_k_options" loading="lazy" alt=""/>
-<map name="a_animation_i_k_options" id="a_animation_i_k_options">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_i_k_options" title="AnimationIKOptions." alt="" coords="5,5,143,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_18.png" border="0" usemap="#a_animation_i_k_result" loading="lazy" alt=""/>
-<map name="a_animation_i_k_result" id="a_animation_i_k_result">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_i_k_result" title="AnimationIKResult." alt="" coords="5,5,136,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_19.png" border="0" usemap="#a_animation_jiggle_joint_options" loading="lazy" alt=""/>
-<map name="a_animation_jiggle_joint_options" id="a_animation_jiggle_joint_options">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_jiggle_joint_options" title="AnimationJiggleJointOptions." alt="" coords="5,5,192,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_20.png" border="0" usemap="#a_animation_jiggle_kick" loading="lazy" alt=""/>
-<map name="a_animation_jiggle_kick" id="a_animation_jiggle_kick">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_jiggle_kick" title="AnimationJiggleKick." alt="" coords="5,5,145,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_21.png" border="0" usemap="#a_animation_jiggle_options" loading="lazy" alt=""/>
-<map name="a_animation_jiggle_options" id="a_animation_jiggle_options">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_jiggle_options" title="AnimationJiggleOptions." alt="" coords="5,5,164,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_22.png" border="0" usemap="#a_animation_jiggle_settings" loading="lazy" alt=""/>
-<map name="a_animation_jiggle_settings" id="a_animation_jiggle_settings">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_jiggle_settings" title="AnimationJiggleSettings." alt="" coords="5,5,167,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_23.png" border="0" usemap="#a_animation_modifier_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_17.png" border="0" usemap="#a_animation_modifier_callback" loading="lazy" alt=""/>
 <map name="a_animation_modifier_callback" id="a_animation_modifier_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_animation_modifier_callback" title="AnimationModifierCallback." alt="" coords="5,5,182,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_24.png" border="0" usemap="#a_animation_modifier_context" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_18.png" border="0" usemap="#a_animation_modifier_context" loading="lazy" alt=""/>
 <map name="a_animation_modifier_context" id="a_animation_modifier_context">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_modifier_context" title="AnimationModifierContext." alt="" coords="5,5,177,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_25.png" border="0" usemap="#a_animation_physics_body_definition" loading="lazy" alt=""/>
-<map name="a_animation_physics_body_definition" id="a_animation_physics_body_definition">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_physics_body_definition" title="AnimationPhysicsBodyDefinition." alt="" coords="5,5,217,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_26.png" border="0" usemap="#a_animation_physics_definition" loading="lazy" alt=""/>
-<map name="a_animation_physics_definition" id="a_animation_physics_definition">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_physics_definition" title="AnimationPhysicsDefinition." alt="" coords="5,5,187,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_27.png" border="0" usemap="#a_animation_physics_drive_options" loading="lazy" alt=""/>
-<map name="a_animation_physics_drive_options" id="a_animation_physics_drive_options">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_physics_drive_options" title="AnimationPhysicsDriveOptions." alt="" coords="5,5,208,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_28.png" border="0" usemap="#a_animation_physics_drive_settings" loading="lazy" alt=""/>
-<map name="a_animation_physics_drive_settings" id="a_animation_physics_drive_settings">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_physics_drive_settings" title="AnimationPhysicsDriveSettings." alt="" coords="5,5,211,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_29.png" border="0" usemap="#a_animation_physics_joint_definition" loading="lazy" alt=""/>
-<map name="a_animation_physics_joint_definition" id="a_animation_physics_joint_definition">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_physics_joint_definition" title="AnimationPhysicsJointDefinition." alt="" coords="5,5,215,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_30.png" border="0" usemap="#a_animation_pose" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_19.png" border="0" usemap="#a_animation_pose" loading="lazy" alt=""/>
 <map name="a_animation_pose" id="a_animation_pose">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_pose" title="Independent pose snapshot; bone and binding transforms are local to their parent." alt="" coords="5,5,115,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_31.png" border="0" usemap="#a_animation_pose_view" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_20.png" border="0" usemap="#a_animation_pose_view" loading="lazy" alt=""/>
 <map name="a_animation_pose_view" id="a_animation_pose_view">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_pose_view" title="AnimationPoseView." alt="" coords="5,5,144,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_32.png" border="0" usemap="#a_animation_spring_state" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_21.png" border="0" usemap="#a_animation_spring_state" loading="lazy" alt=""/>
 <map name="a_animation_spring_state" id="a_animation_spring_state">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_spring_state" title="An independent spring position and velocity sample. All fields must be finite numbers." alt="" coords="5,5,153,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_33.png" border="0" usemap="#a_animation_spring_target" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_22.png" border="0" usemap="#a_animation_spring_target" loading="lazy" alt=""/>
 <map name="a_animation_spring_target" id="a_animation_spring_target">
 <area shape="rect" href="classpdg_1_1_animation_spring_target.html" title="Spring target smoothing and recoil impulses." alt="" coords="5,5,158,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_34.png" border="0" usemap="#a_animation_tags" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_23.png" border="0" usemap="#a_animation_tags" loading="lazy" alt=""/>
 <map name="a_animation_tags" id="a_animation_tags">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_tags" title="AnimationTags." alt="" coords="5,5,113,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_35.png" border="0" usemap="#a_animation_transform" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_24.png" border="0" usemap="#a_animation_transform" loading="lazy" alt=""/>
 <map name="a_animation_transform" id="a_animation_transform">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_transform" title="A plain transform record. All six fields must be finite numbers." alt="" coords="5,5,144,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_36.png" border="0" usemap="#a_animation_variable" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_25.png" border="0" usemap="#a_animation_variable" loading="lazy" alt=""/>
 <map name="a_animation_variable" id="a_animation_variable">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_animation_variable" title="AnimationVariable." alt="" coords="5,5,131,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_37.png" border="0" usemap="#a_byte_array" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_26.png" border="0" usemap="#a_byte_array" loading="lazy" alt=""/>
 <map name="a_byte_array" id="a_byte_array">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_byte_array" title="ByteArray." alt="" coords="5,5,85,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_38.png" border="0" usemap="#a_camera_match_cut_options" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_27.png" border="0" usemap="#a_camera_facing" loading="lazy" alt=""/>
+<map name="a_camera_facing" id="a_camera_facing">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_camera_facing" title="CameraFacing." alt="" coords="5,5,112,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_28.png" border="0" usemap="#a_camera_match_cut_options" loading="lazy" alt=""/>
 <map name="a_camera_match_cut_options" id="a_camera_match_cut_options">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_camera_match_cut_options" title="CameraMatchCutOptions." alt="" coords="5,5,175,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_39.png" border="0" usemap="#a_camera_match_fade_options" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_29.png" border="0" usemap="#a_camera_match_fade_options" loading="lazy" alt=""/>
 <map name="a_camera_match_fade_options" id="a_camera_match_fade_options">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_camera_match_fade_options" title="CameraMatchFadeOptions." alt="" coords="5,5,183,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_40.png" border="0" usemap="#a_camera_zoom_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_30.png" border="0" usemap="#a_camera_zoom_event" loading="lazy" alt=""/>
 <map name="a_camera_zoom_event" id="a_camera_zoom_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_camera_zoom_event" title="CameraZoomEvent." alt="" coords="5,5,140,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_41.png" border="0" usemap="#a_camera_zoom_event_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_31.png" border="0" usemap="#a_camera_zoom_event_callback" loading="lazy" alt=""/>
 <map name="a_camera_zoom_event_callback" id="a_camera_zoom_event_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_camera_zoom_event_callback" title="CameraZoomEventCallback." alt="" coords="5,5,191,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_42.png" border="0" usemap="#a_class_tag_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_32.png" border="0" usemap="#a_chipmunk_constraint" loading="lazy" alt=""/>
+<map name="a_chipmunk_constraint" id="a_chipmunk_constraint">
+<area shape="rect" href="classpdg_1_1_chipmunk_constraint.html" title="Checked access to the current Chipmunk allocation of a Joint. Obtain through pdg.chipmunk...." alt="" coords="5,5,146,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_33.png" border="0" usemap="#a_chipmunk_factories" loading="lazy" alt=""/>
+<map name="a_chipmunk_factories" id="a_chipmunk_factories">
+<area shape="rect" href="classpdg_1_1_chipmunk_factories.html" title="Factories for exact Chipmunk constraints." alt="" coords="5,5,140,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_34.png" border="0" usemap="#a_chipmunk_space" loading="lazy" alt=""/>
+<map name="a_chipmunk_space" id="a_chipmunk_space">
+<area shape="rect" href="classpdg_1_1_chipmunk_space.html" title="Checked access to the current Chipmunk space of a layer. Obtain through pdg.chipmunk...." alt="" coords="5,5,123,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_35.png" border="0" usemap="#a_class_tag_callback" loading="lazy" alt=""/>
 <map name="a_class_tag_callback" id="a_class_tag_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_class_tag_callback" title="ClassTagCallback." alt="" coords="5,5,133,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_43.png" border="0" usemap="#a_collider" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_36.png" border="0" usemap="#a_collider" loading="lazy" alt=""/>
 <map name="a_collider" id="a_collider">
 <area shape="rect" href="classpdg_1_1_collider.html" title="Optional shapes, filtering, sensors and contacts for a Sprite, Part or Particle." alt="" coords="5,5,71,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_44.png" border="0" usemap="#a_collider_contact" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_37.png" border="0" usemap="#a_collider_contact" loading="lazy" alt=""/>
 <map name="a_collider_contact" id="a_collider_contact">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_collider_contact" title="ColliderContact." alt="" coords="5,5,117,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_45.png" border="0" usemap="#a_collider_contact_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_38.png" border="0" usemap="#a_collider_contact_callback" loading="lazy" alt=""/>
 <map name="a_collider_contact_callback" id="a_collider_contact_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_collider_contact_callback" title="ColliderContactCallback." alt="" coords="5,5,168,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_46.png" border="0" usemap="#a_collider_contact_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_39.png" border="0" usemap="#a_collider_contact_event" loading="lazy" alt=""/>
 <map name="a_collider_contact_event" id="a_collider_contact_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_collider_contact_event" title="ColliderContactEvent." alt="" coords="5,5,151,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_47.png" border="0" usemap="#a_collider_contact_event_callback" loading="lazy" alt=""/>
-<map name="a_collider_contact_event_callback" id="a_collider_contact_event_callback">
-<area shape="rect" href="namespacepdg.html#structpdg_1_1_collider_contact_event_callback" title="ColliderContactEventCallback." alt="" coords="5,5,202,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_48.png" border="0" usemap="#a_collider_filter_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_40.png" border="0" usemap="#a_collider_filter_callback" loading="lazy" alt=""/>
 <map name="a_collider_filter_callback" id="a_collider_filter_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_collider_filter_callback" title="ColliderFilterCallback." alt="" coords="5,5,151,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_49.png" border="0" usemap="#a_collision_query_hit" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_41.png" border="0" usemap="#a_collision_query_hit" loading="lazy" alt=""/>
 <map name="a_collision_query_hit" id="a_collision_query_hit">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_collision_query_hit" title="CollisionQueryHit." alt="" coords="5,5,129,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_50.png" border="0" usemap="#a_collision_query_options" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_42.png" border="0" usemap="#a_collision_query_options" loading="lazy" alt=""/>
 <map name="a_collision_query_options" id="a_collision_query_options">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_collision_query_options" title="CollisionQueryOptions." alt="" coords="5,5,157,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_51.png" border="0" usemap="#a_collision_query_predicate" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_43.png" border="0" usemap="#a_collision_query_predicate" loading="lazy" alt=""/>
 <map name="a_collision_query_predicate" id="a_collision_query_predicate">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_collision_query_predicate" title="CollisionQueryPredicate." alt="" coords="5,5,167,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_52.png" border="0" usemap="#a_color" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_44.png" border="0" usemap="#a_color" loading="lazy" alt=""/>
 <map name="a_color" id="a_color">
 <area shape="rect" href="classpdg_1_1_color.html" title="color in RGB space, with optional alpha" alt="" coords="5,5,58,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_53.png" border="0" usemap="#a_config_manager" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_45.png" border="0" usemap="#a_config_manager" loading="lazy" alt=""/>
 <map name="a_config_manager" id="a_config_manager">
 <area shape="rect" href="classpdg_1_1_config_manager.html" title="used for loading and saving application configuration info" alt="" coords="5,5,115,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_54.png" border="0" usemap="#a_cp_arbiter" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_46.png" border="0" usemap="#a_cp_arbiter" loading="lazy" alt=""/>
 <map name="a_cp_arbiter" id="a_cp_arbiter">
 <area shape="rect" href="classpdg_1_1_cp_arbiter.html" title="arbitrates collisions between sprites using Chipmunk Physics (Chipmunk Physics Only)" alt="" coords="5,5,82,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_55.png" border="0" usemap="#a_cp_constraint" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_47.png" border="0" usemap="#a_cp_constraint" loading="lazy" alt=""/>
 <map name="a_cp_constraint" id="a_cp_constraint">
 <area shape="rect" href="classpdg_1_1_cp_constraint.html" title="describes how two sprites are connected to one another (Chipmunk Physics Only)" alt="" coords="5,5,104,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_56.png" border="0" usemap="#a_cp_space" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_48.png" border="0" usemap="#a_cp_space" loading="lazy" alt=""/>
 <map name="a_cp_space" id="a_cp_space">
 <area shape="rect" href="classpdg_1_1_cp_space.html" title="container for simulating objects (Chipmunk Physics Only)" alt="" coords="5,5,81,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_57.png" border="0" usemap="#a_current_screen_mode" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_49.png" border="0" usemap="#a_current_screen_mode" loading="lazy" alt=""/>
 <map name="a_current_screen_mode" id="a_current_screen_mode">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_current_screen_mode" title="CurrentScreenMode." alt="" coords="5,5,143,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_58.png" border="0" usemap="#a_deserialize_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_50.png" border="0" usemap="#a_deserialize_callback" loading="lazy" alt=""/>
 <map name="a_deserialize_callback" id="a_deserialize_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_deserialize_callback" title="DeserializeCallback." alt="" coords="5,5,143,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_59.png" border="0" usemap="#a_deserializer" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_51.png" border="0" usemap="#a_deserializer" loading="lazy" alt=""/>
 <map name="a_deserializer" id="a_deserializer">
 <area shape="rect" href="classpdg_1_1_deserializer.html" title="deserialize data from a serialized data stream" alt="" coords="5,5,96,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_60.png" border="0" usemap="#a_device_orientation" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_52.png" border="0" usemap="#a_device_orientation" loading="lazy" alt=""/>
 <map name="a_device_orientation" id="a_device_orientation">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_device_orientation" title="DeviceOrientation." alt="" coords="5,5,131,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_61.png" border="0" usemap="#a_drawing" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_53.png" border="0" usemap="#a_dispose_callback" loading="lazy" alt=""/>
+<map name="a_dispose_callback" id="a_dispose_callback">
+<area shape="rect" href="namespacepdg.html#structpdg_1_1_dispose_callback" title="DisposeCallback." alt="" coords="5,5,126,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_54.png" border="0" usemap="#a_drawing" loading="lazy" alt=""/>
 <map name="a_drawing" id="a_drawing">
 <area shape="rect" href="classpdg_1_1_drawing.html" title="Container for drawing elements (lines, shapes, images, text) that can be rendered to a Port." alt="" coords="5,5,75,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_62.png" border="0" usemap="#a_easing_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_55.png" border="0" usemap="#a_easing_callback" loading="lazy" alt=""/>
 <map name="a_easing_callback" id="a_easing_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_easing_callback" title="EasingCallback." alt="" coords="5,5,118,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_63.png" border="0" usemap="#a_easing_function" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_56.png" border="0" usemap="#a_easing_function" loading="lazy" alt=""/>
 <map name="a_easing_function" id="a_easing_function">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_easing_function" title="A PDG easing constant identifying a built&#45;in easing function." alt="" coords="5,5,117,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_64.png" border="0" usemap="#a_element_ref" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_57.png" border="0" usemap="#a_element_ref" loading="lazy" alt=""/>
 <map name="a_element_ref" id="a_element_ref">
 <area shape="rect" href="classpdg_1_1_element_ref.html" title="Reference to a drawing element that allows modification of its properties and control points." alt="" coords="5,5,96,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_65.png" border="0" usemap="#a_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_58.png" border="0" usemap="#a_event" loading="lazy" alt=""/>
 <map name="a_event" id="a_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_event" title="Event." alt="" coords="5,5,61,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_66.png" border="0" usemap="#a_event_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_59.png" border="0" usemap="#a_event_callback" loading="lazy" alt=""/>
 <map name="a_event_callback" id="a_event_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_event_callback" title="EventCallback." alt="" coords="5,5,112,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_67.png" border="0" usemap="#a_event_map" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_60.png" border="0" usemap="#a_event_map" loading="lazy" alt=""/>
 <map name="a_event_map" id="a_event_map">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_event_map" title="EventMap." alt="" coords="5,5,86,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_68.png" border="0" usemap="#a_event_subscription" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_61.png" border="0" usemap="#a_event_subscription" loading="lazy" alt=""/>
 <map name="a_event_subscription" id="a_event_subscription">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_event_subscription" title="EventSubscription." alt="" coords="5,5,133,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_69.png" border="0" usemap="#a_f_a_b_r_i_k_result" loading="lazy" alt=""/>
-<map name="a_f_a_b_r_i_k_result" id="a_f_a_b_r_i_k_result">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_f_a_b_r_i_k_result" title="FABRIKResult." alt="" coords="5,5,114,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_70.png" border="0" usemap="#a_file_find_data" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_62.png" border="0" usemap="#a_file_find_data" loading="lazy" alt=""/>
 <map name="a_file_find_data" id="a_file_find_data">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_file_find_data" title="Native search handle. Obtain from findFirst and release using findClose." alt="" coords="5,5,101,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_71.png" border="0" usemap="#a_file_manager" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_63.png" border="0" usemap="#a_file_manager" loading="lazy" alt=""/>
 <map name="a_file_manager" id="a_file_manager">
 <area shape="rect" href="classpdg_1_1_file_manager.html" title="extras beyond what Node.js FileSystem provides" alt="" coords="5,5,98,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_72.png" border="0" usemap="#a_font" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_64.png" border="0" usemap="#a_font" loading="lazy" alt=""/>
 <map name="a_font" id="a_font">
 <area shape="rect" href="classpdg_1_1_font.html" title="font for text drawing and measuring (GUI Only)" alt="" coords="5,5,53,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_73.png" border="0" usemap="#a_graphics_manager" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_65.png" border="0" usemap="#a_gear" loading="lazy" alt=""/>
+<map name="a_gear" id="a_gear">
+<area shape="rect" href="classpdg_1_1_gear.html" title="A retained rotation coupling created with pdg::gear()." alt="" coords="5,5,55,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_66.png" border="0" usemap="#a_gear_attributes" loading="lazy" alt=""/>
+<map name="a_gear_attributes" id="a_gear_attributes">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_gear_attributes" title="GearAttributes." alt="" coords="5,5,111,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_67.png" border="0" usemap="#a_graphics_manager" loading="lazy" alt=""/>
 <map name="a_graphics_manager" id="a_graphics_manager">
 <area shape="rect" href="classpdg_1_1_graphics_manager.html" title="Used to create and track ports (GUI Only)." alt="" coords="5,5,129,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_74.png" border="0" usemap="#a_i_animation_helper" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_68.png" border="0" usemap="#a_i_animation_helper" loading="lazy" alt=""/>
 <map name="a_i_animation_helper" id="a_i_animation_helper">
 <area shape="rect" href="classpdg_1_1_i_animation_helper.html" title="helper for add&#45;on or complex motion during animation" alt="" coords="5,5,127,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_75.png" border="0" usemap="#a_i_event_handler" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_69.png" border="0" usemap="#a_i_event_handler" loading="lazy" alt=""/>
 <map name="a_i_event_handler" id="a_i_event_handler">
 <area shape="rect" href="classpdg_1_1_i_event_handler.html" title="Interface for any class which handles events." alt="" coords="5,5,110,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_76.png" border="0" usemap="#a_image" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_70.png" border="0" usemap="#a_i_k_controller" loading="lazy" alt=""/>
+<map name="a_i_k_controller" id="a_i_k_controller">
+<area shape="rect" href="group___physics.html#class_i_k_controller" title="A registered IK chain with a retained target and solver." alt="" coords="5,5,96,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_71.png" border="0" usemap="#a_i_k_controller" loading="lazy" alt=""/>
+<map name="a_i_k_controller" id="a_i_k_controller">
+<area shape="rect" href="classpdg_1_1_i_k_controller.html" title=" " alt="" coords="5,5,96,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_72.png" border="0" usemap="#a_i_k_options" loading="lazy" alt=""/>
+<map name="a_i_k_options" id="a_i_k_options">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_i_k_options" title="IKOptions." alt="" coords="5,5,85,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_73.png" border="0" usemap="#a_i_k_result" loading="lazy" alt=""/>
+<map name="a_i_k_result" id="a_i_k_result">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_i_k_result" title="IKResult." alt="" coords="5,5,78,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_74.png" border="0" usemap="#a_i_k_solver_callback" loading="lazy" alt=""/>
+<map name="a_i_k_solver_callback" id="a_i_k_solver_callback">
+<area shape="rect" href="namespacepdg.html#structpdg_1_1_i_k_solver_callback" title="IKSolverCallback." alt="" coords="5,5,128,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_75.png" border="0" usemap="#a_i_k_solver_input" loading="lazy" alt=""/>
+<map name="a_i_k_solver_input" id="a_i_k_solver_input">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_i_k_solver_input" title="IKSolverInput." alt="" coords="5,5,106,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_76.png" border="0" usemap="#a_i_k_solver_output" loading="lazy" alt=""/>
+<map name="a_i_k_solver_output" id="a_i_k_solver_output">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_i_k_solver_output" title="IKSolverOutput." alt="" coords="5,5,116,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_77.png" border="0" usemap="#a_i_k_target_space" loading="lazy" alt=""/>
+<map name="a_i_k_target_space" id="a_i_k_target_space">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_i_k_target_space" title="IKTargetSpace." alt="" coords="5,5,113,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_78.png" border="0" usemap="#a_image" loading="lazy" alt=""/>
 <map name="a_image" id="a_image">
 <area shape="rect" href="classpdg_1_1_image.html" title="A bitmap image that can be blitted onto the screen." alt="" coords="5,5,63,31"/>
 <area shape="rect" href="classpdg_1_1_image_strip.html" title="bitmap image containing a number of frames that can be blitted onto the screen" alt="" coords="111,5,195,31"/>
 <area shape="poly" title=" " alt="" coords="78,16,113,18,107,19,78,21"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_77.png" border="0" usemap="#a_interface_metadata" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_79.png" border="0" usemap="#a_input_action_options" loading="lazy" alt=""/>
+<map name="a_input_action_options" id="a_input_action_options">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_input_action_options" title="InputActionOptions." alt="" coords="5,5,138,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_80.png" border="0" usemap="#a_input_action_state" loading="lazy" alt=""/>
+<map name="a_input_action_state" id="a_input_action_state">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_input_action_state" title="InputActionState." alt="" coords="5,5,124,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_81.png" border="0" usemap="#a_input_binding" loading="lazy" alt=""/>
+<map name="a_input_binding" id="a_input_binding">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_input_binding" title="InputBinding." alt="" coords="5,5,99,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_82.png" border="0" usemap="#a_input_bounds" loading="lazy" alt=""/>
+<map name="a_input_bounds" id="a_input_bounds">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_input_bounds" title="InputBounds." alt="" coords="5,5,100,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_83.png" border="0" usemap="#a_input_capture_options" loading="lazy" alt=""/>
+<map name="a_input_capture_options" id="a_input_capture_options">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_input_capture_options" title="InputCaptureOptions." alt="" coords="5,5,147,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_84.png" border="0" usemap="#a_input_capture_result" loading="lazy" alt=""/>
+<map name="a_input_capture_result" id="a_input_capture_result">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_input_capture_result" title="InputCaptureResult." alt="" coords="5,5,140,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_85.png" border="0" usemap="#a_input_conflict" loading="lazy" alt=""/>
+<map name="a_input_conflict" id="a_input_conflict">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_input_conflict" title="InputConflict." alt="" coords="5,5,101,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_86.png" border="0" usemap="#a_input_context" loading="lazy" alt=""/>
+<map name="a_input_context" id="a_input_context">
+<area shape="rect" href="classpdg_1_1_input_context.html" title="Own action definitions and stable binding slots for an input context. Create through InputManager...." alt="" coords="5,5,102,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_87.png" border="0" usemap="#a_input_context_options" loading="lazy" alt=""/>
+<map name="a_input_context_options" id="a_input_context_options">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_input_context_options" title="InputContextOptions." alt="" coords="5,5,147,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_88.png" border="0" usemap="#a_input_manager" loading="lazy" alt=""/>
+<map name="a_input_manager" id="a_input_manager">
+<area shape="rect" href="classpdg_1_1_input_manager.html" title="Resolve physical controls and virtual UI sources into named game actions." alt="" coords="5,5,106,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_89.png" border="0" usemap="#a_input_override" loading="lazy" alt=""/>
+<map name="a_input_override" id="a_input_override">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_input_override" title="InputOverride." alt="" coords="5,5,105,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_90.png" border="0" usemap="#a_input_overrides" loading="lazy" alt=""/>
+<map name="a_input_overrides" id="a_input_overrides">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_input_overrides" title="InputOverrides." alt="" coords="5,5,112,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_91.png" border="0" usemap="#a_input_recorded_cancel_event" loading="lazy" alt=""/>
+<map name="a_input_recorded_cancel_event" id="a_input_recorded_cancel_event">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_input_recorded_cancel_event" title="InputRecordedCancelEvent." alt="" coords="5,5,187,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_92.png" border="0" usemap="#a_input_recorded_capture_event" loading="lazy" alt=""/>
+<map name="a_input_recorded_capture_event" id="a_input_recorded_capture_event">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_input_recorded_capture_event" title="InputRecordedCaptureEvent." alt="" coords="5,5,192,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_93.png" border="0" usemap="#a_input_recorded_frame" loading="lazy" alt=""/>
+<map name="a_input_recorded_frame" id="a_input_recorded_frame">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_input_recorded_frame" title="InputRecordedFrame." alt="" coords="5,5,149,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_94.png" border="0" usemap="#a_input_recorded_sample" loading="lazy" alt=""/>
+<map name="a_input_recorded_sample" id="a_input_recorded_sample">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_input_recorded_sample" title="InputRecordedSample." alt="" coords="5,5,156,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_95.png" border="0" usemap="#a_input_recorded_sample_event" loading="lazy" alt=""/>
+<map name="a_input_recorded_sample_event" id="a_input_recorded_sample_event">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_input_recorded_sample_event" title="InputRecordedSampleEvent." alt="" coords="5,5,190,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_96.png" border="0" usemap="#a_input_replay_status" loading="lazy" alt=""/>
+<map name="a_input_replay_status" id="a_input_replay_status">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_input_replay_status" title="InputReplayStatus." alt="" coords="5,5,135,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_97.png" border="0" usemap="#a_input_sample" loading="lazy" alt=""/>
+<map name="a_input_sample" id="a_input_sample">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_input_sample" title="InputSample." alt="" coords="5,5,100,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_98.png" border="0" usemap="#a_input_snapshot" loading="lazy" alt=""/>
+<map name="a_input_snapshot" id="a_input_snapshot">
+<area shape="rect" href="classpdg_1_1_input_snapshot.html" title="Query an independent action snapshot without consuming state. state, pressed, held,..." alt="" coords="5,5,111,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_99.png" border="0" usemap="#a_input_stream" loading="lazy" alt=""/>
+<map name="a_input_stream" id="a_input_stream">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_input_stream" title="InputStream." alt="" coords="5,5,98,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_100.png" border="0" usemap="#a_input_vector" loading="lazy" alt=""/>
+<map name="a_input_vector" id="a_input_vector">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_input_vector" title="InputVector." alt="" coords="5,5,94,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_101.png" border="0" usemap="#a_interface_metadata" loading="lazy" alt=""/>
 <map name="a_interface_metadata" id="a_interface_metadata">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_interface_metadata" title="An independent metadata module, class or member record. Extension fields contain JSON metadata." alt="" coords="5,5,132,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_78.png" border="0" usemap="#a_i_sprite_draw_helper" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_102.png" border="0" usemap="#a_i_sprite_draw_helper" loading="lazy" alt=""/>
 <map name="a_i_sprite_draw_helper" id="a_i_sprite_draw_helper">
 <area shape="rect" href="classpdg_1_1_i_sprite_draw_helper.html" title="helper for drawing sprite overlays and add&#45;on effects" alt="" coords="5,5,134,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_79.png" border="0" usemap="#a_jiggle_joint_state" loading="lazy" alt=""/>
-<map name="a_jiggle_joint_state" id="a_jiggle_joint_state">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_jiggle_joint_state" title="JiggleJointState." alt="" coords="5,5,120,31"/>
+<tr><td><img src="inherit_graph_103.png" border="0" usemap="#a_jiggle_attributes" loading="lazy" alt=""/>
+<map name="a_jiggle_attributes" id="a_jiggle_attributes">
+<area shape="rect" href="classpdg_1_1_jiggle_attributes.html" title="Configure desired&#45;motion lag, tremor and imprecision on a joint coordinate." alt="" coords="5,5,117,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_80.png" border="0" usemap="#a_jiggle_result" loading="lazy" alt=""/>
-<map name="a_jiggle_result" id="a_jiggle_result">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_jiggle_result" title="JiggleResult." alt="" coords="5,5,99,31"/>
+<tr><td><img src="inherit_graph_104.png" border="0" usemap="#a_joint" loading="lazy" alt=""/>
+<map name="a_joint" id="a_joint">
+<area shape="rect" href="classpdg_1_1_joint.html" title=" " alt="" coords="5,5,55,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_81.png" border="0" usemap="#a_jiggle_state" loading="lazy" alt=""/>
-<map name="a_jiggle_state" id="a_jiggle_state">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_jiggle_state" title="JiggleState." alt="" coords="5,5,92,31"/>
+<tr><td><img src="inherit_graph_105.png" border="0" usemap="#a_joint_attributes" loading="lazy" alt=""/>
+<map name="a_joint_attributes" id="a_joint_attributes">
+<area shape="rect" href="classpdg_1_1_joint_attributes.html" title=" " alt="" coords="5,5,111,31"/>
+<area shape="rect" href="classpdg_1_1_bone_joint_attributes.html" title="Joint attributes extended with longitudinal twist tuning." alt="" coords="159,5,294,31"/>
+<area shape="poly" title=" " alt="" coords="127,16,161,18,155,18,127,21"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_82.png" border="0" usemap="#a_jiggle_target" loading="lazy" alt=""/>
-<map name="a_jiggle_target" id="a_jiggle_target">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_jiggle_target" title="JiggleTarget." alt="" coords="5,5,97,31"/>
+<tr><td><img src="inherit_graph_106.png" border="0" usemap="#a_joint_break_callback" loading="lazy" alt=""/>
+<map name="a_joint_break_callback" id="a_joint_break_callback">
+<area shape="rect" href="group___physics.html#structpdg_1_1_joint_break_callback" title="JointBreakCallback." alt="" coords="5,5,140,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_83.png" border="0" usemap="#a_j_s_o_n_value" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_107.png" border="0" usemap="#a_joint_break_info" loading="lazy" alt=""/>
+<map name="a_joint_break_info" id="a_joint_break_info">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_joint_break_info" title="JointBreakInfo." alt="" coords="5,5,111,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_108.png" border="0" usemap="#a_joint_chain_i_k_result" loading="lazy" alt=""/>
+<map name="a_joint_chain_i_k_result" id="a_joint_chain_i_k_result">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_joint_chain_i_k_result" title="JointChainIKResult." alt="" coords="5,5,140,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_109.png" border="0" usemap="#a_joint_coordinate_sample" loading="lazy" alt=""/>
+<map name="a_joint_coordinate_sample" id="a_joint_coordinate_sample">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_joint_coordinate_sample" title="JointCoordinateSample." alt="" coords="5,5,162,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_110.png" border="0" usemap="#a_joint_diagnostics" loading="lazy" alt=""/>
+<map name="a_joint_diagnostics" id="a_joint_diagnostics">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_joint_diagnostics" title="JointDiagnostics." alt="" coords="5,5,124,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_111.png" border="0" usemap="#a_joint_frame" loading="lazy" alt=""/>
+<map name="a_joint_frame" id="a_joint_frame">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_joint_frame" title="JointFrame." alt="" coords="5,5,92,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_112.png" border="0" usemap="#a_joint_i_k_chain" loading="lazy" alt=""/>
+<map name="a_joint_i_k_chain" id="a_joint_i_k_chain">
+<area shape="rect" href="classpdg_1_1_joint_i_k_chain.html" title=" " alt="" coords="5,5,102,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_113.png" border="0" usemap="#a_joint_i_k_list" loading="lazy" alt=""/>
+<map name="a_joint_i_k_list" id="a_joint_i_k_list">
+<area shape="rect" href="group___physics.html#structpdg_1_1_joint_i_k_list" title="JointIKList." alt="" coords="5,5,89,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_114.png" border="0" usemap="#a_joint_i_k_options" loading="lazy" alt=""/>
+<map name="a_joint_i_k_options" id="a_joint_i_k_options">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_joint_i_k_options" title="JointIKOptions." alt="" coords="5,5,113,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_115.png" border="0" usemap="#a_joint_i_k_reset" loading="lazy" alt=""/>
+<map name="a_joint_i_k_reset" id="a_joint_i_k_reset">
+<area shape="rect" href="group___physics.html#structpdg_1_1_joint_i_k_reset" title="JointIKReset." alt="" coords="5,5,103,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_116.png" border="0" usemap="#a_joint_i_k_select" loading="lazy" alt=""/>
+<map name="a_joint_i_k_select" id="a_joint_i_k_select">
+<area shape="rect" href="group___physics.html#structpdg_1_1_joint_i_k_select" title="JointIKSelect." alt="" coords="5,5,105,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_117.png" border="0" usemap="#a_joint_i_k_solver_set" loading="lazy" alt=""/>
+<map name="a_joint_i_k_solver_set" id="a_joint_i_k_solver_set">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_joint_i_k_solver_set" title="JointIKSolverSet." alt="" coords="5,5,125,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_118.png" border="0" usemap="#a_joint_i_k_target" loading="lazy" alt=""/>
+<map name="a_joint_i_k_target" id="a_joint_i_k_target">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_joint_i_k_target" title="JointIKTarget." alt="" coords="5,5,104,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_119.png" border="0" usemap="#a_joint_motion_attributes" loading="lazy" alt=""/>
+<map name="a_joint_motion_attributes" id="a_joint_motion_attributes">
+<area shape="rect" href="classpdg_1_1_joint_motion_attributes.html" title=" " alt="" coords="5,31,150,56"/>
+<area shape="rect" href="classpdg_1_1_pivot_motion_attributes.html" title=" " alt="" coords="198,5,344,31"/>
+<area shape="poly" title=" " alt="" coords="164,29,200,27,195,28,165,35"/>
+<area shape="rect" href="classpdg_1_1_slide_attributes.html" title=" " alt="" coords="218,55,324,80"/>
+<area shape="poly" title=" " alt="" coords="165,52,220,61,215,61,165,57"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_120.png" border="0" usemap="#a_joint_response_callback" loading="lazy" alt=""/>
+<map name="a_joint_response_callback" id="a_joint_response_callback">
+<area shape="rect" href="group___physics.html#structpdg_1_1_joint_response_callback" title="JointResponseCallback." alt="" coords="5,5,165,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_121.png" border="0" usemap="#a_joint_segment_definition" loading="lazy" alt=""/>
+<map name="a_joint_segment_definition" id="a_joint_segment_definition">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_joint_segment_definition" title="JointSegmentDefinition." alt="" coords="5,5,162,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_122.png" border="0" usemap="#a_joint_slot_definition" loading="lazy" alt=""/>
+<map name="a_joint_slot_definition" id="a_joint_slot_definition">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_joint_slot_definition" title="JointSlotDefinition." alt="" coords="5,5,133,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_123.png" border="0" usemap="#a_joint_solver_info" loading="lazy" alt=""/>
+<map name="a_joint_solver_info" id="a_joint_solver_info">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_joint_solver_info" title="JointSolverInfo." alt="" coords="5,5,114,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_124.png" border="0" usemap="#a_joint_solvers" loading="lazy" alt=""/>
+<map name="a_joint_solvers" id="a_joint_solvers">
+<area shape="rect" href="classpdg_1_1_joint_solvers.html" title=" " alt="" coords="5,5,99,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_125.png" border="0" usemap="#a_joint_state" loading="lazy" alt=""/>
+<map name="a_joint_state" id="a_joint_state">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_joint_state" title="JointState." alt="" coords="5,5,86,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_126.png" border="0" usemap="#a_j_s_o_n_value" loading="lazy" alt=""/>
 <map name="a_j_s_o_n_value" id="a_j_s_o_n_value">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_j_s_o_n_value" title="JSONValue." alt="" coords="5,5,95,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_84.png" border="0" usemap="#a_key_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_127.png" border="0" usemap="#a_key_event" loading="lazy" alt=""/>
 <map name="a_key_event" id="a_key_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_key_event" title="KeyEvent." alt="" coords="5,5,84,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_85.png" border="0" usemap="#a_key_event_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_128.png" border="0" usemap="#a_key_event_callback" loading="lazy" alt=""/>
 <map name="a_key_event_callback" id="a_key_event_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_key_event_callback" title="KeyEventCallback." alt="" coords="5,5,135,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_86.png" border="0" usemap="#a_key_press_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_129.png" border="0" usemap="#a_key_press_event" loading="lazy" alt=""/>
 <map name="a_key_press_event" id="a_key_press_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_key_press_event" title="KeyPressEvent." alt="" coords="5,5,118,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_87.png" border="0" usemap="#a_key_press_event_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_130.png" border="0" usemap="#a_key_press_event_callback" loading="lazy" alt=""/>
 <map name="a_key_press_event_callback" id="a_key_press_event_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_key_press_event_callback" title="KeyPressEventCallback." alt="" coords="5,5,169,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_88.png" border="0" usemap="#a_log_manager" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_131.png" border="0" usemap="#a_layer_group" loading="lazy" alt=""/>
+<map name="a_layer_group" id="a_layer_group">
+<area shape="rect" href="classpdg_1_1_layer_group.html" title=" " alt="" coords="5,5,94,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_132.png" border="0" usemap="#a_log_manager" loading="lazy" alt=""/>
 <map name="a_log_manager" id="a_log_manager">
 <area shape="rect" href="classpdg_1_1_log_manager.html" title="used for doing logging with variable debug levels" alt="" coords="5,5,98,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_89.png" border="0" usemap="#a_mem_block" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_133.png" border="0" usemap="#a_mem_block" loading="lazy" alt=""/>
 <map name="a_mem_block" id="a_mem_block">
 <area shape="rect" href="classpdg_1_1_mem_block.html" title="Hold native memory for exchange between PDG APIs." alt="" coords="5,5,89,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_90.png" border="0" usemap="#a_mouse_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_134.png" border="0" usemap="#a_morph_preparation_options" loading="lazy" alt=""/>
+<map name="a_morph_preparation_options" id="a_morph_preparation_options">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_morph_preparation_options" title="MorphPreparationOptions." alt="" coords="5,5,174,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_135.png" border="0" usemap="#a_mouse_event" loading="lazy" alt=""/>
 <map name="a_mouse_event" id="a_mouse_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_mouse_event" title="MouseEvent." alt="" coords="5,5,100,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_91.png" border="0" usemap="#a_mouse_event_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_136.png" border="0" usemap="#a_mouse_event_callback" loading="lazy" alt=""/>
 <map name="a_mouse_event_callback" id="a_mouse_event_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_mouse_event_callback" title="MouseEventCallback." alt="" coords="5,5,151,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_92.png" border="0" usemap="#a_mouse_tracking_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_137.png" border="0" usemap="#a_mouse_tracking_event" loading="lazy" alt=""/>
 <map name="a_mouse_tracking_event" id="a_mouse_tracking_event">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_mouse_tracking_event" title="Browser mouse tracking payload; the native V8 converter does not deliver these events." alt="" coords="5,5,150,31"/>
+<area shape="rect" href="group___events.html#structpdg_1_1_mouse_tracking_event" title="Mouse pointer enter or leave notification." alt="" coords="5,5,150,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_93.png" border="0" usemap="#a_mouse_tracking_event_callback" loading="lazy" alt=""/>
-<map name="a_mouse_tracking_event_callback" id="a_mouse_tracking_event_callback">
-<area shape="rect" href="namespacepdg.html#structpdg_1_1_mouse_tracking_event_callback" title="MouseTrackingEventCallback." alt="" coords="5,5,201,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_94.png" border="0" usemap="#a_native_event_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_138.png" border="0" usemap="#a_native_event_callback" loading="lazy" alt=""/>
 <map name="a_native_event_callback" id="a_native_event_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_native_event_callback" title="NativeEventCallback." alt="" coords="5,5,150,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_95.png" border="0" usemap="#a_net_accept_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_139.png" border="0" usemap="#a_native_web_transport_t_l_s_options" loading="lazy" alt=""/>
+<map name="a_native_web_transport_t_l_s_options" id="a_native_web_transport_t_l_s_options">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_native_web_transport_t_l_s_options" title="NativeWebTransportTLSOptions." alt="" coords="5,5,215,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_140.png" border="0" usemap="#a_net_accept_callback" loading="lazy" alt=""/>
 <map name="a_net_accept_callback" id="a_net_accept_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_net_accept_callback" title="NetAcceptCallback." alt="" coords="5,5,140,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_96.png" border="0" usemap="#a_net_client" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_141.png" border="0" usemap="#a_net_certificate_hash" loading="lazy" alt=""/>
+<map name="a_net_certificate_hash" id="a_net_certificate_hash">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_net_certificate_hash" title="NetCertificateHash." alt="" coords="5,5,139,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_142.png" border="0" usemap="#a_net_client" loading="lazy" alt=""/>
 <map name="a_net_client" id="a_net_client">
 <area shape="rect" href="classpdg_1_1_net_client.html" title="a network endpoint that can initiate a connection" alt="" coords="5,5,82,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_97.png" border="0" usemap="#a_net_client_error_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_143.png" border="0" usemap="#a_net_client_error_callback" loading="lazy" alt=""/>
 <map name="a_net_client_error_callback" id="a_net_client_error_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_net_client_error_callback" title="NetClientErrorCallback." alt="" coords="5,5,161,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_98.png" border="0" usemap="#a_net_client_options" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_144.png" border="0" usemap="#a_net_client_options" loading="lazy" alt=""/>
 <map name="a_net_client_options" id="a_net_client_options">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_net_client_options" title="NetClientOptions." alt="" coords="5,5,127,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_99.png" border="0" usemap="#a_net_close_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_145.png" border="0" usemap="#a_net_close_callback" loading="lazy" alt=""/>
 <map name="a_net_close_callback" id="a_net_close_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_net_close_callback" title="NetCloseCallback." alt="" coords="5,5,133,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_100.png" border="0" usemap="#a_net_connect_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_146.png" border="0" usemap="#a_net_connect_callback" loading="lazy" alt=""/>
 <map name="a_net_connect_callback" id="a_net_connect_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_net_connect_callback" title="NetConnectCallback." alt="" coords="5,5,148,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_101.png" border="0" usemap="#a_net_connection" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_147.png" border="0" usemap="#a_net_connection" loading="lazy" alt=""/>
 <map name="a_net_connection" id="a_net_connection">
 <area shape="rect" href="classpdg_1_1_net_connection.html" title="sends data between two network endpoints" alt="" coords="5,5,114,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_102.png" border="0" usemap="#a_net_message_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_148.png" border="0" usemap="#a_net_message_callback" loading="lazy" alt=""/>
 <map name="a_net_message_callback" id="a_net_message_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_net_message_callback" title="NetMessageCallback." alt="" coords="5,5,152,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_103.png" border="0" usemap="#a_net_server" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_149.png" border="0" usemap="#a_net_server" loading="lazy" alt=""/>
 <map name="a_net_server" id="a_net_server">
 <area shape="rect" href="classpdg_1_1_net_server.html" title="a network endpoint that can accept incoming connections" alt="" coords="5,5,86,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_104.png" border="0" usemap="#a_net_server_address" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_150.png" border="0" usemap="#a_net_server_address" loading="lazy" alt=""/>
 <map name="a_net_server_address" id="a_net_server_address">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_net_server_address" title="NetServerAddress." alt="" coords="5,5,134,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_105.png" border="0" usemap="#a_net_server_error_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_151.png" border="0" usemap="#a_net_server_error_callback" loading="lazy" alt=""/>
 <map name="a_net_server_error_callback" id="a_net_server_error_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_net_server_error_callback" title="NetServerErrorCallback." alt="" coords="5,5,165,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_106.png" border="0" usemap="#a_net_server_options" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_152.png" border="0" usemap="#a_net_server_options" loading="lazy" alt=""/>
 <map name="a_net_server_options" id="a_net_server_options">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_net_server_options" title="NetServerOptions." alt="" coords="5,5,131,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_107.png" border="0" usemap="#a_network_data" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_153.png" border="0" usemap="#a_network_data" loading="lazy" alt=""/>
 <map name="a_network_data" id="a_network_data">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_network_data" title="NetworkData." alt="" coords="5,5,104,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_108.png" border="0" usemap="#a_network_error" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_154.png" border="0" usemap="#a_network_error" loading="lazy" alt=""/>
 <map name="a_network_error" id="a_network_error">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_network_error" title="NetworkError." alt="" coords="5,5,104,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_109.png" border="0" usemap="#a_network_message" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_155.png" border="0" usemap="#a_network_listener_address" loading="lazy" alt=""/>
+<map name="a_network_listener_address" id="a_network_listener_address">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_network_listener_address" title="NetworkListenerAddress." alt="" coords="5,5,170,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_156.png" border="0" usemap="#a_network_listener_options" loading="lazy" alt=""/>
+<map name="a_network_listener_options" id="a_network_listener_options">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_network_listener_options" title="NetworkListenerOptions." alt="" coords="5,5,167,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_157.png" border="0" usemap="#a_network_listeners" loading="lazy" alt=""/>
+<map name="a_network_listeners" id="a_network_listeners">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_network_listeners" title="NetworkListeners." alt="" coords="5,5,129,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_158.png" border="0" usemap="#a_network_message" loading="lazy" alt=""/>
 <map name="a_network_message" id="a_network_message">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_network_message" title="NetworkMessage." alt="" coords="5,5,129,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_110.png" border="0" usemap="#a_network_sendable" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_159.png" border="0" usemap="#a_network_sendable" loading="lazy" alt=""/>
 <map name="a_network_sendable" id="a_network_sendable">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_network_sendable" title="NetworkSendable." alt="" coords="5,5,130,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_111.png" border="0" usemap="#a_network_socket" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_160.png" border="0" usemap="#a_network_socket" loading="lazy" alt=""/>
 <map name="a_network_socket" id="a_network_socket">
-<area shape="rect" href="namespacepdg.html#structpdg_1_1_network_socket" title="NetworkSocket." alt="" coords="5,5,117,31"/>
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_network_socket" title="NetworkSocket." alt="" coords="5,5,117,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_112.png" border="0" usemap="#a_offset" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_161.png" border="0" usemap="#a_network_t_l_s_options" loading="lazy" alt=""/>
+<map name="a_network_t_l_s_options" id="a_network_t_l_s_options">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_network_t_l_s_options" title="NetworkTLSOptions." alt="" coords="5,5,145,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_162.png" border="0" usemap="#a_node_network_socket" loading="lazy" alt=""/>
+<map name="a_node_network_socket" id="a_node_network_socket">
+<area shape="rect" href="namespacepdg.html#structpdg_1_1_node_network_socket" title="NodeNetworkSocket." alt="" coords="5,5,148,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_163.png" border="0" usemap="#a_node_t_l_s_connection_options" loading="lazy" alt=""/>
+<map name="a_node_t_l_s_connection_options" id="a_node_t_l_s_connection_options">
+<area shape="rect" href="namespacepdg.html#structpdg_1_1_node_t_l_s_connection_options" title="NodeTLSConnectionOptions." alt="" coords="5,5,193,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_164.png" border="0" usemap="#a_offset" loading="lazy" alt=""/>
 <map name="a_offset" id="a_offset">
 <area shape="rect" href="classpdg_1_1_offset.html" title="offset within a 2D coordinate system" alt="" coords="5,31,63,56"/>
 <area shape="rect" href="classpdg_1_1_point.html" title="point for 2D coordinate system" alt="" coords="115,5,166,31"/>
@@ -713,352 +985,358 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <area shape="poly" title=" " alt="" coords="78,51,113,60,107,61,78,56"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_113.png" border="0" usemap="#a_parameter_metadata" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_165.png" border="0" usemap="#a_parameter_metadata" loading="lazy" alt=""/>
 <map name="a_parameter_metadata" id="a_parameter_metadata">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_parameter_metadata" title="ParameterMetadata." alt="" coords="5,5,141,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_114.png" border="0" usemap="#a_part_f_a_b_r_i_k_options" loading="lazy" alt=""/>
-<map name="a_part_f_a_b_r_i_k_options" id="a_part_f_a_b_r_i_k_options">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_part_f_a_b_r_i_k_options" title="PartFABRIKOptions." alt="" coords="5,5,145,31"/>
+<tr><td><img src="inherit_graph_166.png" border="0" usemap="#a_part_drawing_twist_sample" loading="lazy" alt=""/>
+<map name="a_part_drawing_twist_sample" id="a_part_drawing_twist_sample">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_part_drawing_twist_sample" title="PartDrawingTwistSample." alt="" coords="5,5,174,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_115.png" border="0" usemap="#a_particle_break_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_167.png" border="0" usemap="#a_part_drawing_update" loading="lazy" alt=""/>
+<map name="a_part_drawing_update" id="a_part_drawing_update">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_part_drawing_update" title="PartDrawingUpdate." alt="" coords="5,5,141,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_168.png" border="0" usemap="#a_part_drawing_update_callback" loading="lazy" alt=""/>
+<map name="a_part_drawing_update_callback" id="a_part_drawing_update_callback">
+<area shape="rect" href="namespacepdg.html#structpdg_1_1_part_drawing_update_callback" title="PartDrawingUpdateCallback." alt="" coords="5,5,192,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_169.png" border="0" usemap="#a_part_drawing_update_options" loading="lazy" alt=""/>
+<map name="a_part_drawing_update_options" id="a_part_drawing_update_options">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_part_drawing_update_options" title="PartDrawingUpdateOptions." alt="" coords="5,5,186,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_170.png" border="0" usemap="#a_particle_break_event" loading="lazy" alt=""/>
 <map name="a_particle_break_event" id="a_particle_break_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_particle_break_event" title="ParticleBreakEvent." alt="" coords="5,5,139,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_116.png" border="0" usemap="#a_particle_break_event_callback" loading="lazy" alt=""/>
-<map name="a_particle_break_event_callback" id="a_particle_break_event_callback">
-<area shape="rect" href="namespacepdg.html#structpdg_1_1_particle_break_event_callback" title="ParticleBreakEventCallback." alt="" coords="5,5,190,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_117.png" border="0" usemap="#a_particle_trail_options" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_171.png" border="0" usemap="#a_particle_trail_options" loading="lazy" alt=""/>
 <map name="a_particle_trail_options" id="a_particle_trail_options">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_particle_trail_options" title="ParticleTrailOptions." alt="" coords="5,5,141,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_118.png" border="0" usemap="#a_part_jiggle_joint_options" loading="lazy" alt=""/>
-<map name="a_part_jiggle_joint_options" id="a_part_jiggle_joint_options">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_part_jiggle_joint_options" title="PartJiggleJointOptions." alt="" coords="5,5,158,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_119.png" border="0" usemap="#a_part_jiggle_kick" loading="lazy" alt=""/>
-<map name="a_part_jiggle_kick" id="a_part_jiggle_kick">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_part_jiggle_kick" title="PartJiggleKick." alt="" coords="5,5,111,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_120.png" border="0" usemap="#a_part_jiggle_options" loading="lazy" alt=""/>
-<map name="a_part_jiggle_options" id="a_part_jiggle_options">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_part_jiggle_options" title="PartJiggleOptions." alt="" coords="5,5,130,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_121.png" border="0" usemap="#a_part_jiggle_settings" loading="lazy" alt=""/>
-<map name="a_part_jiggle_settings" id="a_part_jiggle_settings">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_part_jiggle_settings" title="PartJiggleSettings." alt="" coords="5,5,133,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_122.png" border="0" usemap="#a_physics_body" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_172.png" border="0" usemap="#a_physics_body" loading="lazy" alt=""/>
 <map name="a_physics_body" id="a_physics_body">
 <area shape="rect" href="classpdg_1_1_physics_body.html" title="Optional physical motion for a Sprite or Part, using seconds." alt="" coords="5,5,104,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_123.png" border="0" usemap="#a_physics_body_state" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_173.png" border="0" usemap="#a_physics_body_state" loading="lazy" alt=""/>
 <map name="a_physics_body_state" id="a_physics_body_state">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_physics_body_state" title="PhysicsBodyState." alt="" coords="5,5,135,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_124.png" border="0" usemap="#a_physics_constraint" loading="lazy" alt=""/>
-<map name="a_physics_constraint" id="a_physics_constraint">
-<area shape="rect" href="classpdg_1_1_physics_constraint.html" title="A retained physical relationship between any two PhysicsBody owners." alt="" coords="5,5,134,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_125.png" border="0" usemap="#a_physics_drive_state" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_174.png" border="0" usemap="#a_physics_drive_state" loading="lazy" alt=""/>
 <map name="a_physics_drive_state" id="a_physics_drive_state">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_physics_drive_state" title="PhysicsDriveState." alt="" coords="5,5,136,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_126.png" border="0" usemap="#a_polygon" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_175.png" border="0" usemap="#a_physics_script" loading="lazy" alt=""/>
+<map name="a_physics_script" id="a_physics_script">
+<area shape="rect" href="classpdg_1_1_physics_script.html" title="Record physical body actions relative to an animation script. Records body mutations without reading ..." alt="" coords="5,5,108,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_176.png" border="0" usemap="#a_polygon" loading="lazy" alt=""/>
 <map name="a_polygon" id="a_polygon">
 <area shape="rect" href="classpdg_1_1_polygon.html" title="Geometric shape defined by a collection of points with support for transformations and boolean operat..." alt="" coords="5,5,74,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_127.png" border="0" usemap="#a_port" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_177.png" border="0" usemap="#a_port" loading="lazy" alt=""/>
 <map name="a_port" id="a_port">
 <area shape="rect" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)" alt="" coords="5,5,51,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_128.png" border="0" usemap="#a_port_draw_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_178.png" border="0" usemap="#a_port_draw_event" loading="lazy" alt=""/>
 <map name="a_port_draw_event" id="a_port_draw_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_port_draw_event" title="PortDrawEvent." alt="" coords="5,5,116,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_129.png" border="0" usemap="#a_port_draw_event_callback" loading="lazy" alt=""/>
-<map name="a_port_draw_event_callback" id="a_port_draw_event_callback">
-<area shape="rect" href="namespacepdg.html#structpdg_1_1_port_draw_event_callback" title="PortDrawEventCallback." alt="" coords="5,5,167,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_130.png" border="0" usemap="#a_port_resized_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_179.png" border="0" usemap="#a_port_resized_event" loading="lazy" alt=""/>
 <map name="a_port_resized_event" id="a_port_resized_event">
 <area shape="rect" href="group___events.html#structpdg_1_1_port_resized_event" title="a port has been resized (GUI Only)" alt="" coords="5,5,133,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_131.png" border="0" usemap="#a_port_resize_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_180.png" border="0" usemap="#a_port_resize_event" loading="lazy" alt=""/>
 <map name="a_port_resize_event" id="a_port_resize_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_port_resize_event" title="PortResizeEvent." alt="" coords="5,5,126,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_132.png" border="0" usemap="#a_port_resize_event_callback" loading="lazy" alt=""/>
-<map name="a_port_resize_event_callback" id="a_port_resize_event_callback">
-<area shape="rect" href="namespacepdg.html#structpdg_1_1_port_resize_event_callback" title="PortResizeEventCallback." alt="" coords="5,5,177,31"/>
+<tr><td><img src="inherit_graph_181.png" border="0" usemap="#a_procedural_bone_options" loading="lazy" alt=""/>
+<map name="a_procedural_bone_options" id="a_procedural_bone_options">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_procedural_bone_options" title="ProceduralBoneOptions." alt="" coords="5,5,164,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_133.png" border="0" usemap="#a_quad" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_182.png" border="0" usemap="#a_quad" loading="lazy" alt=""/>
 <map name="a_quad" id="a_quad">
 <area shape="rect" href="classpdg_1_1_quad.html" title="4 point polygon in 2D system" alt="" coords="5,5,58,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_134.png" border="0" usemap="#a_rect" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_183.png" border="0" usemap="#a_rect" loading="lazy" alt=""/>
 <map name="a_rect" id="a_rect">
 <area shape="rect" href="classpdg_1_1_rect.html" title="Rectangle for 2D coordinate system." alt="" coords="5,5,55,31"/>
 <area shape="rect" href="classpdg_1_1_rotated_rect.html" title="rectangle with rotation for 2D coordinate system." alt="" coords="103,5,198,31"/>
 <area shape="poly" title=" " alt="" coords="70,16,105,18,100,19,70,21"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_135.png" border="0" usemap="#a_resource_manager" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_184.png" border="0" usemap="#a_resource_manager" loading="lazy" alt=""/>
 <map name="a_resource_manager" id="a_resource_manager">
 <area shape="rect" href="classpdg_1_1_resource_manager.html" title="used for loading resources" alt="" coords="5,5,133,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_136.png" border="0" usemap="#a_runtime_profile" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_185.png" border="0" usemap="#a_rig_bone_definition" loading="lazy" alt=""/>
+<map name="a_rig_bone_definition" id="a_rig_bone_definition">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_rig_bone_definition" title="RigBoneDefinition." alt="" coords="5,5,132,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_186.png" border="0" usemap="#a_rig_bone_options" loading="lazy" alt=""/>
+<map name="a_rig_bone_options" id="a_rig_bone_options">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_rig_bone_options" title="RigBoneOptions." alt="" coords="5,5,122,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_187.png" border="0" usemap="#a_rig_object_pose" loading="lazy" alt=""/>
+<map name="a_rig_object_pose" id="a_rig_object_pose">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_rig_object_pose" title="RigObjectPose." alt="" coords="5,5,115,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_188.png" border="0" usemap="#a_rig_physics_drive_options" loading="lazy" alt=""/>
+<map name="a_rig_physics_drive_options" id="a_rig_physics_drive_options">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_rig_physics_drive_options" title="RigPhysicsDriveOptions." alt="" coords="5,5,170,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_189.png" border="0" usemap="#a_rig_physics_drive_settings" loading="lazy" alt=""/>
+<map name="a_rig_physics_drive_settings" id="a_rig_physics_drive_settings">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_rig_physics_drive_settings" title="RigPhysicsDriveSettings." alt="" coords="5,5,173,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_190.png" border="0" usemap="#a_runtime_profile" loading="lazy" alt=""/>
 <map name="a_runtime_profile" id="a_runtime_profile">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_runtime_profile" title="RuntimeProfile." alt="" coords="5,5,113,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_137.png" border="0" usemap="#a_screen_mode" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_191.png" border="0" usemap="#a_screen_mode" loading="lazy" alt=""/>
 <map name="a_screen_mode" id="a_screen_mode">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_screen_mode" title="ScreenMode." alt="" coords="5,5,100,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_138.png" border="0" usemap="#a_scroll_wheel_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_192.png" border="0" usemap="#a_scroll_wheel_event" loading="lazy" alt=""/>
 <map name="a_scroll_wheel_event" id="a_scroll_wheel_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_scroll_wheel_event" title="ScrollWheelEvent." alt="" coords="5,5,131,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_139.png" border="0" usemap="#a_scroll_wheel_event_callback" loading="lazy" alt=""/>
-<map name="a_scroll_wheel_event_callback" id="a_scroll_wheel_event_callback">
-<area shape="rect" href="namespacepdg.html#structpdg_1_1_scroll_wheel_event_callback" title="ScrollWheelEventCallback." alt="" coords="5,5,182,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_140.png" border="0" usemap="#a_serializable_factory" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_193.png" border="0" usemap="#a_serializable_factory" loading="lazy" alt=""/>
 <map name="a_serializable_factory" id="a_serializable_factory">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_serializable_factory" title="A no&#45;argument constructor returning an ISerializable instance." alt="" coords="5,5,138,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_141.png" border="0" usemap="#a_serializable_implementation" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_194.png" border="0" usemap="#a_serializable_implementation" loading="lazy" alt=""/>
 <map name="a_serializable_implementation" id="a_serializable_implementation">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_serializable_implementation" title="SerializableImplementation." alt="" coords="5,5,183,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_142.png" border="0" usemap="#a_serialize_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_195.png" border="0" usemap="#a_serialize_callback" loading="lazy" alt=""/>
 <map name="a_serialize_callback" id="a_serialize_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_serialize_callback" title="SerializeCallback." alt="" coords="5,5,128,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_143.png" border="0" usemap="#a_serialized_size_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_196.png" border="0" usemap="#a_serialized_size_callback" loading="lazy" alt=""/>
 <map name="a_serialized_size_callback" id="a_serialized_size_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_serialized_size_callback" title="SerializedSizeCallback." alt="" coords="5,5,161,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_144.png" border="0" usemap="#a_serializer" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_197.png" border="0" usemap="#a_serializer" loading="lazy" alt=""/>
 <map name="a_serializer" id="a_serializer">
 <area shape="rect" href="classpdg_1_1_serializer.html" title="serialize data into memory" alt="" coords="5,5,81,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_145.png" border="0" usemap="#a_shutdown_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_198.png" border="0" usemap="#a_shutdown_event" loading="lazy" alt=""/>
 <map name="a_shutdown_event" id="a_shutdown_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_shutdown_event" title="ShutdownEvent." alt="" coords="5,5,119,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_146.png" border="0" usemap="#a_shutdown_event_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_199.png" border="0" usemap="#a_shutdown_event_callback" loading="lazy" alt=""/>
 <map name="a_shutdown_event_callback" id="a_shutdown_event_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_shutdown_event_callback" title="ShutdownEventCallback." alt="" coords="5,5,170,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_147.png" border="0" usemap="#a_sound_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_200.png" border="0" usemap="#a_sound_emitter_definition" loading="lazy" alt=""/>
+<map name="a_sound_emitter_definition" id="a_sound_emitter_definition">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_sound_emitter_definition" title="SoundEmitterDefinition." alt="" coords="5,5,161,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_201.png" border="0" usemap="#a_sound_event" loading="lazy" alt=""/>
 <map name="a_sound_event" id="a_sound_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_sound_event" title="SoundEvent." alt="" coords="5,5,98,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_148.png" border="0" usemap="#a_sound_event_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_202.png" border="0" usemap="#a_sound_event_callback" loading="lazy" alt=""/>
 <map name="a_sound_event_callback" id="a_sound_event_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_sound_event_callback" title="SoundEventCallback." alt="" coords="5,5,149,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_149.png" border="0" usemap="#a_sound_manager" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_203.png" border="0" usemap="#a_sound_manager" loading="lazy" alt=""/>
 <map name="a_sound_manager" id="a_sound_manager">
 <area shape="rect" href="classpdg_1_1_sound_manager.html" title="used for application wide sound settings and options (GUI Only)" alt="" coords="5,5,114,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_150.png" border="0" usemap="#a_spline" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_204.png" border="0" usemap="#a_spline" loading="lazy" alt=""/>
 <map name="a_spline" id="a_spline">
 <area shape="rect" href="classpdg_1_1_spline.html" title="Curved path defined by control points, supporting multiple spline types including cubic Bezier curves..." alt="" coords="5,5,63,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_151.png" border="0" usemap="#a_sprite_animate_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_205.png" border="0" usemap="#a_sprite_animate_event" loading="lazy" alt=""/>
 <map name="a_sprite_animate_event" id="a_sprite_animate_event">
 <area shape="rect" href="group___events.html#structpdg_1_1_sprite_animate_event" title="a Sprite did some animation (Optional)" alt="" coords="5,5,143,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_152.png" border="0" usemap="#a_sprite_animation_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_206.png" border="0" usemap="#a_sprite_animation_event" loading="lazy" alt=""/>
 <map name="a_sprite_animation_event" id="a_sprite_animation_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_sprite_animation_event" title="SpriteAnimationEvent." alt="" coords="5,5,153,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_153.png" border="0" usemap="#a_sprite_animation_event_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_207.png" border="0" usemap="#a_sprite_animation_event_callback" loading="lazy" alt=""/>
 <map name="a_sprite_animation_event_callback" id="a_sprite_animation_event_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_sprite_animation_event_callback" title="SpriteAnimationEventCallback." alt="" coords="5,5,204,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_154.png" border="0" usemap="#a_sprite_break_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_208.png" border="0" usemap="#a_sprite_break_event" loading="lazy" alt=""/>
 <map name="a_sprite_break_event" id="a_sprite_break_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_sprite_break_event" title="SpriteBreakEvent." alt="" coords="5,5,129,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_155.png" border="0" usemap="#a_sprite_break_event_callback" loading="lazy" alt=""/>
-<map name="a_sprite_break_event_callback" id="a_sprite_break_event_callback">
-<area shape="rect" href="namespacepdg.html#structpdg_1_1_sprite_break_event_callback" title="SpriteBreakEventCallback." alt="" coords="5,5,180,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_156.png" border="0" usemap="#a_sprite_collide_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_209.png" border="0" usemap="#a_sprite_collide_event" loading="lazy" alt=""/>
 <map name="a_sprite_collide_event" id="a_sprite_collide_event">
 <area shape="rect" href="group___events.html#structpdg_1_1_sprite_collide_event" title="a Sprite collided with something (Optional)" alt="" coords="5,5,135,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_157.png" border="0" usemap="#a_sprite_collision_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_210.png" border="0" usemap="#a_sprite_collision_event" loading="lazy" alt=""/>
 <map name="a_sprite_collision_event" id="a_sprite_collision_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_sprite_collision_event" title="SpriteCollisionEvent." alt="" coords="5,5,145,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_158.png" border="0" usemap="#a_sprite_collision_event_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_211.png" border="0" usemap="#a_sprite_collision_event_callback" loading="lazy" alt=""/>
 <map name="a_sprite_collision_event_callback" id="a_sprite_collision_event_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_sprite_collision_event_callback" title="SpriteCollisionEventCallback." alt="" coords="5,5,196,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_159.png" border="0" usemap="#a_sprite_draw_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_212.png" border="0" usemap="#a_sprite_draw_callback" loading="lazy" alt=""/>
 <map name="a_sprite_draw_callback" id="a_sprite_draw_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_sprite_draw_callback" title="SpriteDrawCallback." alt="" coords="5,5,143,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_160.png" border="0" usemap="#a_sprite_layer_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_213.png" border="0" usemap="#a_sprite_i_k_target_event" loading="lazy" alt=""/>
+<map name="a_sprite_i_k_target_event" id="a_sprite_i_k_target_event">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_sprite_i_k_target_event" title="SpriteIKTargetEvent." alt="" coords="5,5,144,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_214.png" border="0" usemap="#a_sprite_i_k_target_event_callback" loading="lazy" alt=""/>
+<map name="a_sprite_i_k_target_event_callback" id="a_sprite_i_k_target_event_callback">
+<area shape="rect" href="namespacepdg.html#structpdg_1_1_sprite_i_k_target_event_callback" title="SpriteIKTargetEventCallback." alt="" coords="5,5,195,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_215.png" border="0" usemap="#a_sprite_layer_event" loading="lazy" alt=""/>
 <map name="a_sprite_layer_event" id="a_sprite_layer_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_sprite_layer_event" title="SpriteLayerEvent." alt="" coords="5,5,127,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_161.png" border="0" usemap="#a_sprite_layer_event_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_216.png" border="0" usemap="#a_sprite_layer_event_callback" loading="lazy" alt=""/>
 <map name="a_sprite_layer_event_callback" id="a_sprite_layer_event_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_sprite_layer_event_callback" title="SpriteLayerEventCallback." alt="" coords="5,5,178,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_162.png" border="0" usemap="#a_sprite_recovery_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_217.png" border="0" usemap="#a_sprite_recovery_event" loading="lazy" alt=""/>
 <map name="a_sprite_recovery_event" id="a_sprite_recovery_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_sprite_recovery_event" title="SpriteRecoveryEvent." alt="" coords="5,5,151,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_163.png" border="0" usemap="#a_sprite_recovery_event_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_218.png" border="0" usemap="#a_sprite_recovery_event_callback" loading="lazy" alt=""/>
 <map name="a_sprite_recovery_event_callback" id="a_sprite_recovery_event_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_sprite_recovery_event_callback" title="SpriteRecoveryEventCallback." alt="" coords="5,5,202,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_164.png" border="0" usemap="#a_sprite_touch_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_219.png" border="0" usemap="#a_sprite_touch_event" loading="lazy" alt=""/>
 <map name="a_sprite_touch_event" id="a_sprite_touch_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_sprite_touch_event" title="SpriteTouchEvent." alt="" coords="5,5,130,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_165.png" border="0" usemap="#a_sprite_touch_event_callback" loading="lazy" alt=""/>
-<map name="a_sprite_touch_event_callback" id="a_sprite_touch_event_callback">
-<area shape="rect" href="namespacepdg.html#structpdg_1_1_sprite_touch_event_callback" title="SpriteTouchEventCallback." alt="" coords="5,5,181,31"/>
-</map>
-</td></tr>
-<tr><td><img src="inherit_graph_166.png" border="0" usemap="#a_sprite_touch_notification" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_220.png" border="0" usemap="#a_sprite_touch_notification" loading="lazy" alt=""/>
 <map name="a_sprite_touch_notification" id="a_sprite_touch_notification">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_sprite_touch_notification" title="Touch convenience handlers expose the touched sprite, layer and touch type." alt="" coords="5,5,162,31"/>
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_sprite_touch_notification" title="Convenience handlers expose full pointer data in graphical runtimes and the Sprite/layer identity sum..." alt="" coords="5,5,162,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_167.png" border="0" usemap="#a_sprite_touch_notification_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_221.png" border="0" usemap="#a_sprite_touch_notification_callback" loading="lazy" alt=""/>
 <map name="a_sprite_touch_notification_callback" id="a_sprite_touch_notification_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_sprite_touch_notification_callback" title="SpriteTouchNotificationCallback." alt="" coords="5,5,213,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_168.png" border="0" usemap="#a_sprite_trigger_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_222.png" border="0" usemap="#a_sprite_trigger_event" loading="lazy" alt=""/>
 <map name="a_sprite_trigger_event" id="a_sprite_trigger_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_sprite_trigger_event" title="SpriteTriggerEvent." alt="" coords="5,5,135,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_169.png" border="0" usemap="#a_sprite_trigger_event_callback" loading="lazy" alt=""/>
-<map name="a_sprite_trigger_event_callback" id="a_sprite_trigger_event_callback">
-<area shape="rect" href="namespacepdg.html#structpdg_1_1_sprite_trigger_event_callback" title="SpriteTriggerEventCallback." alt="" coords="5,5,186,31"/>
+<tr><td><img src="inherit_graph_223.png" border="0" usemap="#a_stagger_options" loading="lazy" alt=""/>
+<map name="a_stagger_options" id="a_stagger_options">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_stagger_options" title="StaggerOptions." alt="" coords="5,5,117,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_170.png" border="0" usemap="#a_startup_event" loading="lazy" alt=""/>
-<map name="a_startup_event" id="a_startup_event">
-<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_startup_event" title="StartupEvent." alt="" coords="5,5,103,31"/>
+<tr><td><img src="inherit_graph_224.png" border="0" usemap="#a_tile_draw_callback" loading="lazy" alt=""/>
+<map name="a_tile_draw_callback" id="a_tile_draw_callback">
+<area shape="rect" href="namespacepdg.html#structpdg_1_1_tile_draw_callback" title="TileDrawCallback." alt="" coords="5,5,130,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_171.png" border="0" usemap="#a_startup_event_callback" loading="lazy" alt=""/>
-<map name="a_startup_event_callback" id="a_startup_event_callback">
-<area shape="rect" href="namespacepdg.html#structpdg_1_1_startup_event_callback" title="StartupEventCallback." alt="" coords="5,5,154,31"/>
+<tr><td><img src="inherit_graph_225.png" border="0" usemap="#a_tile_draw_context" loading="lazy" alt=""/>
+<map name="a_tile_draw_context" id="a_tile_draw_context">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_tile_draw_context" title="TileDrawContext." alt="" coords="5,5,125,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_172.png" border="0" usemap="#a_tile_info" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_226.png" border="0" usemap="#a_tile_info" loading="lazy" alt=""/>
 <map name="a_tile_info" id="a_tile_info">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_tile_info" title="TileInfo." alt="" coords="5,5,70,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_173.png" border="0" usemap="#a_timer_event" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_227.png" border="0" usemap="#a_timer_event" loading="lazy" alt=""/>
 <map name="a_timer_event" id="a_timer_event">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_timer_event" title="TimerEvent." alt="" coords="5,5,94,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_174.png" border="0" usemap="#a_timer_event_callback" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_228.png" border="0" usemap="#a_timer_event_callback" loading="lazy" alt=""/>
 <map name="a_timer_event_callback" id="a_timer_event_callback">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_timer_event_callback" title="TimerEventCallback." alt="" coords="5,5,145,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_175.png" border="0" usemap="#a_timer_notification" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_229.png" border="0" usemap="#a_timer_notification" loading="lazy" alt=""/>
 <map name="a_timer_notification" id="a_timer_notification">
 <area shape="rect" href="namespacepdg.html#structpdg_1_1_timer_notification" title="TimerNotification." alt="" coords="5,5,126,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_176.png" border="0" usemap="#a_timer_subscription" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_230.png" border="0" usemap="#a_timer_subscription" loading="lazy" alt=""/>
 <map name="a_timer_subscription" id="a_timer_subscription">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_timer_subscription" title="TimerSubscription." alt="" coords="5,5,132,31"/>
 </map>
 </td></tr>
-<tr><td><img src="inherit_graph_177.png" border="0" usemap="#a_x_y" loading="lazy" alt=""/>
+<tr><td><img src="inherit_graph_231.png" border="0" usemap="#a_twist_arm_drawing" loading="lazy" alt=""/>
+<map name="a_twist_arm_drawing" id="a_twist_arm_drawing">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_twist_arm_drawing" title="TwistArmDrawing." alt="" coords="5,5,130,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_232.png" border="0" usemap="#a_twist_arm_drawing_options" loading="lazy" alt=""/>
+<map name="a_twist_arm_drawing_options" id="a_twist_arm_drawing_options">
+<area shape="rect" href="group___structured_data_types.html#structpdg_1_1_twist_arm_drawing_options" title="TwistArmDrawingOptions." alt="" coords="5,5,175,31"/>
+</map>
+</td></tr>
+<tr><td><img src="inherit_graph_233.png" border="0" usemap="#a_x_y" loading="lazy" alt=""/>
 <map name="a_x_y" id="a_x_y">
 <area shape="rect" href="group___structured_data_types.html#structpdg_1_1_x_y" title="A plain pair of coordinates accepted by geometry constructors." alt="" coords="5,5,45,31"/>
 </map>
 </td></tr>
 </table>
 </div><!-- contents -->
-<div class="contents">
-	<h2 class="groupheader">User Comments</h2>
-	<div id="disqus_thread"></div>
-</div>
-<script type="text/javascript">
-var disqus_shortname = 'pdgdocs';
-(function() {
-	var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-	dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-	(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-})();
-</script>
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated by &#160;<a href="http://www.doxygen.org/index.html">
-<img class="footer" src="doxygen.png" alt="doxygen"/>
-</a> and a whole mess of custom scripts.
+Generated by &#160;<a href="https://www.doxygen.org/index.html">Doxygen 1.18.0</a> and a whole mess of custom scripts.
 </small></address>
 </body>
 </html>

@@ -2,7 +2,7 @@
 #include "pdg/sys/serializer.h"
 #include "pdg/sys/deserializer.h"
 #include "pdg/sys/serializable.h"
-#include <cJSON.h>
+#include <nlohmann/json.hpp>
 #include <algorithm>
 #include <atomic>
 #include <condition_variable>
@@ -29,13 +29,26 @@ bool utf8(const std::string& value){
     }return true;
 }
 void textValid(const std::string& value){if(value.find('\0')!=std::string::npos || !utf8(value))throw std::invalid_argument("Network strings require UTF-8 without embedded NUL");}
-void jsonValid(const std::string& value){textValid(value);auto* parsed=cJSON_ParseWithOpts(value.c_str(),nullptr,1);if(!parsed)throw std::invalid_argument("Invalid JSON message");cJSON_Delete(parsed);}
+void jsonValid(const std::string& value){textValid(value);if(!nlohmann::json::accept(value))throw std::invalid_argument("Invalid JSON message");}
 void durationValid(std::chrono::milliseconds value,bool zero=false){if(value.count()<(zero?0:1) || value.count()>0xffffffff)throw std::invalid_argument("Invalid network timeout");}
-Bytes commandFrame(char cmd,const std::string& text){if(text.size()>65535)throw std::invalid_argument("Handshake command exceeds limit");Bytes out{static_cast<uint8_t>(cmd)};appendNumber(out,text.size(),2);out.insert(out.end(),text.begin(),text.end());return out;}
+Bytes commandFrame(char cmd,const std::string& text){
+    if(text.size()>65535)throw std::invalid_argument("Handshake command exceeds limit");
+    Bytes out(3+text.size());
+    out[0]=static_cast<uint8_t>(cmd);
+    out[1]=static_cast<uint8_t>(text.size()>>8);
+    out[2]=static_cast<uint8_t>(text.size());
+    std::copy(text.begin(),text.end(),out.begin()+3);
+    return out;
+}
 std::string derivedUrl(const NetConnectOptions& opts,const char* scheme){auto host=opts.host;if(host.empty() || !opts.webPort || opts.webPath.empty() || opts.webPath.front()!='/')throw std::invalid_argument("Invalid web endpoint");if(host.find(':')!=std::string::npos && host.front()!='[')host="["+host+"]";return std::string(scheme)+"://"+host+":"+std::to_string(opts.webPort)+opts.webPath;}
 }
 struct NetCodec {
-    static Bytes encode(const NetMessage& message){
+    static Bytes encode(const NetMessage& message,bool raw=false){
+        if(raw){
+            if(message.type_!=NetMessageType::Bytes && message.type_!=NetMessageType::MemBlock)
+                throw std::invalid_argument("Raw networking requires binary bytes");
+            return message.data_;
+        }
         Serializer writer;switch(message.type_){
         case NetMessageType::String:writer.serialize_1u('s');writer.serialize_str(message.text_.c_str());break;
         case NetMessageType::Json:writer.serialize_1u('j');writer.serialize_str(message.text_.c_str());break;
@@ -117,9 +130,10 @@ struct NetConnection::Impl : std::enable_shared_from_this<Impl> {
     bool datagrams()const{return complete && !closed && !closing && !limits.noDatagram && io && io->datagramsReady() && (io->kind!=NetTransport::WebTransport || remoteDgram);}
     void version(){if(io->kind==NetTransport::WebTransport && !advertised){advertised=true;io->write(commandFrame('D',!limits.noDatagram && io->maxDatagramSize?"1":"0"));}io->write(commandFrame('V',"1"));}
     void established(){if(complete || closed || closing)return;complete=true;deadline=Time::max();auto callback=opened;opened={};auto connection=NetAccess::wrap(shared_from_this());if(callback)callback(connection);if(!closing && io->kind==NetTransport::Native && !limits.noDatagram)io->startDatagrams();}
-    void start(){if(started || closed)return;started=true;deadline=overallDeadline;if(limits.handshakeTimeout.count()>0)deadline=std::min(deadline,Clock::now()+limits.handshakeTimeout);
+    void start(){if(started || closed)return;started=true;if(limits.noHandshake){established();return;}deadline=overallDeadline;if(limits.handshakeTimeout.count()>0)deadline=std::min(deadline,Clock::now()+limits.handshakeTimeout);
         if(!server){if(!key.empty())io->write(commandFrame('K',key));version();}}
     void handle(char command,const std::string& value){
+        if(limits.noHandshake){fail("ERR_REMOTE_BAD_DATA","PDG negotiation is disabled on this connection");return;}
         if(command=='D' && io->kind==NetTransport::WebTransport && !complete && (value=="0" || value=="1")){remoteDgram=value=="1";return;}
         if(command=='K' && server && !versionSeen && !complete){if(!checkKey || !checkKey(value,io->remote.address)){fail("ERR_BAD_CLIENT_KEY","Client reservation key rejected");return;}required=false;return;}
         if(command!='V' || complete || required || value.empty() || value.size()>9 || value.find_first_not_of("0123456789")!=std::string::npos){fail(required?"ERR_BAD_CLIENT_KEY":"ERR_UNSUPPORTED_PROTOCOL","Invalid PDG handshake command");return;}
@@ -129,10 +143,19 @@ struct NetConnection::Impl : std::enable_shared_from_this<Impl> {
     }
     void deliver(const Bytes& bytes,NetDelivery delivery){
         if(closed || closing || !complete)return;if(bytes.size()>limits.maxFrameSize){fail("ERR_FRAME_TOO_LARGE","Incoming message exceeds frame limit");return;}NetMessage message;
-        try{message=NetCodec::decode(bytes);}catch(const std::exception& e){fail("ERR_REMOTE_BAD_DATA",e.what());return;}
+        try{message=limits.noFraming?NetMessage::bytes(bytes):NetCodec::decode(bytes);}catch(const std::exception& e){fail("ERR_REMOTE_BAD_DATA",e.what());return;}
         auto callback=messageCallback;if(callback){auto connection=NetAccess::wrap(shared_from_this());callback(*connection,message,delivery);}
     }
     void receive(Bytes bytes){
+        if(limits.noFraming){
+            if(io->kind==NetTransport::WebSocket){deliver(bytes,NetDelivery::Reliable);return;}
+            for(size_t offset=0;offset<bytes.size() && !closed && !closing;){
+                const auto length=std::min(limits.maxFrameSize,bytes.size()-offset);
+                deliver(Bytes(bytes.begin()+offset,bytes.begin()+offset+length),NetDelivery::Reliable);
+                offset+=length;
+            }
+            return;
+        }
         if(bytes.size()>limits.maxPendingBytes-input.size()){fail("ERR_BACKPRESSURE","Incoming PDG buffer limit exceeded");return;}input.insert(input.end(),bytes.begin(),bytes.end());size_t offset=0;
         for(unsigned frames=0;frames<256 && !closing;frames++){
             if(input.size()-offset<3)break;char cmd=static_cast<char>(input[offset]);unsigned prefix=cmd=='A'?5:3;if(input.size()-offset<prefix)break;
@@ -146,7 +169,7 @@ struct NetConnection::Impl : std::enable_shared_from_this<Impl> {
     }
     void send(Bytes bytes,bool datagram){check();if(!complete || closing || closed)throw std::logic_error("Connection is not established");if(bytes.size()>limits.maxFrameSize)throw error("ERR_FRAME_TOO_LARGE","Reliable message exceeds frame limit");
         if(datagram && datagrams() && bytes.size()<=io->maxDatagramSize && io->datagram(bytes))return;
-        Bytes frame{'A'};appendNumber(frame,bytes.size(),4);frame.insert(frame.end(),bytes.begin(),bytes.end());if(!io->write(std::move(frame)) && !io->closed)fail("ERR_BACKPRESSURE","Transport rejected reliable output");
+        Bytes frame;if(limits.noFraming)frame=std::move(bytes);else{frame.push_back('A');appendNumber(frame,bytes.size(),4);frame.insert(frame.end(),bytes.begin(),bytes.end());}if(!io->write(std::move(frame)) && !io->closed)fail("ERR_BACKPRESSURE","Transport rejected reliable output");
     }
     void poll(){
         if(closed)return;if(deadline!=Time::max() && Clock::now()>=deadline){fail(started?"ERR_HANDSHAKE_TIMEOUT":"ERR_CONNECT_TIMEOUT","Connection establishment timed out");if(!io)finish();}
@@ -258,7 +281,7 @@ struct NetServer::Impl : std::enable_shared_from_this<Impl> {
         auto& rate=attempts[socket->remote.address];if(rate.second==0)rate.first=Clock::now();rate.second++;
         if(owner->connections.size()>=4096 || pending.size()>=options.maxIncompleteHandshakes || accepted.size()+pending.size()>=options.maxConnections || ipCount>=options.maxConnectionsPerIP || rate.second>options.maxConnectionsPerMinute){socket->close(true);return;}
         auto connection=std::make_shared<NetAccess::Connection>();connection->runtime=owner;connection->io=std::move(socket);connection->server=true;connection->required=options.reservationRequired;
-        static_cast<NetLimits&>(connection->limits)=options;connection->limits.noDatagram=options.noDatagram;
+        static_cast<NetLimits&>(connection->limits)=options;connection->limits.noDatagram=options.noDatagram;connection->limits.noHandshake=options.noHandshake;connection->limits.noFraming=options.noFraming;
         if(options.handshakeTimeout.count())connection->overallDeadline=connection->deadline=Clock::now()+options.handshakeTimeout;
         auto weak=weak_from_this();connection->checkKey=[weak](const std::string& key,const std::string& ip){auto self=weak.lock();return self && self->keyAllowed(key,ip);};
         connection->errorCallback=[weak](const NetError& error){if(auto self=weak.lock())self->report(error);};
@@ -296,14 +319,14 @@ void NetRuntime::poll(){impl_->check();if(impl_->polling)throw std::logic_error(
     impl_->servers.erase(std::remove_if(impl_->servers.begin(),impl_->servers.end(),[](const auto& s){return s.expired();}),impl_->servers.end());
 }
 NetConnection::NetConnection(std::shared_ptr<Impl> value):impl_(std::move(value)){}
-NetConnection& NetConnection::send(const NetMessage& message){impl_->check();impl_->send(NetCodec::encode(message),false);return *this;}
+NetConnection& NetConnection::send(const NetMessage& message){impl_->check();impl_->send(NetCodec::encode(message,impl_->limits.noFraming),false);return *this;}
 NetConnection& NetConnection::send(const std::string& message){return send(NetMessage::string(message));}
-NetConnection& NetConnection::send(const ISerializable& message){impl_->check();impl_->send(NetCodec::encode(message),false);return *this;}
+NetConnection& NetConnection::send(const ISerializable& message){impl_->check();if(impl_->limits.noFraming)throw std::invalid_argument("Raw networking requires binary bytes");impl_->send(NetCodec::encode(message),false);return *this;}
 NetConnection& NetConnection::send(std::span<const uint8_t> message){return send(NetMessage::bytes(message));}
 NetConnection& NetConnection::sendJson(const std::string& json){return send(NetMessage::json(json));}
-NetConnection& NetConnection::sendDgram(const NetMessage& message){impl_->check();impl_->send(NetCodec::encode(message),true);return *this;}
+NetConnection& NetConnection::sendDgram(const NetMessage& message){impl_->check();impl_->send(NetCodec::encode(message,impl_->limits.noFraming),true);return *this;}
 NetConnection& NetConnection::sendDgram(const std::string& message){return sendDgram(NetMessage::string(message));}
-NetConnection& NetConnection::sendDgram(const ISerializable& message){impl_->check();impl_->send(NetCodec::encode(message),true);return *this;}
+NetConnection& NetConnection::sendDgram(const ISerializable& message){impl_->check();if(impl_->limits.noFraming)throw std::invalid_argument("Raw networking requires binary bytes");impl_->send(NetCodec::encode(message),true);return *this;}
 NetConnection& NetConnection::sendDgram(std::span<const uint8_t> message){return sendDgram(NetMessage::bytes(message));}
 NetConnection& NetConnection::onMessage(MessageCallback callback){impl_->check();impl_->messageCallback=std::move(callback);return *this;}
 NetConnection& NetConnection::onClose(std::function<void()> callback){impl_->check();impl_->closeCallback=std::move(callback);return *this;}
@@ -315,12 +338,13 @@ bool NetConnection::secure()const{impl_->check();return impl_->io && impl_->io->
 NetTransport NetConnection::transport()const{impl_->check();return impl_->io?impl_->io->kind:NetTransport::Native;}
 NetEndpoint NetConnection::localEndpoint()const{impl_->check();return impl_->io?impl_->io->local:NetEndpoint{};}
 NetEndpoint NetConnection::remoteEndpoint()const{impl_->check();return impl_->io?impl_->io->remote:NetEndpoint{};}
-NetClient::NetClient(NetRuntime& runtime,NetClientOptions options):impl_(std::make_shared<Impl>()){runtime.impl_->check();validateLimits(options);impl_->runtime=runtime.impl_;impl_->options=options;}
+NetClient::NetClient(NetRuntime& runtime,NetClientOptions options):impl_(std::make_shared<Impl>()){runtime.impl_->check();validateLimits(options);options.noHandshake=options.noHandshake || options.noFraming;options.noDatagram=options.noDatagram || options.noHandshake;impl_->runtime=runtime.impl_;impl_->options=options;}
 NetClient::~NetClient(){impl_->cancel();}
 NetClient& NetClient::onError(std::function<void(const NetError&)> callback){impl_->check();impl_->errors=std::move(callback);return *this;}
 void NetClient::cancelConnect(){impl_->check();impl_->cancel();}
 NetClient& NetClient::connect(NetConnectOptions options,std::function<void(NetConnectionPtr)> callback,std::string key){
     impl_->check();durationValid(options.timeout);durationValid(options.webTransportTimeout);durationValid(options.capabilityCacheTimeout,true);textValid(key);if(key.size()>65535)throw std::invalid_argument("Reservation key exceeds handshake limit");
+    if(impl_->options.noHandshake && !key.empty())throw std::invalid_argument("Client keys require the PDG handshake");
     if(!callback)throw std::invalid_argument("Connection callback required");if(impl_->active)throw std::logic_error("Connection attempt already in progress");
     auto owner=impl_->runtime.lock();if(owner->connections.size()>=4096)throw std::runtime_error("Too many network connections");
     auto kind=NetTransport::Native;
@@ -335,7 +359,7 @@ NetClient& NetClient::connect(NetConnectOptions options,std::function<void(NetCo
     impl_->info=std::move(options);impl_->cacheKey=std::move(cache);impl_->key=std::move(key);impl_->connected=std::move(callback);impl_->active=true;impl_->deadline=Clock::now()+impl_->info.timeout;impl_->start(kind);return *this;
 }
 NetServer::NetServer(NetRuntime& runtime,NetServerOptions options):impl_(std::make_shared<Impl>()){
-    runtime.impl_->check();validateLimits(options);durationValid(options.idleTimeout);for(auto n:{options.maxConnections,options.maxConnectionsPerIP,options.maxConnectionsPerOrigin,options.maxConnectionsPerMinute,options.maxIncompleteHandshakes})if(n==0 || n>4096)throw std::invalid_argument("Invalid network admission limit");
+    runtime.impl_->check();validateLimits(options);options.noHandshake=options.noHandshake || options.noFraming;options.noDatagram=options.noDatagram || options.noHandshake;if(options.noHandshake && options.reservationRequired)throw std::invalid_argument("Reservations require the PDG handshake");durationValid(options.idleTimeout);for(auto n:{options.maxConnections,options.maxConnectionsPerIP,options.maxConnectionsPerOrigin,options.maxConnectionsPerMinute,options.maxIncompleteHandshakes})if(n==0 || n>4096)throw std::invalid_argument("Invalid network admission limit");
     for(const auto* listener:{&options.webSocket,&options.webTransport})if(listener->enabled && (listener->path.empty() || listener->path.front()!='/' || listener->path.find_first_of("\r\n")!=std::string::npos))throw std::invalid_argument("Invalid web listener path");
     if(options.webTransport.enabled && !options.webTransport.secure)throw std::invalid_argument("WebTransport requires TLS");
     impl_->runtime=runtime.impl_;impl_->options=std::move(options);runtime.impl_->servers.push_back(impl_);
@@ -351,9 +375,9 @@ NetServer& NetServer::listen(std::function<bool(NetConnectionPtr)> callback){
     impl_->hosts.clear();impl_->cancelled=false;impl_->failedStartup=false;impl_->pendingStarts=0;impl_->starting=true;impl_->generation++;impl_->connected=std::move(callback);impl_->startupDeadline=Clock::now()+std::chrono::seconds(5);
     if(impl_->options.native)impl_->start(NetTransport::Native);if(!impl_->cancelled && impl_->options.webSocket.enabled)impl_->start(NetTransport::WebSocket);if(!impl_->cancelled && impl_->options.webTransport.enabled)impl_->start(NetTransport::WebTransport);return *this;
 }
-NetServer& NetServer::expectClient(std::string key,std::string ip,std::chrono::seconds ttl,bool once){impl_->check();textValid(key);if(ttl.count()<-1 || ttl.count()>0xffffffff || key.size()>65535)throw std::invalid_argument("Invalid reservation");impl_->reservations.push_back({std::move(key),std::move(ip),ttl.count()==-1?Time::max():Clock::now()+ttl,once});return *this;}
-NetServer& NetServer::broadcast(const NetMessage& message,std::function<bool(const NetConnection&)> filter){impl_->check();auto bytes=NetCodec::encode(message);auto connections=impl_->accepted;for(auto& connection:connections)if(connection->connected() && (!filter || filter(*connection)))connection->impl_->send(bytes,false);return *this;}
-NetServer& NetServer::broadcast(const ISerializable& message,std::function<bool(const NetConnection&)> filter){impl_->check();auto bytes=NetCodec::encode(message);auto connections=impl_->accepted;for(auto& connection:connections)if(connection->connected() && (!filter || filter(*connection)))connection->impl_->send(bytes,false);return *this;}
+NetServer& NetServer::expectClient(std::string key,std::string ip,std::chrono::seconds ttl,bool once){impl_->check();if(impl_->options.noHandshake)throw std::invalid_argument("Reservations require the PDG handshake");textValid(key);if(ttl.count()<-1 || ttl.count()>0xffffffff || key.size()>65535)throw std::invalid_argument("Invalid reservation");impl_->reservations.push_back({std::move(key),std::move(ip),ttl.count()==-1?Time::max():Clock::now()+ttl,once});return *this;}
+NetServer& NetServer::broadcast(const NetMessage& message,std::function<bool(const NetConnection&)> filter){impl_->check();auto bytes=NetCodec::encode(message,impl_->options.noFraming);auto connections=impl_->accepted;for(auto& connection:connections)if(connection->connected() && (!filter || filter(*connection)))connection->impl_->send(bytes,false);return *this;}
+NetServer& NetServer::broadcast(const ISerializable& message,std::function<bool(const NetConnection&)> filter){impl_->check();if(impl_->options.noFraming)throw std::invalid_argument("Raw networking requires binary bytes");auto bytes=NetCodec::encode(message);auto connections=impl_->accepted;for(auto& connection:connections)if(connection->connected() && (!filter || filter(*connection)))connection->impl_->send(bytes,false);return *this;}
 void NetServer::shutdown(bool closeExisting,bool kill){impl_->check();impl_->shutdown(closeExisting,kill);}
 bool NetServer::listening()const{impl_->check();return impl_->listening;}
 std::vector<NetListener> NetServer::listeners()const{impl_->check();return impl_->addresses();}

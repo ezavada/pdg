@@ -1,0 +1,19 @@
+{
+  "description": "Troupe broadcasts runtime animation, appearance and playback actions. Structural ownership, rig binding, physics/collider assembly, clock selection and event setup remain on individual members.",
+  "actions": [
+    "ambientLight", "applyTwistTorque", "blendMode", "breakTrail",
+    "changeAmbientLight", "changeFillColor", "changeFillGradient", "changeFillOpacity",
+    "changeFillRadialGradient", "changeFrames", "changeLightOffset", "changeLineColor",
+    "changeLineOpacity", "changeLineThickness", "changePan", "changePitch",
+    "changePolarOffset", "changeRoundedCorners", "changeSkew", "changeSphereRotation",
+    "changeSubsection", "changeTextSize", "changeTransform", "clearContent", "clearTarget", "clearTrail",
+    "clipOverflow", "fadeBy", "fadeIn", "fadeOut", "fadeTo", "fillColor", "fillGradient",
+    "fillOpacity", "fillRadialGradient", "fitType", "flash", "font", "frame", "hide",
+    "lightOffset", "lineColor", "lineOpacity", "lineStyle", "lineThickness",
+    "moveBehind", "moveInFrontOf", "moveToBack", "moveToFront", "pause", "polarOffset",
+    "resume", "roundedCorners", "setDrawing", "setFrame", "setImage", "setLifetime", "setLooping",
+    "setTrail", "setMute", "setOpacity", "setPan", "setPitch", "setPlaybackRange", "setSound", "setVolume", "setZoom",
+    "show", "skip", "skipTo", "sphereRotation", "start", "startEmitting", "stop", "stopEmitting",
+    "subsection", "textSize", "textStyle", "texture", "transform", "translation", "twistBy", "twistTo", "zoom", "zoomTo"
+  ]
+}

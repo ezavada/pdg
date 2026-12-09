@@ -41,7 +41,7 @@ class SpriteAnimationSnapshot {
     };
     static State capture(const Sprite& s) {
         State result;
-        if(!s.mEntityInstance)return result;
+        if(!s.mEntityInstance || s.hasProceduralRig())return result;
         auto* factory=dynamic_cast<PDGFileFactory*>(s.mSpriterModel->getFileFactory());
         if(!factory)throw std::runtime_error("Imported animation snapshots require the PDG file factory");
         result.asset=&factory->snapshotAsset();result.asset->validate();
@@ -118,6 +118,8 @@ class SpriteAnimationSnapshot {
             s.mEntityInstance->blend(state.blendProgress,s.mEntityInstance->getTimeRatio());
         }
         if(state.pose) {
+            s.mRestoringAnimationRig=true;
+            struct RestoreRigFlag {Sprite& sprite;~RestoreRigFlag(){sprite.mRestoringAnimationRig=false;}} restoreRigFlag{s};
             if(!s.enableAnimationPose(state.reference.c_str()))throw std::runtime_error(s.getAnimationRigError());
             auto& adapter=*s.mAnimationPoseAdapter;
             adapter.mTransitionActive=state.transitioning;adapter.mTransitionCompleted=state.transitionCompleted;
@@ -157,42 +159,7 @@ class SpriteAnimationSnapshot {
         }
         s.invalidateSpriterPose();s.refreshSpriterPose();
     }
-    static uint32 encodePose(const AnimationPose& pose,ISerializer* writer,bool emit) {
-        SnapshotWriter out(writer,emit);
-        auto integer=[&](uint32 n){out.integer(n);};
-        auto string=[&](const std::string& value){out.text(value);};
-        auto number=[&](double value,double fallback=0){out.real(value,fallback);};
-        auto transform=[&](const AnimationTransform& t){number(t.x);number(t.y);number(t.rotation);number(t.scaleX,1);number(t.scaleY,1);number(t.alpha,1);};
-        auto rig=pose.getRig();integer(rig->getBoneCount());for(uint32 i=0;i<rig->getBoneCount();++i)transform(pose.getLocalTransform(i));
-        integer(rig->getBindingCount());for(uint32 i=0;i<rig->getBindingCount();++i)transform(pose.getBindingLocalTransform(i));
-        const auto& meta=pose.getMetadata();integer(meta.variables.size());
-        for(const auto& item:meta.variables) {
-            string(item.object);string(item.name);out.byte(item.value.index());
-            if(auto* value=std::get_if<int>(&item.value)){out.signedInteger(*value);}
-            else if(auto* value=std::get_if<double>(&item.value))number(*value);else string(std::get<std::string>(item.value));
-        }
-        integer(meta.tags.size());for(const auto& item:meta.tags){string(item.object);integer(item.tags.size());for(const auto& tag:item.tags)string(tag);}
-        return out.size();
-    }
-    static std::shared_ptr<AnimationPose> readPose(IDeserializer* reader,std::shared_ptr<const AnimationRig> rig) {
-        auto result=std::make_shared<AnimationPose>(rig);SnapshotReader in(reader);
-        auto count=[&]{auto n=reader->deserialize_uint();if(n>1000000)throw std::runtime_error("Transition pose count too large");return n;};
-        auto string=[&]{return in.text();};
-        auto number=[&](double fallback=0){double n=in.real(fallback);if(!std::isfinite(n))throw std::runtime_error("Invalid transition pose value");return n;};
-        auto transform=[&]{AnimationTransform t;t.x=number();t.y=number();t.rotation=number();t.scaleX=number(1);t.scaleY=number(1);t.alpha=number(1);return t;};
-        if(count()!=rig->getBoneCount())throw std::runtime_error("Transition bone count mismatch");
-        for(uint32 i=0;i<rig->getBoneCount();++i)result->setLocalTransform(i,transform());
-        if(count()!=rig->getBindingCount())throw std::runtime_error("Transition binding count mismatch");
-        for(uint32 i=0;i<rig->getBindingCount();++i)result->setBindingLocalTransform(i,transform());
-        AnimationMetadata meta;
-        for(auto n=count();n;--n) {
-            AnimationVariable item;item.object=string();item.name=string();const auto type=reader->deserialize_1u();
-            if(type==0)item.value=int(in.signedInteger());else if(type==1)item.value=number();else if(type==2)item.value=string();else throw std::runtime_error("Invalid transition variable type");
-            meta.variables.push_back(std::move(item));
-        }
-        for(auto n=count();n;--n){AnimationTagSet item;item.object=string();for(auto tags=count();tags;--tags)item.tags.push_back(string());meta.tags.push_back(std::move(item));}
-        result->setMetadata(std::move(meta));return result;
-    }
+
     static uint32 encode(const Sprite& s,ISerializer* writer,bool emit) {
         const auto state=capture(s);SnapshotWriter out(writer,emit);uint64_t nested=0;
         if(!out.flag(state.asset!=nullptr))return out.size();
@@ -243,6 +210,43 @@ class SpriteAnimationSnapshot {
     }
 #endif
 public:
+    static uint32 encodePose(const AnimationPose& pose,ISerializer* writer,bool emit) {
+        SnapshotWriter out(writer,emit);
+        auto integer=[&](uint32 n){out.integer(n);};
+        auto string=[&](const std::string& value){out.text(value);};
+        auto number=[&](double value,double fallback=0){out.real(value,fallback);};
+        auto transform=[&](const AnimationTransform& t){number(t.x);number(t.y);number(t.rotation);number(t.scaleX,1);number(t.scaleY,1);number(t.alpha,1);};
+        auto rig=pose.getRig();integer(rig->getBoneCount());for(uint32 i=0;i<rig->getBoneCount();++i)transform(pose.getLocalTransform(i));
+        integer(rig->getRigObjectCount());for(uint32 i=0;i<rig->getRigObjectCount();++i)transform(pose.getRigObjectLocalTransform(i));
+        const auto& meta=pose.getMetadata();integer(meta.variables.size());
+        for(const auto& item:meta.variables) {
+            string(item.object);string(item.name);out.byte(item.value.index());
+            if(auto* value=std::get_if<int>(&item.value)){out.signedInteger(*value);}
+            else if(auto* value=std::get_if<double>(&item.value))number(*value);else string(std::get<std::string>(item.value));
+        }
+        integer(meta.tags.size());for(const auto& item:meta.tags){string(item.object);integer(item.tags.size());for(const auto& tag:item.tags)string(tag);}
+        return out.size();
+    }
+    static std::shared_ptr<AnimationPose> readPose(IDeserializer* reader,std::shared_ptr<const AnimationRigDefinition> rig) {
+        auto result=std::make_shared<AnimationPose>(rig);SnapshotReader in(reader);
+        auto count=[&]{auto n=reader->deserialize_uint();if(n>1000000)throw std::runtime_error("Transition pose count too large");return n;};
+        auto string=[&]{return in.text();};
+        auto number=[&](double fallback=0){double n=in.real(fallback);if(!std::isfinite(n))throw std::runtime_error("Invalid transition pose value");return n;};
+        auto transform=[&]{AnimationTransform t;t.x=number();t.y=number();t.rotation=number();t.scaleX=number(1);t.scaleY=number(1);t.alpha=number(1);return t;};
+        if(count()!=rig->getBoneCount())throw std::runtime_error("Transition bone count mismatch");
+        for(uint32 i=0;i<rig->getBoneCount();++i)result->setLocalTransform(i,transform());
+        if(count()!=rig->getRigObjectCount())throw std::runtime_error("Transition binding count mismatch");
+        for(uint32 i=0;i<rig->getRigObjectCount();++i)result->setRigObjectLocalTransform(i,transform());
+        AnimationMetadata meta;
+        for(auto n=count();n;--n) {
+            AnimationVariable item;item.object=string();item.name=string();const auto type=reader->deserialize_1u();
+            if(type==0)item.value=int(in.signedInteger());else if(type==1)item.value=number();else if(type==2)item.value=string();else throw std::runtime_error("Invalid transition variable type");
+            meta.variables.push_back(std::move(item));
+        }
+        for(auto n=count();n;--n){AnimationTagSet item;item.object=string();for(auto tags=count();tags;--tags)item.tags.push_back(string());meta.tags.push_back(std::move(item));}
+        result->setMetadata(std::move(meta));return result;
+    }
+#include "sprite-procedural-snapshot.inc"
 #include "sprite-rig-snapshot.inc"
     static void validate(const Sprite& sprite) {
 #ifdef PDG_SPRITER_SUPPORT
@@ -264,12 +268,20 @@ public:
 #endif
     }
     static void clone(const Sprite& source,Sprite& destination) {
+        if(source.hasProceduralRig()){
+            destination.mRestoringAnimationRig=true;
+            try{destination.replaceProceduralRig(source.getAnimationRig());}catch(...){destination.mRestoringAnimationRig=false;throw;}
+            destination.mRestoringAnimationRig=false;
+            destination.mAnimationPoseAdapter->mOverrides=source.mAnimationPoseAdapter->mOverrides;
+            destination.invalidateSpriterPose();return;
+        }
 #ifdef PDG_SPRITER_SUPPORT
         if(source.mEntityInstance)configure(destination,capture(source));
 #endif
     }
     static void read(Sprite& sprite,IDeserializer* reader) {
         SnapshotReader in(reader);const bool present=in.flag();
+        if(!present && sprite.hasProceduralRig())sprite.disableAnimationPose();
 #ifdef PDG_SPRITER_SUPPORT
         State state;
         if(present) {
@@ -345,37 +357,27 @@ public:
 #endif
     }
     static uint32 bindingSize(const Part& p,ISerializer* writer) {
-#ifdef PDG_SPRITER_SUPPORT
         if(p.hasCurrentRig())return 1+writer->sizeof_str(bindingName(p).c_str());
-#endif
         return 1;
     }
-#ifdef PDG_SPRITER_SUPPORT
     static std::string bindingName(const Part& p) {
         if(p.mSocket!=animation_NoSocket)return p.mRig->getSocket(p.mSocket).name;
-        if(p.mBinding!=animation_NoBinding)return p.mRig->getBinding(p.mBinding).name;
+        if(p.mBinding!=rigObject_None)return p.mRig->getRigObject(p.mBinding).name;
         return p.mRig->getBone(p.mBone).name;
     }
-#endif
     static void writeBinding(const Part& p,ISerializer* writer) {
-#ifdef PDG_SPRITER_SUPPORT
         if(p.hasCurrentRig()) {
-            writer->serialize_1u(p.mSocket!=animation_NoSocket?3:p.mBinding!=animation_NoBinding?2:1);
+            writer->serialize_1u(p.mSocket!=animation_NoSocket?3:p.mBinding!=rigObject_None?2:1);
             writer->serialize_string(bindingName(p));return;
         }
-#endif
         writer->serialize_1u(0);
     }
     static void readBinding(Part& p,IDeserializer* reader) {
         const auto type=reader->deserialize_1u();if(!type)return;
-#ifdef PDG_SPRITER_SUPPORT
         if(type>3||reader->deserialize_strGetLen()>1000000)throw std::runtime_error("Invalid authored Part binding");
         std::string name;reader->deserialize_string(name);auto rig=p.mSprite->getAnimationRig();
         if(!rig)throw std::runtime_error("Authored Part binding requires an enabled rig");
-        if(type==1){const auto bone=rig->findBone(name);if(bone==boneId_None)throw std::runtime_error("Unknown saved bone binding: "+name);p.bindToBone(bone);}
-        else if(type==2)p.bindToAnimationBinding(name);else p.bindToAnimationSocket(name);
-#else
-        throw std::runtime_error("Authored Part bindings require Spriter support");
-#endif
+        if(type==1){const auto bone=rig->findBone(name);if(bone==boneId_None)throw std::runtime_error("Unknown saved bone binding: "+name);p.bindToBone(bone);p.mRigGenerated=p.getName()==name;}
+        else if(type==2)p.bindToRigObject(name);else p.bindToSocket(name);
     }
 };

@@ -26,6 +26,7 @@ double constraintDistance(const Point &a, const Point &b) {
 } // namespace
 struct PhysicsConstraint::Native {
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
+    static std::map<cpConstraint*, PhysicsConstraint*>& owners(){static std::map<cpConstraint*, PhysicsConstraint*> value;return value;}
     cpConstraint *joint = nullptr;
     PhysicsBody *a = nullptr;
     PhysicsBody *b = nullptr;
@@ -37,6 +38,7 @@ struct PhysicsConstraint::Native {
             b->removeSolverObserver(owner);
         if (!joint)
             return;
+        owners()[joint]=nullptr;
         auto *space = cpConstraintGetSpace(joint);
         if (space && cpSpaceIsLocked(space)) {
             cpSpaceAddPostStepCallback(
@@ -44,25 +46,41 @@ struct PhysicsConstraint::Native {
                 [](cpSpace *s, void *key, void *) {
                     auto *j = static_cast<cpConstraint *>(key);
                     cpSpaceRemoveConstraint(s, j);
+                    Native::owners().erase(j);
                     cpConstraintFree(j);
                 },
                 joint, nullptr);
         } else {
             if (space)
                 cpSpaceRemoveConstraint(space, joint);
+            owners().erase(joint);
             cpConstraintFree(joint);
         }
     }
 #endif
 };
+bool PhysicsConstraint::disconnectOwnedNativeConstraint(void* value) {
+#ifdef PDG_USE_CHIPMUNK_PHYSICS
+    auto it=Native::owners().find(static_cast<cpConstraint*>(value));
+    if(it==Native::owners().end())return false;
+    if(it->second){if(it->second->mJointOwner)it->second->mJointOwner->disconnect();else it->second->disconnect();}
+    return true;
+#else
+    return false;
+#endif
+}
+void* PhysicsConstraint::nativeChipmunkConstraint()const{
+#ifdef PDG_USE_CHIPMUNK_PHYSICS
+    return isActive()&&mNative?mNative->joint:nullptr;
+#else
+    return nullptr;
+#endif
+}
 PhysicsConstraint::PhysicsConstraint(PhysicsBody &a, PhysicsBody &b, int type, const Point &pa,
                                      const Point &pb, const Point &groove, double v1, double v2,
                                      double v3)
     : mA(&a), mB(&b), mType(type), mAnchorA(pa), mAnchorB(pb), mGroove(groove), mValue1(v1),
       mValue2(v2), mValue3(v3) {
-#ifdef PDG_COMPILING_FOR_SCRIPT_BINDINGS
-    INIT_SCRIPT_OBJECT(mPhysicsConstraintScriptObj);
-#endif
 }
 PhysicsConstraint::~PhysicsConstraint() = default;
 PhysicsBody &PhysicsConstraint::getBodyA() const {
@@ -167,6 +185,11 @@ void PhysicsConstraint::disconnect() {
     release();
 }
 PhysicsBody &PhysicsBody::disconnect(PhysicsBody *other) {
+    for(size_t i=0;i<mJoints.size();) {
+        auto* joint=mJoints[i];
+        if(!other || &joint->getBodyA()==other || &joint->getBodyB()==other){if(joint->mPose)joint->detachBodies();else joint->disconnect();}
+        else ++i;
+    }
     for (size_t i = 0; i < mConstraints.size();) {
         auto *c = mConstraints[i];
         if (!other || &c->getBodyA() == other || &c->getBodyB() == other)
@@ -182,6 +205,8 @@ PhysicsConstraint &PhysicsBody::getConstraint(uint32_t i) const {
     return *mConstraints[i];
 }
 bool PhysicsBody::permitsCollisionWith(const PhysicsBody &other) const {
+    for(auto* j:mJoints)
+        if(!*j->mPath.attributes().collideBodies && (&j->getBodyA()==&other || &j->getBodyB()==&other))return false;
     for (auto *c : mConstraints)
         if (!c->mCollideBodies && (&c->getBodyA() == &other || &c->getBodyB() == &other))
             return false;
@@ -341,6 +366,7 @@ void PhysicsConstraint::prepareNative() {
             next->joint = cpSimpleMotorNew(a, b, -mValue1);
             break;
         }
+        Native::owners()[next->joint]=this;
         cpSpaceAddConstraint(space, next->joint);
         mA->addSolverObserver(this, [this] { mNative.reset(); });
         mB->addSolverObserver(this, [this] { mNative.reset(); });
@@ -465,6 +491,7 @@ void PhysicsConstraint::finishStep(double seconds) {
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
     if (mNative) {
         mImpulse = std::abs(cpConstraintGetImpulse(mNative->joint));
+        if(mType==constraint_Ratchet)mValue3=cpRatchetJointGetAngle(mNative->joint);
         if (mType == constraint_Ratchet) mValue3 = cpRatchetJointGetAngle(mNative->joint);
     }
 #endif
@@ -474,8 +501,7 @@ void PhysicsConstraint::finishStep(double seconds) {
         disconnect();
     }
 }
-namespace {
-std::vector<PhysicsConstraint *> collectConstraints(const std::vector<PhysicsBody *> &bodies) {
+std::vector<PhysicsConstraint *> PhysicsBody::collectConstraints(const std::vector<PhysicsBody *> &bodies) {
     std::set<PhysicsBody *> owners(bodies.begin(), bodies.end());
     std::set<PhysicsConstraint *> seen;
     std::vector<PhysicsConstraint *> result;
@@ -490,8 +516,8 @@ std::vector<PhysicsConstraint *> collectConstraints(const std::vector<PhysicsBod
         }
     return result;
 }
-} // namespace
 void PhysicsBody::prepareConstraints(const std::vector<PhysicsBody *> &bodies) {
+    prepareJoints(bodies);
     auto all = collectConstraints(bodies);
     try {
         for (auto *c : all)
@@ -521,5 +547,6 @@ void PhysicsBody::solveConstraints(const std::vector<PhysicsBody *> &bodies, dou
     }
     for (auto *c : all)
         c->release();
+    solveJoints(bodies,seconds);
 }
 } // namespace pdg

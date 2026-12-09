@@ -128,7 +128,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "CpConstraint";
-            definition.staticFunctions = cpConstraint_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("CpConstraint", cpConstraint_staticFunctions);
             definition.staticValues = cpConstraint_staticValues;
             definition.callAsConstructor = cpConstraint_new;
             jsClass = JSClassCreate(&definition);
@@ -143,7 +143,18 @@ namespace pdg
 
         if (argumentCount != 0)
             return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
-        const char* theType = (const char*)cpConstraintGetUserData(self);
+        const char* theType = "MechanicalJoint";
+        if (cpConstraintIsPinJoint(self)) theType = "PinJoint";
+        else if (cpConstraintIsSlideJoint(self)) theType = "SlideJoint";
+        else if (cpConstraintIsPivotJoint(self)) theType = "PivotJoint";
+        else if (cpConstraintIsGrooveJoint(self)) theType = "GrooveJoint";
+        else if (cpConstraintIsDampedSpring(self)) theType = "SpringJoint";
+        else if (cpConstraintIsDampedRotarySpring(self)) theType = "RotarySpring";
+        else if (cpConstraintIsRotaryLimitJoint(self)) theType = "RotaryLimit";
+        else if (cpConstraintIsRatchetJoint(self)) theType = "Ratchet";
+        else if (cpConstraintIsGearJoint(self)) theType = "Gear";
+        else if (cpConstraintIsSimpleMotor(self)) theType = "Motor";
+        ;
         return JSC_MakeValueFromCString(ctx, theType);
     };
 
@@ -945,9 +956,6 @@ namespace pdg
         else
         {
             return JSValueMakeUndefined(ctx);
-#ifndef PDG_USING_JAVASCRIPT_CORE
-            return;
-#endif
         };
         return JSValueMakeNumber(ctx, theSpringStiffness);
     }
@@ -1000,9 +1008,6 @@ namespace pdg
         else
         {
             return JSValueMakeUndefined(ctx);
-#ifndef PDG_USING_JAVASCRIPT_CORE
-            return;
-#endif
         };
         return JSValueMakeNumber(ctx, theSpringDamping);
     }

@@ -55,7 +55,9 @@ namespace pdg
     extern bool s_HaveSavedError;
     extern v8::Persistent<v8::Value> s_SavedError;
 
+    TileDrawCallback MakeTileDrawCallback(v8::Local<v8::Function> handler);
     AnimationEvaluator MakeAnimationEvaluator(v8::Local<v8::Function> evaluator);
+    void RegisterScriptAnimatedValue(AnimatedBase&,const std::string&,v8::Local<v8::Function> getter,v8::Local<v8::Function> setter);
     AnimationEventHandler MakeAnimationEventHandler(v8::Local<v8::Function> handler);
 #ifdef PDG_USING_V8
     void ClearAnimationEvaluatorCallbacks();

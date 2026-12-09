@@ -1,0 +1,254 @@
+.TH "InputManager" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+InputManager \- Resolve physical controls and virtual UI sources into named game actions\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBInputSnapshot\fP \fBadvance\fP (number deltaSeconds=undefined)"
+.br
+.ti -1c
+.RI "function \fBattachBrowser\fP (object canvas)"
+.br
+.ti -1c
+.RI "\fBInputManager\fP \fBbeginCapture\fP (\fBInputCaptureOptions\fP options=undefined)"
+.br
+.ti -1c
+.RI "\fBInputManager\fP \fBbeginRecording\fP ()"
+.br
+.ti -1c
+.RI "\fBInputManager\fP \fBbeginReplay\fP (object stream)"
+.br
+.ti -1c
+.RI "string \fBbindingLabel\fP (\fBInputBinding\fP binding)"
+.br
+.ti -1c
+.RI "\fBInputManager\fP \fBcancel\fP (string reason=undefined)"
+.br
+.ti -1c
+.RI "\fBInputManager\fP \fBcancelCapture\fP ()"
+.br
+.ti -1c
+.RI "\fBInputManager\fP \fBcancelReplay\fP (string reason=undefined)"
+.br
+.ti -1c
+.RI "\fBInputCaptureResult\fP \fBcaptureResult\fP ()"
+.br
+.ti -1c
+.RI "object \fBconflicts\fP (\fBInputBinding\fP binding)"
+.br
+.ti -1c
+.RI "\fBInputContext\fP \fBcreateContext\fP (string name)"
+.br
+.ti -1c
+.RI "object \fBdrainRecordedFrames\fP ()"
+.br
+.ti -1c
+.RI "\fBInputStream\fP \fBendRecording\fP ()"
+.br
+.ti -1c
+.RI "\fBInputOverrides\fP \fBexportOverrides\fP ()"
+.br
+.ti -1c
+.RI "\fBInputManager\fP \fBfeed\fP (\fBInputSample\fP sample)"
+.br
+.ti -1c
+.RI "\fBInputStream\fP \fBgetRecording\fP ()"
+.br
+.ti -1c
+.RI "\fBInputReplayStatus\fP \fBgetReplayStatus\fP ()"
+.br
+.ti -1c
+.RI "string[] \fBimportOverrides\fP (object data)"
+.br
+.ti -1c
+.RI "boolean \fBisRecording\fP ()"
+.br
+.ti -1c
+.RI "\fBInputManager\fP \fBpopContext\fP (\fBInputContext\fP context)"
+.br
+.ti -1c
+.RI "\fBInputManager\fP \fBpushContext\fP (\fBInputContext\fP context, \fBInputContextOptions\fP options=undefined)"
+.br
+.ti -1c
+.RI "\fBInputManager\fP \fBresetOverrides\fP ()"
+.br
+.ti -1c
+.RI "\fBInputManager\fP \fBsubmit\fP (string name, object value)"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+Resolve physical controls and virtual UI sources into named game actions\&. 
+
+Use \fBgetInputManager()\fP to obtain the singleton\&. Each \fBInputContext\fP owns definitions and stable binding slots\&. The native core is shared by desktop, Node, iOS and the browser\&. Text input continues to use KeyPress events; keyboard bindings use physical codes such as KeyW, Digit1, Space, Escape and ArrowLeft\&.
+.SH "Action and binding descriptors"
+.PP
+DescriptorFields and semanticsActiontype: button, axis or vector2\&. mode defaults to direction; position retains values; delta accumulates until \fBadvance()\fP\&. Use delta mode for wheel, pointerDelta, pointerDrag and touchDrag actions\&.Bindingid is a stable slot identifier\&. source selects key, mouseButton, keyAxis, keyVector, pointerPosition, pointerDelta, pointerDrag, wheel, touchButton, touchDrag, touchStick or programmatic\&. key uses code; keyAxis uses negative/positive; keyVector uses left/right/up/down and optional normalize\&. button accepts 0/1/2 or left/right/middle\&. modifiers is a required bit mask: Shift=1, Ctrl=2, Alt=4, Meta=8\&. share permits another context to use that control\&. component selects x or y for scalar pointer/wheel actions (wheel defaults to y; other pointer sources default to x)\&. programmatic uses name\&.Touch bindingbounds: left/top/right/bottom, in the port coordinate space (coordinateSpace: port)\&. A contact that begins inside remains captured outside until end or cancellation\&. touchStick uses radius (default 50 port units) and its initial contact position as its origin\&. updateBounds updates bounds after resize and cancels/rearms that action\&.Snapshot stateheld, pressed, released, value, vector {x,y}, cancellationReason\&. Button bindings combine with OR; repeats do not press again\&. A quick tap retains both edges\&. Opposing digital directions cancel\&. Every snapshot is independent, immutable and safe for multiple readers\&. Unknown actions return a zero state\&. Names use the highest stacked context; context/action names and numeric handles resolve a particular definition\&. Use handles to disambiguate names containing the slash separator\&.
+
+.PP
+pushContext(context, {modal:true}) blocks lower contexts\&. A nonmodal context claims controls used by its bindings and allows unrelated controls through\&. Opening a menu cancels affected held gameplay controls\&. Removing it requires a fresh press\&. cancel(reason) handles focus loss and suspension; cancellation reasons distinguish interrupted input from a confirming release\&.
+
+.PP
+Native device feeds run before raw event handlers, including blocked or consumed raw events\&. On browsers \fBgetInputManager()\fP attaches keyboard, mouse, wheel, focus and touch listeners to the runtime canvas automatically; attachBrowser(canvas) explicitly replaces the attachment and returns an idempotent disposal function\&. Pointer coordinates are scaled from CSS pixels into port coordinates\&. Set the canvas's CSS touch-action to none when using game touch regions\&.
+
+.PP
+\fBUsage\fP
+.RS 4
+
+.PP
+.nf
+const input = pdg\&.getInputManager();
+const game = input\&.createContext('game');
+const jump = game\&.defineAction('jump', {type:'button'});
+game\&.bind('jump', {id:'keyboard', source:'key', code:'Space'});
+game\&.bind('jump', {id:'screen', source:'programmatic', name:'jumpButton'});
+input\&.pushContext(game);
+// UI code: input\&.submit('jumpButton', true), then false on release/cancel\&.
+// Once per game update (render events do not clear action edges):
+const controls = input\&.advance();
+if (controls\&.pressed(jump)) player\&.jump();
+
+.fi
+.PP
+.RE
+.PP
+.SH "Capture and overrides"
+.PP
+beginCapture({devices:['keyboard','mouse'], timeoutSeconds:10, movementThreshold:12}) suppresses actions and ignores controls already held\&. Allowed devices are keyboard, mouse, touch and programmatic\&. \fBcaptureResult()\fP returns status idle, waiting, candidate, cancelled or timeout, and a binding for a candidate\&. Timeouts use monotonic real time and are checked during feed, advance and captureResult\&. \fBcancelCapture()\fP cancels a waiting session\&. The game accepts or rejects candidates; conflicts(binding) reports context/action/slot matches\&. bindingLabel(binding) uses layout labels from observed key samples and falls back to the physical code for keys not observed yet\&.
+
+.PP
+.PP
+.nf
+input\&.beginCapture({devices:['keyboard']});
+// During subsequent updates:
+const capture = input\&.captureResult();
+if (capture\&.status === 'candidate') {
+    game\&.overrideBinding('jump', 'keyboard', capture\&.binding);
+    saveGameSettings(input\&.exportOverrides());
+}
+.fi
+.PP
+
+.PP
+\fBexportOverrides()\fP returns {version:1, overrides:[{context,action,slot,binding}]}\&. Only overrides are exported\&. A replacement binding preserves the stable slot; binding:null explicitly unbinds it\&. No entry uses the shipped default\&. The game owns storage; importOverrides accepts the object or a JSON string, validates all entries before mutation, and returns unsupported context/action/slot keys\&. Invalid records throw TypeError without changing settings\&. Imports replace the previous override set\&. game\&.resetOverrides('jump') resets one action; game\&.resetOverrides() resets that context; input\&.resetOverrides() resets all\&.
+.SH "Recording and replay"
+.PP
+\fBbeginRecording()\fP captures normalized input, the initial input state, bindings and context stack\&. Call advance(deltaSeconds) once per game update to record input and its simulation duration, including frames with no input\&. Without an explicit duration, advance measures elapsed monotonic time\&. \fBendRecording()\fP returns a versioned \fBInputStream\fP object\&. \fBgetRecording()\fP copies the current recording\&. \fBdrainRecordedFrames()\fP removes completed frames and returns them for incremental storage; retain the stream header and append those frames in order\&. A pending input tail is included when recording ends\&. Storage belongs to the application\&.
+
+.PP
+.PP
+.nf
+const checkpoint = saveWorldState(); // Include the game's random generator state\&.
+input\&.beginRecording();
+// Each update:
+const controls = input\&.advance(dt);
+updateWorld(controls, dt);
+// Later:
+const stream = input\&.endRecording();
+restoreWorldState(checkpoint);
+input\&.beginReplay(stream);
+// Each replay update:
+const replayControls = input\&.advance();
+const replay = input\&.getReplayStatus();
+updateWorld(replayControls, replay\&.deltaSeconds);
+if (replay\&.finished) input\&.cancelReplay();
+.fi
+.PP
+
+.PP
+beginReplay accepts an object or JSON string and validates it before changing input state\&. Create matching contexts and action types first\&. Replay temporarily uses the recorded bindings, independent of current preferences; exportOverrides continues to return the live preferences\&. cancelReplay restores those bindings and clears held replay sources\&. Live normalized input is suppressed during replay\&. The final advance reports finished while keeping playing true so the final game update can use the recorded configuration\&. The following advance ends replay automatically; cancelReplay can end it immediately after that final update\&.
+
+.PP
+The stream records input, not the game world\&. The game must restore its own starting world and random state and repeat its context/capture decisions at the same update boundaries\&. Raw events, text input and external events are outside the stream\&. Capture timeout decisions are recorded so replay does not depend on wall-clock speed\&. Recording cannot begin while binding capture is waiting\&.
+
+.PP
+\fBNote\fP
+.RS 4
+Run test/demo input-actions for a playable move/jump/pause example with saved rebinding, independent touch controls and resize handling\&. On desktop it stores input-demo-controls\&.json in the game's working directory; the browser uses localStorage\&. Gamepad hardware and gesture recognition are separate APIs\&. 
+.RE
+.PP
+
+.SH "Member Function Documentation"
+.PP 
+.SS "\fBInputSnapshot\fP advance (number deltaSeconds = \fRundefined\fP)"
+
+.SS "function attachBrowser (object canvas)"
+
+.SS "\fBInputManager\fP beginCapture (\fBInputCaptureOptions\fP options = \fRundefined\fP)"
+
+.SS "\fBInputManager\fP beginRecording ()"
+
+.SS "\fBInputManager\fP beginReplay (object stream)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRstream:\fP \fRstring\fP or \fBInputStream\fP\&. 
+.RE
+.PP
+
+.SS "string bindingLabel (\fBInputBinding\fP binding)"
+
+.SS "\fBInputManager\fP cancel (string reason = \fRundefined\fP)"
+
+.SS "\fBInputManager\fP cancelCapture ()"
+
+.SS "\fBInputManager\fP cancelReplay (string reason = \fRundefined\fP)"
+
+.SS "\fBInputCaptureResult\fP captureResult ()"
+
+.SS "object conflicts (\fBInputBinding\fP binding)"
+
+.SS "\fBInputContext\fP createContext (string name)"
+
+.SS "object drainRecordedFrames ()"
+
+.SS "\fBInputStream\fP endRecording ()"
+
+.SS "\fBInputOverrides\fP exportOverrides ()"
+
+.SS "\fBInputManager\fP feed (\fBInputSample\fP sample)"
+
+.SS "\fBInputStream\fP getRecording ()"
+
+.SS "\fBInputReplayStatus\fP getReplayStatus ()"
+
+.SS "string[] importOverrides (object data)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRdata:\fP \fRstring\fP or \fBInputOverrides\fP\&. 
+.RE
+.PP
+
+.SS "boolean isRecording ()"
+
+.SS "\fBInputManager\fP popContext (\fBInputContext\fP context)"
+
+.SS "\fBInputManager\fP pushContext (\fBInputContext\fP context, \fBInputContextOptions\fP options = \fRundefined\fP)"
+
+.SS "\fBInputManager\fP resetOverrides ()"
+
+.SS "\fBInputManager\fP submit (string name, object value)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRvalue:\fP \fRnumber\fP or \fRboolean\fP or \fBInputVector\fP\&. 
+.RE
+.PP
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

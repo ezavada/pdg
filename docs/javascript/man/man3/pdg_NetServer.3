@@ -1,4 +1,4 @@
-.TH "NetServer" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "NetServer" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -57,7 +57,7 @@ NetServer \- a network endpoint that can accept incoming connections
 .br
 .RI "the number of milliseconds allowed for handshake\&. Default is 5000 (5 seconds) "
 .ti -1c
-.RI "object \fBlisteners\fP"
+.RI "\fBNetworkListeners\fP \fBlisteners\fP"
 .br
 .ti -1c
 .RI "boolean \fBlistening\fP"
@@ -379,7 +379,14 @@ This can be changed at any time to affect the timeout for new incoming connectio
 
 .PP
 The connection will be dropped if handshake has not completed in this time\&. This is to help prevent denial of service attacks\&. 
-.SS "object listeners"
+.SS "\fBNetworkListeners\fP listeners"
+
+.PP
+\fBJavaScript value\fP
+.RS 4
+\fBNetworkListeners\fP\&. 
+.RE
+.PP
 
 .SS "boolean listening"
 

@@ -1,0 +1,118 @@
+/**
+\page joint_presets Named mechanical joint presets
+
+Each factory returns an independent JointAttributes value. Creation copies it;
+changing a preset later does not change an existing joint. These presets describe
+mechanisms rather than selecting a particular backend constraint. Chipmunk
+compiles them to stock constraint compositions without hidden bodies. Swivels
+use pins/slides; groove/swivels and more complex paths use physical
+approximations. Independent internal responses can be projected onto aggregate
+motion. The original geometry and individual limits remain available for IK.
+See mechanical_joints for the mapping and approximation rules.
+
+Pivot coordinates are named hinge for hinges/arms/grooves and pivotA/pivotB
+for swivels. Variable connector travel is named extension, prismatic travel slide,
+and A-side track travel slotA. Use these IDs for coordinate patches.
+*/
+/**
+\fn pdg::fixedJoint(Point offset, number angle)
+\brief Lock relative translation and orientation.
+
+\param offset Displacement in A’s frame; defaults to zero.
+\param angle Clockwise mounting angle in radians; defaults to zero.
+\return A copied connection definition for PhysicsBody::createJoint().
+\note Invalid geometry or unsupported coordinate settings throw. No bodies are moved by a factory.
+\see mechanical_joints
+*/
+/**
+\fn pdg::slideJoint(Vector axis, SlideAttributes motion, Point origin, number angle)
+\brief Permit translation along an attached axis while preserving orientation.
+
+\param axis Nonzero direction in A’s frame; normalized during construction.
+\param motion Copied coordinate response settings; defaults to unrestricted motion without response.
+\param origin Origin in A’s frame; defaults to zero.
+\param angle Clockwise mounting angle in radians; defaults to zero.
+\return A copied connection definition for PhysicsBody::createJoint().
+\note Invalid geometry or unsupported coordinate settings throw. No bodies are moved by a factory.
+\see mechanical_joints
+*/
+/**
+\fn pdg::hingeJoint(Point anchorA, Point anchorB, PivotMotionAttributes motion, number referenceAngle)
+\brief Permit rotation about coincident body-local anchors.
+
+\param anchorA Center-to-attachment offset in body A’s local coordinates; defaults to zero.
+\param anchorB Center-to-attachment offset in body B’s local coordinates; defaults to zero.
+\param motion Copied coordinate response settings; defaults to unrestricted motion without response.
+\param referenceAngle Clockwise angular reference in radians; defaults to zero.
+\return A copied connection definition for PhysicsBody::createJoint().
+\note Invalid geometry or unsupported coordinate settings throw. No bodies are moved by a factory.
+\see mechanical_joints
+*/
+/**
+\fn pdg::armJoint(Point arm, PivotMotionAttributes motion, Point anchorA, number mountingAngle)
+\brief Pivot an arm at A while keeping B rigidly oriented to its connector.
+
+\param arm Fixed connector vector in the frame after the pivot.
+\param motion Copied coordinate response settings; defaults to unrestricted motion without response.
+\param anchorA Center-to-attachment offset in body A’s local coordinates; defaults to zero.
+\param mountingAngle Clockwise mounting orientation at B in radians; defaults to zero.
+\return A copied connection definition for PhysicsBody::createJoint().
+\note Invalid geometry or unsupported coordinate settings throw. No bodies are moved by a factory.
+\see mechanical_joints
+*/
+/**
+\fn pdg::grooveJoint(Point start, Vector direction, number length, Point anchorB, SlideAttributes travel, PivotMotionAttributes motion)
+\brief Permit track travel on A and independent rotation at B.
+
+\param start Track start in body A’s local coordinates.
+\param direction Nonzero A-local track direction, normalized during construction.
+\param length Positive connector length for a swivel; nonnegative full track length for a groove, in world distance units.
+\param anchorB Center-to-attachment offset in body B’s local coordinates; defaults to zero.
+\param travel Copied track response; travel defaults to the full track. Supplied limits must remain within the track.
+\param motion Copied coordinate response settings; defaults to unrestricted motion without response.
+\return A copied connection definition for PhysicsBody::createJoint().
+\note Invalid geometry or unsupported coordinate settings throw. No bodies are moved by a factory.
+\see mechanical_joints
+*/
+/**
+\fn pdg::swivelJoint(number length, Point anchorA, Point anchorB, PivotMotionAttributes motionA, PivotMotionAttributes motionB)
+\brief Connect two anchors with a positive fixed-length connector hinged at both ends.
+
+\param length Positive connector length for a swivel; nonnegative full track length for a groove, in world distance units.
+\param anchorA Center-to-attachment offset in body A’s local coordinates; defaults to zero.
+\param anchorB Center-to-attachment offset in body B’s local coordinates; defaults to zero.
+\param motionA Copied response for pivotA; defaults to unrestricted rotation.
+\param motionB Copied response for pivotB; defaults to unrestricted rotation.
+\return A copied connection definition for PhysicsBody::createJoint().
+\note Invalid geometry or unsupported coordinate settings throw. No bodies are moved by a factory.
+\see mechanical_joints
+*/
+/**
+\fn pdg::slideSwivelJoint(SlideAttributes extension, Point anchorA, Point anchorB, PivotMotionAttributes motionA, PivotMotionAttributes motionB)
+\brief Connect two anchors with a telescoping connector hinged at both ends.
+
+\param extension Copied extension limits and response; requires an explicit strictly positive minimum length.
+\param anchorA Center-to-attachment offset in body A’s local coordinates; defaults to zero.
+\param anchorB Center-to-attachment offset in body B’s local coordinates; defaults to zero.
+\param motionA Copied response for pivotA; defaults to unrestricted rotation.
+\param motionB Copied response for pivotB; defaults to unrestricted rotation.
+\return A copied connection definition for PhysicsBody::createJoint().
+\note Invalid geometry or unsupported coordinate settings throw. No bodies are moved by a factory.
+\see mechanical_joints
+*/
+/**
+\fn pdg::grooveSwivelJoint(number connectorLength, Point start, Vector direction, number trackLength, Point anchorB, SlideAttributes travel, PivotMotionAttributes motionA, PivotMotionAttributes motionB)
+\brief Connect an A-side track to B with a fixed-length connector hinged at both ends.
+
+\param connectorLength Positive connector length in world distance units.
+\param start Track start in body A’s local coordinates.
+\param direction Nonzero A-local track direction, normalized during construction.
+\param trackLength Nonnegative full track length in world distance units.
+\param anchorB Center-to-attachment offset in body B’s local coordinates; defaults to zero.
+\param travel Copied track response; travel defaults to the full track. Supplied limits must remain within the track.
+\param motionA Copied response for pivotA; defaults to unrestricted rotation.
+\param motionB Copied response for pivotB; defaults to unrestricted rotation.
+\return A copied connection definition for PhysicsBody::createJoint().
+\note Invalid geometry or unsupported coordinate settings throw. No bodies are moved by a factory.
+\see mechanical_joints
+*/

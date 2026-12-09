@@ -1,0 +1,67 @@
+/**
+\page shared_rig_connections Shared rig connections
+
+Enabling an animation pose creates a bone-named Part for each bone and a copied
+hinge connection to each bone's parent. Root Parts have no incoming Joint.
+These Parts and connections exist without physical bodies; enabling a pose does
+not start physical simulation. Rig names are reserved within the Sprite.
+Rig replacement invalidates the old connection handles. Part snapshots preserve
+connection attributes and portable solver state.
+
+setupRigPhysics() activates these same connections between generated
+bodies. No parallel pivot/rotary-limit constraint is created. Bone-frame anchors,
+reference angles and shared limits remain the authored definition; the engine maps
+them to body-center frames, including capsule offsets and reflection. Disabling
+physical simulation detaches the bodies and preserves the connection and settings.
+Detached physical subtrees retain internal Joint handles in body-local frames;
+connections crossing the detached boundary release their physical endpoints.
+Snapshot restore reuses the saved Part connection instead of creating a duplicate.
+
+BoneJointAttributes extends JointAttributes with copied longitudinal twist limits,
+chain weight/stiffness and a twist break torque. Configure them on Bone.getJoint()
+with updateAttributes()/resetAttributes(). The same value carries ordinary angular
+limits, forces, torques, path geometry and collision settings. Twist remains pose
+data and does not introduce a third physical dimension.
+*/
+/**
+\fn pdg::Part::getJoint()
+\brief Read the connection to this element's parent.
+\return The shared Joint, or null for a root or an unconnected Part.
+Bone and its corresponding Part return the same connection. Native references
+are borrowed; retain with addRef/release to keep a handle after removal.
+JavaScript wrappers retain their native handle. Detached handles never silently
+reconnect to a replacement rig.
+*/
+/**
+\fn pdg::Bone::getJoint()
+\brief Read the connection to this element's parent.
+\return The shared Joint, or null for a root or an unconnected Part.
+Bone and its corresponding Part return the same connection. Native references
+are borrowed; retain with addRef/release to keep a handle after removal.
+JavaScript wrappers retain their native handle. Detached handles never silently
+reconnect to a replacement rig.
+*/
+/**
+\fn pdg::Bone::getChildren()
+\brief Read the immediate skeletal children in rig order.
+\return Child Bone handles, or an empty collection for a terminal bone.
+Native handles are borrowed from the Sprite; JavaScript wrappers retain them.
+Invalidated Bone handles throw. Query outside pose modifier callbacks.
+*/
+/**
+\fn pdg::Joint::attachBodies(PhysicsBody a, PhysicsBody b)
+\brief Activate physical solving on a pose connection.
+\param a First present body.
+\param b Distinct second body in the same world.
+\return This Joint for chaining.
+Only pose-created connections support attachment; already attached connections
+throw. The connection's identity and copied settings are retained. Body poses
+are not teleported. Create the bodies explicitly before calling this method.
+*/
+/**
+\fn pdg::Joint::detachBodies()
+\brief Release the connection's physical endpoints.
+Pose-created connections remain active for pose queries. Body-created connections
+become inactive. Edits during a solve or callback throw.
+\return Undefined.
+*/

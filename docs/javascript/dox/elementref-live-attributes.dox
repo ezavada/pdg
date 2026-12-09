@@ -6,13 +6,16 @@ namespace pdg {
 Rendering, bounds queries and hit tests read the source's current values. Multiple
 elements may share one source. Geometry and control points remain unchanged.
 The association follows the element when it is reordered; removed references never
-retarget a different element. Calling setAttributes() replaces the association
+retarget a different element. Calling resetAttributes() replaces the association
 with a copy. clearLiveAttributes() freezes its current sample.
 
 The association retains its final values and image/font resources if the source
 is destroyed or garbage collected. It does not retain or run the source's animation
-schedule. Advance a standalone AnimatedAttributes with animate(deltaSeconds), once
-per update regardless of how many elements share it or how often they are drawn.
+schedule. Assigning the Drawing to a Scene-owned Part automatically registers
+its live animated attributes with that Scene. Standalone Drawings can use
+Scene::addAnimated() for each live source. A shared source advances once per Scene
+step, regardless of how many elements reference it. Different Scene clocks require
+separate animated sources.
 Keep a reference to the source while you intend to edit or advance it.
 
 Drawing snapshots serialize current values, not the association or its schedule.
@@ -28,10 +31,10 @@ const style = new pdg.AnimatedAttributes().fillColor(new pdg.Color(1, 0, 0));
 const element = drawing.addRect(new pdg.Rect(0, 0, 40, 40), style);
 element.setLiveAttributes(style);
 style.moveTo(100, 0, 1, pdg.linearTween);
-// In your update callback, advance style.animate(deltaSeconds) once.
+scene.addAnimated(style); // Needed only while the Drawing has no Scene-owned Part.
 // Every subsequent draw uses the current sample automatically.
 \endcode
-\see clearLiveAttributes(), hasLiveAttributes(), setAttributes(), getAttributes()
+\see clearLiveAttributes(), hasLiveAttributes(), resetAttributes(), getAttributes()
 */
 /**
 \fn pdg::ElementRef::clearLiveAttributes()
@@ -42,7 +45,7 @@ style.moveTo(100, 0, 1, pdg.linearTween);
 /**
 \fn pdg::ElementRef::hasLiveAttributes()
 \brief Test whether this element holds a live sample association.
-\return True until clearLiveAttributes(), setAttributes() or removal, including
+\return True until clearLiveAttributes(), resetAttributes() or removal, including
 an association holding a frozen sample after source destruction.
 */
 }

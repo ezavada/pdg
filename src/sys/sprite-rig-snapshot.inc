@@ -1,22 +1,22 @@
 // Included in SpriteAnimationSnapshot's public section.
 static uint32 physicsRecord(const Sprite& s,ISerializer* writer,bool emit) {
     SnapshotWriter out(writer,emit);uint32 nested=0;
-#if defined(PDG_SPRITER_SUPPORT) && defined(PDG_USE_CHIPMUNK_PHYSICS)
-    out.integer(s.mAnimationPhysicsRootOverride);
-    out.real(s.mAnimationPhysicsUnitsPerMeter,1);
-    out.integer(s.mAnimationPhysicsSetupWarnings.size());for(const auto& warning:s.mAnimationPhysicsSetupWarnings)out.text(warning);
-    if(out.flag(bool(s.mAnimationPhysics))) {
+#if defined(PDG_USE_CHIPMUNK_PHYSICS)
+    out.integer(s.mRigPhysicsRootOverride);
+    out.real(s.mRigPhysicsUnitsPerMeter,1);
+    out.integer(s.mRigPhysicsSetupWarnings.size());for(const auto& warning:s.mRigPhysicsSetupWarnings)out.text(warning);
+    if(out.flag(bool(s.mRigPhysics))) {
         if(!s.mAnimationDesired || s.physics.getMode()!=physicsBody_Kinematic)throw std::runtime_error("Invalid coordinating rig body");
         out.byte(s.mAnimationSavedBodyType);out.real(s.mAnimationSavedMass);out.real(s.mAnimationSavedMoment);
         out.integer(uint64_t(s.mAnimationSavedFilter.group)>>32);out.integer(uint32_t(s.mAnimationSavedFilter.group));
         out.integer(s.mAnimationSavedFilter.categories);out.integer(s.mAnimationSavedFilter.mask);
         nested+=encodePose(*s.mAnimationDesired,writer,emit);
-        out.integer(s.mAnimationPhysicsParts.size());for(auto* part:s.mAnimationPhysicsParts)out.integer(part->mId);
-        out.integer(s.mAnimationPhysicsMembers.size());for(auto* part:s.mParts) {
-            const auto it=s.mAnimationPhysicsMembers.find(part);if(it==s.mAnimationPhysicsMembers.end())continue;
+        out.integer(s.mRigPhysicsParts.size());for(auto* part:s.mRigPhysicsParts)out.integer(part->mId);
+        out.integer(s.mRigPhysicsMembers.size());for(auto* part:s.mParts) {
+            const auto it=s.mRigPhysicsMembers.find(part);if(it==s.mRigPhysicsMembers.end())continue;
             out.integer(part->mId);out.integer(it->second?it->second->mId:partId_None);
         }
-        nested+=s.mAnimationPhysics->snapshotRecord(writer,emit);
+        nested+=s.mRigPhysics->snapshotRecord(writer,emit);
     }
 #else
     out.integer(UINT32_MAX);out.real(1,1);out.integer(0);out.flag(false);
@@ -30,12 +30,12 @@ static void readPhysics(Sprite& s,IDeserializer* reader) {
     auto count=[&]{auto n=in.integer();if(n>65536)throw std::runtime_error("Rig snapshot exceeds count limit");return n;};
     std::vector<std::string> warnings;for(auto n=count();n;--n)warnings.push_back(in.text());
     const bool active=in.flag();
-#if defined(PDG_SPRITER_SUPPORT) && defined(PDG_USE_CHIPMUNK_PHYSICS)
+#if defined(PDG_USE_CHIPMUNK_PHYSICS)
     auto valid=[](bool ok){if(!ok)throw std::runtime_error("Invalid Sprite rig snapshot");};
     valid(rootOverride==animation_NoBone || (s.getAnimationRig() && rootOverride<s.getAnimationRig()->getBoneCount()));
-    s.mAnimationPhysicsRootOverride=rootOverride;s.mAnimationPhysicsUnitsPerMeter=units;s.mAnimationPhysicsSetupWarnings=std::move(warnings);
+    s.mRigPhysicsRootOverride=rootOverride;s.mRigPhysicsUnitsPerMeter=units;s.mRigPhysicsSetupWarnings=std::move(warnings);
     if(!active) {
-        for(auto* p:s.mParts)valid(!p->mAnimationPhysicsBody);
+        for(auto* p:s.mParts)valid(!p->mRigPhysicsBody);
         return;
     }
     valid(s.mAnimationPoseAdapter && s.physics.isPresent() && s.physics.getMode()==physicsBody_Kinematic);
@@ -48,17 +48,17 @@ static void readPhysics(Sprite& s,IDeserializer* reader) {
     auto desired=readPose(reader,s.getAnimationRig());
     std::vector<Part*> parts;std::vector<PhysicsBody*> bodies;std::set<Part*> seen;
     for(auto n=count();n;--n) {
-        auto* p=s.getPart(in.integer());valid(p && p->mAnimationPhysicsBody && p->physics.isPresent() && seen.insert(p).second);
-        valid(p->hasCurrentRig() && p->mBone!=animation_NoBone && !p->mParent && p->mBinding==animation_NoBinding && p->mSocket==animation_NoSocket);
+        auto* p=s.getPart(in.integer());valid(p && p->mRigPhysicsBody && p->physics.isPresent() && seen.insert(p).second);
+        valid(p->hasCurrentRig() && p->mBone!=animation_NoBone && !p->mParent && p->mBinding==rigObject_None && p->mSocket==animation_NoSocket);
         parts.push_back(p);bodies.push_back(p->physics.operator->());
     }
-    for(auto* p:s.mParts)valid(!p->mAnimationPhysicsBody || seen.count(p));
+    for(auto* p:s.mParts)valid(!p->mRigPhysicsBody || seen.count(p));
     std::map<Part*,Part*> members;
     for(auto n=count();n;--n) {
         auto* p=s.getPart(in.integer());const auto parentId=in.integer();auto* parent=s.getPart(parentId);
         valid(p && p->physics.isPresent() && (parentId==partId_None || parent) && p!=parent);
         valid(members.emplace(p,parent).second);
-        if(!p->mAnimationPhysicsBody)valid(!p->mParent && !p->hasCurrentRig() && !p->mAttachedSprite);
+        if(!p->mRigPhysicsBody)valid(!p->mParent && !p->hasCurrentRig() && !p->mAttachedSprite);
     }
     for(const auto& item:members) {
         std::set<Part*> chain{item.first};
@@ -66,7 +66,7 @@ static void readPhysics(Sprite& s,IDeserializer* reader) {
             valid(chain.insert(parent).second);const auto it=members.find(parent);valid(it!=members.end());parent=it->second;
         }
     }
-    auto rig=AnimationPhysicsRig::restoreSnapshot(reader,*desired,s.spriterRootTransform(),bodies,[&s]{s.invalidateSpriterPose();});
+    auto rig=RigPhysicsRig::restoreSnapshot(reader,*desired,s.spriterRootTransform(),bodies,[&s]{s.invalidateSpriterPose();});
     const auto& def=rig->definition();long double total=0;
     for(size_t i=0;i<parts.size();++i) {
         valid(parts[i]->mBone==def.bodies[i].bone && bool(members.count(parts[i]))==rig->isBodyAttached(i));
@@ -74,21 +74,21 @@ static void readPhysics(Sprite& s,IDeserializer* reader) {
     for(const auto& member:members)total+=member.first->physics.getMass();
     valid(std::isfinite(double(total)) && total>0);
     // Keep ownership coherent even if a subsequent graph record is malformed.
-    s.mAnimationPhysicsParts=std::move(parts);s.mAnimationPhysicsMembers=std::move(members);
-    s.mAnimationDesired=std::make_unique<AnimationPose>(desired->copy());s.mAnimationPhysics=std::move(rig);s.mAnimationPhysics->owner=&s;
+    s.mRigPhysicsParts=std::move(parts);s.mRigPhysicsMembers=std::move(members);
+    s.mAnimationDesired=std::make_unique<AnimationPose>(desired->copy());s.mRigPhysics=std::move(rig);s.mRigPhysics->owner=&s;
     s.physics->mAssemblyBodies.clear();
-    for(auto* part:s.mAnimationPhysicsParts)if(s.isAnimationPhysicsPartAttached(part))s.physics->mAssemblyBodies.push_back(part->physics.operator->());
-    for(auto* part:s.mParts)if(!part->mAnimationPhysicsBody && s.isAnimationPhysicsPartAttached(part))s.physics->mAssemblyBodies.push_back(part->physics.operator->());
+    for(auto* part:s.mRigPhysicsParts)if(s.isRigPhysicsPartAttached(part))s.physics->mAssemblyBodies.push_back(part->physics.operator->());
+    for(auto* part:s.mParts)if(!part->mRigPhysicsBody && s.isRigPhysicsPartAttached(part))s.physics->mAssemblyBodies.push_back(part->physics.operator->());
     for(auto* b:s.physics->mAssemblyBodies)b->mAssemblyOwner=s.physics.operator->();
-    s.physics->mAssemblyRoot=s.mAnimationPhysicsParts[def.rootBody]->physics.operator->();
-    for(auto* p:s.mAnimationPhysicsParts)if(s.isAnimationPhysicsPartAttached(p)) {
+    s.physics->mAssemblyRoot=s.mRigPhysicsParts[def.rootBody]->physics.operator->();
+    for(auto* p:s.mRigPhysicsParts)if(s.isRigPhysicsPartAttached(p)) {
         const auto bone=p->mBone;
         p->physics->mCoordinateMode=[&s,bone](int mode) {
             if(mode==physicsBody_Static)throw std::invalid_argument("Mapped animation bodies cannot be Static");
-            s.setAnimationPhysicsMode(mode==physicsBody_Dynamic?animationPhysics_Dynamic:animationPhysics_Kinematic,bone);
+            s.setRigPhysicsMode(mode==physicsBody_Dynamic?rigPhysics_Dynamic:rigPhysics_Kinematic,bone);
         };
     }
-    s.publishAnimationPhysics();
+    s.publishRigPhysics();
 #else
     if(active)throw std::runtime_error("Physical rig snapshots require Spriter and Chipmunk support");
 #endif

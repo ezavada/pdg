@@ -30,6 +30,10 @@ for (const owner of ['AnimationScript','Troupe']) {
     const members = declarations.interface.find(c=>c.name===owner).interface;
     for (const command of recorderCommands) {
         if (animatedNames.has(command.name)) continue;
+        if (owner === 'Troupe' && !command.troupe) {
+            assert(!members.some(m=>m.name===command.name), owner+'.'+command.name+' excluded');
+            continue;
+        }
         const method = members.find(m=>m.name===command.name);
         assert(method, owner+'.'+command.name);
         assert.strictEqual(method.native, false);
@@ -72,8 +76,8 @@ assert.deepStrictEqual(cMethod('Port','setFontForStyle').native_parameter_order,
 for (const [owner,name,param,kind,isConst] of [
     ['Sprite','serialize','serializer','pointer',false],
     ['Serializer','sizeof_point','val','reference',true],
-    ['Part','solveIK','middle','pointer',false],
-    ['Part','solveIK','target','reference',true],
+    ['Sprite','transferPart','part','pointer',false],
+    ['Part','setImage','image','reference',true],
     ['Drawing','addSpline','spline','rvalue-reference',false],
     ['Drawing','addPolygon','polygon','rvalue-reference',false],
     ['Port','setClipRect','inClipRect','reference',true]
@@ -114,13 +118,25 @@ for (const entry of declarations.interface) {
         get() { throw Error('Introspection invoked accessor: ' + entry.name); }
     });
 }
+// Model native constructors/prototypes with poisoned descriptors. Root accessors
+// remain poisoned, while method presence matches a runtime without invoking it.
+for(const entry of declarations.interface.filter(item=>item.type==='class')) {
+    function PoisonedConstructor(){throw Error('Introspection constructed '+entry.name);}
+    Object.defineProperty(exportsForTest,entry.name,{value:PoisonedConstructor,enumerable:true,configurable:true});
+    for(const member of entry.interface.filter(item=>item.type!=='constructor')) {
+        Object.defineProperty(member.static?PoisonedConstructor:PoisonedConstructor.prototype,member.name,{
+            configurable:true,get(){throw Error('Introspection read '+entry.name+'.'+member.name);}
+        });
+    }
+}
 // Installation adds these two exports, so leave them writable.
 delete exportsForTest.getInterfaceMetadata;
 delete exportsForTest.describeInterface;
 install(exportsForTest, declarations);
 const api = exportsForTest.getInterfaceMetadata();
 assert.strictEqual(api.metadata_version, 1);
-assert.strictEqual(api.interface.length, declarations.interface.length);
+assert.strictEqual(api.interface.length, declarations.interface.filter(item => !item.internal).length);
+assert(api.interface.every(item => !item.internal));
 assert.strictEqual(api.interface.find(item => item.name === 'running').value, undefined);
 const move = exportsForTest.getInterfaceMetadata('Polygon', 'moveTo');
 assert.deepStrictEqual(move.params.map(params => params.map(param => param.name)), [['point'], ['x', 'y']]);
@@ -176,7 +192,7 @@ const cyclic = {metadata_version: 1, name: 'pdg', interface: [
     {name: 'B', type: 'class', implements: ['A'], interface: []}
 ]};
 assert.throws(() => validate(cyclic), /Cyclic/);
-assert.strictEqual(fs.readFileSync('src/js/interface_metadata_data.js', 'utf8'), build());
+assert.strictEqual(fs.readFileSync('src/js/interface_metadata_data.js', 'utf8').replace(/\r\n/g, '\n'), build());
 const generator = fs.readFileSync('tools/make-idl.js', 'utf8');
 assert(!generator.includes('inspect(pdg'));
 assert(!generator.includes('_fakeCreate'));
@@ -266,7 +282,7 @@ assert.strictEqual(tile.interface.find(item => item.name === 'onErasePort').inhe
 assert.strictEqual(tile.interface.find(item => item.name === 'addHandler').inherited_from, 'EventEmitter');
 assert(!tile.interface.find(item => item.name === 'getTileSize').inherited_from);
 assert(!declarations.interface.find(item => item.name === 'Camera').interface
-    .find(item => item.name === 'animate').inherited_from, 'Keep explicit overrides outside inherited groups');
+    .some(item => item.name === 'animate'), 'Per-object clocks are not public APIs');
 assert(!extractor.readContracts().members['TileLayer.onErasePort'], 'Inheritance comes from the base, not duplicate annotations');
 const tileFixture = {name:'pdg', schemas:{}, interface:[tile]};
 for (const format of ['--doxygen-h-format', '--js-format']) {
@@ -321,7 +337,7 @@ try {
     assert.strictEqual(extractor.extractNative([ownershipCpp]).ownership.size, 0);
     assert.deepStrictEqual(declarations.interface.filter(item => item.native_binding && item.native_binding.ownership === 'retained')
         .map(item => item.name).sort(),
-        ['AnimationScript','Bone','Camera','Collider','CollisionQueryBuffer','Part','Particle','ParticleEmitter','PhysicsBody','PhysicsConstraint','Scene','Sprite','Troupe'].sort());
+        ['Animated','AnimatedAttributes','AnimationRig','AnimationScript','Bone','Camera','Collider','CollisionQueryBuffer','ElementController','Gear','IKController','IKTarget','Joint','LayerGroup','Part','Particle','ParticleEmitter','PhysicsBody','Scene','Sound','SoundEmitter','SoundGroup','Sprite','Troupe'].sort());
     const cpp = path.join(temporary,'fixture.cpp');
     const writeCpp = defaultValue => fs.writeFileSync(cpp,
         'EXPORT_CLASS_SYMBOLS("Fixture", Fixture, , , HAS_METHOD(Fixture, "moveTo", MoveTo))\n'+

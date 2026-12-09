@@ -115,7 +115,7 @@ void authoredSnapshots() {
         b->seekAnimation("reach_once",.4);b->setAnimationSource(animationSource_Reference);
         auto* bone=a->createPart("bone"),*socket=a->createPart("socket"),*art=a->createPart("art");
         bone->bindToBone(a->getAnimationRig()->findBone("forearm")).setLocation(1,2);
-        socket->bindToAnimationSocket("grip");art->bindToAnimationBinding("hand_art");
+        socket->bindToSocket("grip");art->bindToRigObject("hand_art");
         bone->setupPhysicsBody().setMode(physicsBody_Kinematic);
         bone->setupCollider().setCircle(.5);a->setupAnimationCollider();
         const auto expectedBone=bone->getTransform(partSpace_World),expectedSocket=socket->getTransform(partSpace_World),expectedArt=art->getTransform(partSpace_World);
@@ -141,7 +141,7 @@ void authoredSnapshots() {
         expect(second->getAnimationSource()==animationSource_Reference,"reference-pose source survives");
         auto* cb=first->findPart("bone"),*cs=first->findPart("socket"),*ca=first->findPart("art");
         expect(cb->getBoneId()==first->getAnimationRig()->findBone("forearm"),"Part bone binding restores against new rig");
-        expect(cs->getAnimationSocketName()=="grip"&&ca->getAnimationBindingName()=="hand_art","socket and artwork bindings restore by name");
+        expect(cs->getSocketName()=="grip"&&ca->getRigObjectName()=="hand_art","socket and artwork bindings restore by name");
         for(const auto& entry:std::vector<std::pair<Part*,SpatialTransform>>{{cb,expectedBone},{cs,expectedSocket},{ca,expectedArt}}) {
             const auto frame=entry.first->getTransform(partSpace_World);near(frame.tx,entry.second.tx,"restored bound Part x");near(frame.ty,entry.second.ty,"restored bound Part y");
         }

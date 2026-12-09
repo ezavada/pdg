@@ -336,6 +336,19 @@ if (pdg.hasGraphics) describe('Offscreen ports', function() {
         destination.drawImage(live,new pdg.Point(0,0),new pdg.Attributes());
         pixel(image(destination),4,4,[0.75,0.625,0.875,1]);
     });
+    it('adds weighted transparent image colors and alpha once', function() {
+        [false, true].forEach(function(copy) {
+            var redSource = create(8, 8), blueSource = create(8, 8), destination = create(8, 8);
+            redSource.clear(new pdg.Color(1, 0, 0, .5));
+            blueSource.clear(new pdg.Color(0, 0, 1, .5));
+            var red = image(redSource, copy), blue = image(blueSource, copy);
+            destination.drawRect(new pdg.Rect(8, 8), new pdg.Attributes().texture(red)
+                .fillOpacity(.25).blendMode(pdg.blendMode_Additive));
+            destination.drawRect(new pdg.Rect(8, 8), new pdg.Attributes().texture(blue)
+                .fillOpacity(.75).blendMode(pdg.blendMode_Additive));
+            pixel(image(destination), 4, 4, [.25, 0, .75, .5]);
+        });
+    });
     it('preserves each port clip and contents when alternating drawing targets', function() {
         var a = create(32,32), b = create(17,23);
         a.setClipRect(new pdg.Rect(2,3,12,14));

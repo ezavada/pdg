@@ -1,0 +1,112 @@
+symbol,name,category,pose,note,motion
+p,voiceless bilabial plosive,Pulmonic consonants,P01,,Lip closure -> release toward next segment.
+b,voiced bilabial plosive,Pulmonic consonants,P01,,Lip closure -> release toward next segment.
+t,voiceless alveolar plosive,Pulmonic consonants,P05,,Brief tongue contact -> release; dental realizations may use P03.
+d,voiced alveolar plosive,Pulmonic consonants,P05,,Brief tongue contact -> release; dental realizations may use P03.
+ʈ,voiceless retroflex plosive,Pulmonic consonants,P05,Proxy only: curled tongue tip is internal.,Contact -> release.
+ɖ,voiced retroflex plosive,Pulmonic consonants,P05,Proxy only: curled tongue tip is internal.,Contact -> release.
+c,voiceless palatal plosive,Pulmonic consonants,P08,Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure.,Internal closure -> release; glottal closure does not close the lips.
+ɟ,voiced palatal plosive,Pulmonic consonants,P08,Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure.,Internal closure -> release; glottal closure does not close the lips.
+k,voiceless velar plosive,Pulmonic consonants,P08,Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure.,Internal closure -> release; glottal closure does not close the lips.
+ɡ,voiced velar plosive,Pulmonic consonants,P08,Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure.,Internal closure -> release; glottal closure does not close the lips.
+q,voiceless uvular plosive,Pulmonic consonants,P08,Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure.,Internal closure -> release; glottal closure does not close the lips.
+ɢ,voiced uvular plosive,Pulmonic consonants,P08,Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure.,Internal closure -> release; glottal closure does not close the lips.
+ʔ,glottal plosive,Pulmonic consonants,P08,Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure.,Internal closure -> release; glottal closure does not close the lips.
+m,bilabial nasal,Pulmonic consonants,P01,,
+ɱ,labiodental nasal,Pulmonic consonants,P02,,
+n,alveolar nasal,Pulmonic consonants,P05,Dental realizations may use P03.,
+ɳ,retroflex nasal,Pulmonic consonants,P05,Proxy only: tongue curl is internal.,
+ɲ,palatal nasal,Pulmonic consonants,P08,Context-driven: inherit vowel aperture and rounding.,
+ŋ,velar nasal,Pulmonic consonants,P08,Context-driven: inherit vowel aperture and rounding.,
+ɴ,uvular nasal,Pulmonic consonants,P08,Context-driven: inherit vowel aperture and rounding.,
+ʙ,bilabial trill,Pulmonic consonants,P01,"P01 marks contact, not the complete trill.",Repeated lip contact and opening; animate deformation.
+r,alveolar trill,Pulmonic consonants,P05,,Rapid tongue-tip contacts; lips follow context.
+ʀ,uvular trill,Pulmonic consonants,P08,Context-driven; uvular vibration is hidden.,Internal vibration; no mandatory lip cycle.
+ⱱ,labiodental flap,Pulmonic consonants,P02,,Brief lower-lip / upper-teeth contact -> release.
+ɾ,alveolar tap or flap,Pulmonic consonants,P05,Retroflex tongue curl is not shown.,Single rapid tongue contact -> release.
+ɽ,retroflex flap,Pulmonic consonants,P05,Retroflex tongue curl is not shown.,Single rapid tongue contact -> release.
+ɸ,voiceless bilabial fricative,Pulmonic consonants,P10,"Approximation: near-contact lips with a slit, not a vowel-like round hole. Morph the aperture flatter; do not fully close.",
+β,voiced bilabial fricative,Pulmonic consonants,P10,"Approximation: near-contact lips with a slit, not a vowel-like round hole. Morph the aperture flatter; do not fully close.",
+f,voiceless labiodental fricative,Pulmonic consonants,P02,,
+v,voiced labiodental fricative,Pulmonic consonants,P02,,
+θ,voiceless dental fricative,Pulmonic consonants,P03,,
+ð,voiced dental fricative,Pulmonic consonants,P03,,
+s,voiceless alveolar fricative,Pulmonic consonants,P04,,
+z,voiced alveolar fricative,Pulmonic consonants,P04,,
+ʃ,voiceless postalveolar fricative,Pulmonic consonants,P06,Rounding is common but not obligatory; use P04 for an unrounded realization.,
+ʒ,voiced postalveolar fricative,Pulmonic consonants,P06,Rounding is common but not obligatory; use P04 for an unrounded realization.,
+ʂ,voiceless retroflex fricative,Pulmonic consonants,P04,Neutral unrounded proxy; curl is internal. Add rounding only when supported by the speaker.,
+ʐ,voiced retroflex fricative,Pulmonic consonants,P04,Neutral unrounded proxy; curl is internal. Add rounding only when supported by the speaker.,
+ç,voiceless palatal fricative,Pulmonic consonants,P07,Tongue constriction is internal; lips follow context.,
+ʝ,voiced palatal fricative,Pulmonic consonants,P07,Tongue constriction is internal; lips follow context.,
+x,voiceless velar fricative,Pulmonic consonants,P08,Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.,
+ɣ,voiced velar fricative,Pulmonic consonants,P08,Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.,
+χ,voiceless uvular fricative,Pulmonic consonants,P08,Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.,
+ʁ,voiced uvular fricative,Pulmonic consonants,P08,Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.,
+ħ,voiceless pharyngeal fricative,Pulmonic consonants,P08,Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.,
+ʕ,voiced pharyngeal fricative,Pulmonic consonants,P08,Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.,
+h,voiceless glottal fricative,Pulmonic consonants,P08,Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.,
+ɦ,voiced glottal fricative,Pulmonic consonants,P08,Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.,
+ɬ,voiceless alveolar lateral fricative,Pulmonic consonants,P05,Lateral airflow is not visible in a still image.,
+ɮ,voiced alveolar lateral fricative,Pulmonic consonants,P05,Lateral airflow is not visible in a still image.,
+ʋ,labiodental approximant,Pulmonic consonants,P02,Lighter approach/contact than f or v; speaker-dependent.,
+ɹ,alveolar approximant,Pulmonic consonants,P08,No obligatory lip shape. Use P06/P11 only for a speaker with visible rounding; tongue bunching/curl is internal.,
+ɻ,retroflex approximant,Pulmonic consonants,P08,No obligatory lip shape. Use P06/P11 only for a speaker with visible rounding; tongue bunching/curl is internal.,
+j,palatal approximant,Pulmonic consonants,P07,,Glide toward the following vowel.
+ɰ,velar approximant,Pulmonic consonants,P07,Unrounded; internal tongue position differs from j.,Glide toward the following vowel.
+l,alveolar lateral approximant,Pulmonic consonants,P05,Tongue-tip contact proxy; retroflex curl and lateral opening are internal.,
+ɭ,retroflex lateral approximant,Pulmonic consonants,P05,Tongue-tip contact proxy; retroflex curl and lateral opening are internal.,
+ʎ,palatal lateral approximant,Pulmonic consonants,P08,Context-driven: contact is farther back and need not be visible.,
+ʟ,velar lateral approximant,Pulmonic consonants,P08,Context-driven: contact is farther back and need not be visible.,
+i,close front unrounded vowel,Vowels,P07,Shared external pose; tongue position differs.,
+ɨ,close central unrounded vowel,Vowels,P07,Shared external pose; tongue position differs.,
+ɯ,close back unrounded vowel,Vowels,P07,Shared external pose; tongue position differs.,
+y,close front rounded vowel,Vowels,P10,Shared rounded pose; tongue position and protrusion/compression vary.,
+ʉ,close central rounded vowel,Vowels,P10,Shared rounded pose; tongue position and protrusion/compression vary.,
+u,close back rounded vowel,Vowels,P10,Shared rounded pose; tongue position and protrusion/compression vary.,
+ɪ,near-close near-front unrounded vowel,Vowels,P07,Slightly greater aperture than i; adjust the pose continuously.,
+ʏ,near-close near-front rounded vowel,Vowels,P10,Slightly greater aperture than y/u; adjust continuously.,
+ʊ,near-close near-back rounded vowel,Vowels,P10,Slightly greater aperture than y/u; adjust continuously.,
+e,close-mid front unrounded vowel,Vowels,P08,Use the smaller end of the mid aperture range.,
+ɘ,close-mid central unrounded vowel,Vowels,P08,Use the smaller end of the mid aperture range.,
+ɤ,close-mid back unrounded vowel,Vowels,P08,Use the smaller end of the mid aperture range.,
+ø,close-mid front rounded vowel,Vowels,P11,Use the smaller end of the rounded mid aperture range.,
+ɵ,close-mid central rounded vowel,Vowels,P11,Use the smaller end of the rounded mid aperture range.,
+o,close-mid back rounded vowel,Vowels,P11,Use the smaller end of the rounded mid aperture range.,
+ə,mid central vowel,Vowels,P08,Relaxed mid aperture; often a small opening in unstressed speech.,
+ɛ,open-mid front unrounded vowel,Vowels,P08,Use the larger end of the mid aperture range.,
+ɜ,open-mid central unrounded vowel,Vowels,P08,Use the larger end of the mid aperture range.,
+ʌ,open-mid back unrounded vowel,Vowels,P08,Use the larger end of the mid aperture range.,
+œ,open-mid front rounded vowel,Vowels,P11,Use the larger end of the rounded mid aperture range.,
+ɞ,open-mid central rounded vowel,Vowels,P11,Use the larger end of the rounded mid aperture range.,
+ɔ,open-mid back rounded vowel,Vowels,P11,Use the larger end of the rounded mid aperture range.,
+æ,near-open front unrounded vowel,Vowels,P09,Use a smaller opening for near-open vowels; tongue position differs.,
+ɐ,near-open central vowel,Vowels,P09,Use a smaller opening for near-open vowels; tongue position differs.,
+a,open front unrounded vowel,Vowels,P09,Use a smaller opening for near-open vowels; tongue position differs.,
+ɑ,open back unrounded vowel,Vowels,P09,Use a smaller opening for near-open vowels; tongue position differs.,
+ɶ,open front rounded vowel,Vowels,P12,Shared external pose; tongue position differs.,
+ɒ,open back rounded vowel,Vowels,P12,Shared external pose; tongue position differs.,
+ʘ,bilabial click,Non-pulmonic consonants,P01,P01 is the sealed phase; aperture/protrusion varies.,Lip seal -> sharp release. Requires motion.
+ǀ,dental click,Non-pulmonic consonants,P03,"Tongue is against teeth, not necessarily protruding like θ.",Tongue seal -> release; simultaneous rear closure is hidden.
+ǃ,postalveolar click,Non-pulmonic consonants,P05,Contact proxy only; click cavity and release direction are internal.,Seal -> release; lateral click releases at the sides.
+ǂ,palatoalveolar click,Non-pulmonic consonants,P05,Contact proxy only; click cavity and release direction are internal.,Seal -> release; lateral click releases at the sides.
+ǁ,alveolar lateral click,Non-pulmonic consonants,P05,Contact proxy only; click cavity and release direction are internal.,Seal -> release; lateral click releases at the sides.
+ɓ,voiced bilabial implosive,Non-pulmonic consonants,P01,,Lip closure -> release; inward airflow has no separate lip image.
+ɗ,voiced dental/alveolar implosive,Non-pulmonic consonants,P05,Dental realization may use P03.,Tongue closure -> release.
+ʄ,voiced palatal implosive,Non-pulmonic consonants,P08,Context-driven; internal closure and larynx movement.,Internal closure -> release.
+ɠ,voiced velar implosive,Non-pulmonic consonants,P08,Context-driven; internal closure and larynx movement.,Internal closure -> release.
+ʛ,voiced uvular implosive,Non-pulmonic consonants,P08,Context-driven; internal closure and larynx movement.,Internal closure -> release.
+pʼ,bilabial ejective,Ejective examples on chart,P01,,Lip closure -> release; ejective mechanism is internal.
+tʼ,dental/alveolar ejective,Ejective examples on chart,P05,,Tongue closure -> release.
+kʼ,velar ejective,Ejective examples on chart,P08,Context-driven.,Internal closure -> release.
+sʼ,alveolar fricative ejective,Ejective examples on chart,P04,Ejective mechanism adds no unique lip image.,
+ʍ,voiceless labial-velar fricative,Other symbols,P10,Voicing and velar constriction are not distinguished by the image.,"For w, glide from rounding into the next vowel."
+w,voiced labial-velar approximant,Other symbols,P10,Voicing and velar constriction are not distinguished by the image.,"For w, glide from rounding into the next vowel."
+ɥ,voiced labial-palatal approximant,Other symbols,P10,Internal tongue position differs from w.,Glide into the following vowel.
+ʜ,voiceless epiglottal fricative,Other symbols,P08,Context-driven: epiglottal articulation is hidden.,ʡ has an internal closure and release.
+ʢ,voiced epiglottal fricative,Other symbols,P08,Context-driven: epiglottal articulation is hidden.,ʡ has an internal closure and release.
+ʡ,epiglottal plosive,Other symbols,P08,Context-driven: epiglottal articulation is hidden.,ʡ has an internal closure and release.
+ɕ,voiceless alveolo-palatal fricative,Other symbols,P04,Usually less lip rounding than ʃ/ʒ; adjust for speaker and context.,
+ʑ,voiced alveolo-palatal fricative,Other symbols,P04,Usually less lip rounding than ʃ/ʒ; adjust for speaker and context.,
+ɺ,voiced alveolar lateral flap,Other symbols,P05,,Brief lateral tongue-tip flap; use transition frames.
+ɧ,simultaneous ʃ and x (chart description),Other symbols,P06,Strongly language- and speaker-dependent. Match observed lip rounding; internal double articulation is not depicted.,

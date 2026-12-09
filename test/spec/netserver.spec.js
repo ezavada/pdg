@@ -50,6 +50,12 @@ if (pdg.hasNetworkServer == false) {
 
 describe("NetServer", function() {
 
+  function incompleteHandshakeError(error) {
+    // These raw probes deliberately omit the PDG handshake. Timeout/shutdown
+    // can reset their sockets instead of delivering a graceful close.
+    if (error.code !== 'ECONNRESET' && error.code !== 'EPIPE') throw error;
+  }
+
   it("can be created with name and key and info", function() {
 	console.log('* Testing NetServer... (export PDG_DEBUG=NET_DATA for verbose logging)');
   	var server = new pdg.NetServer({ port : 5757 } );
@@ -188,7 +194,7 @@ describe("NetServer", function() {
 			 //'connect' listener
 				NET_TEST_LOG('client tcp connect');
 				clientTcpConnect++;
-			});
+			}).on('error', incompleteHandshakeError);
 		});
 		waitsFor(function() {
 			return clientTcpConnect == 1;
@@ -220,7 +226,7 @@ describe("NetServer", function() {
 			}).on('close', function() {
 				NET_TEST_LOG('client tcp close');
 				clientTcpClose++;
-			});
+			}).on('error', incompleteHandshakeError);
 		});
 		waitsFor(function() {
 			return ((clientTcpConnect >= 1) && (clientTcpClose >= 1));

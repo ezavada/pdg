@@ -212,6 +212,14 @@ namespace pdg
         v8::Local<v8::FunctionTemplate> InFullScreenMode_Tpl =
             v8::FunctionTemplate::New(isolate, InFullScreenMode, v8::Local<v8::Value>(), InFullScreenMode_Sig);
         t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "inFullScreenMode").ToLocalChecked(), InFullScreenMode_Tpl);
+        v8::Local<v8::Signature> IsApplicationFocused_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> IsApplicationFocused_Tpl =
+            v8::FunctionTemplate::New(isolate, IsApplicationFocused, v8::Local<v8::Value>(), IsApplicationFocused_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "isApplicationFocused").ToLocalChecked(), IsApplicationFocused_Tpl);
+        v8::Local<v8::Signature> RequestWindowFocus_Sig = v8::Signature::New(isolate, t);
+        v8::Local<v8::FunctionTemplate> RequestWindowFocus_Tpl =
+            v8::FunctionTemplate::New(isolate, RequestWindowFocus, v8::Local<v8::Value>(), RequestWindowFocus_Sig);
+        t->PrototypeTemplate()->Set(v8::String::NewFromUtf8(isolate, "requestWindowFocus").ToLocalChecked(), RequestWindowFocus_Tpl);
         v8::Local<v8::Function> func = t->GetFunction(isolate->GetCurrentContext()).ToLocalChecked();
         target->Set(isolate->GetCurrentContext(), name_str, func).ToChecked();
 
@@ -725,6 +733,22 @@ namespace pdg
         { args.GetReturnValue().Set( v8::Boolean::New(isolate, result) ); return; };
     }
 
+    void GraphicsManagerWrap::IsApplicationFocused(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        GraphicsManagerWrap* objWrapper = jswrap::ObjectWrap::Unwrap<GraphicsManagerWrap>(args.This());
+        GraphicsManager* self = dynamic_cast<GraphicsManager*>(objWrapper->cppPtr_);
+
+        ;
+        if (args.Length() != 0)
+        {
+            v8_ThrowArgCountException(isolate, args.Length(), 0);
+            return;
+        };
+        bool focused = self->isApplicationFocused();
+        { args.GetReturnValue().Set( v8::Boolean::New(isolate, focused) ); return; };
+    }
+
     void GraphicsManagerWrap::InFullScreenMode(const v8::FunctionCallbackInfo<v8::Value>& args)
     {
         [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
@@ -739,6 +763,32 @@ namespace pdg
         };
         bool fullscreen = self->inFullScreenMode();
         { args.GetReturnValue().Set( v8::Boolean::New(isolate, fullscreen) ); return; };
+    }
+
+    void GraphicsManagerWrap::RequestWindowFocus(const v8::FunctionCallbackInfo<v8::Value>& args)
+    {
+        [[maybe_unused]] v8::Isolate* isolate = args.GetIsolate();
+        GraphicsManagerWrap* objWrapper = jswrap::ObjectWrap::Unwrap<GraphicsManagerWrap>(args.This());
+        GraphicsManager* self = dynamic_cast<GraphicsManager*>(objWrapper->cppPtr_);
+
+        ;
+        Port* port = 0;
+        if (args.Length() >= 1)
+        {
+            if (!args[1 -1]->IsObject())
+            {
+                v8_ThrowArgTypeException(isolate, 1, "an object of type ""Port"" (""port"")");
+                return;
+            }
+            else
+            {
+                v8::Local<v8::Object> port_ = args[1 -1]->ToObject(isolate->GetCurrentContext()).ToLocalChecked();
+                PortWrap* port__ = jswrap::ObjectWrap::Unwrap<PortWrap>(port_);
+                port = port__->getCppObject();
+            }
+        };
+        bool requested = self->requestWindowFocus(port);
+        { args.GetReturnValue().Set( v8::Boolean::New(isolate, requested) ); return; };
     }
 
     void GraphicsManagerWrap::GetScreenBounds(const v8::FunctionCallbackInfo<v8::Value>& args)

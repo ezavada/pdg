@@ -56,7 +56,7 @@ Use a Layer snapshot for links between Sprites. Callback filters and contact han
 cannot be saved; reinstall them after loading. Native callers can also use
 independent Collider and CollisionWorld objects for custom owner types.
 
-\see PhysicsBody, PhysicsConstraint, ColliderContact
+\see PhysicsBody, Joint, ColliderContact
 */
 /**
 \var Collider::NoCollider

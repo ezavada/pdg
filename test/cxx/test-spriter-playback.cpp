@@ -1,3 +1,4 @@
+#include "test-clock.h"
 #include "pdg/sys/sprite.h"
 #include "pdg/sys/bone.h"
 #include "pdg/sys/animationpose.h"
@@ -61,6 +62,29 @@ void near(double actual, double expected, const std::string& message) {
 void step(pdg::Sprite& sprite, unsigned milliseconds) {
     sprite.doAnimate(milliseconds, false);
 }
+struct ClearBoneControlsHelper : pdg::IAnimationHelper {
+    pdg::Sprite& sprite;
+    bool called=false;
+    explicit ClearBoneControlsHelper(pdg::Sprite& owner):sprite(owner) {}
+    bool animate(pdg::AnimatedBase*,double) override {
+        called=true;sprite.clearBoneControls();return false;
+    }
+    bool ownedByAnimated() override {return false;}
+};
+void boneControlTraversalLifetime(SpriterEngine::SpriterModel& model) {
+    pdg::Sprite sprite(model.getNewEntityInstance(0),&model);
+    expect(sprite.enableAnimationPose("reference"),"Control traversal fixture enabled");
+    sprite.pauseAnimation();
+    const auto baseline=sprite.getAnimationBoneTransform("hand");
+    ClearBoneControlsHelper helper(sprite);
+    sprite.getBone("shoulder")->addAnimationHelper(&helper);
+    step(sprite,100);
+    expect(helper.called,"Bone helper ran during control traversal");
+    expect(sprite.isAnimationPoseEnabled(),"Clearing controls during traversal preserves the rig");
+    near(sprite.getAnimationBoneTransform("hand").x,baseline.x,"Detached controls do not alter the published pose");
+    sprite.getBone("hand")->moveBy(3,0);
+    near(sprite.getAnimationBoneTransform("hand").x,baseline.x+3,"A new control is included after the active snapshot was cleared");
+}
 void animatedBones(SpriterEngine::SpriterModel& model) {
     pdg::Sprite sprite(model.getNewEntityInstance(0), &model);
     expect(sprite.enableAnimationPose("reference"),"Bone fixture pose enabled");
@@ -71,7 +95,7 @@ void animatedBones(SpriterEngine::SpriterModel& model) {
     near(hand->getLocation().x,original.x+2,"Sprite advances Bone exactly once");
     sprite.getAnimationPose();sprite.getAnimationPose();
     near(hand->getLocation().x,original.x+2,"Pose queries do not advance Bone clock");
-    hand->rotateBy(1,.2,pdg::linearTween).yoyo();hand->animate(.4);
+    hand->rotateBy(1,.2,pdg::linearTween).yoyo();pdg_test::AnimationClock::advance(*(hand), .4);
     near(hand->getRotation(),0,"Bone rotation yoyo returns to authored sample");
     hand->cancelSchedule();
     hand->setIKLimits(-.2,.3).rotateTo(2);
@@ -92,6 +116,30 @@ void animatedBones(SpriterEngine::SpriterModel& model) {
     pdg::Bone* retained;
     {pdg::Sprite temporary(model.getNewEntityInstance(0),&model);temporary.enableAnimationPose("reference");retained=temporary.getBone("hand");retained->addRef();}
     expect(!retained->isAttached(),"Owner destruction invalidates retained Bone");retained->release();
+}
+
+void boneReferences(SpriterEngine::SpriterModel& model) {
+    pdg::Sprite sprite(model.getNewEntityInstance(0),&model);
+    pdg::Sprite other(model.getNewEntityInstance(0),&model);
+    sprite.enableAnimationPose("reference"); other.enableAnimationPose("reference");
+    auto* bone=sprite.getBone("forearm");auto* part=sprite.findPart("forearm");
+    expect(sprite.getBone(bone)==bone && sprite.getBone(part)==bone,"Bone lookup accepts owner handles");
+    auto* extra=sprite.createPart("attachment");
+    extra->bindToBone(bone);expect(extra->getBoneId()==bone->getId(),"Bind accepts Bone");
+    extra->bindToBone(part);expect(extra->getBoneId()==bone->getId(),"Bind accepts Part");
+    auto transform=sprite.getAnimationBoneTransform(bone);transform.rotation+=.1;
+    sprite.setAnimationBoneTransform(part,transform);
+    near(sprite.getAnimationBoneTransform(bone).rotation,transform.rotation,"Transform accepts handles");
+    sprite.clearAnimationBoneTransforms();
+    auto* controller=sprite.createIK(std::vector<pdg::Bone*>{sprite.getBone("shoulder"),bone,sprite.getBone("hand")});
+    expect(controller->getChain()[1]==part,"IK accepts Bone handles");controller->dispose();
+    bool rejected=false;try{sprite.getAnimationBoneTransform(other.getBone("forearm"));}catch(const std::invalid_argument&){rejected=true;}
+    expect(rejected,"Foreign same-name Bone rejected");
+    rejected=false;try{sprite.getBone(sprite.createPart("unbound"));}catch(const std::invalid_argument&){rejected=true;}
+    expect(rejected,"Unbound Part rejected");
+    bone->addRef();sprite.disableAnimationPose();
+    rejected=false;try{sprite.getBone(bone);}catch(const std::invalid_argument&){rejected=true;}
+    expect(rejected,"Stale Bone rejected");bone->release();
 }
 
 void independentParts(SpriterEngine::SpriterModel& model) {
@@ -324,14 +372,14 @@ void physicalRig(const std::string& path){
     auto* sprite=layer->createSpriteFromSpriterFile(path.c_str());sprite->pauseAnimation();
     expect(sprite->enableAnimationPose("reference"),"physical pose enables");
     auto desired=sprite->getAnimationPose();
-    pdg::AnimationPhysicsDefinition def;
-    for(unsigned i=0;i<3;++i){pdg::AnimationPhysicsBody b;b.bone=i;b.length=i==0?10:i==1?5:2;b.offsetX=b.length/2;b.radius=.25;def.bodies.push_back(b);}
-    for(unsigned i=0;i<2;++i){pdg::AnimationPhysicsJoint j;j.parent=i;j.child=i+1;j.parentX=def.bodies[i].length/2;j.childX=-def.bodies[i+1].length/2;def.joints.push_back(j);}
-    def.bodies[0].mode=pdg::animationBody_Kinematic;
+    pdg::RigPhysicsDefinition def;
+    for(unsigned i=0;i<3;++i){pdg::RigPhysicsBody b;b.bone=i;b.length=i==0?10:i==1?5:2;b.offsetX=b.length/2;b.radius=.25;def.bodies.push_back(b);}
+    for(unsigned i=0;i<2;++i){pdg::RigPhysicsJoint j;j.parent=i;j.child=i+1;j.parentX=def.bodies[i].length/2;j.childX=-def.bodies[i+1].length/2;def.joints.push_back(j);}
+    def.bodies[0].mode=pdg::rigBody_Kinematic;
     auto* space=cpSpaceNew();cpSpaceSetGravity(space,cpv(0,40));cpSpaceSetIterations(space,30);
     {
-        pdg::AnimationPhysicsRig rig(space,def,desired,{});
-        expect(pdg::AnimationPhysicsRig::find(rig.body(1))==&rig,"physical body has typed registry owner");
+        pdg::RigPhysicsRig rig(space,def,desired,{});
+        expect(pdg::RigPhysicsRig::find(rig.body(1))==&rig,"physical body has typed registry owner");
         near(rig.getBodyState(0).x,7,"body center includes authored offset");
         for(int i=0;i<120;++i){rig.prepare(desired,{},1.0/240);cpSpaceStep(space,1.0/240);}
         const auto final=rig.publish(desired,{});
@@ -341,42 +389,43 @@ void physicalRig(const std::string& path){
         expect(std::abs(std::hypot(hand.x-elbow.x,hand.y-elbow.y)-5)<.03,"joint drift remains below 0.03 layer units");
         auto rotated=desired.copy();rotated.rotateLocal(0,.3);rig.prepare(rotated,{},.125);cpSpaceStep(space,.125);
         near(rig.getBodyState(0).rotation,.3,"kinematic anchor integrates to desired angle in seconds");
-        auto copied=rig.publish(rotated,{});near(copied.getWorldBindingTransform(2,{}).x,copied.getWorldTransform(2,{}).x,"physical descendants drive artwork");
+        auto copied=rig.publish(rotated,{});near(copied.getWorldRigObjectTransform(2,{}).x,copied.getWorldTransform(2,{}).x,"physical descendants drive artwork");
     }
     int bodies=0,shapes=0,joints=0;
     cpSpaceEachBody(space,[](cpBody*,void* n){++*static_cast<int*>(n);},&bodies);
     cpSpaceEachShape(space,[](cpShape*,void* n){++*static_cast<int*>(n);},&shapes);
     cpSpaceEachConstraint(space,[](cpConstraint*,void* n){++*static_cast<int*>(n);},&joints);
     expect(!bodies&&!shapes&&!joints,"rig destructor releases bodies, shapes and joints");
-    def.bodies[0].mode=pdg::animationBody_Dynamic;def.rootMode=pdg::animationRoot_Follow;
+    def.bodies[0].mode=pdg::rigBody_Dynamic;def.rootMode=pdg::rigRoot_Follow;
     {
-        auto rig=std::make_unique<pdg::AnimationPhysicsRig>(space,def,desired,pdg::AnimationTransform{},2,0,0);
+        auto rig=std::make_unique<pdg::RigPhysicsRig>(space,def,desired,pdg::AnimationTransform{},2,0,0);
         auto state=rig->getBodyState(0);cpBodyApplyImpulseAtWorldPoint(rig->body(0),cpv(3,0),cpv(state.x,state.y));near(rig->getBodyState(0).velocityX,5,"linear impulse has mass times units per second");
         for(int i=0;i<20;++i)cpSpaceStep(space,.005);
         auto root=rig->followingRoot(desired,{});auto final=rig->publish(desired,root);
         near(final.getLocalTransform(0).x,desired.getLocalTransform(0).x,"passive root transfer retains authored root offset");
         expect(root.y>0,"passive root follows gravity");
-        struct LockedDestruction{std::unique_ptr<pdg::AnimationPhysicsRig>* rig;cpSpace* space;};LockedDestruction context{&rig,space};
+        struct LockedDestruction{std::unique_ptr<pdg::RigPhysicsRig>* rig;cpSpace* space;};LockedDestruction context{&rig,space};
         cpSpaceEachBody(space,[](cpBody*,void* data){auto& c=*static_cast<LockedDestruction*>(data);if(!*c.rig)return;
             auto* retained=(*c.rig)->body(0);c.rig->reset();
-            expect(pdg::AnimationPhysicsRig::find(retained)==nullptr,"locked destruction removes collision dispatch ownership immediately");
+            expect(pdg::RigPhysicsRig::find(retained)==nullptr,"locked destruction removes collision dispatch ownership immediately");
             expect(cpSpaceContainsBody(c.space,retained),"locked destruction defers physical removal");
         },&context);
         bodies=0;cpSpaceEachBody(space,[](cpBody*,void* n){++*static_cast<int*>(n);},&bodies);expect(bodies==0,"post-step destruction releases bodies");
     }
     auto invalid=def;invalid.version=2;bool rejected=false;
-    try{pdg::AnimationPhysicsRig rig(space,invalid,desired,{});}catch(const std::invalid_argument&){rejected=true;}expect(rejected,"definition version validation");
-    invalid=def;invalid.bodies[0].mass=0;rejected=false;try{pdg::AnimationPhysicsRig rig(space,invalid,desired,{});}catch(const std::invalid_argument&){rejected=true;}expect(rejected,"zero mass validation");
-    pdg::AnimationTransform reflected;reflected.scaleX=-1;rejected=false;try{pdg::AnimationPhysicsRig rig(space,def,desired,reflected);}catch(const std::invalid_argument&){rejected=true;}expect(rejected,"unsupported physical scale diagnosed");
+    try{pdg::RigPhysicsRig rig(space,invalid,desired,{});}catch(const std::invalid_argument&){rejected=true;}expect(rejected,"definition version validation");
+    invalid=def;invalid.bodies[0].mass=0;rejected=false;try{pdg::RigPhysicsRig rig(space,invalid,desired,{});}catch(const std::invalid_argument&){rejected=true;}expect(rejected,"zero mass validation");
+    pdg::AnimationTransform reflected;reflected.scaleX=-1;rejected=false;try{pdg::RigPhysicsRig rig(space,def,desired,reflected);}catch(const std::invalid_argument&){rejected=true;}expect(rejected,"unsupported physical scale diagnosed");
     cpSpaceFree(space);
     layer->setGravity(40);layer->setDamping(1);
-    auto* conflict=sprite->createPart("forearm");
+    auto* conflict=sprite->findPart("forearm");conflict->unbindFromBone();
+    const auto conflictPartCount=sprite->getPartCount();
     bool conflictRejected=false;
-    try { sprite->setupAnimationPhysics(def); } catch (const std::logic_error&) { conflictRejected=true; }
-    expect(conflictRejected && sprite->getPartCount()==1 && sprite->physics==pdg::PhysicsBody::NoPhysics,
+    try { sprite->setupRigPhysics(def); } catch (const std::logic_error&) { conflictRejected=true; }
+    expect(conflictRejected && sprite->getPartCount()==conflictPartCount && sprite->physics==pdg::PhysicsBody::NoPhysics,
         "named Part conflict rejects without creating bodies or other Parts");
     sprite->removePart(conflict->getId());
-    sprite->setupPhysicsBody();sprite->setupAnimationPhysics(def);int updates=0;
+    sprite->setupPhysicsBody();sprite->setupRigPhysics(def);int updates=0;
     auto* physicalPart=sprite->findPart("hand");physicalPart->addRef();
     auto& retainedBody=static_cast<pdg::PhysicsBody&>(physicalPart->physics);retainedBody.addRef();
     expect(physicalPart->getBoneId()==2 && retainedBody.getSolver()==pdg::physicsSolver_Chipmunk,
@@ -392,9 +441,9 @@ void physicalRig(const std::string& path){
     expect(mutationRejected && physicalPart->getBoneId()==2,"mapped binding cannot lose physical authority");
     mutationRejected=false;
     try { retainedBody.setMode(pdg::physicsBody_Kinematic); } catch (const std::logic_error&) { mutationRejected=true; }
-    expect(!mutationRejected && sprite->getAnimationPhysicsMode("hand")==pdg::animationPhysics_Driven,"direct body Kinematic edit starts coordinated recovery");
+    expect(!mutationRejected && sprite->getRigPhysicsMode("hand")==pdg::rigPhysics_Driven,"direct body Kinematic edit starts coordinated recovery");
     retainedBody.setMode(pdg::physicsBody_Dynamic);
-    expect(sprite->getAnimationPhysicsMode("hand")==pdg::animationPhysics_Dynamic,"direct Dynamic edit cancels recovery");
+    expect(sprite->getRigPhysicsMode("hand")==pdg::rigPhysics_Dynamic,"direct Dynamic edit cancels recovery");
     auto& rootBody=static_cast<pdg::PhysicsBody&>(sprite->findPart("shoulder")->physics);
     rootBody.setMass(2).setMomentOfInertia(4).setFriction(.2).setRestitution(.3);
     rootBody.applyImpulse(pdg::Vector(4,0));near(rootBody.getVelocity().x,2,"Part impulse uses its configured mass");
@@ -408,7 +457,7 @@ void physicalRig(const std::string& path){
 
     sprite->addAnimationModifier([&](auto,const auto&){++updates;});
     auto* manager=pdg::SpriteManager::getSingletonInstance();
-    for(int i=0;i<20;++i){manager->stepAnimationPhysics(5);layer->animateLayer(5);}
+    for(int i=0;i<20;++i){manager->stepRigPhysics(5);layer->animateLayer(5);}
     expect(updates==20,"one desired-pose callback per manager update");
     expect(rootBody.isDriveEnabled() && rootBody.getDriveState().forceX>0,
         "mapped Part physical drive participates in world load integration");
@@ -420,7 +469,7 @@ void physicalRig(const std::string& path){
     const auto partTransform=physicalPart->getTransform(pdg::partSpace_World);
     near(partTransform.tx,retainedBody.getState().x,"Part world position is published once from the solved bone");
     near(partTransform.ty,retainedBody.getState().y,"Part world position includes the capsule offset");
-    rootBody.clearDrive();sprite->disableAnimationPhysics(0);
+    rootBody.clearDrive();sprite->removeRigPhysics(0);
     expect(physicalPart->physics==pdg::PhysicsBody::NoPhysics && !retainedBody.isAttached(),
         "disable removes owner associations without invalidating retained bodies");
     expect(retainedBody.getSolver()==pdg::physicsSolver_Basic,"retained body detaches before rig storage destruction");
@@ -428,13 +477,13 @@ void physicalRig(const std::string& path){
     retainedBody.applyImpulse(pdg::Vector(2,0));
     near(retainedBody.getVelocity().x,retainedVelocity+2/retainedBody.getMass(),"retained body remains usable after disable");
     retainedBody.release();physicalPart->release();
-    expect(!sprite->isAnimationPhysicsEnabled(),"explicit zero recovery releases bodies immediately");
-    sprite->pauseAnimation();sprite->seekAnimation("reference",0);sprite->setupPhysicsBody();sprite->setupAnimationPhysics(def);
+    expect(!sprite->hasRigPhysics(),"explicit zero recovery releases bodies immediately");
+    sprite->pauseAnimation();sprite->seekAnimation("reference",0);sprite->setupPhysicsBody();sprite->setupRigPhysics(def);
     sprite->addRef();
     cpSpaceEachBody(layer->getSpace(),[](cpBody*,void* data){auto* s=static_cast<pdg::Sprite*>(data);if(!s->getLayer())return;
-        s->getLayer()->removeSprite(s);expect(s->isAnimationPhysicsEnabled(),"locked removal keeps rig alive until post-step");
+        s->getLayer()->removeSprite(s);expect(s->hasRigPhysics(),"locked removal keeps rig alive until post-step");
     },sprite);
-    expect(!sprite->isAnimationPhysicsEnabled() && !sprite->getLayer(),"deferred removal releases physical ownership");sprite->release();
+    expect(!sprite->hasRigPhysics() && !sprite->getLayer(),"deferred removal releases physical ownership");sprite->release();
     pdg::cleanupLayer(layer);
 }
 #endif
@@ -509,18 +558,18 @@ void physicalContacts(const std::string& path){
 #endif
         layer->setUseChipmunkPhysics(true);layer->setGravity(0);layer->setDamping(1);
         auto* sprite=layer->createSpriteFromSpriterFile(path.c_str());sprite->pauseAnimation();expect(sprite->enableAnimationPose("reference"),"contact pose enables");
-        pdg::AnimationPhysicsDefinition def;def.rootMode=pdg::animationRoot_Follow;pdg::AnimationPhysicsBody b;b.bone=0;b.length=0;b.radius=1;b.mass=2;b.friction=0;def.bodies.push_back(b);
+        pdg::RigPhysicsDefinition def;def.rootMode=pdg::rigRoot_Follow;pdg::RigPhysicsBody b;b.bone=0;b.length=0;b.radius=1;b.mass=2;b.friction=0;def.bodies.push_back(b);
         auto* wall=layer->createSprite();wall->setLocation(pdg::Point(3.9,3));wall->setupPhysicsBody().setMode(pdg::physicsBody_Static);wall->setupCollider().setCircle(1);layer->enableCollisions();
-        sprite->setupPhysicsBody();sprite->setupAnimationPhysics(def);
+        sprite->setupPhysicsBody();sprite->setupRigPhysics(def);
         auto* part=sprite->findPart("shoulder");bool collision=false;
         part->collider.setContactHandler([&](const pdg::ColliderContact& info){
             collision=true;expect(info.collider==part->collider.operator->() || info.other==part->collider.operator->(),"shared contact identifies physical Part");
         });
         const auto body=part->physics.getState();part->physics.applyImpulse(pdg::Vector(4,0),pdg::Point(body.x,body.y));
-        pdg::SpriteManager::getSingletonInstance()->stepAnimationPhysics(elapsed);layer->animateLayer(elapsed);
+        pdg::SpriteManager::getSingletonInstance()->stepRigPhysics(elapsed);layer->animateLayer(elapsed);
         expect(collision,"physical bone makes contact with Sprite shape");
         const auto rootBefore=sprite->getLocation();layer->stopAnimations();
-        pdg::SpriteManager::getSingletonInstance()->stepAnimationPhysics(elapsed);layer->animateLayer(elapsed);
+        pdg::SpriteManager::getSingletonInstance()->stepRigPhysics(elapsed);layer->animateLayer(elapsed);
         const auto final=sprite->getAnimationBoneTransform("shoulder",pdg::animationSpace_World);const auto state=sprite->findPart("shoulder")->physics.getState();
         near(final.x,state.x,"layer animation pause preserves body/pose agreement");
         auto* space=layer->getSpace();
@@ -583,14 +632,20 @@ void modifierSprite(const std::string& path) {
 #endif
     auto* sprite=layer->createSpriteFromSpriterFile(path.c_str());sprite->pauseAnimation();
     expect(sprite->enableAnimationPose("reference"),"modifier fixture enables");
+    auto* ownedPart = sprite->createPart("callback-owned");
+    const auto ownedPartCount=sprite->getPartCount();
+    bool clearRejected = false;
     double phase=0;auto token=std::make_shared<int>(1);std::weak_ptr<int> lifetime=token;
     auto id=sprite->addAnimationModifier([&,token](auto view,const auto& context){
         // Script GC can finalize an unrelated Sprite during pose evaluation.
         // Destroying one with no physical rig must remain a harmless no-op.
-        { pdg::Sprite temporary; }
+        { pdg::Sprite temporary; temporary.clearParts(); }
+        try { sprite->clearParts(); } catch (const std::logic_error&) { clearRejected = true; }
         phase+=context.deltaSeconds;auto shoulder=view.getLocalTransform(0);shoulder.rotation=phase;view.setLocalTransform(0,shoulder);
     });token.reset();
     sprite->startAnimation("reference");step(*sprite,250);
+    expect(clearRejected && sprite->getPartCount() == ownedPartCount && sprite->findPart("callback-owned") == ownedPart,
+        "in-callback clear of owned Parts rejects without changing ownership");
     near(phase,0.25,"Sprite supplies floating-point seconds exactly once");
     near(sprite->getAnimationBoneTransform("shoulder").rotation,0.25,"Sprite publishes procedural rotation");
     sprite->pauseAnimation();step(*sprite,250);near(phase,0.25,"paused modifier integration freezes");
@@ -607,7 +662,7 @@ void modifierSprite(const std::string& path) {
     const auto ikId=sprite->addAnimationIK(ik);
     expect(sprite->getAnimationIKResult(ikId).reachable,"Sprite constraint reaches target");
     near(sprite->getAnimationBoneTransform("hand",pdg::animationSpace_Rig).x,10,"IK final bone publication");
-    near(sprite->getAnimationBindingTransform("hand_art",pdg::animationSpace_Rig).y,10,"IK artwork publication");
+    near(sprite->getRigObjectTransform("hand_art",pdg::animationSpace_Rig).y,10,"IK artwork publication");
     near(sprite->mEntityInstance->getObjectInstance("hand_art")->getPosition().x,10,"renderer consumes solved IK transform");
     sprite->setAnimationIKTarget(ikId,100,0,pdg::animationSpace_World);
     expect(sprite->getAnimationIKResult(ikId).clamped,"Sprite IK exposes unreachable diagnostics");
@@ -641,7 +696,7 @@ void transferredModel(const std::string& path) {
     expect(sprite->mSpriterModelOwner == removed->mSpriterModelOwner, "cached imported models share one owner");
     sprite->pauseAnimation(); expect(sprite->enableAnimationPose("reference"), "transferred model pose enables");
     auto rig = sprite->getAnimationRig();
-    auto* hand = sprite->createPart("hand"); hand->bindToBone(rig->findBone("hand"));
+    auto* hand = sprite->findPart("hand");
     destination->addSprite(sprite); source->removeSprite(removed); pdg::cleanupLayer(source);
     expect(!model.expired() && sprite->getLayer() == destination, "transferred Sprite retains the source model independently");
     expect(hand->isBoundToBone() && hand->getBoneId() == rig->findBone("hand"), "source Layer destruction preserves Part bone identity");
@@ -674,7 +729,7 @@ void editableArm(const std::string& path) {
     expect(other->enableAnimationPose("reference"), "second pose enabled");
     auto rig = sprite->getAnimationRig();
     expect(rig == other->getAnimationRig(), "shared model/reference yields shared immutable rig");
-    expect(rig->getBoneCount() == 3 && rig->getBindingCount() == 5 && rig->getSocketCount() == 1, "bone/art/socket/box inventory");
+    expect(rig->getBoneCount() == 3 && rig->getRigObjectCount() == 5 && rig->getSocketCount() == 1, "bone/art/socket/box inventory");
     expect(sprite->getAnimationDebugDraw() == pdg::animationDebug_None, "debug drawing starts disabled");
 #ifdef PDG_NO_GUI
     expect(!sprite->isAnimationDrawingSupported(), "headless drawing capability is false");
@@ -699,7 +754,7 @@ void editableArm(const std::string& path) {
     other->removePart(alternateMount->getId());
     sprite->setAnimationBoneTransform("shoulder", shoulder);
     near(sprite->getAnimationBoneTransform("hand", pdg::animationSpace_Rig).y, 18, "bone edit rebuilds descendants");
-    near(sprite->getAnimationBindingTransform("hand_art", pdg::animationSpace_Rig).y, 18, "art binding follows edited bone");
+    near(sprite->getRigObjectTransform("hand_art", pdg::animationSpace_Rig).y, 18, "art binding follows edited bone");
     near(sprite->mEntityInstance->getObjectInstance("hand_art")->getPosition().y, 18, "renderer object consumes published art transform");
     near(sprite->getAttachPoint("grip").x, 2, "edited socket x");
     near(sprite->getAttachPoint("grip").y, 21, "edited socket y");
@@ -714,7 +769,7 @@ void editableArm(const std::string& path) {
     near(sprite->getAttachPoint("grip").x, -4, "reflected root applied once to final socket");
     near(sprite->getAttachPoint("grip").y, 45, "nonuniform root traverses full hierarchy");
     near(child->getLocation().y, 95, "root change updates attached child when pose refreshed");
-    near(sprite->getAnimationBindingTransform("hand_art", pdg::animationSpace_World).y, 89, "world artwork hierarchy");
+    near(sprite->getRigObjectTransform("hand_art", pdg::animationSpace_World).y, 89, "world artwork hierarchy");
     const auto before = sprite->getAnimationBoneTransform("shoulder");
     bool rejected = false;
     auto invalid = before; invalid.x = std::numeric_limits<double>::infinity();
@@ -846,7 +901,7 @@ void compareTransformsWithSpriter() {
         assign(nativeParent, parent); assign(nativeChild, local); assign(nativeTip, tip);
         SpriterEngine::TransformProcessor first(&nativeParent); first.setTrigFunctions(); first.transformChildObject(&nativeChild);
         SpriterEngine::TransformProcessor second(&nativeChild); second.setTrigFunctions(); second.transformChildObject(&nativeTip);
-        auto rig = pdg::AnimationRig::create({{"bone", pdg::animation_NoBone, local}, {"tip", 0, tip}});
+        auto rig = pdg::AnimationRigDefinition::create({{"bone", pdg::animation_NoBone, local}, {"tip", 0, tip}});
         pdg::AnimationPose pose(rig);
         const auto result = pose.getWorldTransform(1, parent);
         near(result.x, nativeTip.getPosition().x, "pose x matches Spriter hierarchy");
@@ -1022,7 +1077,7 @@ void sharedDrawingReplay() {
     near(port.lines[0].to.y,170,"nested drawing preserves nonuniform scale");
     near(port.lines[0].alpha,.125,"nested opacity multiplies once per level");
     near(port.lines[0].width,12,"local stroke uses determinant of complete transform once");
-    pdg::Attributes updated;updated.lineOpacity(.8);element->setAttributes(updated);
+    pdg::Attributes updated;updated.lineOpacity(.8);element->resetAttributes(updated);
     port.lines.clear();retained->drawTransformed(&port,outer,false);
     near(port.lines[0].alpha,.2,"element remains editable after its original Drawing is destroyed");
     near(port.lines[0].width,1,"pixel stroke remains unscaled");
@@ -1167,23 +1222,23 @@ void physicalArmDebugDrawing(const std::string& path) {
         sprite->pauseAnimation();
         expect(sprite->enableAnimationPose("reference"), "physical debug fixture enables pose");
         if (generated) {
-            sprite->setupPhysicsFromAnimationRig(30);
+            sprite->setupRigPhysics(30);
         } else {
-            pdg::AnimationPhysicsDefinition definition;
+            pdg::RigPhysicsDefinition definition;
             for (unsigned i = 0; i < 3; ++i) {
-                pdg::AnimationPhysicsBody body;
+                pdg::RigPhysicsBody body;
                 body.bone = i; body.length = i == 0 ? 10 : i == 1 ? 5 : 2;
                 body.offsetX = body.length / 2; body.radius = .25;
                 definition.bodies.push_back(body);
             }
             for (unsigned i = 0; i < 2; ++i) {
-                pdg::AnimationPhysicsJoint joint;
+                pdg::RigPhysicsJoint joint;
                 joint.parent = i; joint.child = i + 1;
                 joint.parentX = definition.bodies[i].length / 2;
                 joint.childX = -definition.bodies[i + 1].length / 2;
                 definition.joints.push_back(joint);
             }
-            sprite->setupAnimationPhysics(definition);
+            sprite->setupRigPhysics(definition);
         }
         sprite->setAnimationDebugDraw(pdg::animationDebug_Bones);
         auto* upper = sprite->findPart("shoulder");
@@ -1213,13 +1268,13 @@ void physicalArmDebugDrawing(const std::string& path) {
             }
         };
         checkLinks(true, true);
-        sprite->detachAnimationPhysicsPart(forearm);
+        sprite->detachRigPhysicsPart(forearm);
         for (auto* part : {forearm, hand}) {
             const auto state = part->physics.getState();
             part->physics.teleport(pdg::Point(state.x, state.y + 50), state.rotation);
         }
         checkLinks(false, true); // Internal wrist joint survives subtree detachment.
-        sprite->attachAnimationPhysicsPart(forearm).attachAnimationPhysicsPart(hand);
+        sprite->attachRigPhysicsPart(forearm).attachRigPhysicsPart(hand);
         checkLinks(false, true); // Mass membership alone does not recreate the elbow.
         forearm->physics.createRotaryLimit(upper->physics, -1, 1);
         checkLinks(false, true); // An angular limit does not join separated origins.
@@ -1228,7 +1283,7 @@ void physicalArmDebugDrawing(const std::string& path) {
         pivot.disconnect();
         checkLinks(false, true);
         forearm->physics.createPivotJoint(upper->physics);
-        sprite->detachAnimationPhysicsPart(forearm, false);
+        sprite->detachRigPhysicsPart(forearm, false);
         checkLinks(false, false); // Single-bone detachment severs both boundary joints.
         pdg::cleanupLayer(layer);
     }
@@ -1477,7 +1532,7 @@ void greyGuyRockIK(const std::string& path) {
     sprite->seekAnimation("idle", 0);
     const auto rig = sprite->getAnimationPose().getRig();
     const auto foot = sprite->getAnimationBoneTransform("front_foot", animationSpace_World);
-    const auto art = sprite->getAnimationBindingTransform("p_foot_idle_0", animationSpace_World);
+    const auto art = sprite->getRigObjectTransform("p_foot_idle_0", animationSpace_World);
     AnimationTwoBoneIK config;
     config.root = rig->findBone("front_thigh"); config.middle = rig->findBone("front_shin");
     config.tip = rig->findBone("front_foot");
@@ -1499,7 +1554,7 @@ void greyGuyRockIK(const std::string& path) {
         near(ankle.y, config.targetY, "Grey Guy planted ankle y");
         near(std::remainder(ankle.rotation - foot.rotation, 2 * 3.14159265358979323846), 0,
              "Grey Guy planted foot orientation");
-        const auto drawnFoot = sprite->getAnimationBindingTransform("p_foot_idle_0", animationSpace_World);
+        const auto drawnFoot = sprite->getRigObjectTransform("p_foot_idle_0", animationSpace_World);
         near(drawnFoot.x, art.x, "foot artwork follows constrained ankle x");
         near(drawnFoot.y, art.y - 128, "foot artwork lifted onto rock");
         const auto knee = sprite->getAnimationBoneTransform("front_shin", animationSpace_World);
@@ -1525,9 +1580,80 @@ void greyGuyRockIK(const std::string& path) {
 }
 
 
+void lateJointJiggle() {
+    pdg::Sprite sprite;
+    step(sprite,0);
+    auto* child=sprite.createPart("child");auto* parent=sprite.createPart("parent");
+    child->setParentPart(parent);
+    auto* joint=child->getJoint();
+    step(sprite,0);near(child->getRotation(),0,"Idle joint keeps its authored rotation");
+    joint->setLag(.2).setJiggleEnabled(true);
+    step(sprite,0);
+    child->setRotation(1);step(sprite,100);
+    const double pursuit=-std::expm1(-.5);
+    near(child->getRotation(),pursuit,"Enabling jiggle after idle updates immediately filters motion");
+    joint->setJiggleEnabled(false);child->setRotation(.75);step(sprite,100);
+    near(child->getRotation(),.75,"Disabling jiggle immediately restores unfiltered motion");
+    joint->setJiggleEnabled(true);step(sprite,0);
+    child->setRotation(-.25);step(sprite,100);
+    near(child->getRotation(),.75-pursuit,"Reenabled jiggle starts from the current desired rotation");
+    joint->setJiggleEnabled(false);
+    auto* late=sprite.createPart("late");late->setParentPart(parent);
+    late->getJoint()->setLag(.2).setJiggleEnabled(true);step(sprite,0);
+    late->setRotation(1);step(sprite,100);
+    near(late->getRotation(),pursuit,"A newly added Part participates in joint jiggle immediately");
+}
+
+void animatedIKEndpoint() {
+    pdg::Sprite sprite;
+    auto* root=sprite.createPart("root");auto* middle=sprite.createPart("middle");auto* tip=sprite.createPart("tip");
+    middle->setLocation(10,0).setParentPart(root);tip->setLocation(10,0).setParentPart(middle);
+    expect(&tip->ik.get()==&pdg::IKTarget::NoIK,"IK property does not register a chain");
+    auto* controller=sprite.createIK({root,middle,tip});controller->addRef();
+    auto& target=tip->ik.get();target.addRef();
+    target.moveTo(pdg::Point(10,10),1,pdg::linearTween);pdg_test::AnimationClock::advance(target, .5);
+    expect(std::abs(target.getLocation().x-15)<1e-5 && std::abs(target.getLocation().y-5)<1e-5,"IK endpoint uses Animated timing");
+    controller->solve();expect(target.isTargetReached(),"Native endpoint solves its desired pose");
+    expect(middle->getLocation().x==10 && tip->getLocation().x==10,"Target movement preserves attachment geometry");
+    auto* joint=middle->getJoint();joint->setLag(.15).setTremor(.02,4);
+    expect(std::abs(*joint->getAttributes().getJiggle()->getLag()-.15)<1e-9,"Native jiggle setters share attributes");
+    controller->dispose();controller->release();expect(!target.isPresent(),"Retained endpoint expires with its chain");
+    target.moveTo(pdg::Point(999,999),1);target.release();
+}
+
+void callbackFinalization() {
+    pdg::Sprite active;
+    auto* activePart=active.createPart("active");
+    auto sprite=std::make_unique<pdg::Sprite>();
+    auto* parent=sprite->createPart("parent");
+    auto* child=sprite->createPart("child");
+    child->setParentPart(parent).setupPhysicsBody();
+    child->addRef();
+    auto& body=static_cast<pdg::PhysicsBody&>(child->physics);body.addRef();
+    child->setDrawingUpdater([](const auto&){},{},pdg::Rect(0,0,10,10));
+    {
+        pdg::AnimationCallbackScope callback;
+        bool rejected=false;
+        try { sprite->clearParts(); } catch(const std::logic_error&) { rejected=true; }
+        expect(rejected && sprite->getPartCount()==2,"callbacks still reject public Part ownership edits");
+        // V8 may collect an unrelated Sprite while a pose/drawing callback runs.
+        sprite.reset();
+        expect(!child->isAttached() && !child->getParentPart(),"callback finalization detaches retained Parts");
+        expect(!child->hasDrawingUpdater() && !body.isAttached(),"callback finalization clears callbacks and physics");
+        rejected=false;
+        try { activePart->moveTo(1,2); } catch(const std::logic_error&) { rejected=true; }
+        expect(rejected,"finalization preserves callback guards for live Parts");
+        child->release();
+    }
+    body.release();
+}
+
 int main(int argc, char** argv) {
     expect(argc == 2, "fixture path supplied");
     expect(pdg::main_initManagers() == 0, "managers initialize");
+    callbackFinalization();
+    lateJointJiggle();
+    animatedIKEndpoint();
     #ifdef PDG_NO_GUI
     auto* layer = pdg::createSpriteLayer();
     #else
@@ -1552,6 +1678,8 @@ int main(int argc, char** argv) {
         SpriterEngine::SpriterModel arm(armPath, new pdg::PDGFileFactory(), new pdg::PDGObjectFactory());
         independentParts(arm);
         animatedBones(arm);
+        boneControlTraversalLifetime(arm);
+        boneReferences(arm);
     }
     pdg::cleanupLayer(layer);
     compareTransformsWithSpriter();
@@ -1581,7 +1709,7 @@ int main(int argc, char** argv) {
 #endif
     physicalRig(fixture.substr(0,fixture.find_last_of('/')+1)+"arm.scml");
     generatedPhysicalRig(fixture.substr(0,fixture.find_last_of('/')+1)+"arm.scml");
-    animationPhysicsControl(fixture.substr(0,fixture.find_last_of('/')+1));
+    rigPhysicsControl(fixture.substr(0,fixture.find_last_of('/')+1));
     animationIKDrivenControl(fixture.substr(0,fixture.find_last_of('/')+1));
     rigFrameMovement(fixture.substr(0,fixture.find_last_of('/')+1));
     rigLoadsAndReflection(fixture.substr(0,fixture.find_last_of('/')+1));

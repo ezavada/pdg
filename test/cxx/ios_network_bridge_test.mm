@@ -93,6 +93,17 @@ int main(int argc, char **argv) {
         waitFor("wsData || errors.length");evaluate("check(wsData && errors.length===0);");
         JSC_IOS_NetworkSuspend();waitFor("closes===1");
         evaluate("check(errors.length===1 && errors[0].transport==='websocket');");
+        evaluate(R"JS(
+            closes=0;errors=[];wsData=false;
+            id=bridge.open('127.0.0.1',1,function(type,value) {
+                if(type==='connect') bridge.write(id,new Uint8Array([0,86,255]),false);
+                if(type==='data') {check(value.length===3 && value[0]===0 && value[2]===255);wsData=true;}
+                if(type==='error') errors.push(value);
+                if(type==='close') closes++;
+            },8192,5000,'ws://127.0.0.1:'+wsPort+'/no-protocol',true);
+        )JS");
+        waitFor("wsData || errors.length");evaluate("check(wsData && errors.length===0);bridge.close(id,true);");
+        waitFor("closes===1");
         for (const char *path : {"/text", "/no-protocol"}) {
             evaluate("closes=0;errors=[];id=bridge.open('127.0.0.1',1,function(type,value){if(type==='error')errors.push(value);if(type==='close')closes++;},8192,5000,'ws://127.0.0.1:'+wsPort+'"+std::string(path)+"');");
             waitFor("closes===1");

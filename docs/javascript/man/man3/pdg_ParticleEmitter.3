@@ -1,4 +1,4 @@
-.TH "ParticleEmitter" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "ParticleEmitter" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -16,9 +16,6 @@ Inherits \fBAnimated\fP\&.
 .in +1c
 .ti -1c
 .RI "\fBParticleEmitter\fP ()"
-.br
-.ti -1c
-.RI "boolean \fBanimate\fP (number seconds)"
 .br
 .ti -1c
 .RI "number \fBemit\fP (uint count=1)"
@@ -116,9 +113,13 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Start the next timed operation after the most recently scheduled operation finishes\&. "
 .ti -1c
-.RI "boolean \fBanimate\fP (number deltaSeconds)"
+.RI "\fBAnimated\fP \fBanimateValueBy\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
 .br
-.RI "Advance programmed animation by elapsed seconds\&. "
+.RI "Tween a registered property by a relative numeric amount\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBanimateValueTo\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Tween a registered property to an absolute numeric value\&. "
 .ti -1c
 .RI "\fBAnimated\fP \fBbatch\fP ()"
 .br
@@ -231,6 +232,9 @@ Public Member Functions inherited from \fBAnimated\fP
 .RI "\fBOffset\fP \fBgetCenterOffset\fP ()"
 .br
 .RI "Read the rotation-center offset\&. "
+.ti -1c
+.RI "\fBSoundEmitter\fP \fBgetDrawingSoundEmitter\fP (string name, uint occurrence=0)"
+.br
 .ti -1c
 .RI "number \fBgetHeight\fP ()"
 .br
@@ -368,6 +372,14 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Instantiate a named animation script on this target\&. "
 .ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, function getter, function setter)"
+.br
+.RI "Bind a named numeric property to synchronous accessors\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, object object, string property)"
+.br
+.RI "Bind a named numeric property on an application object\&. "
+.ti -1c
 .RI "\fBAnimated\fP \fBremoveAnimationHelper\fP (\fBIAnimationHelper\fP helper)"
 .br
 .RI "Retire a specific animation helper\&. "
@@ -483,7 +495,7 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Increase the preceding block playback rate\&. "
 .ti -1c
-.RI "\fBAnimated\fP \fBstagger\fP (number intervalSeconds)"
+.RI "\fBAnimated\fP \fBstagger\fP (number intervalSeconds, \fBStaggerOptions\fP options=undefined)"
 .br
 .RI "\fBOffset\fP the selected block's start across successive \fBTroupe\fP members\&. "
 .ti -1c
@@ -514,6 +526,10 @@ Public Member Functions inherited from \fBAnimated\fP
 .RI "\fBAnimated\fP \fBtriggerEvent\fP (string name)"
 .br
 .RI "Emit a custom named animation event or record an event step\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBunregisterAnimatedValue\fP (string name)"
+.br
+.RI "Release a runtime property binding while the schedule is empty\&. "
 .ti -1c
 .RI "\fBAnimated\fP \fBuntil\fP (function evaluator)"
 .br
@@ -570,8 +586,6 @@ ParticleEffects
 Referenced by \fBsetEmissionRate()\fP, \fBsetParticleSpeed()\fP, \fBsetParticleTemplate()\fP, \fBsetSeed()\fP, \fBsetSpread()\fP, \fBsetVelocityInheritance()\fP, \fBstartEmitting()\fP, and \fBstopEmitting()\fP\&.
 .SH "Member Function Documentation"
 .PP 
-.SS "boolean animate (number seconds)"
-
 .SS "number emit (uint count = \fR1\fP)"
 
 .PP

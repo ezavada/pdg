@@ -1,4 +1,4 @@
-.TH "Port" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "Port" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -104,6 +104,10 @@ Port \- area in which drawing is done, a viewport (\fIGUI Only\fP)
 .RI "\fBPoint\fP \fBgetCameraAnchor\fP ()"
 .br
 .ti -1c
+.RI "\fBCamera\fP \fBgetCameraAt\fP (\fBPoint\fP point, uint index=0)"
+.br
+.RI "Find a camera under a port-coordinate point\&. "
+.ti -1c
 .RI "boolean \fBgetCameraDrawingEnabled\fP ()"
 .br
 .ti -1c
@@ -117,11 +121,15 @@ Port \- area in which drawing is done, a viewport (\fIGUI Only\fP)
 .ti -1c
 .RI "\fBImage\fP \fBgetCursor\fP ()"
 .br
-.RI "get the \fBImage\fP that is being used as the cursor \fINOT IMPLEMENTED\fP "
+.RI "Get the image selected as this port's software cursor\&. "
 .ti -1c
 .RI "\fBRect\fP \fBgetDrawingArea\fP ()"
 .br
 .RI "Get the total drawing area rectangle for this port\&. "
+.ti -1c
+.RI "\fBSprite\fP \fBgetSpriteAt\fP (\fBPoint\fP point, \fBCamera\fP camera, uint index=0)"
+.br
+.RI "Enumerate \fBSprite\fP hits through one explicit camera\&. "
 .ti -1c
 .RI "number \fBgetTextWidth\fP (string text, int size, uint style=\fBtextStyle_Plain\fP, int len=\-1)"
 .br
@@ -137,7 +145,7 @@ Port \- area in which drawing is done, a viewport (\fIGUI Only\fP)
 .ti -1c
 .RI "\fBPort\fP \fBresetCursor\fP ()"
 .br
-.RI "NOT IMPLEMENTED\&. "
+.RI "Release this port's custom cursor and show the system cursor\&. "
 .ti -1c
 .RI "\fBPort\fP \fBsetCameraAnchor\fP (\fBPoint\fP inCameraAnchor)"
 .br
@@ -153,7 +161,7 @@ Port \- area in which drawing is done, a viewport (\fIGUI Only\fP)
 .ti -1c
 .RI "\fBPort\fP \fBsetCursor\fP (\fBImage\fP cursorImage, \fBPoint\fP hotSpot)"
 .br
-.RI "NOT IMPLEMENTED\&. "
+.RI "Use an image as this port's software cursor\&. "
 .ti -1c
 .RI "\fBPort\fP \fBsetDrawingOrigin\fP (\fBPoint\fP origin)"
 .br
@@ -173,11 +181,11 @@ Port \- area in which drawing is done, a viewport (\fIGUI Only\fP)
 .ti -1c
 .RI "number \fBstartTrackingMouse\fP (\fBRect\fP rect)"
 .br
-.RI "NOT IMPLEMENTED\&. "
+.RI "Reserved rectangular mouse-tracking API; currently returns zero\&. "
 .ti -1c
 .RI "\fBPort\fP \fBstopTrackingMouse\fP (int trackingRef)"
 .br
-.RI "NOT IMPLEMENTED\&. "
+.RI "Reserved mouse-tracking cleanup API; currently does nothing\&. "
 .ti -1c
 .RI "\fBPoint\fP \fBworldToPort\fP (\fBPoint\fP point)"
 .br
@@ -411,6 +419,51 @@ Draw a vector (arrow) from origin to the specified endpoint\&.
 
 .SS "\fBPoint\fP getCameraAnchor ()"
 
+.SS "\fBCamera\fP getCameraAt (\fBPoint\fP point, uint index = \fR0\fP)"
+
+.PP
+Find a camera under a port-coordinate point\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIpoint\fP Finite pointer position in this \fBPort\fP's coordinates\&. 
+.br
+\fIindex\fP Zero-based index among unique matching cameras, from front to back\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+The matching \fBCamera\fP, or null outside the \fBPort\fP or when the index is exhausted\&.
+.RE
+.PP
+\fBScene\fP layers are considered in reverse drawing order, then legacy layers, with the \fBPort\fP's built-in camera as the final fallback\&. Shared cameras occur only once\&. Hidden layers, disabled scenes or layer groups, hidden or input-disabled cameras, and ineligible transition destinations are skipped\&. No \fBSprite\fP hit or click-event subscription is required\&. Viewport left/top edges are included; right/bottom edges are excluded\&. \fBCamera\fP opacity and \fBPort\fP camera-drawing enable do not alter eligibility\&. Nonfinite positions and noninteger, negative or out-of-range indices throw\&.
+
+.PP
+\fBNote\fP
+.RS 4
+Requires graphics\&. Use the \fBPort\fP which supplied the pointer coordinates\&.
+.RE
+.PP
+.PP
+.nf
+pdg\&.onMouseMove(function(event) {
+    const port = pdg\&.gfx\&.getMainPort();
+    for (let index = 0, camera; (camera = port\&.getCameraAt(event\&.mousePos, index)); ++index) {
+        const worldPosition = camera\&.viewToWorld(event\&.mousePos);
+        console\&.log(index, worldPosition\&.x, worldPosition\&.y);
+    }
+    return false;
+});
+.fi
+.PP
+ 
+.PP
+\fBSee also\fP
+.RS 4
+\fBCamera\&.viewToWorld()\fP, SpriteLayer\&.portToLayer() 
+.RE
+.PP
+
 .SS "boolean getCameraDrawingEnabled ()"
 
 .SS "\fBRect\fP getClipRect ()"
@@ -438,11 +491,69 @@ References \fBpdg::textStyle_Plain\fP\&.
 .SS "\fBImage\fP getCursor ()"
 
 .PP
-get the \fBImage\fP that is being used as the cursor \fINOT IMPLEMENTED\fP 
+Get the image selected as this port's software cursor\&. 
+.PP
+\fBReturns\fP
+.RS 4
+The selected \fBImage\fP, or null when no custom cursor is selected\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetCursor()\fP 
+
+.PP
+\fBresetCursor()\fP 
+.RE
+.PP
+
 .SS "\fBRect\fP getDrawingArea ()"
 
 .PP
 Get the total drawing area rectangle for this port\&. 
+.SS "\fBSprite\fP getSpriteAt (\fBPoint\fP point, \fBCamera\fP camera, uint index = \fR0\fP)"
+
+.PP
+Enumerate \fBSprite\fP hits through one explicit camera\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIpoint\fP Finite point in this \fBPort\fP's coordinates\&. 
+.br
+\fIcamera\fP \fBCamera\fP to query; only layers using this effective camera participate\&. 
+.br
+\fIindex\fP Zero-based hit index, in front-to-back drawing order\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Matching \fBSprite\fP, or null outside the Port/viewport or when exhausted\&.
+.RE
+.PP
+Scenes are considered in reverse drawing order, followed by legacy layers\&. Layers and Sprites are considered front to back\&. Covered hits remain queryable by index, independently of event subscriptions, hover settings and event consumption\&. \fBScene\fP input, layer-group input, layer visibility, camera input/visibility and transition eligibility all apply\&. Sprites use their existing mouse-detection geometry; opacity alone does not disable picking\&. The native result is borrowed\&. Invalid cameras, nonfinite points and negative/noninteger indices throw\&.
+
+.PP
+\fBNote\fP
+.RS 4
+Requires graphics and Sprites attached to layers on this \fBPort\fP\&. 
+.PP
+.nf
+const port = pdg\&.gfx\&.getMainPort();
+const camera = scene\&.getCamera();
+const sprite = port\&.getSpriteAt(pointerPosition, camera);
+if (sprite) console\&.log(sprite\&.spriteId);
+
+.fi
+.PP
+ 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBSprite\&.hitTestInCamera()\fP, \fBPort\&.getCameraAt()\fP 
+.RE
+.PP
+
 .SS "number getTextWidth (string text, int size, uint style = \fR\fBtextStyle_Plain\fP\fP, int len = \fR\-1\fP)"
 
 .PP
@@ -484,7 +595,22 @@ Nothing\&.
 .SS "\fBPort\fP resetCursor ()"
 
 .PP
-NOT IMPLEMENTED\&. 
+Release this port's custom cursor and show the system cursor\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This \fBPort\fP for chaining\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetCursor()\fP 
+
+.PP
+\fBgetCursor()\fP 
+.RE
+.PP
+
 .SS "\fBPort\fP setCameraAnchor (\fBPoint\fP anchor)"
 
 .PP
@@ -552,7 +678,30 @@ This \fBPort\fP, for chaining\&.
 .SS "\fBPort\fP setCursor (\fBImage\fP cursorImage, \fBPoint\fP hotSpot)"
 
 .PP
-NOT IMPLEMENTED\&. 
+Use an image as this port's software cursor\&. The port retains the image until \fBresetCursor()\fP or another \fBsetCursor()\fP call\&. The operating system cursor is hidden while the custom cursor is selected\&. The image is drawn during normal windowed rendering with its hot spot at the mouse position\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fIcursorImage\fP A valid \fBImage\fP; use \fBresetCursor()\fP to restore the system cursor\&. 
+.br
+\fIhotSpot\fP \fBOffset\fP in image pixels from the image's top-left corner to the pointer location\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBPort\fP for chaining\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBgetCursor()\fP 
+
+.PP
+\fBresetCursor()\fP 
+.RE
+.PP
+
 .SS "\fBPort\fP setDrawingOrigin (\fBPoint\fP origin)"
 
 .PP
@@ -594,11 +743,59 @@ Set a scaling factor to adjust the size of all rendered text\&.
 .SS "number startTrackingMouse (\fBRect\fP rect)"
 
 .PP
-NOT IMPLEMENTED\&. 
+Reserved rectangular mouse-tracking API; currently returns zero\&. No tracking region is registered and no enter or leave events are generated for this rectangle\&. \fBSprite\fP hover handlers work independently of this API\&.
+
+.PP
+\fBParameters\fP
+.RS 4
+\fIrect\fP Requested tracking rectangle in port coordinates\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+Zero; no valid tracking reference is created\&.
+.RE
+.PP
+\fBTodo\fP
+.RS 4
+Implement rectangular mouse tracking and return usable tracking references\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBSprite\&.onMouseEnter()\fP 
+
+.PP
+\fBstopTrackingMouse()\fP 
+.RE
+.PP
+
 .SS "\fBPort\fP stopTrackingMouse (int trackingRef)"
 
 .PP
-NOT IMPLEMENTED\&. 
+Reserved mouse-tracking cleanup API; currently does nothing\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItrackingRef\fP Requested tracking reference\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBPort\fP for chaining\&.
+.RE
+.PP
+\fBTodo\fP
+.RS 4
+Remove a registered tracking rectangle when rectangular mouse tracking is implemented\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBstartTrackingMouse()\fP 
+.RE
+.PP
+
 .SS "\fBPoint\fP worldToPort (\fBPoint\fP point)"
 
 .PP

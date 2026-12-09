@@ -1,0 +1,2466 @@
+{
+  "schema": "pdg.map-reader.profile/1",
+  "id": "london-1862",
+  "title": "London",
+  "date": 1862,
+  "source": {
+    "file": "../assets/london-1862.jpg",
+    "sha256": "4446d943d7ac3605f6079ce6e76dbd0f65d35e0551f17f56bc400db3518f4f98",
+    "size": [
+      3244,
+      2348
+    ]
+  },
+  "crop": [
+    85,
+    145,
+    3135,
+    2240
+  ],
+  "registration": "../assets/london-1862.json",
+  "reader": {
+    "blocks": {
+      "backgroundWindow": 51,
+      "blurSigma": 1,
+      "inkThreshold": 175,
+      "seedSpacing": 11,
+      "seedRadius": 2.2,
+      "minArea": 35,
+      "maxArea": 3500,
+      "minSide": 3.5,
+      "maxAspect": 7,
+      "inset": 0.4,
+      "polygonTolerance": 2,
+      "maxPolygonVertices": 6,
+      "maxPolygonFraction": 0.04,
+      "overlapPasses": 3
+    },
+    "roads": {
+      "enabled": true,
+      "maxUrbanDensity": 45,
+      "votes": 22,
+      "minLength": 32,
+      "maxGap": 6,
+      "angleTolerance": 3,
+      "minWidth": 3,
+      "maxWidth": 11,
+      "minInteriorBrightness": 185
+    }
+  },
+  "exclude": [
+    {
+      "id": "corner-legend",
+      "reason": "Omit the original title, exhibition legend, scale and compass lettering.",
+      "points": [
+        [
+          2545,
+          145
+        ],
+        [
+          3135,
+          145
+        ],
+        [
+          3135,
+          1010
+        ],
+        [
+          2910,
+          1010
+        ],
+        [
+          2910,
+          640
+        ],
+        [
+          2810,
+          445
+        ],
+        [
+          2720,
+          380
+        ],
+        [
+          2545,
+          335
+        ]
+      ]
+    }
+  ],
+  "areas": [
+    {
+      "id": "thames",
+      "kind": "water",
+      "name": "River Thames",
+      "curved": true,
+      "points": [
+        [
+          165.65,
+          1839.95
+        ],
+        [
+          241.44,
+          1758.04
+        ],
+        [
+          262.28,
+          1754.59
+        ],
+        [
+          320.48,
+          1888.59
+        ],
+        [
+          395.61,
+          2070.42
+        ],
+        [
+          515.68,
+          2229.86
+        ],
+        [
+          624.92,
+          2240.0
+        ],
+        [
+          663.05,
+          2240.0
+        ],
+        [
+          789.53,
+          2162.61
+        ],
+        [
+          857.5,
+          2034.78
+        ],
+        [
+          869.87,
+          1924.3
+        ],
+        [
+          945.2,
+          1894.69
+        ],
+        [
+          1076.63,
+          1851.98
+        ],
+        [
+          1211.84,
+          1857.39
+        ],
+        [
+          1373.86,
+          1877.34
+        ],
+        [
+          1491.77,
+          1814.3
+        ],
+        [
+          1536.72,
+          1667.6
+        ],
+        [
+          1554.2,
+          1507.46
+        ],
+        [
+          1586.66,
+          1403.58
+        ],
+        [
+          1644.31,
+          1363.52
+        ],
+        [
+          1748.41,
+          1352.96
+        ],
+        [
+          1911.34,
+          1384.36
+        ],
+        [
+          2060.36,
+          1421.24
+        ],
+        [
+          2193.15,
+          1464.41
+        ],
+        [
+          2312.93,
+          1468.1
+        ],
+        [
+          2420.82,
+          1410.46
+        ],
+        [
+          2482.73,
+          1387.47
+        ],
+        [
+          2524.16,
+          1415.59
+        ],
+        [
+          2545.55,
+          1542.78
+        ],
+        [
+          2556.86,
+          1684.17
+        ],
+        [
+          2627.34,
+          1797.86
+        ],
+        [
+          2765.47,
+          1857.79
+        ],
+        [
+          2901.14,
+          1825.31
+        ],
+        [
+          3016.23,
+          1736.69
+        ],
+        [
+          3061.23,
+          1600.31
+        ],
+        [
+          3078.31,
+          1481.49
+        ],
+        [
+          3112.16,
+          1417.78
+        ],
+        [
+          3135.0,
+          1408.38
+        ],
+        [
+          3135.0,
+          1360.0
+        ],
+        [
+          3113.45,
+          1320.49
+        ],
+        [
+          3047.84,
+          1362.22
+        ],
+        [
+          3001.69,
+          1458.51
+        ],
+        [
+          2978.77,
+          1579.69
+        ],
+        [
+          2943.77,
+          1683.31
+        ],
+        [
+          2858.86,
+          1734.69
+        ],
+        [
+          2774.53,
+          1758.21
+        ],
+        [
+          2692.66,
+          1722.14
+        ],
+        [
+          2663.14,
+          1655.83
+        ],
+        [
+          2654.45,
+          1527.22
+        ],
+        [
+          2615.84,
+          1364.41
+        ],
+        [
+          2497.27,
+          1288.53
+        ],
+        [
+          2379.18,
+          1319.54
+        ],
+        [
+          2287.07,
+          1381.9
+        ],
+        [
+          2206.85,
+          1385.59
+        ],
+        [
+          2079.64,
+          1348.76
+        ],
+        [
+          1924.66,
+          1315.64
+        ],
+        [
+          1751.59,
+          1293.04
+        ],
+        [
+          1625.69,
+          1306.48
+        ],
+        [
+          1533.34,
+          1366.42
+        ],
+        [
+          1485.8,
+          1492.54
+        ],
+        [
+          1463.28,
+          1652.4
+        ],
+        [
+          1428.23,
+          1765.7
+        ],
+        [
+          1366.14,
+          1782.66
+        ],
+        [
+          1218.16,
+          1762.61
+        ],
+        [
+          1063.37,
+          1768.02
+        ],
+        [
+          914.8,
+          1815.31
+        ],
+        [
+          800.13,
+          1875.7
+        ],
+        [
+          772.5,
+          2005.22
+        ],
+        [
+          720.47,
+          2097.39
+        ],
+        [
+          631.98,
+          2156.93
+        ],
+        [
+          564.32,
+          2160.14
+        ],
+        [
+          464.39,
+          2029.58
+        ],
+        [
+          379.52,
+          1861.41
+        ],
+        [
+          307.72,
+          1715.41
+        ],
+        [
+          208.56,
+          1701.96
+        ],
+        [
+          114.35,
+          1800.05
+        ],
+        [
+          85.0,
+          1843.29
+        ],
+        [
+          85.0,
+          1910.0
+        ],
+        [
+          117.0,
+          1929.55
+        ]
+      ],
+      "origin": "source-annotation",
+      "note": "Generalized channel from reviewed source-pixel controls; editable separately from automatic block detection."
+    },
+    {
+      "id": "regents-park",
+      "kind": "park",
+      "name": "Regent’s Park",
+      "points": [
+        [
+          935,
+          822
+        ],
+        [
+          1088,
+          775
+        ],
+        [
+          1155,
+          830
+        ],
+        [
+          1210,
+          1015
+        ],
+        [
+          1028,
+          1044
+        ],
+        [
+          965,
+          965
+        ]
+      ],
+      "curved": false,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "hyde-park",
+      "kind": "park",
+      "name": "Hyde Park",
+      "points": [
+        [
+          785,
+          1286
+        ],
+        [
+          1090,
+          1267
+        ],
+        [
+          1100,
+          1410
+        ],
+        [
+          817,
+          1470
+        ]
+      ],
+      "curved": false,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "kensington-gardens",
+      "kind": "park",
+      "name": "Kensington Gardens",
+      "points": [
+        [
+          600,
+          1290
+        ],
+        [
+          780,
+          1286
+        ],
+        [
+          810,
+          1473
+        ],
+        [
+          653,
+          1496
+        ]
+      ],
+      "curved": false,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "green-park",
+      "kind": "park",
+      "name": "Green Park",
+      "points": [
+        [
+          1190,
+          1385
+        ],
+        [
+          1340,
+          1345
+        ],
+        [
+          1380,
+          1455
+        ],
+        [
+          1280,
+          1480
+        ]
+      ],
+      "curved": false,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "st-james-park",
+      "kind": "park",
+      "name": "St James’s Park",
+      "points": [
+        [
+          1280,
+          1484
+        ],
+        [
+          1420,
+          1420
+        ],
+        [
+          1450,
+          1460
+        ],
+        [
+          1370,
+          1540
+        ]
+      ],
+      "curved": false,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "battersea-park",
+      "kind": "park",
+      "name": "Battersea Park",
+      "points": [
+        [
+          986,
+          1888
+        ],
+        [
+          1090,
+          1865
+        ],
+        [
+          1200,
+          1900
+        ],
+        [
+          1170,
+          2010
+        ],
+        [
+          1000,
+          2000
+        ]
+      ],
+      "curved": false,
+      "origin": "source-annotation"
+    }
+  ],
+  "blocks": [],
+  "roads": [
+    {
+      "id": "oxford-street",
+      "name": "Oxford Street",
+      "points": [
+        [
+          845,
+          1250
+        ],
+        [
+          1040,
+          1222
+        ],
+        [
+          1220,
+          1202
+        ],
+        [
+          1350,
+          1180
+        ]
+      ],
+      "width": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "new-oxford",
+      "name": "New Oxford Street",
+      "points": [
+        [
+          1350,
+          1180
+        ],
+        [
+          1468,
+          1174
+        ],
+        [
+          1535,
+          1163
+        ]
+      ],
+      "width": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "holborn",
+      "name": "Holborn",
+      "points": [
+        [
+          1535,
+          1163
+        ],
+        [
+          1655,
+          1162
+        ],
+        [
+          1740,
+          1180
+        ]
+      ],
+      "width": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "fleet",
+      "name": "Fleet Street",
+      "points": [
+        [
+          1655,
+          1265
+        ],
+        [
+          1740,
+          1255
+        ],
+        [
+          1810,
+          1250
+        ]
+      ],
+      "width": 6,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "strand",
+      "name": "Strand",
+      "points": [
+        [
+          1415,
+          1392
+        ],
+        [
+          1502,
+          1330
+        ],
+        [
+          1570,
+          1295
+        ],
+        [
+          1655,
+          1265
+        ]
+      ],
+      "width": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "regent",
+      "name": "Regent Street",
+      "points": [
+        [
+          1220,
+          1040
+        ],
+        [
+          1250,
+          1130
+        ],
+        [
+          1282,
+          1230
+        ],
+        [
+          1310,
+          1290
+        ],
+        [
+          1355,
+          1348
+        ]
+      ],
+      "width": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "piccadilly",
+      "name": "Piccadilly",
+      "points": [
+        [
+          1090,
+          1420
+        ],
+        [
+          1200,
+          1385
+        ],
+        [
+          1280,
+          1355
+        ],
+        [
+          1355,
+          1348
+        ]
+      ],
+      "width": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "whitehall",
+      "name": "Whitehall",
+      "points": [
+        [
+          1415,
+          1392
+        ],
+        [
+          1440,
+          1467
+        ],
+        [
+          1460,
+          1530
+        ]
+      ],
+      "width": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "parliament",
+      "name": "Parliament Street",
+      "points": [
+        [
+          1460,
+          1530
+        ],
+        [
+          1465,
+          1566
+        ]
+      ],
+      "width": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "park-lane",
+      "name": "Park Lane",
+      "points": [
+        [
+          1100,
+          1230
+        ],
+        [
+          1112,
+          1325
+        ],
+        [
+          1138,
+          1405
+        ]
+      ],
+      "width": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "edgware",
+      "name": "Edgware Road",
+      "points": [
+        [
+          770,
+          790
+        ],
+        [
+          875,
+          1035
+        ],
+        [
+          995,
+          1228
+        ]
+      ],
+      "width": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "tottenham",
+      "name": "Tottenham Court Road",
+      "points": [
+        [
+          1260,
+          911
+        ],
+        [
+          1300,
+          1045
+        ],
+        [
+          1350,
+          1180
+        ]
+      ],
+      "width": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "portland",
+      "name": "Great Portland Street",
+      "points": [
+        [
+          1175,
+          1050
+        ],
+        [
+          1216,
+          1200
+        ]
+      ],
+      "width": 6,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "city-road",
+      "name": "City Road",
+      "points": [
+        [
+          1565,
+          865
+        ],
+        [
+          1670,
+          930
+        ],
+        [
+          1800,
+          1040
+        ],
+        [
+          1878,
+          1092
+        ]
+      ],
+      "width": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "old-street",
+      "name": "Old Street",
+      "points": [
+        [
+          1690,
+          1050
+        ],
+        [
+          1880,
+          1093
+        ],
+        [
+          2025,
+          1103
+        ]
+      ],
+      "width": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "whitechapel",
+      "name": "Whitechapel Road",
+      "points": [
+        [
+          2070,
+          1230
+        ],
+        [
+          2250,
+          1194
+        ],
+        [
+          2460,
+          1165
+        ]
+      ],
+      "width": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "mile-end",
+      "name": "Mile End Road",
+      "points": [
+        [
+          2460,
+          1165
+        ],
+        [
+          2665,
+          1145
+        ],
+        [
+          2830,
+          1130
+        ]
+      ],
+      "width": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "commercial",
+      "name": "Commercial Road",
+      "points": [
+        [
+          2125,
+          1275
+        ],
+        [
+          2390,
+          1265
+        ],
+        [
+          2650,
+          1242
+        ]
+      ],
+      "width": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "bethnal",
+      "name": "Bethnal Green Road",
+      "points": [
+        [
+          2025,
+          1103
+        ],
+        [
+          2230,
+          1070
+        ],
+        [
+          2390,
+          1010
+        ]
+      ],
+      "width": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "hackney-road",
+      "name": "Hackney Road",
+      "points": [
+        [
+          2040,
+          1020
+        ],
+        [
+          2120,
+          925
+        ],
+        [
+          2250,
+          810
+        ],
+        [
+          2360,
+          730
+        ]
+      ],
+      "width": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "kensington",
+      "name": "Kensington Road",
+      "points": [
+        [
+          455,
+          1480
+        ],
+        [
+          650,
+          1478
+        ],
+        [
+          830,
+          1465
+        ],
+        [
+          1090,
+          1420
+        ]
+      ],
+      "width": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "hammersmith",
+      "name": "Hammersmith Road",
+      "points": [
+        [
+          110,
+          1690
+        ],
+        [
+          260,
+          1670
+        ],
+        [
+          360,
+          1615
+        ],
+        [
+          455,
+          1480
+        ]
+      ],
+      "width": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "kennington",
+      "name": "Kennington Road",
+      "points": [
+        [
+          1472,
+          1710
+        ],
+        [
+          1582,
+          1905
+        ],
+        [
+          1695,
+          2110
+        ]
+      ],
+      "width": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "borough",
+      "name": "Borough High Street",
+      "points": [
+        [
+          1915,
+          1388
+        ],
+        [
+          1880,
+          1525
+        ],
+        [
+          1835,
+          1640
+        ]
+      ],
+      "width": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "london-bridge",
+      "name": "London Bridge",
+      "points": [
+        [
+          1921,
+          1306
+        ],
+        [
+          1912,
+          1404
+        ]
+      ],
+      "width": 12,
+      "origin": "source-annotation",
+      "bridge": true
+    },
+    {
+      "id": "blackfriars",
+      "name": "Blackfriars Bridge",
+      "points": [
+        [
+          1765,
+          1298
+        ],
+        [
+          1753,
+          1385
+        ]
+      ],
+      "width": 10,
+      "origin": "source-annotation",
+      "bridge": true
+    },
+    {
+      "id": "waterloo",
+      "name": "Waterloo Bridge",
+      "points": [
+        [
+          1612,
+          1290
+        ],
+        [
+          1670,
+          1395
+        ]
+      ],
+      "width": 10,
+      "origin": "source-annotation",
+      "bridge": true
+    },
+    {
+      "id": "westminster",
+      "name": "Westminster Bridge",
+      "points": [
+        [
+          1475,
+          1550
+        ],
+        [
+          1562,
+          1545
+        ]
+      ],
+      "width": 11,
+      "origin": "source-annotation",
+      "bridge": true
+    }
+  ],
+  "labels": [
+    {
+      "id": "name-road-1",
+      "text": "Oxford Street",
+      "position": [
+        1120,
+        1205
+      ],
+      "angle": -8,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-2",
+      "text": "New Oxford Street",
+      "position": [
+        1440,
+        1166
+      ],
+      "angle": -4,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-3",
+      "text": "Holborn",
+      "position": [
+        1603,
+        1154
+      ],
+      "angle": 0,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-4",
+      "text": "Holborn Hill",
+      "position": [
+        1732,
+        1171
+      ],
+      "angle": 9,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-5",
+      "text": "Fleet Street",
+      "position": [
+        1718,
+        1249
+      ],
+      "angle": -5,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-6",
+      "text": "Strand",
+      "position": [
+        1535,
+        1310
+      ],
+      "angle": -30,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-7",
+      "text": "Regent Street",
+      "position": [
+        1297,
+        1254
+      ],
+      "angle": 69,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-8",
+      "text": "Piccadilly",
+      "position": [
+        1213,
+        1368
+      ],
+      "angle": -16,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-9",
+      "text": "Whitehall",
+      "position": [
+        1448,
+        1467
+      ],
+      "angle": 75,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-10",
+      "text": "Parliament Street",
+      "position": [
+        1474,
+        1550
+      ],
+      "angle": 85,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-11",
+      "text": "Park Lane",
+      "position": [
+        1116,
+        1314
+      ],
+      "angle": 77,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-12",
+      "text": "Edgware Road",
+      "position": [
+        901,
+        1071
+      ],
+      "angle": 62,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-13",
+      "text": "Great Portland Street",
+      "position": [
+        1201,
+        1110
+      ],
+      "angle": 75,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-14",
+      "text": "Tottenham Court Road",
+      "position": [
+        1312,
+        1069
+      ],
+      "angle": 72,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-15",
+      "text": "Bond Street",
+      "position": [
+        1230,
+        1284
+      ],
+      "angle": 66,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-16",
+      "text": "Pall Mall",
+      "position": [
+        1348,
+        1410
+      ],
+      "angle": 0,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-17",
+      "text": "Charing Cross",
+      "position": [
+        1410,
+        1380
+      ],
+      "angle": 0,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-18",
+      "text": "City Road",
+      "position": [
+        1720,
+        970
+      ],
+      "angle": 39,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-19",
+      "text": "Old Street",
+      "position": [
+        1863,
+        1081
+      ],
+      "angle": 6,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-20",
+      "text": "Shoreditch",
+      "position": [
+        2020,
+        1100
+      ],
+      "angle": 75,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-21",
+      "text": "Whitechapel Road",
+      "position": [
+        2265,
+        1180
+      ],
+      "angle": -9,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-22",
+      "text": "Mile End Road",
+      "position": [
+        2630,
+        1127
+      ],
+      "angle": -4,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-23",
+      "text": "Commercial Road",
+      "position": [
+        2400,
+        1252
+      ],
+      "angle": -3,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-24",
+      "text": "Bethnal Green Road",
+      "position": [
+        2220,
+        1052
+      ],
+      "angle": -11,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-25",
+      "text": "Hackney Road",
+      "position": [
+        2223,
+        855
+      ],
+      "angle": -48,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-26",
+      "text": "Gray’s Inn Road",
+      "position": [
+        1585,
+        1055
+      ],
+      "angle": 65,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-27",
+      "text": "Fetter Lane",
+      "position": [
+        1702,
+        1215
+      ],
+      "angle": 78,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-28",
+      "text": "Chancery Lane",
+      "position": [
+        1660,
+        1223
+      ],
+      "angle": 77,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-29",
+      "text": "Ludgate Hill",
+      "position": [
+        1800,
+        1262
+      ],
+      "angle": 0,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-30",
+      "text": "Cheapside",
+      "position": [
+        1900,
+        1218
+      ],
+      "angle": -12,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-31",
+      "text": "Bishopsgate Street",
+      "position": [
+        2018,
+        1194
+      ],
+      "angle": 84,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-32",
+      "text": "Gracechurch Street",
+      "position": [
+        1970,
+        1275
+      ],
+      "angle": 82,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-33",
+      "text": "Cannon Street",
+      "position": [
+        1885,
+        1274
+      ],
+      "angle": 2,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-34",
+      "text": "Eastcheap",
+      "position": [
+        2012,
+        1285
+      ],
+      "angle": 5,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-35",
+      "text": "Kensington Road",
+      "position": [
+        800,
+        1464
+      ],
+      "angle": -6,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-36",
+      "text": "Hammersmith Road",
+      "position": [
+        338,
+        1617
+      ],
+      "angle": -14,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-37",
+      "text": "Fulham Road",
+      "position": [
+        771,
+        1700
+      ],
+      "angle": -39,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-38",
+      "text": "King’s Road",
+      "position": [
+        963,
+        1713
+      ],
+      "angle": -18,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-39",
+      "text": "Kennington Road",
+      "position": [
+        1590,
+        1922
+      ],
+      "angle": 62,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-40",
+      "text": "Borough High Street",
+      "position": [
+        1880,
+        1494
+      ],
+      "angle": -73,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-41",
+      "text": "Westminster Bridge Road",
+      "position": [
+        1640,
+        1572
+      ],
+      "angle": 21,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-42",
+      "text": "Blackfriars Road",
+      "position": [
+        1755,
+        1500
+      ],
+      "angle": 86,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-43",
+      "text": "Newington Causeway",
+      "position": [
+        1810,
+        1685
+      ],
+      "angle": -61,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-44",
+      "text": "Kent Road",
+      "position": [
+        2160,
+        1745
+      ],
+      "angle": 23,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-45",
+      "text": "Deptford Road",
+      "position": [
+        2555,
+        1798
+      ],
+      "angle": -5,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-46",
+      "text": "Vauxhall Road",
+      "position": [
+        1348,
+        1730
+      ],
+      "angle": 34,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-47",
+      "text": "Goswell Street",
+      "position": [
+        1770,
+        1080
+      ],
+      "angle": 85,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-48",
+      "text": "St John Street",
+      "position": [
+        1715,
+        1046
+      ],
+      "angle": 74,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-road-49",
+      "text": "Islington Road",
+      "position": [
+        1660,
+        895
+      ],
+      "angle": 61,
+      "kind": "road",
+      "size": 6,
+      "minZoom": 11,
+      "priority": 1,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "thames-city",
+      "text": "River Thames",
+      "position": [
+        1810,
+        1335
+      ],
+      "angle": 7,
+      "kind": "water",
+      "size": 9,
+      "minZoom": 9,
+      "priority": 10,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "thames-chelsea",
+      "text": "River Thames",
+      "position": [
+        1150,
+        1820
+      ],
+      "angle": -4,
+      "kind": "water",
+      "size": 9,
+      "minZoom": 9,
+      "priority": 10,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "thames-east",
+      "text": "River Thames",
+      "position": [
+        2645,
+        1585
+      ],
+      "angle": 87,
+      "kind": "water",
+      "size": 9,
+      "minZoom": 9,
+      "priority": 10,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "thames-west",
+      "text": "River Thames",
+      "position": [
+        420,
+        1975
+      ],
+      "angle": 65,
+      "kind": "water",
+      "size": 9,
+      "minZoom": 9,
+      "priority": 10,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-regents-park",
+      "text": "Regent’s Park",
+      "position": [
+        1064,
+        908
+      ],
+      "angle": 0,
+      "kind": "park",
+      "size": 9,
+      "minZoom": 9,
+      "priority": 4,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-hyde-park",
+      "text": "Hyde Park",
+      "position": [
+        948,
+        1358
+      ],
+      "angle": 0,
+      "kind": "park",
+      "size": 9,
+      "minZoom": 9,
+      "priority": 4,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-kensington-gardens",
+      "text": "Kensington Gardens",
+      "position": [
+        711,
+        1386
+      ],
+      "angle": 0,
+      "kind": "park",
+      "size": 9,
+      "minZoom": 9,
+      "priority": 4,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-green-park",
+      "text": "Green Park",
+      "position": [
+        1298,
+        1416
+      ],
+      "angle": 0,
+      "kind": "park",
+      "size": 9,
+      "minZoom": 9,
+      "priority": 4,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-st-james-park",
+      "text": "St James’s Park",
+      "position": [
+        1380,
+        1476
+      ],
+      "angle": 0,
+      "kind": "park",
+      "size": 9,
+      "minZoom": 9,
+      "priority": 4,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "name-battersea-park",
+      "text": "Battersea Park",
+      "position": [
+        1089,
+        1933
+      ],
+      "angle": 0,
+      "kind": "park",
+      "size": 9,
+      "minZoom": 9,
+      "priority": 4,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "landmark-1",
+      "text": "St Paul’s Cathedral",
+      "position": [
+        1833,
+        1237
+      ],
+      "angle": 0,
+      "kind": "landmark",
+      "size": 7,
+      "minZoom": 12,
+      "priority": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "landmark-2",
+      "text": "Westminster Abbey",
+      "position": [
+        1473,
+        1540
+      ],
+      "angle": 0,
+      "kind": "landmark",
+      "size": 7,
+      "minZoom": 12,
+      "priority": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "landmark-3",
+      "text": "Buckingham Palace",
+      "position": [
+        1280,
+        1487
+      ],
+      "angle": 0,
+      "kind": "landmark",
+      "size": 7,
+      "minZoom": 12,
+      "priority": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "landmark-4",
+      "text": "London Bridge",
+      "position": [
+        1920,
+        1340
+      ],
+      "angle": 0,
+      "kind": "landmark",
+      "size": 7,
+      "minZoom": 12,
+      "priority": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "landmark-5",
+      "text": "Blackfriars Bridge",
+      "position": [
+        1760,
+        1332
+      ],
+      "angle": 0,
+      "kind": "landmark",
+      "size": 7,
+      "minZoom": 12,
+      "priority": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "landmark-6",
+      "text": "Waterloo Bridge",
+      "position": [
+        1640,
+        1330
+      ],
+      "angle": 0,
+      "kind": "landmark",
+      "size": 7,
+      "minZoom": 12,
+      "priority": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "landmark-7",
+      "text": "Westminster Bridge",
+      "position": [
+        1515,
+        1538
+      ],
+      "angle": 0,
+      "kind": "landmark",
+      "size": 7,
+      "minZoom": 12,
+      "priority": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "landmark-8",
+      "text": "Royal Observatory",
+      "position": [
+        3004,
+        1930
+      ],
+      "angle": 0,
+      "kind": "landmark",
+      "size": 7,
+      "minZoom": 12,
+      "priority": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "landmark-9",
+      "text": "British Museum",
+      "position": [
+        1450,
+        1100
+      ],
+      "angle": 0,
+      "kind": "landmark",
+      "size": 7,
+      "minZoom": 12,
+      "priority": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "landmark-10",
+      "text": "Tower of London",
+      "position": [
+        2130,
+        1330
+      ],
+      "angle": 0,
+      "kind": "landmark",
+      "size": 7,
+      "minZoom": 12,
+      "priority": 7,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-1",
+      "text": "Marylebone",
+      "position": [
+        1040,
+        1120
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-2",
+      "text": "Bloomsbury",
+      "position": [
+        1435,
+        1065
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-3",
+      "text": "Clerkenwell",
+      "position": [
+        1690,
+        1010
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-4",
+      "text": "Hackney",
+      "position": [
+        2340,
+        650
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-5",
+      "text": "Camden Town",
+      "position": [
+        1270,
+        735
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-6",
+      "text": "Hampstead",
+      "position": [
+        820,
+        380
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-7",
+      "text": "Islington",
+      "position": [
+        1660,
+        745
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-8",
+      "text": "Paddington",
+      "position": [
+        830,
+        1155
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-9",
+      "text": "Kensington",
+      "position": [
+        720,
+        1520
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-10",
+      "text": "Chelsea",
+      "position": [
+        990,
+        1750
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-11",
+      "text": "Westminster",
+      "position": [
+        1395,
+        1615
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-12",
+      "text": "Lambeth",
+      "position": [
+        1650,
+        1810
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-13",
+      "text": "Southwark",
+      "position": [
+        1850,
+        1510
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-14",
+      "text": "Bermondsey",
+      "position": [
+        2070,
+        1535
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-15",
+      "text": "Greenwich",
+      "position": [
+        2895,
+        1900
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-16",
+      "text": "Poplar",
+      "position": [
+        2825,
+        1350
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-17",
+      "text": "Stepney",
+      "position": [
+        2530,
+        1110
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-18",
+      "text": "Deptford",
+      "position": [
+        2700,
+        1810
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-19",
+      "text": "Hammersmith",
+      "position": [
+        300,
+        1700
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-20",
+      "text": "Fulham",
+      "position": [
+        650,
+        1950
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-21",
+      "text": "Battersea",
+      "position": [
+        1090,
+        2060
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-22",
+      "text": "Peckham",
+      "position": [
+        2250,
+        1970
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-23",
+      "text": "Camberwell",
+      "position": [
+        1900,
+        2020
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    },
+    {
+      "id": "district-24",
+      "text": "Stoke Newington",
+      "position": [
+        2090,
+        340
+      ],
+      "angle": 0,
+      "kind": "district",
+      "size": 11,
+      "minZoom": 8,
+      "priority": 8,
+      "origin": "source-annotation"
+    }
+  ],
+  "overrides": {},
+  "remove": [],
+  "credit": "John Dower / Wellcome Collection"
+}

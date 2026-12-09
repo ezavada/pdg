@@ -22,14 +22,14 @@ void validateGeneratedRoot(const AnimationTransform& root) {
     if (std::abs(scale-std::abs(root.scaleY))>1e-8*scale)
         throw std::invalid_argument("Generated physical rigs require uniform Sprite root scale");
 }
-AnimationTransform generatedBodyFrame(const AnimationTransform& bone, const AnimationPhysicsBody& body) {
+AnimationTransform generatedBodyFrame(const AnimationTransform& bone, const RigPhysicsBody& body) {
     auto frame=AnimationTransform::compose(bone,{body.offsetX,body.offsetY});
     frame.rotation=bone.rotation+std::atan2(bone.scaleY*std::sin(body.offsetRotation),bone.scaleX*std::cos(body.offsetRotation));
     frame.scaleX=frame.scaleY=1;
     return frame;
 }
 }
-AnimationBoneId selectAnimationPhysicsRoot(const AnimationRig& rig, AnimationBoneId requested) {
+AnimationBoneId selectRigPhysicsRoot(const AnimationRigDefinition& rig, AnimationBoneId requested) {
     if (!rig.getBoneCount()) throw std::invalid_argument("Physical rig needs skeletal bones");
     if (requested != animation_NoBone) { rig.getBone(requested); return requested; }
     const auto named = rig.findBone("root");
@@ -40,16 +40,16 @@ AnimationBoneId selectAnimationPhysicsRoot(const AnimationRig& rig, AnimationBon
             ++descendants[parent];
     return std::max_element(descendants.begin(), descendants.end()) - descendants.begin();
 }
-AnimationPhysicsDefinition generateAnimationPhysicsDefinition(const AnimationPose& current,
+RigPhysicsDefinition generateRigPhysicsDefinition(const AnimationPose& current,
         const AnimationTransform& root, double totalMass, AnimationBoneId requested,
         double unitsPerMeter, std::vector<std::string>& diagnostics) {
     if (!std::isfinite(totalMass) || totalMass <= 0 || !std::isfinite(unitsPerMeter) || unitsPerMeter <= 0)
         throw std::invalid_argument("Total mass and unitsPerMeter must be finite positive numbers");
     const auto rig = current.getRig();
-    const auto selected = selectAnimationPhysicsRoot(*rig, requested);
+    const auto selected = selectRigPhysicsRoot(*rig, requested);
     validateGeneratedRoot(root);
     AnimationPose reference(rig);
-    AnimationPhysicsDefinition result; result.generated = true; result.rootMode = animationRoot_Follow;
+    RigPhysicsDefinition result; result.generated = true; result.rootMode = rigRoot_Follow;
     std::vector<std::vector<AnimationBoneId>> children(rig->getBoneCount());
     std::vector<uint32_t> indices(rig->getBoneCount(), UINT32_MAX);
     for (AnimationBoneId id = 0; id < rig->getBoneCount(); ++id) {
@@ -64,7 +64,9 @@ AnimationPhysicsDefinition generateAnimationPhysicsDefinition(const AnimationPos
         const double scale = physicalScale(ref);
         physicalScale(current.getWorldTransform(id, root));
         Point a, b;
-        if (!children[id].empty()) {
+        if (bone.length > 0) {
+            a=Point();b=Point(bone.length,0);
+        } else if (!children[id].empty()) {
             std::vector<Point> points;
             if (children[id].size() == 1) points.push_back(Point());
             for (auto child : children[id]) {
@@ -79,9 +81,9 @@ AnimationPhysicsDefinition generateAnimationPhysicsDefinition(const AnimationPos
         } else {
             bool haveBounds = false;
             double left = 0, right = 0, top = 0, bottom = 0;
-            for (AnimationBindingId binding = 0; binding < rig->getBindingCount(); ++binding) {
-                const auto& art = rig->getBinding(binding);
-                if (art.bone != id || art.kind != animationBinding_Image || !art.hasImageBounds) continue;
+            for (RigObjectId binding = 0; binding < rig->getRigObjectCount(); ++binding) {
+                const auto& art = rig->getRigObject(binding);
+                if (art.bone != id || art.kind != rigObject_Image || !art.hasImageBounds) continue;
                 for (double x : {-art.pivotX*art.imageWidth, (1-art.pivotX)*art.imageWidth})
                     for (double y : {-art.pivotY*art.imageHeight, (1-art.pivotY)*art.imageHeight}) {
                         const auto point = AnimationTransform::compose(art.reference, {x,y});
@@ -103,7 +105,7 @@ AnimationPhysicsDefinition generateAnimationPhysicsDefinition(const AnimationPos
             diagnostics.push_back(bone.name + ": used designated-root 1 mm fallback");
         }
         if (length == 0) { diagnostics.push_back(bone.name + ": skipped zero-length or unresolved segment"); continue; }
-        AnimationPhysicsBody body;
+        RigPhysicsBody body;
         body.bone=id;
         body.length=std::hypot((double(b.x)-a.x)*ref.scaleX,(double(b.y)-a.y)*ref.scaleY);
         body.radius=.1*body.length;
@@ -128,7 +130,7 @@ AnimationPhysicsDefinition generateAnimationPhysicsDefinition(const AnimationPos
         auto parent=rig->getBone(id).parent;
         while (parent != animation_NoBone && indices[parent] == UINT32_MAX) parent=rig->getBone(parent).parent;
         if (parent == animation_NoBone) continue; // separate skeleton trees remain separate components
-        AnimationPhysicsJoint joint;joint.parent=indices[parent];joint.child=uint32_t(i);
+        RigPhysicsJoint joint;joint.parent=indices[parent];joint.child=uint32_t(i);
         const auto connection=current.getWorldTransform(id,root);
         const auto a=physicsLocal(frames[joint.parent],connection), b=physicsLocal(frames[i],connection);
         joint.parentX=a.x;joint.parentY=a.y;joint.childX=b.x;joint.childY=b.y;

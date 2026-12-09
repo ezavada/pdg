@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['operator_21_3d_0',['operator!=',['../classpdg_1_1_collider_ref.html#a8d7b1d326749c85997c2f11ee672c725',1,'pdg::ColliderRef::operator!=()'],['../classpdg_1_1_physics_body_ref.html#accdee7bbdc82faa98f6bcddef199e801',1,'pdg::PhysicsBodyRef::operator!=()']]],
-  ['operator_3d_3d_1',['operator==',['../classpdg_1_1_collider_ref.html#a324adb27b6aa2245cb8bf63608e1aa59',1,'pdg::ColliderRef::operator==()'],['../classpdg_1_1_physics_body_ref.html#add6efe40cd0f5282305961d6c1c5e5e4',1,'pdg::PhysicsBodyRef::operator==()']]]
+  ['layergroup_0',['LayerGroup',['../classpdg_1_1_scene.html#afa6947b687f7f39709227360db6b8561',1,'pdg::Scene::LayerGroup()'],['../classpdg_1_1_sprite_layer.html#afa6947b687f7f39709227360db6b8561',1,'pdg::SpriteLayer::LayerGroup()']]]
 ];

@@ -1,4 +1,4 @@
-.TH "Physics" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "Physics" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -21,6 +21,22 @@ Physics \- Physics
 .br
 .RI "Spring target smoothing and recoil impulses\&. "
 .ti -1c
+.RI "class \fBBoneJointAttributes\fP"
+.br
+.RI "\fBJoint\fP attributes extended with longitudinal twist tuning\&. "
+.ti -1c
+.RI "class \fBChipmunkConstraint\fP"
+.br
+.RI "Checked access to the current Chipmunk allocation of a \fBJoint\fP\&. Obtain through pdg\&.chipmunk\&.getConstraints()\&. Retains the logical \fBJoint\fP and checks its current allocation on each call, including after resetAttributes()\&. Disconnected or unprepared joints throw\&. No raw pointer escapes\&. Use \fBgetBodyA()\fP/getBodyB() for owner-independent endpoint access; Part-backed bodies are supported\&. Primitive-specific getters return undefined for incompatible types; setters throw\&. Mechanical joints expose their constituent stock constraints\&. An explicitly selected application closure reports "MechanicalJoint"\&. Backend writes apply to the current allocation\&. \fBJoint\fP attributes remain authoritative and may reapply settings on simulation steps or rebuilds; use attributes for persistent tuning\&. "
+.ti -1c
+.RI "class \fBChipmunkFactories\fP"
+.br
+.RI "Factories for exact Chipmunk constraints\&. "
+.ti -1c
+.RI "class \fBChipmunkSpace\fP"
+.br
+.RI "Checked access to the current Chipmunk space of a layer\&. Obtain through pdg\&.chipmunk\&.getSpace()\&. Each call resolves the retained layer's current space\&. A disposed layer throws\&. Layer relocation follows its new space\&. Ordinary Scene/layer updates advance simulation; calling \fBstep()\fP also advances it\&. "
+.ti -1c
 .RI "class \fBCollider\fP"
 .br
 .RI "Optional shapes, filtering, sensors and contacts for a \fBSprite\fP, \fBPart\fP or \fBParticle\fP\&. "
@@ -41,6 +57,49 @@ Physics \- Physics
 .br
 .RI "container for simulating objects (\fIChipmunk Physics Only\fP) "
 .ti -1c
+.RI "class \fBGear\fP"
+.br
+.RI "A retained rotation coupling created with \fBpdg::gear()\fP\&. "
+.ti -1c
+.RI "class \fBIKController\fP"
+.br
+.RI "A registered IK chain with a retained target and solver\&. "
+.ti -1c
+.RI "class \fBJoint\fP"
+.br
+.ti -1c
+.RI "class \fBJointAttributes\fP"
+.br
+.ti -1c
+.RI "class \fBJointBreakCallback\fP"
+.br
+.RI "\fBJointBreakCallback\fP\&. "
+.ti -1c
+.RI "class \fBJointIKChain\fP"
+.br
+.ti -1c
+.RI "class \fBJointIKList\fP"
+.br
+.RI "\fBJointIKList\fP\&. "
+.ti -1c
+.RI "class \fBJointIKReset\fP"
+.br
+.RI "\fBJointIKReset\fP\&. "
+.ti -1c
+.RI "class \fBJointIKSelect\fP"
+.br
+.RI "\fBJointIKSelect\fP\&. "
+.ti -1c
+.RI "class \fBJointMotionAttributes\fP"
+.br
+.ti -1c
+.RI "class \fBJointResponseCallback\fP"
+.br
+.RI "\fBJointResponseCallback\fP\&. "
+.ti -1c
+.RI "class \fBJointSolvers\fP"
+.br
+.ti -1c
 .RI "class \fBParticle\fP"
 .br
 .RI "Lightweight whole-body artwork and optional physics\&. "
@@ -53,9 +112,11 @@ Physics \- Physics
 .br
 .RI "Optional physical motion for a \fBSprite\fP or \fBPart\fP, using seconds\&. "
 .ti -1c
-.RI "class \fBPhysicsConstraint\fP"
+.RI "class \fBPivotMotionAttributes\fP"
 .br
-.RI "A retained physical relationship between any two \fBPhysicsBody\fP owners\&. "
+.ti -1c
+.RI "class \fBSlideAttributes\fP"
+.br
 .ti -1c
 .RI "struct \fBSpriteBreakEvent\fP"
 .br
@@ -91,7 +152,7 @@ Physics \- Physics
 .PP 
 Things used for handling physics simulation\&. 
 
-\fBPhysicsBody\fP controls motion, forces and material properties; \fBCollider\fP supplies collision geometry and contact events, and \fBPhysicsConstraint\fP connects bodies\&. Sprites and Parts share these APIs\&.
+\fBPhysicsBody\fP controls motion, forces and material properties; \fBCollider\fP supplies collision geometry and contact events, and \fBpdg::PhysicsConstraint\fP connects bodies\&. Sprites and Parts share these APIs\&.
 
 .PP
 \fBNote\fP
@@ -122,7 +183,7 @@ The approach grid varies vertical offset by row and first-contact time from 10 t
 \fBPhysical accuracy and settling, with sleeping disabled\&.\fP Errors are maximum world distances at the end of the run; lower is better\&. Boxes are 2 units wide\&. Settling times include warmup; “Unsettled” means the scene had not settled by 21\&.2 simulated seconds\&.
 
 .PP
-Test  Owner  Error measured  Basic error  Chipmunk error  Basic settled at  Chipmunk settled at  Stacks of 10 boxes  \fBSprite\fP  Box overlap  0\&.790635  0\&.001428  Unsettled  6\&.50 s  Stacks of 10 boxes  \fBPart\fP  Box overlap  0\&.790635  0\&.001296  Unsettled  1\&.20 s  Chains of 10 pivoted links  \fBSprite\fP  Joint anchor separation  0\&.046692  0\&.000002  Unsettled  Unsettled  Chains of 10 pivoted links  \fBPart\fP  Joint anchor separation  0\&.046692  0\&.000002  Unsettled  Unsettled  Piles of 40 boxes  \fBSprite\fP  Box overlap  0\&.897555  0\&.096559  Unsettled  11\&.93 s  Piles of 40 boxes  \fBPart\fP  Box overlap  0\&.965468  0\&.097151  Unsettled  10\&.82 s  
+Test  Owner  Error measured  Basic error  Chipmunk error  Basic settled at  Chipmunk settled at  Stacks of 10 boxes  \fBSprite\fP  Box overlap  0\&.790635  0\&.001428  Unsettled  6\&.50 s  Stacks of 10 boxes  \fBPart\fP  Box overlap  0\&.790635  0\&.001296  Unsettled  1\&.20 s  Chains of 10 pivoted links  \fBSprite\fP  \fBJoint\fP anchor separation  0\&.046692  0\&.000002  Unsettled  Unsettled  Chains of 10 pivoted links  \fBPart\fP  \fBJoint\fP anchor separation  0\&.046692  0\&.000002  Unsettled  Unsettled  Piles of 40 boxes  \fBSprite\fP  Box overlap  0\&.897555  0\&.096559  Unsettled  11\&.93 s  Piles of 40 boxes  \fBPart\fP  Box overlap  0\&.965468  0\&.097151  Unsettled  10\&.82 s  
 
 .PP
 Settling requires every body below 0\&.05 units/second and 0\&.05 radians/second for a full simulated second\&. No bodies escaped their test areas\&.
@@ -138,239 +199,6 @@ Select approaching circles, touching circles with opposing forces, box stacks, j
 
 .PP
  
-.SH "Class Documentation"
-.PP 
-.SH "struct pdg::ColliderContact"
-.PP 
-\fBColliderContact\fP\&. 
-
-One shape contact delivered as eventType_ColliderContact\&.
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
- 
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  collider  \fR\fBCollider\fP\fP  Required  impulse  \fR\fBVector\fP\fP  Required  normal  \fR\fBVector\fP\fP  Required  other  \fR\fBCollider\fP\fP  Required  otherShape  \fRnumber\fP  Required  penetration  \fRnumber\fP  Required  phase  \fRnumber\fP  Required  point  \fR\fBPoint\fP\fP  Required  sensor  \fRboolean\fP  Required  shape  \fRnumber\fP  Required  
-.RE
-.PP
-Enable \fBCollider::setWantsContactEvents()\fP on each collider whose owner should receive notifications\&. Both \fBSprite\fP and \fBPart\fP colliders deliver through the owning \fBSprite\fP\&. Each receiving collider sees itself as \fR\fBcollider\fP\fP; vectors reverse for the other endpoint\&. Delivery occurs synchronously after the solve\&.
-
-.PP
-
-.PP
-\fBContact fields\fP
-.RS 4
-
-.RE
-.PP
-Field  Meaning  emitter  Owning \fBSprite\fP receiving this event  eventType  \fBpdg::eventType_ColliderContact\fP  collider, other  Shared \fBCollider\fP handles identifying both endpoints  shape, otherShape  Stable shape IDs within the corresponding colliders  phase  collision_Begin, collision_Stay or collision_End  point  Approximate contact \fBPoint\fP in owning-layer/world coordinates  normal  Unit \fBVector\fP directed from collider toward other  impulse  Actual impulse applied to other; zero for sensors, sleeping contacts and end contacts  penetration  Nonnegative overlap depth; zero for an end contact  sensor  Whether either collider is a sensor  
-
-.PP
-
-.PP
-Chipmunk contacts reuse its solved manifold: point is the mean of the contact midpoints and penetration is the greatest overlap depth\&. Sleeping pairs continue to report collision_Stay without a new impulse\&.
-
-.PP
-Geometry, filters and physical associations are evaluated for the solved frame\&. A callback can remove an endpoint before another notification is delivered; retained handles remain safe and isAttached() reports their current state\&. Contact identity is per shape pair, so compound geometry can generate several notifications for the same two owners\&. Native \fBColliderContact\fP pointers are borrowed only for the callback; JavaScript retains its \fBCollider\fP handles\&. 
-.PP
-\fBClass Members:\fP
-.RS 4
-\fBCollider\fP \fIcollider\fP collider Type: \fR\fBCollider\fP\fP\&. Required\&. 
-.br
-.PP
-\fBVector\fP \fIimpulse\fP impulse Type: \fR\fBVector\fP\fP\&. Required\&. 
-.br
-.PP
-\fBVector\fP \fInormal\fP normal Type: \fR\fBVector\fP\fP\&. Required\&. 
-.br
-.PP
-\fBCollider\fP \fIother\fP other Type: \fR\fBCollider\fP\fP\&. Required\&. 
-.br
-.PP
-number \fIotherShape\fP otherShape Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIpenetration\fP penetration Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIphase\fP phase Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-\fBPoint\fP \fIpoint\fP point Type: \fR\fBPoint\fP\fP\&. Required\&. 
-.br
-.PP
-boolean \fIsensor\fP sensor Type: \fRboolean\fP\&. Required\&. 
-.br
-.PP
-number \fIshape\fP shape Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-.RE
-.PP
-.SH "struct pdg::SpriteBreakEvent"
-.PP 
-\fBSpriteBreakEvent\fP\&. 
-
-A body exceeded its angular-speed threshold or a legacy joint exceeded its break force\&.
-
-.PP
-\fBNote\fP
-.RS 4
-Documentation-only JavaScript shape, not a runtime constructor\&.
-.RE
-.PP
- 
-.PP
-\fBFields\fP
-.RS 4
-Field  Type  Required/default  Meaning  actingSprite  \fR\fBSprite\fP\fP or \fRnull\fP  Required  action  \fRnumber\fP  Required  angularSpeed  \fRnumber\fP  Required  body  \fR\fBPhysicsBody\fP\fP or \fRnull\fP  Required  breakAngularSpeed  \fRnumber\fP  Required  breakForce  \fRnumber\fP  Required  emitter  \fR\fBEventEmitter\fP\fP  Required  eventType  \fRnumber\fP  Required  force  \fRnumber\fP  Required  impulse  \fRnumber\fP  Required  inLayer  \fR\fBSpriteLayer\fP\fP or \fRnull\fP  Required  joint  \fR\fBCpConstraint\fP\fP or \fRnull\fP  Required  part  \fR\fBPart\fP\fP or \fRnull\fP  Required  reason  \fRnumber\fP  Required  referenceBody  \fR\fBPhysicsBody\fP\fP or \fRnull\fP  Required  targetSprite  \fR\fBSprite\fP\fP or \fRnull\fP  Required  
-.RE
-.PP
-Register an \fBIEventHandler\fP for eventType_SpriteBreak on the owning \fBSprite\fP\&. \fBPart\fP body notifications use their owning \fBSprite\fP's route\&. Inspect reason to distinguish the two event forms\&. Body notifications work with both basic and Chipmunk solvers\&.
-
-.PP
- 
-.PP
-\fBBreak event fields\fP
-.RS 4
-
-.RE
-.PP
-Field  Meaning  emitter, eventType  Standard event emitter and eventType_SpriteBreak\&.  actingSprite, inLayer  Owning \fBSprite\fP and its layer (null outside a layer)\&.  reason  physicsBreak_AngularSpeed or physicsBreak_Force\&.  action  action_BodyBreak for speed; action_JointBreak for legacy force breaks\&.  body, part  Source \fBPhysicsBody\fP and optional \fBPart\fP for speed; null for legacy force breaks\&.  referenceBody  Optional angular-speed reference \fBPhysicsBody\fP, otherwise null\&.  angularSpeed  Measured speed magnitude in radians/second; zero for force breaks\&.  breakAngularSpeed  Configured speed threshold in radians/second; zero for force breaks\&.  targetSprite, joint  Legacy joint endpoint and \fBCpConstraint\fP; null for speed events\&.  impulse, force, breakForce  Legacy joint impulse, solved force and break threshold; zero for speed events\&.  
-
-.PP
-
-.PP
-Angular-speed notifications do not clamp speed, apply braking, disconnect joints or split artwork, regardless of the handler's return value\&. They fire once per sampled excursion above the limit; returning to or below the limit rearms them\&. See \fBPhysicsBody\&.setBreakAngularSpeed()\fP for sampling and reference lifetime rules\&.
-
-.PP
-Legacy Chipmunk joint-force events retain their existing behavior: returning true handles the notification; an unhandled event invokes the existing disconnect path\&. Shared \fBPhysicsConstraint\fP force breaking retains its existing behavior too; this body feature does not add force events to that separate constraint path\&.
-
-.PP
-\fBSee also\fP
-.RS 4
-\fBPhysicsBody\&.setBreakAngularSpeed()\fP, \fBpdg\&.eventType_SpriteBreak\fP 
-.RE
-.PP
-
-.PP
-\fBClass Members:\fP
-.RS 4
-\fBSprite\fP \fIactingSprite\fP actingSprite Type: \fR\fBSprite\fP\fP or \fRnull\fP\&. Required\&. 
-.br
-.PP
-number \fIaction\fP action Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIangularSpeed\fP angularSpeed Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-\fBPhysicsBody\fP \fIbody\fP body Type: \fR\fBPhysicsBody\fP\fP or \fRnull\fP\&. Required\&. 
-.br
-.PP
-number \fIbreakAngularSpeed\fP breakAngularSpeed Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIbreakForce\fP breakForce Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-\fBEventEmitter\fP \fIemitter\fP emitter Type: \fR\fBEventEmitter\fP\fP\&. Required\&. 
-.br
-.PP
-number \fIeventType\fP eventType Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIforce\fP force Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-number \fIimpulse\fP impulse Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-\fBSpriteLayer\fP \fIinLayer\fP inLayer Type: \fR\fBSpriteLayer\fP\fP or \fRnull\fP\&. Required\&. 
-.br
-.PP
-\fBCpConstraint\fP \fIjoint\fP joint Type: \fR\fBCpConstraint\fP\fP or \fRnull\fP\&. Required\&. 
-.br
-.PP
-\fBPart\fP \fIpart\fP part Type: \fR\fBPart\fP\fP or \fRnull\fP\&. Required\&. 
-.br
-.PP
-number \fIreason\fP reason Type: \fRnumber\fP\&. Required\&. 
-.br
-.PP
-\fBPhysicsBody\fP \fIreferenceBody\fP referenceBody Type: \fR\fBPhysicsBody\fP\fP or \fRnull\fP\&. Required\&. 
-.br
-.PP
-\fBSprite\fP \fItargetSprite\fP targetSprite Type: \fR\fBSprite\fP\fP or \fRnull\fP\&. Required\&. 
-.br
-.PP
-.RE
-.PP
-.SH "struct pdg::SpriteCollideEvent"
-.PP 
-a Sprite collided with something (\fIOptional\fP) 
-
-This event reports Sprite layer-wall notifications and imported physical-rig contacts\&. Shared Collider contacts use eventType_ColliderContact and Collider\&.setContactHandler(), with stable collider and shape identities\&. 
-.PP
-.nf
-{
-    emitter: {},            // the emitter that generated this event
-    eventType: 20,          // the event type (eventType_SpriteCollide)
-    action: 0,              // what happened (action_CollideSprite or action_CollideWall)
-    actingSprite: {},       // the moving Sprite
-    inLayer: {},            // the SpriteLayer that contains the Sprite
-    targetSprite: {},       // the Sprite that was collided with (for action_CollideSprite)
-    normal: {               // the normal vector for the collision
-      x: 1\&.0,
-      y: 0\&.0
-    },
-    impulse: {              // the impulse imparted by the collision
-      x: 29\&.35,
-      y: 0\&.883
-    },
-    force: 384\&.0,           // the force of the collision
-    kineticEnergy:883,      // the total kinetic energy of the collision
-
-    arbiter: {},            // the Chipmunk Collision Arbiter (*Chipmunk Physics Only*)
-
-    collisionName: "box1",      // name of collision box that was hit (null for non-spriter)
-    withCollisionName: "box2",  // name of other sprite's collision box (null for non-spriter)
-    isFirstContact: true        // true if this is the first contact in a collision sequence
-}
-
-.fi
-.PP
-
-.PP
-\fBNote\fP
-.RS 4
-Enable layer collisions with SpriteLayer\&.enableCollisions()\&. Use Collider\&.setContactHandler() for ordinary Sprite and Part contacts\&.
-.RE
-.PP
-\fBSee also\fP
-.RS 4
-\fBpdg\&.eventType_SpriteCollide\fP 
-
-.PP
-\fBpdg\&.action_CollideSprite\fP 
-
-.PP
-\fBpdg\&.action_CollideWall\fP 
-
-.PP
-\fBpdg\&.Collider\&.setContactHandler()\fP 
-
-.PP
-\fBpdg\&.Sprite\&.setupFrameCollider()\fP 
-.RE
-.PP
-
 .SH "Variable Documentation"
 .PP 
 .SS "const action_CollideSprite = 0"
@@ -393,6 +221,11 @@ SpriteLayer\&.setSize()
 
 .PP
 \fBaction_ExitLayer\fP
+.RE
+.PP
+\fBTodo\fP
+.RS 4
+Calculate wall-collision impulse, force and kinetic energy\&. These event fields currently contain zero; they are not measured collision results\&.
 .RE
 .PP
 

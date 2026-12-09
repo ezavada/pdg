@@ -24,7 +24,7 @@ else
     BUILD_JOBS="${PDG_NODE_BUILD_JOBS:-8}"
 fi
 
-NODE_CONFIGURE_ARGS=()
+NODE_CONFIGURE_ARGS=(--v8-enable-temporal-support)
 if [ "$(uname -s)" = "Linux" ]; then
     NODE_CONFIGURE_ARGS+=(--without-node-snapshot)
 fi
@@ -44,6 +44,11 @@ cd "$BUILD_ROOT"
 ./configure "${NODE_CONFIGURE_ARGS[@]}" >"$CONFIG_LOG" 2>&1
 make --jobs="$BUILD_JOBS" V="" >"$BUILD_LOG" 2>&1
 find "$BUILD_ROOT/out/Release/obj.target" -name '*.a' -exec cp -f {} "$BUILD_ROOT/out/Release/" \;
+find "$BUILD_ROOT/out/Release" -path '*/release/libnode_crates.a' -exec cp -f {} "$BUILD_ROOT/out/Release/" \;
+test -s "$BUILD_ROOT/out/Release/libffi.a"
+test -s "$BUILD_ROOT/out/Release/liblief.a"
+test -s "$BUILD_ROOT/out/Release/libnode_crates.a"
+"$BUILD_ROOT/out/Release/node" -e 'if (typeof Temporal !== "object") throw Error("Temporal support is required");'
 
 mkdir -p "$NODE_SRC/out/Release"
 cp -a "$BUILD_ROOT/out/Release/." "$NODE_SRC/out/Release/"

@@ -3,13 +3,16 @@
   "private": true,
   "scripts": {
     "generate": "node generate.js",
-    "check": "node generate.js --check",
+    "check": "node generate.js --check && node profiles.js --check",
     "test": "node test.js",
     "docs": "node build-docs.js",
-    "build": "node build.js"
+    "build": "node build.js",
+    "profiles": "node profiles.js",
+    "test:package": "node test-package.js"
   },
   "devDependencies": {
-    "@types/node": "24.19.1",
+    "@types/node": "26.6.11",
+    "acorn": "8.18.0",
     "typedoc": "0.28.20",
     "typescript": "5.9.3"
   }

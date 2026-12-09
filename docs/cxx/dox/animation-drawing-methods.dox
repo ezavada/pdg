@@ -1,5 +1,5 @@
 /**
-\fn AnimationDrawableId pdg::AnimationDrawings::add(const AnimationDrawableOptions & options, Callback callback, const AnimationRig & rig)
+\fn AnimationDrawableId pdg::AnimationDrawings::add(const AnimationDrawableOptions & options, Callback callback, const AnimationRigDefinition & rig)
 \brief Register a drawing callback.
 
 Validates bone, placement, slot, and bounds against the rig before registering. Changes requested between beginFrame() and endFrame() are deferred.

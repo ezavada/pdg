@@ -34,6 +34,7 @@
 #ifndef PDG_NO_GUI
 
 #include "pdg_project.h"
+#include <memory>
 
 #include "pdg/sys/global_types.h"
 #include "pdg/sys/coordinates.h"
@@ -79,6 +80,7 @@ class ImageOpenGL;
 class Camera;
 class ScopedCameraDrawing;
 class SpriteLayer;
+class Sprite;
 
 /// Drawing and setter operations return this port by reference for chaining.
 class Port : public Renderer {
@@ -87,6 +89,7 @@ class Port : public Renderer {
     friend class PortImpl;
     friend class Camera;
     mutable Camera* mCamera = nullptr;
+    std::shared_ptr<Port*> mPointerLifetime = std::make_shared<Port*>(this);
     friend class SpriteLayer;
     friend class GraphicsManager;
     std::vector<SpriteLayer*> mLayers;
@@ -103,6 +106,16 @@ public:
 
     /// Port-owned camera, created lazily; its viewport always covers this Port.
     Camera* getCamera() const;
+    /// Camera under a port-coordinate point, in front-to-back draw order.
+    /// Each camera occurs once; index zero selects the frontmost. Hidden views,
+    /// input-disabled layer groups and transition destinations are excluded.
+    /// The port camera is the final fallback. Returns nullptr outside the Port
+    /// or when index exceeds the matching views. Does not require a Sprite hit.
+    Camera* getCameraAt(const Point& point, uint32 index = 0) const;
+    /// Enumerate eligible Sprite hits through one camera, front to back.
+    /// Point uses port coordinates; subscriptions and hover switches do not filter.
+    /// Borrowed result, nullptr outside the view or when index is exhausted.
+    Sprite* getSpriteAt(const Point& point, Camera* camera, uint32 index = 0) const;
     /// Anchor in port coordinates; initially (0,0). Does not change the camera.
     Port& setCameraAnchor(const Point& anchor) { mCameraAnchor = anchor; return *this; }
     Point getCameraAnchor() const { return mCameraAnchor; }

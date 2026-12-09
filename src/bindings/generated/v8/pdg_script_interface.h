@@ -72,7 +72,12 @@ namespace pdg
 #endif
     extern void CleanupLayer(const v8::FunctionCallbackInfo<v8::Value>& args);
     extern void CreateTileLayer(const v8::FunctionCallbackInfo<v8::Value>& args);
+    extern void CreateHexLayer(const v8::FunctionCallbackInfo<v8::Value>& args);
     extern void CreateDrawing(const v8::FunctionCallbackInfo<v8::Value>& args);
+    extern void PrepareMorph(const v8::FunctionCallbackInfo<v8::Value>& args);
+    extern void CreateGear(const v8::FunctionCallbackInfo<v8::Value>& args);
+    extern void SolveIKBuiltin(const v8::FunctionCallbackInfo<v8::Value>& args);
+    extern void SolveCCDIKBuiltin(const v8::FunctionCallbackInfo<v8::Value>& args);
     extern void Rand(const v8::FunctionCallbackInfo<v8::Value>& args);
     extern void GameCriticalRandom(const v8::FunctionCallbackInfo<v8::Value>& args);
     extern void Srand(const v8::FunctionCallbackInfo<v8::Value>& args);

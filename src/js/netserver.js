@@ -91,6 +91,11 @@ class NetServer {
 				this.handshakeTimeout = opts.handshakeTimeout;
 			}
 		}
+        var modes = require(typeof require.resolve !== 'function' ? 'net_transport' : './net_transport').protocolOptions(opts);
+        this._noFraming = modes.noFraming;
+        this._noHandshake = modes.noHandshake;
+        this.allowDatagram = !modes.noDatagram;
+        if (this._noHandshake && this.reservationRequired) throw new TypeError('Reservations require the PDG handshake');
 		this._lastPort = this.serverPort + 100;
 		this._listener = false;
 // @pdg-member {"name":"NetServer.listening","type":"boolean"}
@@ -108,6 +113,7 @@ class NetServer {
 	//! /param callback function to call each time a new connection is made
 	// @pdg-member {"name":"NetServer.listen","type":"function","brief":"listen and call a function when new connections are established","params":[{"name":"callback","type":"function"}],"returns":"this"}
 	listen(callback) {
+        if (this._noHandshake && this.reservationRequired) throw new TypeError('Reservations require the PDG handshake');
         if (this.listening || this._starting) throw new Error('Server already listening');
         this._starting = true;
         this._cancelListen = false;
@@ -219,6 +225,7 @@ class NetServer {
 	//! /param singleUse true if the reservation is cleared as soon as the client connects
 	// @pdg-member {"name":"NetServer.expectClient","type":"function","brief":"make a connection reservation for a client","params":[{"name":"clientKey","type":"string"},{"name":"clientIpAddr","type":"string","optional":true,"default_value":"'*'"},{"name":"reservationTTL","type":"number int","optional":true,"default_value":"FOREVER"},{"name":"singleUse","type":"boolean","optional":true,"default_value":"false"}],"returns":"this"}
 	expectClient(clientKey, clientIpAddr, reservationTTL, singleUse) {
+        if (this._noHandshake) throw new TypeError('Reservations require the PDG handshake');
 		if (typeof(clientIpAddr) == 'undefined') {
 			clientIpAddr = '*'; // accept any IP
 		}
@@ -475,10 +482,10 @@ class NetServer {
 		try {
 			if (this._checkClientIP(socket.remoteAddress)) {
 				var connection = new pdg.NetConnection(socket, this);
-				connection._serverInit(this); // wait for handshake to complete
                 this._pendingConnections.add(connection);
                 connection.socket.on('close', function() { this._pendingConnections.delete(connection); }.bind(this));
-				if (this.handshakeTimeout > 0) {
+                connection._serverInit(this); // raw connections become ready immediately
+				if (this.handshakeTimeout > 0 && !connection._handshakeComplete) {
 					connection._handshakeTimer = setTimeout(function() {
 						// when called, connection will be "this"
 						if (this._alive && !this._handshakeComplete) {
@@ -537,6 +544,8 @@ if(!(typeof exports === 'undefined')) {
   "value": {
     "kind": "record",
     "fields": {
+      "noHandshake": {"type":"boolean", "optional":true},
+      "noFraming": {"type":"boolean", "optional":true},
       "serverAddr": {
         "type": "string",
         "optional": true
@@ -575,7 +584,7 @@ if(!(typeof exports === 'undefined')) {
             "type": "boolean"
           },
           {
-            "type": "object"
+            "schema": "NetworkListenerOptions"
           }
         ],
         "optional": true
@@ -595,7 +604,7 @@ if(!(typeof exports === 'undefined')) {
         "optional": true
       },
       "tls": {
-        "type": "object",
+        "schema": "NetworkTLSOptions",
         "optional": true
       },
       "allowPartialListen": {
@@ -608,7 +617,7 @@ if(!(typeof exports === 'undefined')) {
             "type": "boolean"
           },
           {
-            "type": "object"
+            "schema": "NetworkListenerOptions"
           }
         ],
         "optional": true
@@ -737,6 +746,180 @@ if(!(typeof exports === 'undefined')) {
       "filter": {
         "schema": "NetAcceptCallback",
         "nullable": true
+      }
+    }
+  }
+}
+*/
+
+/* @pdg-schema
+{
+  "name": "NetworkTLSOptions",
+  "value": {
+    "kind": "record",
+    "fields": {
+      "certFile": {
+        "type": "string",
+        "optional": true
+      },
+      "keyFile": {
+        "type": "string",
+        "optional": true
+      },
+      "cert": {
+        "one_of": [
+          {
+            "type": "string"
+          },
+          {
+            "builtin": "Uint8Array"
+          }
+        ],
+        "optional": true
+      },
+      "key": {
+        "one_of": [
+          {
+            "type": "string"
+          },
+          {
+            "builtin": "Uint8Array"
+          }
+        ],
+        "optional": true
+      }
+    }
+  }
+}
+*/
+
+/* @pdg-schema
+{
+  "name": "NetworkListenerOptions",
+  "value": {
+    "kind": "record",
+    "fields": {
+      "host": {
+        "type": "string",
+        "optional": true
+      },
+      "port": {
+        "type": "number",
+        "optional": true
+      },
+      "path": {
+        "type": "string",
+        "optional": true
+      },
+      "secure": {
+        "type": "boolean",
+        "optional": true
+      },
+      "maxFrameSize": {
+        "type": "number",
+        "optional": true
+      },
+      "maxPendingBytes": {
+        "type": "number",
+        "optional": true
+      },
+      "maxIncompleteHandshakes": {
+        "type": "number",
+        "optional": true
+      },
+      "tls": {
+        "schema": "NetworkTLSOptions",
+        "optional": true
+      },
+      "allowedOrigins": {
+        "items": {
+          "type": "string"
+        },
+        "optional": true
+      }
+    }
+  }
+}
+*/
+
+/* @pdg-schema
+{
+  "name": "NetworkListenerAddress",
+  "value": {
+    "kind": "record",
+    "fields": {
+      "address": {
+        "type": "string",
+        "optional": false
+      },
+      "port": {
+        "type": "number",
+        "optional": false
+      },
+      "family": {
+        "type": "string",
+        "optional": true
+      },
+      "transport": {
+        "type": "string",
+        "optional": false
+      },
+      "secure": {
+        "type": "boolean",
+        "optional": false
+      },
+      "path": {
+        "type": "string",
+        "optional": true
+      }
+    }
+  }
+}
+*/
+
+/* @pdg-schema
+{
+  "name": "NetworkListeners",
+  "value": {
+    "kind": "record",
+    "fields": {
+      "native": {
+        "schema": "NetworkListenerAddress",
+        "nullable": true
+      },
+      "websocket": {
+        "schema": "NetworkListenerAddress",
+        "nullable": true
+      },
+      "webtransport": {
+        "schema": "NetworkListenerAddress",
+        "nullable": true
+      }
+    }
+  }
+}
+*/
+
+/* @pdg-contract
+{
+  "name": "NetServer.listeners",
+  "value": {
+    "property": {
+      "schema": "NetworkListeners"
+    }
+  }
+}
+*/
+
+/* @pdg-contract
+{
+  "name": "NetServer.ready",
+  "value": {
+    "returns": {
+      "promise": {
+        "items": {
+          "schema": "NetworkListenerAddress"
+        }
       }
     }
   }

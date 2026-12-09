@@ -25,12 +25,12 @@ AnimationTransform relativePhysicalFrame(const AnimationTransform& frame, const 
 }
 AnimationTransform physicalStateFrame(const PhysicsBodyState& state) { return {state.x,state.y,state.rotation}; }
 }
-struct AnimationPhysicsRig::Control {
+struct RigPhysicsRig::Control {
     struct Body {
         PhysicsBody* body = nullptr;
-        int mode = animationPhysics_Dynamic, destination = animationPhysics_Dynamic;
+        int mode = rigPhysics_Dynamic, destination = rigPhysics_Dynamic;
         int parent = -1;
-        std::optional<AnimationPhysicsDriveSettings> settings;
+        std::optional<RigPhysicsDriveSettings> settings;
         bool recovering = false, routeReady = false, attached = true;
         double duration = 0, elapsed = 0, routeOffset = 0;
         double previousTargetAngle = 0;
@@ -42,23 +42,23 @@ struct AnimationPhysicsRig::Control {
     };
     std::vector<Body> bodies;
     std::vector<uint32_t> order;
-    std::vector<AnimationPhysicsRecovery> requests;
+    std::vector<RigPhysicsRecovery> requests;
     AnimationTransform anchor, published;
     bool hasAnchor = false;
 };
-AnimationTransform AnimationPhysicsRig::targetFrame(uint32_t index, const AnimationPose& desired,
+AnimationTransform RigPhysicsRig::targetFrame(uint32_t index, const AnimationPose& desired,
                                                     const AnimationTransform& root) const {
     const auto& def=mDefinition.bodies[index];
     auto bone=desired.getWorldTransform(def.bone,root);
     bone.scaleX=mStorage->scales[index].first;bone.scaleY=mStorage->scales[index].second;
     return generatedBodyFrame(bone,def);
 }
-void AnimationPhysicsRig::attachBodies(const std::vector<PhysicsBody*>& bodies) {
+void RigPhysicsRig::attachBodies(const std::vector<PhysicsBody*>& bodies) {
     require(bodies.size()==mDefinition.bodies.size(),"Physical control body mapping mismatch");
     auto control=std::make_unique<Control>();control->bodies.resize(bodies.size());
     for (size_t i=0;i<bodies.size();++i) {
         auto& entry=control->bodies[i];entry.body=bodies[i];
-        entry.mode=entry.destination=bodies[i]->getMode()==physicsBody_Kinematic?animationPhysics_Kinematic:animationPhysics_Dynamic;
+        entry.mode=entry.destination=bodies[i]->getMode()==physicsBody_Kinematic?rigPhysics_Kinematic:rigPhysics_Dynamic;
         for (auto parent=mRig->getBone(mDefinition.bodies[i].bone).parent; parent!=animation_NoBone;parent=mRig->getBone(parent).parent) {
             auto it=std::find_if(mDefinition.bodies.begin(),mDefinition.bodies.end(),[&](const auto& b){return b.bone==parent;});
             if(it!=mDefinition.bodies.end()){entry.parent=int(it-mDefinition.bodies.begin());break;}
@@ -69,7 +69,7 @@ void AnimationPhysicsRig::attachBodies(const std::vector<PhysicsBody*>& bodies) 
     mControl=std::move(control);
     for (size_t i=0;i<bodies.size();++i) configureMode(i,mControl->bodies[i].mode);
 }
-void AnimationPhysicsRig::releaseControls() {
+void RigPhysicsRig::releaseControls() {
     if (!mControl) return;
     for(auto& entry:mControl->bodies) {
         auto& body=*entry.body;
@@ -78,7 +78,7 @@ void AnimationPhysicsRig::releaseControls() {
     }
     mControl.reset();
 }
-std::vector<uint32_t> AnimationPhysicsRig::select(std::optional<AnimationBoneId> bone, bool descendants) const {
+std::vector<uint32_t> RigPhysicsRig::select(std::optional<AnimationBoneId> bone, bool descendants) const {
     if (!mControl) throw std::logic_error("Physical control bodies are not attached");
     if (bone && *bone>=mRig->getBoneCount()) throw std::out_of_range("Unknown animation bone");
     std::vector<uint32_t> result;
@@ -92,10 +92,10 @@ std::vector<uint32_t> AnimationPhysicsRig::select(std::optional<AnimationBoneId>
     if(result.empty())throw std::invalid_argument("Selection has no physical bodies");
     return result;
 }
-bool AnimationPhysicsRig::isBodyAttached(uint32_t index) const {
+bool RigPhysicsRig::isBodyAttached(uint32_t index) const {
     return mControl && mControl->bodies.at(index).attached;
 }
-void AnimationPhysicsRig::validateMembershipChange(const std::vector<bool>& attached) const {
+void RigPhysicsRig::validateMembershipChange(const std::vector<bool>& attached) const {
     require(mControl && attached.size()==mControl->bodies.size(),"Invalid rig membership mapping");
     if(cpSpaceIsLocked(mStorage->space))throw std::logic_error("Change rig membership outside physics callbacks");
     for(size_t i=0;i<attached.size();++i) {
@@ -106,7 +106,7 @@ void AnimationPhysicsRig::validateMembershipChange(const std::vector<bool>& atta
             throw std::logic_error("Explicitly release manual or Part IK drives before changing rig membership");
     }
 }
-void AnimationPhysicsRig::setMembership(const std::vector<bool>& attached,uint32_t root) {
+void RigPhysicsRig::setMembership(const std::vector<bool>& attached,uint32_t root) {
     validateMembershipChange(attached);
     require(root<attached.size() && attached[root],"The physical root must remain attached");
     // Membership edits cancel pending completion notices; they never emit a
@@ -116,8 +116,8 @@ void AnimationPhysicsRig::setMembership(const std::vector<bool>& attached,uint32
         auto& entry=mControl->bodies[i];
         const int previousParent=entry.parent;
         if(entry.attached!=attached[i]) {
-            configureMode(i,animationPhysics_Dynamic);
-            entry.destination=animationPhysics_Dynamic;entry.recovering=false;
+            configureMode(i,rigPhysics_Dynamic);
+            entry.destination=rigPhysics_Dynamic;entry.recovering=false;
             entry.routeReady=entry.hasTargetSample=false;entry.attached=attached[i];
         }
         // Skip removed ancestors when choosing the remaining control hierarchy.
@@ -136,7 +136,7 @@ void AnimationPhysicsRig::setMembership(const std::vector<bool>& attached,uint32
     }
     mDefinition.rootBody=root;
 }
-void AnimationPhysicsRig::removeDetachedBodies(const std::vector<uint32_t>& indices) {
+void RigPhysicsRig::removeDetachedBodies(const std::vector<uint32_t>& indices) {
     if(indices.empty())return;
     require(mControl && mStorage->shapes.empty(),"Body transfer requires a shared component rig");
     std::vector<bool> removed(mDefinition.bodies.size());
@@ -172,25 +172,29 @@ void AnimationPhysicsRig::removeDetachedBodies(const std::vector<uint32_t>& indi
     mDefinition=std::move(definition);*mControl=std::move(control);
     mStorage->bodies=std::move(bodies);mStorage->scales=std::move(scales);mOrder=std::move(order);
 }
-int AnimationPhysicsRig::getMode(const std::vector<uint32_t>& selection) const {
+int RigPhysicsRig::getMode(const std::vector<uint32_t>& selection) const {
     int result=mControl->bodies.at(selection.at(0)).mode;
-    for(auto i:selection)if(mControl->bodies.at(i).mode!=result)return animationPhysics_Mixed;
+    for(auto i:selection)if(mControl->bodies.at(i).mode!=result)return rigPhysics_Mixed;
     return result;
 }
-void AnimationPhysicsRig::configureMode(uint32_t index,int mode) {
+int RigPhysicsRig::getDestinationMode(uint32_t index) const {
+    const auto& entry=mControl->bodies.at(index);return entry.recovering?entry.destination:entry.mode;
+}
+void RigPhysicsRig::setRootMode(int mode){require(mode==rigRoot_Fixed||mode==rigRoot_Follow,"Invalid physical root mode");mDefinition.rootMode=mode;}
+void RigPhysicsRig::configureMode(uint32_t index,int mode) {
     auto& entry=mControl->bodies[index];auto& body=*entry.body;
     if(entry.recoveryMotor && cpSpaceContainsConstraint(mStorage->space,entry.recoveryMotor))
         cpSpaceRemoveConstraint(mStorage->space,entry.recoveryMotor);
     if(entry.recoveryMotor)reinterpret_cast<cpSimpleMotor*>(entry.recoveryMotor)->jAcc=0;
     body.syncState();
-    body.mMode=mode==animationPhysics_Kinematic?physicsBody_Kinematic:physicsBody_Dynamic;
+    body.mMode=mode==rigPhysics_Kinematic?physicsBody_Kinematic:physicsBody_Dynamic;
     body.configureSolver();body.commitState(false);
     if(body.mDriveController==this){body.mDrive=PhysicsDriveState();body.mDriveController=nullptr;body.mRigDrive=false;}
-    if(mode!=animationPhysics_Dynamic){body.mDriveController=this;body.mRigDrive=true;}
+    if(mode!=rigPhysics_Dynamic){body.mDriveController=this;body.mRigDrive=true;}
     entry.mode=mode;
     // Preserve scheduled loads and release velocities. Only the rig's own drive is removed.
 }
-void AnimationPhysicsRig::setDriveSettings(const AnimationPhysicsDriveSettings& settings,
+void RigPhysicsRig::setDriveSettings(const RigPhysicsDriveSettings& settings,
                                            const std::vector<uint32_t>& selection) {
     const double omega=physicsTurn*settings.frequency;
     require(finite(settings.maxForce)&&settings.maxForce>=0&&finite(settings.maxTorque)&&settings.maxTorque>=0&&
@@ -202,38 +206,38 @@ void AnimationPhysicsRig::setDriveSettings(const AnimationPhysicsDriveSettings& 
     if(cpSpaceIsLocked(mStorage->space))throw std::logic_error("Change rig control outside physics callbacks");
     for(auto i:selection) {auto& b=mControl->bodies.at(i);b.settings=settings;b.routeReady=false;}
 }
-std::optional<AnimationPhysicsDriveSettings> AnimationPhysicsRig::getDriveSettings(uint32_t index) const {
+std::optional<RigPhysicsDriveSettings> RigPhysicsRig::getDriveSettings(uint32_t index) const {
     return mControl->bodies.at(index).settings;
 }
-void AnimationPhysicsRig::setMode(int mode,const std::vector<uint32_t>& selection,double seconds,int direction,
-    const AnimationPose& desired,const AnimationTransform& root,AnimationPhysicsRecovery request) {
-    require(mode>=animationPhysics_Kinematic&&mode<=animationPhysics_Driven,"Invalid animation physics mode");
+void RigPhysicsRig::setMode(int mode,const std::vector<uint32_t>& selection,double seconds,int direction,
+    const AnimationPose& desired,const AnimationTransform& root,RigPhysicsRecovery request) {
+    require(mode>=rigPhysics_Kinematic&&mode<=rigPhysics_Driven,"Invalid animation physics mode");
     require(finite(seconds)&&seconds>=0,"Recovery duration must be finite nonnegative seconds");
     validatePhysicalDirection(direction);validatePose(desired,root);
     if(cpSpaceIsLocked(mStorage->space))throw std::logic_error("Change rig control outside physics callbacks");
     // Stage every target and ownership check before changing any selected body.
     auto next=mControl->bodies;
     bool reanchor=!mControl->hasAnchor;
-    for(auto i:selection)if(next.at(i).parent<0 && next[i].mode==animationPhysics_Dynamic)reanchor=true;
+    for(auto i:selection)if(next.at(i).parent<0 && next[i].mode==rigPhysics_Dynamic)reanchor=true;
     const auto anchor=reanchor?root:mControl->anchor;
     for(auto i:selection) {
         auto& entry=next.at(i);auto& body=*entry.body;
         if ((body.mDriveController && body.mDriveController!=this) || (!body.mDriveController && body.mDrive.enabled))
             throw std::logic_error("Explicitly release the manual or Part IK drive before changing rig control");
-        if(mode==animationPhysics_Driven&&!entry.settings)throw std::logic_error("Configure drive settings before selecting Driven");
+        if(mode==rigPhysics_Driven&&!entry.settings)throw std::logic_error("Configure drive settings before selecting Driven");
         auto target=targetFrame(i,desired,anchor);
         auto current=physicalStateFrame(body.getState());
         if(entry.parent>=0) {
             target=relativePhysicalFrame(targetFrame(entry.parent,desired,anchor),target);
             current=relativePhysicalFrame(physicalStateFrame(next[entry.parent].body->getState()),current);
         }
-        const int routeDirection=mode==animationPhysics_Driven && seconds==0?entry.settings->direction:direction;
+        const int routeDirection=mode==rigPhysics_Driven && seconds==0?entry.settings->direction:direction;
         const double routed=physicalRoute(target.rotation,current.rotation,routeDirection);
         entry.start=current;entry.routeOffset=routed-target.rotation;entry.routeReady=true;
         entry.previousTargetAngle=target.rotation;entry.routeDirection=routeDirection;
         entry.duration=seconds;entry.elapsed=0;entry.destination=mode;
         entry.recoveryX=entry.recoveryY=0;
-        entry.recovering=mode!=animationPhysics_Dynamic&&seconds>0;
+        entry.recovering=mode!=rigPhysics_Dynamic&&seconds>0;
         entry.target=entry.desired=target;
         entry.localTarget=entry.recovering?current:target;entry.hasTargetSample=true;
         if(!entry.recovering)entry.localTarget.rotation=routed;
@@ -250,31 +254,35 @@ void AnimationPhysicsRig::setMode(int mode,const std::vector<uint32_t>& selectio
     mControl->anchor=anchor;mControl->published=root;mControl->hasAnchor=true;
     for(auto i:selection) {
         auto& entry=mControl->bodies[i];
-        configureMode(i,entry.recovering?animationPhysics_Driven:mode);
+        configureMode(i,entry.recovering?rigPhysics_Driven:mode);
     }
-    if(mode==animationPhysics_Kinematic && seconds==0)for(auto i:mControl->order) {
+    if(mode==rigPhysics_Kinematic && seconds==0)for(auto i:mControl->order) {
         if(std::find(selection.begin(),selection.end(),i)==selection.end())continue;
         auto& entry=mControl->bodies[i];auto target=entry.desired;target.rotation+=entry.routeOffset;
         if(entry.parent>=0)target=AnimationTransform::compose(physicalStateFrame(mControl->bodies[entry.parent].body->getState()),target);
         auto state=entry.body->getState();state.x=target.x;state.y=target.y;state.rotation=target.rotation;
         entry.body->mState=state;entry.body->commitState(false);
     }
-    if(mode!=animationPhysics_Dynamic) {
+    if(mode!=rigPhysics_Dynamic) {
         request.mode=mode;request.bodies=selection;requests.push_back(std::move(request));
     }
 }
-void AnimationPhysicsRig::publishedRoot(const AnimationTransform& root) {
+void RigPhysicsRig::publishedRoot(const AnimationTransform& root) {
     if(mControl)mControl->published=root;
 }
-double AnimationPhysicsRig::bodyReflection(uint32_t index) const {
+Offset RigPhysicsRig::geometryFactors(uint32_t index)const{return mGeometryFactors.empty()?Offset(1,1):mGeometryFactors.at(index);}
+std::pair<double,double> RigPhysicsRig::bodyScales(uint32_t index)const{return mStorage->scales.at(index);}
+double RigPhysicsRig::bodyReflection(uint32_t index) const {
     const auto& scale=mStorage->scales.at(index);
     return scale.first*scale.second<0 ? -1 : 1;
 }
-void AnimationPhysicsRig::reflect(const AnimationTransform& root, bool flipX, bool flipY,
+void RigPhysicsRig::reflect(const AnimationTransform& root, bool flipX, bool flipY,
                                   const std::vector<PhysicsBody*>& members) {
     if (!flipX && !flipY) return;
     require(mControl && !cpSpaceIsLocked(mStorage->space),"Flip physical rigs outside the physical solve");
     const std::set<PhysicsBody*> included(members.begin(),members.end());
+    std::set<Joint*> mechanical;
+    for(auto* body:members)for(uint32_t i=0;i<body->getJointCount();++i)mechanical.insert(&body->getJoint(i));
     std::set<PhysicsConstraint*> joints;
     for (auto* b:members) for (auto* j:b->mConstraints) joints.insert(j);
     // A boundary angular constraint relates two different coordinate policies.
@@ -325,6 +333,9 @@ void AnimationPhysicsRig::reflect(const AnimationTransform& root, bool flipX, bo
         }
         j->mAnchorsDirty=true; // Discard the solver's impulses for the old frame.
     }
+    if(sign<0)for(auto* joint:mechanical)
+        if(included.count(&joint->getBodyA()) && included.count(&joint->getBodyB()))
+            joint->reflectFrozenBodyFrame();
     for(size_t i=0;i<mControl->bodies.size();++i) {
         auto& entry=mControl->bodies[i];if(!entry.attached)continue;
         mStorage->scales[i].first*=sx;mStorage->scales[i].second*=sy;
@@ -348,7 +359,7 @@ void AnimationPhysicsRig::reflect(const AnimationTransform& root, bool flipX, bo
     control.anchor.scaleX*=sx;control.anchor.scaleY*=sy;
     control.published=root;control.published.scaleX*=sx;control.published.scaleY*=sy;
 }
-void AnimationPhysicsRig::frameChanged(const AnimationTransform& root) {
+void RigPhysicsRig::frameChanged(const AnimationTransform& root) {
     if(!mControl)return;
     auto& control=*mControl;
     if(!control.hasAnchor){control.anchor=control.published=root;control.hasAnchor=true;return;}
@@ -359,7 +370,7 @@ void AnimationPhysicsRig::frameChanged(const AnimationTransform& root) {
     control.anchor.rotation+=root.rotation-control.published.rotation;
     control.published=root;
 }
-void AnimationPhysicsRig::prepareControls(const AnimationPose& pose,const AnimationTransform& root,double seconds) {
+void RigPhysicsRig::prepareControls(const AnimationPose& pose,const AnimationTransform& root,double seconds) {
     if(!mControl) { // Standalone definition adapter, without Sprite-owned PhysicsBodies.
         for(uint32_t i=0;i<mDefinition.bodies.size();++i)if(cpBodyGetType(body(i))==CP_BODY_TYPE_KINEMATIC) {
             const auto target=targetFrame(i,pose,root);auto* b=body(i);const auto p=cpBodyGetPosition(b);
@@ -374,12 +385,12 @@ void AnimationPhysicsRig::prepareControls(const AnimationPose& pose,const Animat
     for(uint32_t i=0;i<control.bodies.size();++i)frames.push_back(targetFrame(i,pose,control.anchor));
     for(auto i:control.order) {
         auto& entry=control.bodies[i];auto& b=*entry.body;
-        if(!entry.attached || entry.mode==animationPhysics_Dynamic)continue;
+        if(!entry.attached || entry.mode==rigPhysics_Dynamic)continue;
         auto target=frames[i];auto state=b.getState();PhysicsBodyState parentState;
         if(entry.parent>=0){parentState=control.bodies[entry.parent].body->getState();target=relativePhysicalFrame(frames[entry.parent],target);}
         auto current=physicalStateFrame(state);
         if(entry.parent>=0)current=relativePhysicalFrame(physicalStateFrame(parentState),current);
-        const auto settings=entry.settings.value_or(AnimationPhysicsDriveSettings{});
+        const auto settings=entry.settings.value_or(RigPhysicsDriveSettings{});
         if(!entry.routeReady) {
             entry.routeOffset=physicalRoute(target.rotation,current.rotation,settings.direction)-target.rotation;
             entry.routeDirection=settings.direction;
@@ -411,11 +422,11 @@ void AnimationPhysicsRig::prepareControls(const AnimationPose& pose,const Animat
         // animation world pose. Equal/opposite actuation preserves free-fall motion.
         if(entry.parent>=0) {
             const auto& parent=control.bodies[entry.parent];
-            const auto frame=entry.mode==animationPhysics_Kinematic && parent.mode==animationPhysics_Kinematic ? parent.target : physicalStateFrame(parentState);
+            const auto frame=entry.mode==rigPhysics_Kinematic && parent.mode==rigPhysics_Kinematic ? parent.target : physicalStateFrame(parentState);
             target=AnimationTransform::compose(frame,target);
         }
         entry.target=target;
-        if(entry.mode==animationPhysics_Kinematic) {
+        if(entry.mode==rigPhysics_Kinematic) {
             cpBodySetVelocity(body(i),seconds>0?cpv((target.x-state.x)/seconds,(target.y-state.y)/seconds):cpvzero);
             cpBodySetAngularVelocity(body(i),seconds>0?(target.rotation-state.rotation)/seconds:0);
             continue;
@@ -504,13 +515,14 @@ void AnimationPhysicsRig::prepareControls(const AnimationPose& pose,const Animat
         if(!active&&cpSpaceContainsConstraint(mStorage->space,joint))cpSpaceRemoveConstraint(mStorage->space,joint);
     }
 }
-std::vector<AnimationPhysicsRecovery> AnimationPhysicsRig::finishStep(const AnimationPose&,const AnimationTransform&) {
-    std::vector<AnimationPhysicsRecovery> completed;
+std::vector<RigPhysicsRecovery> RigPhysicsRig::finishStep(const AnimationPose&,const AnimationTransform&) {
+    detail::RigProfile::Scope profile(detail::RigProfile::RigFinish);
+    std::vector<RigPhysicsRecovery> completed;
     if(!mControl)return completed;
     for(uint32_t i=0;i<mControl->bodies.size();++i) {
         auto& entry=mControl->bodies[i];
         if(!entry.attached)continue;
-        if(entry.mode==animationPhysics_Driven) {
+        if(entry.mode==rigPhysics_Driven) {
             auto target=entry.localTarget;
             if(entry.parent>=0)target=AnimationTransform::compose(physicalStateFrame(mControl->bodies[entry.parent].body->getState()),target);
             auto& drive=entry.body->mDrive;drive.x=target.x;drive.y=target.y;drive.rotation=target.rotation;
@@ -518,7 +530,7 @@ std::vector<AnimationPhysicsRecovery> AnimationPhysicsRig::finishStep(const Anim
                 drive.torque=reinterpret_cast<cpSimpleMotor*>(entry.recoveryMotor)->jAcc/entry.motorSeconds;
         }
         if(!entry.recovering||entry.elapsed<entry.duration)continue;
-        if(entry.destination==animationPhysics_Kinematic) {
+        if(entry.destination==rigPhysics_Kinematic) {
             // A child can already match its relative pose while its ancestor is
             // still returning through world space. Keep it physical until that
             // ancestor settles: a kinematic child otherwise imposes an infinite
@@ -527,11 +539,17 @@ std::vector<AnimationPhysicsRecovery> AnimationPhysicsRig::finishStep(const Anim
             bool waiting=false;
             for(auto parent=entry.parent;parent>=0;parent=mControl->bodies[parent].parent)
                 if(mControl->bodies[parent].recovering){waiting=true;break;}
-            if(waiting)continue;
+            if(waiting){detail::RigProfile::add(detail::RigProfile::RecoveryParentWaits);continue;}
         }
         auto actual=physicalStateFrame(entry.body->getState());
         if(entry.parent>=0)actual=relativePhysicalFrame(physicalStateFrame(mControl->bodies[entry.parent].body->getState()),actual);
         const double tolerance=std::max(1e-6,mDefinition.bodies[i].length*1e-3);
+        if(detail::RigProfile::enabled()) {
+            detail::RigProfile::add(detail::RigProfile::RecoverySamples);
+            const double position=std::hypot(actual.x-entry.desired.x,actual.y-entry.desired.y)/tolerance;
+            detail::RigProfile::maximum(detail::RigProfile::RecoveryPositionRatioPpm,std::uint64_t(std::min(1e18,position*1e6)));
+            detail::RigProfile::maximum(detail::RigProfile::RecoveryAngleMicrorad,std::uint64_t(std::min(1e18,std::abs(actual.rotation-entry.desired.rotation)*1e6)));
+        }
         if(std::hypot(actual.x-entry.desired.x,actual.y-entry.desired.y)>tolerance||std::abs(actual.rotation-entry.desired.rotation)>1e-3)continue;
         entry.recovering=false;configureMode(i,entry.destination);
     }
@@ -543,7 +561,7 @@ std::vector<AnimationPhysicsRecovery> AnimationPhysicsRig::finishStep(const Anim
     return completed;
 }
 
-bool AnimationPhysicsRig::resizeBone(AnimationBoneId bone,double widthFactor,double heightFactor) {
+bool RigPhysicsRig::resizeBone(AnimationBoneId bone,double widthFactor,double heightFactor) {
     if(!mControl || cpSpaceIsLocked(mStorage->space))return false;
     if(!std::isfinite(widthFactor)||!std::isfinite(heightFactor)||widthFactor<0||heightFactor<0)throw std::invalid_argument("Invalid physical bone dimensions");
     const auto found=std::find_if(mDefinition.bodies.begin(),mDefinition.bodies.end(),[bone](const auto& body){return body.bone==bone;});

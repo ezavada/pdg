@@ -1,5 +1,620 @@
 [
   {
+    "class": "IKTarget",
+    "name": "setSpace",
+    "params": [
+      {
+        "type": "int",
+        "name": "space",
+        "default": ""
+      }
+    ],
+    "guards": []
+  },
+  {
+    "class": "IKTarget",
+    "name": "clearTarget",
+    "params": [
+      {
+        "type": "double",
+        "name": "recoverySeconds",
+        "default": ".5"
+      }
+    ],
+    "guards": []
+  },
+  {
+    "class": "IKTarget",
+    "name": "setPhysicsMode",
+    "params": [
+      {
+        "type": "int",
+        "name": "mode",
+        "default": ""
+      },
+      {
+        "type": "double",
+        "name": "recoverySeconds",
+        "default": "0"
+      }
+    ],
+    "guards": []
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "setSound",
+    "params": [
+      {
+        "type": "Sound*",
+        "name": "sound",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "setGroup",
+    "params": [
+      {
+        "type": "SoundGroup*",
+        "name": "group",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "setScene",
+    "params": [
+      {
+        "type": "Scene*",
+        "name": "scene",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "setClock",
+    "params": [
+      {
+        "type": "SoundClock",
+        "name": "clock",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "setPausePolicy",
+    "params": [
+      {
+        "type": "SoundPausePolicy",
+        "name": "policy",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "setLooping",
+    "params": [
+      {
+        "type": "bool",
+        "name": "looping",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "setPlaybackRange",
+    "params": [
+      {
+        "type": "double",
+        "name": "fromSeconds",
+        "default": "0"
+      },
+      {
+        "type": "double",
+        "name": "lengthSeconds",
+        "default": "-1"
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "skip",
+    "params": [
+      {
+        "type": "double",
+        "name": "deltaSeconds",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "skipTo",
+    "params": [
+      {
+        "type": "double",
+        "name": "positionSeconds",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "start",
+    "params": [],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "stop",
+    "params": [],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "pause",
+    "params": [],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "resume",
+    "params": [],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "setVolume",
+    "params": [
+      {
+        "type": "float",
+        "name": "volume",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "fadeTo",
+    "params": [
+      {
+        "type": "float",
+        "name": "volume",
+        "default": ""
+      },
+      {
+        "type": "double",
+        "name": "durationSeconds",
+        "default": ""
+      },
+      {
+        "type": "EasingFunc",
+        "name": "easing",
+        "default": "linearTween"
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "fadeBy",
+    "params": [
+      {
+        "type": "float",
+        "name": "delta",
+        "default": ""
+      },
+      {
+        "type": "double",
+        "name": "durationSeconds",
+        "default": ""
+      },
+      {
+        "type": "EasingFunc",
+        "name": "easing",
+        "default": "linearTween"
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "fadeIn",
+    "params": [
+      {
+        "type": "double",
+        "name": "durationSeconds",
+        "default": ""
+      },
+      {
+        "type": "EasingFunc",
+        "name": "easing",
+        "default": "linearTween"
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "fadeOut",
+    "params": [
+      {
+        "type": "double",
+        "name": "durationSeconds",
+        "default": ""
+      },
+      {
+        "type": "EasingFunc",
+        "name": "easing",
+        "default": "linearTween"
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "setPitch",
+    "params": [
+      {
+        "type": "float",
+        "name": "octaves",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "changePitch",
+    "params": [
+      {
+        "type": "float",
+        "name": "octaves",
+        "default": ""
+      },
+      {
+        "type": "double",
+        "name": "durationSeconds",
+        "default": ""
+      },
+      {
+        "type": "EasingFunc",
+        "name": "easing",
+        "default": "easeInOutQuad"
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "setPlaybackRate",
+    "params": [
+      {
+        "type": "float",
+        "name": "rate",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "setFollowAnimClock",
+    "params": [
+      {
+        "type": "bool",
+        "name": "follow",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "setPan",
+    "params": [
+      {
+        "type": "float",
+        "name": "pan",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "changePan",
+    "params": [
+      {
+        "type": "float",
+        "name": "pan",
+        "default": ""
+      },
+      {
+        "type": "double",
+        "name": "durationSeconds",
+        "default": ""
+      },
+      {
+        "type": "EasingFunc",
+        "name": "easing",
+        "default": "linearTween"
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "setSpatialMode",
+    "params": [
+      {
+        "type": "SoundSpatialMode",
+        "name": "mode",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "setAutomaticSpatialEffects",
+    "params": [
+      {
+        "type": "bool",
+        "name": "distanceGain",
+        "default": "true"
+      },
+      {
+        "type": "bool",
+        "name": "pan",
+        "default": "true"
+      },
+      {
+        "type": "bool",
+        "name": "doppler",
+        "default": "true"
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "resetMotionHistory",
+    "params": [],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "detach",
+    "params": [
+      {
+        "type": "bool",
+        "name": "finishOneShot",
+        "default": "false"
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundEmitter",
+    "name": "importDefinition",
+    "params": [
+      {
+        "type": "const std::string&",
+        "name": "json",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundGroup",
+    "name": "setParent",
+    "params": [
+      {
+        "type": "SoundGroup*",
+        "name": "parent",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundGroup",
+    "name": "setVolume",
+    "params": [
+      {
+        "type": "float",
+        "name": "volume",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundGroup",
+    "name": "setMute",
+    "params": [
+      {
+        "type": "bool",
+        "name": "muted",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundGroup",
+    "name": "pause",
+    "params": [],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundGroup",
+    "name": "resume",
+    "params": [],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundGroup",
+    "name": "stop",
+    "params": [],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundGroup",
+    "name": "fadeTo",
+    "params": [
+      {
+        "type": "float",
+        "name": "volume",
+        "default": ""
+      },
+      {
+        "type": "double",
+        "name": "durationSeconds",
+        "default": ""
+      },
+      {
+        "type": "EasingFunc",
+        "name": "easing",
+        "default": "linearTween"
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundGroup",
+    "name": "fadeBy",
+    "params": [
+      {
+        "type": "float",
+        "name": "delta",
+        "default": ""
+      },
+      {
+        "type": "double",
+        "name": "durationSeconds",
+        "default": ""
+      },
+      {
+        "type": "EasingFunc",
+        "name": "easing",
+        "default": "linearTween"
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
+    "class": "SoundGroup",
+    "name": "setClock",
+    "params": [
+      {
+        "type": "SoundClock",
+        "name": "clock",
+        "default": ""
+      },
+      {
+        "type": "Scene*",
+        "name": "scene",
+        "default": "nullptr"
+      }
+    ],
+    "guards": [
+      "#ifndef PDG_NO_SOUND"
+    ]
+  },
+  {
     "class": "Bone",
     "name": "diminish",
     "params": [
@@ -25,7 +640,82 @@
   },
   {
     "class": "Bone",
-    "name": "setIKLimits",
+    "name": "setTwistChain",
+    "params": [
+      {
+        "type": "double",
+        "name": "weight",
+        "default": "1"
+      },
+      {
+        "type": "double",
+        "name": "stiffness",
+        "default": "1"
+      }
+    ],
+    "guards": [
+      "#ifdef PDG_SPRITER_SUPPORT"
+    ]
+  },
+  {
+    "class": "Bone",
+    "name": "clearTwistChain",
+    "params": [],
+    "guards": [
+      "#ifdef PDG_SPRITER_SUPPORT"
+    ]
+  },
+  {
+    "class": "Bone",
+    "name": "twistTo",
+    "params": [
+      {
+        "type": "float",
+        "name": "radians",
+        "default": ""
+      },
+      {
+        "type": "double",
+        "name": "seconds",
+        "default": "0"
+      },
+      {
+        "type": "EasingFunc",
+        "name": "easing",
+        "default": "easeInOutQuad"
+      }
+    ],
+    "guards": [
+      "#ifdef PDG_SPRITER_SUPPORT"
+    ]
+  },
+  {
+    "class": "Bone",
+    "name": "twistBy",
+    "params": [
+      {
+        "type": "float",
+        "name": "radians",
+        "default": ""
+      },
+      {
+        "type": "double",
+        "name": "seconds",
+        "default": "0"
+      },
+      {
+        "type": "EasingFunc",
+        "name": "easing",
+        "default": "easeInOutQuad"
+      }
+    ],
+    "guards": [
+      "#ifdef PDG_SPRITER_SUPPORT"
+    ]
+  },
+  {
+    "class": "Bone",
+    "name": "setTwistLimits",
     "params": [
       {
         "type": "double",
@@ -44,11 +734,19 @@
   },
   {
     "class": "Bone",
-    "name": "setIKLimits",
+    "name": "clearTwistLimits",
+    "params": [],
+    "guards": [
+      "#ifdef PDG_SPRITER_SUPPORT"
+    ]
+  },
+  {
+    "class": "Bone",
+    "name": "setTwistBreakTorque",
     "params": [
       {
-        "type": "PhysicsConstraint&",
-        "name": "constraint",
+        "type": "double",
+        "name": "torque",
         "default": ""
       }
     ],
@@ -58,7 +756,21 @@
   },
   {
     "class": "Bone",
-    "name": "clearIKLimits",
+    "name": "applyTwistTorque",
+    "params": [
+      {
+        "type": "double",
+        "name": "torque",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifdef PDG_SPRITER_SUPPORT"
+    ]
+  },
+  {
+    "class": "Bone",
+    "name": "resetTwistBreak",
     "params": [],
     "guards": [
       "#ifdef PDG_SPRITER_SUPPORT"
@@ -260,6 +972,18 @@
     "class": "Camera",
     "name": "hide",
     "params": [],
+    "guards": []
+  },
+  {
+    "class": "Camera",
+    "name": "setInputEnabled",
+    "params": [
+      {
+        "type": "bool",
+        "name": "enabled",
+        "default": ""
+      }
+    ],
     "guards": []
   },
   {
@@ -474,6 +1198,23 @@
   },
   {
     "class": "Sprite",
+    "name": "setCameraFacing",
+    "params": [
+      {
+        "type": "double",
+        "name": "yaw",
+        "default": ""
+      },
+      {
+        "type": "double",
+        "name": "pitch",
+        "default": ""
+      }
+    ],
+    "guards": []
+  },
+  {
+    "class": "Sprite",
     "name": "setFrame",
     "params": [
       {
@@ -510,7 +1251,7 @@
   },
   {
     "class": "Sprite",
-    "name": "setupPhysicsFromAnimationRig",
+    "name": "setupRigPhysics",
     "params": [
       {
         "type": "double",
@@ -529,7 +1270,7 @@
   },
   {
     "class": "Sprite",
-    "name": "attachAnimationPhysicsPart",
+    "name": "attachRigPhysicsPart",
     "params": [
       {
         "type": "Part*",
@@ -548,7 +1289,7 @@
   },
   {
     "class": "Sprite",
-    "name": "detachAnimationPhysicsPart",
+    "name": "detachRigPhysicsPart",
     "params": [
       {
         "type": "Part*",
@@ -567,7 +1308,7 @@
   },
   {
     "class": "Sprite",
-    "name": "setAnimationPhysicsRoot",
+    "name": "setRigPhysicsRoot",
     "params": [
       {
         "type": "AnimationBoneId",
@@ -581,7 +1322,7 @@
   },
   {
     "class": "Sprite",
-    "name": "setAnimationPhysicsRoot",
+    "name": "setRigPhysicsRoot",
     "params": [
       {
         "type": "const char*",
@@ -595,7 +1336,7 @@
   },
   {
     "class": "Sprite",
-    "name": "clearAnimationPhysicsRoot",
+    "name": "clearRigPhysicsRoot",
     "params": [],
     "guards": [
       "#ifdef PDG_SPRITER_SUPPORT"
@@ -603,7 +1344,21 @@
   },
   {
     "class": "Sprite",
-    "name": "setAnimationPhysicsMode",
+    "name": "setRigPhysicsRootMode",
+    "params": [
+      {
+        "type": "int",
+        "name": "mode",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifdef PDG_SPRITER_SUPPORT"
+    ]
+  },
+  {
+    "class": "Sprite",
+    "name": "setRigPhysicsMode",
     "params": [
       {
         "type": "int",
@@ -627,7 +1382,7 @@
   },
   {
     "class": "Sprite",
-    "name": "setAnimationPhysicsMode",
+    "name": "setRigPhysicsMode",
     "params": [
       {
         "type": "int",
@@ -661,7 +1416,7 @@
   },
   {
     "class": "Sprite",
-    "name": "setAnimationPhysicsMode",
+    "name": "setRigPhysicsMode",
     "params": [
       {
         "type": "int",
@@ -695,10 +1450,10 @@
   },
   {
     "class": "Sprite",
-    "name": "setAnimationPhysicsDriveSettings",
+    "name": "setRigPhysicsDriveSettings",
     "params": [
       {
-        "type": "const AnimationPhysicsDriveSettings&",
+        "type": "const RigPhysicsDriveSettings&",
         "name": "settings",
         "default": ""
       }
@@ -709,10 +1464,10 @@
   },
   {
     "class": "Sprite",
-    "name": "setAnimationPhysicsDriveSettings",
+    "name": "setRigPhysicsDriveSettings",
     "params": [
       {
-        "type": "const AnimationPhysicsDriveSettings&",
+        "type": "const RigPhysicsDriveSettings&",
         "name": "settings",
         "default": ""
       },
@@ -733,15 +1488,159 @@
   },
   {
     "class": "Sprite",
-    "name": "setAnimationPhysicsDriveSettings",
+    "name": "setRigPhysicsDriveSettings",
     "params": [
       {
-        "type": "const AnimationPhysicsDriveSettings&",
+        "type": "const RigPhysicsDriveSettings&",
         "name": "settings",
         "default": ""
       },
       {
         "type": "const char*",
+        "name": "bone",
+        "default": ""
+      },
+      {
+        "type": "bool",
+        "name": "includeDescendants",
+        "default": "false"
+      }
+    ],
+    "guards": [
+      "#ifdef PDG_SPRITER_SUPPORT"
+    ]
+  },
+  {
+    "class": "Sprite",
+    "name": "setRigPhysicsRoot",
+    "params": [
+      {
+        "type": "Bone*",
+        "name": "bone",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifdef PDG_SPRITER_SUPPORT"
+    ]
+  },
+  {
+    "class": "Sprite",
+    "name": "setRigPhysicsRoot",
+    "params": [
+      {
+        "type": "Part*",
+        "name": "bone",
+        "default": ""
+      }
+    ],
+    "guards": [
+      "#ifdef PDG_SPRITER_SUPPORT"
+    ]
+  },
+  {
+    "class": "Sprite",
+    "name": "setRigPhysicsMode",
+    "params": [
+      {
+        "type": "int",
+        "name": "mode",
+        "default": ""
+      },
+      {
+        "type": "Bone*",
+        "name": "bone",
+        "default": ""
+      },
+      {
+        "type": "bool",
+        "name": "includeDescendants",
+        "default": "false"
+      },
+      {
+        "type": "double",
+        "name": "recoveryTime",
+        "default": "0.5"
+      },
+      {
+        "type": "int",
+        "name": "direction",
+        "default": "rotationDirection_AsSpecified"
+      }
+    ],
+    "guards": [
+      "#ifdef PDG_SPRITER_SUPPORT"
+    ]
+  },
+  {
+    "class": "Sprite",
+    "name": "setRigPhysicsMode",
+    "params": [
+      {
+        "type": "int",
+        "name": "mode",
+        "default": ""
+      },
+      {
+        "type": "Part*",
+        "name": "bone",
+        "default": ""
+      },
+      {
+        "type": "bool",
+        "name": "includeDescendants",
+        "default": "false"
+      },
+      {
+        "type": "double",
+        "name": "recoveryTime",
+        "default": "0.5"
+      },
+      {
+        "type": "int",
+        "name": "direction",
+        "default": "rotationDirection_AsSpecified"
+      }
+    ],
+    "guards": [
+      "#ifdef PDG_SPRITER_SUPPORT"
+    ]
+  },
+  {
+    "class": "Sprite",
+    "name": "setRigPhysicsDriveSettings",
+    "params": [
+      {
+        "type": "const RigPhysicsDriveSettings&",
+        "name": "settings",
+        "default": ""
+      },
+      {
+        "type": "Bone*",
+        "name": "bone",
+        "default": ""
+      },
+      {
+        "type": "bool",
+        "name": "includeDescendants",
+        "default": "false"
+      }
+    ],
+    "guards": [
+      "#ifdef PDG_SPRITER_SUPPORT"
+    ]
+  },
+  {
+    "class": "Sprite",
+    "name": "setRigPhysicsDriveSettings",
+    "params": [
+      {
+        "type": "const RigPhysicsDriveSettings&",
+        "name": "settings",
+        "default": ""
+      },
+      {
+        "type": "Part*",
         "name": "bone",
         "default": ""
       },
@@ -958,13 +1857,49 @@
   },
   {
     "class": "Part",
+    "name": "bindToBone",
+    "params": [
+      {
+        "type": "Bone*",
+        "name": "bone",
+        "default": ""
+      }
+    ],
+    "guards": []
+  },
+  {
+    "class": "Part",
+    "name": "bindToBone",
+    "params": [
+      {
+        "type": "Part*",
+        "name": "part",
+        "default": ""
+      }
+    ],
+    "guards": []
+  },
+  {
+    "class": "Part",
+    "name": "bindToBone",
+    "params": [
+      {
+        "type": "int",
+        "name": "bone",
+        "default": ""
+      }
+    ],
+    "guards": []
+  },
+  {
+    "class": "Part",
     "name": "unbindFromBone",
     "params": [],
     "guards": []
   },
   {
     "class": "Part",
-    "name": "bindToAnimationBinding",
+    "name": "bindToRigObject",
     "params": [
       {
         "type": "const std::string&",
@@ -976,7 +1911,7 @@
   },
   {
     "class": "Part",
-    "name": "bindToAnimationSocket",
+    "name": "bindToSocket",
     "params": [
       {
         "type": "const std::string&",
@@ -1019,141 +1954,6 @@
     "class": "Part",
     "name": "clearContent",
     "params": [],
-    "guards": []
-  },
-  {
-    "class": "Part",
-    "name": "setIKTarget",
-    "params": [
-      {
-        "type": "Part*",
-        "name": "middle",
-        "default": ""
-      },
-      {
-        "type": "Part*",
-        "name": "tip",
-        "default": ""
-      },
-      {
-        "type": "const Point&",
-        "name": "target",
-        "default": ""
-      },
-      {
-        "type": "int",
-        "name": "space",
-        "default": "partSpace_World"
-      },
-      {
-        "type": "int",
-        "name": "bendDirection",
-        "default": "1"
-      },
-      {
-        "type": "double",
-        "name": "influence",
-        "default": "1"
-      }
-    ],
-    "guards": []
-  },
-  {
-    "class": "Part",
-    "name": "clearIKTarget",
-    "params": [],
-    "guards": []
-  },
-  {
-    "class": "Part",
-    "name": "setIKLimits",
-    "params": [
-      {
-        "type": "double",
-        "name": "minAngle",
-        "default": ""
-      },
-      {
-        "type": "double",
-        "name": "maxAngle",
-        "default": ""
-      }
-    ],
-    "guards": []
-  },
-  {
-    "class": "Part",
-    "name": "setIKLimits",
-    "params": [
-      {
-        "type": "PhysicsConstraint&",
-        "name": "constraint",
-        "default": ""
-      }
-    ],
-    "guards": []
-  },
-  {
-    "class": "Part",
-    "name": "clearIKLimits",
-    "params": [],
-    "guards": []
-  },
-  {
-    "class": "Part",
-    "name": "setIKDriveTarget",
-    "params": [
-      {
-        "type": "Part*",
-        "name": "middle",
-        "default": ""
-      },
-      {
-        "type": "Part*",
-        "name": "tip",
-        "default": ""
-      },
-      {
-        "type": "const Point&",
-        "name": "target",
-        "default": ""
-      },
-      {
-        "type": "double",
-        "name": "maxForce",
-        "default": ""
-      },
-      {
-        "type": "double",
-        "name": "maxTorque",
-        "default": ""
-      },
-      {
-        "type": "int",
-        "name": "space",
-        "default": "partSpace_World"
-      },
-      {
-        "type": "int",
-        "name": "bendDirection",
-        "default": "1"
-      },
-      {
-        "type": "double",
-        "name": "influence",
-        "default": "1"
-      },
-      {
-        "type": "double",
-        "name": "frequency",
-        "default": "4"
-      },
-      {
-        "type": "double",
-        "name": "dampingRatio",
-        "default": "1"
-      }
-    ],
     "guards": []
   },
   {
@@ -1407,6 +2207,40 @@
     "class": "ParticleEmitter",
     "name": "stopEmitting",
     "params": [],
+    "guards": []
+  },
+  {
+    "class": "ElementController",
+    "name": "setPolygon",
+    "params": [
+      {
+        "type": "const Polygon&",
+        "name": "polygon",
+        "default": ""
+      }
+    ],
+    "guards": []
+  },
+  {
+    "class": "ElementController",
+    "name": "morph",
+    "params": [
+      {
+        "type": "const Polygon&",
+        "name": "target",
+        "default": ""
+      },
+      {
+        "type": "double",
+        "name": "seconds",
+        "default": ""
+      },
+      {
+        "type": "EasingFunc",
+        "name": "easing",
+        "default": "easeInOutQuad"
+      }
+    ],
     "guards": []
   },
   {

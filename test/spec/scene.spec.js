@@ -4,6 +4,56 @@ describe('Scene lifecycle and simulation time', function() {
     function layer(s, physical) { var l=s.createSpriteLayer();l.setUseChipmunkPhysics(!!physical);return l; }
     beforeEach(function() { scenes=[];detached=[]; });
     afterEach(function() { scenes.forEach(function(s){s.dispose();});detached.forEach(function(l){pdg.cleanupLayer(l);}); });
+    if (typeof process !== 'undefined' && typeof process._collectGarbage === 'function') {
+        function populateNativeLayers(s,count) {
+            for(var i=0;i<count;++i) {
+                var l=i%2 ? pdg.createTileLayer() : s.createSpriteLayer();
+                if(i%2)s.addLayer(l);
+                l.wrapperMarker='layer-'+i;
+            }
+        }
+        it('disposes native-owned layers after their script references are dropped and GC runs', function() {
+            var s=scene(),collected=false;
+            runs(function() {
+                populateNativeLayers(s,64);
+                setTimeout(function() {
+                    process._collectGarbage();collected=true;
+                },0);
+            });
+            waitsFor(function(){return collected;},'layer wrapper collection before disposal',2000);
+            runs(function() {
+                s.dispose();expect(s.isDisposed()).toBe(true);
+            });
+        });
+        it('retains native-owned layer wrappers through GC and invalidates them on disposal', function() {
+            var s=scene(),collected=false,count=64;
+            runs(function() {
+                // Return from this frame before collection so no layer wrapper
+                // remains on the JavaScript or conservative native stack.
+                populateNativeLayers(s,count);
+                setTimeout(function() {
+                    process._collectGarbage();process._collectGarbage();collected=true;
+                },0);
+            });
+            waitsFor(function(){return collected;},'layer wrapper collection',2000);
+            runs(function() {
+                var wrappers=[];
+                for(var i=0;i<count;++i) {
+                    var l=s.getLayer(i);wrappers.push(l);
+                    expect(l.wrapperMarker).toBe('layer-'+i);
+                    expect(l.isHidden()).toBe(false);
+                }
+                s.dispose();
+                wrappers.forEach(function(l,i) {
+                    expect(function(){l.isHidden();}).toThrow();
+                    if(i%2)expect(function(){l.getWorldSize();}).toThrow();
+                });
+                wrappers=null;
+                process._collectGarbage();
+                expect(s.isDisposed()).toBe(true);
+            });
+        });
+    }
     it('keeps HUD animation and timers running while gameplay freezes and resumes', function() {
         var game=scene(),ui=scene(),player=layer(game).createSprite(),hud=layer(ui).createSprite();
         player.setMovement(100,0);hud.setMovement(20,0);var ticks=0,uiTicks=0;

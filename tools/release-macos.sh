@@ -13,6 +13,7 @@ PDG_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 RELEASE_TAG=""
 OUTPUT_DIR="$PDG_ROOT/artifacts/release"
 FORCE_CONFIGURE=0
+BUILD_JOBS="${PDG_BUILD_JOBS:-6}"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -70,25 +71,27 @@ BUILD_DIR="$PLATFORM_BUILD_DIR/pdg"
 DEBUG_BUILD_DIR="$PLATFORM_BUILD_DIR/pdg-debug"
 
 if [[ $FORCE_CONFIGURE -eq 1 || ! -f "$BUILD_DIR/CMakeCache.txt" || ! -f "$PDG_ROOT/Makefile" ]]; then
-    "$PDG_ROOT/configure"
+    "$PDG_ROOT/configure" --graphics=on --sound=on --webtransport=on
 fi
 
 make -C "$PDG_ROOT" node
+cmake -DPDG_SCRIPT_RUNTIME=node -P "$PDG_ROOT/cmake/BuildEmbeddedJavaScript.cmake"
 
 # Reapply release/public settings explicitly because later CMake refreshes
 # retain the values from this cache.
 cmake -S "$PDG_ROOT" -B "$BUILD_DIR" \
     -DCMAKE_BUILD_TYPE=Release \
     -DBUILD_TESTING=ON \
+    -DPDG_BUILD_NATIVE_NETWORK=ON \
     -DCAN_BUILD_INTERFACES=OFF \
     -DCAN_BUILD_JSC_INTERFACES=OFF \
     -DPDG_NODE_OUT_DIR="$NODE_OUT_DIR" \
-    -DPDG_HEADLESS=OFF
+    -DPDG_HEADLESS=OFF \
+    -DPDG_SOUND=ON
 
-cmake --build "$PLATFORM_BUILD_DIR/glfw" --config Release --parallel
-cmake --build "$PLATFORM_BUILD_DIR/chipmunk" --config Release --parallel
-cmake --build "$BUILD_DIR" --config Release \
-    --target pdg pdg-app-view-utils-tests pdg-app-framework-tests --parallel
+cmake --build "$PLATFORM_BUILD_DIR/glfw" --config Release --parallel "$BUILD_JOBS"
+cmake --build "$PLATFORM_BUILD_DIR/chipmunk" --config Release --parallel "$BUILD_JOBS"
+cmake --build "$BUILD_DIR" --config Release --parallel "$BUILD_JOBS"
 
 PDG_APP="$BUILD_DIR/src/pdg.app"
 PDG_EXE="$PDG_APP/Contents/MacOS/pdg"
@@ -96,6 +99,11 @@ if [[ ! -x "$PDG_EXE" ]]; then
     echo "Expected release executable was not produced: $PDG_EXE" >&2
     exit 1
 fi
+
+# Use make's normal launch paths so native tests resolve relative resources
+# from their working directory rather than from inside the application bundle.
+ln -sfn "$PDG_EXE" "$PDG_ROOT/pdg"
+ln -sfn "$PDG_EXE" "$PDG_ROOT/test/pdg"
 
 ctest --test-dir "$BUILD_DIR" --build-config Release --output-on-failure
 PDG_NODE="$PDG_ROOT/tools/node"
@@ -107,19 +115,20 @@ if [[ ! -x "$PDG_NODE" || ! -f "$PDG_NPM_CLI" ]]; then
     echo "The locally built Node.js and its npm CLI are required to prepare the JavaScript tests." >&2
     exit 1
 fi
-if [[ ! -f "$PDG_ROOT/node_modules/jasmine-node/package.json" ||
-      ! -f "$PDG_ROOT/node_modules/node-gyp/package.json" ]]; then
+if [[ ! -f "$PDG_ROOT/node_modules/jasmine-node/package.json" ]] ||
+    ! "$PDG_NODE" -e 'process.exit(require(process.argv[1]).version === "13.1.0" ? 0 : 1)' \
+        "$PDG_ROOT/node_modules/node-gyp/package.json" >/dev/null 2>&1; then
     (
         cd "$PDG_ROOT"
         "$PDG_NODE" "$PDG_NPM_CLI" install --no-save --package-lock=false \
-            jasmine-node@1.16.0 node-gyp@11.3.0
+            jasmine-node@1.16.0 node-gyp@13.1.0
     )
 fi
 ln -sf "$PDG_NPM_CLI" "$PDG_ROOT/tools/npm"
 ln -sf "$PDG_ROOT/node_modules/node-gyp/bin/node-gyp.js" "$PDG_ROOT/tools/node-gyp"
 "$PDG_ROOT/tools/make-node-module.sh"
 "$PDG_ROOT/test/unit" --node
-"$PDG_ROOT/test/unit"
+PDG_EXECUTABLE="$PDG_ROOT/test/pdg" "$PDG_ROOT/test/unit"
 
 # Build a distinct unstripped Debug application with DEBUG logging enabled.
 cmake -S "$PDG_ROOT" -B "$DEBUG_BUILD_DIR" \
@@ -128,8 +137,9 @@ cmake -S "$PDG_ROOT" -B "$DEBUG_BUILD_DIR" \
     -DCAN_BUILD_INTERFACES=OFF \
     -DCAN_BUILD_JSC_INTERFACES=OFF \
     -DPDG_NODE_OUT_DIR="$NODE_OUT_DIR" \
-    -DPDG_HEADLESS=OFF
-cmake --build "$DEBUG_BUILD_DIR" --config Debug --target pdg --parallel
+    -DPDG_HEADLESS=OFF \
+    -DPDG_SOUND=ON
+cmake --build "$DEBUG_BUILD_DIR" --config Debug --target pdg --parallel "$BUILD_JOBS"
 
 PDG_DEBUG_APP="$DEBUG_BUILD_DIR/src/pdg.app"
 PDG_DEBUG_EXE="$PDG_DEBUG_APP/Contents/MacOS/pdg"
@@ -156,12 +166,19 @@ cmake -E rename \
     "$DEBUG_STAGE_DIR/pdg-debug.app/Contents/MacOS/pdg-debug"
 /usr/libexec/PlistBuddy -c "Set :CFBundleExecutable pdg-debug" \
     "$DEBUG_STAGE_DIR/pdg-debug.app/Contents/Info.plist"
+node "$PDG_ROOT/tools/typescript/build.js"
 for package_dir in "$STAGE_DIR" "$DEBUG_STAGE_DIR"; do
+    node "$PDG_ROOT/tools/typescript/stage.js" native "$package_dir"
     cmake -E copy "$PDG_ROOT/LICENSE" "$package_dir/LICENSE"
     cmake -E copy "$PDG_ROOT/README.md" "$package_dir/README.md"
     cmake -E copy "$PDG_ROOT/VERSION" "$package_dir/VERSION"
     notices_dir="$package_dir/THIRD_PARTY_LICENSES"
     cmake -E make_directory "$notices_dir"
+    cmake -E copy "$PDG_ROOT/deps/signalsmith-stretch/LICENSE.txt" "$notices_dir/signalsmith-stretch.txt"
+    cmake -E copy "$PDG_ROOT/deps/signalsmith-linear/LICENSE.txt" "$notices_dir/signalsmith-linear.txt"
+    cmake -E copy "$PDG_ROOT/deps/dr-libs/LICENSE" "$notices_dir/dr-libs.txt"
+    cmake -E copy "$PDG_ROOT/deps/nlohmann/LICENSE.MIT" "$notices_dir/nlohmann-json.txt"
+    cmake -E copy "$PDG_ROOT/src/sys/webtransport/THIRD_PARTY_NOTICES.txt" "$notices_dir/webtransport.txt"
     cmake -E copy "$PDG_ROOT/deps/chipmunk/LICENSE.txt" "$notices_dir/chipmunk.txt"
     cmake -E copy "$PDG_ROOT/deps/glfw/LICENSE.md" "$notices_dir/glfw.txt"
     cmake -E copy "$PDG_ROOT/deps/glm/copying.txt" "$notices_dir/glm.txt"
@@ -182,8 +199,8 @@ if command -v dsymutil >/dev/null 2>&1; then
 fi
 
 # Smoke-test both staged applications rather than their build-tree copies.
-"$STAGE_DIR/pdg.app/Contents/MacOS/pdg" "$PDG_ROOT/test/lib/test_exit.js"
-"$DEBUG_STAGE_DIR/pdg-debug.app/Contents/MacOS/pdg-debug" "$PDG_ROOT/test/lib/test_exit.js"
+"$STAGE_DIR/pdg.app/Contents/MacOS/pdg" "$PDG_ROOT/test/lib/release_runtime_smoke.js"
+"$DEBUG_STAGE_DIR/pdg-debug.app/Contents/MacOS/pdg-debug" "$PDG_ROOT/test/lib/release_runtime_smoke.js"
 
 cmake -E make_directory "$OUTPUT_DIR"
 cmake -E rm -f \

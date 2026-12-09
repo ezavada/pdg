@@ -46,7 +46,7 @@ const drawableId = sprite.addAnimationDrawable(artwork, {
 });
 
 // A later edit appears on the next draw; no new registration is needed.
-marker.setAttributes(new pdg.Attributes().fillColor('cyan'));
+marker.resetAttributes(new pdg.Attributes().fillColor('cyan'));
 
 // When the marker is no longer needed:
 // sprite.removeAnimationDrawable(drawableId);
@@ -59,7 +59,7 @@ marker.setAttributes(new pdg.Attributes().fillColor('cyan'));
 \anchor animation_drawable_options
 \par Drawing options (both overloads)
 Both overloads accept the following \c options fields. Only \c bone is always
-required. Use the numeric \c pdg constants for placement and stroke space;
+required. It accepts a bone name, ID, Bone or bound Part; see \ref rig_bone_references. Use the numeric \c pdg constants for placement and stroke space;
 strings such as \c "afterAll" or \c "local" are not accepted.
 
 See \ref pdg::AnimationDrawableOptions for the generated field types,

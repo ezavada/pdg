@@ -8,6 +8,4 @@ namespace pdg { /**
 
 Sets the max volume level for all sounds. Individual sounds can still be played at separate volume levels, but they are scaled to be within the level set by the Sound Manager
 
-\todo NOT IMPLEMENTED
-
 **/ }

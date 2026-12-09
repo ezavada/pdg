@@ -1,5 +1,14 @@
 void linkedPartIK() {
     using namespace pdg;
+    IKInput input; input.transforms.resize(4); input.transforms[1].x=10; input.transforms[2].x=8; input.transforms[3].x=6;
+    input.minimum={-3.141592653589793,-3.141592653589793,-3.141592653589793};input.maximum={3.141592653589793,3.141592653589793,3.141592653589793};
+    input.target=pdg::Point(13,9);input.options.maxIterations=256;input.options.tolerance=.001;
+    auto result=solverCCDIK(input);expect(result.rotations.size()==3,"CCD returns rotating joints only");
+    AnimationTransform frame=input.parent;
+    for(size_t i=0;i<input.transforms.size();++i){auto local=input.transforms[i];if(i<result.rotations.size())local.rotation=result.rotations[i];frame=AnimationTransform::compose(frame,local);}
+    expect(std::hypot(frame.x-13,frame.y-9)<.001,"CCD converges on reachable chain");
+    for(size_t i=0;i<3;++i){input.minimum[i]=0;input.maximum[i]=0;}
+    result=solverCCDIK(input);for(double angle:result.rotations)near(angle,0,"CCD obeys locked joint limits");
     Sprite sprite;
     auto* root=sprite.createPart("root"),*middle=sprite.createPart("middle"),*tip=sprite.createPart("tip");
     middle->setParentPart(root).setLocation(10,0);tip->setParentPart(middle).setLocation(8,0);
@@ -133,7 +142,7 @@ void drivenPartIK() {
         expect(rejected,"body mode changes require releasing the IK controller");
         auto tick=[&]{
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-            if(native)SpriteManager::getSingletonInstance()->stepAnimationPhysics(5);
+            if(native)SpriteManager::getSingletonInstance()->stepRigPhysics(5);
 #endif
             layer->animateLayer(5);
         };
@@ -209,4 +218,28 @@ void drivenPartIK() {
         expect(!root->getIKError().empty() && !a.isDriveEnabled() && !b.isDriveEnabled(),"body removal stops the whole controller safely");
         root->clearIKTarget();b.release();cleanupLayer(layer);
     }
+}
+
+void mechanicalPartIK() {
+    using namespace pdg;
+    Sprite source;
+    auto& parent=source.setupPhysicsBody();
+    auto* child=source.createPart("mechanical-child");child->setLocation(2,0);
+    auto& body=child->setupPhysicsBody();
+    auto& joint=parent.createJoint(body,JointAttributes().addPivot("hinge",PivotMotionAttributes().setLimits(-.4,.7)).setAnchorA(pdg::Point(2,0)));
+    child->setIKJoint(joint);
+    near(child->getIKMinAngle(),-.4,"mechanical hinge supplies IK minimum");
+    joint.updateAttributes(JointAttributes().setSegmentAttributes("hinge",PivotMotionAttributes().setLimits(-.2,.5)));
+    near(child->getIKMaxAngle(),.5,"mechanical IK follows committed tuning");
+    Serializer writer;writer.setResourceMode(serialization_Complete);
+    auto bytes=source.getSerializedSize(&writer);source.serialize(&writer);
+    expect(writer.getDataSize()==bytes+3,"mechanical graph snapshot sizing");
+    void* copy=std::malloc(writer.getDataSize());std::memcpy(copy,writer.getDataPtr(),writer.getDataSize());
+    Deserializer reader(copy,writer.getDataSize());Sprite restored;restored.deserialize(&reader);
+    auto* restoredChild=restored.findPart("mechanical-child");
+    expect(restored.physics.getJointCount()==1 && restoredChild->physics.getJointCount()==1,"mechanical graph restores shared handle");
+    near(restoredChild->getIKMaxAngle(),.5,"mechanical IK binding restored");
+    restored.physics.getJoint(0).updateAttributes(JointAttributes().setSegmentAttributes("hinge",PivotMotionAttributes().setLimits(-.1,.3)));
+    near(restoredChild->getIKMaxAngle(),.3,"restored IK retains joint identity");
+    child->clearIKLimits();expect(joint.isActive(),"clearing IK binding preserves physical joint");
 }

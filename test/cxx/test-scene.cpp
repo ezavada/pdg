@@ -1,4 +1,11 @@
+#include "../../src/sys/joint-solver-budget.h"
 #include "pdg/sys/scene.h"
+#include "pdg/sys/part.h"
+#include "pdg/sys/animatedattributes.h"
+#include "pdg/sys/drawing.h"
+#include "pdg/sys/inputmanager.h"
+#include "pdg/sys/eventmanager.h"
+#include "pdg/sys/layergroup.h"
 #include "pdg/sys/spritelayer.h"
 #include "pdg/sys/sprite.h"
 #include "pdg/sys/camera.h"
@@ -10,9 +17,12 @@
 #include "pdg/sys/image.h"
 #ifndef PDG_NO_GUI
 #include "image-opengl.h"
+#include "pdg/sys/port.h"
 #endif
 #include <cstring>
+#include <functional>
 #include "pdg-main.h"
+#include "spritemanager.h"
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
@@ -32,12 +42,35 @@ public:int count=0;
     bool handleEvent(pdg::EventEmitter*,long,void*) noexcept override{++count;return true;}
 };
 #include "scene-collision-query-tests.inc"
+#include "scene-camera-pointer-tests.inc"
+#include "scene-pointer-routing-tests.inc"
+}
+static pdg::detail::JointSolverBudget::Clock::time_point solverNow;
+static int solverClockReads=0;
+static auto solverClock()->pdg::detail::JointSolverBudget::Clock::time_point {++solverClockReads;return solverNow;}
+static void solverBudgetChecks() {
+    using namespace pdg::detail;using namespace std::chrono;
+    {
+        JointSolverBudget untimed(0,solverClock);JointSolverStep step;
+        check(!untimed.exhausted() && solverClockReads==0,"Deterministic solver mode never reads the clock");
+    }
+    JointSolverBudget frame(2,solverClock);
+    {JointSolverStep step;solverNow+=milliseconds(1);check(!frame.exhausted(),"First physics substep has budget remaining");}
+    {JointSolverStep step;solverNow+=milliseconds(2);check(frame.exhausted(),"Substeps share one frame budget");}
+    check(frame.spent==3,"Only physics-step time is charged");
+    {JointSolverBudget nested(10,solverClock);check(!jointSolverBudgetExhausted(),"Nested Scene update has an independent budget");}
+    check(jointSolverBudgetExhausted(),"Nested update restores its parent's budget");
 }
 int main(){
     using namespace pdg;
     try{
         check(main_initManagers()==0,"Initialize managers");
+        solverBudgetChecks();
         collisionQueryChecks();
+        cameraPointerChecks();
+#ifndef PDG_NO_GUI
+        pointerRoutingChecks();
+#endif
         Scene game,ui;game.setManual(true);ui.setManual(true);
         Scene::advanceAll();check(!game.isDisposed(),"Host pump preserves stack scene lifetime");
         auto* l=game.createSpriteLayer();auto* hud=ui.createSpriteLayer();
@@ -76,6 +109,49 @@ int main(){
         auto* oldWorld=pl->getSpace();physics.removeLayer(pl);check(pl->getSpace()!=oldWorld,"Detached layer has unstepped storage world");
         next.addLayer(pl);next.advance(.1);check(body->getLocation().x>x,"Transferred body resumes in destination scene");
 #endif
+#ifdef PDG_USE_CHIPMUNK_PHYSICS
+        Scene groupedSource,groupedDestination;groupedSource.setManual(true);groupedDestination.setManual(true);
+        auto* left=groupedSource.createSpriteLayer();auto* right=groupedSource.createSpriteLayer();auto* outside=groupedSource.createSpriteLayer();
+        for(auto* layer:{left,right,outside})layer->setUseChipmunkPhysics(true);
+        auto* sa=left->createSprite();auto* sb=right->createSprite();auto* sc=outside->createSprite();sb->setLocation(20,0);sc->setLocation(40,0);
+        auto* ba=static_cast<cpBody*>(sa->setupPhysicsBody().nativeBody());auto* bb=static_cast<cpBody*>(sb->setupPhysicsBody().nativeBody());auto* bc=static_cast<cpBody*>(sc->setupPhysicsBody().nativeBody());
+        auto* internalJoint=cpPinJointNew(ba,bb,cpvzero,cpvzero);auto* externalJoint=cpPinJointNew(bb,bc,cpvzero,cpvzero);auto* original=left->getSpace();cpSpaceAddConstraint(original,internalJoint);cpSpaceAddConstraint(original,externalJoint);
+        auto* terrain=groupedSource.createLayerGroup();terrain->addLayer(left);terrain->addLayer(right);
+        bool rejected=false;try{groupedSource.removeLayerGroup(terrain);}catch(const std::logic_error&){rejected=true;}
+        check(rejected&&groupedSource.getLayerCount()==3&&left->getSpace()==original,"Cross-group links reject transfer before mutation");
+        cpSpaceRemoveConstraint(original,externalJoint);cpConstraintFree(externalJoint);
+        groupedSource.removeLayerGroup(terrain);check(left->getSpace()==right->getSpace()&&left->getSpace()!=original,"Detached group shares isolated storage world");check(cpSpaceContainsConstraint(left->getSpace(),internalJoint),"Internal group joint survives detachment");
+        groupedDestination.addLayerGroup(terrain);terrain->release();check(left->getSpace()==right->getSpace()&&cpSpaceContainsConstraint(left->getSpace(),internalJoint),"Whole group joint survives scene adoption");
+        cpSpaceRemoveConstraint(left->getSpace(),internalJoint);cpConstraintFree(internalJoint);
+#endif
+        {
+            Scene budgetScene;check(budgetScene.getPhysicsSolverBudget()==0,"Scene solver timing is disabled by default");
+            budgetScene.setPhysicsSolverBudget(2.5);checkNear(budgetScene.getPhysicsSolverBudget(),2.5);
+            bool invalidBudget=false;try{budgetScene.setPhysicsSolverBudget(-1);}catch(const std::invalid_argument&){invalidBudget=true;}
+            check(invalidBudget && budgetScene.getPhysicsSolverBudget()==2.5,"Invalid solver budget preserves current setting");
+            Scene source,destination;source.setManual(true);destination.setManual(true);
+            auto* layer=source.createSpriteLayer();layer->setUseChipmunkPhysics(false);
+            auto* targetLayer=destination.createSpriteLayer();targetLayer->setUseChipmunkPhysics(false);
+            Animated<> value;value.moveTo(pdg::Point(10,0),1,linearTween);source.addAnimated(value);source.addAnimated(value);
+            source.advance(.2);checkNear(value.getLocation().x,2);
+            bool rejected=false;try{destination.addAnimated(value);}catch(const std::logic_error&){rejected=true;}
+            check(rejected,"Standalone object cannot use two Scene clocks");source.removeAnimated(value);
+            auto* troupe=layer->createTroupe();troupe->add(value);source.advance(.2);checkNear(value.getLocation().x,4);
+            auto* sprite=layer->createSprite();auto* part=sprite->createPart("gun");troupe->add(*part);
+            check(troupe->getNthMember(0)==&value,"Troupe preserves direct insertion order");
+            check(troupe->getNthMember(1)==part,"Troupe exposes concrete Part member");
+            check(!troupe->getNthMember(-1)&&!troupe->getNthMember(2),"Troupe invalid indices return null");
+            troupe->setLayer(targetLayer);check(sprite->getLayer()==targetLayer,"Part Troupe transfers its Sprite");
+            source.advance(.1);checkNear(value.getLocation().x,4);destination.advance(.1);checkNear(value.getLocation().x,5);
+            layer->addSprite(sprite);check(!troupe->contains(*part),"Independent Scene transfer removes Part membership");
+            AnimatedAttributes<> appearance;
+            auto drawing=std::unique_ptr<Drawing>(Drawing::create());
+            auto element=std::unique_ptr<ElementRef>(drawing->addRect(pdg::Rect(0,0,10,10),Attributes()));element->setLiveAttributes(appearance);part->setDrawing(*drawing);
+            appearance.moveTo(pdg::Point(10,0),1,linearTween);source.advance(.1);checkNear(appearance.getLocation().x,1);
+            auto* other=targetLayer->createSprite()->createPart("other");rejected=false;
+            try{other->setDrawing(*drawing);}catch(const std::logic_error&){rejected=true;}
+            check(rejected&&!other->hasContent(),"Conflicting Drawing attachment is atomic");
+        }
         std::cout<<"Scene lifecycle, timers, HUD, camera, fixed-step and physics checks passed\n";
         return 0;
     }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}

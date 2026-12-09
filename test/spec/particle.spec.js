@@ -8,9 +8,9 @@ describe('Particles and particle emitters', function() {
         const p=new pdg.Particle().setLifetime(0).setMovement(100,0);
         expect(p.hasTrail()).toBe(false);
         expect(p.setTrail({lifetime:.4,minDistance:0,sampleInterval:.01,maxPoints:8,color:'orange'})).toBe(p);
-        p.animate(.1);expect(p.getTrailPointCount()).toBe(8);
+        advanceTestAnimation(p,.1);expect(p.getTrailPointCount()).toBe(8);
         p.setLocation(500,100);expect(p.getTrailPointCount()).toBe(1);
-        p.animate(.1);expect(p.breakTrail()).toBe(p);expect(p.getTrailPointCount()).toBe(1);
+        advanceTestAnimation(p,.1);expect(p.breakTrail()).toBe(p);expect(p.getTrailPointCount()).toBe(1);
         expect(p.clearTrail()).toBe(p);expect(p.hasTrail()).toBe(false);
         [0xFF9900FF,new pdg.Color('orange')].forEach(function(color) {p.setTrail({color:color});});
         [{lifetime:0},{maxPoints:1},{maxPoints:2.5},{width:-1},{endOpacity:2},{sampleInterval:0},{breakDistance:Infinity},{minDistance:'2'},null].forEach(function(options) {
@@ -20,11 +20,11 @@ describe('Particles and particle emitters', function() {
     it('records ribbon options for compatible playback targets', function() {
         pdg.Animated.defineScript('particle-ribbon-spec').setTrail({width:3,color:'orange'}).endScript();
         const p=new pdg.Particle().setLifetime(0).playScript('particle-ribbon-spec');
-        p.animate(.01);expect(p.hasTrail()).toBe(true);
+        advanceTestAnimation(p,.01);expect(p.hasTrail()).toBe(true);
     });
     it('copies trail settings but never a template history', function() {
         withLayer(function(layer) {
-            const p=new pdg.Particle().setLifetime(0).setMovement(100,0).setTrail({minDistance:0});p.animate(.1);
+            const p=new pdg.Particle().setLifetime(0).setMovement(100,0).setTrail({minDistance:0});advanceTestAnimation(p,.1);
             layer.createParticleEmitter().setParticleTemplate(p).setLocation(300,200).emit(2);
             const a=layer.getNthParticle(0),b=layer.getNthParticle(1);
             expect(a.hasTrail()).toBe(true);expect(a.getTrailPointCount()).toBe(0);
@@ -68,7 +68,7 @@ describe('Particles and particle emitters', function() {
             expect(layer.getNthParticle(0)).toBe(replacement);
             layer.removeParticle(replacement);
             expect(replacement.getLayer()).toBe(null);
-            replacement.animate(.1);
+            advanceTestAnimation(replacement,.1);
             expect(replacement.isAlive()).toBe(true);
             replacement.delete();
         });
@@ -77,7 +77,7 @@ describe('Particles and particle emitters', function() {
         const p = new pdg.Particle();
         expect(p instanceof pdg.Particle).toBe(true);
         expect(p instanceof pdg.Sprite).toBe(false);
-        ['createPart','findPart','setSubsection','getAnimationRig','setupPhysicsFromAnimationRig','attachSprite'].forEach(function(name) {
+        ['createPart','findPart','setSubsection','getAnimationRig','setupRigPhysics','attachSprite'].forEach(function(name) {
             expect(p[name]).toBeUndefined();
         });
         expect(p.physics).toBe(pdg.PhysicsBody.NoPhysics);
@@ -85,18 +85,18 @@ describe('Particles and particle emitters', function() {
         expect(p.emitter).toBe(null);
         ['physics','collider','emitter'].forEach(function(name) { expect(function() { assign(p,name,null); }).toThrow(); });
         expect(p.setLocation(1,2).setMovement(4,0).setLifetime(0).fadeTo(0,1)).toBe(p);
-        p.animate(.5);
+        advanceTestAnimation(p,.5);
         expect(p.getLocation().x).toBeCloseTo(3,5);
         expect(p.getOpacity()).toBeCloseTo(.5,5);
         expect(p.getAge()).toBe(.5);
     });
     it('expires on simulation time and leaves retained objects valid', function() {
         const p = new pdg.Particle().setLifetime(.5).setMovement(4,0);
-        p.animate(2);
+        advanceTestAnimation(p,2);
         expect(p.isAlive()).toBe(false);
         expect(p.getAge()).toBe(.5);
         expect(p.getLocation().x).toBeCloseTo(2,5);
-        p.expire();p.animate(1);
+        p.expire();advanceTestAnimation(p,1);
         expect(p.getAge()).toBe(.5);
     });
     it('reuses existing physics and collider behavior', function() {
@@ -107,7 +107,7 @@ describe('Particles and particle emitters', function() {
         p.setupCollider().setCircle(1);
         expect(p.collider.getPhysicsBody()).toBe(body);
         expect(function() { p.moveBy(3,0,1); }).toThrow();
-        p.fadeTo(0,1);p.animate(.5);
+        p.fadeTo(0,1);advanceTestAnimation(p,.5);
         expect(p.getLocation().x).toBeCloseTo(5,5);
         expect(p.getRotation()).toBeCloseTo(1,5);
         expect(p.getOpacity()).toBeCloseTo(.5,5);
@@ -125,8 +125,8 @@ describe('Particles and particle emitters', function() {
             expect(a.getLayer()).toBe(layer);
             expect(a.getLifetime()).toBe(1);
             expect(a.getOpacity()).toBe(1);
-            expect(function() { a.animate(.1); }).toThrow();
-            layer.removeParticle(a);a.animate(.5);
+            expect(a.animate).toBeUndefined();
+            layer.removeParticle(a);advanceTestAnimation(a,.5);
             expect(a.getLocation().x).toBeCloseTo(105,5);
             expect(a.getOpacity()).toBeCloseTo(.5,5);
             expect(b.getAge()).toBe(0);
@@ -210,7 +210,7 @@ describe('Particles and particle emitters', function() {
         let event;
         const handler = new pdg.IEventHandler(function(e) { event=e;return true; });
         p.addHandler(handler,pdg.eventType_ParticleBreak);
-        body.setBreakAngularSpeed(1).setAngularVelocity(2);p.animate(.1);
+        body.setBreakAngularSpeed(1).setAngularVelocity(2);advanceTestAnimation(p,.1);
         expect(event.emitter).toBe(p);expect(event.body).toBe(body);
         expect(event.angularSpeed).toBe(2);expect(event.breakAngularSpeed).toBe(1);
         expect(event.referenceBody).toBe(null);
@@ -219,12 +219,12 @@ describe('Particles and particle emitters', function() {
     it('rebases independently copied relative script playback at emission', function() {
         const layer=pdg.createSpriteLayer();
         try {
-            const template=new pdg.Particle().setLifetime(0); template.batch().moveBy(10,0,1,pdg.linearTween).yoyo().endBatch().animate(.5);
+            const template=new pdg.Particle().setLifetime(0); advanceTestAnimation(template.batch().moveBy(10,0,1,pdg.linearTween).yoyo().endBatch(),.5);
             const emitter=layer.createParticleEmitter().setParticleTemplate(template).setLocation(100,200); emitter.emit(2);
             const first=layer.getNthParticle(0), second=layer.getNthParticle(1);
             layer.removeParticle(first);layer.removeParticle(second);
-            first.animate(.5); expect(first.getLocation().x).toBeCloseTo(105,5);expect(first.getLocation().y).toBeCloseTo(200,5);
-            first.animate(1);expect(first.getLocation().x).toBeCloseTo(95,5);expect(second.getLocation().x).toBeCloseTo(100,5);
+            advanceTestAnimation(first,.5); expect(first.getLocation().x).toBeCloseTo(105,5);expect(first.getLocation().y).toBeCloseTo(200,5);
+            advanceTestAnimation(first,1);expect(first.getLocation().x).toBeCloseTo(95,5);expect(second.getLocation().x).toBeCloseTo(100,5);
             expect(template.getLocation().x).toBeCloseTo(5,5);
         } finally {pdg.cleanupLayer(layer);}
     });

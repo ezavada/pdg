@@ -1,0 +1,131 @@
+name: Clean consumers
+on:
+  push:
+    branches: [pdg-1.3]
+    paths:
+      - .github/workflows/clean-consumers.yml
+      - test/release-consumers/**
+      - src/CMakeLists.txt
+      - tools/node-pdg/install.js
+  workflow_dispatch:
+    inputs:
+      sdk_runner:
+        description: All checks, or one source-consumer job without repeating runtime checks
+        required: true
+        default: all
+        type: choice
+        options: [all, windows-2022, ubuntu-24.04, ubuntu-24.04-arm]
+      windows_run:
+        description: Successful Release workflow run supplying Windows ZIPs
+        required: true
+        default: '47966330489'
+        type: string
+      linux_run:
+        description: Successful Release workflow run supplying Linux ZIPs
+        required: true
+        default: '47969103116'
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  sdk-node:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: ${{ fromJSON((!inputs.sdk_runner || inputs.sdk_runner == 'all') && '["windows-2022","ubuntu-24.04","ubuntu-24.04-arm"]' || format('["{0}"]', inputs.sdk_runner)) }}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Verify untouched source checkout
+        shell: bash
+        run: |
+          test -z "$(git status --porcelain)"
+          git submodule status
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install Windows compiler dependencies
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: choco install nasm --yes --no-progress
+      - name: Install Linux development dependencies
+        if: runner.os == 'Linux'
+        run: |
+          # Regional EC2 mirrors can stall package downloads on fresh runners.
+          # Keep Ubuntu's signing configuration and use its primary archive.
+          for source_file in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources /etc/apt/apt-mirrors.txt; do
+            if test -f "$source_file"; then
+              sudo sed -i -E 's|https?://[^/]+\.ec2\.archive\.ubuntu\.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' "$source_file"
+            fi
+          done
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends \
+            build-essential cmake pkg-config libatomic1 nasm libgl1-mesa-dev \
+            libglu1-mesa-dev libx11-dev libxcursor-dev libxi-dev libxinerama-dev \
+            libxrandr-dev libwayland-dev libxkbcommon-dev wayland-protocols \
+            libfreetype-dev libfontconfig-dev libjpeg-dev libasound2-dev libssl-dev \
+            zlib1g-dev libopenal-dev libavformat-dev libavcodec-dev libavutil-dev libswresample-dev
+      - name: Prepare pinned WebTransport sources for configuration
+        env:
+          PDG_WEBTRANSPORT_DESTINATION: ${{ github.workspace }}/build/webtransport/sources
+        run: node tools/node-pdg/prepare-webtransport.js
+      - name: Restore compiler dependency cache and configure fresh checkout
+        uses: ./.github/actions/node-build
+        with:
+          runner-image: ${{ matrix.runner }}
+      - name: Install source tarball and execute an independent Node and TypeScript application
+        run: node test/release-consumers/check.js node "${{ runner.temp }}/pdg-consumers/npm"
+      - name: Build and execute an external C++20 application
+        if: ${{ !cancelled() }}
+        run: node test/release-consumers/check.js cpp "${{ runner.temp }}/pdg-consumers/cpp"
+      - name: Upload packed source package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clean-node-${{ matrix.runner }}
+          path: ${{ runner.temp }}/pdg-consumers/npm/*.tgz
+          if-no-files-found: ignore
+  runtime:
+    if: github.event_name != 'workflow_dispatch' || inputs.sdk_runner == 'all'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2022
+            asset: windows-release-assets
+            source: windows_run
+            run: '47966330489'
+          - runner: ubuntu-24.04
+            asset: linux-x86_64-release-assets
+            source: linux_run
+            run: '47969103116'
+          - runner: ubuntu-24.04-arm
+            asset: linux-arm64-release-assets
+            source: linux_run
+            run: '47969103116'
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          run-id: ${{ inputs[matrix.source] || matrix.run }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/pdg-release-assets
+      - name: Verify ZIP checksums, extract packages and compile standalone TypeScript/MVC consumers
+        run: node test/release-consumers/check.js native-prepare "${{ runner.temp }}/pdg-runtime" "${{ runner.temp }}/pdg-release-assets"
+      - name: Execute Windows packages with system-only PATH and verify loaded DLL locations
+        if: runner.os == 'Windows'
+        run: node test/release-consumers/check.js native-windows "${{ runner.temp }}/pdg-runtime"
+      - name: Execute Linux packages in runtime-only Ubuntu containers
+        if: runner.os == 'Linux'
+        run: node test/release-consumers/check.js native-linux "${{ runner.temp }}/pdg-runtime"

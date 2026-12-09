@@ -1,8 +1,27 @@
 var searchData=
 [
-  ['jigglejointstate_0',['JiggleJointState',['../group___structured_data_types.html#structpdg_1_1_jiggle_joint_state',1,'pdg']]],
-  ['jiggleresult_1',['JiggleResult',['../group___structured_data_types.html#structpdg_1_1_jiggle_result',1,'pdg']]],
-  ['jigglestate_2',['JiggleState',['../group___structured_data_types.html#structpdg_1_1_jiggle_state',1,'pdg']]],
-  ['jiggletarget_3',['JiggleTarget',['../group___structured_data_types.html#structpdg_1_1_jiggle_target',1,'pdg']]],
-  ['jsonvalue_4',['JSONValue',['../group___structured_data_types.html#structpdg_1_1_j_s_o_n_value',1,'pdg']]]
+  ['jiggleattributes_0',['JiggleAttributes',['../classpdg_1_1_jiggle_attributes.html',1,'pdg']]],
+  ['joint_1',['Joint',['../classpdg_1_1_joint.html',1,'pdg']]],
+  ['jointattributes_2',['JointAttributes',['../classpdg_1_1_joint_attributes.html',1,'pdg']]],
+  ['jointbreakcallback_3',['JointBreakCallback',['../group___physics.html#structpdg_1_1_joint_break_callback',1,'pdg']]],
+  ['jointbreakinfo_4',['JointBreakInfo',['../group___structured_data_types.html#structpdg_1_1_joint_break_info',1,'pdg']]],
+  ['jointchainikresult_5',['JointChainIKResult',['../group___structured_data_types.html#structpdg_1_1_joint_chain_i_k_result',1,'pdg']]],
+  ['jointcoordinatesample_6',['JointCoordinateSample',['../group___structured_data_types.html#structpdg_1_1_joint_coordinate_sample',1,'pdg']]],
+  ['jointdiagnostics_7',['JointDiagnostics',['../group___structured_data_types.html#structpdg_1_1_joint_diagnostics',1,'pdg']]],
+  ['jointframe_8',['JointFrame',['../group___structured_data_types.html#structpdg_1_1_joint_frame',1,'pdg']]],
+  ['jointikchain_9',['JointIKChain',['../classpdg_1_1_joint_i_k_chain.html',1,'pdg']]],
+  ['jointiklist_10',['JointIKList',['../group___physics.html#structpdg_1_1_joint_i_k_list',1,'pdg']]],
+  ['jointikoptions_11',['JointIKOptions',['../group___structured_data_types.html#structpdg_1_1_joint_i_k_options',1,'pdg']]],
+  ['jointikreset_12',['JointIKReset',['../group___physics.html#structpdg_1_1_joint_i_k_reset',1,'pdg']]],
+  ['jointikselect_13',['JointIKSelect',['../group___physics.html#structpdg_1_1_joint_i_k_select',1,'pdg']]],
+  ['jointiksolverset_14',['JointIKSolverSet',['../group___structured_data_types.html#structpdg_1_1_joint_i_k_solver_set',1,'pdg']]],
+  ['jointiktarget_15',['JointIKTarget',['../group___structured_data_types.html#structpdg_1_1_joint_i_k_target',1,'pdg']]],
+  ['jointmotionattributes_16',['JointMotionAttributes',['../classpdg_1_1_joint_motion_attributes.html',1,'pdg']]],
+  ['jointresponsecallback_17',['JointResponseCallback',['../group___physics.html#structpdg_1_1_joint_response_callback',1,'pdg']]],
+  ['jointsegmentdefinition_18',['JointSegmentDefinition',['../group___structured_data_types.html#structpdg_1_1_joint_segment_definition',1,'pdg']]],
+  ['jointslotdefinition_19',['JointSlotDefinition',['../group___structured_data_types.html#structpdg_1_1_joint_slot_definition',1,'pdg']]],
+  ['jointsolverinfo_20',['JointSolverInfo',['../group___structured_data_types.html#structpdg_1_1_joint_solver_info',1,'pdg']]],
+  ['jointsolvers_21',['JointSolvers',['../classpdg_1_1_joint_solvers.html',1,'pdg']]],
+  ['jointstate_22',['JointState',['../group___structured_data_types.html#structpdg_1_1_joint_state',1,'pdg']]],
+  ['jsonvalue_23',['JSONValue',['../group___structured_data_types.html#structpdg_1_1_j_s_o_n_value',1,'pdg']]]
 ];

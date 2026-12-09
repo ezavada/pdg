@@ -276,7 +276,6 @@
 // @pdg-class {"name":"Particle","native_binding":{"browser":{"generate":true,"constructors":[{"types":[]}],"defaults":{"exceptions":"javascript","arguments":"idl"}}}}
 // @pdg-class {"name":"ParticleEmitter","native_binding":{"browser":{"generate":true,"constructors":[{"types":[]}],"defaults":{"exceptions":"javascript","arguments":"idl"}}}}
 // @pdg-class {"name":"PhysicsBody","native_binding":{"browser":{"generate":true,"defaults":{"exceptions":"javascript","arguments":"idl"}}}}
-// @pdg-class {"name":"PhysicsConstraint","native_binding":{"browser":{"generate":true,"defaults":{"exceptions":"javascript","arguments":"idl"}}}}
 // @pdg-class {"name":"AnimationScript","native_binding":{"browser":{"generate":true,"defaults":{"exceptions":"javascript","arguments":"idl"}}}}
 // Content methods are unavailable in headless native builds.
 // @pdg-member {"name":"Particle.setImage","native_binding":{"browser":{"guard":"!PDG_NO_GUI"}}}
@@ -292,3 +291,25 @@
 // @pdg-member {"name":"Scene.blockEvent","native_binding":{"browser":{"generate":false}}}
 // @pdg-member {"name":"Scene.unblockEvent","native_binding":{"browser":{"generate":false}}}
 // @pdg-member {"name":"Scene.createSpriteLayer","native_binding":{"adapter":"Scene.createSpriteLayer","allow_raw_pointers":true}}
+
+// @pdg-member {"name":"SpriteLayer.loadGridChunk","native_binding":{"adapter":"SpriteLayer.loadGridChunk","binding_name":"_loadGridChunk","browser":{"generate":true,"wrapper":true}}}
+
+// @pdg-member {"name":"SpriteLayer.loadGridRegion","native_binding":{"adapter":"SpriteLayer.loadGridRegion","binding_name":"_loadGridRegion","browser":{"generate":true,"wrapper":true}}}
+
+// @pdg-member {"name":"SpriteLayer.setGridAnimation","native_binding":{"adapter":"SpriteLayer.setGridAnimation","binding_name":"_setGridAnimation","browser":{"generate":true,"wrapper":true}}}
+
+// @pdg-member {"name":"SpriteLayer.setDrawTileCallback","native_binding":{"adapter":"SpriteLayer.setDrawTileCallback","binding_name":"_setDrawTileCallback","browser":{"generate":true,"wrapper":true}}}
+
+// @pdg-member {"name":"SpriteLayer.setPostDrawTileCallback","native_binding":{"adapter":"SpriteLayer.setPostDrawTileCallback","binding_name":"_setPostDrawTileCallback","browser":{"generate":true,"wrapper":true}}}
+
+// Optional indices are filled from the public METHOD_SIGNATURE metadata.
+// @pdg-member {"name":"Port.getCameraAt","native_binding":{"browser":{"wrapper":true}}}
+// @pdg-member {"name":"Port.getSpriteAt","native_binding":{"browser":{"wrapper":true}}}
+
+// @pdg-member {"name":"Bone.setTwistChain","native_binding":{"browser":{"wrapper":true}}}
+
+// @pdg-class {"name":"Joint","native_binding":{"browser":{"generate":true,"defaults":{"exceptions":"javascript","arguments":"idl"}}}}
+
+// @pdg-member {"name":"SpriteLayer._getChipmunkSpace","type":"function","native":true,"params":[],"returns":"object CpSpace","internal":true,"native_binding":{"symbol":"pdg::SpriteLayer::getSpace","browser":{"generate":true,"guard":"PDG_USE_CHIPMUNK_PHYSICS"}},"native_return_qualifiers":{"indirection":"pointer","const":false}}
+
+// @pdg-member {"name":"TileLayer._getChipmunkSpace","type":"function","native":true,"params":[],"returns":"object CpSpace","internal":true,"native_binding":{"symbol":"pdg::SpriteLayer::getSpace","browser":{"generate":true,"guard":"PDG_USE_CHIPMUNK_PHYSICS"}},"native_return_qualifiers":{"indirection":"pointer","const":false}}

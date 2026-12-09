@@ -1,4 +1,4 @@
-.TH "Troupe" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "Troupe" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -15,9 +15,6 @@ Inherits \fBAnimated\fP\&.
 
 .in +1c
 .ti -1c
-.RI "\fBTroupe\fP ()"
-.br
-.ti -1c
 .RI "\fBTroupe\fP \fBadd\fP (\fBAnimated\fP member)"
 .br
 .RI "Add a borrowed animation target or nested \fBTroupe\fP\&. "
@@ -31,19 +28,7 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBTroupe\fP \fBambientLight\fP (string colorName)"
 .br
 .ti -1c
-.RI "boolean \fBanimate\fP (number deltaSeconds)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBattachAnimationPhysicsPart\fP (\fBPart\fP part, \fBPart\fP parent=undefined)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBbindToAnimationBinding\fP (string name)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBbindToAnimationSocket\fP (string name)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBbindToBone\fP (number bone)"
+.RI "\fBTroupe\fP \fBapplyTwistTorque\fP (number torque)"
 .br
 .ti -1c
 .RI "\fBTroupe\fP \fBblendMode\fP (number mode)"
@@ -148,6 +133,12 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBTroupe\fP \fBchangeLineThickness\fP (number target, number seconds, number easing=undefined)"
 .br
 .ti -1c
+.RI "\fBTroupe\fP \fBchangePan\fP (number pan, number durationSeconds, number easing=undefined)"
+.br
+.ti -1c
+.RI "\fBTroupe\fP \fBchangePitch\fP (number octaves, number durationSeconds, number easing=undefined)"
+.br
+.ti -1c
 .RI "\fBTroupe\fP \fBchangePolarOffset\fP (\fBOffset\fP target, number seconds, number easing=undefined)"
 .br
 .ti -1c
@@ -173,22 +164,13 @@ Inherits \fBAnimated\fP\&.
 .br
 .RI "Remove every direct member\&. "
 .ti -1c
-.RI "\fBTroupe\fP \fBclearAnimationPhysicsRoot\fP ()"
-.br
-.ti -1c
 .RI "\fBTroupe\fP \fBclearContent\fP ()"
 .br
 .ti -1c
-.RI "\fBTroupe\fP \fBclearIKLimits\fP ()"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBclearIKTarget\fP ()"
+.RI "\fBTroupe\fP \fBclearTarget\fP (number recoverySeconds=undefined)"
 .br
 .ti -1c
 .RI "\fBTroupe\fP \fBclearTrail\fP ()"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBclearViewBounds\fP ()"
 .br
 .ti -1c
 .RI "\fBTroupe\fP \fBclipOverflow\fP (boolean clip)"
@@ -198,13 +180,7 @@ Inherits \fBAnimated\fP\&.
 .br
 .RI "Test direct or nested membership\&. "
 .ti -1c
-.RI "\fBTroupe\fP \fBcutTo\fP (\fBCamera\fP destination)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBdetachAnimationPhysicsPart\fP (\fBPart\fP part, boolean includeDescendants=undefined)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBdetachSprite\fP ()"
+.RI "\fBTroupe\fP \fBfadeBy\fP (number delta, number durationSeconds, number easing=undefined)"
 .br
 .ti -1c
 .RI "\fBTroupe\fP \fBfadeIn\fP (number durationSeconds, number easing=undefined)"
@@ -223,6 +199,9 @@ Inherits \fBAnimated\fP\&.
 .br
 .ti -1c
 .RI "\fBTroupe\fP \fBfadeTo\fP (number targetOpacity, number durationSeconds, number easing=undefined)"
+.br
+.ti -1c
+.RI "\fBTroupe\fP \fBfadeTo\fP (number volume, number durationSeconds, number easing=undefined)"
 .br
 .ti -1c
 .RI "\fBTroupe\fP \fBfillColor\fP (\fBColor\fP color)"
@@ -297,18 +276,23 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBTroupe\fP \fBflash\fP (number opacity, number seconds, number easing=undefined)"
 .br
 .ti -1c
-.RI "\fBTroupe\fP \fBfollow\fP (\fBAnimated\fP target)"
-.br
-.ti -1c
 .RI "\fBTroupe\fP \fBfont\fP (\fBFont\fP font)"
 .br
 .ti -1c
 .RI "\fBTroupe\fP \fBframe\fP (number frame)"
 .br
 .ti -1c
+.RI "\fBSpriteLayer\fP \fBgetLayer\fP ()"
+.br
+.RI "Get the \fBTroupe\fP's owning layer\&. "
+.ti -1c
 .RI "int \fBgetMemberCount\fP ()"
 .br
 .RI "Count live direct members\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBgetNthMember\fP (int index)"
+.br
+.RI "Get a live direct member in insertion order\&. "
 .ti -1c
 .RI "\fBTroupe\fP \fBhide\fP ()"
 .br
@@ -334,15 +318,6 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBTroupe\fP \fBlineThickness\fP (number thickness)"
 .br
 .ti -1c
-.RI "\fBTroupe\fP \fBlumaFadeTo\fP (\fBCamera\fP destination, number seconds, \fBImage\fP mask=undefined, number softness=undefined, boolean darkFirst=undefined, number easing=undefined)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBmatchCutTo\fP (\fBCamera\fP destination, \fBCameraMatchCutOptions\fP options)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBmatchFadeTo\fP (\fBCamera\fP destination, \fBCameraMatchFadeOptions\fP options)"
-.br
-.ti -1c
 .RI "\fBTroupe\fP \fBmoveBehind\fP (\fBSprite\fP sprite)"
 .br
 .ti -1c
@@ -355,6 +330,9 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBTroupe\fP \fBmoveToFront\fP ()"
 .br
 .ti -1c
+.RI "\fBTroupe\fP \fBpause\fP ()"
+.br
+.ti -1c
 .RI "\fBTroupe\fP \fBpolarOffset\fP (\fBOffset\fP offset)"
 .br
 .ti -1c
@@ -362,64 +340,16 @@ Inherits \fBAnimated\fP\&.
 .br
 .RI "Remove a direct member\&. "
 .ti -1c
+.RI "\fBTroupe\fP \fBresume\fP ()"
+.br
+.ti -1c
 .RI "\fBTroupe\fP \fBroundedCorners\fP (number radius)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetAnimationPhysicsDriveSettings\fP (\fBAnimationPhysicsDriveSettings\fP settings)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetAnimationPhysicsDriveSettings\fP (\fBAnimationPhysicsDriveSettings\fP settings, number bone, boolean includeDescendants=undefined)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetAnimationPhysicsDriveSettings\fP (\fBAnimationPhysicsDriveSettings\fP settings, string bone, boolean includeDescendants=undefined)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetAnimationPhysicsMode\fP (number mode, number bone, boolean includeDescendants=undefined, number recoveryTime=undefined, number direction=undefined)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetAnimationPhysicsMode\fP (number mode, number recoveryTime=undefined, number direction=undefined)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetAnimationPhysicsMode\fP (number mode, string bone, boolean includeDescendants=undefined, number recoveryTime=undefined, number direction=undefined)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetAnimationPhysicsRoot\fP (number bone)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetAnimationPhysicsRoot\fP (string bone)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetDeadzone\fP (\fBRect\fP bounds)"
 .br
 .ti -1c
 .RI "\fBTroupe\fP \fBsetDrawing\fP (\fBDrawing\fP drawing)"
 .br
 .ti -1c
-.RI "\fBTroupe\fP \fBsetEmissionRate\fP (number particlesPerSecond)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetFollowOffset\fP (\fBOffset\fP offset)"
-.br
-.ti -1c
 .RI "\fBTroupe\fP \fBsetFrame\fP (number frame)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetFrameCollisionMask\fP (\fBImage\fP frameImage, \fBImage\fP maskImage)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetIKDriveTarget\fP (\fBPart\fP middle, \fBPart\fP tip, \fBPoint\fP target, number maxForce, number maxTorque, number space=undefined, number bendDirection=undefined, number influence=undefined, number frequency=undefined, number dampingRatio=undefined)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetIKLimits\fP (number minAngle, number maxAngle)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetIKLimits\fP (number minimum, number maximum)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetIKLimits\fP (\fBPhysicsConstraint\fP constraint)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetIKTarget\fP (\fBPart\fP middle, \fBPart\fP tip, \fBPoint\fP target, number space=undefined, number bendDirection=undefined, number influence=undefined)"
 .br
 .ti -1c
 .RI "\fBTroupe\fP \fBsetImage\fP (\fBImage\fP image)"
@@ -428,76 +358,38 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBTroupe\fP \fBsetImage\fP (\fBImage\fP image, \fBRect\fP localBounds)"
 .br
 .ti -1c
+.RI "\fBTroupe\fP \fBsetLayer\fP (\fBSpriteLayer\fP layer)"
+.br
+.RI "Transfer this \fBTroupe\fP and its member Sprites to a layer\&. "
+.ti -1c
 .RI "\fBTroupe\fP \fBsetLifetime\fP (number seconds)"
 .br
 .ti -1c
-.RI "\fBTroupe\fP \fBsetLookAhead\fP (number seconds)"
+.RI "\fBTroupe\fP \fBsetLooping\fP (boolean looping)"
 .br
 .ti -1c
-.RI "\fBTroupe\fP \fBsetMouseDetectMode\fP (number collisionType=undefined)"
+.RI "\fBTroupe\fP \fBsetMute\fP (boolean muted)"
 .br
 .ti -1c
 .RI "\fBTroupe\fP \fBsetOpacity\fP (number opacity)"
 .br
 .ti -1c
-.RI "\fBTroupe\fP \fBsetParentPart\fP (\fBPart\fP parent)"
+.RI "\fBTroupe\fP \fBsetPan\fP (number pan)"
 .br
 .ti -1c
-.RI "\fBTroupe\fP \fBsetParticleSpeed\fP (number minimum, number maximum)"
+.RI "\fBTroupe\fP \fBsetPitch\fP (number octaves)"
 .br
 .ti -1c
-.RI "\fBTroupe\fP \fBsetParticleSpeed\fP (number speed)"
+.RI "\fBTroupe\fP \fBsetPlaybackRange\fP (number fromSeconds=undefined, number lengthSeconds=undefined)"
 .br
 .ti -1c
-.RI "\fBTroupe\fP \fBsetParticleTemplate\fP (\fBParticle\fP particle)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetPixelSnapping\fP (boolean snap=undefined)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetSeed\fP (number seed)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetSmoothing\fP (number seconds)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetSpread\fP (number radians)"
+.RI "\fBTroupe\fP \fBsetSound\fP (\fBSound\fP sound)"
 .br
 .ti -1c
 .RI "\fBTroupe\fP \fBsetTrail\fP (\fBParticleTrailOptions\fP options)"
 .br
 .ti -1c
-.RI "\fBTroupe\fP \fBsetTransform\fP (\fBAffineTransform\fP matrix)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetupPhysicsFromAnimationRig\fP (number totalMass, number unitsPerMeter=undefined)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetVelocityInheritance\fP (number fraction)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetViewBounds\fP (\fBRect\fP bounds)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetViewport\fP (\fBRect\fP viewport)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetWantsAnimEndEvents\fP (boolean wantsThem=undefined)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetWantsAnimLoopEvents\fP (boolean wantsThem=undefined)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetWantsClickEvents\fP (boolean wantsThem=undefined)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetWantsCollideWallEvents\fP (boolean wantsThem=undefined)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetWantsMouseOverEvents\fP (boolean wantsThem=undefined)"
-.br
-.ti -1c
-.RI "\fBTroupe\fP \fBsetWantsOffscreenEvents\fP (boolean wantsThem=undefined)"
+.RI "\fBTroupe\fP \fBsetVolume\fP (number volume)"
 .br
 .ti -1c
 .RI "\fBTroupe\fP \fBsetZoom\fP (number zoom)"
@@ -506,16 +398,25 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBTroupe\fP \fBshow\fP ()"
 .br
 .ti -1c
+.RI "\fBTroupe\fP \fBskip\fP (number deltaSeconds)"
+.br
+.ti -1c
+.RI "\fBTroupe\fP \fBskipTo\fP (number positionSeconds)"
+.br
+.ti -1c
 .RI "\fBTroupe\fP \fBsphereRotation\fP (number rotation)"
+.br
+.ti -1c
+.RI "\fBTroupe\fP \fBstart\fP ()"
 .br
 .ti -1c
 .RI "\fBTroupe\fP \fBstartEmitting\fP ()"
 .br
 .ti -1c
-.RI "\fBTroupe\fP \fBstopEmitting\fP ()"
+.RI "\fBTroupe\fP \fBstop\fP ()"
 .br
 .ti -1c
-.RI "\fBTroupe\fP \fBstopFollowing\fP ()"
+.RI "\fBTroupe\fP \fBstopEmitting\fP ()"
 .br
 .ti -1c
 .RI "\fBTroupe\fP \fBsubsection\fP (\fBRect\fP section)"
@@ -533,16 +434,13 @@ Inherits \fBAnimated\fP\&.
 .RI "\fBTroupe\fP \fBtransform\fP (\fBAffineTransform\fP matrix)"
 .br
 .ti -1c
-.RI "\fBTroupe\fP \fBtransitionTo\fP (\fBCamera\fP destination, number seconds, number style=undefined, number easing=undefined)"
-.br
-.ti -1c
 .RI "\fBTroupe\fP \fBtranslation\fP (\fBOffset\fP offset)"
 .br
 .ti -1c
-.RI "\fBTroupe\fP \fBunbindFromBone\fP ()"
+.RI "\fBTroupe\fP \fBtwistBy\fP (number radians, number seconds=undefined, number easing=undefined)"
 .br
 .ti -1c
-.RI "\fBTroupe\fP \fBwhipPanTo\fP (\fBCamera\fP destination, number seconds, number style=undefined, number blur=undefined, number easing=undefined)"
+.RI "\fBTroupe\fP \fBtwistTo\fP (number radians, number seconds=undefined, number easing=undefined)"
 .br
 .ti -1c
 .RI "\fBTroupe\fP \fBzoom\fP (number factor, number seconds, number easing=undefined)"
@@ -570,9 +468,13 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Start the next timed operation after the most recently scheduled operation finishes\&. "
 .ti -1c
-.RI "boolean \fBanimate\fP (number deltaSeconds)"
+.RI "\fBAnimated\fP \fBanimateValueBy\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
 .br
-.RI "Advance programmed animation by elapsed seconds\&. "
+.RI "Tween a registered property by a relative numeric amount\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBanimateValueTo\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Tween a registered property to an absolute numeric value\&. "
 .ti -1c
 .RI "\fBAnimated\fP \fBbatch\fP ()"
 .br
@@ -685,6 +587,9 @@ Public Member Functions inherited from \fBAnimated\fP
 .RI "\fBOffset\fP \fBgetCenterOffset\fP ()"
 .br
 .RI "Read the rotation-center offset\&. "
+.ti -1c
+.RI "\fBSoundEmitter\fP \fBgetDrawingSoundEmitter\fP (string name, uint occurrence=0)"
+.br
 .ti -1c
 .RI "number \fBgetHeight\fP ()"
 .br
@@ -822,6 +727,14 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Instantiate a named animation script on this target\&. "
 .ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, function getter, function setter)"
+.br
+.RI "Bind a named numeric property to synchronous accessors\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, object object, string property)"
+.br
+.RI "Bind a named numeric property on an application object\&. "
+.ti -1c
 .RI "\fBAnimated\fP \fBremoveAnimationHelper\fP (\fBIAnimationHelper\fP helper)"
 .br
 .RI "Retire a specific animation helper\&. "
@@ -937,7 +850,7 @@ Public Member Functions inherited from \fBAnimated\fP
 .br
 .RI "Increase the preceding block playback rate\&. "
 .ti -1c
-.RI "\fBAnimated\fP \fBstagger\fP (number intervalSeconds)"
+.RI "\fBAnimated\fP \fBstagger\fP (number intervalSeconds, \fBStaggerOptions\fP options=undefined)"
 .br
 .RI "\fBOffset\fP the selected block's start across successive \fBTroupe\fP members\&. "
 .ti -1c
@@ -968,6 +881,10 @@ Public Member Functions inherited from \fBAnimated\fP
 .RI "\fBAnimated\fP \fBtriggerEvent\fP (string name)"
 .br
 .RI "Emit a custom named animation event or record an event step\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBunregisterAnimatedValue\fP (string name)"
+.br
+.RI "Release a runtime property binding while the schedule is empty\&. "
 .ti -1c
 .RI "\fBAnimated\fP \fBuntil\fP (function evaluator)"
 .br
@@ -1003,20 +920,20 @@ Static Public Member Functions inherited from \fBAnimated\fP
 .PP 
 Animate a collection of targets with one script clock\&. 
 
-\fBTroupe\fP inherits \fBAnimated\fP's controls and exposes the same semantic subclass commands as \fBAnimationScript\fP\&. \fBadd()\fP, \fBremove()\fP and \fBclear()\fP edit direct membership\&. Sprites, Parts, \fBAnimatedAttributes\fP, ordinary \fBAnimated\fP targets and other Troupes are accepted\&. Members are borrowed; keep their native objects or JavaScript wrappers alive while using them\&. Expired targets are skipped\&. Self-membership and cycles throw\&. A repeated direct add is idempotent\&. Nested membership is flattened in insertion order and a leaf target receives each operation once, even when multiple membership paths reach it\&.
+\fBTroupe\fP inherits \fBAnimated\fP's controls and exposes curated group actions for appearance, playback, sound and emission\&. Rig binding, physics assembly, collider configuration, ownership and clock selection remain on individual members\&. \fBadd()\fP, \fBremove()\fP and \fBclear()\fP edit direct membership\&. Sprites, Parts, \fBAnimatedAttributes\fP, ordinary \fBAnimated\fP targets and other Troupes are accepted\&. Members are borrowed; keep their native objects or JavaScript wrappers alive while using them\&. Expired targets are skipped\&. Self-membership and cycles throw\&. A repeated direct add is idempotent\&. Nested membership is flattened in insertion order and a leaf target receives each operation once, even when multiple membership paths reach it\&.
 
 .PP
 Commands use each member's own coordinate system and activation-time baseline\&. A batch or series has collective completion dependencies, and a conditional or until evaluator for the shared graph sees the \fBTroupe\fP\&. Staggering an entire block creates separate member executions; evaluators inside that staggered block see the member target\&. Targets and order are captured when the block is published\&. Removing a member stops its outstanding contribution on the next \fBTroupe\fP update; additions participate in subsequently published blocks\&.
 
 .PP
-Advance the \fBTroupe\fP with animate(deltaSeconds) once per frame, before its members' ordinary animation updates when using programmed-rate profiles\&. The \fBTroupe\fP drives only its shared script; it does not call \fBSprite\fP physics, drawing, managers or nested Troupes' independently scheduled work\&. Members retain their normal update owners\&. Member setters interrupt matching \fBTroupe\fP channels\&. Programmed-rate contributions are integrated by the \fBTroupe\fP and consumed once by the member's next ordinary update\&. \fBTroupe\fP snapshots serialize direct members, including nested Troupes, through object references and preserve collective playback and saved marks\&. A restored \fBTroupe\fP retains its loaded members\&. \fBPart\fP members reference the owning \fBSprite\fP and stable \fBPart\fP ID, so a separately saved \fBSprite\fP or layer shares the same restored \fBPart\fP\&. Detached Parts have no standalone snapshot format and raise an error\&. Write layers, Troupes and independently saved members through the same \fBSerializer\fP to share identities without duplication\&. Full layer records use object references for Sprites\&. Layers do not automatically include Troupes; the application must explicitly save each \fBTroupe\fP whose collective animation should resume\&. Saving a member alone preserves its own animations, while collective playback is stored in the \fBTroupe\fP\&. 
+The owning \fBScene\fP advances the \fBTroupe\fP before its members' ordinary updates\&. Standalone members adopt the \fBScene\fP clock; Sprite-owned members retain their normal update owners\&. Each object advances once per \fBScene\fP step\&. Member setters interrupt matching \fBTroupe\fP channels\&. Programmed-rate contributions are integrated by the \fBTroupe\fP and consumed once by the member's next ordinary update\&. \fBTroupe\fP snapshots serialize direct members, including nested Troupes, through object references and preserve collective playback and saved marks\&. A restored \fBTroupe\fP retains its loaded members\&. \fBPart\fP members reference the owning \fBSprite\fP and stable \fBPart\fP ID, so a separately saved \fBSprite\fP or layer shares the same restored \fBPart\fP\&. Detached Parts have no standalone snapshot format and raise an error\&. Write layers, Troupes and independently saved members through the same \fBSerializer\fP to share identities without duplication\&. Full layer records use object references for Sprites\&. Layers do not automatically include Troupes; the application must explicitly save each \fBTroupe\fP whose collective animation should resume\&. Saving a member alone preserves its own animations, while collective playback is stored in the \fBTroupe\fP\&. 
 .PP
 \fBExample\fP
 .RS 4
 
 .PP
 .nf
-const dancers = new pdg\&.Troupe()\&.add(alice)\&.add(bob);
+const dancers = layer\&.createTroupe()\&.add(alice)\&.add(bob);
 dancers\&.moveBy(50, 0, 1)\&.stagger(0\&.1)\&.andThen()\&.rotateBy(1, 0\&.5);
 
 .fi
@@ -1030,12 +947,6 @@ dancers\&.moveBy(50, 0, 1)\&.stagger(0\&.1)\&.andThen()\&.rotateBy(1, 0\&.5);
 .RE
 .PP
 
-.SH "Constructor & Destructor Documentation"
-.PP 
-.SS "Troupe ()"
-
-.PP
-Referenced by \fBadd()\fP, \fBambientLight()\fP, \fBambientLight()\fP, \fBambientLight()\fP, \fBattachAnimationPhysicsPart()\fP, \fBbindToAnimationBinding()\fP, \fBbindToAnimationSocket()\fP, \fBbindToBone()\fP, \fBblendMode()\fP, \fBbreakTrail()\fP, \fBchangeAmbientLight()\fP, \fBchangeAmbientLight()\fP, \fBchangeAmbientLight()\fP, \fBchangeFillColor()\fP, \fBchangeFillColor()\fP, \fBchangeFillColor()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillOpacity()\fP, \fBchangeFillRadialGradient()\fP, \fBchangeFillRadialGradient()\fP, \fBchangeFillRadialGradient()\fP, \fBchangeFillRadialGradient()\fP, \fBchangeFillRadialGradient()\fP, \fBchangeFillRadialGradient()\fP, \fBchangeFillRadialGradient()\fP, \fBchangeFillRadialGradient()\fP, \fBchangeFillRadialGradient()\fP, \fBchangeFrames()\fP, \fBchangeLightOffset()\fP, \fBchangeLineColor()\fP, \fBchangeLineColor()\fP, \fBchangeLineColor()\fP, \fBchangeLineOpacity()\fP, \fBchangeLineThickness()\fP, \fBchangePolarOffset()\fP, \fBchangeRoundedCorners()\fP, \fBchangeSkew()\fP, \fBchangeSphereRotation()\fP, \fBchangeSubsection()\fP, \fBchangeTextSize()\fP, \fBchangeTransform()\fP, \fBclear()\fP, \fBclearAnimationPhysicsRoot()\fP, \fBclearContent()\fP, \fBclearIKLimits()\fP, \fBclearIKTarget()\fP, \fBclearTrail()\fP, \fBclearViewBounds()\fP, \fBclipOverflow()\fP, \fBcutTo()\fP, \fBdetachAnimationPhysicsPart()\fP, \fBdetachSprite()\fP, \fBfadeIn()\fP, \fBfadeIn()\fP, \fBfadeOut()\fP, \fBfadeOut()\fP, \fBfadeTo()\fP, \fBfadeTo()\fP, \fBfillColor()\fP, \fBfillColor()\fP, \fBfillColor()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillOpacity()\fP, \fBfillRadialGradient()\fP, \fBfillRadialGradient()\fP, \fBfillRadialGradient()\fP, \fBfillRadialGradient()\fP, \fBfillRadialGradient()\fP, \fBfillRadialGradient()\fP, \fBfillRadialGradient()\fP, \fBfillRadialGradient()\fP, \fBfillRadialGradient()\fP, \fBfitType()\fP, \fBflash()\fP, \fBfollow()\fP, \fBfont()\fP, \fBframe()\fP, \fBhide()\fP, \fBlightOffset()\fP, \fBlineColor()\fP, \fBlineColor()\fP, \fBlineColor()\fP, \fBlineOpacity()\fP, \fBlineStyle()\fP, \fBlineThickness()\fP, \fBlumaFadeTo()\fP, \fBmatchCutTo()\fP, \fBmatchFadeTo()\fP, \fBmoveBehind()\fP, \fBmoveInFrontOf()\fP, \fBmoveToBack()\fP, \fBmoveToFront()\fP, \fBpolarOffset()\fP, \fBremove()\fP, \fBroundedCorners()\fP, \fBsetAnimationPhysicsDriveSettings()\fP, \fBsetAnimationPhysicsDriveSettings()\fP, \fBsetAnimationPhysicsDriveSettings()\fP, \fBsetAnimationPhysicsMode()\fP, \fBsetAnimationPhysicsMode()\fP, \fBsetAnimationPhysicsMode()\fP, \fBsetAnimationPhysicsRoot()\fP, \fBsetAnimationPhysicsRoot()\fP, \fBsetDeadzone()\fP, \fBsetDrawing()\fP, \fBsetEmissionRate()\fP, \fBsetFollowOffset()\fP, \fBsetFrame()\fP, \fBsetFrameCollisionMask()\fP, \fBsetIKDriveTarget()\fP, \fBsetIKLimits()\fP, \fBsetIKLimits()\fP, \fBsetIKLimits()\fP, \fBsetIKTarget()\fP, \fBsetImage()\fP, \fBsetImage()\fP, \fBsetLifetime()\fP, \fBsetLookAhead()\fP, \fBsetMouseDetectMode()\fP, \fBsetOpacity()\fP, \fBsetParentPart()\fP, \fBsetParticleSpeed()\fP, \fBsetParticleSpeed()\fP, \fBsetParticleTemplate()\fP, \fBsetPixelSnapping()\fP, \fBsetSeed()\fP, \fBsetSmoothing()\fP, \fBsetSpread()\fP, \fBsetTrail()\fP, \fBsetTransform()\fP, \fBsetupPhysicsFromAnimationRig()\fP, \fBsetVelocityInheritance()\fP, \fBsetViewBounds()\fP, \fBsetViewport()\fP, \fBsetWantsAnimEndEvents()\fP, \fBsetWantsAnimLoopEvents()\fP, \fBsetWantsClickEvents()\fP, \fBsetWantsCollideWallEvents()\fP, \fBsetWantsMouseOverEvents()\fP, \fBsetWantsOffscreenEvents()\fP, \fBsetZoom()\fP, \fBshow()\fP, \fBsphereRotation()\fP, \fBstartEmitting()\fP, \fBstopEmitting()\fP, \fBstopFollowing()\fP, \fBsubsection()\fP, \fBtextSize()\fP, \fBtextStyle()\fP, \fBtexture()\fP, \fBtransform()\fP, \fBtransitionTo()\fP, \fBtranslation()\fP, \fBunbindFromBone()\fP, \fBwhipPanTo()\fP, \fBzoom()\fP, and \fBzoomTo()\fP\&.
 .SH "Member Function Documentation"
 .PP 
 .SS "\fBTroupe\fP add (\fBAnimated\fP member)"
@@ -1060,55 +971,19 @@ This \fBTroupe\fP for chaining\&. Repeated direct adds leave membership unchange
 .PP
 
 .PP
-References \fBAnimated::Animated()\fP, and \fBTroupe()\fP\&.
+References \fBAnimated::Animated()\fP\&.
 .SS "\fBTroupe\fP ambientLight (\fBColor\fP color)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP ambientLight (number colorRGBA)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP ambientLight (string colorName)"
 
-.PP
-References \fBTroupe()\fP\&.
-.SS "boolean animate (number deltaSeconds)"
+.SS "\fBTroupe\fP applyTwistTorque (number torque)"
 
-.SS "\fBTroupe\fP attachAnimationPhysicsPart (\fBPart\fP part, \fBPart\fP parent = \fRundefined\fP)"
-
-.PP
-\fBNote\fP
-.RS 4
-Parameter \fRpart:\fP \fR\fBPart\fP\fP or \fRnull\fP\&. 
-
-.PP
-Parameter \fRparent:\fP \fR\fBPart\fP\fP or \fRnull\fP\&. 
-.RE
-.PP
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP bindToAnimationBinding (string name)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP bindToAnimationSocket (string name)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP bindToBone (number bone)"
-
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP blendMode (number mode)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP breakTrail ()"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeAmbientLight (\fBColor\fP target, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1118,8 +993,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeAmbientLight (number targetRGBA, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1129,8 +1002,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeAmbientLight (string targetName, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1140,8 +1011,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeFillColor (\fBColor\fP target, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1151,8 +1020,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeFillColor (number targetRGBA, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1162,8 +1029,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeFillColor (string targetName, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1173,8 +1038,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeFillGradient (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, \fBColor\fP endColor, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1185,7 +1048,7 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .PP
 
 .PP
-References \fBTroupe()\fP\&.
+References \fBstart()\fP\&.
 .SS "\fBTroupe\fP changeFillGradient (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, number endColorRGBA, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1196,7 +1059,7 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .PP
 
 .PP
-References \fBTroupe()\fP\&.
+References \fBstart()\fP\&.
 .SS "\fBTroupe\fP changeFillGradient (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, string endColorName, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1207,7 +1070,7 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .PP
 
 .PP
-References \fBTroupe()\fP\&.
+References \fBstart()\fP\&.
 .SS "\fBTroupe\fP changeFillGradient (\fBPoint\fP start, number startColorRGBA, \fBPoint\fP end, \fBColor\fP endColor, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1218,7 +1081,7 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .PP
 
 .PP
-References \fBTroupe()\fP\&.
+References \fBstart()\fP\&.
 .SS "\fBTroupe\fP changeFillGradient (\fBPoint\fP start, number startColorRGBA, \fBPoint\fP end, number endColorRGBA, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1229,7 +1092,7 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .PP
 
 .PP
-References \fBTroupe()\fP\&.
+References \fBstart()\fP\&.
 .SS "\fBTroupe\fP changeFillGradient (\fBPoint\fP start, number startColorRGBA, \fBPoint\fP end, string endColorName, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1240,7 +1103,7 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .PP
 
 .PP
-References \fBTroupe()\fP\&.
+References \fBstart()\fP\&.
 .SS "\fBTroupe\fP changeFillGradient (\fBPoint\fP start, string startColorName, \fBPoint\fP end, \fBColor\fP endColor, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1251,7 +1114,7 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .PP
 
 .PP
-References \fBTroupe()\fP\&.
+References \fBstart()\fP\&.
 .SS "\fBTroupe\fP changeFillGradient (\fBPoint\fP start, string startColorName, \fBPoint\fP end, number endColorRGBA, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1262,7 +1125,7 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .PP
 
 .PP
-References \fBTroupe()\fP\&.
+References \fBstart()\fP\&.
 .SS "\fBTroupe\fP changeFillGradient (\fBPoint\fP start, string startColorName, \fBPoint\fP end, string endColorName, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1273,7 +1136,7 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .PP
 
 .PP
-References \fBTroupe()\fP\&.
+References \fBstart()\fP\&.
 .SS "\fBTroupe\fP changeFillOpacity (number target, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1283,8 +1146,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeFillRadialGradient (\fBPoint\fP center, \fBColor\fP centerColor, number radius, \fBColor\fP endColor, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1294,8 +1155,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeFillRadialGradient (\fBPoint\fP center, \fBColor\fP centerColor, number radius, number endColorRGBA, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1305,8 +1164,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeFillRadialGradient (\fBPoint\fP center, \fBColor\fP centerColor, number radius, string endColorName, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1316,8 +1173,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeFillRadialGradient (\fBPoint\fP center, number centerColorRGBA, number radius, \fBColor\fP endColor, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1327,8 +1182,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeFillRadialGradient (\fBPoint\fP center, number centerColorRGBA, number radius, number endColorRGBA, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1338,8 +1191,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeFillRadialGradient (\fBPoint\fP center, number centerColorRGBA, number radius, string endColorName, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1349,8 +1200,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeFillRadialGradient (\fBPoint\fP center, string centerColorName, number radius, \fBColor\fP endColor, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1360,8 +1209,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeFillRadialGradient (\fBPoint\fP center, string centerColorName, number radius, number endColorRGBA, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1371,8 +1218,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeFillRadialGradient (\fBPoint\fP center, string centerColorName, number radius, string endColorName, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1382,8 +1227,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeFrames (number first, number last, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1393,8 +1236,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeLightOffset (\fBOffset\fP target, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1404,8 +1245,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeLineColor (\fBColor\fP target, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1415,8 +1254,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeLineColor (number targetRGBA, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1426,8 +1263,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeLineColor (string targetName, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1437,8 +1272,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeLineOpacity (number target, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1448,8 +1281,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeLineThickness (number target, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1459,8 +1290,24 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
+.SS "\fBTroupe\fP changePan (number pan, number durationSeconds, number easing = \fRundefined\fP)"
+
 .PP
-References \fBTroupe()\fP\&.
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.SS "\fBTroupe\fP changePitch (number octaves, number durationSeconds, number easing = \fRundefined\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
 .SS "\fBTroupe\fP changePolarOffset (\fBOffset\fP target, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1470,8 +1317,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeRoundedCorners (number target, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1481,8 +1326,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeSkew (number x, number y, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1492,8 +1335,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeSphereRotation (number radians, number seconds, number easing = \fRundefined\fP, number direction = \fRundefined\fP)"
 
 .PP
@@ -1503,8 +1344,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeSubsection (\fBRect\fP target, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1514,8 +1353,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeTextSize (number target, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1525,8 +1362,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP changeTransform (\fBAffineTransform\fP target, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1536,8 +1371,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP clear ()"
 
 .PP
@@ -1554,36 +1387,14 @@ This \fBTroupe\fP for chaining\&. Does not destroy members or change their indep
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP clearAnimationPhysicsRoot ()"
-
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP clearContent ()"
 
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP clearIKLimits ()"
+.SS "\fBTroupe\fP clearTarget (number recoverySeconds = \fRundefined\fP)"
 
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP clearIKTarget ()"
-
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP clearTrail ()"
 
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP clearViewBounds ()"
-
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP clipOverflow (boolean clip)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "boolean contains (\fBAnimated\fP member)"
 
 .PP
@@ -1607,25 +1418,15 @@ True when a membership path reaches the target\&. Expired members do not count\&
 
 .PP
 References \fBAnimated::Animated()\fP\&.
-.SS "\fBTroupe\fP cutTo (\fBCamera\fP destination)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP detachAnimationPhysicsPart (\fBPart\fP part, boolean includeDescendants = \fRundefined\fP)"
+.SS "\fBTroupe\fP fadeBy (number delta, number durationSeconds, number easing = \fRundefined\fP)"
 
 .PP
 \fBNote\fP
 .RS 4
-Parameter \fRpart:\fP \fR\fBPart\fP\fP or \fRnull\fP\&. 
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP detachSprite ()"
-
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP fadeIn (number durationSeconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1635,8 +1436,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP fadeIn (number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1646,8 +1445,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP fadeOut (number durationSeconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1657,8 +1454,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP fadeOut (number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1668,8 +1463,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP fadeTo (number opacity, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1679,8 +1472,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP fadeTo (number targetOpacity, number durationSeconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1690,100 +1481,79 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
+.SS "\fBTroupe\fP fadeTo (number volume, number durationSeconds, number easing = \fRundefined\fP)"
+
 .PP
-References \fBTroupe()\fP\&.
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
 .SS "\fBTroupe\fP fillColor (\fBColor\fP color)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP fillColor (number colorRGBA)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP fillColor (string colorName)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP fillGradient (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, \fBColor\fP endColor)"
 
 .PP
-References \fBTroupe()\fP\&.
+References \fBstart()\fP\&.
 .SS "\fBTroupe\fP fillGradient (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, number endColorRGBA)"
 
 .PP
-References \fBTroupe()\fP\&.
+References \fBstart()\fP\&.
 .SS "\fBTroupe\fP fillGradient (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, string endColorName)"
 
 .PP
-References \fBTroupe()\fP\&.
+References \fBstart()\fP\&.
 .SS "\fBTroupe\fP fillGradient (\fBPoint\fP start, number startColorRGBA, \fBPoint\fP end, \fBColor\fP endColor)"
 
 .PP
-References \fBTroupe()\fP\&.
+References \fBstart()\fP\&.
 .SS "\fBTroupe\fP fillGradient (\fBPoint\fP start, number startColorRGBA, \fBPoint\fP end, number endColorRGBA)"
 
 .PP
-References \fBTroupe()\fP\&.
+References \fBstart()\fP\&.
 .SS "\fBTroupe\fP fillGradient (\fBPoint\fP start, number startColorRGBA, \fBPoint\fP end, string endColorName)"
 
 .PP
-References \fBTroupe()\fP\&.
+References \fBstart()\fP\&.
 .SS "\fBTroupe\fP fillGradient (\fBPoint\fP start, string startColorName, \fBPoint\fP end, \fBColor\fP endColor)"
 
 .PP
-References \fBTroupe()\fP\&.
+References \fBstart()\fP\&.
 .SS "\fBTroupe\fP fillGradient (\fBPoint\fP start, string startColorName, \fBPoint\fP end, number endColorRGBA)"
 
 .PP
-References \fBTroupe()\fP\&.
+References \fBstart()\fP\&.
 .SS "\fBTroupe\fP fillGradient (\fBPoint\fP start, string startColorName, \fBPoint\fP end, string endColorName)"
 
 .PP
-References \fBTroupe()\fP\&.
+References \fBstart()\fP\&.
 .SS "\fBTroupe\fP fillOpacity (number opacity)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP fillRadialGradient (\fBPoint\fP center, \fBColor\fP centerColor, number radius, \fBColor\fP endColor)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP fillRadialGradient (\fBPoint\fP center, \fBColor\fP centerColor, number radius, number endColorRGBA)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP fillRadialGradient (\fBPoint\fP center, \fBColor\fP centerColor, number radius, string endColorName)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP fillRadialGradient (\fBPoint\fP center, number centerColorRGBA, number radius, \fBColor\fP endColor)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP fillRadialGradient (\fBPoint\fP center, number centerColorRGBA, number radius, number endColorRGBA)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP fillRadialGradient (\fBPoint\fP center, number centerColorRGBA, number radius, string endColorName)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP fillRadialGradient (\fBPoint\fP center, string centerColorName, number radius, \fBColor\fP endColor)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP fillRadialGradient (\fBPoint\fP center, string centerColorName, number radius, number endColorRGBA)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP fillRadialGradient (\fBPoint\fP center, string centerColorName, number radius, string endColorName)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP fitType (number fit)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP flash (number opacity, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -1793,12 +1563,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP follow (\fBAnimated\fP target)"
-
-.PP
-References \fBAnimated::Animated()\fP, and \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP font (\fBFont\fP font)"
 
 .PP
@@ -1809,15 +1573,26 @@ Parameter \fRfont:\fP \fR\fBFont\fP\fP or \fRnull\fP\&.
 .PP
 
 .PP
-References \fBTroupe()\fP, and \fBfont()\fP\&.
+References \fBfont()\fP\&.
 .PP
 Referenced by \fBfont()\fP\&.
 .SS "\fBTroupe\fP frame (number frame)"
 
 .PP
-References \fBTroupe()\fP, and \fBframe()\fP\&.
+References \fBframe()\fP\&.
 .PP
 Referenced by \fBframe()\fP, and \fBsetFrame()\fP\&.
+.SS "\fBSpriteLayer\fP getLayer ()"
+
+.PP
+Get the \fBTroupe\fP's owning layer\&. 
+.PP
+\fBReturns\fP
+.RS 4
+The owning layer, or null after that layer has been destroyed\&. 
+.RE
+.PP
+
 .SS "int getMemberCount ()"
 
 .PP
@@ -1834,60 +1609,51 @@ The number of live direct members\&. Each nested \fBTroupe\fP counts as one dire
 .RE
 .PP
 
-.SS "\fBTroupe\fP hide ()"
+.SS "\fBAnimated\fP getNthMember (int index)"
 
 .PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP lightOffset (\fBOffset\fP offset)"
-
+Get a live direct member in insertion order\&. 
 .PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP lineColor (\fBColor\fP color)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP lineColor (number colorRGBA)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP lineColor (string colorName)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP lineOpacity (number opacity)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP lineStyle (number style)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP lineThickness (number thickness)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP lumaFadeTo (\fBCamera\fP destination, number seconds, \fBImage\fP mask = \fRundefined\fP, number softness = \fRundefined\fP, boolean darkFirst = \fRundefined\fP, number easing = \fRundefined\fP)"
-
-.PP
-\fBNote\fP
+\fBParameters\fP
 .RS 4
-Parameter \fRmask:\fP \fR\fBImage\fP\fP or \fRnull\fP\&. 
-
-.PP
-Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+\fIindex\fP Zero-based position among current live direct members\&. 
 .RE
 .PP
-
+\fBReturns\fP
+.RS 4
+The member with its concrete JavaScript type, or null for a negative or out-of-range index\&. Expired borrowed members are skipped\&. Nested Troupes are returned as members, rather than flattened\&.
+.RE
 .PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP matchCutTo (\fBCamera\fP destination, \fBCameraMatchCutOptions\fP options)"
-
+\fBTroupe\fP also supports JavaScript iteration\&. An iterator captures the current live direct members when it is created; subsequent add/remove/clear operations do not change that iteration\&. Group animation actions still flatten nested Troupes\&. 
 .PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP matchFadeTo (\fBCamera\fP destination, \fBCameraMatchFadeOptions\fP options)"
+.nf
+for (const member of guns) {
+    if (member instanceof pdg\&.Part) {
+        member\&.bindToBone(member\&.getSprite()\&.getBone('gun_mount'));
+    }
+}
 
+.fi
 .PP
-References \fBTroupe()\fP\&.
+ \fBTroupe\fP broadcasts motion, appearance, playback and emission actions\&. Rig binding, attachment, physics/collider assembly, clock selection and controller setup are performed directly on members\&. The complete curated command list is maintained in tools/troupe-actions\&.json; generic \fBAnimated\fP timing and scheduling also apply\&. 
+.PP
+References \fBAnimated::Animated()\fP\&.
+.SS "\fBTroupe\fP hide ()"
+
+.SS "\fBTroupe\fP lightOffset (\fBOffset\fP offset)"
+
+.SS "\fBTroupe\fP lineColor (\fBColor\fP color)"
+
+.SS "\fBTroupe\fP lineColor (number colorRGBA)"
+
+.SS "\fBTroupe\fP lineColor (string colorName)"
+
+.SS "\fBTroupe\fP lineOpacity (number opacity)"
+
+.SS "\fBTroupe\fP lineStyle (number style)"
+
+.SS "\fBTroupe\fP lineThickness (number thickness)"
+
 .SS "\fBTroupe\fP moveBehind (\fBSprite\fP sprite)"
 
 .PP
@@ -1897,8 +1663,6 @@ Parameter \fRsprite:\fP \fR\fBSprite\fP\fP or \fRnull\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP moveInFrontOf (\fBSprite\fP sprite)"
 
 .PP
@@ -1908,20 +1672,14 @@ Parameter \fRsprite:\fP \fR\fBSprite\fP\fP or \fRnull\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP moveToBack ()"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP moveToFront ()"
 
-.PP
-References \fBTroupe()\fP\&.
+.SS "\fBTroupe\fP pause ()"
+
 .SS "\fBTroupe\fP polarOffset (\fBOffset\fP offset)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP remove (\fBAnimated\fP member)"
 
 .PP
@@ -1944,264 +1702,92 @@ This \fBTroupe\fP for chaining\&. An absent member leaves membership unchanged\&
 .PP
 
 .PP
-References \fBAnimated::Animated()\fP, and \fBTroupe()\fP\&.
+References \fBAnimated::Animated()\fP\&.
+.SS "\fBTroupe\fP resume ()"
+
 .SS "\fBTroupe\fP roundedCorners (number radius)"
 
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setAnimationPhysicsDriveSettings (\fBAnimationPhysicsDriveSettings\fP settings)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setAnimationPhysicsDriveSettings (\fBAnimationPhysicsDriveSettings\fP settings, number bone, boolean includeDescendants = \fRundefined\fP)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setAnimationPhysicsDriveSettings (\fBAnimationPhysicsDriveSettings\fP settings, string bone, boolean includeDescendants = \fRundefined\fP)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setAnimationPhysicsMode (number mode, number bone, boolean includeDescendants = \fRundefined\fP, number recoveryTime = \fRundefined\fP, number direction = \fRundefined\fP)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setAnimationPhysicsMode (number mode, number recoveryTime = \fRundefined\fP, number direction = \fRundefined\fP)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setAnimationPhysicsMode (number mode, string bone, boolean includeDescendants = \fRundefined\fP, number recoveryTime = \fRundefined\fP, number direction = \fRundefined\fP)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setAnimationPhysicsRoot (number bone)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setAnimationPhysicsRoot (string bone)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setDeadzone (\fBRect\fP bounds)"
-
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP setDrawing (\fBDrawing\fP drawing)"
 
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setEmissionRate (number particlesPerSecond)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setFollowOffset (\fBOffset\fP offset)"
-
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP setFrame (number frame)"
 
 .PP
-References \fBTroupe()\fP, and \fBframe()\fP\&.
-.SS "\fBTroupe\fP setFrameCollisionMask (\fBImage\fP frameImage, \fBImage\fP maskImage)"
-
-.PP
-\fBNote\fP
-.RS 4
-Parameter \fRframeImage:\fP \fR\fBImage\fP\fP or \fRnull\fP\&. 
-
-.PP
-Parameter \fRmaskImage:\fP \fR\fBImage\fP\fP or \fRnull\fP\&. 
-.RE
-.PP
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setIKDriveTarget (\fBPart\fP middle, \fBPart\fP tip, \fBPoint\fP target, number maxForce, number maxTorque, number space = \fRundefined\fP, number bendDirection = \fRundefined\fP, number influence = \fRundefined\fP, number frequency = \fRundefined\fP, number dampingRatio = \fRundefined\fP)"
-
-.PP
-\fBNote\fP
-.RS 4
-Parameter \fRmiddle:\fP \fR\fBPart\fP\fP or \fRnull\fP\&. 
-
-.PP
-Parameter \fRtip:\fP \fR\fBPart\fP\fP or \fRnull\fP\&. 
-.RE
-.PP
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setIKLimits (number minAngle, number maxAngle)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setIKLimits (number minimum, number maximum)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setIKLimits (\fBPhysicsConstraint\fP constraint)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setIKTarget (\fBPart\fP middle, \fBPart\fP tip, \fBPoint\fP target, number space = \fRundefined\fP, number bendDirection = \fRundefined\fP, number influence = \fRundefined\fP)"
-
-.PP
-\fBNote\fP
-.RS 4
-Parameter \fRmiddle:\fP \fR\fBPart\fP\fP or \fRnull\fP\&. 
-
-.PP
-Parameter \fRtip:\fP \fR\fBPart\fP\fP or \fRnull\fP\&. 
-.RE
-.PP
-
-.PP
-References \fBTroupe()\fP\&.
+References \fBframe()\fP\&.
 .SS "\fBTroupe\fP setImage (\fBImage\fP image)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP setImage (\fBImage\fP image, \fBRect\fP localBounds)"
 
+.SS "\fBTroupe\fP setLayer (\fBSpriteLayer\fP layer)"
+
 .PP
-References \fBTroupe()\fP\&.
+Transfer this \fBTroupe\fP and its member Sprites to a layer\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIlayer\fP Destination layer in a live \fBScene\fP\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBTroupe\fP for chaining\&. Transfers every owning \fBSprite\fP of member Parts and Bones once\&. All member Sprites end up in the destination layer\&. Playback progress is preserved; subsequent updates use the destination \fBScene\fP's clock, including pause and time scale\&. Moving an individual member \fBSprite\fP to another \fBScene\fP removes its \fBTroupe\fP membership and memberships of its Parts\&. Moving it between layers in the same \fBScene\fP preserves membership\&. Shared live attributes cannot acquire two different \fBScene\fP clocks\&. 
+.RE
+.PP
+
 .SS "\fBTroupe\fP setLifetime (number seconds)"
 
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setLookAhead (number seconds)"
+.SS "\fBTroupe\fP setLooping (boolean looping)"
 
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setMouseDetectMode (number collisionType = \fRundefined\fP)"
+.SS "\fBTroupe\fP setMute (boolean muted)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP setOpacity (number opacity)"
 
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setParentPart (\fBPart\fP parent)"
+.SS "\fBTroupe\fP setPan (number pan)"
+
+.SS "\fBTroupe\fP setPitch (number octaves)"
+
+.SS "\fBTroupe\fP setPlaybackRange (number fromSeconds = \fRundefined\fP, number lengthSeconds = \fRundefined\fP)"
+
+.SS "\fBTroupe\fP setSound (\fBSound\fP sound)"
 
 .PP
 \fBNote\fP
 .RS 4
-Parameter \fRparent:\fP \fR\fBPart\fP\fP or \fRnull\fP\&. 
+Parameter \fRsound:\fP \fR\fBSound\fP\fP or \fRnull\fP\&. 
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setParticleSpeed (number minimum, number maximum)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setParticleSpeed (number speed)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setParticleTemplate (\fBParticle\fP particle)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setPixelSnapping (boolean snap = \fRundefined\fP)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setSeed (number seed)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setSmoothing (number seconds)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setSpread (number radians)"
-
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP setTrail (\fBParticleTrailOptions\fP options)"
 
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setTransform (\fBAffineTransform\fP matrix)"
+.SS "\fBTroupe\fP setVolume (number volume)"
 
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setupPhysicsFromAnimationRig (number totalMass, number unitsPerMeter = \fRundefined\fP)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setVelocityInheritance (number fraction)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setViewBounds (\fBRect\fP bounds)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setViewport (\fBRect\fP viewport)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setWantsAnimEndEvents (boolean wantsThem = \fRundefined\fP)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setWantsAnimLoopEvents (boolean wantsThem = \fRundefined\fP)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setWantsClickEvents (boolean wantsThem = \fRundefined\fP)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setWantsCollideWallEvents (boolean wantsThem = \fRundefined\fP)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setWantsMouseOverEvents (boolean wantsThem = \fRundefined\fP)"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP setWantsOffscreenEvents (boolean wantsThem = \fRundefined\fP)"
-
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP setZoom (number zoom)"
 
 .PP
-References \fBTroupe()\fP, and \fBzoom()\fP\&.
+References \fBzoom()\fP\&.
 .SS "\fBTroupe\fP show ()"
 
-.PP
-References \fBTroupe()\fP\&.
+.SS "\fBTroupe\fP skip (number deltaSeconds)"
+
+.SS "\fBTroupe\fP skipTo (number positionSeconds)"
+
 .SS "\fBTroupe\fP sphereRotation (number rotation)"
 
+.SS "\fBTroupe\fP start ()"
+
 .PP
-References \fBTroupe()\fP\&.
+Referenced by \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBchangeFillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, \fBfillGradient()\fP, and \fBfillGradient()\fP\&.
 .SS "\fBTroupe\fP startEmitting ()"
 
-.PP
-References \fBTroupe()\fP\&.
+.SS "\fBTroupe\fP stop ()"
+
 .SS "\fBTroupe\fP stopEmitting ()"
 
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP stopFollowing ()"
-
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP subsection (\fBRect\fP section)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP textSize (number size)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP textStyle (number style)"
 
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP texture (\fBImage\fP texture)"
 
 .PP
@@ -2212,33 +1798,14 @@ Parameter \fRtexture:\fP \fR\fBImage\fP\fP or \fRnull\fP\&.
 .PP
 
 .PP
-References \fBTroupe()\fP, and \fBtexture()\fP\&.
+References \fBtexture()\fP\&.
 .PP
 Referenced by \fBtexture()\fP\&.
 .SS "\fBTroupe\fP transform (\fBAffineTransform\fP matrix)"
 
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP transitionTo (\fBCamera\fP destination, number seconds, number style = \fRundefined\fP, number easing = \fRundefined\fP)"
-
-.PP
-\fBNote\fP
-.RS 4
-Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
-.RE
-.PP
-
-.PP
-References \fBTroupe()\fP\&.
 .SS "\fBTroupe\fP translation (\fBOffset\fP offset)"
 
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP unbindFromBone ()"
-
-.PP
-References \fBTroupe()\fP\&.
-.SS "\fBTroupe\fP whipPanTo (\fBCamera\fP destination, number seconds, number style = \fRundefined\fP, number blur = \fRundefined\fP, number easing = \fRundefined\fP)"
+.SS "\fBTroupe\fP twistBy (number radians, number seconds = \fRundefined\fP, number easing = \fRundefined\fP)"
 
 .PP
 \fBNote\fP
@@ -2247,8 +1814,15 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
+.SS "\fBTroupe\fP twistTo (number radians, number seconds = \fRundefined\fP, number easing = \fRundefined\fP)"
+
 .PP
-References \fBTroupe()\fP\&.
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
 .SS "\fBTroupe\fP zoom (number factor, number seconds, number easing = \fRundefined\fP)"
 
 .PP
@@ -2258,8 +1832,6 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
 
-.PP
-References \fBTroupe()\fP\&.
 .PP
 Referenced by \fBsetZoom()\fP, and \fBzoomTo()\fP\&.
 .SS "\fBTroupe\fP zoomTo (number zoom, number seconds, number easing = \fRundefined\fP)"
@@ -2272,7 +1844,7 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .PP
 
 .PP
-References \fBTroupe()\fP, and \fBzoom()\fP\&.
+References \fBzoom()\fP\&.
 
 .SH "Author"
 .PP 

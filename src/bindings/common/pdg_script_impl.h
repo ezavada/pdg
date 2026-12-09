@@ -54,7 +54,9 @@ namespace pdg {
 extern bool s_HaveSavedError;
 SAVED_ERROR_STORAGE;  // scripting language specific storage of a saved error
 
+TileDrawCallback MakeTileDrawCallback(FUNCTION_REF handler);
 AnimationEvaluator MakeAnimationEvaluator(FUNCTION_REF evaluator);
+void RegisterScriptAnimatedValue(AnimatedBase&,const std::string&,FUNCTION_REF getter,FUNCTION_REF setter);
 AnimationEventHandler MakeAnimationEventHandler(FUNCTION_REF handler);
 %#ifdef PDG_USING_V8
 void ClearAnimationEvaluatorCallbacks();

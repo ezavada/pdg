@@ -1,0 +1,21 @@
+namespace pdg { /**
+\fn pdg::Serializer::serializeDrawing(Drawing drawing)
+\brief Serialize a retained drawing, including text and images.
+
+Preserves geometry, attributes, layer order, text layout and nested drawings.
+Image resources follow setResourceMode(). Fonts are recorded by descriptor;
+font files must be available on the destination system.
+
+\param drawing The retained drawing to serialize.
+\note Requires a GUI build. Use serialization_Complete to make image data portable.
+\see Deserializer::deserializeDrawing()
+*/ /**
+\fn pdg::Deserializer::deserializeDrawing()
+\brief Restore a retained drawing from the current stream position.
+
+\return A Drawing whose lifetime is managed by JavaScript, or null for a null record.
+Throws for corrupt or incompatible drawing data. The result retains its contents
+independently of the Deserializer.
+\note Requires a GUI build and fonts matching the saved descriptors.
+\see Serializer::serializeDrawing()
+*/ }

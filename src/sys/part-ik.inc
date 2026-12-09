@@ -20,7 +20,7 @@ Part& Part::setIKLimits(double minAngle, double maxAngle) {
 bool Part::validateIKLimitConstraint(const PhysicsConstraint& constraint) const {
     if (constraint.getType()!=constraint_RotaryLimit || !constraint.isActive())
         throw std::logic_error("IK limits require an active rotary-limit constraint");
-    if (!mSprite || physics==PhysicsBody::NoPhysics || (!mParent && hasCurrentRig()) || mAnimationPhysicsBody)
+    if (!mSprite || physics==PhysicsBody::NoPhysics || (!mParent && hasCurrentRig()) || mRigPhysicsBody)
         throw std::logic_error("Linked IK limits require an independent Part body and an ordinary parent frame");
     const PhysicsBody& parent=mParent?static_cast<const PhysicsBody&>(mParent->physics):static_cast<const PhysicsBody&>(mSprite->physics);
     const PhysicsBody& child=physics;
@@ -40,6 +40,30 @@ bool Part::validateIKLimitConstraint(const PhysicsConstraint& constraint) const 
         throw std::logic_error("Linked IK limits must fit Part rotations and span at most one turn");
     return forward;
 }
+bool Part::validateIKMechanicalJoint(const Joint& constraint) const {
+    if (!constraint.isActive())
+        throw std::logic_error("IK limits require an active rotary-limit constraint");
+    if (!mSprite || physics==PhysicsBody::NoPhysics || (!mParent && hasCurrentRig()) || mRigPhysicsBody)
+        throw std::logic_error("Linked IK limits require an independent Part body and an ordinary parent frame");
+    const PhysicsBody& parent=mParent?static_cast<const PhysicsBody&>(mParent->physics):static_cast<const PhysicsBody&>(mSprite->physics);
+    const PhysicsBody& child=physics;
+    const bool forward=&constraint.getBodyA()==&parent && &constraint.getBodyB()==&child;
+    const bool reverse=&constraint.getBodyB()==&parent && &constraint.getBodyA()==&child;
+    if (parent==PhysicsBody::NoPhysics || (!forward && !reverse) || parent.world()!=child.world())
+        throw std::logic_error("IK limit endpoints must be this Part and its immediate parent Part or Sprite");
+    const auto frame=physicsFrame();
+    const double x2=frame.a*frame.a+frame.b*frame.b, y2=frame.c*frame.c+frame.d*frame.d;
+    if (!(x2>0) || !std::isfinite(x2+y2) || frame.a*frame.d-frame.b*frame.c<=0 ||
+        std::abs(x2-y2)>1e-6*std::max(x2,y2) || std::abs(frame.a*frame.c+frame.b*frame.d)>1e-6*x2 ||
+        (mFlipX?-mScaleX:mScaleX)<=0 || (mFlipY?-mScaleY:mScaleY)<=0 ||
+        std::abs(std::remainder(std::atan2(frame.b,frame.a)-parent.getState().rotation,ikTurn))>1e-5)
+        throw std::logic_error("Linked IK limits require an unreflected uniform parent frame aligned with its body");
+    const auto limits=constraint.getPivotLimits();const double lo=limits.first,hi=limits.second;
+    if (hi-lo>ikTurn || std::abs(lo)>std::numeric_limits<float>::max() || std::abs(hi)>std::numeric_limits<float>::max())
+        throw std::logic_error("Linked IK limits must fit Part rotations and span at most one turn");
+    return forward;
+}
+Part& Part::setIKJoint(Joint& joint){validateIKMechanicalJoint(joint);joint.addRef();clearIKLimits();mIKJoint=&joint;mHasIKLimits=true;return *this;}
 Part& Part::setIKLimits(PhysicsConstraint& constraint) {
     if(recordOperation("setIKLimits", captureAnimationArguments(constraint))) return *this;
     validateIKLimitConstraint(constraint);
@@ -51,13 +75,16 @@ Part& Part::clearIKLimits() {
     if (mIKConstraint) { mIKConstraint->release();
     mIKConstraint=nullptr;
 }
+    if(mIKJoint){mIKJoint->release();mIKJoint=nullptr;}
     mHasIKLimits=false; mIKMinAngle=mIKMaxAngle=0; return *this;
 }
 double Part::getIKMinAngle() const {
+    if(mIKJoint){bool forward=validateIKMechanicalJoint(*mIKJoint);auto limits=mIKJoint->getPivotLimits();return forward?limits.first:-limits.second;}
     if (!mIKConstraint) return mIKMinAngle;
     return validateIKLimitConstraint(*mIKConstraint)?mIKConstraint->getMinAngle():-mIKConstraint->getMaxAngle();
 }
 double Part::getIKMaxAngle() const {
+    if(mIKJoint){bool forward=validateIKMechanicalJoint(*mIKJoint);auto limits=mIKJoint->getPivotLimits();return forward?limits.second:-limits.first;}
     if (!mIKConstraint) return mIKMaxAngle;
     return validateIKLimitConstraint(*mIKConstraint)?mIKConstraint->getMaxAngle():-mIKConstraint->getMinAngle();
 }
@@ -106,7 +133,7 @@ Part::IKSolution Part::calculateIK(Part* middle, Part* tip, const Point& target,
         const Part* joints[3]={this,middle,tip};
         for (int i=0;i<3;++i) {
             const auto& body=static_cast<PhysicsBody&>(joints[i]->physics);
-            if (joints[i]->mAnimationPhysicsBody)
+            if (joints[i]->mRigPhysicsBody)
                 throw std::logic_error("Part-chain drives require independent Parts, not mapped rig bodies");
             if (i==2 && !drive->bodies[i] && body==PhysicsBody::NoPhysics) continue;
             if (&body!=drive->bodies[i] || body.getMode()!=physicsBody_Dynamic ||
@@ -241,7 +268,14 @@ Part& Part::setIKDriveTarget(Part* middle, Part* tip, const Point& target, doubl
     mIKError.clear();return *this;
 }
 Part& Part::clearIKTarget() {
+    if(mSprite&&mSprite->mIKChainSolving)throw std::logic_error("Edit IK targets outside solver callbacks");
     if(recordOperation("clearIKTarget", captureAnimationArguments())) return *this;
+    if(mIKControl && !mIKControl->mPublishing)mIKControl->clearTarget(0);
+    if(mSprite){mSprite->mIKChainTargets.erase(mId);
+#ifdef PDG_SPRITER_SUPPORT
+        mSprite->invalidateSpriterPose();
+#endif
+    }
     if(mJiggle&&mJiggle->config.mode==jiggleMode_IKTarget)clearJiggle();
     if(mFABRIK)releaseProcedural();
     mFABRIK.reset();
@@ -250,6 +284,11 @@ Part& Part::clearIKTarget() {
     return *this;
 }
 bool Part::isIKTargetReached() const {
+    if(mSprite){auto target=mSprite->mIKChainTargets.find(mId);if(target!=mSprite->mIKChainTargets.end()){if(!target->second.worldTarget||!mIKError.empty())return false;try{Point actual;
+#ifdef PDG_SPRITER_SUPPORT
+        if(hasCurrentRig()){const auto pose=mSprite->getAnimationPose();const auto frame=pose.getWorldTransform(mBone,mSprite->spriterRootTransform());actual=Point(frame.x,frame.y);}else
+#endif
+        {const auto frame=getTransform(partSpace_World);actual=Point(frame.tx,frame.ty);}const auto point=*target->second.worldTarget;return std::hypot(actual.x-point.x,actual.y-point.y)<=target->second.controller->mOptions.tolerance;}catch(...){return false;}}}
     if(mFABRIK)return mFABRIK->result.reached;
     if(!mIKTarget) return false;
     if(!mIKTarget->physical) return mIKTarget->reached;
@@ -312,3 +351,6 @@ bool Part::applyIKTarget(double seconds) {
         ik.stopDrives();ik.reached=false;mIKError=error.what();return false;
     }
 }
+
+Part& Part::setIKTarget(const Point& target,int space){if(recordOperation("setIKTarget",captureAnimationArguments(target,space)))return *this;if(!mSprite)throw std::logic_error("IK target requires an attached Part");mSprite->setIKPartTarget(*this,target,space);return *this;}
+bool Part::hasIKTarget()const{return (mSprite&&mSprite->mIKChainTargets.count(mId))||bool(mIKTarget)||bool(mFABRIK);}

@@ -16,20 +16,7 @@ Balances entry to the callback lifetime barrier.
 \see AnimationPipeline::isInsideCallback()
 */
 
-/**
-\fn AnimationIKResult pdg::solveAnimationTwoBoneIK(AnimationPose & pose, const AnimationTwoBoneIK & config, const AnimationTransform & root)
-\brief Solve a contiguous two-bone chain atomically.
 
-Uses the same configuration and result contract as Sprite::addAnimationIK(). Invalid topology, lengths, transforms, or limits leave the pose unchanged.
-
-\param pose Owned pose to modify in place on success.
-\param config Two-bone configuration; see \ref animation_ik_options.
-\param root Owner root in owning-layer coordinates; identity by default.
-
-\return An AnimationIKResult containing reach error and constraint flags.
-
-\see Sprite::addAnimationIK(), Sprite::getAnimationIKResult()
-*/
 
 /**
 \fn AnimationPose pdg::AnimationPoseView::copy() const
@@ -221,6 +208,7 @@ Copies the base for Clip mode, or creates a reference pose for Reference/Procedu
 \param deltaSeconds Finite nonnegative elapsed seconds. Zero requests reevaluation without advancing controller time.
 \param overrides Absolute parent-local transforms indexed by bone ID.
 \param controls Optional owner controls, called before modifiers with false and afterwards with true to enforce final constraints.
+\param simulationDeltaSeconds Finite nonnegative simulation elapsed seconds for joint effects and other simulation controls. The default -1 uses deltaSeconds; supplying a separate value allows simulation controls to advance while clip playback is paused.
 
 \return An owned final pose. The input base is unchanged.
 

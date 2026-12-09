@@ -11,30 +11,90 @@ namespace { const bool animationOperations_Bone=[] {
     });
 #endif
 #ifdef PDG_SPRITER_SUPPORT
-    registerAnimationOperation("setIKLimits", [](AnimatedBase& target,const AnimationArguments& args) {
+    registerAnimationOperation("setTwistChain", [](AnimatedBase& target,const AnimationArguments& args) {
         auto* receiver=dynamic_cast<Bone*>(&target); if(!receiver) return false;
-        if(args.size()<2 || args.size()>2) return false;
-        try { receiver->setIKLimits(animationArgument<double>(args.at(0)), animationArgument<double>(args.at(1))); return true; }
+        if(args.size()>2) return false;
+        try { receiver->setTwistChain((args.size()>0 ? animationArgument<double>(args.at(0)) : 1), (args.size()>1 ? animationArgument<double>(args.at(1)) : 1)); return true; }
         catch(const std::bad_any_cast&) { return false; }
     }, [](const AnimationArguments& args) -> double {
         return 0;
     });
 #endif
 #ifdef PDG_SPRITER_SUPPORT
-    registerAnimationOperation("setIKLimits", [](AnimatedBase& target,const AnimationArguments& args) {
-        auto* receiver=dynamic_cast<Bone*>(&target); if(!receiver) return false;
-        if(args.size()<1 || args.size()>1) return false;
-        try { receiver->setIKLimits(animationArgument<PhysicsConstraint&>(args.at(0))); return true; }
-        catch(const std::bad_any_cast&) { return false; }
-    }, [](const AnimationArguments& args) -> double {
-        return 0;
-    });
-#endif
-#ifdef PDG_SPRITER_SUPPORT
-    registerAnimationOperation("clearIKLimits", [](AnimatedBase& target,const AnimationArguments& args) {
+    registerAnimationOperation("clearTwistChain", [](AnimatedBase& target,const AnimationArguments& args) {
         auto* receiver=dynamic_cast<Bone*>(&target); if(!receiver) return false;
         if(args.size()>0) return false;
-        try { receiver->clearIKLimits(); return true; }
+        try { receiver->clearTwistChain(); return true; }
+        catch(const std::bad_any_cast&) { return false; }
+    }, [](const AnimationArguments& args) -> double {
+        return 0;
+    });
+#endif
+#ifdef PDG_SPRITER_SUPPORT
+    registerAnimationOperation("twistTo", [](AnimatedBase& target,const AnimationArguments& args) {
+        auto* receiver=dynamic_cast<Bone*>(&target); if(!receiver) return false;
+        if(args.size()<1 || args.size()>3) return false;
+        try { receiver->twistTo(animationArgument<float>(args.at(0)), (args.size()>1 ? animationArgument<double>(args.at(1)) : 0), (args.size()>2 ? animationArgument<EasingFunc>(args.at(2)) : easeInOutQuad)); return true; }
+        catch(const std::bad_any_cast&) { return false; }
+    }, [](const AnimationArguments& args) -> double {
+        return args.size()>1 ? animationArgument<double>(args.at(1)) : 0;
+    });
+#endif
+#ifdef PDG_SPRITER_SUPPORT
+    registerAnimationOperation("twistBy", [](AnimatedBase& target,const AnimationArguments& args) {
+        auto* receiver=dynamic_cast<Bone*>(&target); if(!receiver) return false;
+        if(args.size()<1 || args.size()>3) return false;
+        try { receiver->twistBy(animationArgument<float>(args.at(0)), (args.size()>1 ? animationArgument<double>(args.at(1)) : 0), (args.size()>2 ? animationArgument<EasingFunc>(args.at(2)) : easeInOutQuad)); return true; }
+        catch(const std::bad_any_cast&) { return false; }
+    }, [](const AnimationArguments& args) -> double {
+        return args.size()>1 ? animationArgument<double>(args.at(1)) : 0;
+    });
+#endif
+#ifdef PDG_SPRITER_SUPPORT
+    registerAnimationOperation("setTwistLimits", [](AnimatedBase& target,const AnimationArguments& args) {
+        auto* receiver=dynamic_cast<Bone*>(&target); if(!receiver) return false;
+        if(args.size()<2 || args.size()>2) return false;
+        try { receiver->setTwistLimits(animationArgument<double>(args.at(0)), animationArgument<double>(args.at(1))); return true; }
+        catch(const std::bad_any_cast&) { return false; }
+    }, [](const AnimationArguments& args) -> double {
+        return 0;
+    });
+#endif
+#ifdef PDG_SPRITER_SUPPORT
+    registerAnimationOperation("clearTwistLimits", [](AnimatedBase& target,const AnimationArguments& args) {
+        auto* receiver=dynamic_cast<Bone*>(&target); if(!receiver) return false;
+        if(args.size()>0) return false;
+        try { receiver->clearTwistLimits(); return true; }
+        catch(const std::bad_any_cast&) { return false; }
+    }, [](const AnimationArguments& args) -> double {
+        return 0;
+    });
+#endif
+#ifdef PDG_SPRITER_SUPPORT
+    registerAnimationOperation("setTwistBreakTorque", [](AnimatedBase& target,const AnimationArguments& args) {
+        auto* receiver=dynamic_cast<Bone*>(&target); if(!receiver) return false;
+        if(args.size()<1 || args.size()>1) return false;
+        try { receiver->setTwistBreakTorque(animationArgument<double>(args.at(0))); return true; }
+        catch(const std::bad_any_cast&) { return false; }
+    }, [](const AnimationArguments& args) -> double {
+        return 0;
+    });
+#endif
+#ifdef PDG_SPRITER_SUPPORT
+    registerAnimationOperation("applyTwistTorque", [](AnimatedBase& target,const AnimationArguments& args) {
+        auto* receiver=dynamic_cast<Bone*>(&target); if(!receiver) return false;
+        if(args.size()<1 || args.size()>1) return false;
+        try { receiver->applyTwistTorque(animationArgument<double>(args.at(0))); return true; }
+        catch(const std::bad_any_cast&) { return false; }
+    }, [](const AnimationArguments& args) -> double {
+        return 0;
+    });
+#endif
+#ifdef PDG_SPRITER_SUPPORT
+    registerAnimationOperation("resetTwistBreak", [](AnimatedBase& target,const AnimationArguments& args) {
+        auto* receiver=dynamic_cast<Bone*>(&target); if(!receiver) return false;
+        if(args.size()>0) return false;
+        try { receiver->resetTwistBreak(); return true; }
         catch(const std::bad_any_cast&) { return false; }
     }, [](const AnimationArguments& args) -> double {
         return 0;

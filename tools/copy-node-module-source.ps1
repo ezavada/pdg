@@ -153,8 +153,23 @@ Copy-DirectoryContents (Get-RepoPath "deps\glfw\src") (Join-Path $resolvedTarget
 Write-Host " * deps/glm ==> $resolvedTargetDir\deps\glm"
 Copy-DirectoryContents (Get-RepoPath "deps\glm") (Join-Path $resolvedTargetDir "deps\glm")
 
+Write-Host " * deps/nlohmann ==> $resolvedTargetDir\deps\nlohmann"
+Copy-DirectoryContents (Get-RepoPath "deps\nlohmann") (Join-Path $resolvedTargetDir "deps\nlohmann")
+
+foreach ($audioDependency in @("dr-libs", "signalsmith-stretch", "signalsmith-linear")) {
+    Copy-DirectoryContents (Get-RepoPath "deps\$audioDependency") (Join-Path $resolvedTargetDir "deps\$audioDependency")
+}
+
 Write-Host " * deps/SpriterPlusPlus ==> $resolvedTargetDir\deps\SpriterPlusPlus"
-Copy-DirectoryContents (Get-RepoPath "deps\SpriterPlusPlus") (Join-Path $resolvedTargetDir "deps\SpriterPlusPlus")
+# Remove unused vendored dependencies from existing staging directories too.
+Remove-Item -LiteralPath (Join-Path $resolvedTargetDir "deps\SpriterPlusPlus\nlohmann-json") -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath (Join-Path $resolvedTargetDir "deps\SpriterPlusPlus\pugixml") -Recurse -Force -ErrorAction SilentlyContinue
+Copy-TreeFiltered (Get-RepoPath "deps\SpriterPlusPlus") (Join-Path $resolvedTargetDir "deps\SpriterPlusPlus") {
+    param($relativePath, $item)
+    $normalizedPath = $relativePath -replace '/', '\'
+    return $normalizedPath -eq "nlohmann-json" -or $normalizedPath.StartsWith("nlohmann-json\") -or
+        $normalizedPath -eq "pugixml" -or $normalizedPath.StartsWith("pugixml\")
+}
 
 Write-Host " * deps/node/deps/zlib ==> $resolvedTargetDir\deps\zlib"
 Copy-DirectoryContents (Get-RepoPath "deps\node\deps\zlib") (Join-Path $resolvedTargetDir "deps\zlib")
@@ -178,5 +193,10 @@ $packagePath = Join-Path $resolvedTargetDir "package.json"
 $manifest = Get-Content -LiteralPath $packagePath -Raw | ConvertFrom-Json
 $manifest.version = (Get-Content -LiteralPath (Join-Path $resolvedTargetDir "VERSION") -Raw).Trim()
 [System.IO.File]::WriteAllText($packagePath, ($manifest | ConvertTo-Json -Depth 100) + "`n")
+
+& $NodeExecutable (Get-RepoPath "tools/typescript/build.js")
+if ($LASTEXITCODE -ne 0) { throw "TypeScript build failed." }
+& $NodeExecutable (Get-RepoPath "tools/typescript/stage.js") node $resolvedTargetDir
+if ($LASTEXITCODE -ne 0) { throw "TypeScript packaging failed." }
 
 Write-Host "Copied all source files to $resolvedTargetDir." -ForegroundColor Green

@@ -272,21 +272,26 @@ namespace pdg
         if(!JSValueIsObject(ctx,value)) return nullptr;
         auto object=JSValueToObject(ctx,value,nullptr);
         if(JSValueIsObjectOfClass(ctx,value,Troupe_class())) return Troupe_getCppObject(object);
-#ifdef PDG_SPRITER_SUPPORT
         if(JSValueIsObjectOfClass(ctx,value,Bone_class())) return Bone_getCppObject(object);
-#endif
+        if(JSValueIsObjectOfClass(ctx,value,IKTarget_class())) return IKTarget_getCppObject(object);
         if(JSValueIsObjectOfClass(ctx,value,Part_class())) return Part_getCppObject(object);
         if(JSValueIsObjectOfClass(ctx,value,Sprite_class())) return Sprite_getCppObject(object);
+        if(JSValueIsObjectOfClass(ctx,value,ElementController_class())) return ElementController_getCppObject(object);
         if(JSValueIsObjectOfClass(ctx,value,AnimatedAttributesBase_class())) return AnimatedAttributesBase_getCppObject(object);
         if(JSValueIsObjectOfClass(ctx,value,Camera_class())) return Camera_getCppObject(object);
         if(JSValueIsObjectOfClass(ctx,value,Particle_class())) return Particle_getCppObject(object);
         if(JSValueIsObjectOfClass(ctx,value,ParticleEmitter_class())) return ParticleEmitter_getCppObject(object);
+#ifndef PDG_NO_SOUND
+        if(JSValueIsObjectOfClass(ctx,value,SoundEmitter_class()))return SoundEmitter_getCppObject(object);
+        if(JSValueIsObjectOfClass(ctx,value,SoundGroup_class()))return SoundGroup_getCppObject(object);
+#endif
         if(JSValueIsObjectOfClass(ctx,value,AnimatedBase_class())) return AnimatedBase_getCppObject(object);
         return nullptr;
     }
 
     ISerializable* JSC_GetSerializable(JSContextRef ctx, JSValueRef value)
     {
+        if(JSValueIsObjectOfClass(ctx,value,AnimationRig_class()))return static_cast<AnimationRig*>(JSObjectGetPrivate(JSValueToObject(ctx,value,nullptr)));
         if (!JSValueIsObject(ctx, value)) return nullptr;
         JSObjectRef object = JSValueToObject(ctx, value, nullptr);
 
@@ -297,6 +302,10 @@ namespace pdg
         if (JSValueIsObjectOfClass(ctx, value, SpriteLayer_class())) return static_cast<Serializable<SpriteLayer>*>(SpriteLayer_getCppObject(object));
         if (JSValueIsObjectOfClass(ctx, value, Camera_class())) return Camera_getCppObject(object);
         if (JSValueIsObjectOfClass(ctx, value, Troupe_class())) return Troupe_getCppObject(object);
+#ifndef PDG_NO_SOUND
+        if(JSValueIsObjectOfClass(ctx,value,SoundEmitter_class()))return SoundEmitter_getCppObject(object);
+#endif
+        if (JSValueIsObjectOfClass(ctx, value, ElementController_class())) return ElementController_getCppObject(object);
         if (JSValueIsObjectOfClass(ctx, value, AnimatedBase_class())) return AnimatedBase_getCppObject(object);
         if (JSValueIsObjectOfClass(ctx, value, ISerializable_class())) return ISerializable_getCppObject(object);
         return nullptr;
@@ -768,6 +777,12 @@ namespace pdg
     static JSStringRef symbol_millisec = 0;
     static JSStringRef symbol_msElapsed = 0;
     static JSStringRef symbol_keyCode = 0;
+    static JSStringRef symbol_physicalCode = 0;
+    static JSStringRef symbol_displayLabel = 0;
+    static JSStringRef symbol_modifiers = 0;
+    static JSStringRef symbol_deviceKind = 0;
+    static JSStringRef symbol_contactId = 0;
+    static JSStringRef symbol_cancelled = 0;
     static JSStringRef symbol_shift = 0;
     static JSStringRef symbol_ctrl = 0;
     static JSStringRef symbol_alt = 0;
@@ -778,6 +793,8 @@ namespace pdg
     static JSStringRef symbol_touchedSprite = 0;
     static JSStringRef symbol_inLayer = 0;
     static JSStringRef symbol_mousePos = 0;
+    static JSStringRef symbol_cameraPos = 0;
+    static JSStringRef symbol_layerPos = 0;
     static JSStringRef symbol_leftButton = 0;
     static JSStringRef symbol_rightButton = 0;
     static JSStringRef symbol_buttonNumber = 0;
@@ -806,6 +823,10 @@ namespace pdg
     static JSStringRef symbol_part = 0;
     static JSStringRef symbol_body = 0;
     static JSStringRef symbol_reason = 0;
+    static JSStringRef symbol_partId = 0;
+    static JSStringRef symbol_targetX = 0;
+    static JSStringRef symbol_targetY = 0;
+    static JSStringRef symbol_positionError = 0;
     static JSStringRef symbol_joint = 0;
     static JSStringRef symbol_action = 0;
     static JSStringRef symbol_bone = 0;
@@ -851,10 +872,24 @@ namespace pdg
         JSObjectRef jsEvent = JSC_ObjectCreateEmpty(ctx, 0);
         JSObjectSetProperty(ctx, jsEvent, ((symbol_emitter) ? symbol_emitter : symbol_emitter = JSStringCreateWithUTF8CString("emitter")), emitter->mEventEmitterScriptObj, kJSPropertyAttributeNone, exception);
         JSObjectSetProperty(ctx, jsEvent, ((symbol_eventType) ? symbol_eventType : symbol_eventType = JSStringCreateWithUTF8CString("eventType")), JSValueMakeNumber(ctx, inEventType), kJSPropertyAttributeNone, exception);
+#ifndef PDG_NO_GUI
+        if (inEventData && (inEventType==eventType_MouseDown || inEventType==eventType_MouseUp || inEventType==eventType_MouseMove || inEventType==eventType_SpriteTouch || inEventType==eventType_MouseEnter || inEventType==eventType_MouseLeave))
+        {
+            auto* info=static_cast<MouseInfo*>(inEventData);
+            auto* port=info->port;
+            JSObjectSetProperty(ctx, jsEvent, ((symbol_port) ? symbol_port : symbol_port = JSStringCreateWithUTF8CString("port")), (port ? (port->mPortScriptObj ? port->mPortScriptObj : Port_newFromCpp(ctx,port)) : JSValueMakeNull(ctx)), kJSPropertyAttributeNone, exception);
+            auto* camera=info->camera;
+            JSObjectSetProperty(ctx, jsEvent, ((symbol_camera) ? symbol_camera : symbol_camera = JSStringCreateWithUTF8CString("camera")), (camera ? (camera->mCameraScriptObj ? camera->mCameraScriptObj : Camera_newFromCpp(ctx,camera)) : JSValueMakeNull(ctx)), kJSPropertyAttributeNone, exception);
+            JSObjectSetProperty(ctx, jsEvent, ((symbol_cameraPos) ? symbol_cameraPos : symbol_cameraPos = JSStringCreateWithUTF8CString("cameraPos")), JSC_PointToValue(ctx, info->cameraPos, exception), kJSPropertyAttributeNone, exception);
+        }
+#endif
         switch (inEventType)
         {
             case pdg::eventType_Startup:
                 JSObjectSetProperty(ctx, jsEvent, ((symbol_startupReason) ? symbol_startupReason : symbol_startupReason = JSStringCreateWithUTF8CString("startupReason")), JSValueMakeNumber(ctx, static_cast<StartupInfo*>(inEventData)->startupReason), kJSPropertyAttributeNone, exception);
+
+                break;
+            case pdg::eventType_QuitRequest:
 
                 break;
             case pdg::eventType_Shutdown:
@@ -875,6 +910,9 @@ namespace pdg
             case pdg::eventType_KeyDown:
             case pdg::eventType_KeyUp:
                 JSObjectSetProperty(ctx, jsEvent, ((symbol_keyCode) ? symbol_keyCode : symbol_keyCode = JSStringCreateWithUTF8CString("keyCode")), JSValueMakeNumber(ctx, static_cast<KeyInfo*>(inEventData)->keyCode), kJSPropertyAttributeNone, exception);
+                JSObjectSetProperty(ctx, jsEvent, ((symbol_physicalCode) ? symbol_physicalCode : symbol_physicalCode = JSStringCreateWithUTF8CString("physicalCode")), JSC_MakeValueFromCString(ctx, static_cast<KeyInfo*>(inEventData)->physicalCode ? static_cast<KeyInfo*>(inEventData)->physicalCode : ""), kJSPropertyAttributeNone, exception);
+                JSObjectSetProperty(ctx, jsEvent, ((symbol_displayLabel) ? symbol_displayLabel : symbol_displayLabel = JSStringCreateWithUTF8CString("displayLabel")), JSC_MakeValueFromCString(ctx, static_cast<KeyInfo*>(inEventData)->displayLabel ? static_cast<KeyInfo*>(inEventData)->displayLabel : ""), kJSPropertyAttributeNone, exception);
+                JSObjectSetProperty(ctx, jsEvent, ((symbol_modifiers) ? symbol_modifiers : symbol_modifiers = JSStringCreateWithUTF8CString("modifiers")), JSValueMakeNumber(ctx, static_cast<KeyInfo*>(inEventData)->modifiers), kJSPropertyAttributeNone, exception);
                 break;
             case pdg::eventType_KeyPress:
                 JSObjectSetProperty(ctx, jsEvent, ((symbol_shift) ? symbol_shift : symbol_shift = JSStringCreateWithUTF8CString("shift")), JSValueMakeBoolean(ctx, static_cast<KeyPressInfo*>(inEventData)->shift), kJSPropertyAttributeNone, exception);
@@ -885,6 +923,7 @@ namespace pdg
                 JSObjectSetProperty(ctx, jsEvent, ((symbol_isRepeating) ? symbol_isRepeating : symbol_isRepeating = JSStringCreateWithUTF8CString("isRepeating")), JSValueMakeBoolean(ctx, static_cast<KeyPressInfo*>(inEventData)->isRepeating), kJSPropertyAttributeNone, exception);
                 break;
             case pdg::eventType_SpriteTouch:
+                JSObjectSetProperty(ctx, jsEvent, ((symbol_layerPos) ? symbol_layerPos : symbol_layerPos = JSStringCreateWithUTF8CString("layerPos")), JSC_PointToValue(ctx, static_cast<SpriteTouchInfo*>(inEventData)->layerPos, exception), kJSPropertyAttributeNone, exception);
                 JSObjectSetProperty(ctx, jsEvent, ((symbol_touchType) ? symbol_touchType : symbol_touchType = JSStringCreateWithUTF8CString("touchType")), JSValueMakeNumber(ctx, static_cast<SpriteTouchInfo*>(inEventData)->touchType), kJSPropertyAttributeNone, exception);
                 JSObjectSetProperty(ctx, jsEvent, ((symbol_touchedSprite) ? symbol_touchedSprite : symbol_touchedSprite = JSStringCreateWithUTF8CString("touchedSprite")), static_cast<SpriteTouchInfo*>(inEventData)->touchedSprite->mSpriteScriptObj, kJSPropertyAttributeNone, exception);
                 JSObjectSetProperty(ctx, jsEvent, ((symbol_inLayer) ? symbol_inLayer : symbol_inLayer = JSStringCreateWithUTF8CString("inLayer")), static_cast<SpriteTouchInfo*>(inEventData)->inLayer->mSpriteLayerScriptObj, kJSPropertyAttributeNone, exception);
@@ -900,6 +939,9 @@ namespace pdg
                 JSObjectSetProperty(ctx, jsEvent, ((symbol_leftButton) ? symbol_leftButton : symbol_leftButton = JSStringCreateWithUTF8CString("leftButton")), JSValueMakeBoolean(ctx, static_cast<MouseInfo*>(inEventData)->leftButton), kJSPropertyAttributeNone, exception);
                 JSObjectSetProperty(ctx, jsEvent, ((symbol_rightButton) ? symbol_rightButton : symbol_rightButton = JSStringCreateWithUTF8CString("rightButton")), JSValueMakeBoolean(ctx, static_cast<MouseInfo*>(inEventData)->rightButton), kJSPropertyAttributeNone, exception);
                 JSObjectSetProperty(ctx, jsEvent, ((symbol_buttonNumber) ? symbol_buttonNumber : symbol_buttonNumber = JSStringCreateWithUTF8CString("buttonNumber")), JSValueMakeNumber(ctx, static_cast<MouseInfo*>(inEventData)->buttonNumber), kJSPropertyAttributeNone, exception);
+                JSObjectSetProperty(ctx, jsEvent, ((symbol_deviceKind) ? symbol_deviceKind : symbol_deviceKind = JSStringCreateWithUTF8CString("deviceKind")), JSValueMakeNumber(ctx, static_cast<MouseInfo*>(inEventData)->deviceKind), kJSPropertyAttributeNone, exception);
+                JSObjectSetProperty(ctx, jsEvent, ((symbol_contactId) ? symbol_contactId : symbol_contactId = JSStringCreateWithUTF8CString("contactId")), JSValueMakeNumber(ctx, static_cast<double>(static_cast<MouseInfo*>(inEventData)->contactId)), kJSPropertyAttributeNone, exception);
+                JSObjectSetProperty(ctx, jsEvent, ((symbol_cancelled) ? symbol_cancelled : symbol_cancelled = JSStringCreateWithUTF8CString("cancelled")), JSValueMakeBoolean(ctx, static_cast<MouseInfo*>(inEventData)->cancelled), kJSPropertyAttributeNone, exception);
                 JSObjectSetProperty(ctx, jsEvent, ((symbol_lastClickPos) ? symbol_lastClickPos : symbol_lastClickPos = JSStringCreateWithUTF8CString("lastClickPos")), JSC_PointToValue(ctx, static_cast<MouseInfo*>(inEventData)->lastClickPos, exception), kJSPropertyAttributeNone, exception);
                 JSObjectSetProperty(ctx, jsEvent, ((symbol_lastClickElapsed) ? symbol_lastClickElapsed : symbol_lastClickElapsed = JSStringCreateWithUTF8CString("lastClickElapsed")), JSValueMakeNumber(ctx, static_cast<MouseInfo*>(inEventData)->lastClickElapsed), kJSPropertyAttributeNone, exception);
                 break;
@@ -1056,9 +1098,18 @@ namespace pdg
 #endif
             case pdg::eventType_SpriteAnimate:
 
-                if (inEventType==pdg::eventType_SpriteAnimate && static_cast<SpriteAnimateInfo*>(inEventData)->action==Sprite::action_AnimationPhysicsRecoveryComplete)
+                if(static_cast<SpriteAnimateInfo*>(inEventData)->action==Sprite::action_IKTargetReached || static_cast<SpriteAnimateInfo*>(inEventData)->action==Sprite::action_IKTargetObstructed)
                 {
-                    const auto* recovery=static_cast<SpriteAnimationPhysicsRecoveryInfo*>(inEventData);
+                    const auto* ik=static_cast<SpriteIKTargetInfo*>(inEventData);
+                    JSObjectSetProperty(ctx, jsEvent, ((symbol_partId) ? symbol_partId : symbol_partId = JSStringCreateWithUTF8CString("partId")), JSValueMakeNumber(ctx, ik->partId), kJSPropertyAttributeNone, exception);
+                    JSObjectSetProperty(ctx, jsEvent, ((symbol_targetX) ? symbol_targetX : symbol_targetX = JSStringCreateWithUTF8CString("targetX")), JSValueMakeNumber(ctx, ik->targetX), kJSPropertyAttributeNone, exception);
+                    JSObjectSetProperty(ctx, jsEvent, ((symbol_targetY) ? symbol_targetY : symbol_targetY = JSStringCreateWithUTF8CString("targetY")), JSValueMakeNumber(ctx, ik->targetY), kJSPropertyAttributeNone, exception);
+                    JSObjectSetProperty(ctx, jsEvent, ((symbol_positionError) ? symbol_positionError : symbol_positionError = JSStringCreateWithUTF8CString("positionError")), JSValueMakeNumber(ctx, ik->positionError), kJSPropertyAttributeNone, exception);
+                    JSObjectSetProperty(ctx, jsEvent, ((symbol_reason) ? symbol_reason : symbol_reason = JSStringCreateWithUTF8CString("reason")), JSValueMakeNumber(ctx, ik->reason), kJSPropertyAttributeNone, exception);
+                }
+                if (inEventType==pdg::eventType_SpriteAnimate && static_cast<SpriteAnimateInfo*>(inEventData)->action==Sprite::action_RigPhysicsRecoveryComplete)
+                {
+                    const auto* recovery=static_cast<SpriteRigPhysicsRecoveryInfo*>(inEventData);
                     JSObjectSetProperty(ctx, jsEvent, ((symbol_id) ? symbol_id : symbol_id = JSStringCreateWithUTF8CString("id")), JSValueMakeNumber(ctx, recovery->id), kJSPropertyAttributeNone, exception);
                     JSObjectSetProperty(ctx, jsEvent, ((symbol_bone) ? symbol_bone : symbol_bone = JSStringCreateWithUTF8CString("bone")), JSValueMakeNumber(ctx, recovery->bone), kJSPropertyAttributeNone, exception);
                     JSObjectSetProperty(ctx, jsEvent, ((symbol_wholeRig) ? symbol_wholeRig : symbol_wholeRig = JSStringCreateWithUTF8CString("wholeRig")), JSValueMakeBoolean(ctx, recovery->wholeRig), kJSPropertyAttributeNone, exception);
@@ -1160,6 +1211,28 @@ namespace pdg
         JSObjectSetProperty(ctx, jsEvent, ((symbol_touchType) ? symbol_touchType : symbol_touchType = JSStringCreateWithUTF8CString("touchType")), JSValueMakeNumber(ctx, touchInfo->touchType), kJSPropertyAttributeNone, exception);
         JSObjectSetProperty(ctx, jsEvent, ((symbol_touchedSprite) ? symbol_touchedSprite : symbol_touchedSprite = JSStringCreateWithUTF8CString("touchedSprite")), touchInfo->touchedSprite->mSpriteScriptObj, kJSPropertyAttributeNone, exception);
         JSObjectSetProperty(ctx, jsEvent, ((symbol_inLayer) ? symbol_inLayer : symbol_inLayer = JSStringCreateWithUTF8CString("inLayer")), touchInfo->inLayer->mSpriteLayerScriptObj, kJSPropertyAttributeNone, exception);
+
+#ifndef PDG_NO_GUI
+        JSObjectSetProperty(ctx, jsEvent, ((symbol_shift) ? symbol_shift : symbol_shift = JSStringCreateWithUTF8CString("shift")), JSValueMakeBoolean(ctx, touchInfo->shift), kJSPropertyAttributeNone, exception);
+        JSObjectSetProperty(ctx, jsEvent, ((symbol_ctrl) ? symbol_ctrl : symbol_ctrl = JSStringCreateWithUTF8CString("ctrl")), JSValueMakeBoolean(ctx, touchInfo->ctrl), kJSPropertyAttributeNone, exception);
+        JSObjectSetProperty(ctx, jsEvent, ((symbol_alt) ? symbol_alt : symbol_alt = JSStringCreateWithUTF8CString("alt")), JSValueMakeBoolean(ctx, touchInfo->alt), kJSPropertyAttributeNone, exception);
+        JSObjectSetProperty(ctx, jsEvent, ((symbol_meta) ? symbol_meta : symbol_meta = JSStringCreateWithUTF8CString("meta")), JSValueMakeBoolean(ctx, touchInfo->meta), kJSPropertyAttributeNone, exception);
+        JSObjectSetProperty(ctx, jsEvent, ((symbol_mousePos) ? symbol_mousePos : symbol_mousePos = JSStringCreateWithUTF8CString("mousePos")), JSC_PointToValue(ctx, touchInfo->mousePos, exception), kJSPropertyAttributeNone, exception);
+        JSObjectSetProperty(ctx, jsEvent, ((symbol_leftButton) ? symbol_leftButton : symbol_leftButton = JSStringCreateWithUTF8CString("leftButton")), JSValueMakeBoolean(ctx, touchInfo->leftButton), kJSPropertyAttributeNone, exception);
+        JSObjectSetProperty(ctx, jsEvent, ((symbol_rightButton) ? symbol_rightButton : symbol_rightButton = JSStringCreateWithUTF8CString("rightButton")), JSValueMakeBoolean(ctx, touchInfo->rightButton), kJSPropertyAttributeNone, exception);
+        JSObjectSetProperty(ctx, jsEvent, ((symbol_buttonNumber) ? symbol_buttonNumber : symbol_buttonNumber = JSStringCreateWithUTF8CString("buttonNumber")), JSValueMakeNumber(ctx, touchInfo->buttonNumber), kJSPropertyAttributeNone, exception);
+        JSObjectSetProperty(ctx, jsEvent, ((symbol_deviceKind) ? symbol_deviceKind : symbol_deviceKind = JSStringCreateWithUTF8CString("deviceKind")), JSValueMakeNumber(ctx, touchInfo->deviceKind), kJSPropertyAttributeNone, exception);
+        JSObjectSetProperty(ctx, jsEvent, ((symbol_contactId) ? symbol_contactId : symbol_contactId = JSStringCreateWithUTF8CString("contactId")), JSValueMakeNumber(ctx, static_cast<double>(touchInfo->contactId)), kJSPropertyAttributeNone, exception);
+        JSObjectSetProperty(ctx, jsEvent, ((symbol_cancelled) ? symbol_cancelled : symbol_cancelled = JSStringCreateWithUTF8CString("cancelled")), JSValueMakeBoolean(ctx, touchInfo->cancelled), kJSPropertyAttributeNone, exception);
+        JSObjectSetProperty(ctx, jsEvent, ((symbol_lastClickPos) ? symbol_lastClickPos : symbol_lastClickPos = JSStringCreateWithUTF8CString("lastClickPos")), JSC_PointToValue(ctx, touchInfo->lastClickPos, exception), kJSPropertyAttributeNone, exception);
+        JSObjectSetProperty(ctx, jsEvent, ((symbol_lastClickElapsed) ? symbol_lastClickElapsed : symbol_lastClickElapsed = JSStringCreateWithUTF8CString("lastClickElapsed")), JSValueMakeNumber(ctx, touchInfo->lastClickElapsed), kJSPropertyAttributeNone, exception);
+        auto* port=touchInfo->port;
+        JSObjectSetProperty(ctx, jsEvent, ((symbol_port) ? symbol_port : symbol_port = JSStringCreateWithUTF8CString("port")), (port ? (port->mPortScriptObj ? port->mPortScriptObj : Port_newFromCpp(ctx,port)) : JSValueMakeNull(ctx)), kJSPropertyAttributeNone, exception);
+        auto* camera=touchInfo->camera;
+        JSObjectSetProperty(ctx, jsEvent, ((symbol_camera) ? symbol_camera : symbol_camera = JSStringCreateWithUTF8CString("camera")), (camera ? (camera->mCameraScriptObj ? camera->mCameraScriptObj : Camera_newFromCpp(ctx,camera)) : JSValueMakeNull(ctx)), kJSPropertyAttributeNone, exception);
+        JSObjectSetProperty(ctx, jsEvent, ((symbol_cameraPos) ? symbol_cameraPos : symbol_cameraPos = JSStringCreateWithUTF8CString("cameraPos")), JSC_PointToValue(ctx, touchInfo->cameraPos, exception), kJSPropertyAttributeNone, exception);
+        JSObjectSetProperty(ctx, jsEvent, ((symbol_layerPos) ? symbol_layerPos : symbol_layerPos = JSStringCreateWithUTF8CString("layerPos")), JSC_PointToValue(ctx, touchInfo->layerPos, exception), kJSPropertyAttributeNone, exception);
+#endif
 
         JSValueRef argv[1];
         argv[0] = jsEvent;
@@ -1395,9 +1468,18 @@ namespace pdg
         JSObjectSetProperty(ctx, jsEvent, ((symbol_emitter) ? symbol_emitter : symbol_emitter = JSStringCreateWithUTF8CString("emitter")), emitter->mEventEmitterScriptObj, kJSPropertyAttributeNone, exception);
         JSObjectSetProperty(ctx, jsEvent, ((symbol_eventType) ? symbol_eventType : symbol_eventType = JSStringCreateWithUTF8CString("eventType")), JSValueMakeNumber(ctx, inEventType), kJSPropertyAttributeNone, exception);
         JSObjectSetProperty(ctx, jsEvent, ((symbol_action) ? symbol_action : symbol_action = JSStringCreateWithUTF8CString("action")), JSValueMakeNumber(ctx, animateInfo->action), kJSPropertyAttributeNone, exception);
-        if(animateInfo->action==Sprite::action_AnimationPhysicsRecoveryComplete)
+        if(animateInfo->action==Sprite::action_IKTargetReached || animateInfo->action==Sprite::action_IKTargetObstructed)
         {
-            const auto* recovery=static_cast<SpriteAnimationPhysicsRecoveryInfo*>(inEventData);
+            const auto* ik=static_cast<SpriteIKTargetInfo*>(inEventData);
+            JSObjectSetProperty(ctx, jsEvent, ((symbol_partId) ? symbol_partId : symbol_partId = JSStringCreateWithUTF8CString("partId")), JSValueMakeNumber(ctx, ik->partId), kJSPropertyAttributeNone, exception);
+            JSObjectSetProperty(ctx, jsEvent, ((symbol_targetX) ? symbol_targetX : symbol_targetX = JSStringCreateWithUTF8CString("targetX")), JSValueMakeNumber(ctx, ik->targetX), kJSPropertyAttributeNone, exception);
+            JSObjectSetProperty(ctx, jsEvent, ((symbol_targetY) ? symbol_targetY : symbol_targetY = JSStringCreateWithUTF8CString("targetY")), JSValueMakeNumber(ctx, ik->targetY), kJSPropertyAttributeNone, exception);
+            JSObjectSetProperty(ctx, jsEvent, ((symbol_positionError) ? symbol_positionError : symbol_positionError = JSStringCreateWithUTF8CString("positionError")), JSValueMakeNumber(ctx, ik->positionError), kJSPropertyAttributeNone, exception);
+            JSObjectSetProperty(ctx, jsEvent, ((symbol_reason) ? symbol_reason : symbol_reason = JSStringCreateWithUTF8CString("reason")), JSValueMakeNumber(ctx, ik->reason), kJSPropertyAttributeNone, exception);
+        }
+        if(animateInfo->action==Sprite::action_RigPhysicsRecoveryComplete)
+        {
+            const auto* recovery=static_cast<SpriteRigPhysicsRecoveryInfo*>(inEventData);
             JSObjectSetProperty(ctx, jsEvent, ((symbol_id) ? symbol_id : symbol_id = JSStringCreateWithUTF8CString("id")), JSValueMakeNumber(ctx, recovery->id), kJSPropertyAttributeNone, exception);
             JSObjectSetProperty(ctx, jsEvent, ((symbol_bone) ? symbol_bone : symbol_bone = JSStringCreateWithUTF8CString("bone")), JSValueMakeNumber(ctx, recovery->bone), kJSPropertyAttributeNone, exception);
             JSObjectSetProperty(ctx, jsEvent, ((symbol_wholeRig) ? symbol_wholeRig : symbol_wholeRig = JSStringCreateWithUTF8CString("wholeRig")), JSValueMakeBoolean(ctx, recovery->wholeRig), kJSPropertyAttributeNone, exception);
@@ -1731,12 +1813,14 @@ namespace pdg
         JSObjectRef PartObj = JSC_CreateClassConstructor(ctx, "Part", PartNativeConstructor, 0);
         JSC_RegisterClassConstructor(Part_class(), PartObj);
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("Part"), PartObj, kJSPropertyAttributeNone, NULL);
-#ifdef PDG_SPRITER_SUPPORT
+        JSObjectRef AnimationRigNativeConstructor = JSObjectMakeConstructor(ctx, AnimationRig_class(), AnimationRig_new);
+        JSObjectRef AnimationRigObj = JSC_CreateClassConstructor(ctx, "AnimationRig", AnimationRigNativeConstructor, 0);
+        JSC_RegisterClassConstructor(AnimationRig_class(), AnimationRigObj);
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("AnimationRig"), AnimationRigObj, kJSPropertyAttributeNone, NULL);
         JSObjectRef BoneNativeConstructor = JSObjectMakeConstructor(ctx, Bone_class(), Bone_new);
         JSObjectRef BoneObj = JSC_CreateClassConstructor(ctx, "Bone", BoneNativeConstructor, 0);
         JSC_RegisterClassConstructor(Bone_class(), BoneObj);
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("Bone"), BoneObj, kJSPropertyAttributeNone, NULL);
-#endif
         JSObjectRef CollisionQueryBufferNativeConstructor = JSObjectMakeConstructor(ctx, CollisionQueryBuffer_class(), CollisionQueryBuffer_new);
         JSObjectRef CollisionQueryBufferObj = JSC_CreateClassConstructor(ctx, "CollisionQueryBuffer", CollisionQueryBufferNativeConstructor, 0);
         JSC_RegisterClassConstructor(CollisionQueryBuffer_class(), CollisionQueryBufferObj);
@@ -1745,6 +1829,10 @@ namespace pdg
         JSObjectRef SceneObj = JSC_CreateClassConstructor(ctx, "Scene", SceneNativeConstructor, 0);
         JSC_RegisterClassConstructor(Scene_class(), SceneObj);
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("Scene"), SceneObj, kJSPropertyAttributeNone, NULL);
+        JSObjectRef LayerGroupNativeConstructor = JSObjectMakeConstructor(ctx, LayerGroup_class(), LayerGroup_new);
+        JSObjectRef LayerGroupObj = JSC_CreateClassConstructor(ctx, "LayerGroup", LayerGroupNativeConstructor, 0);
+        JSC_RegisterClassConstructor(LayerGroup_class(), LayerGroupObj);
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("LayerGroup"), LayerGroupObj, kJSPropertyAttributeNone, NULL);
         JSObjectRef CameraNativeConstructor = JSObjectMakeConstructor(ctx, Camera_class(), Camera_new);
         JSObjectRef CameraObj = JSC_CreateClassConstructor(ctx, "Camera", CameraNativeConstructor, 0);
         JSC_RegisterClassConstructor(Camera_class(), CameraObj);
@@ -1765,23 +1853,35 @@ namespace pdg
         JSObjectRef ColliderObj = JSC_CreateClassConstructor(ctx, "Collider", ColliderNativeConstructor, 0);
         JSC_RegisterClassConstructor(Collider_class(), ColliderObj);
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("Collider"), ColliderObj, kJSPropertyAttributeNone, NULL);
-        JSObjectRef PhysicsConstraintNativeConstructor = JSObjectMakeConstructor(ctx, PhysicsConstraint_class(), PhysicsConstraint_new);
-        JSObjectRef PhysicsConstraintObj = JSC_CreateClassConstructor(ctx, "PhysicsConstraint", PhysicsConstraintNativeConstructor, 0);
-        JSC_RegisterClassConstructor(PhysicsConstraint_class(), PhysicsConstraintObj);
-        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("PhysicsConstraint"), PhysicsConstraintObj, kJSPropertyAttributeNone, NULL);
+        JSObjectRef JointNativeConstructor = JSObjectMakeConstructor(ctx, Joint_class(), Joint_new);
+        JSObjectRef JointObj = JSC_CreateClassConstructor(ctx, "Joint", JointNativeConstructor, 0);
+        JSC_RegisterClassConstructor(Joint_class(), JointObj);
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("Joint"), JointObj, kJSPropertyAttributeNone, NULL);
+        JSObjectRef GearNativeConstructor = JSObjectMakeConstructor(ctx, Gear_class(), Gear_new);
+        JSObjectRef GearObj = JSC_CreateClassConstructor(ctx, "Gear", GearNativeConstructor, 0);
+        JSC_RegisterClassConstructor(Gear_class(), GearObj);
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("Gear"), GearObj, kJSPropertyAttributeNone, NULL);
+        JSObjectRef IKControllerNativeConstructor = JSObjectMakeConstructor(ctx, IKController_class(), IKController_new);
+        JSObjectRef IKControllerObj = JSC_CreateClassConstructor(ctx, "IKController", IKControllerNativeConstructor, 0);
+        JSC_RegisterClassConstructor(IKController_class(), IKControllerObj);
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("IKController"), IKControllerObj, kJSPropertyAttributeNone, NULL);
+        JSObjectRef IKTargetNativeConstructor = JSObjectMakeConstructor(ctx, IKTarget_class(), IKTarget_new);
+        JSObjectRef IKTargetObj = JSC_CreateClassConstructor(ctx, "IKTarget", IKTargetNativeConstructor, 0);
+        JSC_RegisterClassConstructor(IKTarget_class(), IKTargetObj);
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("IKTarget"), IKTargetObj, kJSPropertyAttributeNone, NULL);
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
         JSObjectRef cpArbiterNativeConstructor = JSObjectMakeConstructor(ctx, cpArbiter_class(), cpArbiter_new);
-        JSObjectRef cpArbiterObj = JSC_CreateClassConstructor(ctx, "cpArbiter", cpArbiterNativeConstructor, 0);
+        JSObjectRef cpArbiterObj = JSC_CreateClassConstructor(ctx, "CpArbiter", cpArbiterNativeConstructor, 0);
         JSC_RegisterClassConstructor(cpArbiter_class(), cpArbiterObj);
-        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("cpArbiter"), cpArbiterObj, kJSPropertyAttributeNone, NULL);
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("CpArbiter"), cpArbiterObj, kJSPropertyAttributeNone, NULL);
         JSObjectRef cpConstraintNativeConstructor = JSObjectMakeConstructor(ctx, cpConstraint_class(), cpConstraint_new);
-        JSObjectRef cpConstraintObj = JSC_CreateClassConstructor(ctx, "cpConstraint", cpConstraintNativeConstructor, 0);
+        JSObjectRef cpConstraintObj = JSC_CreateClassConstructor(ctx, "CpConstraint", cpConstraintNativeConstructor, 0);
         JSC_RegisterClassConstructor(cpConstraint_class(), cpConstraintObj);
-        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("cpConstraint"), cpConstraintObj, kJSPropertyAttributeNone, NULL);
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("CpConstraint"), cpConstraintObj, kJSPropertyAttributeNone, NULL);
         JSObjectRef cpSpaceNativeConstructor = JSObjectMakeConstructor(ctx, cpSpace_class(), cpSpace_new);
-        JSObjectRef cpSpaceObj = JSC_CreateClassConstructor(ctx, "cpSpace", cpSpaceNativeConstructor, 0);
+        JSObjectRef cpSpaceObj = JSC_CreateClassConstructor(ctx, "CpSpace", cpSpaceNativeConstructor, 0);
         JSC_RegisterClassConstructor(cpSpace_class(), cpSpaceObj);
-        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("cpSpace"), cpSpaceObj, kJSPropertyAttributeNone, NULL);
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("CpSpace"), cpSpaceObj, kJSPropertyAttributeNone, NULL);
 #endif
 #ifndef PDG_NO_GUI
         JSObjectRef ISpriteDrawHelperNativeConstructor = JSObjectMakeConstructor(ctx, ISpriteDrawHelper_class(), ISpriteDrawHelper_new);
@@ -1825,6 +1925,10 @@ namespace pdg
         JSObjectRef AnimatedAttributesBaseObj = JSC_CreateClassConstructor(ctx, "AnimatedAttributes", AnimatedAttributesBaseNativeConstructor, 0);
         JSC_RegisterClassConstructor(AnimatedAttributesBase_class(), AnimatedAttributesBaseObj);
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("AnimatedAttributes"), AnimatedAttributesBaseObj, kJSPropertyAttributeNone, NULL);
+        JSObjectRef ElementControllerNativeConstructor = JSObjectMakeConstructor(ctx, ElementController_class(), ElementController_new);
+        JSObjectRef ElementControllerObj = JSC_CreateClassConstructor(ctx, "ElementController", ElementControllerNativeConstructor, 0);
+        JSC_RegisterClassConstructor(ElementController_class(), ElementControllerObj);
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("ElementController"), ElementControllerObj, kJSPropertyAttributeNone, NULL);
         JSObjectRef ElementRefNativeConstructor = JSObjectMakeConstructor(ctx, ElementRef_class(), ElementRef_new);
         JSObjectRef ElementRefObj = JSC_CreateClassConstructor(ctx, "ElementRef", ElementRefNativeConstructor, 0);
         JSC_RegisterClassConstructor(ElementRef_class(), ElementRefObj);
@@ -1833,6 +1937,9 @@ namespace pdg
         JSObjectRef DrawingObj = JSC_CreateClassConstructor(ctx, "Drawing", DrawingNativeConstructor, 0);
         JSC_RegisterClassConstructor(Drawing_class(), DrawingObj);
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("Drawing"), DrawingObj, kJSPropertyAttributeNone, NULL);
+        JSStringRef PrepareMorphName = JSStringCreateWithUTF8CString("_prepareMorph");
+        JSObjectRef PrepareMorphRef = JSObjectMakeFunctionWithCallback(ctx, PrepareMorphName, PrepareMorph);
+        JSObjectSetProperty(ctx, globalObject, PrepareMorphName, PrepareMorphRef, kJSPropertyAttributeNone, exception);;
 #ifndef PDG_NO_GUI
         JSObjectRef FontNativeConstructor = JSObjectMakeConstructor(ctx, Font_class(), Font_new);
         JSObjectRef FontObj = JSC_CreateClassConstructor(ctx, "Font", FontNativeConstructor, 0);
@@ -1852,6 +1959,14 @@ namespace pdg
         JSObjectRef SoundObj = JSC_CreateClassConstructor(ctx, "Sound", SoundNativeConstructor, 0);
         JSC_RegisterClassConstructor(Sound_class(), SoundObj);
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("Sound"), SoundObj, kJSPropertyAttributeNone, NULL);
+        JSObjectRef SoundGroupNativeConstructor = JSObjectMakeConstructor(ctx, SoundGroup_class(), SoundGroup_new);
+        JSObjectRef SoundGroupObj = JSC_CreateClassConstructor(ctx, "SoundGroup", SoundGroupNativeConstructor, 0);
+        JSC_RegisterClassConstructor(SoundGroup_class(), SoundGroupObj);
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("SoundGroup"), SoundGroupObj, kJSPropertyAttributeNone, NULL);
+        JSObjectRef SoundEmitterNativeConstructor = JSObjectMakeConstructor(ctx, SoundEmitter_class(), SoundEmitter_new);
+        JSObjectRef SoundEmitterObj = JSC_CreateClassConstructor(ctx, "SoundEmitter", SoundEmitterNativeConstructor, 0);
+        JSC_RegisterClassConstructor(SoundEmitter_class(), SoundEmitterObj);
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("SoundEmitter"), SoundEmitterObj, kJSPropertyAttributeNone, NULL);
         JSObjectRef SoundManagerNativeConstructor = JSObjectMakeConstructor(ctx, SoundManager_class(), SoundManager_new);
         JSObjectRef SoundManagerObj = JSC_CreateClassConstructor(ctx, "SoundManager", SoundManagerNativeConstructor, 0);
         JSC_RegisterClassConstructor(SoundManager_class(), SoundManagerObj);
@@ -1942,13 +2057,26 @@ namespace pdg
         JSStringRef CreateTileLayerName = JSStringCreateWithUTF8CString("createTileLayer");
         JSObjectRef CreateTileLayerRef = JSObjectMakeFunctionWithCallback(ctx, CreateTileLayerName, CreateTileLayer);
         JSObjectSetProperty(ctx, globalObject, CreateTileLayerName, CreateTileLayerRef, kJSPropertyAttributeNone, exception);;
+        JSStringRef CreateHexLayerName = JSStringCreateWithUTF8CString("createHexLayer");
+        JSObjectRef CreateHexLayerRef = JSObjectMakeFunctionWithCallback(ctx, CreateHexLayerName, CreateHexLayer);
+        JSObjectSetProperty(ctx, globalObject, CreateHexLayerName, CreateHexLayerRef, kJSPropertyAttributeNone, exception);;
         JSStringRef CreateDrawingName = JSStringCreateWithUTF8CString("createDrawing");
         JSObjectRef CreateDrawingRef = JSObjectMakeFunctionWithCallback(ctx, CreateDrawingName, CreateDrawing);
         JSObjectSetProperty(ctx, globalObject, CreateDrawingName, CreateDrawingRef, kJSPropertyAttributeNone, exception);;
+        JSStringRef CreateGearName = JSStringCreateWithUTF8CString("_createGear");
+        JSObjectRef CreateGearRef = JSObjectMakeFunctionWithCallback(ctx, CreateGearName, CreateGear);
+        JSObjectSetProperty(ctx, globalObject, CreateGearName, CreateGearRef, kJSPropertyAttributeNone, exception);;
+        JSStringRef SolveIKBuiltinName = JSStringCreateWithUTF8CString("_solverFABRIK");
+        JSObjectRef SolveIKBuiltinRef = JSObjectMakeFunctionWithCallback(ctx, SolveIKBuiltinName, SolveIKBuiltin);
+        JSObjectSetProperty(ctx, globalObject, SolveIKBuiltinName, SolveIKBuiltinRef, kJSPropertyAttributeNone, exception);;
+        JSStringRef SolveCCDIKBuiltinName = JSStringCreateWithUTF8CString("_solverCCDIK");
+        JSObjectRef SolveCCDIKBuiltinRef = JSObjectMakeFunctionWithCallback(ctx, SolveCCDIKBuiltinName, SolveCCDIKBuiltin);
+        JSObjectSetProperty(ctx, globalObject, SolveCCDIKBuiltinName, SolveCCDIKBuiltinRef, kJSPropertyAttributeNone, exception);;
 
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("all_events"), JSValueMakeNumber(ctx, all_events), kJSPropertyAttributeNone, exception);;
 
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("eventType_Shutdown"), JSValueMakeNumber(ctx, eventType_Shutdown), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("eventType_QuitRequest"), JSValueMakeNumber(ctx, eventType_QuitRequest), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("eventType_Timer"), JSValueMakeNumber(ctx, eventType_Timer), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("eventType_KeyDown"), JSValueMakeNumber(ctx, eventType_KeyDown), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("eventType_KeyUp"), JSValueMakeNumber(ctx, eventType_KeyUp), kJSPropertyAttributeNone, exception);;
@@ -1995,6 +2123,21 @@ namespace pdg
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("eventType_PortDraw"), JSValueMakeNumber(ctx, eventType_PortDraw), kJSPropertyAttributeNone, exception);;
 
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("soundEvent_DonePlaying"), JSValueMakeNumber(ctx, soundEvent_DonePlaying), kJSPropertyAttributeNone, exception);;
+#ifndef PDG_NO_SOUND
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("soundPause_Automatic"), JSValueMakeNumber(ctx, soundPause_Automatic), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("soundPause_ContinuePlayback"), JSValueMakeNumber(ctx, soundPause_ContinuePlayback), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("soundPause_WithScene"), JSValueMakeNumber(ctx, soundPause_WithScene), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("soundState_Stopped"), JSValueMakeNumber(ctx, soundState_Stopped), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("soundState_Starting"), JSValueMakeNumber(ctx, soundState_Starting), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("soundState_Playing"), JSValueMakeNumber(ctx, soundState_Playing), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("soundState_Paused"), JSValueMakeNumber(ctx, soundState_Paused), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("soundState_Failed"), JSValueMakeNumber(ctx, soundState_Failed), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("soundSpatial_Screen"), JSValueMakeNumber(ctx, soundSpatial_Screen), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("soundSpatial_World"), JSValueMakeNumber(ctx, soundSpatial_World), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("soundClock_Real"), JSValueMakeNumber(ctx, soundClock_Real), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("soundClock_Scene"), JSValueMakeNumber(ctx, soundClock_Scene), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("soundClock_Manual"), JSValueMakeNumber(ctx, soundClock_Manual), kJSPropertyAttributeNone, exception);;
+#endif
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("soundEvent_Looping"), JSValueMakeNumber(ctx, soundEvent_Looping), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("soundEvent_FailedToPlay"), JSValueMakeNumber(ctx, soundEvent_FailedToPlay), kJSPropertyAttributeNone, exception);;
 
@@ -2088,6 +2231,7 @@ namespace pdg
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("type_ImageStrip"), JSValueMakeNumber(ctx, type_ImageStrip), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("type_Drawing"), JSValueMakeNumber(ctx, type_Drawing), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("type_Text"), JSValueMakeNumber(ctx, type_Text), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("type_SoundEmitter"), JSValueMakeNumber(ctx, type_SoundEmitter), kJSPropertyAttributeNone, exception);;
 
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("gradientType_None"), JSValueMakeNumber(ctx, gradientType_None), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("gradientType_Linear"), JSValueMakeNumber(ctx, gradientType_Linear), kJSPropertyAttributeNone, exception);;
@@ -2120,6 +2264,7 @@ namespace pdg
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("physicsSolver_None"), JSValueMakeNumber(ctx, physicsSolver_None), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("physicsSolver_Basic"), JSValueMakeNumber(ctx, physicsSolver_Basic), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("physicsSolver_Chipmunk"), JSValueMakeNumber(ctx, physicsSolver_Chipmunk), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("_chipmunkIncluded"), JSValueMakeNumber(ctx, chipmunkIncluded), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("physicsForce_None"), JSValueMakeNumber(ctx, physicsForce_None), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("collisionShape_None"), JSValueMakeNumber(ctx, collisionShape_None), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("collisionShape_Circle"), JSValueMakeNumber(ctx, collisionShape_Circle), kJSPropertyAttributeNone, exception);;
@@ -2175,19 +2320,20 @@ namespace pdg
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("physicsBreak_Force"), JSValueMakeNumber(ctx, physicsBreak_Force), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("physicsBreak_AngularSpeed"), JSValueMakeNumber(ctx, physicsBreak_AngularSpeed), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("action_AnimationBlendComplete"), JSValueMakeNumber(ctx, Sprite::action_AnimationBlendComplete), kJSPropertyAttributeNone, exception);;
-        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("action_AnimationPhysicsRecoveryComplete"), JSValueMakeNumber(ctx, Sprite::action_AnimationPhysicsRecoveryComplete), kJSPropertyAttributeNone, exception);;
-#ifdef PDG_SPRITER_SUPPORT
-        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationPhysics_Kinematic"), JSValueMakeNumber(ctx, animationPhysics_Kinematic), kJSPropertyAttributeNone, exception);;
-        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationPhysics_Dynamic"), JSValueMakeNumber(ctx, animationPhysics_Dynamic), kJSPropertyAttributeNone, exception);;
-        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationPhysics_Driven"), JSValueMakeNumber(ctx, animationPhysics_Driven), kJSPropertyAttributeNone, exception);;
-        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationPhysics_Mixed"), JSValueMakeNumber(ctx, animationPhysics_Mixed), kJSPropertyAttributeNone, exception);;
-#endif
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("action_RigPhysicsRecoveryComplete"), JSValueMakeNumber(ctx, Sprite::action_RigPhysicsRecoveryComplete), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("action_IKTargetReached"), JSValueMakeNumber(ctx, Sprite::action_IKTargetReached), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("action_IKTargetObstructed"), JSValueMakeNumber(ctx, Sprite::action_IKTargetObstructed), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("rigPhysics_Kinematic"), JSValueMakeNumber(ctx, rigPhysics_Kinematic), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("rigPhysics_Dynamic"), JSValueMakeNumber(ctx, rigPhysics_Dynamic), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("rigPhysics_Driven"), JSValueMakeNumber(ctx, rigPhysics_Driven), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("rigPhysics_Mixed"), JSValueMakeNumber(ctx, rigPhysics_Mixed), kJSPropertyAttributeNone, exception);;
 
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("touch_MouseEnter"), JSValueMakeNumber(ctx, Sprite::touch_MouseEnter), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("touch_MouseLeave"), JSValueMakeNumber(ctx, Sprite::touch_MouseLeave), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("touch_MouseDown"), JSValueMakeNumber(ctx, Sprite::touch_MouseDown), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("touch_MouseUp"), JSValueMakeNumber(ctx, Sprite::touch_MouseUp), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("touch_MouseClick"), JSValueMakeNumber(ctx, Sprite::touch_MouseClick), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("touch_MouseMove"), JSValueMakeNumber(ctx, Sprite::touch_MouseMove), kJSPropertyAttributeNone, exception);;
 
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("collide_None"), JSValueMakeNumber(ctx, Sprite::collide_None), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("collide_Point"), JSValueMakeNumber(ctx, Sprite::collide_Point), kJSPropertyAttributeNone, exception);;
@@ -2197,7 +2343,6 @@ namespace pdg
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("collide_SpriterCollisionBox"), JSValueMakeNumber(ctx, Sprite::collide_SpriterCollisionBox), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("collide_Last"), JSValueMakeNumber(ctx, Sprite::collide_Last), kJSPropertyAttributeNone, exception);;
 
-#ifdef PDG_SPRITER_SUPPORT
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationSpace_Local"), JSValueMakeNumber(ctx, animationSpace_Local), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationSpace_Rig"), JSValueMakeNumber(ctx, animationSpace_Rig), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationSpace_World"), JSValueMakeNumber(ctx, animationSpace_World), kJSPropertyAttributeNone, exception);;
@@ -2206,9 +2351,9 @@ namespace pdg
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationDebug_Sockets"), JSValueMakeNumber(ctx, animationDebug_Sockets), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationDebug_Boxes"), JSValueMakeNumber(ctx, animationDebug_Boxes), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationDebug_All"), JSValueMakeNumber(ctx, animationDebug_All), kJSPropertyAttributeNone, exception);;
-        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationBinding_Image"), JSValueMakeNumber(ctx, animationBinding_Image), kJSPropertyAttributeNone, exception);;
-        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationBinding_Point"), JSValueMakeNumber(ctx, animationBinding_Point), kJSPropertyAttributeNone, exception);;
-        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationBinding_Box"), JSValueMakeNumber(ctx, animationBinding_Box), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("rigObject_Image"), JSValueMakeNumber(ctx, rigObject_Image), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("rigObject_Point"), JSValueMakeNumber(ctx, rigObject_Point), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("rigObject_Box"), JSValueMakeNumber(ctx, rigObject_Box), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationVariable_Float"), JSValueMakeNumber(ctx, animationVariable_Float), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationVariable_Int"), JSValueMakeNumber(ctx, animationVariable_Int), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationVariable_String"), JSValueMakeNumber(ctx, animationVariable_String), kJSPropertyAttributeNone, exception);;
@@ -2218,10 +2363,10 @@ namespace pdg
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationSource_Clip"), JSValueMakeNumber(ctx, animationSource_Clip), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationSource_Reference"), JSValueMakeNumber(ctx, animationSource_Reference), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationSource_Procedural"), JSValueMakeNumber(ctx, animationSource_Procedural), kJSPropertyAttributeNone, exception);;
-        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationBody_Dynamic"), JSValueMakeNumber(ctx, animationBody_Dynamic), kJSPropertyAttributeNone, exception);;
-        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationBody_Kinematic"), JSValueMakeNumber(ctx, animationBody_Kinematic), kJSPropertyAttributeNone, exception);;
-        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationRoot_Fixed"), JSValueMakeNumber(ctx, animationRoot_Fixed), kJSPropertyAttributeNone, exception);;
-        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationRoot_Follow"), JSValueMakeNumber(ctx, animationRoot_Follow), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("rigBody_Dynamic"), JSValueMakeNumber(ctx, rigBody_Dynamic), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("rigBody_Kinematic"), JSValueMakeNumber(ctx, rigBody_Kinematic), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("rigRoot_Fixed"), JSValueMakeNumber(ctx, rigRoot_Fixed), kJSPropertyAttributeNone, exception);;
+        JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("rigRoot_Follow"), JSValueMakeNumber(ctx, rigRoot_Follow), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationDraw_BeforeAll"), JSValueMakeNumber(ctx, animationDraw_BeforeAll), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationDraw_AfterAll"), JSValueMakeNumber(ctx, animationDraw_AfterAll), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationDraw_BeforeSlot"), JSValueMakeNumber(ctx, animationDraw_BeforeSlot), kJSPropertyAttributeNone, exception);;
@@ -2231,7 +2376,6 @@ namespace pdg
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationStroke_Local"), JSValueMakeNumber(ctx, animationStroke_Local), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationIK_NoStretch"), JSValueMakeNumber(ctx, animationIK_NoStretch), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("animationIK_Stretch"), JSValueMakeNumber(ctx, animationIK_Stretch), kJSPropertyAttributeNone, exception);;
-#endif
 
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("action_ErasePort"), JSValueMakeNumber(ctx, SpriteLayer::action_ErasePort), kJSPropertyAttributeNone, exception);;
         JSObjectSetProperty(ctx, globalObject, JSStringCreateWithUTF8CString("action_PreDrawLayer"), JSValueMakeNumber(ctx, SpriteLayer::action_PreDrawLayer), kJSPropertyAttributeNone, exception);;

@@ -1,0 +1,13 @@
+<map id="SoundEmitter" name="SoundEmitter">
+<area shape="rect" id="Node000001" title=" " alt="" coords="126,300,226,326"/>
+<area shape="rect" id="Node000002" href="$classpdg_1_1_animated.html" title=" " alt="" coords="5,226,185,252"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="121,260,165,299,160,300,119,265"/>
+<area shape="rect" id="Node000003" href="$classpdg_1_1_animated_base.html" title=" " alt="" coords="42,153,148,178"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="96,191,98,227,92,225,94,196"/>
+<area shape="rect" id="Node000004" href="$classpdg_1_1_i_serializable.html" title="Represents an object which can be serialized." alt="" coords="49,79,141,105"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="96,118,98,153,92,152,94,123"/>
+<area shape="rect" id="Node000005" href="$classpdg_1_1_ref_counted_obj.html" title=" " alt="" coords="39,5,151,31"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="96,44,98,79,92,78,94,49"/>
+<area shape="rect" id="Node000006" href="$classpdg_1_1_event_emitter.html" title="Distributes events to event handlers." alt="" coords="209,226,306,252"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="235,262,191,302,189,297,230,263"/>
+</map>

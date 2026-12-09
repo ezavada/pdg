@@ -76,7 +76,7 @@ Use `--list` to get the current selection names. Source and fixture locations:
 
 ./test/demo                         # interactive demos, separately from UI tests
 ./test/demo --list
-./test/demo animation-physics        # human rig
+./test/demo rig        # human rig
 ./test/demo wheel-chains
 ./test/demo --web astra
 
@@ -114,7 +114,7 @@ PowerShell uses the same arguments, for example:
 ```powershell
 .\test\unit.ps1 --node color point
 .\test\ui.ps1 shape-fill --page pentagram
-.\test\demo.ps1 animation-physics
+.\test\demo.ps1 rig
 .\test\tools.ps1
 .\test\rigs.ps1 human
 ```
@@ -130,8 +130,36 @@ logs when the run finishes. Redirected output groups Jasmine results at the end
 without cursor controls. Use `--verbose` for detailed Jasmine results.
 Native unit runs additionally discover CTest suites in the build containing the
 current `pdg` executable. These use `cpp:` names. A build without CTest enabled
-only runs JavaScript specs. Set `PDG_TEST_BUILD_DIR` to select the corresponding
-CMake build directory if the executable has been copied out of its build tree.
+only runs JavaScript specs. Before CTest runs, the runner refreshes the existing
+CMake configuration and incrementally builds the selected C++ test targets.
+`make pdg` builds the runtime only; no separate test build is needed when using
+`test/unit`. Use `--no-build` to test existing binaries, or `--list` to list
+suites without building. JavaScript-only selections do not build C++ tests.
+On Windows, the runner also matches the executable copied by `make.ps1` back to
+its build under `build/win32/<architecture>/pdg`, including Debug versus Release.
+No environment variables are needed for the standard Windows workflow. If that
+copy is stale or matches multiple builds, the runner reports the ambiguity instead
+of silently omitting C++ tests. Rebuild with `make.ps1 -Target pdg`, or set
+`PDG_TEST_BUILD_DIR` and `PDG_TEST_CONFIG` to select a build explicitly. These
+variables also support custom executable locations. `--list` discovers tests
+without compiling them.
+
+Run Linux/WSL tests on the normal desktop with `./test/unit`. GLFW selects the
+window backend; no renderer override or virtual display is required. Focus
+requests may be declined by the compositor without failing the normal tests.
+
+To additionally exercise desktop focus transfers and native X11 close delivery
+in the same test executables, opt in with `PDG_TEST_DESKTOP_EVENTS=1`. For an
+unattended run, an optional virtual X11 display can be selected explicitly:
+
+```sh
+PDG_TEST_DESKTOP_EVENTS=1 XDG_SESSION_TYPE=x11 xvfb-run -a ./test/unit cpp:pdg-application-focus cpp:pdg-quit-window
+```
+
+These commands leave rendering-driver selection to the environment. Xvfb is an
+optional virtual display, not a requirement for PDG or the UI examples. Native
+close delivery is skipped on non-X11 backends after the installed PDG callback
+has been checked; the normal quit lifecycle uses PDG's request function directly.
 
 For `unit`, `ui`, `demo`, and `perf`, no runtime flag selects the current native
 executable without reconfiguring it. `PDG_EXECUTABLE` can select a different executable. `--node` uses
@@ -148,6 +176,13 @@ Ctrl+C. Unit results remain visible after the tests finish; reload to rerun them
 test status; `PDG_BROWSER` can select its executable. `PDG_TEST_PORT` selects a
 fixed port; otherwise a free port is used.
 
+`tools/release-emscripten.sh` also smoke-tests the packaged Release and Debug
+runtimes. Its audio lifecycle check uses a fresh browser profile with gesture
+activation required, dispatches trusted mouse clicks to `resumeAudioDevice()`,
+and verifies playback and device-clock recovery after an explicit AudioContext
+suspension. This supplements the compiled AudioWorklet initialization check;
+it does not establish physical-device interruption behavior or audible quality.
+
 `--ios` requires macOS/Xcode and an available iOS Simulator. It incrementally
 builds and installs `pdg-js-test`. Choose `--iphone`, `--ipad`, or set
 `PDG_IOS_DEVICE_ID`. Visual pages open Simulator; their on-screen toolbar works
@@ -157,6 +192,19 @@ testing existing binaries. iOS still installs the existing app bundle.
 Browser and iOS supported spec lists live in `lib/unit_spec_catalog.js` and
 are shared by execution and `--list`. C++ tests run on the native host, not in
 the Node plugin, browser, or iOS JavaScript harness.
+
+`./test/ios-native-network` separately builds the optional C++20 `pdg-net`
+library with Mbed TLS and runs a native C++ app on an iPhone and an iPad
+simulator. It uses the native iOS core and JavaScript peers on the Mac to check
+TCP, UDP, WS, WSS, WebTransport, serialization, TLS rejection, secure fallback,
+callback ownership/threading, and application-managed background close and
+foreground reconnect. This lane requires a built native `pdg` executable,
+CMake and Xcode. Use `--pdg /path/to/pdg` to select the host runtime,
+`--device UDID` to select specific simulators, or `--no-build` to reuse its
+separate test build. `PDG_WEBTRANSPORT_SOURCES` can point to an offline source
+cache containing `picoquic`, `picotls` and `mbedtls`. Results and build logs go
+under `artifacts/test-results/ios/native-network` by default. Simulator results
+do not establish physical-device networking or interruption behavior.
 
 `node_runtime` includes nested CommonJS imports and isolated garbage-collection
 regressions. With native graphics it also checks benchmark frame pacing on
@@ -234,6 +282,9 @@ page name, or `suite/page`. Selecting a suite limits navigation to that suite;
 multiple suite names combine their pages in catalog order. Each new page starts
 with fresh runtime state, including when navigating back. Pages remain visible
 until you navigate; `--automated` runs a finite smoke sequence and exits.
+Demo windows open centered on the primary screen, including direct script and
+automated launches. The interactive launcher also centers UI windows created
+with only a size; explicit positions used by multi-monitor tests are preserved.
 
 The camera page uses a smooth full-range cloud mask for luma fade, so reveal
 progress remains visible throughout the transition. Whip pans take 0.325 seconds.
@@ -357,3 +408,28 @@ Escape to close. T shows or hides the colored tip-motion trails, which start off
 Use `--automated` for self-terminating native smoke tests, or
 `--web --automated` for browser reports and screenshots. Targeted unit coverage is
 `./test/unit procedural`, also supported with `--node` and `--web --automated`.
+
+`./test/ui twist-drawing --wait` shows retained forearm and hand polygons,
+shading and surface details responding to axial twist. Keys 0–3 select rest,
+edge, back and opposite-edge views. `./test/ui --automated twist-drawing` runs
+its finite animation smoke check. Part/Bone specs cover cached preparation,
+upstream dependencies, offscreen deferral and returning to the rest geometry.
+
+
+`pdg-application-focus` checks PDG focus requests, actual focus reporting,
+multiple windows and offscreen lifecycle. It also verifies initialization
+failure, retry, failed window factories, and reinitialization after cleanup. A request can be denied by the desktop;
+that is not a failure of PDG's focus query. Offscreen surfaces never count as
+focused. The same executable optionally checks focus transfers to an unrelated
+window and back:
+
+```sh
+PDG_TEST_DESKTOP_EVENTS=1 ./test/unit cpp:pdg-application-focus
+# Optional virtual X11 display for unattended integration checks:
+PDG_TEST_DESKTOP_EVENTS=1 XDG_SESSION_TYPE=x11 xvfb-run -a ./test/unit cpp:pdg-application-focus
+```
+
+The fixture mutes sound output and does not play samples. A missing graphics
+display reports skipped (77). In the optional desktop checks, denied/delayed
+activation also reports skipped after the normal checks pass; this is not proof
+of successful focus transfers. Neither mode forces a rendering driver.

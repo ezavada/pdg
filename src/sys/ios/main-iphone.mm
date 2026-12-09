@@ -1,3 +1,4 @@
+#include "pdg/sys/inputmanager.h"
 // -----------------------------------------------
 // main-iphone.m
 // 
@@ -31,7 +32,6 @@
 #include "pdg_project.h"
 #include <bit>
 #include <cstdint>
-#include <numbers>
 
 #import <UIKit/UIKit.h>
 #import <QuartzCore/QuartzCore.h>
@@ -53,9 +53,19 @@
 #define kAccelerometerUpdateFrequency    60.0
 
 
-float gLastOrientationAngle = 0.0f;
-int gLastScreenPosition = -1;
-//UIDeviceOrientation gLastOrientation = UIDeviceOrientationPortrait;
+namespace {
+struct IOSWindow {
+    EAGLContext* context;
+    long width, height;
+};
+PDGOpenGLView* screenView() {
+    return [(PDGAppDelegate*)[UIApplication sharedApplication].delegate glView];
+}
+CGRect screenBounds() {
+    PDGOpenGLView* view = screenView();
+    return view ? view.bounds : [UIScreen mainScreen].bounds;
+}
+}
 
 int main(int argc, char *argv[])
 {
@@ -93,54 +103,32 @@ void platform_setHardwareNormalCursor() {
 }
 
 void platform_startDrawing(void* windRef) {
-    [EAGLContext setCurrentContext:windRef ? (EAGLContext*)windRef : gCurrContext];
+    [EAGLContext setCurrentContext:windRef ? static_cast<IOSWindow*>(windRef)->context : gCurrContext];
 }
 
 void platform_finishDrawing(void* windRef) {
     [gCurrContext presentRenderbuffer:GL_RENDERBUFFER_OES];
 }
 
+void platform_presentCanvas(void* windRef, unsigned texture, long width, long height) {
+    platform_startDrawing(windRef);
+    [screenView() presentCanvasTexture:texture width:width height:height];
+}
+
 void platform_getScreenSize(long* outWidth, long* outHeight, int screenNum) {
-	UIScreen* screen = [UIScreen mainScreen];
-	CGRect rect = [screen applicationFrame];
-	UIDevice* uiDevice = [UIDevice currentDevice];
-
-    if (UIDeviceOrientationIsLandscape([uiDevice orientation]) || !pdg::graphics_allowVerticalOrientation()) {
-		// landscape, swap height and width
-		*outWidth = rect.size.height;
-		*outHeight = rect.size.width;
-	} else {
-		*outWidth = rect.size.width;
-		*outHeight = rect.size.height;		
-	}
-
-//    if (UI_USER_INTERFACE_IDIOM() == UIUserInterfaceIdiomPad)
-//	{
-//		// The device is an iPad running iPhone 3.2 or later.
-//	}
-//	else
-//	{
-//		// The device is an iPhone or iPod touch.
-//	}
+    CGRect rect = screenBounds();
+    *outWidth = rect.size.width;
+    *outHeight = rect.size.height;
 }
 
 void platform_getScreenBounds(long* outX, long* outY, long* outWidth, long* outHeight, int screenNum) {
-	UIScreen* screen = [UIScreen mainScreen];
-	CGRect rect = [screen bounds];
-	UIDevice* uiDevice = [UIDevice currentDevice];
+    *outX = *outY = 0;
+    platform_getScreenSize(outWidth, outHeight, screenNum);
+}
 
-    if (UIDeviceOrientationIsLandscape([uiDevice orientation]) || !pdg::graphics_allowVerticalOrientation()) {
-		// landscape, swap height and width
-		*outX = (long)rect.origin.x;
-		*outY = (long)rect.origin.y;
-		*outWidth = rect.size.height;
-		*outHeight = rect.size.width;
-	} else {
-		*outX = (long)rect.origin.x;
-		*outY = (long)rect.origin.y;
-		*outWidth = rect.size.width;
-		*outHeight = rect.size.height;		
-	}
+// iOS windows are logical canvases. Display modes do not constrain their size.
+Rect graphics_getScreenRectForPortSize(long width, long height, int, bool) {
+    return width > 0 && height > 0 ? Rect(width, height) : Rect();
 }
 
 void platform_getMaxWindowSize(long* outWidth, long* outHeight, int screenNum) {
@@ -168,17 +156,26 @@ void* platform_createOffscreenContext() {
     EAGLContext* context = gCurrContext ? [gCurrContext retain]
         : [[EAGLContext alloc] initWithAPI:kEAGLRenderingAPIOpenGLES1];
     [EAGLContext setCurrentContext:context];
-    return context;
+    return new IOSWindow{context, 1, 1};
 }
 
 void* platform_createWindow(long width, long height, long x, long y, int bpp, const char* title) {
-    // meaningless on iPhone/iPad (except perhaps on TV out screen)
-    return 0;
+    if (!gCurrContext || width <= 0 || height <= 0) return nullptr;
+    [EAGLContext setCurrentContext:gCurrContext];
+    return new IOSWindow{[gCurrContext retain], width, height};
 }
 
 void* platform_createFullscreenWindow(long width, long height, int bpp, int screenNum) {
-    // meaningless on iPhone/iPad (except perhaps on TV out screen)
-    return 0;
+    return platform_createWindow(width, height, 0, 0, bpp, "");
+}
+
+bool platform_isWindowFocused(void* windRef) {
+    return [[UIApplication sharedApplication] applicationState] == UIApplicationStateActive;
+}
+
+bool platform_requestWindowFocus(void*) {
+    // iOS controls application activation; an app cannot foreground itself.
+    return false;
 }
 
 bool platform_isFullScreen(void* windRef) {
@@ -188,14 +185,20 @@ bool platform_isFullScreen(void* windRef) {
 
 void platform_destroyWindow(void* windRef) {
     if (windRef) {
-        EAGLContext* context = (EAGLContext*)windRef;
-        if ([EAGLContext currentContext] == context) [EAGLContext setCurrentContext:nil];
+        auto* window = static_cast<IOSWindow*>(windRef);
+        EAGLContext* context = window->context;
+        if (context != gCurrContext && [EAGLContext currentContext] == context)
+            [EAGLContext setCurrentContext:nil];
         [context release];
+        delete window;
     }
 }
 
 void platform_resizeWindow(void* windRef, long width, long height, bool fullscreen) {
-	// always full screen
+    if (auto* window = static_cast<IOSWindow*>(windRef); window && width > 0 && height > 0) {
+        window->width = width;
+        window->height = height;
+    }
 }
 
 void platform_captureScreen(int screenNum) {
@@ -224,33 +227,20 @@ int platform_getWindowScreen(void* windRef) {
 }
 
 void platform_getWindowContentSize(void* windRef, long* outWidth, long* outHeight) {
-	CGRect rect = [[UIScreen mainScreen] bounds];
-	*outWidth = rect.size.width;
-	*outHeight = rect.size.height;
+    const auto* window = static_cast<IOSWindow*>(windRef);
+    *outWidth = window ? window->width : 0;
+    *outHeight = window ? window->height : 0;
 }
 
-void platform_getWindowDrawableSize(void* windRef, long* outWidth, long* outHeight) {
-    // This backend currently creates its GL drawable in screen coordinates.
-    platform_getWindowContentSize(windRef, outWidth, outHeight);
+void platform_getWindowDrawableSize(void*, long* outWidth, long* outHeight) {
+    CGSize size = [screenView() drawableSize];
+    *outWidth = size.width;
+    *outHeight = size.height;
 }
 
 bool platform_closestScreenMode(int screenNum, long* ioWidth, long* ioHeight, int* ioBpp) {
-	UIScreen* screen = [UIScreen mainScreen];
-	CGRect rect = [screen applicationFrame];
-	bool landscape = *ioWidth > *ioHeight;
-	bool canDo = false;
-	if (landscape) {
-		// try landscape mode
-		canDo = (*ioWidth <= rect.size.height) && (*ioHeight <= rect.size.width);
-		*ioWidth = rect.size.height;
-		*ioHeight = rect.size.width;
-	} else {
-		canDo = (*ioWidth <= rect.size.width) && (*ioHeight <= rect.size.height);
-		*ioHeight = rect.size.height;
-		*ioWidth = rect.size.width;
-	}
-	*ioBpp = 32;
-	return canDo;
+    *ioBpp = 32;
+    return *ioWidth > 0 && *ioHeight > 0;
 }
 
 void platform_getWindowPosition(void* windRef, long* outXPos, long* outYPos) {
@@ -263,15 +253,14 @@ int platform_getNumSupportedScreenModes(int screenNum) {
 }
 
 void platform_getNthSupportedScreenMode(int screenNum, int n, long* outWidth, long* outHeight, int* outBpp) {
-	UIScreen* screen = [UIScreen mainScreen];
-	CGRect rect = [screen applicationFrame];
+	CGRect rect = screenBounds();
     if (n == 1) {
 		// landscape, swap height and width
-		*outWidth = rect.size.height;
-		*outHeight = rect.size.width;
+        *outWidth = fmax(rect.size.width, rect.size.height);
+        *outHeight = fmin(rect.size.width, rect.size.height);
 	} else {
-		*outWidth = rect.size.width;
-		*outHeight = rect.size.height;		
+        *outWidth = fmin(rect.size.width, rect.size.height);
+        *outHeight = fmax(rect.size.width, rect.size.height);
 	}
 	*outBpp = 32;
 }
@@ -387,6 +376,11 @@ void platform_getDeviceOrientation(float* outRoll, float* outPitch, float* outYa
 // ===================================
 
 @implementation PDGOpenGLView
+- (void)inputDidResignActive:(NSNotification*)notification {
+    pdg::InputManager::getSingletonInstance()->cancel("suspended");
+    pdg::main_cancelPointerInput();
+}
+
 
 - (void)touchesBegan:(NSSet *)touches withEvent:(UIEvent *)event {
 	int btnIndex = 0;
@@ -394,8 +388,8 @@ void platform_getDeviceOrientation(float* outRoll, float* outPitch, float* outYa
 	// the first finger down represents button 0 (left click), the second button 1 (right click), etc..
     for (UITouch *touch in [event allTouches]) {
         if (touch.phase == UITouchPhaseBegan) {
-			CGPoint location = [touch locationInView:touch.view];
-            pdg::main_handleMouse(pdg::mouseEventType_MouseDown, location.x, location.y, btnIndex, 0, 0, 0, 0);
+			CGPoint location = [self canvasPoint:[touch locationInView:self]];
+            pdg::main_handleMouse(pdg::mouseEventType_MouseDown, location.x, location.y, btnIndex, 0, 0, 0, 0, reinterpret_cast<uintptr_t>(touch), true);
         }
 		btnIndex++;
     }
@@ -405,8 +399,8 @@ void platform_getDeviceOrientation(float* outRoll, float* outPitch, float* outYa
 	int btnIndex = 0;
     for (UITouch *touch in [event allTouches]) {
         if (touch.phase == UITouchPhaseMoved) {
-			CGPoint location = [touch locationInView:touch.view];
-            pdg::main_handleMouse(pdg::mouseEventType_MouseMoved, location.x, location.y, btnIndex, 0, 0, 0, 0);
+			CGPoint location = [self canvasPoint:[touch locationInView:self]];
+            pdg::main_handleMouse(pdg::mouseEventType_MouseMoved, location.x, location.y, btnIndex, 0, 0, 0, 0, reinterpret_cast<uintptr_t>(touch), true);
 		}
 		btnIndex++;
     }
@@ -416,8 +410,8 @@ void platform_getDeviceOrientation(float* outRoll, float* outPitch, float* outYa
 	int btnIndex = 0;
     for (UITouch *touch in [event allTouches]) {
         if (touch.phase == UITouchPhaseEnded) {
-			CGPoint location = [touch locationInView:touch.view];
-            pdg::main_handleMouse(pdg::mouseEventType_MouseUp, location.x, location.y, btnIndex, 0, 0, 0, 0);
+			CGPoint location = [self canvasPoint:[touch locationInView:self]];
+            pdg::main_handleMouse(pdg::mouseEventType_MouseUp, location.x, location.y, btnIndex, 0, 0, 0, 0, reinterpret_cast<uintptr_t>(touch), true);
 		}
 		btnIndex++;
     }
@@ -429,7 +423,7 @@ void platform_getDeviceOrientation(float* outRoll, float* outPitch, float* outYa
         if (touch.phase == UITouchPhaseCancelled) {
 			// when cancelled, we generate a mouseup that is off the screen, so it should be outside any 
 			// controls or active items we have
-			pdg::main_handleMouse(pdg::mouseEventType_MouseUp, -1, -1, btnIndex, 0, 0, 0, 0);
+			pdg::main_handleMouse(pdg::mouseEventType_MouseUp, -1, -1, btnIndex, 0, 0, 0, 0, reinterpret_cast<uintptr_t>(touch), true, true);
 		}
 		btnIndex++;
     }
@@ -456,8 +450,8 @@ void platform_getDeviceOrientation(float* outRoll, float* outPitch, float* outYa
 - (void)setupAccelerometer
 {
 	// setup for orientation events
-	[[UIDevice currentDevice] beginGeneratingDeviceOrientationNotifications];
-	[[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(didRotate:) name: UIDeviceOrientationDidChangeNotification object: nil];
+	[[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(inputDidResignActive:) name:UIApplicationWillResignActiveNotification object:nil];
+    pdg::main_setInitialScreenState(pdg::screenPos_Normal, true);
 
 	// setup for other accelerometer events
 	[[UIAccelerometer sharedAccelerometer] setUpdateInterval:1.0 / kAccelerometerUpdateFrequency];
@@ -465,43 +459,4 @@ void platform_getDeviceOrientation(float* outRoll, float* outPitch, float* outYa
 	
 }
 
--(void) didRotate:(NSNotification *)notification
-{ 
-	UIDeviceOrientation orientation = [[UIDevice currentDevice] orientation];
-	int screenPos = pdg::screenPos_Normal;
-    if (orientation == UIDeviceOrientationPortraitUpsideDown) {
-		screenPos = pdg::screenPos_Rotated180;
-	} else if (orientation == UIDeviceOrientationLandscapeRight) {
-		screenPos = pdg::screenPos_Rotated90Clockwise;
-	} else if (orientation == UIDeviceOrientationLandscapeLeft) {
-		screenPos = pdg::screenPos_Rotated90CounterClockwise;
-	} else if (orientation == UIDeviceOrientationFaceUp) {
-		screenPos = pdg::screenPos_FaceUp;
-	} else if (orientation == UIDeviceOrientationFaceDown) {
-		screenPos = pdg::screenPos_FaceDown;
-	}
-    if (gLastScreenPosition != screenPos) {
-		if (gLastScreenPosition == -1) {
-			// this is the initial event we get to setup the screen state
-			pdg::main_setInitialScreenState(screenPos, true);
-		} else {
-			// Let the rest of the framework know that a resize has happened so it can redraw
-			pdg::main_handleScreenUpdate(screenPos);
-		}
-		gLastScreenPosition = screenPos;
-	}
-
-/*	if (orientation == UIDeviceOrientationLandscapeLeft)
-	{
-		CGAffineTransform transform = CGAffineTransformRotate(window.transform, std::numbers::pi/2);
-		[UIView beginAnimations:@"rotate" context:nil];
-		[UIView setAnimationDuration:0.3];
-		[UIView setAnimationDelegate:self];
-		window.transform = transform;
-		[UIView commitAnimations];
-		NSLog([NSString stringWithFormat:@"Frame: %d %d %d %d\n", (int)window.frame.origin.x, (int)window.frame.origin.y, (int)window.frame.size.width, (int)window.frame.size.height]);
-		NSLog([NSString stringWithFormat:@"Bounds: %d %d %d %d\n", (int)window.bounds.origin.x, (int)window.bounds.origin.y, (int)window.bounds.size.width, (int)window.bounds.size.height]);
-		NSLog([NSString stringWithFormat:@"Center: %d %d\n", (int)window.center.x, (int)window.center.y]);
-	} */
-}
 @end

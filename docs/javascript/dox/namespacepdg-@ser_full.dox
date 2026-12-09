@@ -1,17 +1,16 @@
 namespace pdg { /**
 
 \var pdg::ser_Full
+\brief Serialize the state needed to recreate a sprite layer.
 
-\brief sprite layer serialization mode for recreating layer
-
-Everything needed to completely recreate the sprite layer. 
+Full snapshots support ordinary sprites and SCML-based rigs, including their
+animation pose, parts and supported physics state. Built-in serializable
+controllers are restored. Referenced artwork and rig assets must be available
+when deserializing; arbitrary JavaScript callbacks and custom runtime helpers
+must be reattached by the application.
 
 \sa ser_Micro
 \sa ser_Update
 \sa SpriteLayer.setSerializationFlags()
-
-\warning Helpers are not recreated.
-
-\todo Support serialization of SCML-based sprites
 
 **/ }

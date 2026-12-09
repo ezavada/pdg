@@ -1,0 +1,394 @@
+.TH "BoneJointAttributes" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+BoneJointAttributes \- \fBJoint\fP attributes extended with longitudinal twist tuning\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.PP
+Inherits \fBJointAttributes\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBBoneJointAttributes\fP (\fBJointAttributes\fP source=undefined)"
+.br
+.RI "Create an empty patch or copy ordinary and bone joint attributes\&. "
+.ti -1c
+.RI "\fBBoneJointAttributes\fP \fBclearTwistChain\fP ()"
+.br
+.RI "Disable parent-chain twist allocation\&. "
+.ti -1c
+.RI "\fBBoneJointAttributes\fP \fBclearTwistLimits\fP ()"
+.br
+.RI "Disable longitudinal twist limits\&. "
+.ti -1c
+.RI "\fBBoneJointAttributes\fP \fBclone\fP ()"
+.br
+.ti -1c
+.RI "number \fBgetMaximumTwist\fP ()"
+.br
+.RI "Read maximum longitudinal twist\&. "
+.ti -1c
+.RI "number \fBgetMinimumTwist\fP ()"
+.br
+.RI "Read minimum longitudinal twist\&. "
+.ti -1c
+.RI "number \fBgetTwistBreakTorque\fP ()"
+.br
+.RI "Read twist break threshold\&. "
+.ti -1c
+.RI "boolean \fBgetTwistChainEnabled\fP ()"
+.br
+.RI "Read whether twist allocation was enabled\&. "
+.ti -1c
+.RI "boolean \fBgetTwistLimitsEnabled\fP ()"
+.br
+.RI "Read whether twist limits were enabled\&. "
+.ti -1c
+.RI "number \fBgetTwistStiffness\fP ()"
+.br
+.RI "Read chain stiffness\&. "
+.ti -1c
+.RI "number \fBgetTwistWeight\fP ()"
+.br
+.RI "Read chain weight\&. "
+.ti -1c
+.RI "\fBBoneJointAttributes\fP \fBsetTwistBreakTorque\fP (number torque)"
+.br
+.RI "Set the longitudinal twist break threshold; zero disables it\&. "
+.ti -1c
+.RI "\fBBoneJointAttributes\fP \fBsetTwistChain\fP (number weight=undefined, number stiffness=undefined)"
+.br
+.RI "Enable weighted parent-chain twist allocation\&. "
+.ti -1c
+.RI "\fBBoneJointAttributes\fP \fBsetTwistLimits\fP (number minimum, number maximum)"
+.br
+.RI "Set finite ordered longitudinal twist limits in radians\&. "
+.in -1c
+
+Public Member Functions inherited from \fBJointAttributes\fP
+.in +1c
+.ti -1c
+.RI "\fBJointAttributes\fP ()"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBaddFixed\fP (string id, \fBPoint\fP offset, number frameAngle=undefined)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBaddPivot\fP (string id, \fBPivotMotionAttributes\fP motion=undefined, number referenceAngle=undefined)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBaddSlide\fP (string id, \fBVector\fP axis, \fBSlideAttributes\fP motion=undefined, \fBPoint\fP origin=undefined, number frameAngle=undefined)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBclearAngleLimits\fP ()"
+.br
+.RI "Release both angular bounds on the primary pivot\&. "
+.ti -1c
+.RI "\fBJointAttributes\fP \fBclearSlotA\fP ()"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBclearSlotB\fP ()"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBclone\fP ()"
+.br
+.ti -1c
+.RI "\fBPoint\fP \fBgetAnchorA\fP ()"
+.br
+.ti -1c
+.RI "\fBPoint\fP \fBgetAnchorB\fP ()"
+.br
+.ti -1c
+.RI "boolean \fBgetAngleLimitsEnabled\fP ()"
+.br
+.RI "Read whether the primary angular pivot has a finite bound\&. The primary pivot is the first pivot in the path\&. "
+.ti -1c
+.RI "number \fBgetBreakForce\fP ()"
+.br
+.ti -1c
+.RI "number \fBgetBreakTorque\fP ()"
+.br
+.ti -1c
+.RI "boolean \fBgetCollideBodies\fP ()"
+.br
+.ti -1c
+.RI "\fBJiggleAttributes\fP \fBgetJiggle\fP (string coordinate=undefined)"
+.br
+.RI "Copy desired-motion settings for a coordinate\&. "
+.ti -1c
+.RI "number \fBgetMaxForce\fP ()"
+.br
+.ti -1c
+.RI "number \fBgetMaximumAngle\fP ()"
+.br
+.RI "Read the upper angular bound on the primary pivot\&. The primary pivot is the first pivot in the path\&. "
+.ti -1c
+.RI "number \fBgetMaxTorque\fP ()"
+.br
+.ti -1c
+.RI "number \fBgetMinimumAngle\fP ()"
+.br
+.RI "Read the lower angular bound on the primary pivot\&. The primary pivot is the first pivot in the path\&. "
+.ti -1c
+.RI "\fBJointSegmentDefinition\fP[] \fBgetSegments\fP ()"
+.br
+.ti -1c
+.RI "\fBJointSlotDefinition\fP \fBgetSlotA\fP ()"
+.br
+.ti -1c
+.RI "\fBJointSlotDefinition\fP \fBgetSlotB\fP ()"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetAnchorA\fP (\fBPoint\fP offset)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetAnchorB\fP (\fBPoint\fP offset)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetAngleLimits\fP (number minimum, number maximum)"
+.br
+.RI "Set limits for the primary angular pivot\&. "
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetBreakForce\fP (number value)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetBreakTorque\fP (number value)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetCollideBodies\fP (boolean value)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetJiggle\fP (\fBJiggleAttributes\fP settings, string coordinate=undefined)"
+.br
+.RI "Merge desired-motion settings for the primary or a named joint coordinate\&. "
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetMaxForce\fP (number value)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetMaxTorque\fP (number value)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetSegmentAttributes\fP (string id, \fBJointMotionAttributes\fP motion)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetSlotA\fP (\fBVector\fP direction, number length)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetSlotAttributesA\fP (\fBSlideAttributes\fP motion)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetSlotAttributesB\fP (\fBSlideAttributes\fP motion)"
+.br
+.ti -1c
+.RI "\fBJointAttributes\fP \fBsetSlotB\fP (\fBVector\fP direction, number length)"
+.br
+.in -1c
+.SH "Detailed Description"
+.PP 
+\fBJoint\fP attributes extended with longitudinal twist tuning\&. 
+
+Copies all ordinary \fBJointAttributes\fP geometry and mechanical settings\&. Angular limits address the primary pivot (the first pivot in the path) relative to its reference angle\&. Ordinary limits, stiffness, damping, effort and whole-joint break torque are inherited from \fBJointAttributes\fP and its coordinate motion settings\&. \fBBoneJointAttributes\fP adds only longitudinal twist, including its separate twist-chain stiffness and break torque\&. Twist settings live in the same copied \fBJoint\fP value and are consumed by its \fBBone\fP\&. Use joint\&.updateAttributes(patch) to merge settings, or resetAttributes(fullValue) to replace geometry/settings and resolve omitted values to defaults\&. A reset needs a complete path; a fresh \fBBoneJointAttributes\fP value is a tuning patch\&.
+
+.PP
+ 
+.SS "Longitudinal twist settings"
+
+.PP
+ SettingContractTwist limitsFinite ordered radians; disabled by default\&. This is data around the longitudinal axis, independent of planar hinge motion\&.Chain weightFinite nonnegative allocation weight, default 1\&.Chain stiffnessFinite positive torque/radian stiffness, default 1\&. Weight/stiffness and reciprocal stiffness must be representable\&.Twist break torqueFinite nonnegative threshold; default 0 disables twist breaking\&. The Bone’s runtime twist break latch is separate from planar physical \fBJoint\fP breaking\&.
+
+.PP
+Fresh patches leave fields unspecified\&. Captured joint attributes contain resolved settings\&. Getters return an unspecified value when a fresh patch has not supplied that field (undefined in JavaScript, empty optional in C++)\&. Copies and snapshots preserve inherited fields and twist tuning\&. \fBJoint\fP updates refresh \fBBone\fP queries and pose constraints without copying limits into a separate IK definition\&. 
+.SH "Constructor & Destructor Documentation"
+.PP 
+.SS "BoneJointAttributes (\fBJointAttributes\fP source = \fRundefined\fP)"
+
+.PP
+Create an empty patch or copy ordinary and bone joint attributes\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIsource\fP Optional independent source value; omitted means an empty patch\&. 
+.RE
+.PP
+
+.PP
+References \fBJointAttributes::JointAttributes()\fP\&.
+.PP
+Referenced by \fBclearTwistChain()\fP, \fBclearTwistLimits()\fP, \fBclone()\fP, \fBsetTwistBreakTorque()\fP, \fBsetTwistChain()\fP, and \fBsetTwistLimits()\fP\&.
+.SH "Member Function Documentation"
+.PP 
+.SS "\fBBoneJointAttributes\fP clearTwistChain ()"
+
+.PP
+Disable parent-chain twist allocation\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This attributes value for chaining\&. 
+.RE
+.PP
+
+.PP
+References \fBBoneJointAttributes()\fP\&.
+.SS "\fBBoneJointAttributes\fP clearTwistLimits ()"
+
+.PP
+Disable longitudinal twist limits\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This attributes value for chaining\&. 
+.RE
+.PP
+
+.PP
+References \fBBoneJointAttributes()\fP\&.
+.SS "\fBBoneJointAttributes\fP clone ()"
+
+.PP
+References \fBBoneJointAttributes()\fP\&.
+.SS "number getMaximumTwist ()"
+
+.PP
+Read maximum longitudinal twist\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Copied setting, or unspecified for an unconfigured patch\&. 
+.RE
+.PP
+
+.SS "number getMinimumTwist ()"
+
+.PP
+Read minimum longitudinal twist\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Copied setting, or unspecified for an unconfigured patch\&. 
+.RE
+.PP
+
+.SS "number getTwistBreakTorque ()"
+
+.PP
+Read twist break threshold\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Copied setting, or unspecified for an unconfigured patch\&. 
+.RE
+.PP
+
+.SS "boolean getTwistChainEnabled ()"
+
+.PP
+Read whether twist allocation was enabled\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Copied setting, or unspecified for an unconfigured patch\&. 
+.RE
+.PP
+
+.SS "boolean getTwistLimitsEnabled ()"
+
+.PP
+Read whether twist limits were enabled\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Copied setting, or unspecified for an unconfigured patch\&. 
+.RE
+.PP
+
+.SS "number getTwistStiffness ()"
+
+.PP
+Read chain stiffness\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Copied setting, or unspecified for an unconfigured patch\&. 
+.RE
+.PP
+
+.SS "number getTwistWeight ()"
+
+.PP
+Read chain weight\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Copied setting, or unspecified for an unconfigured patch\&. 
+.RE
+.PP
+
+.SS "\fBBoneJointAttributes\fP setTwistBreakTorque (number torque)"
+
+.PP
+Set the longitudinal twist break threshold; zero disables it\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItorque\fP Finite nonnegative torque threshold\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This attributes value for chaining\&. 
+.RE
+.PP
+
+.PP
+References \fBBoneJointAttributes()\fP\&.
+.SS "\fBBoneJointAttributes\fP setTwistChain (number weight = \fRundefined\fP, number stiffness = \fRundefined\fP)"
+
+.PP
+Enable weighted parent-chain twist allocation\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIweight\fP Finite nonnegative weight; default 1\&. 
+.br
+\fIstiffness\fP Finite positive stiffness; default 1\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This attributes value for chaining\&. 
+.RE
+.PP
+
+.PP
+References \fBBoneJointAttributes()\fP\&.
+.SS "\fBBoneJointAttributes\fP setTwistLimits (number minimum, number maximum)"
+
+.PP
+Set finite ordered longitudinal twist limits in radians\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIminimum\fP Lower bound in radians\&. 
+.br
+\fImaximum\fP Upper bound in radians\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This attributes value for chaining\&. 
+.RE
+.PP
+
+.PP
+References \fBBoneJointAttributes()\fP\&.
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

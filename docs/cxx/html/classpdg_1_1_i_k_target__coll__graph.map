@@ -1,0 +1,15 @@
+<map id="IKTarget" name="IKTarget">
+<area shape="rect" id="Node000001" title="Animate a registered IK endpoint&#39;s desired position and orientation. Obtain through Part::ik...." alt="" coords="50,402,120,428"/>
+<area shape="rect" id="Node000002" href="$classpdg_1_1_animated.html" title=" " alt="" coords="5,230,155,256"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="83,271,88,402,82,401,78,272"/>
+<area shape="rect" id="Node000006" href="$classpdg_1_1_i_k_target.html" title="Animate a registered IK endpoint&#39;s desired position and orientation. Obtain through Part::ik...." alt="" coords="101,305,171,331"/>
+<area shape="poly" id="edge6_Node000006_Node000002" title=" " alt="" coords="99,266,130,305,124,306,98,271"/>
+<area shape="rect" id="Node000003" href="$classpdg_1_1_animated_base.html" title=" " alt="" coords="27,155,133,181"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="81,194,83,230,77,230,79,199"/>
+<area shape="rect" id="Node000004" href="$classpdg_1_1_i_serializable.html" title="Represents an object which can be serialized." alt="" coords="34,80,126,106"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="80,119,83,155,77,155,80,124"/>
+<area shape="rect" id="Node000005" href="$classpdg_1_1_ref_counted_obj.html" title=" " alt="" coords="24,5,136,31"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="80,44,83,80,77,80,80,49"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="125,344,94,403,90,400,120,345"/>
+<area shape="poly" id="edge7_Node000006_Node000006" title=" " alt="" coords="187,310,198,318,189,326,173,328,171,323,187,321,193,318,187,315"/>
+</map>

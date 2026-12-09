@@ -1,0 +1,759 @@
+.TH "PhysicsScript" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+PhysicsScript \- Record physical body actions relative to an animation script\&. Records body mutations without reading or creating a live \fBPhysicsBody\fP\&. At playback, commands resolve the current body of the \fBSprite\fP, \fBPart\fP or \fBParticle\fP receiving them\&. A missing \fBPart\fP or NoPhysics makes commands inert\&. A body created or replaced before a later command is resolved at that later command\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBaddContinuousForce\fP (\fBVector\fP force)"
+.br
+.RI "Record a force lasting until removed\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBaddContinuousTorque\fP (number torque)"
+.br
+.RI "Record a torque lasting until removed\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBandThen\fP ()"
+.br
+.RI "Apply the standard script andThen composition operation\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBapplyAngularImpulse\fP (number impulse)"
+.br
+.RI "Record an instantaneous angular impulse\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBapplyForce\fP (\fBVector\fP force, number durationSeconds, number delaySeconds, \fBPoint\fP worldPoint)"
+.br
+.RI "Record a finite-duration force\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBapplyForce\fP (\fBVector\fP force, number durationSeconds, number delaySeconds=0)"
+.br
+.RI "Record a finite-duration force\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBapplyImpulse\fP (\fBVector\fP impulse)"
+.br
+.RI "Record an instantaneous linear impulse\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBapplyImpulse\fP (\fBVector\fP impulse, \fBPoint\fP worldPoint)"
+.br
+.RI "Record an instantaneous linear impulse\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBapplyTorque\fP (number torque, number durationSeconds, number delaySeconds=0)"
+.br
+.RI "Record a finite-duration torque\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBbatch\fP ()"
+.br
+.RI "Apply the standard script batch composition operation\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBclearDrive\fP ()"
+.br
+.RI "Record release of the body drive\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBendBatch\fP ()"
+.br
+.RI "Apply the standard script endBatch composition operation\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBendScript\fP ()"
+.br
+.RI "Apply the standard script endScript composition operation\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBendSeries\fP ()"
+.br
+.RI "Apply the standard script endSeries composition operation\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBrepeat\fP ()"
+.br
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBrepeat\fP (int additionalExecutions)"
+.br
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBseries\fP ()"
+.br
+.RI "Apply the standard script series composition operation\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBsetAngularDamping\fP (number value)"
+.br
+.RI "Record angular damping\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBsetAngularVelocity\fP (number value)"
+.br
+.RI "Record angular velocity\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBsetBreakAngularSpeed\fP (number radiansPerSecond)"
+.br
+.RI "Record an absolute angular-speed notification threshold\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBsetDriveTarget\fP (\fBPoint\fP position, number radians, number maxForce, number maxTorque, number frequency=4, number dampingRatio=1, int direction=\fBrotationDirection_Shortest\fP)"
+.br
+.RI "Record a force-limited body drive\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBsetFriction\fP (number value)"
+.br
+.RI "Record the body material friction\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBsetLinearDamping\fP (number value)"
+.br
+.RI "Record linear damping\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBsetMass\fP (number value)"
+.br
+.RI "Record a body mass change\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBsetMode\fP (number value)"
+.br
+.RI "Record a body mode change\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBsetMomentOfInertia\fP (number value)"
+.br
+.RI "Record a body inertia change\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBsetRestitution\fP (number value)"
+.br
+.RI "Record the body material restitution\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBsetSpeed\fP (number value)"
+.br
+.RI "Record a speed change preserving direction\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBsetVelocity\fP (number xPerSecond, number yPerSecond)"
+.br
+.RI "Record a linear velocity change\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBsetVelocity\fP (\fBVector\fP velocity)"
+.br
+.RI "Record a linear velocity change\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBsetVelocityInRadians\fP (number speed, number direction)"
+.br
+.RI "Record speed and direction\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBstopAllForces\fP ()"
+.br
+.RI "Record removal of all active body forces and torques\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBstopMoving\fP ()"
+.br
+.RI "Record zero linear velocity\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBstopSpinning\fP ()"
+.br
+.RI "Record zero angular velocity\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBteleport\fP (\fBPoint\fP position, number radians)"
+.br
+.RI "Record an immediate body pose change\&. "
+.ti -1c
+.RI "\fBPhysicsScript\fP \fBwait\fP (number durationSeconds)"
+.br
+.RI "Apply the standard script wait composition operation\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+Record physical body actions relative to an animation script\&. Records body mutations without reading or creating a live \fBPhysicsBody\fP\&. At playback, commands resolve the current body of the \fBSprite\fP, \fBPart\fP or \fBParticle\fP receiving them\&. A missing \fBPart\fP or NoPhysics makes commands inert\&. A body created or replaced before a later command is resolved at that later command\&. 
+
+
+
+.PP
+Dynamic bodies accept these physics actions\&. Programmed spatial movement on the same dynamic owner remains unavailable; use velocity, forces or a body drive\&. There are no animate(), step(), pose-query or Joint-construction methods on this recorder\&. \fBCollider\fP geometry and \fBJoint\fP configuration retain their own interfaces\&.
+
+.PP
+\fBNote\fP
+.RS 4
+Create the target body with setupPhysicsBody() before playback if physical motion is required\&. 
+.PP
+.nf
+pdg\&.Animated\&.defineScript("push\-hand")
+    \&.getPart("right_hand")\&.physics
+    \&.applyForce(new pdg\&.Vector(80, 0), 0\&.2)
+    \&.andThen()\&.stopMoving();
+human\&.playScript("push\-hand");
+
+.fi
+.PP
+ 
+.RE
+.PP
+
+.SH "Member Function Documentation"
+.PP 
+.SS "\fBPhysicsScript\fP addContinuousForce (\fBVector\fP force)"
+
+.PP
+Record a force lasting until removed\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIforce\fP Finite force vector in owning-layer coordinates\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::addContinuousForce()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP addContinuousTorque (number torque)"
+
+.PP
+Record a torque lasting until removed\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItorque\fP Finite signed torque\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::addContinuousTorque()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP andThen ()"
+
+.PP
+Apply the standard script andThen composition operation\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBAnimated::andThen()\fP 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP applyAngularImpulse (number impulse)"
+
+.PP
+Record an instantaneous angular impulse\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIimpulse\fP Finite signed angular impulse\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::applyAngularImpulse()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP applyForce (\fBVector\fP force, number durationSeconds, number delaySeconds, \fBPoint\fP worldPoint)"
+
+.PP
+Record a finite-duration force\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIforce\fP Finite force vector in owning-layer coordinates\&. 
+.br
+\fIdurationSeconds\fP Finite nonnegative duration in seconds\&. 
+.br
+\fIdelaySeconds\fP Finite nonnegative delay in seconds; default zero\&. 
+.br
+\fIworldPoint\fP Finite application point in owning-layer coordinates\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::applyForce()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP applyForce (\fBVector\fP force, number durationSeconds, number delaySeconds = \fR0\fP)"
+
+.PP
+Record a finite-duration force\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIforce\fP Finite force vector in owning-layer coordinates\&. 
+.br
+\fIdurationSeconds\fP Finite nonnegative duration in seconds\&. 
+.br
+\fIdelaySeconds\fP Finite nonnegative delay in seconds; default zero\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::applyForce()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP applyImpulse (\fBVector\fP impulse)"
+
+.PP
+Record an instantaneous linear impulse\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIimpulse\fP Finite impulse vector in owning-layer coordinates\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::applyImpulse()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP applyImpulse (\fBVector\fP impulse, \fBPoint\fP worldPoint)"
+
+.PP
+Record an instantaneous linear impulse\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIimpulse\fP Finite impulse vector in owning-layer coordinates\&. 
+.br
+\fIworldPoint\fP Finite application point in owning-layer coordinates\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::applyImpulse()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP applyTorque (number torque, number durationSeconds, number delaySeconds = \fR0\fP)"
+
+.PP
+Record a finite-duration torque\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fItorque\fP Finite signed torque\&. 
+.br
+\fIdurationSeconds\fP Finite nonnegative duration in seconds\&. 
+.br
+\fIdelaySeconds\fP Finite nonnegative delay in seconds; default zero\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::applyTorque()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP batch ()"
+
+.PP
+Apply the standard script batch composition operation\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBAnimated::batch()\fP 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP clearDrive ()"
+
+.PP
+Record release of the body drive\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::clearDrive()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP endBatch ()"
+
+.PP
+Apply the standard script endBatch composition operation\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBAnimated::endBatch()\fP 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP endScript ()"
+
+.PP
+Apply the standard script endScript composition operation\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBAnimationScript::endScript()\fP 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP endSeries ()"
+
+.PP
+Apply the standard script endSeries composition operation\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBAnimated::endSeries()\fP 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP repeat ()"
+
+.SS "\fBPhysicsScript\fP repeat (int additionalExecutions)"
+
+.SS "\fBPhysicsScript\fP series ()"
+
+.PP
+Apply the standard script series composition operation\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBAnimated::series()\fP 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP setAngularDamping (number value)"
+
+.PP
+Record angular damping\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIvalue\fP Same argument and units as the corresponding \fBPhysicsBody\fP method\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::setAngularDamping()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP setAngularVelocity (number value)"
+
+.PP
+Record angular velocity\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIvalue\fP Same argument and units as the corresponding \fBPhysicsBody\fP method\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::setAngularVelocity()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP setBreakAngularSpeed (number radiansPerSecond)"
+
+.PP
+Record an absolute angular-speed notification threshold\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIradiansPerSecond\fP Finite nonnegative absolute angular-speed threshold; zero disables notification\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::setBreakAngularSpeed()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP setDriveTarget (\fBPoint\fP position, number radians, number maxForce, number maxTorque, number frequency = \fR4\fP, number dampingRatio = \fR1\fP, int direction = \fR\fBrotationDirection_Shortest\fP\fP)"
+
+.PP
+Record a force-limited body drive\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIposition\fP Finite body position in owning-layer coordinates\&. 
+.br
+\fIradians\fP Finite clockwise rotation in radians\&. 
+.br
+\fImaxForce\fP Finite nonnegative force budget\&. 
+.br
+\fImaxTorque\fP Finite nonnegative torque budget\&. 
+.br
+\fIfrequency\fP Finite positive drive frequency in cycles per second; default 4\&. 
+.br
+\fIdampingRatio\fP Finite nonnegative drive damping ratio; default 1\&. 
+.br
+\fIdirection\fP Rotation route constant; default rotationDirection_Shortest\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::setDriveTarget()\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::rotationDirection_Shortest\fP\&.
+.SS "\fBPhysicsScript\fP setFriction (number value)"
+
+.PP
+Record the body material friction\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIvalue\fP Same argument and units as the corresponding \fBPhysicsBody\fP method\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::setFriction()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP setLinearDamping (number value)"
+
+.PP
+Record linear damping\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIvalue\fP Same argument and units as the corresponding \fBPhysicsBody\fP method\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::setLinearDamping()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP setMass (number value)"
+
+.PP
+Record a body mass change\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIvalue\fP Same argument and units as the corresponding \fBPhysicsBody\fP method\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::setMass()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP setMode (number value)"
+
+.PP
+Record a body mode change\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIvalue\fP Same argument and units as the corresponding \fBPhysicsBody\fP method\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::setMode()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP setMomentOfInertia (number value)"
+
+.PP
+Record a body inertia change\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIvalue\fP Same argument and units as the corresponding \fBPhysicsBody\fP method\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::setMomentOfInertia()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP setRestitution (number value)"
+
+.PP
+Record the body material restitution\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIvalue\fP Same argument and units as the corresponding \fBPhysicsBody\fP method\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::setRestitution()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP setSpeed (number value)"
+
+.PP
+Record a speed change preserving direction\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIvalue\fP Same argument and units as the corresponding \fBPhysicsBody\fP method\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::setSpeed()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP setVelocity (number xPerSecond, number yPerSecond)"
+
+.PP
+Record a linear velocity change\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIxPerSecond\fP Finite horizontal velocity in distance units per second\&. 
+.br
+\fIyPerSecond\fP Finite vertical velocity in distance units per second\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::setVelocity()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP setVelocity (\fBVector\fP velocity)"
+
+.PP
+Record a linear velocity change\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIvelocity\fP Finite velocity vector in owning-layer distance units per second\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::setVelocity()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP setVelocityInRadians (number speed, number direction)"
+
+.PP
+Record speed and direction\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIspeed\fP Finite nonnegative speed in distance units per second\&. 
+.br
+\fIdirection\fP Finite clockwise movement direction in radians\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::setVelocityInRadians()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP stopAllForces ()"
+
+.PP
+Record removal of all active body forces and torques\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::stopAllForces()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP stopMoving ()"
+
+.PP
+Record zero linear velocity\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::stopMoving()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP stopSpinning ()"
+
+.PP
+Record zero angular velocity\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::stopSpinning()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP teleport (\fBPoint\fP position, number radians)"
+
+.PP
+Record an immediate body pose change\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIposition\fP Finite body position in owning-layer coordinates\&. 
+.br
+\fIradians\fP Finite clockwise rotation in radians\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining; no live handle or force ID is returned\&. See \fBphysics_script_contract\fP and \fBPhysicsBody::teleport()\fP\&. 
+.RE
+.PP
+
+.SS "\fBPhysicsScript\fP wait (number durationSeconds)"
+
+.PP
+Apply the standard script wait composition operation\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIdurationSeconds\fP Nonnegative delay before the next command, in seconds\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This recorder for chaining\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBAnimated::wait()\fP 
+.RE
+.PP
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

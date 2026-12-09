@@ -1,0 +1,153 @@
+/**
+\class pdg::InputManager
+\ingroup Managers
+\brief Resolve physical controls and virtual UI sources into named game actions.
+
+Use getInputManager() to obtain the singleton. Each InputContext owns definitions
+and stable binding slots. The native core is shared by desktop, Node, iOS and the
+browser. Text input continues to use KeyPress events; keyboard bindings use
+physical codes such as KeyW, Digit1, Space, Escape and ArrowLeft.
+
+\section input_action_records Action and binding descriptors
+<table class="shared-api-options">
+<tr><th>Descriptor</th><th>Fields and semantics</th></tr>
+<tr><td>Action</td><td>type: button, axis or vector2. mode defaults to direction;
+position retains values; delta accumulates until advance(). Use delta mode for
+wheel, pointerDelta, pointerDrag and touchDrag actions.</td></tr>
+<tr><td>Binding</td><td>id is a stable slot identifier. source selects key,
+mouseButton, keyAxis, keyVector, pointerPosition, pointerDelta, pointerDrag,
+wheel, touchButton, touchDrag, touchStick or programmatic. key uses code;
+keyAxis uses negative/positive; keyVector uses left/right/up/down and optional
+normalize. button accepts 0/1/2 or left/right/middle. modifiers is a required
+bit mask: Shift=1, Ctrl=2, Alt=4, Meta=8. share permits another context to use
+that control. component selects x or y for scalar pointer/wheel actions (wheel
+defaults to y; other pointer sources default to x). programmatic uses name.</td></tr>
+<tr><td>Touch binding</td><td>bounds: left/top/right/bottom, in the port coordinate
+space (coordinateSpace: port). A contact that begins inside remains captured
+outside until end or cancellation. touchStick uses radius (default 50 port
+units) and its initial contact position as its origin. updateBounds updates
+bounds after resize and cancels/rearms that action.</td></tr>
+<tr><td>Snapshot state</td><td>held, pressed, released, value, vector {x,y},
+cancellationReason. Button bindings combine with OR; repeats do not press
+again. A quick tap retains both edges. Opposing digital directions cancel.
+Every snapshot is independent, immutable and safe for multiple readers.
+Unknown actions return a zero state. Names use the highest stacked context;
+context/action names and numeric handles resolve a particular definition.
+Use handles to disambiguate names containing the slash separator.</td></tr>
+</table>
+
+pushContext(context, {modal:true}) blocks lower contexts. A nonmodal context
+claims controls used by its bindings and allows unrelated controls through.
+Opening a menu cancels affected held gameplay controls. Removing it requires a
+fresh press. cancel(reason) handles focus loss and suspension; cancellation
+reasons distinguish interrupted input from a confirming release.
+
+Native device feeds run before raw event handlers, including blocked or consumed
+raw events. On browsers getInputManager() attaches keyboard, mouse, wheel, focus and touch
+listeners to the runtime canvas automatically; attachBrowser(canvas) explicitly
+replaces the attachment and returns an idempotent disposal function. Pointer
+coordinates are scaled from CSS pixels into port coordinates. Set the canvas's
+CSS touch-action to none when using game touch regions.
+
+\par Usage
+\code
+const input = pdg.getInputManager();
+const game = input.createContext('game');
+const jump = game.defineAction('jump', {type:'button'});
+game.bind('jump', {id:'keyboard', source:'key', code:'Space'});
+game.bind('jump', {id:'screen', source:'programmatic', name:'jumpButton'});
+input.pushContext(game);
+// UI code: input.submit('jumpButton', true), then false on release/cancel.
+// Once per game update (render events do not clear action edges):
+const controls = input.advance();
+if (controls.pressed(jump)) player.jump();
+\endcode
+
+\section input_rebinding Capture and overrides
+beginCapture({devices:['keyboard','mouse'], timeoutSeconds:10,
+movementThreshold:12}) suppresses actions and ignores controls already held.
+Allowed devices are keyboard, mouse, touch and programmatic. captureResult()
+returns status idle, waiting, candidate, cancelled or timeout, and a binding for
+a candidate. Timeouts use monotonic real time and are checked during feed,
+advance and captureResult. cancelCapture() cancels a waiting session. The game
+accepts or rejects candidates; conflicts(binding) reports context/action/slot
+matches. bindingLabel(binding) uses layout labels from observed key samples and
+falls back to the physical code for keys not observed yet.
+
+\code
+input.beginCapture({devices:['keyboard']});
+// During subsequent updates:
+const capture = input.captureResult();
+if (capture.status === 'candidate') {
+    game.overrideBinding('jump', 'keyboard', capture.binding);
+    saveGameSettings(input.exportOverrides());
+}
+\endcode
+
+exportOverrides() returns {version:1, overrides:[{context,action,slot,binding}]}.
+Only overrides are exported. A replacement binding preserves the stable slot;
+binding:null explicitly unbinds it. No entry uses the shipped default. The game
+owns storage; importOverrides accepts the object or a JSON string, validates
+all entries before mutation, and returns unsupported context/action/slot keys.
+Invalid records throw TypeError without changing settings. Imports replace the
+previous override set. game.resetOverrides('jump') resets one action;
+game.resetOverrides() resets that context; input.resetOverrides() resets all.
+
+\section input_streams Recording and replay
+beginRecording() captures normalized input, the initial input state, bindings and
+context stack. Call advance(deltaSeconds) once per game update to record input
+and its simulation duration, including frames with no input. Without an explicit
+duration, advance measures elapsed monotonic time. endRecording() returns a
+versioned InputStream object. getRecording() copies the current recording.
+drainRecordedFrames() removes completed frames and returns them for incremental
+storage; retain the stream header and append those frames in order. A pending
+input tail is included when recording ends. Storage belongs to the application.
+
+\code
+const checkpoint = saveWorldState(); // Include the game's random generator state.
+input.beginRecording();
+// Each update:
+const controls = input.advance(dt);
+updateWorld(controls, dt);
+// Later:
+const stream = input.endRecording();
+restoreWorldState(checkpoint);
+input.beginReplay(stream);
+// Each replay update:
+const replayControls = input.advance();
+const replay = input.getReplayStatus();
+updateWorld(replayControls, replay.deltaSeconds);
+if (replay.finished) input.cancelReplay();
+\endcode
+
+beginReplay accepts an object or JSON string and validates it before changing
+input state. Create matching contexts and action types first. Replay temporarily
+uses the recorded bindings, independent of current preferences; exportOverrides
+continues to return the live preferences. cancelReplay restores those bindings
+and clears held replay sources. Live normalized input is suppressed during replay.
+The final advance reports finished while keeping playing true so the final game
+update can use the recorded configuration. The following advance ends replay
+automatically; cancelReplay can end it immediately after that final update.
+
+The stream records input, not the game world. The game must restore its own
+starting world and random state and repeat its context/capture decisions at the
+same update boundaries. Raw events, text input and external events are outside
+the stream. Capture timeout decisions are recorded so replay does not depend on
+wall-clock speed. Recording cannot begin while binding capture is waiting.
+
+\note Run test/demo input-actions for a playable move/jump/pause example with
+saved rebinding, independent touch controls and resize handling. On desktop it
+stores input-demo-controls.json in the game's working directory; the browser
+uses localStorage. Gamepad hardware and gesture recognition are separate APIs.
+*/
+/** \class pdg::InputContext
+\brief Own action definitions and stable binding slots for an input context.
+Create through InputManager.createContext(name). defineAction returns a numeric
+handle; bind, overrideBinding, updateBounds and resetOverrides return this.
+Context names must be unique; duplicate action or binding IDs throw TypeError.
+*/
+/** \class pdg::InputSnapshot
+\brief Query an independent action snapshot without consuming state.
+state, pressed, held, released, axis and vector accept names or numeric action
+handles. advance is the only update boundary; polling never clears edges.
+*/

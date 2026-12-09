@@ -1,0 +1,72 @@
+.TH "AnimationContactState" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+AnimationContactState \- An independent contact position and influence sample\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "number \fBinfluence\fP"
+.br
+.RI "Remaining influence, from zero to one\&. Type: \fRnumber\fP\&. Required\&. "
+.ti -1c
+.RI "boolean \fBlocked\fP"
+.br
+.RI "Whether the target currently holds a contact lock\&. Type: \fRboolean\fP\&. Required\&. "
+.ti -1c
+.RI "number \fBx\fP"
+.br
+.RI "Horizontal position in owning-layer coordinates\&. Type: \fRnumber\fP\&. Required\&. "
+.ti -1c
+.RI "number \fBy\fP"
+.br
+.RI "Vertical position in owning-layer coordinates\&. Type: \fRnumber\fP\&. Required\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+An independent contact position and influence sample\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  influence  \fRnumber\fP  Required  Remaining influence, from zero to one\&.  locked  \fRboolean\fP  Required  Whether the target currently holds a contact lock\&.  x  \fRnumber\fP  Required  Horizontal position in owning-layer coordinates\&.  y  \fRnumber\fP  Required  Vertical position in owning-layer coordinates\&.   
+.RE
+.PP
+
+.SH "Member Data Documentation"
+.PP 
+.SS "number influence"
+
+.PP
+Remaining influence, from zero to one\&. Type: \fRnumber\fP\&. Required\&. 
+.SS "boolean locked"
+
+.PP
+Whether the target currently holds a contact lock\&. Type: \fRboolean\fP\&. Required\&. 
+.SS "number x"
+
+.PP
+Horizontal position in owning-layer coordinates\&. Type: \fRnumber\fP\&. Required\&. 
+.SS "number y"
+
+.PP
+Vertical position in owning-layer coordinates\&. Type: \fRnumber\fP\&. Required\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

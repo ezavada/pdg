@@ -1,11 +1,8 @@
 var searchData=
 [
-  ['language_20and_20drawing_20integration_0',['Language and Drawing integration',['../classpdg_1_1_animated_attributes.html#animated_attributes_types',1,'']]],
-  ['list_1',['List',['../bug.html',1,'Bug List'],['../deprecated.html',1,'Deprecated List'],['../todo.html',1,'Todo List']]],
-  ['listbox_2',['ListBox.ListBox',['../javascript_mvc_inventory.html#mvc_export_ListBox_ListBox',1,'']]],
-  ['listbox_20listbox_3',['ListBox.ListBox',['../javascript_mvc_inventory.html#mvc_export_ListBox_ListBox',1,'']]],
-  ['listbox_20listboxline_4',['ListBox.ListBoxLine',['../javascript_mvc_inventory.html#mvc_export_ListBox_ListBoxLine',1,'']]],
-  ['listboxline_5',['ListBoxLine',['../javascript_mvc_inventory.html#mvc_export_ListBox_ListBoxLine',1,'ListBox.ListBoxLine'],['../javascript_mvc_inventory.html#mvc_export_ListBoxLine',1,'ListBoxLine']]],
-  ['log_20entry_3a_6',['Anatomy of a Log Entry:',['../classpdg_1_1_log_manager.html#autotoc_md10',1,'']]],
-  ['log_20manager_7',['About Log Manager',['../classpdg_1_1_log_manager.html#autotoc_md9',1,'']]]
+  ['kilometre_20grids_0',['Geographic and kilometre grids',['../kit_mapview.html#autotoc_md43',1,'']]],
+  ['kinematics_1',['Inverse kinematics',['../classpdg_1_1_sprite.html#autotoc_md20',1,'']]],
+  ['kit_2',['kit',['../kit_hexgrid.html',1,'Hex grid storage and transition kit'],['../kit_hexgrid.html#autotoc_md32',1,'Hex grid storage and transition kit'],['../kit_lipsync.html',1,'Lip-sync kit'],['../kit_mapview.html',1,'Mapview kit'],['../kit_mapview.html#autotoc_md41',1,'Mapview kit'],['../kit_lipsync.html#autotoc_md48',1,'PDG lip-sync kit'],['../kit_planets.html',1,'Planet and spherical moon texture kit'],['../kit_planets.html#autotoc_md35',1,'Planet and spherical moon texture kit'],['../kit_tilegrid.html',1,'Tile grid transition kit'],['../kit_tilegrid.html#autotoc_md29',1,'Tile grid transition kit']]],
+  ['kits_3',['kits',['../game_kits.html',1,'Game kits'],['../game_kits.html#autotoc_md25',1,'Game kits'],['../game_kits.html#autotoc_md26',1,'Obtaining and loading the kits'],['../index.html#js_kits',1,'Reusable game kits']]],
+  ['kokoro_20notation_20and_20timing_4',['Kokoro notation and timing',['../kit_lipsync.html#autotoc_md58',1,'']]]
 ];

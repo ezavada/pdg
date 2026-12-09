@@ -1,0 +1,1 @@
+{"name":"pdg-hexgrid-kit","private":true,"scripts":{"build":"node ../../tools/typescript/node_modules/typescript/bin/tsc -p tsconfig.json","check":"npm run build -- --noEmit","test":"npm test --prefix ../tilegrid"}}

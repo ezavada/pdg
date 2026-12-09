@@ -1,4 +1,4 @@
-.TH "Drawing" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "Drawing" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -49,6 +49,10 @@ Drawing \- Container for drawing elements (lines, shapes, images, text) that can
 .br
 .RI "adds a rectangle element to the drawing "
 .ti -1c
+.RI "\fBElementRef\fP \fBaddSoundEmitter\fP (\fBSoundEmitterDefinition\fP definition)"
+.br
+.RI "Add an editable sound definition with no visual bounds or geometric hit area\&. "
+.ti -1c
 .RI "\fBElementRef\fP \fBaddSpline\fP (\fBSpline\fP spline, \fBAttributes\fP attrs)"
 .br
 .RI "adds a spline element to the drawing "
@@ -60,6 +64,10 @@ Drawing \- Container for drawing elements (lines, shapes, images, text) that can
 .RI "\fBPoint\fP \fBcenterPoint\fP ()"
 .br
 .RI "returns the center point of the drawing "
+.ti -1c
+.RI "\fBAnimated\fP \fBcreateSoundInstance\fP (\fBScene\fP scene=null)"
+.br
+.RI "Create an explicit runtime audio owner independently of visual replay\&. "
 .ti -1c
 .RI "boolean \fBempty\fP ()"
 .br
@@ -134,6 +142,34 @@ adds a quad element to the drawing
 
 .PP
 adds a rectangle element to the drawing 
+.SS "\fBElementRef\fP addSoundEmitter (\fBSoundEmitterDefinition\fP definition)"
+
+.PP
+Add an editable sound definition with no visual bounds or geometric hit area\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIdefinition\fP A \fBSoundEmitterDefinition\fP record; see \fBdrawing_sound_definition\fP\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+The \fBElementRef\fP for editing or removal\&.
+.RE
+.PP
+ 
+.PP
+\fBSoundEmitterDefinition fields\fP
+.RS 4
+
+.RE
+.PP
+Field  Default  Meaning  name  required  Nonempty unique name within this \fBDrawing\fP\&.  resource  required  Stable sound file/resource key\&.  group  Master  Existing named group; missing groups reject\&.  script  empty  Registered animation script name, played once at activation\&.  x, y  0  Local control point, transformed through nested \fBDrawing\fP placement\&.  volume, pitch, pan  1, 0, 0  Linear gain [0,1], octave pitch [-2,2], normalized pan [-1,1]\&.  from, length  0, -1  Media position and selected interval in seconds; -1 means remainder\&.  playbackRate  1  Audible speed, independently of pitch\&.  followAnimClock  false  Follow the instance animation clock\&.  pausePolicy  soundPause_Automatic  Source override or emitter pauseWithScene default\&.  spatialMode  soundSpatial_Screen  Screen pan or mono world positioning\&.  looping, startOnActivation  false  Loop selected interval; start once per runtime activation\&.  distanceGain, automaticPan, doppler  false  Independently enable derived spatial effects\&.  finishOneShot  false  Allow a running nonlooping voice to finish after owner removal\&.  
+
+.PP
+
+.PP
+Shared Drawings create independent emitters for each \fBPart\fP, \fBParticle\fP, or explicit audio instance\&. Nested occurrences have separate lookup indices\&. Gain/point edits preserve identity; replacing resource/range restarts only the affected activated instance\&. Rendering never activates or advances sound\&. Snapshots save definitions and references, excluding voices and cursors\&. Sound-free builds preserve these definitions without loading resources or activating emitters\&. A build without graphical \fBDrawing\fP support cannot import graphical artwork; sound support and graphics support are separate capabilities\&. 
 .SS "\fBElementRef\fP addSpline (\fBSpline\fP spline, \fBAttributes\fP attrs)"
 
 .PP
@@ -195,6 +231,27 @@ save\&.serialize_obj(sprite);
 
 .PP
 returns the center point of the drawing 
+.SS "\fBAnimated\fP createSoundInstance (\fBScene\fP scene = \fRnull\fP)"
+
+.PP
+Create an explicit runtime audio owner independently of visual replay\&. 
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRscene:\fP \fR\fBScene\fP\fP or \fRnull\fP\&.
+.RE
+.PP
+\fBParameters\fP
+.RS 4
+\fIscene\fP Optional owning \fBScene\fP; null selects real-time audio scheduling\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+An \fBAnimated\fP owner whose location, scale, and rotation place the emitters\&. Serializing the runtime owner fails explicitly; persist the \fBDrawing\fP definitions instead\&. Call getDrawingSoundEmitter(name, occurrence) after the engine/Scene updates the instance\&. Retain this owner while its sound definitions are needed\&. Persist the \fBDrawing\fP definition separately from this runtime owner\&. 
+.RE
+.PP
+
 .SS "boolean empty ()"
 
 .PP

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>PDG input actions and rebinding</title>
+<style>body{background:#172638;color:white;font:16px sans-serif}canvas{touch-action:none;max-width:100%;width:640px}</style>
+<p>WASD move, Space jump, Escape pause. In the pause menu, R captures a new jump control and Backspace restores defaults. Touch pads work independently.</p>
+<canvas id="game" width="640" height="480"></canvas>
+<script>
+window.Module={canvas:document.getElementById('game')};
+var runtime=document.createElement('script');
+runtime.src=new URLSearchParams(location.search).get('runtime') || '../libpdg.js';
+runtime.onload=function ready(){
+    if(!window.pdg || !pdg.pdgReady)return setTimeout(ready,20);
+    var game=document.createElement('script');game.src='input-actions-demo.js';
+    document.body.appendChild(game);
+};
+document.body.appendChild(runtime);
+</script>

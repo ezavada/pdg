@@ -1,32 +1,25 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <!-- custom header for pdg js docs -->
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" class="pdg-javascript">
 <head>
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Dust Game Engine: GraphicsManager Class Reference</title>
-<script type="text/javascript" src="jquery.js"></script>
-<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
 <script type="text/javascript" src="cookie.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen_js.css" rel="stylesheet" type="text/css" />
 <link href="editor.css" rel="stylesheet" type="text/css"/>
-<!-- block added for inline editing support -->
-<script type="text/javascript" src="Markdown.Converter.js"></script>
-<script type="text/javascript" src="Markdown.Sanitizer.js"></script>
-<script type="text/javascript" src="Markdown.DoxyConverter.js"></script>
-<script type="text/javascript" src="Markdown.Editor.js"></script>
-<script type="text/javascript" src="Markdown.DoxyEditor.js"></script>
-<!-- end of block added for inline editing support -->
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
-   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust-purple.png" height="56"/></div>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -145,6 +138,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a11f6fac4594873769c0f21104056ffdc"><td class="mdescLeft">&#160;</td><td class="mdescRight">get the intended frame rate  <br /></td></tr>
 <tr class="memitem:a44f1c3a6c79ba03b29ea0e9343f43f54" id="r_a44f1c3a6c79ba03b29ea0e9343f43f54"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#a44f1c3a6c79ba03b29ea0e9343f43f54">inFullScreenMode</a> ()</td></tr>
 <tr class="memdesc:a44f1c3a6c79ba03b29ea0e9343f43f54"><td class="mdescLeft">&#160;</td><td class="mdescRight">return whether primary graphics port is fullscreen or not  <br /></td></tr>
+<tr class="memitem:a4592d9228c9fa8345732172098bdb41d" id="r_a4592d9228c9fa8345732172098bdb41d"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#a4592d9228c9fa8345732172098bdb41d">isApplicationFocused</a> ()</td></tr>
+<tr class="memdesc:a4592d9228c9fa8345732172098bdb41d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check whether an application graphics window has input focus.  <br /></td></tr>
+<tr class="memitem:a64c22789dae360704e1bc3a746962758" id="r_a64c22789dae360704e1bc3a746962758"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#a64c22789dae360704e1bc3a746962758">requestWindowFocus</a> (<a class="el" href="classpdg_1_1_port.html">Port</a> port=MAIN_PORT)</td></tr>
+<tr class="memdesc:a64c22789dae360704e1bc3a746962758"><td class="mdescLeft">&#160;</td><td class="mdescRight">Request input focus for an application window.  <br /></td></tr>
 <tr class="memitem:ad5859c8a8ea5f4ee968938f3bf22614e" id="r_ad5859c8a8ea5f4ee968938f3bf22614e"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#ad5859c8a8ea5f4ee968938f3bf22614e">setScreenMode</a> (int width, int height, int screenNum=PRIMARY_SCREEN, int bpp=0)</td></tr>
 <tr class="memdesc:ad5859c8a8ea5f4ee968938f3bf22614e"><td class="mdescLeft">&#160;</td><td class="mdescRight">changes specified screen to closest matching mode  <br /></td></tr>
 <tr class="memitem:abe5d61634049fd8829a74e66de556ebe" id="r_abe5d61634049fd8829a74e66de556ebe"><td class="memItemLeft"><a class="el" href="classpdg_1_1_graphics_manager.html">GraphicsManager</a>&#160;</td><td class="memItemRight"><a class="el" href="#abe5d61634049fd8829a74e66de556ebe">setTargetFPS</a> (number inTargetFPS)</td></tr>
@@ -303,7 +300,7 @@ Display Rate</h2>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>the newly created <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a></dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The newly created <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a>, or null if the display/window cannot be created. Failed creation does not register a port or change the main port.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="#ae3433e13b5a469d9a25b3a8fba752129" title="get the total number of display screens available">getNumScreens</a> </dd>
 <dd>
 <a class="el" href="#aee0c4f93a4292e03734cbbd66b587af3" title="create windowed drawing port with given dimensions, title and depth">createWindowPort</a> </dd>
@@ -389,7 +386,7 @@ API stability: 2 — Evolving.</dd></dl>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>the newly created <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a></dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The newly created <a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a>, or null if the display/window cannot be created. Failed creation does not register a port or change the main port.</dd></dl>
 <dl class="section see"><dt>See also</dt><dd><a class="el" href="classpdg_1_1_port.html" title="area in which drawing is done, a viewport (GUI Only)">Port</a> </dd>
 <dd>
 <a class="el" href="#a9a166f0d5405ee5a4f5b29d87834b558" title="create full screen drawing port with given dimensions on given screen, optionally changing depth">createFullScreenPort</a> </dd></dl>
@@ -663,6 +660,58 @@ API stability: 2 — Evolving.</dd></dl>
 
 </div>
 </div>
+<a id="a4592d9228c9fa8345732172098bdb41d" name="a4592d9228c9fa8345732172098bdb41d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4592d9228c9fa8345732172098bdb41d">&#9670;&#160;</a></span>isApplicationFocused()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">boolean isApplicationFocused </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Check whether an application graphics window has input focus. </p>
+<p>Returns true when any open window or fullscreen port has focus. Offscreen ports are excluded. Without an open window, the result is false. Browser builds require a visible, focused document; iOS requires an active application.</p>
+<dl class="section return"><dt>Returns</dt><dd>Whether an application graphics window currently has input focus. </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Call on the application event thread after event polling. Available in GUI builds. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a5c9eb8d5fe1b3a1508548b5d6547307a" title="return the primary graphics port">getMainPort</a> </dd></dl>
+
+</div>
+</div>
+<a id="a64c22789dae360704e1bc3a746962758" name="a64c22789dae360704e1bc3a746962758"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a64c22789dae360704e1bc3a746962758">&#9670;&#160;</a></span>requestWindowFocus()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">boolean requestWindowFocus </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classpdg_1_1_port.html">Port</a></td>          <td class="paramname"><span class="paramname"><em>port</em></span><span class="paramdefsep"> = </span><span class="paramdefval">MAIN_PORT</span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Request input focus for an application window. </p>
+<p>The desktop or browser may deny or delay activation. Poll events before checking actual application focus with <a class="el" href="#a4592d9228c9fa8345732172098bdb41d" title="Check whether an application graphics window has input focus.">isApplicationFocused()</a>.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">port</td><td>Open window/fullscreen port. Omit to use the main port. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>True when a request was issued, not a guarantee of focus. False for a missing/offscreen port or an unsupported platform (including iOS). </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>Requires graphics support and the application event thread. Browser activation may require a user gesture. </dd></dl>
+<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a4592d9228c9fa8345732172098bdb41d" title="Check whether an application graphics window has input focus.">isApplicationFocused()</a> </dd></dl>
+
+</div>
+</div>
 <a id="ad5859c8a8ea5f4ee968938f3bf22614e" name="ad5859c8a8ea5f4ee968938f3bf22614e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad5859c8a8ea5f4ee968938f3bf22614e">&#9670;&#160;</a></span>setScreenMode()</h2>
 
@@ -832,23 +881,9 @@ API stability: 2 — Evolving.</dd></dl>
 </div>
 </div>
 </div><!-- contents -->
-<div class="contents">
-	<h2 class="groupheader">User Comments</h2>
-	<div id="disqus_thread"></div>
-</div>
-<script type="text/javascript">
-var disqus_shortname = 'pdgdocs';
-(function() {
-	var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-	dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-	(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-})();
-</script>
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated by &#160;<a href="http://www.doxygen.org/index.html">
-<img class="footer" src="doxygen.png" alt="doxygen"/>
-</a> and a whole mess of custom scripts.
+Generated by &#160;<a href="https://www.doxygen.org/index.html">Doxygen 1.18.0</a> and a whole mess of custom scripts.
 </small></address>
 </body>
 </html>

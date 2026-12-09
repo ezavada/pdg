@@ -30,6 +30,8 @@
 #include "math.h"
 #include <stdexcept>
 #include <algorithm>
+#include <cstddef>
+#include <type_traits>
 #include "pdg/sys/polygon.h"
 #include "pdg/sys/spline.h"
 
@@ -199,7 +201,11 @@ namespace pdg {
 		return mPoints[index];
 	}
 	
-	Polygon& Polygon::setPoint(size_t index, const Point& p) {
+	Polygon& Polygon::replacePoints(const std::vector<Point>& points) {
+    mPoints = points; invalidateGeometry(); return *this;
+}
+
+Polygon& Polygon::setPoint(size_t index, const Point& p) {
 		if (index >= mPoints.size()) {
 			throw std::out_of_range("Polygon::setPoint: index out of range");
 		}
@@ -892,16 +898,11 @@ std::vector<Point> Polygon::buildTessellation() const {
 		return triangulate();
 	}
 	
-	// Convert points to TESSreal array (float array with x,y pairs)
-	std::vector<TESSreal> contour;
-	contour.reserve(mPoints.size() * 2);
-	for (const auto& point : mPoints) {
-		contour.push_back(point.x);
-		contour.push_back(point.y);
-	}
-	
-	// Add the contour to the tessellator
-	tessAddContour(tess, 2, contour.data(), sizeof(TESSreal) * 2, mPoints.size());
+	// libtess reads strided coordinates synchronously; use the existing contour
+	// instead of allocating and converting another vertex buffer on every morph.
+	static_assert(std::is_standard_layout_v<Point> && offsetof(Point,x)==0 &&
+	    offsetof(Point,y)==sizeof(TESSreal) && sizeof(Point)==2*sizeof(TESSreal));
+	tessAddContour(tess, 2, mPoints.data(), sizeof(Point), mPoints.size());
 	
 	// Perform tessellation
 	// Use TESS_WINDING_ODD for self-intersecting polygons (even-odd fill rule)
@@ -917,6 +918,7 @@ std::vector<Point> Polygon::buildTessellation() const {
 	const TESSindex* elems = tessGetElements(tess);
 	const int nverts = tessGetVertexCount(tess);
 	const int nelems = tessGetElementCount(tess);
+	triangles.reserve(static_cast<size_t>(nelems) * 3);
 	
 	// Convert back to Point vector
 	// Each element is a triangle (3 vertex indices)
@@ -924,10 +926,7 @@ std::vector<Point> Polygon::buildTessellation() const {
 		const TESSindex* tri = &elems[i * 3];
 		for (int j = 0; j < 3; j++) {
 			if (tri[j] != TESS_UNDEF) {
-				Point p;
-				p.x = verts[tri[j] * 2];
-				p.y = verts[tri[j] * 2 + 1];
-				triangles.push_back(p);
+				triangles.emplace_back(verts[tri[j] * 2], verts[tri[j] * 2 + 1]);
 			}
 		}
 	}

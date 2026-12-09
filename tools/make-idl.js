@@ -177,6 +177,12 @@ function doxyReturnType(member, owner) {
     return typeof type === 'string' ? type.split(' or ')[0] : type;
 }
 
+function doxyParameterType(parameter) {
+    var type = apiContracts.parameterDocumentationType(parameter, api.schemas || {}) || doxyType(parameter.type);
+    // Doxygen declarations need one type token; member documentation describes alternatives.
+    return typeof type === 'string' ? type.split(' or ')[0] : type;
+}
+
 // Return contracts can differ between overloads, e.g. single-hit and buffered casts.
 function overloadMember(member, params) {
     var byParameter = member.returns_contract && member.returns_contract.by_parameter || {};
@@ -317,7 +323,7 @@ if (format_mvc) {
             var params = root[i]["params"];
             for (p in params) {
                 var par = params[p];
-                plist.push((apiContracts.parameterDocumentationType(par, api.schemas || {}) || doxyType(par["type"]))+" "+par["name"] + (par["optional"]? " = "+par["default_value"]:""));
+                plist.push(doxyParameterType(par)+" "+par["name"] + (par["optional"]? " = "+par["default_value"]:""));
             }
             var pstr = plist.join(", ");
             write(apiContracts.memberDocumentation(root[i]));
@@ -371,7 +377,7 @@ if (format_mvc) {
                         var plist = [];
                         for (p in params) {
                             var par = params[p];
-                            plist.push((apiContracts.parameterDocumentationType(par, api.schemas || {}) || doxyType(par["type"]))+" "+par["name"] + (par["optional"]? " = "+par["default_value"]:""));
+                            plist.push(doxyParameterType(par)+" "+par["name"] + (par["optional"]? " = "+par["default_value"]:""));
                         }
                         var pstr = plist.join(", ");
                         write(apiContracts.memberDocumentation(variant));
@@ -384,7 +390,7 @@ if (format_mvc) {
                         write(apiContracts.memberDocumentation(obj[m]));
                         if (obj[m]["readonly"] && !obj[m]["static"]) write("            /** Read-only property. */\n");
                         var qualifiers = obj[m]["static"] ? "static " + (obj[m]["readonly"] ? "const " : "") : "";
-                        write("            "+qualifiers+doxyType(otype)+" "+obj[m]["name"]+";\n");
+                        write("            "+qualifiers+doxyParameterType({type:otype, contract:obj[m].value_contract})+" "+obj[m]["name"]+";\n");
                     }
 
                 }

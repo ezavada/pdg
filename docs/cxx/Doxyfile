@@ -48,7 +48,7 @@ PROJECT_NAME           = "Pixel Dust Game Engine"
 # could be handy for archiving the generated documentation or if some version
 # control system is used.
 
-PROJECT_NUMBER         = v1.2.0
+PROJECT_NUMBER         = v1.3.0
 
 # Using the PROJECT_BRIEF tag one can provide an optional one line description
 # for a project that appears at the top of each page and should give viewers a
@@ -61,7 +61,8 @@ PROJECT_BRIEF          =
 # pixels and the maximum width should not exceed 200 pixels. Doxygen will copy
 # the logo to the output directory.
 
-PROJECT_LOGO           = ../images/pixeldust.png
+# C++: green hair, purple dress.
+PROJECT_LOGO           = ../images/pixeldust-green.png
 
 # With the PROJECT_ICON tag one can specify an icon that is included in the tabs
 # when the HTML document is shown. Doxygen will copy the logo to the output
@@ -758,7 +759,7 @@ STRICT_PROTO_MATCHING  = NO
 # list. This list is created by putting \todo commands in the documentation.
 # The default value is: YES.
 
-GENERATE_TODOLIST      = NO
+GENERATE_TODOLIST      = YES
 
 # The GENERATE_TESTLIST tag can be used to enable (YES) or disable (NO) the test
 # list. This list is created by putting \test commands in the documentation.
@@ -770,7 +771,7 @@ GENERATE_TESTLIST      = NO
 # list. This list is created by putting \bug commands in the documentation.
 # The default value is: YES.
 
-GENERATE_BUGLIST       = NO
+GENERATE_BUGLIST       = YES
 
 # The GENERATE_DEPRECATEDLIST tag can be used to enable (YES) or disable (NO)
 # the deprecated list. This list is created by putting \deprecated commands in
@@ -992,7 +993,9 @@ WARN_LOGFILE           =
 # spaces. See also FILE_PATTERNS and EXTENSION_MAPPING
 # Note: If this tag is empty the current directory is searched.
 
-INPUT                  = ../../src/inc \
+# Keep status pages first in Related Pages, before the guide pages.
+INPUT                  = ../release-status.dox \
+                         ../../src/inc \
                          ./dox/
 
 # This tag can be used to specify the character encoding of the source files
@@ -1407,7 +1410,7 @@ HTML_STYLESHEET        =
 # documentation.
 # This tag requires that the tag GENERATE_HTML is set to YES.
 
-HTML_EXTRA_STYLESHEET  = ../editor/editor.css
+HTML_EXTRA_STYLESHEET  = ../editor/editor.css ./doxygen_cxx.css
 
 # The HTML_EXTRA_FILES tag can be used to specify one or more extra images or
 # other source files which should be copied to the HTML output directory. Note
@@ -1417,16 +1420,7 @@ HTML_EXTRA_STYLESHEET  = ../editor/editor.css
 # files will be copied as-is; there are no commands or markers available.
 # This tag requires that the tag GENERATE_HTML is set to YES.
 
-HTML_EXTRA_FILES       = ../editor/Markdown.Converter.js \
-                         ../editor/Markdown.Sanitizer.js \
-                         ../editor/Markdown.DoxyConverter.js \
-                         ../editor/Markdown.Editor.js \
-                         ../editor/Markdown.DoxyEditor.js \
-                         ../editor/edit.gif \
-                         ../editor/wmd-buttons.png \
-                         ../editor/getdoc.php \
-                         ../editor/savedoc.php \
-                         ../editor/git.php
+HTML_EXTRA_FILES       =
 
 # The HTML_COLORSTYLE tag can be used to specify if the generated HTML output
 # should be rendered with a dark or light theme.
@@ -1480,7 +1474,7 @@ HTML_COLORSTYLE_GAMMA  = 140
 # The default value is: YES.
 # This tag requires that the tag GENERATE_HTML is set to YES.
 
-HTML_DYNAMIC_MENUS     = YES
+HTML_DYNAMIC_MENUS     = NO
 
 # If the HTML_DYNAMIC_SECTIONS tag is set to YES then the generated HTML
 # documentation will contain sections that can be hidden and shown after the
@@ -2958,3 +2952,6 @@ MSCFILE_DIRS           =
 INPUT += ../physics/solver-comparison.dox
 EXAMPLE_PATH += ../../test/perf_tests/cpp-collider
 HTML_EXTRA_FILES += ../physics/collider-viewer.html
+
+# Include the source-owned guides for the five public game kits.
+@INCLUDE = ../kits.Doxyfile

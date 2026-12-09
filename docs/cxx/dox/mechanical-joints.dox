@@ -1,0 +1,298 @@
+/**
+\page mechanical_joints Mechanical joint attributes and IK
+
+A Joint connects two PhysicsBody objects through an alternating path of slides
+and pivots. Fixed offsets are locked slides. Endpoint anchors express fixed
+body-local offsets; endpoint slots express travel along a straight body-local
+track. Mechanical names such as hinge, arm and swivel describe diagrams, rather
+than additional API types.
+
+\section mechanical_joint_creation Creating and tuning a connection
+
+\note Endpoints must be distinct, present bodies in the same world. Owners and
+worlds advance physical joints; creating a joint never adds an integration clock.
+Native references returned by createJoint() and getJoint() are borrowed. Retain a
+handle with addRef()/release() to keep it after disconnection or endpoint removal.
+
+\code{.cpp}
+pdg::JointAttributes definition;
+definition.addPivot("hinge", pdg::PivotMotionAttributes().setLimits(-0.5, 0.5))
+    .setAnchorA(pdg::Point(2, 1))
+    .setSlotA(pdg::Vector(0, 1), 3);
+pdg::Joint& joint = bodyA.createJoint(bodyB, definition);
+joint.updateAttributes(pdg::JointAttributes().setSlotAttributesA(
+    pdg::SlideAttributes().setSpring(1, 40, 4)));
+\endcode
+
+Creation copies the definition and resolves defaults. Later updateAttributes()
+applies only specified tuning fields. Unspecified values remain unchanged.
+Validation is atomic. Changing the original definition affects no existing joint.
+Anchor/slot geometry, path order and mounting references require resetAttributes().
+Physical closure treats orientations a full turn apart as equivalent; coordinate motion remains continuous across successive steps. Chipmunk subdivides fast articulated motion for directly authored joints as well as activated rigs. Edits during a physical solve throw. Getters do not advance simulation.
+
+Path segments have unique UTF-8 IDs, at most 128 bytes. The reserved IDs closure,
+ik, slotA and slotB identify auxiliary solver roles and endpoint travel. Explicit
+paths support one to five alternating segments and at most two pivots. Slots
+adjoin a pivot; zero-length slots are fixed attachments. addFixed() specifies an
+offset and optional mounting angle. addSlide() specifies an incoming-frame axis,
+optional motion attributes, track origin and mounting angle. addPivot() specifies
+motion attributes and a reference angle. Slide axes and slot directions are
+normalized nonzero finite vectors.
+
+Attribute storage is private. Inspect it through explicit getters and modify it
+through the chained setters. Scalar getters return std::optional values so an
+unspecified setting remains distinct from zero. getPosition() reads the creation
+seed; getRestPosition() and getMotorSpeed() read spring rest and motor speed.
+getSegments(), getSlotA/B() and getAnchorA/B() return copies. Modify a copied
+motion preset through its setters, then use setSegmentAttributes() or
+setSlotAttributesA/B() to apply it to the definition.
+
+\section mechanical_joint_slots Anchors and slots
+
+Both anchors are center-to-attachment offsets in their own body's local frame.
+The engine handles the inverse B-side transform. setSlotA/B(direction, length)
+uses the corresponding anchor as the track start and permits travel from zero
+to length. Length is the complete track extent, not a radius or half-length.
+A slot need not be radial: anchor (2,1), direction (0,1), length 3 permits positions
+from (2,1) to (2,4). Distance and bearing change together with one travel coordinate.
+Independent angular limits belong to pivots. Curved tracks are not supported.
+
+Joint::clearSlotA/B() freezes the last sampled attachment into a fixed anchor.
+JointAttributes::clearSlotA/B() removes the slot from a definition; it does not
+sample a live joint. Custom responses on a disappearing coordinate must be reset
+before reconfiguration.
+
+\section mechanical_joint_motion Motion attributes
+
+SlideAttributes and PivotMotionAttributes are aliases of JointMotionAttributes.
+Linear settings use distance, force and seconds; angular settings use radians,
+torque and seconds. Clockwise angles are positive. setPosition() sets the initial
+seed at creation; it cannot teleport a running joint through a tuning patch.
+Limits may be locked by equal endpoints. A fixed segment remains fixed.
+
+Defaults are unbounded permitted coordinates, no spring/damping/friction/motor/
+ratchet/breaking, unlimited enforcement force/torque, and connected-body collisions
+disabled. Slots additionally bound travel to their track. Rest position defaults
+to the resolved initial seed. Explicit geometry may start with constraint error;
+creation fits variable coordinates to the existing pose without moving bodies.
+
+setSpring(rest, stiffness, damping) uses force/distance and force/(distance/second)
+for slides, torque/radian and torque/(radian/second) for pivots. setMotor(speed,
+effort) is a velocity target with its own budget. setMaxEffort() caps the entire
+coordinate response; it is separate from the motor budget. disableMotor() does
+not disable a spring. Friction resists coordinate velocity without deliberately
+reversing it. Ratchets require a pivot and a signed nonzero step; the motor may
+not drive against an enabled ratchet. Engagement history survives tuning patches.
+
+Whole-joint maxForce and maxTorque cap net transmitted loads across solver
+components. Saturation can permit geometric error. Torque diagnostics refer to
+the B-side attachment, including its current slot offset. These are resultant
+loads, not sums of absolute iteration impulses.
+
+\section mechanical_joint_break Breaking and lifetime
+
+Zero breakForce/breakTorque disables that threshold. Exceeding a threshold latches
+isBroken() and disconnects the entire path. onBreak() installs one synchronous
+notification receiving borrowed JointBreakInfo references; the connection is
+already inactive at delivery, and the former endpoints are kept alive during the
+call. The handler is removed at breaking or manual disconnection. Callback errors
+propagate after disconnection. Clearing an IK binding does not disconnect a joint.
+Disconnected handles remain queryable and editable but never reconnect implicitly.
+
+World snapshots preserve path IDs, attributes, coordinates, ratchet history,
+solver selection/state and retained Part IK bindings. Runtime break handlers and
+callback-only responses reject portable snapshots. Registered custom solvers must
+provide state codecs and be registered again before restoration. Missing IDs or
+incompatible state fail explicitly.
+
+\section mechanical_joint_solvers Auxiliary solvers
+
+joint.solvers lists closure, IK and coordinate-response roles. setCorrectionRate()
+accepts a per-substep correction fraction in [0,1], and setIterations() accepts
+1..256 local sweeps for Basic and explicitly selected custom closures. The world still owns
+the backend, global iteration order and integration clock. reset(role) restores
+the built-in role; required path restrictions cannot simply be removed.
+
+Fixed joints, single-pivot hinges/arms, fixed-axis slides and grooves use stock
+Chipmunk pivot, groove and angular constraints. Rotary springs, motors, friction
+and ratchets also use stock components; signed rail springs and bounded velocity
+motors use Chipmunk's radial spring/damper with a collinear offset anchor.
+Unbounded rails use a collinear groove window whose ends stay beyond current and
+predicted travel, preserving free travel without infinite native coordinates.
+Custom scalar force/torque responses supply a native spring's force callback;
+they do not replace stock geometric closure. Coordinate effort limits apply to
+the sum of that coordinate's spring, motor and friction response. Each world pass runs Chipmunk's native
+impulse functions and warm-starting, with no nonlinear path fit or extra local
+PDG sweeps. setIterations() does not add local sweeps to these stock compositions.
+Joint-wide force/torque caps and break diagnostics apply to the composition.
+Restoration discards native warm-start caches and rebuilds them on the next step.
+Spring damping follows Chipmunk integration; numerical trajectories can differ
+from the Basic backend.
+A zero correction rate retains a negligible native stop bias so enabled angular
+limits still block outward velocity (Chipmunk treats exactly zero bias as inactive).
+
+All other built-in physical paths also use stock Chipmunk constraints, without
+extra bodies. A fixed-length swivel uses a pin; an extending swivel uses a slide.
+Two-pivot angular stops use additional native distance constraints. They describe
+exact sectors at fixed connector length and approximate half-planes with extension.
+A groove/swivel uses a radial envelope centered on the track midpoint. Other
+complex paths, including SPSPS and coupled endpoint slots, use a conservative
+radial travel envelope (or a single groove for invariant parallel travel) and
+aggregate relative-angle limits.
+
+These reductions do not simulate every internal branch, stop or massless force
+balance. Multiple coordinate responses project onto the reduced relative angle
+and travel: each coordinate receives an equal share, with its motion direction
+preserved. Springs/dampers scale with the square of that share; effort caps scale
+with its magnitude, and motor rates scale inversely. Physical coordinate values
+are projected estimates within authored bounds, not independently simulated
+internal frames. A simple swivel's observable endpoint angles and extension are
+measured directly. Diagnostics compare the resulting pose to the authored path;
+a satisfied native approximation may therefore retain a nonzero path error.
+IK continues to use the original ordered geometry and individual limits.
+
+Explicit application-selected custom closure callbacks retain their requested
+iterations. The Basic backend retains its general path calculation; neither
+backend promises identical numerical trajectories. Built-in stock constraints
+have no optional PDG local refinement, so the Scene refinement budget does not
+shorten their native world passes.
+
+registerResponse() registers factories of JointResponseSolver. replace(coordinate,
+implementation, parameters) selects one; setResponse() installs a runtime-only
+instance. Coordinate efforts are force or torque and must be finite. A replacement
+response replaces the built-in response on that coordinate.
+
+registerClosure() registers native JointClosureSolver factories. They receive the
+relative pose, admissible path pose, velocity, inverse-mass matrix, duration and
+read-only path/coordinate references. Returned impulses are validated and limited
+by the connection's budgets. Implementations are responsible for enforcing the
+declared path. Numerical exceptions latch a failed solver; reset a solver role
+before retrying. Failed steps do not roll back already integrated world state.
+
+No hidden connector bodies are added by the Chipmunk implementation.
+The Basic backend retains internal spring/damping force balancing and can reject
+inconsistent or nonconverging redundant configurations. Chipmunk instead uses
+the documented reduced physical representation.
+
+\section mechanical_joint_ik Shared geometry for IK
+
+JointPath::solveIK() computes a relative target pose in A's frame and returns
+coordinates and diagnostics. Pass Joint::getState().coordinates as the seed
+to query from a current Joint without writing either endpoint. JointIKOptions controls tolerance,
+iteration budget and orientation matching. Angles are continuous, not wrapped
+implicitly to the shortest route. Singular and redundant problems use the supplied
+seed and a regularized minimum-change solve; convergence is not guaranteed.
+
+solveJointChainIK() composes up to 64 definitions from a supplied world root frame
+and returns candidate world frames and per-joint coordinates. It does not publish
+transforms or create a clock. Dynamic bodies must receive physical drive targets,
+not direct IK transform writes.
+
+JointIKSolvers::registerSolver() registers single-path algorithms;
+registerChainSolver() registers chain algorithms. Returned coordinates are checked
+against geometry, finite-value requirements and bounds before results are returned.
+Single-path selection uses JointPath::solvers or Joint::solvers.selectIK(); chain
+selection uses JointIKOptions::implementation.
+
+Part::setIKJoint() and Bone::setIKJoint() retain pure mechanical hinges and reuse
+committed angular limits in existing hinge-chain IK. Mixed sliding connections
+must use the generalized path/chain solver; the existing analytic and FABRIK
+controllers do not acquire sliding freedoms from this binding. Part bindings
+retain the existing uniform, aligned-frame restrictions and finite one-turn limit
+requirement. Longitudinal Bone twist remains a separate pose/artwork channel:
+a planar position target does not determine twist.
+
+\par Copied bone tuning
+
+BoneJointAttributes separates pose rotation limits from longitudinal twist limits,
+chain weight/stiffness and twist breaking torque. Bone.getJoint().updateAttributes() applies shared tuning. Bone.getJoint() and
+Part.getJoint() return the same handle. JavaScript getAttributes() preserves the
+BoneJointAttributes subtype; native callers can construct BoneJointAttributes
+from the copied JointAttributes value to inspect longitudinal twist fields.
+These presets do not add a third physical dimension. Existing explicit twist
+and animation controls remain in use.
+*/
+
+/** \struct pdg::BoneJointAttributes
+ * \ingroup Physics
+ */
+
+/** \class pdg::Joint
+ * \ingroup Physics
+ */
+
+/** \struct pdg::JointAttributes
+ * \ingroup Physics
+ */
+
+/** \struct pdg::JointBreakInfo
+ * \ingroup Physics
+ */
+
+/** \struct pdg::JointChainIKResult
+ * \ingroup Physics
+ */
+
+/** \struct pdg::JointClosureSample
+ * \ingroup Physics
+ */
+
+/** \class pdg::JointClosureSolver
+ * \ingroup Physics
+ */
+
+/** \struct pdg::JointCoordinateSample
+ * \ingroup Physics
+ */
+
+/** \struct pdg::JointDiagnostics
+ * \ingroup Physics
+ */
+
+/** \struct pdg::JointFrame
+ * \ingroup Physics
+ */
+
+/** \struct pdg::JointIKOptions
+ * \ingroup Physics
+ */
+
+/** \struct pdg::JointIKResult
+ * \ingroup Physics
+ */
+
+/** \class pdg::JointIKSolvers
+ * \ingroup Physics
+ */
+
+/** \struct pdg::JointMotionAttributes
+ * \ingroup Physics
+ */
+
+/** \class pdg::JointPath
+ * \ingroup Physics
+ */
+
+/** \class pdg::JointResponseSolver
+ * \ingroup Physics
+ */
+
+/** \struct pdg::JointSegment
+ * \ingroup Physics
+ */
+
+/** \struct pdg::JointSlot
+ * \ingroup Physics
+ */
+
+/** \struct pdg::JointSolverInfo
+ * \ingroup Physics
+ */
+
+/** \class pdg::JointSolvers
+ * \ingroup Physics
+ */
+
+/** \struct pdg::JointState
+ * \ingroup Physics
+ */

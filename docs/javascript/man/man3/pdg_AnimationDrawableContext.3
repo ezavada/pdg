@@ -1,0 +1,34 @@
+.TH "AnimationDrawableContext" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+AnimationDrawableContext \- Borrowed drawing context; expires when the synchronous callback returns\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SH "Detailed Description"
+.PP 
+Borrowed drawing context; expires when the synchronous callback returns\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+Lifetime: callback\&. 
+.PP
+\fBMethods\fP
+.RS 4
+Method  Result  Behavior  copyPose()  \fBAnimationPose\fP  Copy the final animation pose\&. See \fBSprite\&.getAnimationPose\fP for the snapshot format\&.  getTransform(space = animationSpace_World)  \fBAnimationTransform\fP  Copy the selected bone transform in local, rig, or owning-layer coordinates\&.  
+.RE
+.PP
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

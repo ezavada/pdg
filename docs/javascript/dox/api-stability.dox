@@ -144,10 +144,6 @@ API stability does not promise a fixed snapshot byte format; see \ref api_stabil
 \note **API Stability: 2 — Evolving**. This API is implemented and supported, but its contract is still settling. Compatibility is preserved where practical; breaking changes are documented in release notes. See \ref api_stability.
 */
 
-/** \class pdg::PhysicsConstraint
-\note **API Stability: 2 — Evolving**. This API is implemented and supported, but its contract is still settling. Compatibility is preserved where practical; breaking changes are documented in release notes. See \ref api_stability.
-*/
-
 /** \class pdg::Point
 \note **API Stability: 3 — Stable**. This public contract is established. Compatible changes are expected; intentional breaking changes require an announced breaking release and migration guidance. See \ref api_stability.
 */

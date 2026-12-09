@@ -9,7 +9,45 @@ Placement composes: andThen().wait(0.2) delays the next block by 0.2 seconds aft
 
 Relative moveBy() acquires only axes with nonzero offsets. Thus moveBy(0, 100, 4) can continue alongside moveBy(100, 0, 2).andAlso().rotateBy(1, 2).until(test): the condition finishes only horizontal movement and rotation. Without a duration, moveBy(0, 100) applies an immediate vertical offset. Absolute moveTo() still acquires both axes.
 
-Each target has one update owner. animate() takes seconds; playing a script does not create another clock. Attached cameras and engine-managed sprites already receive updates. Native snapshots preserve definitions, selected operands, cursors, baselines, delays, repeats and controls. Evaluators and custom easing callbacks are runtime resources and explicitly reject portable snapshots, even in unvisited branches. Full snapshots preserve saved marks, custom event steps and Troupe membership/collective playback through shared object references. Event handlers remain runtime resources and reject portable snapshots.
+Each target has one update owner. Scene::advance() takes seconds; playing a script does not create another clock. Register standalone targets with Scene::addAnimated(), or add them to a layer-owned Troupe. Attached cameras and engine-managed sprites already receive updates. Native snapshots preserve definitions, selected operands, cursors, baselines, delays, repeats and controls. Evaluators and custom easing callbacks are runtime resources and explicitly reject portable snapshots, even in unvisited branches. Full snapshots preserve saved marks, custom event steps and Troupe membership/collective playback through shared object references. Event handlers remain runtime resources and reject portable snapshots.
+
+\section native_animated_values Named numeric properties
+
+AnimatedBase::registerAnimatedValue(name, float&) borrows a float that must remain alive until registration removal and completion or cancellation of its work. The accessor overload retains std::function<float()> and std::function<void(float)> callbacks instead. Getters and results must be finite. Callbacks execute synchronously and must not mutate or reenter their owner's schedule. Names are nonempty and unique. animateValueTo() and animateValueBy() default to easeInOutQuad and use seconds, sharing the script scheduler, conditions, repeat, yoyo, marks and lifecycle controls. Definitions resolve names on each playback owner, including individual Troupe members. Missing names fail when a command starts.
+
+Change bindings only while the schedule is empty; cancelSchedule() ends pending work first. Owners containing bindings reject copying and snapshots until bindings are unregistered. Raw pointers and accessor callbacks are never serialized. Definition commands retain names and builtin easing according to normal script argument persistence rules.
+
+\code{.cpp}
+pdg::Scene scene;
+scene.setManual(true);
+float heat=0;
+pdg::Animated<> control;
+scene.addAnimated(control);
+control.registerAnimatedValue("heat", heat);
+control.animateValueTo("heat", 1, .5, pdg::linearTween);
+scene.advance(.25); // heat == .5
+control.cancelSchedule().unregisterAnimatedValue("heat");
+\endcode
+
+\section native_grid_stagger Configurable stagger
+
+stagger(seconds, StaggerOptions) preserves the scalar overload and offsets the selected whole block. rows and columns specify a row-major grid in member order; zero infers a dimension, and both zero select a single row. Explicit dimensions must contain all members. origin is First, Last, Center or Index with a zero-based index. Delays use Euclidean grid distance, subtracting the nearest occupied distance. easing remaps the normalized distribution, clamped to [0,1]; the interval is seconds per distance unit. Nearest members and singletons start immediately. Successors join the final member. Builtin easing configurations are portable in snapshots; custom easing remains a runtime resource.
+
+\code{.cpp}
+pdg::Scene scene;
+scene.setManual(true); // Omit this for normal host-driven animation.
+auto& layer = *scene.createSpriteLayer();
+auto& troupe = *layer.createTroupe();
+for (int i = 0; i < 12; ++i) troupe.add(*layer.createSprite());
+pdg::StaggerOptions stagger;
+stagger.rows=3; stagger.columns=4;
+stagger.origin=pdg::StaggerOptions::Center;
+stagger.easing=pdg::easeInQuad;
+troupe.moveBy(0,30,.4).stagger(.08,stagger);
+// Advance a manual Scene in updates of at most 0.25 seconds.
+for (int step = 0; step < 4; ++step) scene.advance(.25);
+// The Scene owns its layers and Troupes for the level lifetime.
+\endcode
 
 \par Example
 \code{.cpp}
@@ -17,7 +55,7 @@ pdg::Animated<>::defineScript("vibrate")
     .moveBy(6, 0, 0.05).yoyo().repeat(5).diminish(0, 0.6).endScript();
 pdg::Animated<> target;
 target.setLocation(100, 200).playScript("vibrate");
-target.animate(0.6); // back at (100, 200)
+scene.addAnimated(target); scene.advance(0.2); scene.advance(0.2); scene.advance(0.2); // back at (100, 200)
 \endcode
 */
 
@@ -275,14 +313,14 @@ If the mark has never been reached or was declared with saveState=false, keep cu
 \class pdg::Troupe
 \brief Animate a collection of targets with one script clock.
 
-Troupe inherits Animated's script command surface. add(), remove() and clear() edit direct membership. Sprites, Parts, AnimatedAttributes, ordinary Animated targets and other Troupes are accepted. Members are borrowed; keep their native objects or JavaScript wrappers alive while using them. Expired targets are skipped. Self-membership and cycles throw. A repeated direct add is idempotent. Nested membership is flattened in insertion order and a leaf target receives each operation once, even when multiple membership paths reach it.
+Troupe inherits Animated's script controls and exposes curated group actions for appearance, playback, sound and emission. Rig binding, physics assembly, collider configuration, ownership and clock selection remain on individual members. add(), remove() and clear() edit direct membership. Sprites, Parts, AnimatedAttributes, ordinary Animated targets and other Troupes are accepted. Members are borrowed; keep their native objects or JavaScript wrappers alive while using them. Expired targets are skipped. Self-membership and cycles throw. A repeated direct add is idempotent. Nested membership is flattened in insertion order and a leaf target receives each operation once, even when multiple membership paths reach it.
 
 Commands use each member's own coordinate system and activation-time baseline. A batch or series has collective completion dependencies, and a conditional or until evaluator for the shared graph sees the Troupe. Staggering an entire block creates separate member executions; evaluators inside that staggered block see the member target. Targets and order are captured when the block is published. Removing a member stops its outstanding contribution on the next Troupe update; additions participate in subsequently published blocks.
 
-Advance the Troupe with animate(deltaSeconds) once per frame, before its members' ordinary animation updates when using programmed-rate profiles. The Troupe drives only its shared script; it does not call Sprite physics, drawing, managers or nested Troupes' independently scheduled work. Members retain their normal update owners. Member setters interrupt matching Troupe channels. Programmed-rate contributions are integrated by the Troupe and consumed once by the member's next ordinary update. Troupe snapshots serialize direct members, including nested Troupes, through object references and preserve collective playback and saved marks. A restored Troupe retains its loaded members. Part members reference the owning Sprite and stable Part ID, so a separately saved Sprite or layer shares the same restored Part. Detached Parts have no standalone snapshot format and raise an error. Write layers, Troupes and independently saved members through the same Serializer to share identities without duplication. Full layer records use object references for Sprites. Layers do not automatically include Troupes; the application must explicitly save each Troupe whose collective animation should resume. Saving a member alone preserves its own animations, while collective playback is stored in the Troupe.
+The owning Scene advances the Troupe before its members' ordinary updates. Standalone members adopt the Scene clock; Sprite-owned members retain their normal update owners. Each object advances once per Scene step. Member setters interrupt matching Troupe channels. Programmed-rate contributions are integrated by the Troupe and consumed once by the member's next ordinary update. Troupe snapshots serialize direct members, including nested Troupes, through object references and preserve collective playback and saved marks. A restored Troupe retains its loaded members. Part members reference the owning Sprite and stable Part ID, so a separately saved Sprite or layer shares the same restored Part. Detached Parts have no standalone snapshot format and raise an error. Write layers, Troupes and independently saved members through the same Serializer to share identities without duplication. Full layer records use object references for Sprites. Layers do not automatically include Troupes; the application must explicitly save each Troupe whose collective animation should resume. Saving a member alone preserves its own animations, while collective playback is stored in the Troupe.
 \par Example
 \code
-Troupe dancers;
+Troupe& dancers = *layer.createTroupe();
 dancers.add(alice).add(bob);
 dancers.moveBy(50, 0, 1).stagger(0.1).andThen().rotateBy(1, 0.5);
 \endcode
@@ -353,8 +391,8 @@ actor.moveBy(100, 0, 2).andAlso().rotateBy(1, 2)
     }).on("untilFired", [](const pdg::AnimationEvent& event) {
         event.target.moveBy(0, -20, 0.5);
     });
-actor.animate(1);
-actor.animate(0.5); // interruption handler starts the upward move
+scene.addAnimated(actor); for (int step = 0; step < 4; ++step) scene.advance(0.25);
+scene.addAnimated(actor); scene.advance(0.25); scene.advance(0.25); // interruption handler starts the upward move
 \endcode
 
 \anchor animation_script_events

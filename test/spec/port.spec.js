@@ -325,6 +325,57 @@ describe("Port", function() {
 
     });
 
+    describe("wide strokes", function() {
+      it("renders line, spline and arc widths beyond OpenGL driver limits", function() {
+        var output=pdg.gfx.createOffscreenPort(new pdg.Rect(200,180));
+        try {
+          var attrs=new pdg.Attributes().lineColor('black').lineThickness(64);
+          output.drawLine(new pdg.Point(20,45),new pdg.Point(180,45),attrs);
+          var spline=new pdg.Spline(pdg.spline_Bezier);
+          spline.addSegment(new pdg.Point(20,130),new pdg.Point(65,130),new pdg.Point(135,130),new pdg.Point(180,130));
+          output.drawSpline(spline,attrs);
+          var image=new pdg.Image(output);
+          [45,130].forEach(function(center) {
+            var ink=0;
+            for(var y=center-34;y<=center+34;y++)if(image.getPixel(100,y).alpha>.5)ink++;
+            expect(ink).toBeGreaterThan(61);expect(ink).toBeLessThan(67);
+          });
+          output.clear();
+          output.drawArc(new pdg.Point(100,90),50,50,0,Math.PI,attrs);
+          image=new pdg.Image(output);var arcInk=0;
+          for(var x=116;x<=184;x++)if(image.getPixel(x,90).alpha>.5)arcInk++;
+          expect(arcInk).toBeGreaterThan(61);expect(arcInk).toBeLessThan(67);
+        } finally {pdg.gfx.closeGraphicsPort(output);}
+      });
+
+      it("preserves translucent outlines across colored vertex batch boundaries", function() {
+        var output=pdg.gfx.createOffscreenPort(new pdg.Rect(128,128));
+        try {
+          var attrs=new pdg.Attributes().lineColor(new pdg.Color(0,0,0,.65)).lineThickness(4).fillOpacity(0);
+          [41,42,121,241].forEach(function(count) {
+            output.clear();
+            var polygon=new pdg.Polygon(), points=[];
+            for(var i=0;i<count;i++) {
+              var angle=i*2*Math.PI/count;
+              var point=new pdg.Point(64+45*Math.cos(angle),64+45*Math.sin(angle));
+              points.push(point);polygon.addPoint(point);
+            }
+            output.drawPolygon(polygon,attrs);
+            var image=new pdg.Image(output);
+            for(var i=0;i<count;i++) {
+              var next=points[(i+1)%count];
+              var x=Math.round((points[i].x+next.x)/2),y=Math.round((points[i].y+next.y)/2);
+              expect(image.getPixel(x,y).alpha).toBeGreaterThan(.6);
+            }
+            expect(image.getPixel(64,64).alpha).toBeLessThan(.01);
+            expect(image.getPixel(115,64).alpha).toBeLessThan(.01);
+            if(typeof polygon.delete==='function')polygon.delete();
+            if(typeof image.delete==='function')image.delete();
+          });
+        } finally {pdg.gfx.closeGraphicsPort(output);}
+      });
+    });
+
     describe("spline drawing operations", function() {
 
       var port;

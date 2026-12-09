@@ -1,0 +1,141 @@
+.TH "SpriteTriggerEvent" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+SpriteTriggerEvent \- \fBSpriteTriggerEvent\fP\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "\fBSprite\fP \fBactingSprite\fP"
+.br
+.RI "actingSprite Type: \fR\fBSprite\fP\fP or \fRnull\fP\&. Required\&. "
+.ti -1c
+.RI "number \fBaction\fP"
+.br
+.RI "action Type: \fRnumber\fP\&. Required\&. "
+.ti -1c
+.RI "string \fBclipName\fP"
+.br
+.RI "clipName Type: \fRstring\fP\&. Required\&. "
+.ti -1c
+.RI "\fBEventEmitter\fP \fBemitter\fP"
+.br
+.RI "emitter Type: \fR\fBEventEmitter\fP\fP\&. Required\&. "
+.ti -1c
+.RI "string \fBentityName\fP"
+.br
+.RI "entityName Type: \fRstring\fP\&. Required\&. "
+.ti -1c
+.RI "number \fBeventType\fP"
+.br
+.RI "eventType Type: \fRnumber\fP\&. Required\&. "
+.ti -1c
+.RI "\fBSpriteLayer\fP \fBinLayer\fP"
+.br
+.RI "inLayer Type: \fR\fBSpriteLayer\fP\fP or \fRnull\fP\&. Required\&. "
+.ti -1c
+.RI "number \fBoffsetSeconds\fP"
+.br
+.RI "offsetSeconds Type: \fRnumber\fP\&. Required\&. "
+.ti -1c
+.RI "number \fBtimeSeconds\fP"
+.br
+.RI "timeSeconds Type: \fRnumber\fP\&. Required\&. "
+.ti -1c
+.RI "string \fBtriggerName\fP"
+.br
+.RI "triggerName Type: \fRstring\fP\&. Required\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+\fBSpriteTriggerEvent\fP\&. 
+
+Payload for an authored Spriter trigger delivered as eventType_SpriteTriggerEvent\&.
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  actingSprite  \fR\fBSprite\fP\fP or \fRnull\fP  Required  action  \fRnumber\fP  Required  clipName  \fRstring\fP  Required  emitter  \fR\fBEventEmitter\fP\fP  Required  entityName  \fRstring\fP  Required  eventType  \fRnumber\fP  Required  inLayer  \fR\fBSpriteLayer\fP\fP or \fRnull\fP  Required  offsetSeconds  \fRnumber\fP  Required  timeSeconds  \fRnumber\fP  Required  triggerName  \fRstring\fP  Required  
+.RE
+.PP
+The common JavaScript payload contains:
+
+.PP
+Field  Meaning  \fR\fBemitter\fP\fP  \fBEvent\fP emitter delivering the notification  \fR\fBeventType\fP\fP  \fBpdg::eventType_SpriteTriggerEvent\fP  \fR\fBactingSprite\fP\fP  \fBSprite\fP whose animation crossed the trigger  \fR\fBinLayer\fP\fP  \fBSpriteLayer\fP containing that \fBSprite\fP  \fR\fBtriggerName\fP\fP  Authored eventline name  \fR\fBclipName\fP\fP  Clip containing the eventline key  \fR\fBentityName\fP\fP  Spriter entity containing the clip  \fR\fBtimeSeconds\fP\fP  Authored key position from clip start, in floating-point seconds  \fR\fBoffsetSeconds\fP\fP  Occurrence offset from the start of the update, in floating-point seconds  
+
+.PP
+Subscribe by event type and inspect \fR\fBtriggerName\fP\fP to distinguish authored triggers\&. An \fR\fBaction\fP\fP field is not a portable trigger discriminator\&. The native compatibility field \fRframeTime\fP uses integer milliseconds and is omitted from JavaScript\&. The native event ID is currently exposed by the browser bridge but not the V8/JavaScriptCore bridges\&.
+
+.PP
+\fBSee also\fP
+.RS 4
+\fBpdg::Sprite::enableSpriterEvents\fP 
+
+.PP
+\fBpdg::eventType_SpriteTriggerEvent\fP 
+
+.PP
+\fBAuthored Spriter triggers\fP 
+.RE
+.PP
+
+.SH "Member Data Documentation"
+.PP 
+.SS "\fBSprite\fP actingSprite"
+
+.PP
+actingSprite Type: \fR\fBSprite\fP\fP or \fRnull\fP\&. Required\&. 
+.SS "number action"
+
+.PP
+action Type: \fRnumber\fP\&. Required\&. 
+.SS "string clipName"
+
+.PP
+clipName Type: \fRstring\fP\&. Required\&. 
+.SS "\fBEventEmitter\fP emitter"
+
+.PP
+emitter Type: \fR\fBEventEmitter\fP\fP\&. Required\&. 
+.SS "string entityName"
+
+.PP
+entityName Type: \fRstring\fP\&. Required\&. 
+.SS "number eventType"
+
+.PP
+eventType Type: \fRnumber\fP\&. Required\&. 
+.SS "\fBSpriteLayer\fP inLayer"
+
+.PP
+inLayer Type: \fR\fBSpriteLayer\fP\fP or \fRnull\fP\&. Required\&. 
+.SS "number offsetSeconds"
+
+.PP
+offsetSeconds Type: \fRnumber\fP\&. Required\&. 
+.SS "number timeSeconds"
+
+.PP
+timeSeconds Type: \fRnumber\fP\&. Required\&. 
+.SS "string triggerName"
+
+.PP
+triggerName Type: \fRstring\fP\&. Required\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

@@ -1,0 +1,74 @@
+.TH "kit_mapview_assets" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+kit_mapview_assets \- Mapview geography and asset provenance 
+.PP
+
+.SH "Atlas geography"
+.PP
+\fRworld\&.json\fP contains land polygon rings, including holes, in longitude/latitude degrees (longitude first)\&. The two resolutions come from \fBNatural Earth v5\&.1\&.2\fP:
+
+.PP
+.IP "\(bu" 2
+\fR1:110m land\fP, SHA-256 \fR9e0729ee253ca7d7a5c4ae9395fb1902264c5377c52e224d13dd85010e2835d9\fP\&.
+.IP "\(bu" 2
+\fR1:50m land\fP, SHA-256 \fRe874b27a51d146452be360cafb3cc50c86001074a67d534113e6534682f9826b\fP\&.
+.PP
+
+.PP
+Natural Earth's \fRterms\fP place its raster and vector data in the public domain\&. Natural Earth is a collaboration of volunteers supported by NACIS\&. No external tile service, API key, network fetch, or attribution overlay is required at runtime\&.
+
+.PP
+The preparation script removes feature properties/CRS metadata, flattens MultiPolygons into polygons and rounds coordinates to five decimals\&. It retains both outer and inner rings\&. Regenerate after downloading the pinned inputs:
+
+.PP
+.PP
+.nf
+node kits/mapview/tools/prepare\-world\&.cjs /path/ne_110m_land\&.geojson /path/ne_50m_land\&.geojson
+.fi
+.PP
+
+.PP
+The engraved sea, coastal wash, mountain hachures, labels, compass rose and cartouche are original code-drawn artwork in \fRsrc/atlas\&.js\fP\&. The appearance is inspired by nineteenth-century atlases; it uses modern coastlines and selected period place labels\&. It is not an archival map or a reconstruction of historical borders, and includes no political boundary claims\&. The small mountain marks are decorative, not terrain or elevation data\&.
+.SS "Historical London street detail"
+\fRlondon-1862\&.jpg\fP is the unaltered full-resolution scan from Wellcome Collection:
+
+.PP
+.IP "\(bu" 2
+John Dower, \fILondon: Guide to the International Exhibition, 1862\fP, supplement to the \fIIllustrated London News\fP, 24 May 1862; Wellcome reference 40421i\&.
+.IP "\(bu" 2
+\fRPrimary catalogue and rights statement\fP\&.
+.IP "\(bu" 2
+\fROriginal JPEG\fP and \fRIIIF dimensions\fP\&.
+.IP "\(bu" 2
+Public Domain Mark\&. Credit: Wellcome Collection\&. No runtime network access\&.
+.IP "\(bu" 2
+3244 × 2348 pixels, SHA-256 \fR4446d943d7ac3605f6079ce6e76dbd0f65d35e0551f17f56bc400db3518f4f98\fP\&.
+.PP
+
+.PP
+\fRlondon-1862\&.json\fP is the source of truth for six manually picked scan-pixel / approximate geographic landmark pairs\&. The pixel-to-local-AE affine transform and residuals are derived from these controls\&. The origin and projection use the kit's spherical radius\&. Rebuild or check the fit from the repository root:
+
+.PP
+.PP
+.nf
+node kits/mapview/tools/georeference\-london\&.cjs
+node kits/mapview/tools/georeference\-london\&.cjs \-\-check
+.fi
+.PP
+
+.PP
+The fit RMS is 94\&.7 m and the maximum control residual is about 155 m\&. These are training/control residuals, not independent positional accuracy\&. The scan has folds, draft distortions and finite printed resolution; it is an authentic historical detail example, not a precise current street network\&. The original image is kept intact as a tracing source; it is never loaded by the demo\&.
+
+.PP
+\fRlondon-1862-drawing\&.json\fP is a structured interpretation of the public-domain sheet\&. It contains block primitives, paired road-edge lines, area outlines and Unicode text labels\&. There are no glyph contours or raster patches\&. The source's upper-right exhibition legend is explicitly excluded\&. The map date is 1862\&. The drawing uses the same approximate source-pixel registration described above\&.
+
+.PP
+The source of truth for conversion is \fRkits/mapview/profiles/london-1862\&.json\fP: source hash and dimensions, crop/exclusions, configurable detection settings, selected source names and placements, principal road centerlines/widths, generalized water/park outlines, and optional reviewed overrides\&. Generated drawing JSON should be regenerated, not hand edited\&. The original JPEG is retained unchanged for review and conversion\&.
+
+.PP
+\fRMap reader instructions\fP cover installation in a separate environment, regeneration, the interactive editor, applying the reader to other maps, optional local OCR, and generic geographic registration\&. Python, OpenCV and the OCR engines are development tools, not PDG runtime dependencies\&.
+
+.PP
+The reader fits rectangles/squares from detected urban regions, reserves a small budget for simple irregular blocks, and detects parallel outer road segments\&. London's names, principal roads, generalized Thames channel and parks are editable source annotations\&. These features are approximate interpretations of the sheet; the output is neither an exact transcription nor a survey/routable road database\&. No modern street database was substituted\&. The former engraved-glyph trace is replaced by this semantic drawing\&. 

@@ -1,0 +1,252 @@
+/**
+\page native_ik_controllers Registered IK controllers
+\ingroup Physics
+
+Sprite.createIK() registers an ordered root-to-tip chain of at least two distinct, contiguous Parts in one Sprite. In JavaScript, bone handles or bone/Part names may replace Part handles. Duplicate ordered chains are rejected. A chain remains registered until its controller is disposed or its Sprite is destroyed. Unreachable targets produce residual diagnostics rather than stretching the chain.
+
+The controller uses pdg.solverFABRIK by default in JavaScript and pdg::solverFABRIK in C++. Supply a custom synchronous solver function through the same contract. Immediate controller targets preserve endpoint rotation. Part::ik also supports timed endpoint orientation. For rig chains, the endpoint and actual-error diagnostics use the bone origin, independently of a physical capsule’s center offset. This controller supports rotational hinge chains with positive segment lengths and nonsingular uniform frames. Use the advanced JointPath APIs for other mechanical freedoms.
+
+Animation supplies the incoming pose. IK blends solved rotations by the controller influence and applies shared Joint limits. Post-constraint callbacks receive the constrained desired pose; shared limits are enforced again after callback edits. Shorter active prefixes solve first; their rotations are fixed for later targets in that update. Equal-length targets use ascending stable Part IDs. Later targets report blocked when locked rotations leave insufficient freedom. Independent dynamic Parts pursue the pose using their configured PhysicsBody drive budgets; missing drive budgets are a solve error. Rig bodies use the rig’s selected kinematic, driven or dynamic modes.
+
+Targets solve on engine updates. solve() explicitly reevaluates the active targets without advancing animation or physics clocks. Pose queries never integrate physics. Changes that detach or reparent a chain are reported by getError(); a bad callback result preserves the incoming rotations and can be corrected on a later solve. Custom callbacks must not modify controllers, Part graphs or transforms during their solve.
+
+Built-in chains, enabled/influence settings and targets are portable in initial Sprite snapshots. getIKControllers() returns the restored registrations. Custom solver callbacks are runtime resources; saving rejects them instead of silently discarding them. Dispose each custom controller before saving. Native createIK() returns a Sprite-owned pointer: addRef()/release() if retaining it across disposal. JavaScript retains the native controller and its Sprite until dispose()/collection. dispose() releases the registration and Part leases; it is idempotent.
+
+\anchor ik_controller_contract
+<div class="shared-api-options">
+<h3>Options, solver input, and results</h3>
+<table class="doxtable">
+<tr><th>Field</th><th>Meaning</th></tr>
+<tr><td>options.tolerance</td><td>Positive world/layer distance tolerance; default 0.01.</td></tr>
+<tr><td>options.maxIterations</td><td>Integer 1–256; default 64.</td></tr>
+<tr><td>options.bendDirection</td><td>0 preserves the incoming bend by default; −1 or +1 prefers the negative or positive two-segment elbow branch when compatible with Joint limits. Longer chains use the direction to seed folded solves.</td></tr>
+<tr><td>input.transforms</td><td>Copied local transforms, root first and tip last. Each has x, y, rotation, scaleX, scaleY.</td></tr>
+<tr><td>input.parent</td><td>The world/layer frame of the root’s parent.</td></tr>
+<tr><td>input.target</td><td>A copied world/layer point.</td></tr>
+<tr><td>input.minimum, input.maximum</td><td>Local angular bounds, one pair per solved rotation, excluding the tip. Unlimited angles use a finite equivalent branch for the solve. Equal bounds fix a rotation through authored limits or an earlier target.</td></tr>
+<tr><td>input.locked (JavaScript)</td><td>Boolean per solved rotation, true where the bounds are equal.</td></tr>
+<tr><td>output.rotations</td><td>One finite local rotation in radians per transform excluding the tip. The engine blends influence and enforces bounds before applying the result.</td></tr>
+<tr><td>output.iterations</td><td>Integer 0–256; defaults to zero for custom JavaScript solvers.</td></tr>
+<tr><td>result.positionError</td><td>Desired-pose endpoint distance after IK influence and limits, before jiggle.</td></tr>
+<tr><td>result.actualError, result.reached</td><td>Current resulting-pose endpoint distance and whether it is within tolerance. Physical pursuit and joint effects can leave actualError above positionError.</td></tr>
+<tr><td>result.limited, result.blocked</td><td>limited is true when a rotation was clamped or an unreachable desired pose reaches an authored angular bound. blocked is true when previously solved rotations leave a residual above tolerance.</td></tr>
+</table>
+</div>
+
+\note The example requires contiguous shoulder, forearm, and hand Parts owned by sprite.
+\code{.cpp}
+auto* ik = sprite.createIK({shoulder, forearm, hand}, pdg::solverFABRIK);
+ik->addRef();
+hand->setIKTarget(pdg::Point(12, 8), pdg::partSpace_Sprite);
+auto result = ik->solve();
+ik->dispose();
+ik->release();
+\endcode
+*/
+/**
+\fn IKController & pdg::IKController::setTarget(const Point & target, int space)
+\brief Set the complete chain’s tip target.
+See \ref ik_controller_contract for spaces, solver behavior, physical execution, and result fields.
+\param target Finite point in the selected space.
+\param space World/layer by default; Sprite or the chain root’s parent frame are also supported. JavaScript also accepts world, sprite, rig, and local names.
+\return This controller for chaining.
+*/
+/**
+\fn IKController & pdg::IKController::clearTarget(double recoverySeconds)
+\brief Release this controller's final-tip target and restore prior physical control.
+
+Cancels endpoint scheduling and orientation requests, preventing the endpoint
+from republishing a cleared target. Other controllers' targets are unchanged.
+\param recoverySeconds Nonnegative restoration duration in seconds; default 0.5. Zero restores immediately.
+\return This controller for chaining.
+*/
+/**
+\fn IKController & pdg::IKController::setInfluence(double influence)
+\brief Set finite IK influence in [0,1]; default one.
+\param influence Finite amount from zero to one.
+\return This controller for chaining.
+*/
+/**
+\fn double pdg::IKController::getInfluence() const
+\brief Read the current influence.
+\return Current influence in [0,1].
+*/
+/**
+\fn IKController & pdg::IKController::setEnabled(bool enabled)
+\brief Enable or suspend this controller’s active prefixes.
+\param enabled True to solve; false to hold incoming animation.
+\return This controller for chaining.
+*/
+/**
+\fn bool pdg::IKController::isEnabled() const
+\brief Check whether a registered controller is enabled.
+\return False after disposal or while disabled.
+*/
+/**
+\fn bool pdg::IKController::isPresent() const
+\brief Check whether the chain remains registered.
+\return False after disposal or Sprite destruction.
+*/
+/**
+\fn IKResult pdg::IKController::getResult() const
+\brief Read the latest desired and resulting pose diagnostics.
+See \ref ik_controller_contract for spaces, solver behavior, physical execution, and result fields.
+\return Copied result described in \ref ik_controller_contract.
+*/
+/**
+\fn std::string pdg::IKController::getError() const
+\brief Read the most recent solve error.
+\return Empty on a successful solve.
+*/
+/**
+\fn IKResult pdg::IKController::solve()
+\brief Explicitly reevaluate active targets without advancing clocks.
+See \ref ik_controller_contract for spaces, solver behavior, physical execution, and result fields.
+\return Copied result described in \ref ik_controller_contract.
+*/
+/**
+\fn std::vector<Part*> pdg::IKController::getChain() const
+\brief Read the registered root-to-tip Parts.
+\return An independent array/vector of borrowed Parts; empty after disposal.
+*/
+/**
+\fn void pdg::IKController::dispose()
+\brief Unregister this chain and release its Part leases.
+*/
+/**
+\fn IKController * pdg::Sprite::createIK(const std::vector<Part*> & chain, IKSolver solver, const IKOptions & options)
+\brief Register a contiguous root-to-tip chain with a solver callback.
+\param chain Ordered Parts belonging to this Sprite.
+\param solver Synchronous callback; defaults to pdg::solverFABRIK.
+\param options Tolerance and iteration settings in \ref ik_controller_contract.
+\return Sprite-owned controller; retain before keeping it across disposal.
+*/
+/**
+\fn std::vector<IKController*> pdg::Sprite::getIKControllers() const
+\brief Enumerate current registrations, including restored built-in chains.
+\return Independent vector of borrowed controller pointers.
+*/
+/**
+\fn IKOutput pdg::solverFABRIK(const IKInput & input)
+\brief Solve a copied hinge chain with FABRIK.
+\param input Copied frames, target, bounds, and solver options in \ref ik_controller_contract.
+\return Local rotations and iteration count.
+*/
+
+/**
+\class pdg::IKTarget
+\brief Animate a registered IK endpoint's desired position and orientation.
+Obtain through Part::ik. The Part owns its endpoint control; retained handles
+become inert when the Part is removed or no registered chain reaches it. Reading
+an absent association returns IKTarget::NoIK and never creates an IK chain.
+The default space is world (owning-layer coordinates). Movement changes the
+endpoint target while preserving the chain's attachment offsets and lengths.
+Rotation controls endpoint orientation subject to the incoming Joint's limits.
+
+Inherited Animated timing, easing, sequencing and named scripts animate the
+\em desired pose. Completion means the target trajectory finished; physics can
+still lag or be obstructed. IK limits, solver choice and physical budgets remain
+on the existing Joints, controller and rig bodies. Sprite updates the endpoint
+before solving IK. Reading poses never advances endpoint time.
+
+\note Register a chain with Sprite::createIK() before using its endpoint.
+\code
+auto* upper = sprite.findPart("upper_arm");
+auto* forearm = sprite.findPart("forearm");
+auto* hand = sprite.findPart("hand");
+sprite.createIK({upper, forearm, hand});
+hand->ik.moveTo(pdg::Point(120, 80), 0.5, pdg::easeInOutQuad)
+    .andThen().rotateTo(0.3, 0.2, pdg::linearTween);
+\endcode
+Endpoint schedules, targets and temporary physical control survive initial
+Sprite snapshots. Save through the owning Sprite. Independent/shared target
+objects are not required for this association.
+*/
+/**
+\var Part::ik
+\brief Read the optional Animated IK endpoint control.
+\details Uses the shortest registered chain prefix ending at this Part.
+NoIK movement and rotation requests are inert. Retaining a handle does not retain
+its Part or Sprite. A new chain registration can expose a new control after the
+old association has expired.
+*/
+/**
+\fn bool IKTarget::isPresent() const
+\brief Test whether a registered IK prefix reaches this Part.
+\return True for an available endpoint; false for NoIK or an expired handle.
+*/
+/**
+\fn bool IKTarget::hasTarget() const
+\brief Test whether an endpoint target is active.
+\return True while this endpoint has an active desired pose.
+*/
+/**
+\fn bool IKTarget::isTargetReached() const
+\brief Compare the resulting endpoint pose with its desired target.
+\return True within the controller tolerance; false for absent targets or an expired control.
+*/
+/**
+\fn std::string IKTarget::getError() const
+\brief Read the last endpoint solve error.
+\return A diagnostic string, or an empty string on success, NoIK or an expired handle.
+*/
+/**
+\fn int IKTarget::getSpace() const
+\brief Read the endpoint coordinate space.
+\return A partSpace constant; world is the default.
+*/
+/**
+\fn IKTarget& IKTarget::setSpace(int space)
+\brief Select endpoint coordinates before scheduling motion.
+\param space partSpace_Local, partSpace_Sprite or partSpace_World.
+\return This endpoint control.
+\details Seeds coordinates from the current endpoint pose. Changing space while
+motion is scheduled throws; selecting the existing space preserves the schedule.
+*/
+/**
+\fn IKTarget& IKTarget::setPhysicsMode(int mode, double recoverySeconds = 0)
+\brief Temporarily select physical control for this endpoint's IK prefix.
+\param mode rigPhysics_Kinematic, rigPhysics_Dynamic or rigPhysics_Driven.
+\param recoverySeconds Nonnegative transition duration in seconds.
+\return This endpoint control.
+\details Requires an enabled physical rig. Uses existing per-bone drive settings.
+When Driven has no settings, derives finite force/torque caps from body mass,
+inertia, segment extent and the default drive frequency. Explicit settings are
+preserved. The previous modes are captured once and restored by clearTarget().
+Overlapping temporary physical claims from different endpoints are rejected;
+ordinary overlapping IK solving remains supported. This operation is scriptable.
+*/
+/**
+\fn IKTarget& IKTarget::clearTarget(double recoverySeconds = 0.5)
+\brief Cancel endpoint motion and restore its previous rig control.
+\param recoverySeconds Nonnegative return duration in seconds; zero switches immediately.
+\return This endpoint control.
+\details Removes the desired endpoint target and cancels its schedule. Releases
+any temporary physical ownership. The rig resumes its existing animation/IK
+sources and configured physical settings. A recorded clear executes on its
+scheduled script boundary.
+*/
+/**
+\struct pdg::SpriteIKTargetInfo
+\brief Endpoint arrival or obstruction on eventType_SpriteAnimate.
+\details Subscribe using Sprite::addHandler(). action_IKTargetReached denotes
+arrival; action_IKTargetObstructed denotes a new obstruction. partId identifies
+the receiving Part. targetX/targetY and positionError are world-space values.
+reason is 0 for arrival, 1 for Joint limits, 2 for overlapping solved prefixes or
+3 for nonsensor contact with no positional progress for 0.25 simulation seconds.
+Events are generated only for Sprites with registered animation-event handlers.
+*/
+
+
+
+/**
+\fn AnimationScript& pdg::AnimationScript::getPart(const std::string& name)
+\brief Record actions on a Part name resolved against the playback Sprite.
+\param name Nonempty Part name.
+\return A library-owned child recorder. Missing Parts are inert at playback.
+*/
+/**
+\fn AnimationScript& pdg::AnimationScript::getIK()
+\brief Record actions on the selected Part's optional IK endpoint.
+\return A library-owned child recorder. Does not create a Part or IK registration.
+*/

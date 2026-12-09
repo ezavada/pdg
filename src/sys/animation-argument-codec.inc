@@ -64,6 +64,18 @@ uint32 serializeAnimationArgument(const std::any& argument, ISerializer* seriali
         case 7: {const auto& v=std::any_cast<const Color&>(argument);if(writing) serializer->serialize_color(v);return size+serializer->sizeof_color(v);}
         case 8: {
             auto* object=std::any_cast<const AnimationObjectArgument&>(argument).get();
+#ifndef PDG_NO_SOUND
+            if(auto* sound=dynamic_cast<Sound*>(object)){
+                const auto& key=sound->resourceKey();if(key.empty())throw std::runtime_error("sound command needs a resolvable resource key");
+                if(writing){serializer->serialize_1u(2);serializer->serialize_mem(key.data(),key.size());}
+                return size+1+serializer->sizeof_mem(key.data(),key.size());
+            }
+            if(auto* group=dynamic_cast<SoundGroup*>(object)){
+                if(!group->isValid())throw std::runtime_error("sound command references a removed group");
+                const auto& name=group->getName();if(writing){serializer->serialize_1u(3);serializer->serialize_mem(name.data(),name.size());}
+                return size+1+serializer->sizeof_mem(name.data(),name.size());
+            }
+#endif
             auto* animated=dynamic_cast<AnimatedBase*>(object);
             if(writing) serializer->serialize_1u(animated?1:0);
             ++size;
@@ -93,6 +105,16 @@ std::any deserializeAnimationArgument(IDeserializer* reader) {
         case 7: return reader->deserialize_color();
         case 8: {
             const auto kind=reader->deserialize_1u();
+            if(kind==2 || kind==3){
+                const auto key=readAnimationArgumentString(reader);
+#ifndef PDG_NO_SOUND
+                if(kind==2)return captureAnimationObject(Sound::resolveResource(key));
+                auto* group=SoundManager::instance().getGroup(key);if(!group)throw std::runtime_error("unresolved sound group: "+key);
+                return captureAnimationObject(group);
+#else
+                throw std::runtime_error("sound command targets are unavailable in this build");
+#endif
+            }
             if(kind==1) {
                 auto reference=readAnimationReference(reader);
                 return AnimationObjectArgument{reference.member?captureAnimationObject(reference.member).lifetime:std::weak_ptr<AnimatedBase*>(),std::move(reference.retained)};

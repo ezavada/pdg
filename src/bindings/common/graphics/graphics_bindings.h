@@ -35,6 +35,7 @@ namespace pdg {
 %#endif
 %#include "pdg/framework.h"
 %#include "pdg/sys/drawing.h"
+%#include "pdg/sys/elementcontroller.h"
 %#include "pdg/sys/renderer.h"
 
 %#include <cstdlib>
@@ -102,13 +103,16 @@ BINDING_CLASS(Polygon)
 DECL_END
 
 BINDING_CLASS(ElementRef)
+  METHOD(ElementRef, GetAnimator)
+  METHOD(ElementRef, GetSoundEmitterDefinition)
+  METHOD(ElementRef, SetSoundEmitterDefinition)
   METHOD(ElementRef, GetText)
   METHOD(ElementRef, SetText)
   METHOD(ElementRef, Type)
   METHOD(ElementRef, GetControlPoints)
   METHOD(ElementRef, GetControlPoint)
   METHOD(ElementRef, GetAttributes)
-  METHOD(ElementRef, SetAttributes)
+  METHOD(ElementRef, ResetAttributes)
   METHOD(ElementRef, SetLiveAttributes)
   METHOD(ElementRef, ClearLiveAttributes)
   METHOD(ElementRef, HasLiveAttributes)
@@ -128,7 +132,7 @@ BINDING_CLASS(AnimatedAttributesBase)
   ANIMATED_METHODS(AnimatedAttributesBase)
   ATTRIBUTES_METHODS(AnimatedAttributesBase)
   METHOD(AnimatedAttributesBase, SetDrawingLayout)
-  METHOD(AnimatedAttributesBase, Animate)
+
   METHOD(AnimatedAttributesBase, ChangeLineColor)
   METHOD(AnimatedAttributesBase, ChangeLineThickness)
   METHOD(AnimatedAttributesBase, ChangeLineOpacity)
@@ -148,9 +152,40 @@ BINDING_CLASS(AnimatedAttributesBase)
   METHOD(AnimatedAttributesBase, ChangeTransform)
 DECL_END
 
+BINDING_CLASS(ElementController)
+  ANIMATED_METHODS(ElementController)
+  ATTRIBUTES_METHODS(ElementController)
+  METHOD(ElementController, SetDrawingLayout)
+
+  METHOD(ElementController, ChangeLineColor)
+  METHOD(ElementController, ChangeLineThickness)
+  METHOD(ElementController, ChangeLineOpacity)
+  METHOD(ElementController, ChangeFillColor)
+  METHOD(ElementController, ChangeFillOpacity)
+  METHOD(ElementController, ChangeRoundedCorners)
+  METHOD(ElementController, ChangeTextSize)
+  METHOD(ElementController, ChangeSubsection)
+  METHOD(ElementController, ChangePolarOffset)
+  METHOD(ElementController, ChangeLightOffset)
+  METHOD(ElementController, ChangeAmbientLight)
+  METHOD(ElementController, ChangeFillGradient)
+  METHOD(ElementController, ChangeFillRadialGradient)
+  METHOD(ElementController, ChangeSphereRotation)
+  METHOD(ElementController, ChangeFrames)
+  METHOD(ElementController, ChangeSkew)
+  METHOD(ElementController, ChangeTransform)
+  METHOD(ElementController, GetPolygon)
+  METHOD(ElementController, SetPolygon)
+  METHOD(ElementController, Morph)
+DECL_END
+
 Attributes* ExtractAttributes(VALUE_REF value);
 
 BINDING_CLASS(Drawing)
+%#ifndef PDG_NO_SOUND
+  METHOD(Drawing, CreateSoundInstance)
+%#endif
+  METHOD(Drawing, AddSoundEmitter)
   METHOD(Drawing, AddText)
   METHOD(Drawing, AddLine)
   METHOD(Drawing, AddSpline)
@@ -192,6 +227,8 @@ SINGLETON_CLASS(GraphicsManager)
   METHOD(GraphicsManager, SwitchToFullScreenMode)
   METHOD(GraphicsManager, SwitchToWindowMode)
   METHOD(GraphicsManager, InFullScreenMode)
+  METHOD(GraphicsManager, IsApplicationFocused)
+  METHOD(GraphicsManager, RequestWindowFocus)
   METHOD(GraphicsManager, GetFPS)
   PROPERTY(GraphicsManager, TargetFPS)
   METHOD(GraphicsManager, GetMouse)
@@ -208,6 +245,8 @@ DECL_END
 
 WRAPPER_CLASS(Port)
   METHOD(Port, GetCamera)
+  METHOD(Port, GetCameraAt)
+  METHOD(Port, GetSpriteAt)
   PROPERTY(Port, CameraAnchor)
   PROPERTY(Port, CameraDrawingEnabled)
   METHOD(Port, WorldToPort)

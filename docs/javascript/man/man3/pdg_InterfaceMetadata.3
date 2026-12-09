@@ -1,0 +1,112 @@
+.TH "InterfaceMetadata" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+InterfaceMetadata \- An independent metadata module, class or member record\&. Extension fields contain JSON metadata\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "string \fBbrief\fP"
+.br
+.RI "brief Type: \fRstring\fP\&. Optional\&. "
+.ti -1c
+.RI "object \fBimplements\fP"
+.br
+.RI "implements Type: Array of \fRstring\fP\&. Optional\&. "
+.ti -1c
+.RI "object \fBinterface\fP"
+.br
+.RI "interface Type: Array of \fBInterfaceMetadata\fP\&. Optional\&. "
+.ti -1c
+.RI "string \fBname\fP"
+.br
+.RI "name Type: \fRstring\fP\&. Required\&. "
+.ti -1c
+.RI "object \fBparams\fP"
+.br
+.RI "params Type: Array of \fBParameterMetadata\fP or Array of Array of \fBParameterMetadata\fP\&. Optional\&. "
+.ti -1c
+.RI "string \fBreturns\fP"
+.br
+.RI "returns Type: \fRstring\fP\&. Optional\&. "
+.ti -1c
+.RI "\fBRuntimeProfile\fP \fBruntime_profile\fP"
+.br
+.RI "runtime_profile Type: \fBRuntimeProfile\fP\&. Optional\&. "
+.ti -1c
+.RI "object \fBschemas\fP"
+.br
+.RI "schemas Type: Dictionary of \fBJSONValue\fP\&. Optional\&. "
+.ti -1c
+.RI "string \fBtype\fP"
+.br
+.RI "type Type: \fRstring\fP\&. Required\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+An independent metadata module, class or member record\&. Extension fields contain JSON metadata\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  brief  \fRstring\fP  Optional  implements  Array of \fRstring\fP  Optional  interface  Array of \fBInterfaceMetadata\fP  Optional  name  \fRstring\fP  Required  params  Array of \fBParameterMetadata\fP or Array of Array of \fBParameterMetadata\fP  Optional  returns  \fRstring\fP  Optional  runtime_profile  \fBRuntimeProfile\fP  Optional  schemas  Dictionary of \fBJSONValue\fP  Optional  type  \fRstring\fP  Required   
+.RE
+.PP
+
+.SH "Member Data Documentation"
+.PP 
+.SS "string brief"
+
+.PP
+brief Type: \fRstring\fP\&. Optional\&. 
+.SS "object implements"
+
+.PP
+implements Type: Array of \fRstring\fP\&. Optional\&. 
+.SS "object interface"
+
+.PP
+interface Type: Array of \fBInterfaceMetadata\fP\&. Optional\&. 
+.SS "string name"
+
+.PP
+name Type: \fRstring\fP\&. Required\&. 
+.SS "object params"
+
+.PP
+params Type: Array of \fBParameterMetadata\fP or Array of Array of \fBParameterMetadata\fP\&. Optional\&. 
+.SS "string returns"
+
+.PP
+returns Type: \fRstring\fP\&. Optional\&. 
+.SS "\fBRuntimeProfile\fP runtime_profile"
+
+.PP
+runtime_profile Type: \fBRuntimeProfile\fP\&. Optional\&. 
+.SS "object schemas"
+
+.PP
+schemas Type: Dictionary of \fBJSONValue\fP\&. Optional\&. 
+.SS "string type"
+
+.PP
+type Type: \fRstring\fP\&. Required\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

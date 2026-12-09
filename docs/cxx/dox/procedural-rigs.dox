@@ -1,0 +1,64 @@
+/** \page procedural_rig_asset_api Procedural rig assets
+Prefer Sprite::setupRig(), Sprite::rig and AnimationRig for new definition authoring.
+The Sprite helpers below remain available for existing code.
+*/
+/**
+\fn pdg::Sprite& pdg::Sprite::createRig()
+\brief Initialize an empty procedural skeleton without an imported asset.
+
+Available without Spriter support. Requires no existing rig or imported entity.
+\return This Sprite.
+\see createBone(), createRigAsset()
+*/
+/**
+\fn pdg::Bone* pdg::Sprite::createBone(const std::string& name, Bone* parent, const AnimationTransform& reference, double length)
+\brief Append a Bone to a procedural rig.
+\param name Unique Bone name.
+\param parent Attached parent from this Sprite, or nullptr for a root.
+\param reference Parent-local reference transform; position in pixels and rotation in radians. Default identity.
+\param length Finite nonnegative length in pixels; default zero. Physical capsules use this length.
+\return Borrowed Bone pointer. Retain with addRef()/release() to hold a handle across edits;
+retained handles become detached on topology edits or rig removal.
+
+\note Remove rig physics and edit outside animation callbacks. Structural edits
+invalidate Bone handles and dispose IK controllers; reacquire Bones by name.
+Artwork Parts survive and rebind to surviving Bones by name. This API creates
+skeletons and controls, not authored animation clips.
+*/
+/**
+\fn void pdg::Sprite::setBoneDefinition(const std::string& name, Bone* parent, const AnimationTransform& reference, double length)
+\brief Replace a procedural Bone's reference definition.
+\param name Existing Bone name.
+\param parent Attached parent from this Sprite, or nullptr for a root.
+\param reference Complete parent-local reference transform.
+\param length Finite nonnegative length in pixels.
+
+The topology-edit restrictions and handle invalidation of createBone() apply.
+Invalid parents, cycles and invalid numeric values throw before changing the rig.
+*/
+/**
+\fn void pdg::Sprite::removeBone(const std::string& name, bool includeDescendants)
+\brief Remove a procedural Bone and optionally its descendants.
+\param name Existing Bone name.
+\param includeDescendants Default false; removing a parent without this flag throws.
+
+The topology-edit restrictions and handle invalidation of createBone() apply.
+Parts bound to removed Bones become unbound.
+*/
+/**
+\fn bool pdg::Sprite::hasProceduralRig() const
+\brief Report whether this Sprite owns a procedural skeleton.
+\return True for a procedural skeleton, false otherwise.
+*/
+/**
+\fn pdg::Sprite* pdg::Sprite::createRigAsset() const
+\brief Create a reusable reference-pose Sprite from a procedural rig.
+
+Includes skeleton, artwork Parts, mounts and authored Joint settings. Drawing
+content remains shared until serialization. Excludes active Bone schedules,
+IK controllers and live physics. Serialize the original Sprite for a full runtime
+snapshot, including builtin IK and physical state. Callback serialization
+restrictions still apply.
+\return An owned Sprite reference; call release() when finished.
+\see createRig(), serialize(), deserialize()
+*/

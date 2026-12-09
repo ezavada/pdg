@@ -62,6 +62,7 @@ namespace pdg {
 		bool	mRetainData;
 		bool	mRetainAlpha;
         bool mSnapshotPixelsChanged = false;
+        uint64 mContentRevision = 1; // invalidates dependent alpha classifications
 
 		SERIALIZABLE_TAG( CLASSTAG_IMAGE );
 		SERIALIZABLE_METHODS();

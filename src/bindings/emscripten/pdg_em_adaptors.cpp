@@ -67,9 +67,15 @@ void setModifierKeys(emscripten::val& event, const ModifierKeyInfo& info) {
 void setMouseInfo(emscripten::val& event, const MouseInfo& info) {
     setModifierKeys(event, info);
     event.set("mousePos", pointToVal(info.mousePos));
+    event.set("port",info.port?emscripten::val(info.port,emscripten::allow_raw_pointers()):emscripten::val::null());
+    event.set("camera", info.camera?emscripten::val(browserRetain(info.camera)):emscripten::val::null());
+    event.set("cameraPos", pointToVal(info.cameraPos));
     event.set("leftButton", info.leftButton);
     event.set("rightButton", info.rightButton);
     event.set("buttonNumber", info.buttonNumber);
+    event.set("deviceKind", info.deviceKind);
+    event.set("contactId", static_cast<double>(info.contactId));
+    event.set("cancelled", info.cancelled);
     event.set("lastClickPos", pointToVal(info.lastClickPos));
     event.set("lastClickElapsed", static_cast<double>(info.lastClickElapsed));
 }
@@ -103,6 +109,9 @@ public:
             } else if (eventData &&
                        (eventType == eventType_KeyDown || eventType == eventType_KeyUp)) {
                 event.set("keyCode", static_cast<const KeyInfo*>(eventData)->keyCode);
+                event.set("physicalCode", std::string(static_cast<const KeyInfo*>(eventData)->physicalCode ? static_cast<const KeyInfo*>(eventData)->physicalCode : ""));
+                event.set("displayLabel", std::string(static_cast<const KeyInfo*>(eventData)->displayLabel ? static_cast<const KeyInfo*>(eventData)->displayLabel : ""));
+                event.set("modifiers", static_cast<const KeyInfo*>(eventData)->modifiers);
             } else if (eventData && eventType == eventType_KeyPress) {
                 const KeyPressInfo* info = static_cast<const KeyPressInfo*>(eventData);
                 setModifierKeys(event, *info);
@@ -119,6 +128,13 @@ public:
                 setMouseInfo(event, *info);
                 event.set("entering", info->entering);
                 event.set("trackingRef", info->trackingRef);
+            } else if (eventData && eventType == eventType_SpriteTouch) {
+                const auto* info=static_cast<const SpriteTouchInfo*>(eventData);
+                setMouseInfo(event,*info);
+                event.set("touchType",info->touchType);
+                event.set("touchedSpriteIdentity",reinterpret_cast<uintptr_t>(info->touchedSprite));
+                event.set("inLayerIdentity",reinterpret_cast<uintptr_t>(info->inLayer));
+                event.set("layerPos",pointToVal(info->layerPos));
             } else if (eventData && eventType == eventType_ScrollWheel) {
                 const ScrollWheelInfo* info = static_cast<const ScrollWheelInfo*>(eventData);
                 setModifierKeys(event, *info);
@@ -187,6 +203,7 @@ public:
                 event.set("impulse", pointToVal(Point(info->impulse.x, info->impulse.y)));
                 event.set("force", info->force);
                 event.set("kineticEnergy", info->kineticEnergy);
+#ifdef PDG_SPRITER_SUPPORT
                 event.set("isFirstContact", info->isFirstContact);
                 event.set("collisionName", info->collisionName
                     ? emscripten::val(info->collisionName) : emscripten::val::null());
@@ -197,14 +214,23 @@ public:
                 event.set("triggerName",std::string(info->triggerName));event.set("clipName",std::string(info->clipName));event.set("entityName",std::string(info->entityName));
                 event.set("timeSeconds",info->timeSeconds);event.set("offsetSeconds",info->offsetSeconds);
                 event.set("actingSprite",mJsEmitter);event.set("inLayerIdentity",reinterpret_cast<uintptr_t>(info->inLayer));event.set("id",info->id);
+#endif
             } else if (eventData && eventType == eventType_SpriteAnimate) {
                 const SpriteAnimateInfo* info = static_cast<const SpriteAnimateInfo*>(eventData);
                 event.set("action", info->action);
                 event.set("actingSprite", mJsEmitter);
                 event.set("inLayerIdentity",reinterpret_cast<uintptr_t>(info->inLayer));
                 event.set("id", info->id);
-                if(info->action==Sprite::action_AnimationPhysicsRecoveryComplete) {
-                    const auto* recovery=static_cast<const SpriteAnimationPhysicsRecoveryInfo*>(info);
+                if(info->action==Sprite::action_IKTargetReached || info->action==Sprite::action_IKTargetObstructed){
+                    const auto* ik=static_cast<const SpriteIKTargetInfo*>(info);
+                    event.set("partId",ik->partId);
+                    event.set("targetX",ik->targetX);
+                    event.set("targetY",ik->targetY);
+                    event.set("positionError",ik->positionError);
+                    event.set("reason",ik->reason);
+                }
+                if(info->action==Sprite::action_RigPhysicsRecoveryComplete) {
+                    const auto* recovery=static_cast<const SpriteRigPhysicsRecoveryInfo*>(info);
                     event.set("bone",recovery->bone);
                     event.set("wholeRig",recovery->wholeRig);
                     event.set("includeDescendants",recovery->includeDescendants);
@@ -424,7 +450,6 @@ float emscriptenFontGetDescent(Font& font, int size, int style) {
 
 
 
-#ifdef PDG_SPRITER_SUPPORT
 
 namespace {
 using ScriptValue = emscripten::val;
@@ -452,9 +477,9 @@ ScriptValue poseSnapshotValue(const AnimationPose& pose) {
         value.set("parent", bone.parent == animation_NoBone ? ScriptValue::null() : ScriptValue(bone.parent));
         bones.set(id, value);
     }
-    for (AnimationBindingId id = 0; id < rig->getBindingCount(); ++id) {
-        const auto& binding = rig->getBinding(id);
-        auto value = poseTransformValue(pose.getBindingLocalTransform(id));
+    for (RigObjectId id = 0; id < rig->getRigObjectCount(); ++id) {
+        const auto& binding = rig->getRigObject(id);
+        auto value = poseTransformValue(pose.getRigObjectLocalTransform(id));
         value.set("name", binding.name);
         value.set("parent", binding.bone == animation_NoBone ? ScriptValue::null() : ScriptValue(binding.bone));
         value.set("kind", static_cast<int>(binding.kind));
@@ -474,7 +499,7 @@ ScriptValue poseSnapshotValue(const AnimationPose& pose) {
         auto value = ScriptValue::object(); value.set("object", group.object); value.set("tags", poseNamesValue(group.tags));
         tags.set(id++, value);
     }
-    result.set("bones", bones); result.set("bindings", bindings);
+    result.set("bones", bones); result.set("rigObjects", bindings);
     result.set("variables", variables); result.set("tags", tags);
     return result;
 }
@@ -484,17 +509,23 @@ template<class Operation> auto poseScriptCall(Operation operation) -> decltype(o
 }
 }
 
+#ifdef PDG_SPRITER_SUPPORT
 void emscriptenSpriteSeekAnimation(Sprite& sprite,const std::string& clip,double seconds) {poseScriptCall([&]{sprite.seekAnimation(clip.c_str(),seconds);});}
+#endif
+#ifdef PDG_SPRITER_SUPPORT
 void emscriptenSpriteTransitionToAnimation(Sprite& sprite,const std::string& clip,double seconds,double duration) {poseScriptCall([&]{sprite.transitionToAnimation(clip.c_str(),seconds,duration);});}
-void emscriptenSpriteSetupAnimationPhysics(Sprite& sprite,emscripten::val values){poseScriptCall([&]{
+#endif
+#ifdef PDG_SPRITER_SUPPORT
+void emscriptenSpriteSetupRigPhysics(Sprite& sprite,emscripten::val values){poseScriptCall([&]{
     if(!ScriptValue::global("Array").call<bool>("isArray",values))throw std::invalid_argument("Invalid physical rig array");
     std::vector<double> numbers;const auto count=values["length"].as<unsigned>();if(count>1500000)throw std::invalid_argument("Invalid physical rig array length");
     for(unsigned i=0;i<count;++i){if(values[i].typeOf().as<std::string>()!="number")throw std::invalid_argument("Invalid physical rig number");numbers.push_back(values[i].as<double>());}
-    sprite.setupAnimationPhysics(decodeAnimationPhysicsDefinition(numbers));});}
-void emscriptenSpriteSetAnimationPhysicsMode(Sprite& sprite,int mode,double bone,bool descendants,double seconds,int direction){poseScriptCall([&]{if(bone<0)sprite.setAnimationPhysicsMode(mode,seconds,direction);else sprite.setAnimationPhysicsMode(mode,AnimationBoneId(bone),descendants,seconds,direction);});}
-int emscriptenSpriteGetAnimationPhysicsMode(const Sprite& sprite,double bone,bool descendants){return poseScriptCall([&]{return bone<0?sprite.getAnimationPhysicsMode():sprite.getAnimationPhysicsMode(AnimationBoneId(bone),descendants);});}
-void emscriptenSpriteSetAnimationPhysicsDriveSettings(Sprite& sprite,double force,double torque,double frequency,double damping,int direction,double bone,bool descendants){poseScriptCall([&]{AnimationPhysicsDriveSettings settings{force,torque,frequency,damping,direction};if(bone<0)sprite.setAnimationPhysicsDriveSettings(settings);else sprite.setAnimationPhysicsDriveSettings(settings,AnimationBoneId(bone),descendants);});}
-emscripten::val emscriptenSpriteGetAnimationPhysicsDriveSettings(const Sprite& sprite,uint32_t bone){return poseScriptCall([&]{const auto settings=sprite.getAnimationPhysicsDriveSettings(bone);if(!settings)return emscripten::val::null();auto result=emscripten::val::array();int i=0;for(double value:{settings->maxForce,settings->maxTorque,settings->frequency,settings->dampingRatio,double(settings->direction)})result.set(i++,value);return result;});}
+    sprite.setupRigPhysics(decodeRigPhysicsDefinition(numbers));});}
+#endif
+void emscriptenSpriteSetRigPhysicsMode(Sprite& sprite,int mode,double bone,bool descendants,double seconds,int direction){poseScriptCall([&]{if(bone<0)sprite.setRigPhysicsMode(mode,seconds,direction);else sprite.setRigPhysicsMode(mode,AnimationBoneId(bone),descendants,seconds,direction);});}
+int emscriptenSpriteGetRigPhysicsMode(const Sprite& sprite,double bone,bool descendants){return poseScriptCall([&]{return bone<0?sprite.getRigPhysicsMode():sprite.getRigPhysicsMode(AnimationBoneId(bone),descendants);});}
+void emscriptenSpriteSetRigPhysicsDriveSettings(Sprite& sprite,double force,double torque,double frequency,double damping,int direction,double bone,bool descendants){poseScriptCall([&]{RigPhysicsDriveSettings settings{force,torque,frequency,damping,direction};if(bone<0)sprite.setRigPhysicsDriveSettings(settings);else sprite.setRigPhysicsDriveSettings(settings,AnimationBoneId(bone),descendants);});}
+emscripten::val emscriptenSpriteGetRigPhysicsDriveSettings(const Sprite& sprite,uint32_t bone){return poseScriptCall([&]{const auto settings=sprite.getRigPhysicsDriveSettings(bone);if(!settings)return emscripten::val::null();auto result=emscripten::val::array();int i=0;for(double value:{settings->maxForce,settings->maxTorque,settings->frequency,settings->dampingRatio,double(settings->direction)})result.set(i++,value);return result;});}
 
 uint32_t emscriptenSpriteAddAnimationDrawable(Sprite& sprite,emscripten::val callback,emscripten::val values,const std::string& slot){return poseScriptCall([&]{
     if(!ScriptValue::global("Array").call<bool>("isArray",values)||values["length"].as<unsigned>()!=9)throw std::invalid_argument("Invalid drawing options");
@@ -515,6 +546,7 @@ uint32_t emscriptenSpriteAddAnimationDrawable(Sprite& sprite,emscripten::val cal
     });});}
 emscripten::val emscriptenSpriteGetAnimationDrawBounds(const Sprite& sprite){return poseScriptCall([&]{const auto bounds=sprite.getAnimationDrawBounds();auto result=ScriptValue::object();result.set("left",bounds.left);result.set("top",bounds.top);result.set("right",bounds.right);result.set("bottom",bounds.bottom);result.set("uncullable",bounds.uncullable);return result;});}
 
+#ifdef PDG_SPRITER_SUPPORT
 uint32_t emscriptenSpriteAddAnimationIK(Sprite& sprite, emscripten::val object, int order) {
     return poseScriptCall([&]{AnimationTwoBoneIK config;
         config.root=object["root"].as<unsigned>();
@@ -536,6 +568,8 @@ uint32_t emscriptenSpriteAddAnimationIK(Sprite& sprite, emscripten::val object, 
         config.middleMax=object["middleMax"].as<double>();
         return sprite.addAnimationIK(config,order);});
 }
+#endif
+#ifdef PDG_SPRITER_SUPPORT
 emscripten::val emscriptenSpriteGetAnimationIKResult(const Sprite& sprite,uint32_t id) {
     return poseScriptCall([&]{auto value=sprite.getAnimationIKResult(id);auto result=ScriptValue::object();
         result.set("reachError",value.reachError);
@@ -545,6 +579,7 @@ emscripten::val emscriptenSpriteGetAnimationIKResult(const Sprite& sprite,uint32
         result.set("stretched",value.stretched);
         return result;});
 }
+#endif
 
 uint32_t emscriptenSpriteAddAnimationModifier(Sprite& sprite, emscripten::val callback, int stage, int order) {
     return poseScriptCall([&] { return sprite.addAnimationModifier([callback](AnimationPoseView view,const AnimationModifierContext& context) {
@@ -561,21 +596,25 @@ uint32_t emscriptenSpriteAddAnimationModifier(Sprite& sprite, emscripten::val ca
     },stage,order); });
 }
 
+#ifdef PDG_SPRITER_SUPPORT
 bool emscriptenSpriteEnableAnimationPose(Sprite& sprite, const std::string& clip) { return sprite.enableAnimationPose(clip.c_str()); }
+#endif
 emscripten::val emscriptenSpriteGetAnimationPose(const Sprite& sprite) {
     return poseScriptCall([&] { return poseSnapshotValue(sprite.getAnimationPose()); });
 }
+#ifdef PDG_SPRITER_SUPPORT
 emscripten::val emscriptenSpriteSampleAnimationPose(const Sprite& sprite, const std::string& clip, double seconds) {
     return poseScriptCall([&] { return poseSnapshotValue(sprite.sampleAnimationPose(clip.c_str(), seconds)); });
 }
+#endif
 emscripten::val emscriptenSpriteGetAnimationBoneNames(const Sprite& sprite) { return poseNamesValue(sprite.getAnimationBoneNames()); }
-emscripten::val emscriptenSpriteGetAnimationPhysicsSetupWarnings(const Sprite& sprite) { return poseNamesValue(sprite.getAnimationPhysicsSetupWarnings()); }
-emscripten::val emscriptenSpriteGetAnimationBindingNames(const Sprite& sprite) { return poseNamesValue(sprite.getAnimationBindingNames()); }
+emscripten::val emscriptenSpriteGetRigPhysicsSetupWarnings(const Sprite& sprite) { return poseNamesValue(sprite.getRigPhysicsSetupWarnings()); }
+emscripten::val emscriptenSpriteGetRigObjectNames(const Sprite& sprite) { return poseNamesValue(sprite.getRigObjectNames()); }
 emscripten::val emscriptenSpriteGetAnimationBoneTransform(const Sprite& sprite, const std::string& name, int space) {
     return poseScriptCall([&] { return poseTransformValue(sprite.getAnimationBoneTransform(name.c_str(), space)); });
 }
-emscripten::val emscriptenSpriteGetAnimationBindingTransform(const Sprite& sprite, const std::string& name, int space) {
-    return poseScriptCall([&] { return poseTransformValue(sprite.getAnimationBindingTransform(name.c_str(), space)); });
+emscripten::val emscriptenSpriteGetRigObjectTransform(const Sprite& sprite, const std::string& name, int space) {
+    return poseScriptCall([&] { return poseTransformValue(sprite.getRigObjectTransform(name.c_str(), space)); });
 }
 void emscriptenSpriteSetAnimationBoneTransform(Sprite& sprite, const std::string& name, const emscripten::val& transform) {
     poseScriptCall([&] {
@@ -593,6 +632,7 @@ void emscriptenSpriteSetAnimationBoneTransform(Sprite& sprite, const std::string
     });
 }
 
+#ifdef PDG_SPRITER_SUPPORT
 bool emscriptenSpriteHasAnimation(Sprite& sprite, const emscripten::val& animation) {
     if (animation.typeOf().as<std::string>() == "number") {
         const double id = animation.as<double>();
@@ -603,33 +643,57 @@ bool emscriptenSpriteHasAnimation(Sprite& sprite, const emscripten::val& animati
         throw std::invalid_argument("Expected an animation name or numeric ID");
     return sprite.hasAnimation(animation.as<std::string>().c_str());
 }
+#endif
 
+#ifdef PDG_SPRITER_SUPPORT
 void emscriptenSpriteStartAnimation(Sprite& sprite, const emscripten::val& animation) {
     if (animation.typeOf().as<std::string>() == "number") sprite.startAnimation(animation.as<int>());
     else sprite.startAnimation(animation.isNull() ? "" : animation.as<std::string>().c_str());
 }
+#endif
 
+#ifdef PDG_SPRITER_SUPPORT
 void emscriptenSpriteBlendToAnimation(Sprite& sprite, const emscripten::val& animation, float blendTime) {
     if (animation.typeOf().as<std::string>() == "number") sprite.blendToAnimation(animation.as<int>(), blendTime);
     else sprite.blendToAnimation(animation.isNull() ? "" : animation.as<std::string>().c_str(), blendTime);
 }
+#endif
 
+#ifdef PDG_SPRITER_SUPPORT
 void emscriptenSpriteApplyCharacterMap(Sprite& sprite, const std::string& name) { sprite.applyCharacterMap(name.c_str()); }
+#endif
+#ifdef PDG_SPRITER_SUPPORT
 void emscriptenSpriteRemoveCharacterMap(Sprite& sprite, const std::string& name) { sprite.removeCharacterMap(name.c_str()); }
+#endif
 
+#ifdef PDG_SPRITER_SUPPORT
 emscripten::val emscriptenSpriteGetAppliedCharacterMaps(const Sprite& sprite) {
     emscripten::val result = emscripten::val::array();
     std::vector<std::string> maps = sprite.getAppliedCharacterMaps();
     for (size_t i = 0; i < maps.size(); ++i) result.set(i, maps[i]);
     return result;
 }
+#endif
 
+#ifdef PDG_SPRITER_SUPPORT
 bool emscriptenSpriteHasAttachPoint(const Sprite& sprite, const std::string& name) { return sprite.hasAttachPoint(name.c_str()); }
+#endif
+#ifdef PDG_SPRITER_SUPPORT
 Offset emscriptenSpriteGetAttachPoint(const Sprite& sprite, const std::string& name) { return sprite.getAttachPoint(name.c_str()); }
+#endif
+#ifdef PDG_SPRITER_SUPPORT
 void emscriptenSpriteAttachSprite(Sprite& sprite, Sprite* attached, const std::string& name) { sprite.attachSprite(attached, name.c_str()); }
+#endif
+#ifdef PDG_SPRITER_SUPPORT
 Sprite* emscriptenSpriteGetAttachedSprite(const Sprite& sprite, const std::string& name) { return sprite.getAttachedSprite(name.c_str()); }
+#endif
+#ifdef PDG_SPRITER_SUPPORT
 void emscriptenSpriteActivateSubEntity(Sprite& sprite, const std::string& entity, const std::string& animation) { sprite.activateSubEntity(entity.c_str(), animation.c_str()); }
+#endif
+#ifdef PDG_SPRITER_SUPPORT
 bool emscriptenSpriteIsCollisionActive(const Sprite& sprite, const std::string& name) { return sprite.isSpriterCollisionActive(name.c_str()); }
+#endif
+#ifdef PDG_SPRITER_SUPPORT
 emscripten::val emscriptenSpriteGetCollisionBox(const Sprite& sprite, const std::string& name) {
     RotatedRect box = sprite.getSpriterCollisionBox(name.c_str());
     emscripten::val result = emscripten::val::object();
@@ -644,35 +708,47 @@ emscripten::val emscriptenSpriteGetCollisionBox(const Sprite& sprite, const std:
     result.set("centerOffset", center);
     return result;
 }
+#endif
+#ifdef PDG_SPRITER_SUPPORT
 emscripten::val emscriptenSpriteGetCollisionBoxName(const Sprite& sprite, int index) {
     const char* name = sprite.getSpriterCollisionBoxName(index);
     return name ? emscripten::val(name) : emscripten::val::null();
 }
+#endif
 
+#ifdef PDG_SPRITER_SUPPORT
 Sprite* emscriptenLayerCreateSpriteFromFile(SpriteLayer& layer, const std::string& path, const std::string& entity) {
     return layer.createSpriteFromSpriterFile(path.c_str(), entity.empty() ? nullptr : entity.c_str());
 }
+#endif
+#ifdef PDG_SPRITER_SUPPORT
 Sprite* emscriptenLayerCreateSpriteFromEntity(SpriteLayer& layer, const std::string& entity) { return layer.createSpriteFromSpriterEntity(entity.c_str()); }
+#endif
+#ifdef PDG_SPRITER_SUPPORT
 void emscriptenLayerApplyCharacterMap(SpriteLayer& layer, const std::string& name) { layer.applyCharacterMapToAll(name.c_str()); }
+#endif
+#ifdef PDG_SPRITER_SUPPORT
 void emscriptenLayerRemoveCharacterMap(SpriteLayer& layer, const std::string& name) { layer.removeCharacterMapFromAll(name.c_str()); }
 #endif
 #endif
 
 #ifndef PDG_NO_SOUND
 
-void emscriptenSoundChangePitch(Sound& sound, float target, ms_delta duration) {
-    sound.changePitch(target, duration);
+Sound& emscriptenSoundChangePitch(Sound& sound, float target, double duration) {
+    return sound.changePitch(target, duration);
 }
-void emscriptenSoundChangeOffset(Sound& sound, int32 target, ms_delta duration) {
-    sound.changeOffsetX(target, duration);
+Sound& emscriptenSoundChangeOffset(Sound& sound, int32 target, double duration) {
+    return sound.changeOffsetX(target, duration);
 }
-void emscriptenSoundFadeOut(Sound& sound, ms_delta duration) { sound.fadeOut(duration); }
-void emscriptenSoundFadeIn(Sound& sound, ms_delta duration) { sound.fadeIn(duration); }
-void emscriptenSoundChangeVolume(Sound& sound, float target, ms_delta duration) {
-    sound.changeVolume(target, duration);
+Sound& emscriptenSoundFadeOut(Sound& sound, double duration) { return sound.fadeOut(duration); }
+Sound& emscriptenSoundFadeIn(Sound& sound, double duration) { return sound.fadeIn(duration); }
+Sound& emscriptenSoundChangeVolume(Sound& sound, float target, double duration) {
+    return sound.changeVolume(target, duration);
 }
-Sound* emscriptenResourceGetSound(ResourceManager& manager, const std::string& soundName) {
-    return manager.getSound(soundName.c_str());
+std::shared_ptr<Sound> emscriptenResourceGetSound(ResourceManager& manager, const std::string& soundName) {
+    // Resource loads must retain the native object for the JS handle, just as
+    // the Sound constructor does. Playback may release its own reference.
+    return browserRetain(manager.getSound(soundName.c_str()));
 }
 #endif
 
@@ -760,10 +836,16 @@ EasingFunc emscriptenEasingArgument(double id) {
 emscripten::val browserSnapshotObject(const ISerializable* object) {
     if(!object) return emscripten::val::null();
     auto* value=const_cast<ISerializable*>(object);
+    if(auto* target=dynamic_cast<AnimationRig*>(value))return emscripten::val(browserRetain(target));
     if(auto* target=dynamic_cast<Troupe*>(value)) return emscripten::val(browserRetain(target));
     if(auto* target=dynamic_cast<Sprite*>(value)) return emscripten::val(browserRetain(target));
     if(auto* target=dynamic_cast<Camera*>(value)) return emscripten::val(browserRetain(target));
-    if(auto* target=dynamic_cast<AnimatedBase*>(value)) return emscripten::val(target,emscripten::allow_raw_pointers());
+#ifndef PDG_NO_SOUND
+    if(auto* target=dynamic_cast<SoundEmitter*>(value))return emscripten::val(browserRetain(target));
+#endif
+    if(auto* target=dynamic_cast<ElementController*>(value)) return emscripten::val(browserRetain(target));
+    if(auto* target=dynamic_cast<AnimatedAttributesBase*>(value)) return emscripten::val(browserRetain(target));
+    if(auto* target=dynamic_cast<AnimatedBase*>(value)) return emscripten::val(browserRetain(target));
     if(auto* target=dynamic_cast<SpriteLayer*>(value)) return emscripten::val(target,emscripten::allow_raw_pointers());
     if(auto* target=dynamic_cast<ImageStrip*>(value)) return emscripten::val(target,emscripten::allow_raw_pointers());
     return emscripten::val(value,emscripten::allow_raw_pointers());
@@ -771,7 +853,12 @@ emscripten::val browserSnapshotObject(const ISerializable* object) {
 ISerializable* browserSnapshotPointer(const emscripten::val& value) {
     if(value.isNull() || value.isUndefined() || value["$$"].isUndefined()) return nullptr;
     const auto tag=value.call<uint32>("getMyClassTag");
+#ifndef PDG_NO_SOUND
+    if(tag==CLASSTAG_SOUND_EMITTER)return value.as<SoundEmitter*>(emscripten::allow_raw_pointers());
+#endif
+    if(tag==CLASSTAG_ANIMATION_RIG)return value.as<AnimationRig*>(emscripten::allow_raw_pointers());
     if(tag==CLASSTAG_TROUPE) return value.as<Troupe*>(emscripten::allow_raw_pointers());
+    if(tag==CLASSTAG_ELEMENT_CONTROLLER) return value.as<ElementController*>(emscripten::allow_raw_pointers());
     if(tag==CLASSTAG_ANIMATED) return value.as<AnimatedBase*>(emscripten::allow_raw_pointers());
     if(tag==CLASSTAG_CAMERA) return value.as<Camera*>(emscripten::allow_raw_pointers());
     if(tag==CLASSTAG_SPRITE) return value.as<Sprite*>(emscripten::allow_raw_pointers());
@@ -794,9 +881,40 @@ ImageStrip* emscriptenCreateImageStrip(const std::string& path) {
     return ImageStrip::createImageStripFromFile(path.c_str());
 }
 
-Sound* emscriptenCreateSound(const std::string& path) {
-    return Sound::createSoundFromFile(path.c_str());
+SoundEmitterDefinition browserSoundDefinition(const emscripten::val& value) {
+    SoundEmitterDefinition definition;
+    auto number=[&](const char* key,double fallback){auto item=value[key];if(item.isUndefined())return fallback;if(item.typeOf().as<std::string>()!="number")throw std::invalid_argument("Expected numeric sound definition field");return item.as<double>();};
+    auto text=[&](const char* key,const std::string& fallback){auto item=value[key];if(item.isUndefined())return fallback;if(item.typeOf().as<std::string>()!="string")throw std::invalid_argument("Expected string sound definition field");return item.as<std::string>();};
+    auto boolean=[&](const char* key,bool fallback){auto item=value[key];if(item.isUndefined())return fallback;if(item.typeOf().as<std::string>()!="boolean")throw std::invalid_argument("Expected boolean sound definition field");return item.as<bool>();};
+    definition.name=text("name",definition.name);
+    definition.resource=text("resource",definition.resource);
+    definition.group=text("group",definition.group);
+    definition.script=text("script",definition.script);
+    definition.x=number("x",definition.x);
+    definition.y=number("y",definition.y);
+    definition.volume=number("volume",definition.volume);
+    definition.pitch=number("pitch",definition.pitch);
+    definition.playbackRate=number("playbackRate",definition.playbackRate);
+    definition.followAnimClock=boolean("followAnimClock",definition.followAnimClock);
+    definition.pan=number("pan",definition.pan);
+    definition.from=number("from",definition.from);
+    definition.length=number("length",definition.length);
+    {const double option=number("pausePolicy",0);if(!std::isfinite(option) || option!=std::floor(option) || option<0 || option>2)throw std::invalid_argument("sound enum must be an integer");definition.pausePolicy=option;}
+    {const double option=number("spatialMode",0);if(!std::isfinite(option) || option!=std::floor(option) || option<0 || option>2)throw std::invalid_argument("sound enum must be an integer");definition.spatialMode=option;}
+    definition.looping=boolean("looping",definition.looping);
+    definition.startOnActivation=boolean("startOnActivation",definition.startOnActivation);
+    definition.distanceGain=boolean("distanceGain",definition.distanceGain);
+    definition.automaticPan=boolean("automaticPan",definition.automaticPan);
+    definition.doppler=boolean("doppler",definition.doppler);
+    definition.finishOneShot=boolean("finishOneShot",definition.finishOneShot);
+    definition.validate();return definition;
 }
+std::shared_ptr<Sound> emscriptenCreateSound(const std::string& path) {
+    return browserRetain(Sound::createSoundFromFile(path.c_str()));
+}
+#ifndef PDG_NO_SOUND
+std::shared_ptr<SoundEmitter> browserCreateSoundEmitter(std::shared_ptr<Sound> source) {return browserRetain(new SoundEmitter(source.get()));}
+#endif
 
 Rect emscriptenImageGetBoundsAt(Image& image, const Point& point) {
     Point mutablePoint(point);
@@ -1192,7 +1310,7 @@ void platform_cleanup()
 {
 #ifndef PDG_NO_GUI
   if (sEmscriptenGlfwInitialized) {
-    glfwTerminate();
+    glfwCleanup();
     sEmscriptenGlfwInitialized = false;
   }
 #endif
@@ -1209,8 +1327,7 @@ void platform_init(int argc, const char* argv[])
              typeof window.addEventListener === 'function' &&
              typeof document !== 'undefined';
   })) {
-    glfwInitIfNeeded();
-    sEmscriptenGlfwInitialized = true;
+    sEmscriptenGlfwInitialized = glfwInitIfNeeded();
   }
 #endif
   EM_ASM({
@@ -1244,4 +1361,57 @@ ParticleTrailOptions browserParticleTrailOptions(const emscripten::val& value) {
     };
     return readParticleTrailOptions(number,color);
 }
+}
+
+namespace pdg {
+void emscriptenPartSetDrawingUpdater(Part& part,emscripten::val callback,emscripten::val bones,const Rect& bounds) {
+    poseScriptCall([&] {
+        if(callback.typeOf().as<std::string>()!="function" || !ScriptValue::global("Array").call<bool>("isArray",bones))
+            throw std::invalid_argument("Expected a callback and drawing dependencies");
+        const auto count=bones["length"].as<unsigned>();if(count>50000)throw std::invalid_argument("Too many drawing dependencies");
+        std::vector<BoneId> ids;
+        for(unsigned i=0;i<count;++i){if(bones[i].typeOf().as<std::string>()!="number")throw std::invalid_argument("Invalid drawing bone ID");const auto id=bones[i].as<double>();if(!std::isfinite(id)||id<0||id>=4294967295.0||id!=std::floor(id))throw std::invalid_argument("Invalid drawing bone ID");ids.push_back(BoneId(id));}
+        part.setDrawingUpdater([callback](const PartDrawingUpdate& update){
+            auto values=ScriptValue::array();unsigned index=0;values.set(index++,update.initial?1:0);
+            for(double v:{update.cameraFacing.yaw,update.cameraFacing.pitch,update.previousCameraFacing.yaw,update.previousCameraFacing.pitch})values.set(index++,v);
+            for(size_t i=0;i<update.bones.size();++i){const auto& now=update.bones[i];const auto& before=update.previousBones[i];for(double v:{double(now.bone),now.twist,now.chainTwist,now.broken?1.0:0.0,before.twist,before.chainTwist,before.broken?1.0:0.0})values.set(index++,v);}
+            auto result=callback(values);
+            if(result.typeOf().as<std::string>()=="string")throw std::runtime_error(result.as<std::string>());
+        },ids,bounds);
+    });
+}
+}
+
+namespace pdg {
+void emscriptenSpriteSetCameraFacing(Sprite& sprite, double yaw, double pitch) {
+    poseScriptCall([&] { sprite.setCameraFacing(yaw, pitch); });
+}
+emscripten::val emscriptenSpriteGetCameraFacing(const Sprite& sprite) {
+    const auto facing = sprite.getCameraFacing();
+    auto result = emscripten::val::object();
+    result.set("yaw", facing.yaw); result.set("pitch", facing.pitch);
+    return result;
+}
+}
+
+namespace pdg {
+Polygon* emscriptenControllerGetPolygon(ElementController& self){return poseScriptCall([&]{return new Polygon(self.getPolygon());});}
+void emscriptenControllerMorph(ElementController& self,const emscripten::val& target,double seconds,int easing){poseScriptCall([&]{
+    const auto curve=emscriptenEasingArgument(easing);
+    if(target.instanceof(emscripten::val::module_property("Polygon")))self.morph(*target.as<Polygon*>(emscripten::allow_raw_pointers()),seconds,curve);
+    else if(target.instanceof(emscripten::val::module_property("ElementRef")))self.morph(*target.as<ElementRef*>(emscripten::allow_raw_pointers()),seconds,curve);
+    else if(target.instanceof(emscripten::val::module_property("ElementController")))self.morph(*target.as<ElementController*>(emscripten::allow_raw_pointers()),seconds,curve);
+    else throw std::invalid_argument("Expected Polygon, polygon ElementRef or ElementController");
+});}
+emscripten::val emscriptenPrepareMorph(const emscripten::val& inputs,const emscripten::val& options){return poseScriptCall([&]{
+    std::vector<const Polygon*> polygons;for(unsigned i=0;i<inputs["length"].as<unsigned>();++i)polygons.push_back(inputs[i].as<Polygon*>(emscripten::allow_raw_pointers()));
+    MorphPreparationOptions settings;
+    if(!options.isUndefined() && !options.isNull()){
+        if(!options["maxPoints"].isUndefined())settings.maxPoints=options["maxPoints"].as<unsigned>();
+        const auto landmarks=options["landmarks"];
+        if(!landmarks.isUndefined())for(unsigned i=0;i<landmarks["length"].as<unsigned>();++i){std::vector<unsigned> row;for(unsigned j=0;j<landmarks[i]["length"].as<unsigned>();++j)row.push_back(landmarks[i][j].as<unsigned>());settings.landmarks.push_back(std::move(row));}
+    }
+    auto prepared=prepareMorph(polygons,settings);auto result=emscripten::val::array();
+    for(auto& polygon:prepared)result.call<void>("push",emscripten::val(new Polygon(std::move(polygon)),emscripten::allow_raw_pointers()));return result;
+});}
 }

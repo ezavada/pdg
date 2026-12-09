@@ -1,0 +1,220 @@
+.TH "IKController" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+IKController
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBIKController\fP \fBclearTarget\fP (number recoverySeconds=0\&.5)"
+.br
+.RI "Release this controller's final-tip target and restore prior physical control\&. "
+.ti -1c
+.RI "\fBdispose\fP ()"
+.br
+.RI "Unregister this chain and release its \fBPart\fP leases\&. "
+.ti -1c
+.RI "object \fBgetChain\fP ()"
+.br
+.RI "Read the registered root-to-tip Parts\&. "
+.ti -1c
+.RI "string \fBgetError\fP ()"
+.br
+.RI "Read the most recent solve error\&. "
+.ti -1c
+.RI "number \fBgetInfluence\fP ()"
+.br
+.RI "Read the current influence\&. "
+.ti -1c
+.RI "\fBIKResult\fP \fBgetResult\fP ()"
+.br
+.RI "Read the latest desired and resulting pose diagnostics\&. See \fBik_controller_contract\fP for spaces, solver behavior, physical execution, and result fields\&. "
+.ti -1c
+.RI "boolean \fBisEnabled\fP ()"
+.br
+.RI "Check whether a registered controller is enabled\&. "
+.ti -1c
+.RI "boolean \fBisPresent\fP ()"
+.br
+.RI "Check whether the chain remains registered\&. "
+.ti -1c
+.RI "\fBIKController\fP \fBsetEnabled\fP (boolean enabled)"
+.br
+.RI "Enable or suspend this controller’s active prefixes\&. "
+.ti -1c
+.RI "\fBIKController\fP \fBsetInfluence\fP (number influence)"
+.br
+.RI "Set finite IK influence in [0,1]; default one\&. "
+.ti -1c
+.RI "\fBIKController\fP \fBsetTarget\fP (\fBPoint\fP target, int space=undefined)"
+.br
+.RI "Set the complete chain’s tip target\&. See \fBik_controller_contract\fP for spaces, solver behavior, physical execution, and result fields\&. "
+.ti -1c
+.RI "\fBIKResult\fP \fBsolve\fP ()"
+.br
+.RI "Explicitly reevaluate active targets without advancing clocks\&. See \fBik_controller_contract\fP for spaces, solver behavior, physical execution, and result fields\&. "
+.in -1c
+.SH "Member Function Documentation"
+.PP 
+.SS "\fBIKController\fP clearTarget (number recoverySeconds = \fR0\&.5\fP)"
+
+.PP
+Release this controller's final-tip target and restore prior physical control\&. Cancels endpoint scheduling and orientation requests, preventing the endpoint from republishing a cleared target\&. Other controllers' targets are unchanged\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIrecoverySeconds\fP Nonnegative restoration duration in seconds; default 0\&.5\&. Zero restores immediately\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This controller for chaining\&. 
+.RE
+.PP
+
+.SS "dispose ()"
+
+.PP
+Unregister this chain and release its \fBPart\fP leases\&. 
+.SS "object getChain ()"
+
+.PP
+Read the registered root-to-tip Parts\&. 
+.PP
+\fBReturns\fP
+.RS 4
+An independent array of retained \fBPart\fP handles; empty after disposal\&. 
+.RE
+.PP
+
+.SS "string getError ()"
+
+.PP
+Read the most recent solve error\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Empty on a successful solve\&. 
+.RE
+.PP
+
+.SS "number getInfluence ()"
+
+.PP
+Read the current influence\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Current influence in [0,1]\&. 
+.RE
+.PP
+
+.SS "\fBIKResult\fP getResult ()"
+
+.PP
+Read the latest desired and resulting pose diagnostics\&. See \fBik_controller_contract\fP for spaces, solver behavior, physical execution, and result fields\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Copied result described in \fBik_controller_contract\fP\&. 
+.RE
+.PP
+
+.SS "boolean isEnabled ()"
+
+.PP
+Check whether a registered controller is enabled\&. 
+.PP
+\fBReturns\fP
+.RS 4
+False after disposal or while disabled\&. 
+.RE
+.PP
+
+.SS "boolean isPresent ()"
+
+.PP
+Check whether the chain remains registered\&. 
+.PP
+\fBReturns\fP
+.RS 4
+False after disposal or \fBSprite\fP destruction\&. 
+.RE
+.PP
+
+.SS "\fBIKController\fP setEnabled (boolean enabled)"
+
+.PP
+Enable or suspend this controller’s active prefixes\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIenabled\fP True to solve; false to hold incoming animation\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This controller for chaining\&. 
+.RE
+.PP
+
+.SS "\fBIKController\fP setInfluence (number influence)"
+
+.PP
+Set finite IK influence in [0,1]; default one\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIinfluence\fP Finite amount from zero to one\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This controller for chaining\&. 
+.RE
+.PP
+
+.SS "\fBIKController\fP setTarget (\fBPoint\fP target, int space = \fRundefined\fP)"
+
+.PP
+Set the complete chain’s tip target\&. See \fBik_controller_contract\fP for spaces, solver behavior, physical execution, and result fields\&. 
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRspace:\fP \fBIKTargetSpace\fP\&.
+.RE
+.PP
+\fBParameters\fP
+.RS 4
+\fItarget\fP Finite point in the selected space\&. 
+.br
+\fIspace\fP World/layer by default; \fBSprite\fP or the chain root’s parent frame are also supported\&. JavaScript also accepts world, sprite, rig, and local names\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This controller for chaining\&. 
+.RE
+.PP
+
+.SS "\fBIKResult\fP solve ()"
+
+.PP
+Explicitly reevaluate active targets without advancing clocks\&. See \fBik_controller_contract\fP for spaces, solver behavior, physical execution, and result fields\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Copied result described in \fBik_controller_contract\fP\&. 
+.RE
+.PP
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

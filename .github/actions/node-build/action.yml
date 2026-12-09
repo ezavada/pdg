@@ -1,0 +1,59 @@
+name: Cached native Node build
+description: Restore or build the pinned Node runtime and libraries, saving them before PDG tests.
+inputs:
+  runner-image:
+    description: Runner image label, including its OS version.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Install Rust for Node Temporal
+      uses: dtolnay/rust-toolchain@stable
+    - name: Identify Node build inputs
+      id: identity
+      shell: bash
+      env:
+        PDG_NODE_CACHE_RUNNER: ${{ inputs.runner-image }}
+      run: node "$GITHUB_ACTION_PATH/cache.js" metadata
+    - name: Restore compiled Node
+      id: restore
+      uses: actions/cache/restore@v4
+      with:
+        key: ${{ steps.identity.outputs.key }}
+        path: ${{ steps.identity.outputs.paths }}
+    # Configure even on a hit: it recreates output links, makefiles and tool paths.
+    - name: Configure native dependencies (POSIX)
+      if: runner.os != 'Windows'
+      shell: bash
+      run: ./configure --graphics=on --sound=on --webtransport=on
+    - name: Configure native dependencies (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        & powershell -NoProfile -ExecutionPolicy Bypass -File ./configure.ps1 -SkipInstall -Graphics ON -Sound ON -WebTransport ON
+        if ($LASTEXITCODE -ne 0) { throw 'Native dependency configuration failed.' }
+    # Let the existing helpers validate and reuse the restored build.
+    - name: Build pinned Node (POSIX)
+      if: runner.os != 'Windows'
+      shell: bash
+      env:
+        PDG_NODE_BUILD_JOBS: '2'
+      run: make node
+    - name: Build pinned Node (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      env:
+        PDG_NODE_BUILD_TIMEOUT_MINUTES: '180'
+      run: |
+        & powershell -NoProfile -ExecutionPolicy Bypass -File ./make.ps1 -Target node -Config Release
+        if ($LASTEXITCODE -ne 0) { throw 'Pinned Node build failed.' }
+    - name: Verify Node cache contents
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/cache.js" verify
+    # Save immediately. A later PDG build/test failure must not discard Node.
+    - name: Save compiled Node
+      if: steps.restore.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        key: ${{ steps.identity.outputs.key }}
+        path: ${{ steps.identity.outputs.paths }}

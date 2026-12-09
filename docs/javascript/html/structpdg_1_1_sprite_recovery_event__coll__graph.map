@@ -1,22 +1,26 @@
 <map id="SpriteRecoveryEvent" name="SpriteRecoveryEvent">
-<area shape="rect" id="Node000001" title="SpriteRecoveryEvent." alt="" coords="97,199,243,224"/>
-<area shape="rect" id="Node000002" href="$classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn" alt="" coords="241,102,296,128"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="256,140,228,177,194,201,192,196,224,173,251,142"/>
-<area shape="rect" id="Node000003" href="$classpdg_1_1_animated.html" title="something that can be automatically moved, spun or resized over time." alt="" coords="126,5,203,31"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="198,37,220,53,262,101,257,102,216,57,198,42"/>
-<area shape="rect" id="Node000004" href="$classpdg_1_1_event_emitter.html" title="Distributes events to event handlers." alt="" coords="5,5,103,31"/>
-<area shape="poly" id="edge9_Node000001_Node000004" title=" " alt="" coords="52,44,56,86,60,107,68,126,85,149,105,168,148,198,143,199,102,172,81,152,64,129,55,108,51,87,51,49"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="96,35,243,100,239,103,95,40"/>
-<area shape="rect" id="Node000008" href="$classpdg_1_1_sprite_layer.html" title="creates and tracks collections of sprites" alt="" coords="126,102,214,128"/>
-<area shape="poly" id="edge11_Node000008_Node000004" title=" " alt="" coords="81,38,157,100,153,103,80,43"/>
-<area shape="rect" id="Node000005" href="$classpdg_1_1_i_serializable.html" title="Interface for an object which can be serialized." alt="" coords="226,5,319,31"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="273,44,272,103,267,100,270,48"/>
-<area shape="poly" id="edge12_Node000008_Node000005" title=" " alt="" coords="251,40,185,103,181,99,247,43"/>
-<area shape="rect" id="Node000006" href="$classpdg_1_1_collider.html" title="Optional shapes, filtering, sensors and contacts for a Sprite, Part or Particle." alt="" coords="343,5,408,31"/>
-<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="353,40,284,104,281,99,348,43"/>
-<area shape="poly" id="edge6_Node000006_Node000006" title=" " alt="" coords="423,8,432,12,435,19,426,28,409,30,408,25,424,23,429,18,428,15,423,13"/>
-<area shape="rect" id="Node000007" href="$classpdg_1_1_physics_body.html" title="Optional physical motion for a Sprite or Part, using seconds." alt="" coords="525,5,623,31"/>
-<area shape="poly" id="edge7_Node000002_Node000007" title=" " alt="" coords="519,37,389,81,298,108,296,103,388,75,524,35"/>
-<area shape="poly" id="edge8_Node000007_Node000007" title=" " alt="" coords="639,9,650,18,642,27,624,30,623,25,639,22,645,18,638,14"/>
-<area shape="poly" id="edge10_Node000001_Node000008" title=" " alt="" coords="172,141,172,199,168,197,168,145"/>
+<area shape="rect" id="Node000001" title="SpriteRecoveryEvent." alt="" coords="667,274,812,299"/>
+<area shape="rect" id="Node000002" href="$classpdg_1_1_sprite.html" title="animated, moving image that is automatically moved, animated, and drawn" alt="" coords="361,177,416,203"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="432,200,697,272,692,274,431,205"/>
+<area shape="rect" id="Node000003" href="$classpdg_1_1_animated.html" title="something that can be automatically moved, spun or resized over time." alt="" coords="5,80,82,106"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="60,116,80,135,102,151,152,165,225,175,363,186,359,189,224,180,151,170,100,155,77,139,61,121"/>
+<area shape="rect" id="Node000004" href="$classpdg_1_1_event_emitter.html" title="Distributes events to event handlers." alt="" coords="751,80,848,106"/>
+<area shape="poly" id="edge12_Node000001_Node000004" title=" " alt="" coords="784,117,768,147,754,178,744,231,741,275,737,272,739,230,749,176,763,145,779,120"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="733,111,552,156,418,185,416,180,551,150,738,109"/>
+<area shape="rect" id="Node000009" href="$classpdg_1_1_sprite_layer.html" title="creates and tracks collections of sprites" alt="" coords="812,177,899,203"/>
+<area shape="poly" id="edge14_Node000009_Node000004" title=" " alt="" coords="815,117,851,177,846,175,813,121"/>
+<area shape="rect" id="Node000005" href="$classpdg_1_1_i_serializable.html" title="Interface for an object which can be serialized." alt="" coords="561,5,654,31"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="544,25,310,46,202,63,166,72,147,82,138,95,135,106,137,116,143,125,166,142,201,155,286,174,363,186,358,187,285,180,199,160,164,146,139,128,132,117,130,105,133,92,143,78,164,67,201,57,310,41,548,21"/>
+<area shape="rect" id="Node000008" href="$classpdg_1_1_animation_rig.html" title="Editable, serializable skeleton definitions independent of Sprite playback." alt="" coords="558,80,657,106"/>
+<area shape="poly" id="edge10_Node000008_Node000005" title=" " alt="" coords="609,44,610,82,605,79,606,49"/>
+<area shape="poly" id="edge15_Node000009_Node000005" title=" " alt="" coords="669,23,782,42,831,58,850,68,863,79,874,104,875,131,870,157,862,179,859,175,865,156,870,131,869,105,859,82,847,72,829,63,781,47,669,28"/>
+<area shape="rect" id="Node000006" href="$classpdg_1_1_collider.html" title="Optional shapes, filtering, sensors and contacts for a Sprite, Part or Particle." alt="" coords="158,80,223,106"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="230,110,366,175,361,177,229,116"/>
+<area shape="poly" id="edge6_Node000006_Node000006" title=" " alt="" coords="238,85,249,93,241,101,224,103,222,98,239,96,244,93,238,90"/>
+<area shape="rect" id="Node000007" href="$classpdg_1_1_physics_body.html" title="Optional physical motion for a Sprite or Part, using seconds." alt="" coords="340,80,438,106"/>
+<area shape="poly" id="edge7_Node000002_Node000007" title=" " alt="" coords="391,119,391,178,387,175,387,123"/>
+<area shape="poly" id="edge8_Node000007_Node000007" title=" " alt="" coords="454,85,465,93,456,101,439,103,438,98,454,96,459,93,453,90"/>
+<area shape="poly" id="edge9_Node000002_Node000008" title=" " alt="" coords="568,112,418,179,416,174,563,113"/>
+<area shape="poly" id="edge11_Node000008_Node000008" title=" " alt="" coords="673,85,684,93,675,101,658,103,657,98,673,96,679,93,672,90"/>
+<area shape="poly" id="edge13_Node000001_Node000009" title=" " alt="" coords="832,212,756,275,753,271,827,213"/>
 </map>

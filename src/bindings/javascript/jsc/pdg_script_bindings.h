@@ -49,6 +49,8 @@ void CleanupMemBlockScriptObject(SCRIPT_CLEANUP_PARAM);
 void CleanupIEventHandlerScriptObject(SCRIPT_CLEANUP_PARAM);
 void CleanupEventEmitterScriptObject(SCRIPT_CLEANUP_PARAM);
 void CleanupSoundScriptObject(SCRIPT_CLEANUP_PARAM);
+void CleanupSoundGroupScriptObject(SCRIPT_CLEANUP_PARAM);
+void CleanupSoundEmitterScriptObject(SCRIPT_CLEANUP_PARAM);
 void CleanupFontScriptObject(SCRIPT_CLEANUP_PARAM);
 void CleanupPortScriptObject(SCRIPT_CLEANUP_PARAM);
 void CleanupImageScriptObject(SCRIPT_CLEANUP_PARAM);

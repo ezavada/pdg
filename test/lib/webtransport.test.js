@@ -1,29 +1,108 @@
 'use strict';
-const assert=require('assert'),fs=require('fs'),vm=require('vm');
+const assert=require('assert'),fs=require('fs'),vm=require('vm'),path=require('path');
 const facade=require('../../src/js/net_transport');
 const {NetConnection}=require('../../src/js/netconnection');
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 function buildTargetTest() {
-    const source=fs.readFileSync('tools/node-pdg/build-webtransport.js','utf8');
-    for(const [platform,env,target] of [
-        ['darwin',{},'13.5'],
-        ['darwin',{MACOSX_DEPLOYMENT_TARGET:'14.0'},'14.0'],
-        ['linux',{},null]
-    ]) {
-        const calls=[],exports={};
-        vm.runInNewContext(source,{
-            exports,process:{platform,arch:'arm64',env,cwd:()=>'/package'},
-            require(name) {
-                if(name==='fs')return {copyFileSync(){}};
-                if(name==='path')return require('path');
-                if(name==='child_process')return {spawnSync(command,args){calls.push(args);return {status:0};}};
-                throw Error('Unexpected dependency: '+name);
+    const source=fs.readFileSync('tools/node-pdg/prepare-webtransport.js','utf8');
+    const calls=[],files=new Map(),exports={};
+    const io={
+        mkdirSync(){}, existsSync:name=>files.has(name),
+        readFileSync(name){
+            if(files.has(name))return files.get(name);
+            if(name.endsWith('ptls_mbedtls_sign.c'))return 'mbedtls_x509_crt_free(chain_head);\r\n    }\r\n    return ret;';
+            if(name.endsWith('picotls.h'))return '(ptls_log_getsni_t){ (ptls_buffer_t){ (ptls_hash_context_t){';
+            if(name.endsWith('openssl.c'))return 'EVP_chacha20() EVP_chacha20_poly1305()';
+            throw Error('Unexpected read: '+name);
+        },
+        writeFileSync:(name,text)=>files.set(name,text), copyFileSync(){},
+    };
+    vm.runInNewContext(source,{
+        exports,module:{},process:{env:{},cwd:()=>'/package'},
+        require(name){
+            if(name==='fs')return io;
+            if(name==='path')return require('path');
+            if(name==='child_process')return {spawnSync(command,args){calls.push({command,args});return {status:0};}};
+            throw Error('Unexpected dependency: '+name);
+        },
+    });
+    exports.prepare();
+    assert(calls.length>0);
+    assert(calls.every(call=>call.command==='git'), 'Source preparation must never invoke a compiler or CMake');
+    assert.equal(calls.filter(call=>call.args[0]==='fetch').length,3);
+    assert(files.get(path.join('/package','webtransport-deps','ptls_mbedtls_sign.c')).includes('free(chain_head);'));
+    assert(files.get(path.join('/package','webtransport-deps','picotls-cxx-compat','picotls.h')).includes('ptls_buffer_t{'));
+    const cmake=fs.readFileSync('src/sys/webtransport/CMakeLists.txt','utf8');
+    const gyp=fs.readFileSync('tools/node-pdg/webtransport.gyp','utf8');
+    assert(!/cjson/i.test(cmake));assert(!/cjson/i.test(gyp));
+    assert(fs.readFileSync('src/sys/webtransport/pdg_webtransport.cpp','utf8').includes('<nlohmann/json.hpp>'));
+    assert(fs.readFileSync('test/perf_tests/quick.cpp','utf8').includes('<nlohmann/json.hpp>'));
+    const count=calls.length;
+    exports.prepare();
+    assert.equal(calls.length,count,'Pinned source cache should avoid repeated downloads');
+    // The addon provider follows the actual Node runtime, while explicit
+    // selection supports hosts built without exported OpenSSL symbols.
+    const runtime={env:{},platform:'win32',versions:{openssl:'3.5.0'},cwd:()=>'/openssl-package'};
+    const opensslExports={};
+    vm.runInNewContext(source,{
+        exports:opensslExports,module:{},process:runtime,
+        require(name){if(name==='fs')return io;if(name==='path')return require('path');
+            if(name==='child_process')return {spawnSync(command,args){calls.push({command,args});return {status:0};}};
+            throw Error('Unexpected dependency: '+name);}
+    });
+    assert.equal(opensslExports.provider(),'openssl');
+    const first=calls.length;opensslExports.prepare();
+    assert.equal(calls.slice(first).filter(call=>call.args[0]==='fetch').length,2);
+    assert(!files.has(path.join('/openssl-package','webtransport-deps','mbedtls','.pdg-pin')));
+    assert(!files.has(path.join('/openssl-package','webtransport-deps','ptls_mbedtls_sign.c')));
+    const openssl = files.get(path.join('/openssl-package','webtransport-deps','picotls-openssl-node.c'));
+    assert(openssl.includes('EVP_get_cipherbyname("chacha20")'));
+    assert(openssl.includes('EVP_get_cipherbyname("chacha20-poly1305")'));
+    assert(!openssl.includes('EVP_chacha20'));
+    runtime.env.PDG_WEBTRANSPORT_CRYPTO='mbedtls';assert.equal(opensslExports.provider(),'mbedtls');
+    runtime.env.PDG_WEBTRANSPORT_CRYPTO='invalid';assert.throws(()=>opensslExports.provider(),/crypto provider/);
+    runtime.env.PDG_WEBTRANSPORT_CRYPTO='openssl';runtime.versions={};
+    assert.throws(()=>opensslExports.provider(),/must provide OpenSSL/);
+}
+function cachedSourceCopyTest() {
+    const path=require('path'),os=require('os');
+    const source=fs.readFileSync('tools/node-pdg/prepare-webtransport.js','utf8');
+    const folder=fs.mkdtempSync(path.join(os.tmpdir(),'pdg-source-copy-'));
+    const cache=path.join(folder,'cache'),output=path.join(folder,'package'),exports={};
+    const pins=new Map();
+    // Fixture revisions follow the preparation manifest; this test checks copy
+    // ownership, not the choice of dependency revisions.
+    for(const match of source.matchAll(/^  (\w+): \['[^']+', '([0-9a-f]+)'\]/gm))pins.set(match[1],match[2]);
+    try {
+        fs.mkdirSync(cache);fs.mkdirSync(output);
+        for(const name of pins.keys()){
+            const original=path.join(folder,name+'-source');fs.mkdirSync(original);
+            fs.symlinkSync(original,path.join(cache,name),process.platform==='win32'?'junction':'dir');
+            if(name==='picoquic'){
+                fs.mkdirSync(path.join(original,'picoquic_mbedtls'));
+                fs.writeFileSync(path.join(original,'picoquic_mbedtls/ptls_mbedtls_sign.c'),'mbedtls_x509_crt_free(chain_head);\r\n    }\r\n    return ret;');
+            }else if(name==='picotls'){
+                fs.mkdirSync(path.join(original,'include'));
+                fs.writeFileSync(path.join(original,'include/picotls.h'),'(ptls_log_getsni_t){ (ptls_buffer_t){ (ptls_hash_context_t){');
             }
+        }
+        vm.runInNewContext(source,{
+            exports,module:{},process:{env:{PDG_WEBTRANSPORT_SOURCES:cache},cwd:()=>output},
+            require(name){if(name==='fs')return fs;if(name==='path')return path;
+                if(name==='child_process')return {spawnSync(command,args){return {status:0,stdout:pins.get(path.basename(args[1]))+'\n'};}};
+                throw Error('Unexpected dependency: '+name);}
         });
-        exports.build(2);
-        const deployment=calls[0].filter(arg=>arg.startsWith('-DCMAKE_OSX_DEPLOYMENT_TARGET='));
-        assert.deepEqual(deployment,target?['-DCMAKE_OSX_DEPLOYMENT_TARGET='+target]:[]);
-    }
+        exports.prepare(output);
+        assert(fs.readFileSync(path.join(cache,'picoquic/picoquic_mbedtls/ptls_mbedtls_sign.c'),'utf8').includes('\r\n'),
+            'Shared CRLF source must remain unchanged');
+        assert(!fs.readFileSync(path.join(output,'ptls_mbedtls_sign.c'),'utf8').includes('\r'),
+            'Prepared source normalizes checkout line endings');
+        for(const [name,pin] of pins){
+            assert(!fs.lstatSync(path.join(output,name)).isSymbolicLink());
+            assert.equal(fs.readFileSync(path.join(output,name,'.pdg-pin'),'utf8').trim(),pin);
+            assert(!fs.existsSync(path.join(cache,name,'.pdg-pin')),'Shared source must remain unchanged');
+        }
+    }finally{fs.rmSync(folder,{recursive:true,force:true});}
 }
 function load(name,context){context.exports={};vm.runInNewContext(fs.readFileSync('src/js/'+name+'.js','utf8'),context,{filename:name+'.js'});return context.exports;}
 function selectorTest(){
@@ -102,4 +181,4 @@ function connectionTest(){
     connection._handshakeComplete=false;socket.emit('datagram',new Uint8Array([2]));assert.equal(incoming.length,1);
     connection._handshakeComplete=true;connection._handleClose();assert.equal(connection.hasDgram,false);
 }
-(async()=>{buildTargetTest();selectorTest();nativeTest();await browserTest();connectionTest();console.log('PASS WebTransport build targets, adapters, transport selection, buffers, datagrams, and lifecycle');})().catch(error=>{console.error(error);process.exitCode=1;});
+(async()=>{buildTargetTest();cachedSourceCopyTest();selectorTest();nativeTest();await browserTest();connectionTest();console.log('PASS WebTransport build targets, adapters, transport selection, buffers, datagrams, and lifecycle');})().catch(error=>{console.error(error);process.exitCode=1;});

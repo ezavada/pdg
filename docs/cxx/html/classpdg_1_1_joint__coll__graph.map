@@ -1,0 +1,7 @@
+<map id="Joint" name="Joint">
+<area shape="rect" id="Node000001" title=" " alt="" coords="99,102,148,128"/>
+<area shape="rect" id="Node000002" href="$classpdg_1_1_ref_counted_obj.html" title=" " alt="" coords="5,5,117,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="79,42,118,101,113,102,76,46"/>
+<area shape="rect" id="Node000003" href="$classpdg_1_1_joint_solvers.html" title=" " alt="" coords="141,5,234,31"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="173,43,134,103,130,100,168,45"/>
+</map>

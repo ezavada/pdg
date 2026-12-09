@@ -1,0 +1,4810 @@
+{
+  "runtime_profile": {
+    "runtime": "node",
+    "capabilities": {
+      "graphics": false,
+      "sound": false,
+      "network": true
+    },
+    "scope": "Captured root exports, build capabilities and prototype descriptors; signatures are source-owned contracts."
+  },
+  "exports": {
+    "action_AnimationBlendComplete": {
+      "value": 15
+    },
+    "action_AnimationComplete": {
+      "value": 47
+    },
+    "action_AnimationEnd": {
+      "value": 9
+    },
+    "action_AnimationLoop": {
+      "value": 8
+    },
+    "action_AnimationStart": {
+      "value": 44
+    },
+    "action_BodyBreak": {
+      "value": 16
+    },
+    "action_CollideSprite": {
+      "value": 0
+    },
+    "action_CollideWall": {
+      "value": 1
+    },
+    "action_DrawPortComplete": {
+      "value": 43
+    },
+    "action_ErasePort": {
+      "value": 40
+    },
+    "action_ExitLayer": {
+      "value": 4
+    },
+    "action_FadeComplete": {
+      "value": 10
+    },
+    "action_FadeInComplete": {
+      "value": 11
+    },
+    "action_FadeOutComplete": {
+      "value": 12
+    },
+    "action_IKTargetObstructed": {
+      "value": 19
+    },
+    "action_IKTargetReached": {
+      "value": 18
+    },
+    "action_JointBreak": {
+      "value": 13
+    },
+    "action_LayerFadeInComplete": {
+      "value": 49
+    },
+    "action_LayerFadeOutComplete": {
+      "value": 50
+    },
+    "action_Offscreen": {
+      "value": 2
+    },
+    "action_Onscreen": {
+      "value": 3
+    },
+    "action_PostAnimateLayer": {
+      "value": 46
+    },
+    "action_PostDrawLayer": {
+      "value": 42
+    },
+    "action_PreAnimateLayer": {
+      "value": 45
+    },
+    "action_PreDrawLayer": {
+      "value": 41
+    },
+    "action_RigPhysicsRecoveryComplete": {
+      "value": 17
+    },
+    "all_events": {
+      "value": 0
+    },
+    "all_Frames": {
+      "value": 0
+    },
+    "animate_Bidirectional": {
+      "value": 2
+    },
+    "animate_EndToStart": {
+      "value": 1
+    },
+    "animate_Looping": {
+      "value": 4
+    },
+    "animate_NoLooping": {
+      "value": 0
+    },
+    "animate_StartToEnd": {
+      "value": 0
+    },
+    "animate_Unidirectional": {
+      "value": 0
+    },
+    "animationDebug_All": {
+      "value": 7
+    },
+    "animationDebug_Bones": {
+      "value": 1
+    },
+    "animationDebug_Boxes": {
+      "value": 4
+    },
+    "animationDebug_None": {
+      "value": 0
+    },
+    "animationDebug_Sockets": {
+      "value": 2
+    },
+    "animationDraw_AfterAll": {
+      "value": 1
+    },
+    "animationDraw_AfterSlot": {
+      "value": 3
+    },
+    "animationDraw_BeforeAll": {
+      "value": 0
+    },
+    "animationDraw_BeforeSlot": {
+      "value": 2
+    },
+    "animationDraw_ReplaceSlot": {
+      "value": 4
+    },
+    "animationIK_NoStretch": {
+      "value": 0
+    },
+    "animationIK_Stretch": {
+      "value": 1
+    },
+    "animationSource_Clip": {
+      "value": 0
+    },
+    "animationSource_Procedural": {
+      "value": 2
+    },
+    "animationSource_Reference": {
+      "value": 1
+    },
+    "animationSpace_Local": {
+      "value": 0
+    },
+    "animationSpace_Rig": {
+      "value": 1
+    },
+    "animationSpace_World": {
+      "value": 2
+    },
+    "animationStage_Constraint": {
+      "value": 1
+    },
+    "animationStage_PostConstraint": {
+      "value": 2
+    },
+    "animationStage_PreConstraint": {
+      "value": 0
+    },
+    "animationStroke_Local": {
+      "value": 1
+    },
+    "animationStroke_PortPixels": {
+      "value": 0
+    },
+    "animationVariable_Float": {
+      "value": 0
+    },
+    "animationVariable_Int": {
+      "value": 1
+    },
+    "animationVariable_String": {
+      "value": 2
+    },
+    "blendMode_Additive": {
+      "value": 1
+    },
+    "blendMode_Darken": {
+      "value": 4
+    },
+    "blendMode_Lighten": {
+      "value": 5
+    },
+    "blendMode_Multiply": {
+      "value": 2
+    },
+    "blendMode_Normal": {
+      "value": 0
+    },
+    "blendMode_Screen": {
+      "value": 3
+    },
+    "boneId_None": {
+      "value": 4294967295
+    },
+    "camera_Crossfade": {
+      "value": 0
+    },
+    "camera_LumaFade": {
+      "value": 5
+    },
+    "camera_WhipDown": {
+      "value": 9
+    },
+    "camera_WhipLeft": {
+      "value": 6
+    },
+    "camera_WhipRight": {
+      "value": 7
+    },
+    "camera_WhipUp": {
+      "value": 8
+    },
+    "camera_WipeDown": {
+      "value": 4
+    },
+    "camera_WipeLeft": {
+      "value": 1
+    },
+    "camera_WipeRight": {
+      "value": 2
+    },
+    "camera_WipeUp": {
+      "value": 3
+    },
+    "chipmunk": {},
+    "collide_AlphaChannel": {
+      "value": 4
+    },
+    "collide_BoundingBox": {
+      "value": 2
+    },
+    "collide_CollisionRadius": {
+      "value": 3
+    },
+    "collide_Last": {
+      "value": 5
+    },
+    "collide_None": {
+      "value": 0
+    },
+    "collide_Point": {
+      "value": 1
+    },
+    "collide_SpriterCollisionBox": {
+      "value": 5
+    },
+    "colliderSource_Animation": {
+      "value": 2
+    },
+    "colliderSource_Explicit": {
+      "value": 0
+    },
+    "colliderSource_Frame": {
+      "value": 1
+    },
+    "collision_Begin": {
+      "value": 0
+    },
+    "collision_End": {
+      "value": 2
+    },
+    "collision_Stay": {
+      "value": 1
+    },
+    "collisionShape_Capsule": {
+      "value": 5
+    },
+    "collisionShape_Circle": {
+      "value": 1
+    },
+    "collisionShape_Convex": {
+      "value": 2
+    },
+    "collisionShape_ImageMask": {
+      "value": 4
+    },
+    "collisionShape_None": {
+      "value": 0
+    },
+    "collisionShape_Polygon": {
+      "value": 3
+    },
+    "constraint_Gear": {
+      "value": 9
+    },
+    "constraint_Groove": {
+      "value": 4
+    },
+    "constraint_Motor": {
+      "value": 10
+    },
+    "constraint_Pin": {
+      "value": 1
+    },
+    "constraint_Pivot": {
+      "value": 3
+    },
+    "constraint_Ratchet": {
+      "value": 8
+    },
+    "constraint_RotaryLimit": {
+      "value": 7
+    },
+    "constraint_RotarySpring": {
+      "value": 6
+    },
+    "constraint_Slide": {
+      "value": 2
+    },
+    "constraint_Spring": {
+      "value": 5
+    },
+    "CopyPixels": {
+      "value": true
+    },
+    "easeInBack": {
+      "value": 25
+    },
+    "easeInBounce": {
+      "value": 22
+    },
+    "easeInCirc": {
+      "value": 19
+    },
+    "easeInCubic": {
+      "value": 4
+    },
+    "easeInExpo": {
+      "value": 16
+    },
+    "easeInOutBack": {
+      "value": 27
+    },
+    "easeInOutBounce": {
+      "value": 24
+    },
+    "easeInOutCirc": {
+      "value": 21
+    },
+    "easeInOutCubic": {
+      "value": 6
+    },
+    "easeInOutExpo": {
+      "value": 18
+    },
+    "easeInOutQuad": {
+      "value": 3
+    },
+    "easeInOutQuint": {
+      "value": 12
+    },
+    "easeInOutSine": {
+      "value": 15
+    },
+    "easeInQuad": {
+      "value": 1
+    },
+    "easeInQuart": {
+      "value": 7
+    },
+    "easeInQuint": {
+      "value": 10
+    },
+    "easeInSine": {
+      "value": 13
+    },
+    "easeOutBack": {
+      "value": 26
+    },
+    "easeOutBounce": {
+      "value": 23
+    },
+    "easeOutCirc": {
+      "value": 20
+    },
+    "easeOutCubic": {
+      "value": 5
+    },
+    "easeOutExpo": {
+      "value": 17
+    },
+    "easeOutQuad": {
+      "value": 2
+    },
+    "easeOutQuart": {
+      "value": 8
+    },
+    "easeOutQuint": {
+      "value": 11
+    },
+    "easeOutSine": {
+      "value": 14
+    },
+    "eventType_ColliderContact": {
+      "value": 26
+    },
+    "eventType_KeyDown": {
+      "value": 4
+    },
+    "eventType_KeyPress": {
+      "value": 6
+    },
+    "eventType_KeyUp": {
+      "value": 5
+    },
+    "eventType_MouseDown": {
+      "value": 7
+    },
+    "eventType_MouseEnter": {
+      "value": 22
+    },
+    "eventType_MouseLeave": {
+      "value": 23
+    },
+    "eventType_MouseMove": {
+      "value": 9
+    },
+    "eventType_MouseUp": {
+      "value": 8
+    },
+    "eventType_ParticleBreak": {
+      "value": 27
+    },
+    "eventType_PortDraw": {
+      "value": 24
+    },
+    "eventType_PortResized": {
+      "value": 15
+    },
+    "eventType_QuitRequest": {
+      "value": 29
+    },
+    "eventType_ScrollWheel": {
+      "value": 16
+    },
+    "eventType_Shutdown": {
+      "value": 2
+    },
+    "eventType_SoundEvent": {
+      "value": 14
+    },
+    "eventType_SpriteAnimate": {
+      "value": 17
+    },
+    "eventType_SpriteBreak": {
+      "value": 21
+    },
+    "eventType_SpriteCollide": {
+      "value": 20
+    },
+    "eventType_SpriteLayer": {
+      "value": 18
+    },
+    "eventType_SpriteTouch": {
+      "value": 19
+    },
+    "eventType_SpriteTriggerEvent": {
+      "value": 25
+    },
+    "eventType_Timer": {
+      "value": 3
+    },
+    "eventType_ZoomComplete": {
+      "value": 28
+    },
+    "facing_East": {
+      "value": 64
+    },
+    "facing_Ignore": {
+      "value": 256
+    },
+    "facing_North": {
+      "value": 0
+    },
+    "facing_South": {
+      "value": 128
+    },
+    "facing_West": {
+      "value": 192
+    },
+    "fit_Clipped": {
+      "value": 6
+    },
+    "fit_Fill": {
+      "value": 1
+    },
+    "fit_FillKeepProportions": {
+      "value": 5
+    },
+    "fit_Height": {
+      "value": 2
+    },
+    "fit_Inside": {
+      "value": 4
+    },
+    "fit_None": {
+      "value": 0
+    },
+    "fit_Overflow": {
+      "value": 5
+    },
+    "fit_Tile": {
+      "value": 9
+    },
+    "fit_TileX": {
+      "value": 7
+    },
+    "fit_TileY": {
+      "value": 8
+    },
+    "fit_Width": {
+      "value": 3
+    },
+    "flipped_Both": {
+      "value": 192
+    },
+    "flipped_Horizontal": {
+      "value": 64
+    },
+    "flipped_Ignore": {
+      "value": 256
+    },
+    "flipped_None": {
+      "value": 0
+    },
+    "flipped_Vertical": {
+      "value": 128
+    },
+    "frameCollider_AlphaMask": {
+      "value": 1
+    },
+    "frameCollider_Bounds": {
+      "value": 0
+    },
+    "gradientType_Linear": {
+      "value": 1
+    },
+    "gradientType_None": {
+      "value": 0
+    },
+    "gradientType_Radial": {
+      "value": 2
+    },
+    "init_AppendToExisting": {
+      "value": 2
+    },
+    "init_CreateUniqueNewFile": {
+      "value": 0
+    },
+    "init_OverwriteExisting": {
+      "value": 1
+    },
+    "init_StdErr": {
+      "value": 4
+    },
+    "init_StdOut": {
+      "value": 3
+    },
+    "key_Backspace": {
+      "value": 8
+    },
+    "key_Break": {
+      "value": 1
+    },
+    "key_Clear": {
+      "value": 4
+    },
+    "key_Delete": {
+      "value": 127
+    },
+    "key_DownArrow": {
+      "value": 31
+    },
+    "key_End": {
+      "value": 3
+    },
+    "key_Enter": {
+      "value": 13
+    },
+    "key_Escape": {
+      "value": 27
+    },
+    "key_F1": {
+      "value": 14
+    },
+    "key_F10": {
+      "value": 23
+    },
+    "key_F11": {
+      "value": 24
+    },
+    "key_F12": {
+      "value": 25
+    },
+    "key_F2": {
+      "value": 15
+    },
+    "key_F3": {
+      "value": 16
+    },
+    "key_F4": {
+      "value": 17
+    },
+    "key_F5": {
+      "value": 18
+    },
+    "key_F6": {
+      "value": 19
+    },
+    "key_F7": {
+      "value": 20
+    },
+    "key_F8": {
+      "value": 21
+    },
+    "key_F9": {
+      "value": 22
+    },
+    "key_FirstF": {
+      "value": 14
+    },
+    "key_FirstPrintable": {
+      "value": 32
+    },
+    "key_Help": {
+      "value": 5
+    },
+    "key_Home": {
+      "value": 2
+    },
+    "key_Insert": {
+      "value": 26
+    },
+    "key_LastF": {
+      "value": 25
+    },
+    "key_LeftArrow": {
+      "value": 28
+    },
+    "key_Mute": {
+      "value": 7
+    },
+    "key_PageDown": {
+      "value": 12
+    },
+    "key_PageUp": {
+      "value": 11
+    },
+    "key_Pause": {
+      "value": 6
+    },
+    "key_Return": {
+      "value": 13
+    },
+    "key_RightArrow": {
+      "value": 29
+    },
+    "key_Tab": {
+      "value": 9
+    },
+    "key_UpArrow": {
+      "value": 30
+    },
+    "keyCode_Alt": {
+      "value": 58
+    },
+    "keyCode_Control": {
+      "value": 59
+    },
+    "keyCode_LeftAlt": {
+      "value": 58
+    },
+    "keyCode_LeftControl": {
+      "value": 59
+    },
+    "keyCode_LeftMeta": {
+      "value": 55
+    },
+    "keyCode_LeftShift": {
+      "value": 56
+    },
+    "keyCode_Meta": {
+      "value": 55
+    },
+    "keyCode_RightAlt": {
+      "value": 61
+    },
+    "keyCode_RightControl": {
+      "value": 62
+    },
+    "keyCode_RightMeta": {
+      "value": 54
+    },
+    "keyCode_RightShift": {
+      "value": 60
+    },
+    "keyCode_Shift": {
+      "value": 56
+    },
+    "lftBot": {
+      "value": 3
+    },
+    "lftTop": {
+      "value": 0
+    },
+    "linearTween": {
+      "value": 0
+    },
+    "lineStyle_Auto": {
+      "value": 0
+    },
+    "lineStyle_DashDot": {
+      "value": 5
+    },
+    "lineStyle_DashDotDot": {
+      "value": 6
+    },
+    "lineStyle_Dashed": {
+      "value": 3
+    },
+    "lineStyle_Dotted": {
+      "value": 4
+    },
+    "lineStyle_None": {
+      "value": 1
+    },
+    "lineStyle_Solid": {
+      "value": 2
+    },
+    "matchSource": {
+      "value": 0
+    },
+    "matchSourceAndSize": {
+      "value": 1
+    },
+    "matchTarget": {
+      "value": 2
+    },
+    "matchTargetAndSize": {
+      "value": 3
+    },
+    "NoRig": {},
+    "partId_None": {
+      "value": 4294967295
+    },
+    "partPlacement_PreserveWorld": {
+      "value": 1
+    },
+    "partPlacement_Snap": {
+      "value": 0
+    },
+    "partSpace_Local": {
+      "value": 0
+    },
+    "partSpace_Sprite": {
+      "value": 1
+    },
+    "partSpace_World": {
+      "value": 2
+    },
+    "physicsBody_Dynamic": {
+      "value": 1
+    },
+    "physicsBody_Kinematic": {
+      "value": 2
+    },
+    "physicsBody_None": {
+      "value": 0
+    },
+    "physicsBody_Static": {
+      "value": 3
+    },
+    "physicsBreak_AngularSpeed": {
+      "value": 1
+    },
+    "physicsBreak_Force": {
+      "value": 0
+    },
+    "physicsForce_None": {
+      "value": 0
+    },
+    "physicsSolver_Basic": {
+      "value": 1
+    },
+    "physicsSolver_Chipmunk": {
+      "value": 2
+    },
+    "physicsSolver_None": {
+      "value": 0
+    },
+    "rgtBot": {
+      "value": 2
+    },
+    "rgtTop": {
+      "value": 1
+    },
+    "rigBody_Dynamic": {
+      "value": 0
+    },
+    "rigBody_Kinematic": {
+      "value": 1
+    },
+    "rigObject_Box": {
+      "value": 2
+    },
+    "rigObject_Image": {
+      "value": 0
+    },
+    "rigObject_Point": {
+      "value": 1
+    },
+    "rigPhysics_Driven": {
+      "value": 2
+    },
+    "rigPhysics_Dynamic": {
+      "value": 1
+    },
+    "rigPhysics_Kinematic": {
+      "value": 0
+    },
+    "rigPhysics_Mixed": {
+      "value": 3
+    },
+    "rigRoot_Fixed": {
+      "value": 0
+    },
+    "rigRoot_Follow": {
+      "value": 1
+    },
+    "rotationDirection_AsSpecified": {
+      "value": 0
+    },
+    "rotationDirection_Clockwise": {
+      "value": 2
+    },
+    "rotationDirection_CounterClockwise": {
+      "value": 3
+    },
+    "rotationDirection_Shortest": {
+      "value": 1
+    },
+    "screenPos_FaceDown": {
+      "value": 5
+    },
+    "screenPos_FaceUp": {
+      "value": 4
+    },
+    "screenPos_Normal": {
+      "value": 0
+    },
+    "screenPos_Rotated180": {
+      "value": 1
+    },
+    "screenPos_Rotated90Clockwise": {
+      "value": 2
+    },
+    "screenPos_Rotated90CounterClockwise": {
+      "value": 3
+    },
+    "ser_Animations": {
+      "value": 8
+    },
+    "ser_Forces": {
+      "value": 32
+    },
+    "ser_Full": {
+      "value": 18431
+    },
+    "ser_HelperObjs": {
+      "value": 8192
+    },
+    "ser_HelperRefs": {
+      "value": 1024
+    },
+    "ser_ImageRefs": {
+      "value": 256
+    },
+    "ser_InitialData": {
+      "value": 16384
+    },
+    "ser_LayerDraw": {
+      "value": 128
+    },
+    "ser_Micro": {
+      "value": 3
+    },
+    "ser_Motion": {
+      "value": 16
+    },
+    "ser_Physics": {
+      "value": 64
+    },
+    "ser_Positions": {
+      "value": 1
+    },
+    "ser_SCMLRefs": {
+      "value": 512
+    },
+    "ser_Sizes": {
+      "value": 4
+    },
+    "ser_Update": {
+      "value": 127
+    },
+    "ser_ZOrder": {
+      "value": 2
+    },
+    "serialization_Complete": {
+      "value": 0
+    },
+    "serialization_ExternalReferences": {
+      "value": 1
+    },
+    "SharedSurface": {
+      "value": false
+    },
+    "soundEvent_DonePlaying": {
+      "value": 0
+    },
+    "soundEvent_FailedToPlay": {
+      "value": 2
+    },
+    "soundEvent_Looping": {
+      "value": 1
+    },
+    "spline_Cardinal": {
+      "value": 2
+    },
+    "spline_CubicBezier": {
+      "value": 4
+    },
+    "spline_Hermite": {
+      "value": 1
+    },
+    "spline_NaturalCubic": {
+      "value": 6
+    },
+    "spline_TCB": {
+      "value": 5
+    },
+    "spline_UniformB": {
+      "value": 3
+    },
+    "start_FromFirstFrame": {
+      "value": -1
+    },
+    "start_FromLastFrame": {
+      "value": -2
+    },
+    "textStyle_Bold": {
+      "value": 1
+    },
+    "textStyle_Centered": {
+      "value": 16
+    },
+    "textStyle_Italic": {
+      "value": 2
+    },
+    "textStyle_LeftJustified": {
+      "value": 0
+    },
+    "textStyle_Plain": {
+      "value": 0
+    },
+    "textStyle_RightJustified": {
+      "value": 32
+    },
+    "textStyle_Underline": {
+      "value": 4
+    },
+    "timer_Never": {
+      "value": -1
+    },
+    "timer_OneShot": {
+      "value": true
+    },
+    "timer_Repeating": {
+      "value": false
+    },
+    "touch_MouseClick": {
+      "value": 24
+    },
+    "touch_MouseDown": {
+      "value": 22
+    },
+    "touch_MouseEnter": {
+      "value": 20
+    },
+    "touch_MouseLeave": {
+      "value": 21
+    },
+    "touch_MouseMove": {
+      "value": 25
+    },
+    "touch_MouseUp": {
+      "value": 23
+    },
+    "type_Arc": {
+      "value": 3
+    },
+    "type_Drawing": {
+      "value": 10
+    },
+    "type_Ellipse": {
+      "value": 7
+    },
+    "type_Image": {
+      "value": 8
+    },
+    "type_ImageStrip": {
+      "value": 9
+    },
+    "type_Line": {
+      "value": 1
+    },
+    "type_Polygon": {
+      "value": 6
+    },
+    "type_Quad": {
+      "value": 5
+    },
+    "type_Rect": {
+      "value": 4
+    },
+    "type_SoundEmitter": {
+      "value": 12
+    },
+    "type_Spline": {
+      "value": 2
+    },
+    "type_Text": {
+      "value": 11
+    },
+    "cfg": {},
+    "evt": {},
+    "fs": {},
+    "hasGraphics": {},
+    "hasNetwork": {},
+    "hasNetworkClient": {},
+    "hasNetworkServer": {},
+    "hasSound": {},
+    "lm": {},
+    "quitting": {},
+    "res": {},
+    "running": {},
+    "tm": {},
+    "animationHasTag": {},
+    "armJoint": {},
+    "captureConsole": {},
+    "cleanupLayer": {},
+    "createDrawing": {},
+    "createHexLayer": {},
+    "createSerializableObject": {},
+    "createSpriteLayer": {},
+    "createSpriteLayerFromSpriterFile": {},
+    "createTileLayer": {},
+    "createTwistArmDrawing": {},
+    "debug": {},
+    "describeInterface": {},
+    "error": {},
+    "fatal": {},
+    "fixedJoint": {},
+    "gear": {},
+    "getConfigManager": {},
+    "getEventManager": {},
+    "getFileManager": {},
+    "getInputManager": {},
+    "getInterfaceMetadata": {},
+    "getLogManager": {},
+    "getResourceManager": {},
+    "getTimerManager": {},
+    "grooveJoint": {},
+    "grooveSwivelJoint": {},
+    "hingeJoint": {},
+    "idle": {},
+    "info": {},
+    "log": {},
+    "on": {},
+    "onKeyDown": {},
+    "onKeyPress": {},
+    "onKeyUp": {},
+    "onShutdown": {},
+    "onTimer": {},
+    "openCommandPort": {},
+    "openConsole": {},
+    "openDebugger": {},
+    "prepareMorph": {},
+    "quit": {},
+    "rand": {},
+    "registerEasingFunction": {},
+    "registerSerializableClass": {},
+    "run": {},
+    "setSerializationDebugMode": {},
+    "slideJoint": {},
+    "slideSwivelJoint": {},
+    "solverCCDIK": {},
+    "solverFABRIK": {},
+    "srand": {},
+    "swivelJoint": {},
+    "trace": {},
+    "warn": {},
+    "Animated": {
+      "members": [
+        "Animated",
+        "addAnimationHelper",
+        "andAlso",
+        "andThen",
+        "animateValueBy",
+        "animateValueTo",
+        "batch",
+        "cancelSchedule",
+        "changeCenterOffsetBy",
+        "changeCenterOffsetTo",
+        "changeGrowingBy",
+        "changeGrowingTo",
+        "changeMovementBy",
+        "changeMovementTo",
+        "changeScaleBy",
+        "changeScaleTo",
+        "changeSpinBy",
+        "changeSpinTo",
+        "changeStretchingBy",
+        "changeStretchingTo",
+        "clearAnimationHelpers",
+        "defineScript",
+        "deleteScript",
+        "diminish",
+        "endBatch",
+        "endOtherwise",
+        "endSeries",
+        "endWhen",
+        "flipX",
+        "flipY",
+        "getBoundingBox",
+        "getCenterOffset",
+        "getHeight",
+        "getLocation",
+        "getMovement",
+        "getRotatedBounds",
+        "getRotation",
+        "getScale",
+        "getSize",
+        "getSpin",
+        "getStretching",
+        "getWidth",
+        "grow",
+        "hasScheduledAnimations",
+        "increase",
+        "isFlippedX",
+        "isFlippedY",
+        "isSchedulePaused",
+        "jumpToMark",
+        "mark",
+        "moveBy",
+        "moveTo",
+        "on",
+        "onFinished",
+        "onMark",
+        "onRepeat",
+        "onScriptFinished",
+        "onStarted",
+        "onUntilFired",
+        "onYoyo",
+        "otherwise",
+        "pauseIt",
+        "pauseSchedule",
+        "playScript",
+        "registerAnimatedValue",
+        "removeAnimationHelper",
+        "repeat",
+        "resizeBy",
+        "resizeTo",
+        "restartIt",
+        "resumeIt",
+        "resumeSchedule",
+        "rotateBy",
+        "rotateTo",
+        "series",
+        "setCenterOffset",
+        "setFlipX",
+        "setFlipY",
+        "setGrowing",
+        "setHeight",
+        "setLocation",
+        "setMovement",
+        "setRotation",
+        "setScale",
+        "setSize",
+        "setSpin",
+        "setStretching",
+        "setWidth",
+        "slowDown",
+        "speedUp",
+        "stagger",
+        "stopGrowing",
+        "stopIt",
+        "stopMovement",
+        "stopSpinning",
+        "stopStretching",
+        "stretch",
+        "triggerEvent",
+        "unregisterAnimatedValue",
+        "until",
+        "wait",
+        "when",
+        "yoyo"
+      ]
+    },
+    "AnimatedAttributes": {
+      "members": [
+        "AnimatedAttributes",
+        "addAnimationHelper",
+        "ambientLight",
+        "andAlso",
+        "andThen",
+        "animateValueBy",
+        "animateValueTo",
+        "batch",
+        "blendMode",
+        "cancelSchedule",
+        "changeAmbientLight",
+        "changeCenterOffsetBy",
+        "changeCenterOffsetTo",
+        "changeFillColor",
+        "changeFillGradient",
+        "changeFillOpacity",
+        "changeFillRadialGradient",
+        "changeFrames",
+        "changeGrowingBy",
+        "changeGrowingTo",
+        "changeLightOffset",
+        "changeLineColor",
+        "changeLineOpacity",
+        "changeLineThickness",
+        "changeMovementBy",
+        "changeMovementTo",
+        "changePolarOffset",
+        "changeRoundedCorners",
+        "changeScaleBy",
+        "changeScaleTo",
+        "changeSkew",
+        "changeSphereRotation",
+        "changeSpinBy",
+        "changeSpinTo",
+        "changeStretchingBy",
+        "changeStretchingTo",
+        "changeSubsection",
+        "changeTextSize",
+        "changeTransform",
+        "clearAnimationHelpers",
+        "clipOverflow",
+        "defineScript",
+        "deleteScript",
+        "diminish",
+        "endBatch",
+        "endOtherwise",
+        "endSeries",
+        "endWhen",
+        "fillColor",
+        "fillGradient",
+        "fillOpacity",
+        "fillRadialGradient",
+        "fitType",
+        "flipX",
+        "flipY",
+        "frame",
+        "getAmbientLight",
+        "getBlendMode",
+        "getBoundingBox",
+        "getCenterOffset",
+        "getClipOverflow",
+        "getFillColor",
+        "getFillOpacity",
+        "getFitType",
+        "getFrame",
+        "getGradientEnd",
+        "getGradientEndColor",
+        "getGradientStart",
+        "getGradientStartColor",
+        "getGradientType",
+        "getHeight",
+        "getLightOffset",
+        "getLineColor",
+        "getLineOpacity",
+        "getLineStyle",
+        "getLineThickness",
+        "getLocation",
+        "getMovement",
+        "getPolarOffset",
+        "getRadialGradientCenter",
+        "getRadialGradientCenterColor",
+        "getRadialGradientEndColor",
+        "getRadialGradientRadius",
+        "getRotatedBounds",
+        "getRotation",
+        "getRoundedCornerRadius",
+        "getScale",
+        "getSize",
+        "getSphereRotation",
+        "getSpin",
+        "getStretching",
+        "getSubsection",
+        "getTextSize",
+        "getTextStyle",
+        "getTexture",
+        "getTransform",
+        "getWidth",
+        "grow",
+        "hasScheduledAnimations",
+        "increase",
+        "isFlippedX",
+        "isFlippedY",
+        "isSchedulePaused",
+        "jumpToMark",
+        "lightOffset",
+        "lineColor",
+        "lineOpacity",
+        "lineStyle",
+        "lineThickness",
+        "mark",
+        "moveBy",
+        "moveTo",
+        "on",
+        "onFinished",
+        "onMark",
+        "onRepeat",
+        "onScriptFinished",
+        "onStarted",
+        "onUntilFired",
+        "onYoyo",
+        "otherwise",
+        "pauseIt",
+        "pauseSchedule",
+        "playScript",
+        "polarOffset",
+        "registerAnimatedValue",
+        "removeAnimationHelper",
+        "repeat",
+        "resizeBy",
+        "resizeTo",
+        "restartIt",
+        "resumeIt",
+        "resumeSchedule",
+        "rotateBy",
+        "rotateTo",
+        "rotation",
+        "roundedCorners",
+        "scale",
+        "series",
+        "setCenterOffset",
+        "setFlipX",
+        "setFlipY",
+        "setGrowing",
+        "setHeight",
+        "setLocation",
+        "setMovement",
+        "setRotation",
+        "setScale",
+        "setSize",
+        "setSpin",
+        "setStretching",
+        "setTransform",
+        "setWidth",
+        "skew",
+        "slowDown",
+        "speedUp",
+        "sphereRotation",
+        "stagger",
+        "stopGrowing",
+        "stopIt",
+        "stopMovement",
+        "stopSpinning",
+        "stopStretching",
+        "stretch",
+        "subsection",
+        "textSize",
+        "textStyle",
+        "texture",
+        "transform",
+        "translation",
+        "triggerEvent",
+        "unregisterAnimatedValue",
+        "until",
+        "wait",
+        "when",
+        "withAppearance",
+        "yoyo"
+      ]
+    },
+    "AnimationContactTarget": {
+      "members": [
+        "AnimationContactTarget",
+        "getState",
+        "lockPlatform",
+        "lockWorld",
+        "release",
+        "update"
+      ]
+    },
+    "AnimationRig": {
+      "members": [
+        "AnimationRig",
+        "NoRig",
+        "clone",
+        "createBone",
+        "deserialize",
+        "getBoneCount",
+        "getBoneDefinition",
+        "getBoneNames",
+        "getMyClassTag",
+        "getSerializedSize",
+        "isAttached",
+        "isEditable",
+        "isPresent",
+        "isProcedural",
+        "removeBone",
+        "serialize",
+        "setBoneDefinition"
+      ]
+    },
+    "AnimationScript": {
+      "members": [
+        "addAnimationHelper",
+        "ambientLight",
+        "andAlso",
+        "andThen",
+        "animateValueBy",
+        "animateValueTo",
+        "applyTwistTorque",
+        "attachRigPhysicsPart",
+        "batch",
+        "bindToBone",
+        "bindToRigObject",
+        "bindToSocket",
+        "blendMode",
+        "breakTrail",
+        "cancelSchedule",
+        "changeAmbientLight",
+        "changeCenterOffsetBy",
+        "changeCenterOffsetTo",
+        "changeFillColor",
+        "changeFillGradient",
+        "changeFillOpacity",
+        "changeFillRadialGradient",
+        "changeFrames",
+        "changeGrowingBy",
+        "changeGrowingTo",
+        "changeLightOffset",
+        "changeLineColor",
+        "changeLineOpacity",
+        "changeLineThickness",
+        "changeMovementBy",
+        "changeMovementTo",
+        "changePan",
+        "changePitch",
+        "changePolarOffset",
+        "changeRoundedCorners",
+        "changeScaleBy",
+        "changeScaleTo",
+        "changeSkew",
+        "changeSphereRotation",
+        "changeSpinBy",
+        "changeSpinTo",
+        "changeStretchingBy",
+        "changeStretchingTo",
+        "changeSubsection",
+        "changeTextSize",
+        "changeTransform",
+        "clearAnimationHelpers",
+        "clearContent",
+        "clearRigPhysicsRoot",
+        "clearTarget",
+        "clearTrail",
+        "clearTwistChain",
+        "clearTwistLimits",
+        "clearViewBounds",
+        "clipOverflow",
+        "cutTo",
+        "defineScript",
+        "deleteScript",
+        "detach",
+        "detachRigPhysicsPart",
+        "detachSprite",
+        "diminish",
+        "endBatch",
+        "endOtherwise",
+        "endScript",
+        "endSeries",
+        "endWhen",
+        "fadeBy",
+        "fadeIn",
+        "fadeOut",
+        "fadeTo",
+        "fillColor",
+        "fillGradient",
+        "fillOpacity",
+        "fillRadialGradient",
+        "fitType",
+        "flash",
+        "flipX",
+        "flipY",
+        "follow",
+        "frame",
+        "getBoundingBox",
+        "getCenterOffset",
+        "getHeight",
+        "getLocation",
+        "getMovement",
+        "getPart",
+        "getRotatedBounds",
+        "getRotation",
+        "getScale",
+        "getSize",
+        "getSpin",
+        "getStretching",
+        "getWidth",
+        "grow",
+        "hasScheduledAnimations",
+        "hide",
+        "ik",
+        "importDefinition",
+        "increase",
+        "isFlippedX",
+        "isFlippedY",
+        "isSchedulePaused",
+        "jumpToMark",
+        "lightOffset",
+        "lineColor",
+        "lineOpacity",
+        "lineStyle",
+        "lineThickness",
+        "lumaFadeTo",
+        "mark",
+        "matchCutTo",
+        "matchFadeTo",
+        "morph",
+        "moveBehind",
+        "moveBy",
+        "moveInFrontOf",
+        "moveTo",
+        "moveToBack",
+        "moveToFront",
+        "on",
+        "onFinished",
+        "onMark",
+        "onRepeat",
+        "onScriptFinished",
+        "onStarted",
+        "onUntilFired",
+        "onYoyo",
+        "otherwise",
+        "pause",
+        "pauseIt",
+        "pauseSchedule",
+        "physics",
+        "playScript",
+        "polarOffset",
+        "registerAnimatedValue",
+        "removeAnimationHelper",
+        "repeat",
+        "resetMotionHistory",
+        "resetTwistBreak",
+        "resizeBy",
+        "resizeTo",
+        "restartIt",
+        "resume",
+        "resumeIt",
+        "resumeSchedule",
+        "rotateBy",
+        "rotateTo",
+        "roundedCorners",
+        "series",
+        "setAutomaticSpatialEffects",
+        "setCameraFacing",
+        "setCenterOffset",
+        "setClock",
+        "setDeadzone",
+        "setDrawing",
+        "setEmissionRate",
+        "setFlipX",
+        "setFlipY",
+        "setFollowAnimClock",
+        "setFollowOffset",
+        "setFrame",
+        "setFrameCollisionMask",
+        "setGrowing",
+        "setHeight",
+        "setImage",
+        "setInputEnabled",
+        "setLifetime",
+        "setLocation",
+        "setLookAhead",
+        "setLooping",
+        "setMouseDetectMode",
+        "setMovement",
+        "setMute",
+        "setOpacity",
+        "setPan",
+        "setParentPart",
+        "setParticleSpeed",
+        "setParticleTemplate",
+        "setPausePolicy",
+        "setPhysicsMode",
+        "setPitch",
+        "setPixelSnapping",
+        "setPlaybackRange",
+        "setPlaybackRate",
+        "setPolygon",
+        "setRigPhysicsDriveSettings",
+        "setRigPhysicsMode",
+        "setRigPhysicsRoot",
+        "setRigPhysicsRootMode",
+        "setRotation",
+        "setScale",
+        "setScene",
+        "setSeed",
+        "setSize",
+        "setSmoothing",
+        "setSpace",
+        "setSpatialMode",
+        "setSpin",
+        "setSpread",
+        "setStretching",
+        "setTrail",
+        "setTransform",
+        "setTwistBreakTorque",
+        "setTwistChain",
+        "setTwistLimits",
+        "setVelocityInheritance",
+        "setViewBounds",
+        "setViewport",
+        "setVolume",
+        "setWantsAnimEndEvents",
+        "setWantsAnimLoopEvents",
+        "setWantsClickEvents",
+        "setWantsCollideWallEvents",
+        "setWantsMouseOverEvents",
+        "setWantsOffscreenEvents",
+        "setWidth",
+        "setZoom",
+        "setupRigPhysics",
+        "show",
+        "skip",
+        "skipTo",
+        "slowDown",
+        "speedUp",
+        "sphereRotation",
+        "stagger",
+        "start",
+        "startEmitting",
+        "stop",
+        "stopEmitting",
+        "stopFollowing",
+        "stopGrowing",
+        "stopIt",
+        "stopMovement",
+        "stopSpinning",
+        "stopStretching",
+        "stretch",
+        "subsection",
+        "textSize",
+        "textStyle",
+        "texture",
+        "transform",
+        "transitionTo",
+        "translation",
+        "triggerEvent",
+        "twistBy",
+        "twistTo",
+        "unbindFromBone",
+        "unregisterAnimatedValue",
+        "until",
+        "wait",
+        "when",
+        "whipPanTo",
+        "yoyo",
+        "zoom",
+        "zoomTo"
+      ]
+    },
+    "AnimationSpringTarget": {
+      "members": [
+        "AnimationSpringTarget",
+        "applyImpulse",
+        "getState",
+        "setState",
+        "update"
+      ]
+    },
+    "Attributes": {
+      "members": [
+        "Attributes",
+        "ambientLight",
+        "blendMode",
+        "clipOverflow",
+        "fillColor",
+        "fillGradient",
+        "fillOpacity",
+        "fillRadialGradient",
+        "fitType",
+        "frame",
+        "getAmbientLight",
+        "getBlendMode",
+        "getClipOverflow",
+        "getFillColor",
+        "getFillOpacity",
+        "getFitType",
+        "getFrame",
+        "getGradientEnd",
+        "getGradientEndColor",
+        "getGradientStart",
+        "getGradientStartColor",
+        "getGradientType",
+        "getLightOffset",
+        "getLineColor",
+        "getLineOpacity",
+        "getLineStyle",
+        "getLineThickness",
+        "getPolarOffset",
+        "getRadialGradientCenter",
+        "getRadialGradientCenterColor",
+        "getRadialGradientEndColor",
+        "getRadialGradientRadius",
+        "getRoundedCornerRadius",
+        "getSphereRotation",
+        "getSubsection",
+        "getTextSize",
+        "getTextStyle",
+        "getTexture",
+        "getTransform",
+        "lightOffset",
+        "lineColor",
+        "lineOpacity",
+        "lineStyle",
+        "lineThickness",
+        "polarOffset",
+        "rotation",
+        "roundedCorners",
+        "scale",
+        "setTransform",
+        "skew",
+        "sphereRotation",
+        "subsection",
+        "textSize",
+        "textStyle",
+        "texture",
+        "transform",
+        "translation",
+        "withAppearance"
+      ]
+    },
+    "Bone": {
+      "members": [
+        "addAnimationHelper",
+        "andAlso",
+        "andThen",
+        "animateValueBy",
+        "animateValueTo",
+        "applyTwistTorque",
+        "batch",
+        "cancelSchedule",
+        "changeCenterOffsetBy",
+        "changeCenterOffsetTo",
+        "changeGrowingBy",
+        "changeGrowingTo",
+        "changeMovementBy",
+        "changeMovementTo",
+        "changeScaleBy",
+        "changeScaleTo",
+        "changeSpinBy",
+        "changeSpinTo",
+        "changeStretchingBy",
+        "changeStretchingTo",
+        "clearAnimationHelpers",
+        "clearTwistChain",
+        "clearTwistLimits",
+        "defineScript",
+        "deleteScript",
+        "diminish",
+        "endBatch",
+        "endOtherwise",
+        "endSeries",
+        "endWhen",
+        "flipX",
+        "flipY",
+        "getBoundingBox",
+        "getCenterOffset",
+        "getChainTwist",
+        "getChildren",
+        "getHeight",
+        "getId",
+        "getInfluence",
+        "getJoint",
+        "getLocation",
+        "getMovement",
+        "getName",
+        "getRotatedBounds",
+        "getRotation",
+        "getScale",
+        "getSize",
+        "getSpin",
+        "getSprite",
+        "getStretching",
+        "getTwist",
+        "getTwistBreakTorque",
+        "getTwistMaxAngle",
+        "getTwistMinAngle",
+        "getTwistStiffness",
+        "getTwistTorque",
+        "getTwistWeight",
+        "getWidth",
+        "grow",
+        "hasScheduledAnimations",
+        "hasTwistChain",
+        "hasTwistLimits",
+        "increase",
+        "isAttached",
+        "isFlippedX",
+        "isFlippedY",
+        "isSchedulePaused",
+        "isTwistBroken",
+        "jumpToMark",
+        "mark",
+        "moveBy",
+        "moveTo",
+        "on",
+        "onFinished",
+        "onMark",
+        "onRepeat",
+        "onScriptFinished",
+        "onStarted",
+        "onUntilFired",
+        "onYoyo",
+        "otherwise",
+        "pauseIt",
+        "pauseSchedule",
+        "playScript",
+        "registerAnimatedValue",
+        "removeAnimationHelper",
+        "repeat",
+        "resetTwistBreak",
+        "resizeBy",
+        "resizeTo",
+        "restartIt",
+        "resumeIt",
+        "resumeSchedule",
+        "rotateBy",
+        "rotateTo",
+        "series",
+        "setCenterOffset",
+        "setFlipX",
+        "setFlipY",
+        "setGrowing",
+        "setHeight",
+        "setLocation",
+        "setMovement",
+        "setRotation",
+        "setScale",
+        "setSize",
+        "setSpin",
+        "setStretching",
+        "setTwistBreakTorque",
+        "setTwistChain",
+        "setTwistLimits",
+        "setWidth",
+        "slowDown",
+        "speedUp",
+        "stagger",
+        "stopGrowing",
+        "stopIt",
+        "stopMovement",
+        "stopSpinning",
+        "stopStretching",
+        "stretch",
+        "triggerEvent",
+        "twistBy",
+        "twistTo",
+        "unregisterAnimatedValue",
+        "until",
+        "wait",
+        "when",
+        "yoyo"
+      ]
+    },
+    "BoneJointAttributes": {
+      "members": [
+        "BoneJointAttributes",
+        "addFixed",
+        "addPivot",
+        "addSlide",
+        "clearAngleLimits",
+        "clearSlotA",
+        "clearSlotB",
+        "clearTwistChain",
+        "clearTwistLimits",
+        "clone",
+        "getAnchorA",
+        "getAnchorB",
+        "getAngleLimitsEnabled",
+        "getBreakForce",
+        "getBreakTorque",
+        "getCollideBodies",
+        "getJiggle",
+        "getMaxForce",
+        "getMaxTorque",
+        "getMaximumAngle",
+        "getMaximumTwist",
+        "getMinimumAngle",
+        "getMinimumTwist",
+        "getSegments",
+        "getSlotA",
+        "getSlotB",
+        "getTwistBreakTorque",
+        "getTwistChainEnabled",
+        "getTwistLimitsEnabled",
+        "getTwistStiffness",
+        "getTwistWeight",
+        "setAnchorA",
+        "setAnchorB",
+        "setAngleLimits",
+        "setBreakForce",
+        "setBreakTorque",
+        "setCollideBodies",
+        "setJiggle",
+        "setMaxForce",
+        "setMaxTorque",
+        "setSegmentAttributes",
+        "setSlotA",
+        "setSlotAttributesA",
+        "setSlotAttributesB",
+        "setSlotB",
+        "setTwistBreakTorque",
+        "setTwistChain",
+        "setTwistLimits"
+      ]
+    },
+    "Camera": {
+      "members": [
+        "Camera",
+        "addAnimationHelper",
+        "addHandler",
+        "andAlso",
+        "andThen",
+        "animateValueBy",
+        "animateValueTo",
+        "batch",
+        "blockEvent",
+        "cancelSchedule",
+        "changeCenterOffsetBy",
+        "changeCenterOffsetTo",
+        "changeGrowingBy",
+        "changeGrowingTo",
+        "changeMovementBy",
+        "changeMovementTo",
+        "changeScaleBy",
+        "changeScaleTo",
+        "changeSpinBy",
+        "changeSpinTo",
+        "changeStretchingBy",
+        "changeStretchingTo",
+        "clear",
+        "clearAnimationHelpers",
+        "clearViewBounds",
+        "cutTo",
+        "defineScript",
+        "deleteScript",
+        "diminish",
+        "endBatch",
+        "endOtherwise",
+        "endSeries",
+        "endWhen",
+        "fadeIn",
+        "fadeOut",
+        "fadeTo",
+        "flash",
+        "flipX",
+        "flipY",
+        "follow",
+        "getBoundingBox",
+        "getCenterOffset",
+        "getDeadzone",
+        "getEffects",
+        "getFlashOpacity",
+        "getFollowOffset",
+        "getHeight",
+        "getInputEnabled",
+        "getLocation",
+        "getLookAhead",
+        "getMovement",
+        "getOpacity",
+        "getPixelSnapping",
+        "getRotatedBounds",
+        "getRotation",
+        "getScale",
+        "getSize",
+        "getSmoothing",
+        "getSpin",
+        "getStretching",
+        "getViewBounds",
+        "getViewport",
+        "getWidth",
+        "getZoom",
+        "grow",
+        "hasScheduledAnimations",
+        "hasViewBounds",
+        "hide",
+        "increase",
+        "isFlippedX",
+        "isFlippedY",
+        "isFollowing",
+        "isHidden",
+        "isInputEnabled",
+        "isSchedulePaused",
+        "jumpToMark",
+        "lumaFadeTo",
+        "mark",
+        "matchCutTo",
+        "matchFadeTo",
+        "moveBy",
+        "moveTo",
+        "on",
+        "onFinished",
+        "onMark",
+        "onRepeat",
+        "onScriptFinished",
+        "onStarted",
+        "onUntilFired",
+        "onYoyo",
+        "onZoomComplete",
+        "otherwise",
+        "pauseIt",
+        "pauseSchedule",
+        "playScript",
+        "registerAnimatedValue",
+        "removeAnimationHelper",
+        "removeHandler",
+        "repeat",
+        "resizeBy",
+        "resizeTo",
+        "restartIt",
+        "resumeIt",
+        "resumeSchedule",
+        "rotateBy",
+        "rotateTo",
+        "series",
+        "setCenterOffset",
+        "setDeadzone",
+        "setFlipX",
+        "setFlipY",
+        "setFollowOffset",
+        "setGrowing",
+        "setHeight",
+        "setInputEnabled",
+        "setLocation",
+        "setLookAhead",
+        "setMovement",
+        "setOpacity",
+        "setPixelSnapping",
+        "setRotation",
+        "setScale",
+        "setSize",
+        "setSmoothing",
+        "setSpin",
+        "setStretching",
+        "setViewBounds",
+        "setViewport",
+        "setWidth",
+        "setZoom",
+        "show",
+        "slowDown",
+        "speedUp",
+        "stagger",
+        "stopFollowing",
+        "stopGrowing",
+        "stopIt",
+        "stopMovement",
+        "stopSpinning",
+        "stopStretching",
+        "stretch",
+        "transitionTo",
+        "triggerEvent",
+        "unblockEvent",
+        "unregisterAnimatedValue",
+        "until",
+        "viewToWorld",
+        "wait",
+        "when",
+        "whipPanTo",
+        "worldToView",
+        "yoyo",
+        "zoom",
+        "zoomTo"
+      ]
+    },
+    "ChipmunkConstraint": {
+      "members": [
+        "activateBodies",
+        "getAnchor",
+        "getBodyA",
+        "getBodyB",
+        "getErrorBias",
+        "getGearInitialAngle",
+        "getGearRatio",
+        "getGrooveEnd",
+        "getGrooveStart",
+        "getImpulse",
+        "getMaxAngle",
+        "getMaxBias",
+        "getMaxForce",
+        "getMinAngle",
+        "getMotorSpinRate",
+        "getOtherAnchor",
+        "getPinDist",
+        "getRatchetAngle",
+        "getRatchetInterval",
+        "getRatchetPhase",
+        "getRotarySpringRestAngle",
+        "getSlideMaxDist",
+        "getSlideMinDist",
+        "getSpringDamping",
+        "getSpringRestLength",
+        "getSpringStiffness",
+        "getType",
+        "setAnchor",
+        "setErrorBias",
+        "setGearInitialAngle",
+        "setGearRatio",
+        "setGrooveEnd",
+        "setGrooveStart",
+        "setMaxAngle",
+        "setMaxBias",
+        "setMaxForce",
+        "setMinAngle",
+        "setMotorSpinRate",
+        "setOtherAnchor",
+        "setPinDist",
+        "setRatchetAngle",
+        "setRatchetInterval",
+        "setRatchetPhase",
+        "setRotarySpringRestAngle",
+        "setSlideMaxDist",
+        "setSlideMinDist",
+        "setSpringDamping",
+        "setSpringRestLength",
+        "setSpringStiffness"
+      ]
+    },
+    "ChipmunkFactories": {
+      "members": [
+        "gear",
+        "getConstraints",
+        "getSpace",
+        "grooveJoint",
+        "motor",
+        "pinJoint",
+        "pivotJoint",
+        "ratchet",
+        "rotaryLimit",
+        "rotarySpring",
+        "slideJoint",
+        "springJoint"
+      ]
+    },
+    "ChipmunkSpace": {
+      "members": [
+        "getCollisionBias",
+        "getCollisionPersistence",
+        "getCollisionSlop",
+        "getIdleSpeedThreshold",
+        "getSleepTimeThreshold",
+        "reindexStatic",
+        "setCollisionBias",
+        "setCollisionPersistence",
+        "setCollisionSlop",
+        "setIdleSpeedThreshold",
+        "setSleepTimeThreshold",
+        "step",
+        "useSpatialHash"
+      ]
+    },
+    "Collider": {
+      "members": [
+        "NoCollider",
+        "addBox",
+        "addCapsule",
+        "addCircle",
+        "addImageMask",
+        "addPolygon",
+        "clearShapes",
+        "contains",
+        "getBounds",
+        "getCapsuleEnd",
+        "getCapsuleRadius",
+        "getCapsuleStart",
+        "getCategory",
+        "getCircleRadius",
+        "getCollisionMask",
+        "getContactError",
+        "getFriction",
+        "getGeometrySource",
+        "getGroup",
+        "getId",
+        "getPhysicsBody",
+        "getRestitution",
+        "getShapeCount",
+        "getShapeId",
+        "getShapeName",
+        "getShapeType",
+        "getWantsContactEvents",
+        "isAttached",
+        "isEnabled",
+        "isPresent",
+        "isSensor",
+        "isSourceShape",
+        "overlaps",
+        "removeShape",
+        "setBox",
+        "setCapsule",
+        "setCategory",
+        "setCircle",
+        "setCollisionFilter",
+        "setCollisionMask",
+        "setContactHandler",
+        "setEnabled",
+        "setFriction",
+        "setGroup",
+        "setImageMask",
+        "setPhysicsBody",
+        "setPolygon",
+        "setRestitution",
+        "setSensor",
+        "setWantsContactEvents",
+        "useBodyMaterial",
+        "useOwnerPhysics"
+      ]
+    },
+    "Color": {
+      "members": [
+        "Color",
+        "alpha",
+        "assign",
+        "blue",
+        "convertToGrayscale",
+        "equals",
+        "green",
+        "notEquals",
+        "red"
+      ]
+    },
+    "ConfigManager": {
+      "members": [
+        "getConfigBool",
+        "getConfigFloat",
+        "getConfigLong",
+        "getConfigString",
+        "setConfigBool",
+        "setConfigFloat",
+        "setConfigLong",
+        "setConfigString",
+        "useConfig"
+      ]
+    },
+    "CpArbiter": {
+      "members": [
+        "getCount",
+        "getDepth",
+        "getNormal",
+        "getPointA",
+        "getPointB",
+        "isFirstContact"
+      ]
+    },
+    "CpConstraint": {
+      "members": [
+        "activateBodies",
+        "getAnchor",
+        "getErrorBias",
+        "getGearInitialAngle",
+        "getGearRatio",
+        "getGrooveEnd",
+        "getGrooveStart",
+        "getImpulse",
+        "getMaxAngle",
+        "getMaxBias",
+        "getMaxForce",
+        "getMinAngle",
+        "getMotorSpinRate",
+        "getOtherAnchor",
+        "getOtherSprite",
+        "getPinDist",
+        "getRatchetAngle",
+        "getRatchetInterval",
+        "getRatchetPhase",
+        "getRotarySpringRestAngle",
+        "getSlideMaxDist",
+        "getSlideMinDist",
+        "getSpringDamping",
+        "getSpringRestLength",
+        "getSpringStiffness",
+        "getSprite",
+        "getType",
+        "setAnchor",
+        "setErrorBias",
+        "setGearInitialAngle",
+        "setGearRatio",
+        "setGrooveEnd",
+        "setGrooveStart",
+        "setMaxAngle",
+        "setMaxBias",
+        "setMaxForce",
+        "setMinAngle",
+        "setMotorSpinRate",
+        "setOtherAnchor",
+        "setPinDist",
+        "setRatchetAngle",
+        "setRatchetInterval",
+        "setRatchetPhase",
+        "setRotarySpringRestAngle",
+        "setSlideMaxDist",
+        "setSlideMinDist",
+        "setSpringDamping",
+        "setSpringRestLength",
+        "setSpringStiffness"
+      ]
+    },
+    "CpSpace": {
+      "members": [
+        "getCollisionBias",
+        "getCollisionPersistence",
+        "getCollisionSlop",
+        "getIdleSpeedThreshold",
+        "getSleepTimeThreshold",
+        "reindexStatic",
+        "setCollisionBias",
+        "setCollisionPersistence",
+        "setCollisionSlop",
+        "setIdleSpeedThreshold",
+        "setSleepTimeThreshold",
+        "step",
+        "useSpatialHash"
+      ]
+    },
+    "Deserializer": {
+      "members": [
+        "Deserializer",
+        "deserialize_1",
+        "deserialize_1u",
+        "deserialize_2",
+        "deserialize_2u",
+        "deserialize_3u",
+        "deserialize_4",
+        "deserialize_4u",
+        "deserialize_8",
+        "deserialize_8u",
+        "deserialize_bool",
+        "deserialize_color",
+        "deserialize_d",
+        "deserialize_f",
+        "deserialize_mem",
+        "deserialize_memGetLen",
+        "deserialize_obj",
+        "deserialize_offset",
+        "deserialize_point",
+        "deserialize_quad",
+        "deserialize_rect",
+        "deserialize_ref",
+        "deserialize_rotr",
+        "deserialize_str",
+        "deserialize_uint",
+        "deserialize_vector",
+        "setDataPtr"
+      ]
+    },
+    "Drawing": {
+      "members": [
+        "addArc",
+        "addDrawing",
+        "addEllipse",
+        "addImage",
+        "addImageStrip",
+        "addLine",
+        "addPolygon",
+        "addQuad",
+        "addRect",
+        "addSoundEmitter",
+        "addSpline",
+        "addText",
+        "centerPoint",
+        "empty",
+        "getBounds",
+        "getElement",
+        "getElementCount",
+        "getElementHitBy"
+      ]
+    },
+    "ElementController": {
+      "members": [
+        "addAnimationHelper",
+        "ambientLight",
+        "andAlso",
+        "andThen",
+        "animateValueBy",
+        "animateValueTo",
+        "batch",
+        "blendMode",
+        "cancelSchedule",
+        "changeAmbientLight",
+        "changeCenterOffsetBy",
+        "changeCenterOffsetTo",
+        "changeFillColor",
+        "changeFillGradient",
+        "changeFillOpacity",
+        "changeFillRadialGradient",
+        "changeFrames",
+        "changeGrowingBy",
+        "changeGrowingTo",
+        "changeLightOffset",
+        "changeLineColor",
+        "changeLineOpacity",
+        "changeLineThickness",
+        "changeMovementBy",
+        "changeMovementTo",
+        "changePolarOffset",
+        "changeRoundedCorners",
+        "changeScaleBy",
+        "changeScaleTo",
+        "changeSkew",
+        "changeSphereRotation",
+        "changeSpinBy",
+        "changeSpinTo",
+        "changeStretchingBy",
+        "changeStretchingTo",
+        "changeSubsection",
+        "changeTextSize",
+        "changeTransform",
+        "clearAnimationHelpers",
+        "clipOverflow",
+        "diminish",
+        "endBatch",
+        "endOtherwise",
+        "endSeries",
+        "endWhen",
+        "fillColor",
+        "fillGradient",
+        "fillOpacity",
+        "fillRadialGradient",
+        "fitType",
+        "flipX",
+        "flipY",
+        "frame",
+        "getAmbientLight",
+        "getBlendMode",
+        "getBoundingBox",
+        "getCenterOffset",
+        "getClipOverflow",
+        "getFillColor",
+        "getFillOpacity",
+        "getFitType",
+        "getFrame",
+        "getGradientEnd",
+        "getGradientEndColor",
+        "getGradientStart",
+        "getGradientStartColor",
+        "getGradientType",
+        "getHeight",
+        "getLightOffset",
+        "getLineColor",
+        "getLineOpacity",
+        "getLineStyle",
+        "getLineThickness",
+        "getLocation",
+        "getMovement",
+        "getPolarOffset",
+        "getPolygon",
+        "getRadialGradientCenter",
+        "getRadialGradientCenterColor",
+        "getRadialGradientEndColor",
+        "getRadialGradientRadius",
+        "getRotatedBounds",
+        "getRotation",
+        "getRoundedCornerRadius",
+        "getScale",
+        "getSize",
+        "getSphereRotation",
+        "getSpin",
+        "getStretching",
+        "getSubsection",
+        "getTextSize",
+        "getTextStyle",
+        "getTexture",
+        "getTransform",
+        "getWidth",
+        "grow",
+        "hasScheduledAnimations",
+        "increase",
+        "isFlippedX",
+        "isFlippedY",
+        "isSchedulePaused",
+        "jumpToMark",
+        "lightOffset",
+        "lineColor",
+        "lineOpacity",
+        "lineStyle",
+        "lineThickness",
+        "mark",
+        "morph",
+        "moveBy",
+        "moveTo",
+        "on",
+        "onFinished",
+        "onMark",
+        "onRepeat",
+        "onScriptFinished",
+        "onStarted",
+        "onUntilFired",
+        "onYoyo",
+        "otherwise",
+        "pauseIt",
+        "pauseSchedule",
+        "playScript",
+        "polarOffset",
+        "registerAnimatedValue",
+        "removeAnimationHelper",
+        "repeat",
+        "resizeBy",
+        "resizeTo",
+        "restartIt",
+        "resumeIt",
+        "resumeSchedule",
+        "rotateBy",
+        "rotateTo",
+        "rotation",
+        "roundedCorners",
+        "scale",
+        "series",
+        "setCenterOffset",
+        "setFlipX",
+        "setFlipY",
+        "setGrowing",
+        "setHeight",
+        "setLocation",
+        "setMovement",
+        "setPolygon",
+        "setRotation",
+        "setScale",
+        "setSize",
+        "setSpin",
+        "setStretching",
+        "setTransform",
+        "setWidth",
+        "skew",
+        "slowDown",
+        "speedUp",
+        "sphereRotation",
+        "stagger",
+        "stopGrowing",
+        "stopIt",
+        "stopMovement",
+        "stopSpinning",
+        "stopStretching",
+        "stretch",
+        "subsection",
+        "textSize",
+        "textStyle",
+        "texture",
+        "transform",
+        "translation",
+        "triggerEvent",
+        "unregisterAnimatedValue",
+        "until",
+        "wait",
+        "when",
+        "withAppearance",
+        "yoyo"
+      ]
+    },
+    "ElementRef": {
+      "members": [
+        "animator",
+        "changeControlPoint",
+        "clearLiveAttributes",
+        "getAnimator",
+        "getAttributes",
+        "getControlPoint",
+        "getControlPoints",
+        "getSoundEmitterDefinition",
+        "getText",
+        "hasLiveAttributes",
+        "moveBackward",
+        "moveForward",
+        "moveToBack",
+        "moveToFront",
+        "remove",
+        "resetAttributes",
+        "setLiveAttributes",
+        "setSoundEmitterDefinition",
+        "setText",
+        "type"
+      ]
+    },
+    "EventEmitter": {
+      "members": [
+        "EventEmitter",
+        "addHandler",
+        "blockEvent",
+        "clear",
+        "removeHandler",
+        "unblockEvent"
+      ]
+    },
+    "EventManager": {
+      "members": [
+        "addHandler",
+        "blockEvent",
+        "clear",
+        "getDeviceOrientation",
+        "isButtonDown",
+        "isKeyDown",
+        "isRawKeyDown",
+        "removeHandler",
+        "unblockEvent"
+      ]
+    },
+    "FileManager": {
+      "members": [
+        "findClose",
+        "findDirs",
+        "findFiles",
+        "findFirst",
+        "findNext",
+        "getApplicationDataDirectory",
+        "getApplicationDirectory",
+        "getApplicationResourceDirectory"
+      ]
+    },
+    "Gear": {
+      "members": [
+        "dispose",
+        "getAttributes",
+        "getError",
+        "isActive",
+        "resetAttributes",
+        "updateAttributes"
+      ]
+    },
+    "IAnimationHelper": {
+      "members": [
+        "IAnimationHelper"
+      ]
+    },
+    "IEventHandler": {
+      "members": [
+        "IEventHandler"
+      ]
+    },
+    "IKController": {
+      "members": [
+        "clearTarget",
+        "dispose",
+        "getChain",
+        "getError",
+        "getInfluence",
+        "getResult",
+        "isEnabled",
+        "isPresent",
+        "setEnabled",
+        "setInfluence",
+        "setTarget",
+        "solve"
+      ]
+    },
+    "IKTarget": {
+      "members": [
+        "NoIK",
+        "addAnimationHelper",
+        "andAlso",
+        "andThen",
+        "animateValueBy",
+        "animateValueTo",
+        "batch",
+        "cancelSchedule",
+        "changeCenterOffsetBy",
+        "changeCenterOffsetTo",
+        "changeGrowingBy",
+        "changeGrowingTo",
+        "changeMovementBy",
+        "changeMovementTo",
+        "changeScaleBy",
+        "changeScaleTo",
+        "changeSpinBy",
+        "changeSpinTo",
+        "changeStretchingBy",
+        "changeStretchingTo",
+        "clearAnimationHelpers",
+        "clearTarget",
+        "defineScript",
+        "deleteScript",
+        "diminish",
+        "endBatch",
+        "endOtherwise",
+        "endSeries",
+        "endWhen",
+        "flipX",
+        "flipY",
+        "getBoundingBox",
+        "getCenterOffset",
+        "getError",
+        "getHeight",
+        "getLocation",
+        "getMovement",
+        "getRotatedBounds",
+        "getRotation",
+        "getScale",
+        "getSize",
+        "getSpace",
+        "getSpin",
+        "getStretching",
+        "getWidth",
+        "grow",
+        "hasScheduledAnimations",
+        "hasTarget",
+        "increase",
+        "isFlippedX",
+        "isFlippedY",
+        "isPresent",
+        "isSchedulePaused",
+        "isTargetReached",
+        "jumpToMark",
+        "mark",
+        "moveBy",
+        "moveTo",
+        "on",
+        "onFinished",
+        "onMark",
+        "onRepeat",
+        "onScriptFinished",
+        "onStarted",
+        "onUntilFired",
+        "onYoyo",
+        "otherwise",
+        "pauseIt",
+        "pauseSchedule",
+        "playScript",
+        "registerAnimatedValue",
+        "removeAnimationHelper",
+        "repeat",
+        "resizeBy",
+        "resizeTo",
+        "restartIt",
+        "resumeIt",
+        "resumeSchedule",
+        "rotateBy",
+        "rotateTo",
+        "series",
+        "setCenterOffset",
+        "setFlipX",
+        "setFlipY",
+        "setGrowing",
+        "setHeight",
+        "setLocation",
+        "setMovement",
+        "setPhysicsMode",
+        "setRotation",
+        "setScale",
+        "setSize",
+        "setSpace",
+        "setSpin",
+        "setStretching",
+        "setWidth",
+        "slowDown",
+        "speedUp",
+        "stagger",
+        "stopGrowing",
+        "stopIt",
+        "stopMovement",
+        "stopSpinning",
+        "stopStretching",
+        "stretch",
+        "triggerEvent",
+        "unregisterAnimatedValue",
+        "until",
+        "wait",
+        "when",
+        "yoyo"
+      ]
+    },
+    "Image": {
+      "members": [
+        "Image",
+        "deserialize",
+        "getAlphaValue",
+        "getHeight",
+        "getImageBounds",
+        "getMyClassTag",
+        "getOpacity",
+        "getPixel",
+        "getSerializedSize",
+        "getSubsection",
+        "getTransparentColor",
+        "getWidth",
+        "prepareToRasterize",
+        "retainAlpha",
+        "retainData",
+        "serialize",
+        "setEdgeClamping",
+        "setOpacity",
+        "setTransparentColor"
+      ]
+    },
+    "ImageStrip": {
+      "members": [
+        "ImageStrip",
+        "deserialize",
+        "getAlphaValue",
+        "getFrame",
+        "getFrameWidth",
+        "getHeight",
+        "getImageBounds",
+        "getMyClassTag",
+        "getNumFrames",
+        "getOpacity",
+        "getPixel",
+        "getSerializedSize",
+        "getSubsection",
+        "getTransparentColor",
+        "getWidth",
+        "prepareToRasterize",
+        "retainAlpha",
+        "retainData",
+        "serialize",
+        "setEdgeClamping",
+        "setFrameWidth",
+        "setNumFrames",
+        "setOpacity",
+        "setTransparentColor"
+      ]
+    },
+    "InputContext": {
+      "members": [
+        "bind",
+        "defineAction",
+        "name",
+        "overrideBinding",
+        "resetOverrides",
+        "updateBounds"
+      ]
+    },
+    "InputManager": {
+      "members": [
+        "advance",
+        "attachBrowser",
+        "beginCapture",
+        "beginRecording",
+        "beginReplay",
+        "bindingLabel",
+        "cancel",
+        "cancelCapture",
+        "cancelReplay",
+        "captureResult",
+        "conflicts",
+        "createContext",
+        "drainRecordedFrames",
+        "endRecording",
+        "exportOverrides",
+        "feed",
+        "getRecording",
+        "getReplayStatus",
+        "importOverrides",
+        "isRecording",
+        "popContext",
+        "pushContext",
+        "resetOverrides",
+        "submit"
+      ]
+    },
+    "InputSnapshot": {
+      "members": [
+        "axis",
+        "held",
+        "pressed",
+        "released",
+        "state",
+        "vector"
+      ]
+    },
+    "ISerializable": {
+      "members": [
+        "ISerializable"
+      ]
+    },
+    "JiggleAttributes": {
+      "members": [
+        "JiggleAttributes",
+        "clone",
+        "getCorrectionRate",
+        "getEnabled",
+        "getImprecision",
+        "getLag",
+        "getSeed",
+        "getTremor",
+        "getTremorFrequency",
+        "setCorrectionRate",
+        "setEnabled",
+        "setImprecision",
+        "setLag",
+        "setSeed",
+        "setTremor"
+      ]
+    },
+    "Joint": {
+      "members": [
+        "attachBodies",
+        "clearSlotA",
+        "clearSlotB",
+        "detachBodies",
+        "disconnect",
+        "getAttributes",
+        "getBodyA",
+        "getBodyB",
+        "getDiagnostics",
+        "getState",
+        "isActive",
+        "isBroken",
+        "onBreak",
+        "resetAttributes",
+        "resetJiggle",
+        "setCorrectionRate",
+        "setImprecision",
+        "setJiggleEnabled",
+        "setJiggleSeed",
+        "setLag",
+        "setTremor",
+        "solvers",
+        "updateAttributes"
+      ]
+    },
+    "JointAttributes": {
+      "members": [
+        "JointAttributes",
+        "addFixed",
+        "addPivot",
+        "addSlide",
+        "clearAngleLimits",
+        "clearSlotA",
+        "clearSlotB",
+        "clone",
+        "getAnchorA",
+        "getAnchorB",
+        "getAngleLimitsEnabled",
+        "getBreakForce",
+        "getBreakTorque",
+        "getCollideBodies",
+        "getJiggle",
+        "getMaxForce",
+        "getMaxTorque",
+        "getMaximumAngle",
+        "getMinimumAngle",
+        "getSegments",
+        "getSlotA",
+        "getSlotB",
+        "setAnchorA",
+        "setAnchorB",
+        "setAngleLimits",
+        "setBreakForce",
+        "setBreakTorque",
+        "setCollideBodies",
+        "setJiggle",
+        "setMaxForce",
+        "setMaxTorque",
+        "setSegmentAttributes",
+        "setSlotA",
+        "setSlotAttributesA",
+        "setSlotAttributesB",
+        "setSlotB"
+      ]
+    },
+    "JointIKChain": {
+      "members": [
+        "JointIKChain",
+        "solve",
+        "solvers"
+      ]
+    },
+    "JointMotionAttributes": {
+      "members": [
+        "JointMotionAttributes",
+        "clearLimits",
+        "clone",
+        "disableMotor",
+        "disableRatchet",
+        "disableSpring",
+        "getDamping",
+        "getFriction",
+        "getMaxEffort",
+        "getMaximum",
+        "getMinimum",
+        "getMotorEffort",
+        "getMotorSpeed",
+        "getPosition",
+        "getRatchetPhase",
+        "getRatchetStep",
+        "getRestPosition",
+        "getStiffness",
+        "setDamping",
+        "setFriction",
+        "setLimits",
+        "setMaxEffort",
+        "setMotor",
+        "setPosition",
+        "setRatchet",
+        "setSpring"
+      ]
+    },
+    "JointSolvers": {
+      "members": [
+        "list",
+        "replace",
+        "reset",
+        "selectIK",
+        "setCorrectionRate",
+        "setIterations",
+        "setResponse"
+      ]
+    },
+    "LayerGroup": {
+      "members": [
+        "LayerGroup",
+        "addLayer",
+        "dispose",
+        "disposeLayer",
+        "getCamera",
+        "getLayer",
+        "getLayerCount",
+        "hide",
+        "isHidden",
+        "isInputEnabled",
+        "moveLayer",
+        "removeLayer",
+        "setCamera",
+        "setCoverageEnabled",
+        "setInputEnabled",
+        "show"
+      ]
+    },
+    "LogManager": {
+      "members": [
+        "binaryDump",
+        "getLogLevel",
+        "initialize",
+        "setLogLevel",
+        "writeLogEntry"
+      ]
+    },
+    "MemBlock": {
+      "members": [
+        "MemBlock",
+        "getByte",
+        "getBytes",
+        "getData",
+        "getDataSize"
+      ]
+    },
+    "NetClient": {
+      "members": [
+        "NetClient",
+        "connect",
+        "connection",
+        "onError"
+      ]
+    },
+    "NetConnection": {
+      "members": [
+        "NetConnection",
+        "close",
+        "hasDgram",
+        "localAddr",
+        "localPort",
+        "onClose",
+        "onMessage",
+        "remoteAddr",
+        "remotePort",
+        "secure",
+        "send",
+        "sendDgram",
+        "transport"
+      ]
+    },
+    "NetServer": {
+      "members": [
+        "NetServer",
+        "allowDatagram",
+        "broadcast",
+        "connections",
+        "expectClient",
+        "handshakeTimeout",
+        "listen",
+        "listeners",
+        "listening",
+        "onError",
+        "ready",
+        "reservationRequired",
+        "serverAddr",
+        "serverInfo",
+        "serverPort",
+        "shutdown"
+      ]
+    },
+    "Offset": {
+      "members": [
+        "Offset",
+        "add",
+        "assign",
+        "div",
+        "dividedby",
+        "equals",
+        "minus",
+        "mul",
+        "notEquals",
+        "plus",
+        "sub",
+        "times",
+        "vector",
+        "x",
+        "y"
+      ]
+    },
+    "Part": {
+      "members": [
+        "addAnimationHelper",
+        "andAlso",
+        "andThen",
+        "animateValueBy",
+        "animateValueTo",
+        "attachSprite",
+        "batch",
+        "bindToBone",
+        "bindToRigObject",
+        "bindToSocket",
+        "cancelSchedule",
+        "changeCenterOffsetBy",
+        "changeCenterOffsetTo",
+        "changeGrowingBy",
+        "changeGrowingTo",
+        "changeMovementBy",
+        "changeMovementTo",
+        "changeScaleBy",
+        "changeScaleTo",
+        "changeSpinBy",
+        "changeSpinTo",
+        "changeStretchingBy",
+        "changeStretchingTo",
+        "clearAnimationHelpers",
+        "clearContent",
+        "clearDrawingUpdater",
+        "collider",
+        "defineScript",
+        "deleteScript",
+        "detachSprite",
+        "diminish",
+        "endBatch",
+        "endOtherwise",
+        "endSeries",
+        "endWhen",
+        "flipX",
+        "flipY",
+        "getAttachedSprite",
+        "getAttachmentError",
+        "getBoneId",
+        "getBoundingBox",
+        "getCenterOffset",
+        "getContentBounds",
+        "getDrawingUpdateError",
+        "getHeight",
+        "getId",
+        "getJoint",
+        "getLocation",
+        "getMovement",
+        "getName",
+        "getParentPart",
+        "getRigObjectName",
+        "getRotatedBounds",
+        "getRotation",
+        "getScale",
+        "getSize",
+        "getSocketName",
+        "getSpin",
+        "getSprite",
+        "getStretching",
+        "getTransform",
+        "getWidth",
+        "grow",
+        "hasContent",
+        "hasDrawingUpdater",
+        "hasScheduledAnimations",
+        "ik",
+        "increase",
+        "invalidateDrawing",
+        "isAttached",
+        "isBoundToBone",
+        "isFlippedX",
+        "isFlippedY",
+        "isSchedulePaused",
+        "jumpToMark",
+        "mark",
+        "moveBy",
+        "moveTo",
+        "on",
+        "onFinished",
+        "onMark",
+        "onRepeat",
+        "onScriptFinished",
+        "onStarted",
+        "onUntilFired",
+        "onYoyo",
+        "otherwise",
+        "pauseIt",
+        "pauseSchedule",
+        "physics",
+        "playScript",
+        "registerAnimatedValue",
+        "removeAnimationHelper",
+        "removeCollider",
+        "removePhysicsBody",
+        "repeat",
+        "resizeBy",
+        "resizeTo",
+        "restartIt",
+        "resumeIt",
+        "resumeSchedule",
+        "rotateBy",
+        "rotateTo",
+        "series",
+        "setCenterOffset",
+        "setDrawingUpdater",
+        "setFlipX",
+        "setFlipY",
+        "setGrowing",
+        "setHeight",
+        "setLocation",
+        "setMovement",
+        "setParentPart",
+        "setRotation",
+        "setScale",
+        "setSize",
+        "setSpin",
+        "setStretching",
+        "setWidth",
+        "setupAnimationCollider",
+        "setupCollider",
+        "setupFrameCollider",
+        "setupPhysicsBody",
+        "slowDown",
+        "speedUp",
+        "stagger",
+        "stopGrowing",
+        "stopIt",
+        "stopMovement",
+        "stopSpinning",
+        "stopStretching",
+        "stretch",
+        "triggerEvent",
+        "unbindFromBone",
+        "unregisterAnimatedValue",
+        "until",
+        "updateDrawing",
+        "wait",
+        "when",
+        "yoyo"
+      ]
+    },
+    "Particle": {
+      "members": [
+        "Particle",
+        "addAnimationHelper",
+        "addHandler",
+        "andAlso",
+        "andThen",
+        "animateValueBy",
+        "animateValueTo",
+        "batch",
+        "blockEvent",
+        "breakTrail",
+        "cancelSchedule",
+        "changeCenterOffsetBy",
+        "changeCenterOffsetTo",
+        "changeGrowingBy",
+        "changeGrowingTo",
+        "changeMovementBy",
+        "changeMovementTo",
+        "changeScaleBy",
+        "changeScaleTo",
+        "changeSpinBy",
+        "changeSpinTo",
+        "changeStretchingBy",
+        "changeStretchingTo",
+        "clear",
+        "clearAnimationHelpers",
+        "clearContent",
+        "clearTrail",
+        "collider",
+        "defineScript",
+        "deleteScript",
+        "diminish",
+        "emitter",
+        "endBatch",
+        "endOtherwise",
+        "endSeries",
+        "endWhen",
+        "expire",
+        "fadeTo",
+        "flipX",
+        "flipY",
+        "getAge",
+        "getBoundingBox",
+        "getCenterOffset",
+        "getHeight",
+        "getLayer",
+        "getLifetime",
+        "getLocation",
+        "getMovement",
+        "getOpacity",
+        "getParticleEmitter",
+        "getRotatedBounds",
+        "getRotation",
+        "getScale",
+        "getSize",
+        "getSpin",
+        "getStretching",
+        "getTrailPointCount",
+        "getWidth",
+        "grow",
+        "hasContent",
+        "hasScheduledAnimations",
+        "hasTrail",
+        "increase",
+        "isAlive",
+        "isFlippedX",
+        "isFlippedY",
+        "isSchedulePaused",
+        "jumpToMark",
+        "mark",
+        "moveBy",
+        "moveTo",
+        "on",
+        "onFinished",
+        "onMark",
+        "onRepeat",
+        "onScriptFinished",
+        "onStarted",
+        "onUntilFired",
+        "onYoyo",
+        "otherwise",
+        "pauseIt",
+        "pauseSchedule",
+        "physics",
+        "playScript",
+        "registerAnimatedValue",
+        "removeAnimationHelper",
+        "removeCollider",
+        "removeHandler",
+        "removeParticleEmitter",
+        "removePhysicsBody",
+        "repeat",
+        "resizeBy",
+        "resizeTo",
+        "restartIt",
+        "resumeIt",
+        "resumeSchedule",
+        "rotateBy",
+        "rotateTo",
+        "series",
+        "setCenterOffset",
+        "setFlipX",
+        "setFlipY",
+        "setGrowing",
+        "setHeight",
+        "setLifetime",
+        "setLocation",
+        "setMovement",
+        "setOpacity",
+        "setRotation",
+        "setScale",
+        "setSize",
+        "setSpin",
+        "setStretching",
+        "setTrail",
+        "setWidth",
+        "setupCollider",
+        "setupParticleEmitter",
+        "setupPhysicsBody",
+        "slowDown",
+        "speedUp",
+        "stagger",
+        "stopGrowing",
+        "stopIt",
+        "stopMovement",
+        "stopSpinning",
+        "stopStretching",
+        "stretch",
+        "triggerEvent",
+        "unblockEvent",
+        "unregisterAnimatedValue",
+        "until",
+        "wait",
+        "when",
+        "yoyo"
+      ]
+    },
+    "ParticleEmitter": {
+      "members": [
+        "ParticleEmitter",
+        "addAnimationHelper",
+        "andAlso",
+        "andThen",
+        "animateValueBy",
+        "animateValueTo",
+        "batch",
+        "cancelSchedule",
+        "changeCenterOffsetBy",
+        "changeCenterOffsetTo",
+        "changeGrowingBy",
+        "changeGrowingTo",
+        "changeMovementBy",
+        "changeMovementTo",
+        "changeScaleBy",
+        "changeScaleTo",
+        "changeSpinBy",
+        "changeSpinTo",
+        "changeStretchingBy",
+        "changeStretchingTo",
+        "clearAnimationHelpers",
+        "defineScript",
+        "deleteScript",
+        "diminish",
+        "emit",
+        "endBatch",
+        "endOtherwise",
+        "endSeries",
+        "endWhen",
+        "flipX",
+        "flipY",
+        "getBoundingBox",
+        "getCenterOffset",
+        "getEmissionRate",
+        "getHeight",
+        "getLayer",
+        "getLocation",
+        "getMaxParticleSpeed",
+        "getMinParticleSpeed",
+        "getMovement",
+        "getParticle",
+        "getRotatedBounds",
+        "getRotation",
+        "getScale",
+        "getSeed",
+        "getSize",
+        "getSpin",
+        "getSpread",
+        "getStretching",
+        "getVelocityInheritance",
+        "getWidth",
+        "grow",
+        "hasParticleTemplate",
+        "hasScheduledAnimations",
+        "increase",
+        "isEmitting",
+        "isFlippedX",
+        "isFlippedY",
+        "isSchedulePaused",
+        "jumpToMark",
+        "mark",
+        "moveBy",
+        "moveTo",
+        "on",
+        "onFinished",
+        "onMark",
+        "onRepeat",
+        "onScriptFinished",
+        "onStarted",
+        "onUntilFired",
+        "onYoyo",
+        "otherwise",
+        "pauseIt",
+        "pauseSchedule",
+        "playScript",
+        "registerAnimatedValue",
+        "removeAnimationHelper",
+        "repeat",
+        "resizeBy",
+        "resizeTo",
+        "restartIt",
+        "resumeIt",
+        "resumeSchedule",
+        "rotateBy",
+        "rotateTo",
+        "series",
+        "setCenterOffset",
+        "setEmissionRate",
+        "setFlipX",
+        "setFlipY",
+        "setGrowing",
+        "setHeight",
+        "setLocation",
+        "setMovement",
+        "setParticleSpeed",
+        "setParticleTemplate",
+        "setRotation",
+        "setScale",
+        "setSeed",
+        "setSize",
+        "setSpin",
+        "setSpread",
+        "setStretching",
+        "setVelocityInheritance",
+        "setWidth",
+        "slowDown",
+        "speedUp",
+        "stagger",
+        "startEmitting",
+        "stopEmitting",
+        "stopGrowing",
+        "stopIt",
+        "stopMovement",
+        "stopSpinning",
+        "stopStretching",
+        "stretch",
+        "triggerEvent",
+        "unregisterAnimatedValue",
+        "until",
+        "wait",
+        "when",
+        "yoyo"
+      ]
+    },
+    "PhysicsBody": {
+      "members": [
+        "NoPhysics",
+        "addContinuousForce",
+        "addContinuousTorque",
+        "applyAngularImpulse",
+        "applyForce",
+        "applyImpulse",
+        "applyTorque",
+        "clearDrive",
+        "createJoint",
+        "disconnect",
+        "getAngularDamping",
+        "getAngularMomentum",
+        "getAngularVelocity",
+        "getBreakAngularSpeed",
+        "getBreakAngularSpeedReference",
+        "getDriveState",
+        "getFriction",
+        "getJoint",
+        "getJointCount",
+        "getLinearDamping",
+        "getMass",
+        "getMode",
+        "getMomentOfInertia",
+        "getMovementDirectionInRadians",
+        "getRestitution",
+        "getSolver",
+        "getSpeed",
+        "getState",
+        "getVelocity",
+        "isAttached",
+        "isDriveEnabled",
+        "isPresent",
+        "removeForce",
+        "setAngularDamping",
+        "setAngularVelocity",
+        "setBreakAngularSpeed",
+        "setDriveTarget",
+        "setFriction",
+        "setLinearDamping",
+        "setMass",
+        "setMode",
+        "setMomentOfInertia",
+        "setRestitution",
+        "setSpeed",
+        "setVelocity",
+        "setVelocityInRadians",
+        "stopAllForces",
+        "stopMoving",
+        "stopSpinning",
+        "teleport"
+      ]
+    },
+    "PhysicsScript": {
+      "members": [
+        "addContinuousForce",
+        "addContinuousTorque",
+        "andThen",
+        "applyAngularImpulse",
+        "applyForce",
+        "applyImpulse",
+        "applyTorque",
+        "batch",
+        "clearDrive",
+        "endBatch",
+        "endScript",
+        "endSeries",
+        "repeat",
+        "series",
+        "setAngularDamping",
+        "setAngularVelocity",
+        "setBreakAngularSpeed",
+        "setDriveTarget",
+        "setFriction",
+        "setLinearDamping",
+        "setMass",
+        "setMode",
+        "setMomentOfInertia",
+        "setRestitution",
+        "setSpeed",
+        "setVelocity",
+        "setVelocityInRadians",
+        "stopAllForces",
+        "stopMoving",
+        "stopSpinning",
+        "teleport",
+        "wait"
+      ]
+    },
+    "PivotMotionAttributes": {
+      "members": [
+        "PivotMotionAttributes",
+        "clearLimits",
+        "clone",
+        "disableMotor",
+        "disableRatchet",
+        "disableSpring",
+        "getDamping",
+        "getFriction",
+        "getMaxEffort",
+        "getMaximum",
+        "getMinimum",
+        "getMotorEffort",
+        "getMotorSpeed",
+        "getPosition",
+        "getRatchetPhase",
+        "getRatchetStep",
+        "getRestPosition",
+        "getStiffness",
+        "setDamping",
+        "setFriction",
+        "setLimits",
+        "setMaxEffort",
+        "setMotor",
+        "setPosition",
+        "setRatchet",
+        "setSpring"
+      ]
+    },
+    "Point": {
+      "members": [
+        "Point",
+        "add",
+        "assign",
+        "distance",
+        "div",
+        "dividedby",
+        "equals",
+        "minus",
+        "mul",
+        "notEquals",
+        "offset",
+        "plus",
+        "sub",
+        "times",
+        "vector",
+        "x",
+        "y"
+      ]
+    },
+    "Polygon": {
+      "members": [
+        "Polygon",
+        "addPoint",
+        "addSpline",
+        "center",
+        "centerPoint",
+        "clearPoints",
+        "contains",
+        "empty",
+        "equals",
+        "getBounds",
+        "getPoint",
+        "getPointCount",
+        "horzScale",
+        "insertPoint",
+        "intersection",
+        "move",
+        "moveDown",
+        "moveLeft",
+        "moveRight",
+        "moveTo",
+        "moveUp",
+        "moveXTo",
+        "moveYTo",
+        "removePoint",
+        "rotate",
+        "rotateAround",
+        "scale",
+        "scaleAround",
+        "setPoint",
+        "unionWith",
+        "vertScale"
+      ]
+    },
+    "Quad": {
+      "members": [
+        "Quad",
+        "centerPoint",
+        "contains",
+        "equals",
+        "getBounds",
+        "moveDown",
+        "moveLeft",
+        "moveRight",
+        "moveUp",
+        "notEquals",
+        "points",
+        "rotate"
+      ]
+    },
+    "Rect": {
+      "members": [
+        "Rect",
+        "add",
+        "assign",
+        "bottom",
+        "center",
+        "centerPoint",
+        "contains",
+        "div",
+        "dividedby",
+        "empty",
+        "equals",
+        "grow",
+        "height",
+        "horzGrow",
+        "horzScale",
+        "horzShrink",
+        "intersection",
+        "left",
+        "leftBottom",
+        "leftTop",
+        "minus",
+        "moveDown",
+        "moveLeft",
+        "moveRight",
+        "moveTo",
+        "moveUp",
+        "moveXTo",
+        "moveYTo",
+        "mul",
+        "notEquals",
+        "overlaps",
+        "plus",
+        "right",
+        "rightBottom",
+        "rightTop",
+        "round",
+        "scale",
+        "setHeight",
+        "setSize",
+        "setWidth",
+        "shrink",
+        "sub",
+        "times",
+        "toQuad",
+        "top",
+        "unionWith",
+        "vertGrow",
+        "vertScale",
+        "vertShrink",
+        "width",
+        "x1",
+        "x2",
+        "y1",
+        "y2"
+      ]
+    },
+    "ResourceManager": {
+      "members": [
+        "closeResourceFile",
+        "getImage",
+        "getImageStrip",
+        "getLanguage",
+        "getResource",
+        "getResourcePaths",
+        "getResourceSize",
+        "getString",
+        "openResourceFile",
+        "setLanguage"
+      ]
+    },
+    "RotatedRect": {
+      "members": [
+        "RotatedRect",
+        "add",
+        "assign",
+        "bottom",
+        "center",
+        "centerOffset",
+        "centerPoint",
+        "contains",
+        "div",
+        "dividedby",
+        "empty",
+        "equals",
+        "getQuad",
+        "grow",
+        "height",
+        "horzGrow",
+        "horzScale",
+        "horzShrink",
+        "intersection",
+        "left",
+        "leftBottom",
+        "leftTop",
+        "minus",
+        "moveDown",
+        "moveLeft",
+        "moveRight",
+        "moveTo",
+        "moveUp",
+        "moveXTo",
+        "moveYTo",
+        "mul",
+        "notEquals",
+        "overlaps",
+        "plus",
+        "radians",
+        "right",
+        "rightBottom",
+        "rightTop",
+        "rotate",
+        "round",
+        "scale",
+        "setCenterOffset",
+        "setHeight",
+        "setRotation",
+        "setSize",
+        "setWidth",
+        "shrink",
+        "sub",
+        "times",
+        "toQuad",
+        "top",
+        "unionWith",
+        "vertGrow",
+        "vertScale",
+        "vertShrink",
+        "width",
+        "x1",
+        "x2",
+        "y1",
+        "y2"
+      ]
+    },
+    "Scene": {
+      "members": [
+        "Scene",
+        "addAnimated",
+        "addHandler",
+        "addLayer",
+        "addLayerGroup",
+        "advance",
+        "blockEvent",
+        "cancelAllTimers",
+        "cancelTimer",
+        "clear",
+        "createLayerGroup",
+        "createSpriteLayer",
+        "delayTimer",
+        "dispose",
+        "disposeLayer",
+        "disposeLayerGroup",
+        "exportAudioSettings",
+        "getCamera",
+        "getDroppedTime",
+        "getFixedStep",
+        "getHoverEnabled",
+        "getInterpolationAlpha",
+        "getLayer",
+        "getLayerCount",
+        "getLayerEntry",
+        "getLayerEntryCount",
+        "getLayerGroup",
+        "getPhysicsSolverBudget",
+        "getSimulationTime",
+        "getTick",
+        "getTimeScale",
+        "getWhenTimerFiresNext",
+        "importAudioSettings",
+        "isDisposed",
+        "isInputEnabled",
+        "isInterpolationEnabled",
+        "isManual",
+        "isPaused",
+        "isTimerPaused",
+        "moveLayerGroup",
+        "nearestPoint",
+        "on",
+        "onInterval",
+        "onTimeout",
+        "overlapBox",
+        "overlapCapsule",
+        "overlapCircle",
+        "overlapPoint",
+        "pause",
+        "pauseTimer",
+        "raycast",
+        "removeAnimated",
+        "removeHandler",
+        "removeLayer",
+        "removeLayerGroup",
+        "resetAudioMotionHistory",
+        "resume",
+        "setAudioDistances",
+        "setAudioDoppler",
+        "setAudioListener",
+        "setAudioOrientation",
+        "setAudioScale",
+        "setAudioStereoListeners",
+        "setCamera",
+        "setFixedStep",
+        "setHoverEnabled",
+        "setInputEnabled",
+        "setInterpolation",
+        "setManual",
+        "setPhysicsSolverBudget",
+        "setTimeScale",
+        "startTimer",
+        "subscribe",
+        "sweepCircle",
+        "unblockEvent",
+        "unpauseTimer"
+      ]
+    },
+    "Serializer": {
+      "members": [
+        "Serializer",
+        "getDataPtr",
+        "getDataSize",
+        "getResourceMode",
+        "serialize_1",
+        "serialize_1u",
+        "serialize_2",
+        "serialize_2u",
+        "serialize_3u",
+        "serialize_4",
+        "serialize_4u",
+        "serialize_8",
+        "serialize_8u",
+        "serialize_bool",
+        "serialize_color",
+        "serialize_d",
+        "serialize_f",
+        "serialize_mem",
+        "serialize_obj",
+        "serialize_offset",
+        "serialize_point",
+        "serialize_quad",
+        "serialize_rect",
+        "serialize_ref",
+        "serialize_rotr",
+        "serialize_str",
+        "serialize_uint",
+        "serialize_vector",
+        "setResourceMode",
+        "sizeof_1",
+        "sizeof_1u",
+        "sizeof_2",
+        "sizeof_2u",
+        "sizeof_3u",
+        "sizeof_4",
+        "sizeof_4u",
+        "sizeof_8",
+        "sizeof_8u",
+        "sizeof_bool",
+        "sizeof_color",
+        "sizeof_d",
+        "sizeof_f",
+        "sizeof_mem",
+        "sizeof_obj",
+        "sizeof_offset",
+        "sizeof_point",
+        "sizeof_quad",
+        "sizeof_rect",
+        "sizeof_ref",
+        "sizeof_rotr",
+        "sizeof_str",
+        "sizeof_uint",
+        "sizeof_vector"
+      ]
+    },
+    "SlideAttributes": {
+      "members": [
+        "SlideAttributes",
+        "clearLimits",
+        "clone",
+        "disableMotor",
+        "disableRatchet",
+        "disableSpring",
+        "getDamping",
+        "getFriction",
+        "getMaxEffort",
+        "getMaximum",
+        "getMinimum",
+        "getMotorEffort",
+        "getMotorSpeed",
+        "getPosition",
+        "getRatchetPhase",
+        "getRatchetStep",
+        "getRestPosition",
+        "getStiffness",
+        "setDamping",
+        "setFriction",
+        "setLimits",
+        "setMaxEffort",
+        "setMotor",
+        "setPosition",
+        "setRatchet",
+        "setSpring"
+      ]
+    },
+    "Spline": {
+      "members": [
+        "Spline",
+        "addPoint",
+        "addSegment",
+        "getBounds",
+        "getFirstOrder",
+        "getMaxU",
+        "getPoint",
+        "getPointCount",
+        "getSecondOrder",
+        "setPoint"
+      ]
+    },
+    "Sprite": {
+      "members": [
+        "Sprite",
+        "activateSubEntity",
+        "addAnimationDrawable",
+        "addAnimationHelper",
+        "addAnimationModifier",
+        "addFramesImage",
+        "addHandler",
+        "andAlso",
+        "andThen",
+        "animateValueBy",
+        "animateValueTo",
+        "applyCharacterMap",
+        "areSpriterEventsEnabled",
+        "attachRigPhysicsPart",
+        "attachSprite",
+        "batch",
+        "blendToAnimation",
+        "blockEvent",
+        "cancelSchedule",
+        "changeCenterOffsetBy",
+        "changeCenterOffsetTo",
+        "changeFramesImage",
+        "changeGrowingBy",
+        "changeGrowingTo",
+        "changeMovementBy",
+        "changeMovementTo",
+        "changeScaleBy",
+        "changeScaleTo",
+        "changeSpinBy",
+        "changeSpinTo",
+        "changeStretchingBy",
+        "changeStretchingTo",
+        "clear",
+        "clearAnimationBoneTransforms",
+        "clearAnimationDrawables",
+        "clearAnimationHelpers",
+        "clearAnimationModifiers",
+        "clearParts",
+        "clearRigPhysicsRoot",
+        "collider",
+        "createBone",
+        "createIK",
+        "createPart",
+        "createRig",
+        "createRigAsset",
+        "defineScript",
+        "deleteScript",
+        "deserialize",
+        "detachRigPhysicsPart",
+        "detachSprite",
+        "diminish",
+        "disableAnimationPose",
+        "enableAnimationPose",
+        "enableSpriterEvents",
+        "endBatch",
+        "endOtherwise",
+        "endSeries",
+        "endWhen",
+        "fadeIn",
+        "fadeOut",
+        "fadeTo",
+        "findPart",
+        "flipX",
+        "flipY",
+        "getAnimationBoneNames",
+        "getAnimationBoneTransform",
+        "getAnimationDebugDraw",
+        "getAnimationDrawBounds",
+        "getAnimationDrawableError",
+        "getAnimationModifierError",
+        "getAnimationPose",
+        "getAnimationProgress",
+        "getAnimationRigError",
+        "getAnimationSource",
+        "getAnimationTransitionProgress",
+        "getAppliedCharacterMaps",
+        "getAttachPoint",
+        "getAttachedSprite",
+        "getAttachmentPart",
+        "getBlendProgress",
+        "getBone",
+        "getBoundingBox",
+        "getCameraFacing",
+        "getCenterOffset",
+        "getCurrentFrame",
+        "getFrameCenterOffset",
+        "getFrameCount",
+        "getFrameRotatedBounds",
+        "getHeight",
+        "getIKControllers",
+        "getLayer",
+        "getLocation",
+        "getMovement",
+        "getMyClassTag",
+        "getOpacity",
+        "getPart",
+        "getPartCount",
+        "getPartNames",
+        "getRigObjectNames",
+        "getRigObjectTransform",
+        "getRigPhysicsDriveSettings",
+        "getRigPhysicsMode",
+        "getRigPhysicsRoot",
+        "getRigPhysicsRootMode",
+        "getRigPhysicsSetupWarnings",
+        "getRotatedBounds",
+        "getRotation",
+        "getScale",
+        "getSerializedSize",
+        "getSize",
+        "getSpin",
+        "getSpriterCollisionBox",
+        "getSpriterCollisionBoxCount",
+        "getSpriterCollisionBoxName",
+        "getStretching",
+        "getWantsAnimEndEvents",
+        "getWantsAnimLoopEvents",
+        "getWantsCollideWallEvents",
+        "getWidth",
+        "getZOrder",
+        "grow",
+        "hasAnimation",
+        "hasAttachPoint",
+        "hasProceduralRig",
+        "hasRigPhysics",
+        "hasScheduledAnimations",
+        "increase",
+        "isAnimationDrawingSupported",
+        "isAnimationPaused",
+        "isAnimationPlaying",
+        "isAnimationPoseEnabled",
+        "isAnimationTransitioning",
+        "isBehind",
+        "isBlending",
+        "isFlippedX",
+        "isFlippedY",
+        "isRigPhysicsPartAttached",
+        "isSchedulePaused",
+        "isSpriterCollisionActive",
+        "jumpToMark",
+        "mark",
+        "moveBehind",
+        "moveBy",
+        "moveInFrontOf",
+        "moveTo",
+        "moveToBack",
+        "moveToFront",
+        "offsetFrameCenters",
+        "on",
+        "onAnimationBlendComplete",
+        "onAnimationEnd",
+        "onAnimationLoop",
+        "onCollideSprite",
+        "onCollideWall",
+        "onExitLayer",
+        "onFadeComplete",
+        "onFadeInComplete",
+        "onFadeOutComplete",
+        "onFinished",
+        "onIKTargetObstructed",
+        "onIKTargetReached",
+        "onMark",
+        "onMouseClick",
+        "onMouseDown",
+        "onMouseEnter",
+        "onMouseLeave",
+        "onMouseMove",
+        "onMouseUp",
+        "onOffscreen",
+        "onOnscreen",
+        "onRepeat",
+        "onRigPhysicsRecoveryComplete",
+        "onScriptFinished",
+        "onStarted",
+        "onUntilFired",
+        "onYoyo",
+        "otherwise",
+        "pauseAnimation",
+        "pauseIt",
+        "pauseSchedule",
+        "physics",
+        "playScript",
+        "registerAnimatedValue",
+        "removeAllCharacterMaps",
+        "removeAnimationDrawable",
+        "removeAnimationHelper",
+        "removeAnimationModifier",
+        "removeBone",
+        "removeCharacterMap",
+        "removeCollider",
+        "removeHandler",
+        "removePart",
+        "removePhysicsBody",
+        "removeRig",
+        "removeRigPhysics",
+        "repeat",
+        "resizeBy",
+        "resizeTo",
+        "restartIt",
+        "resumeAnimation",
+        "resumeIt",
+        "resumeSchedule",
+        "rig",
+        "rotateBy",
+        "rotateTo",
+        "sampleAnimationPose",
+        "seekAnimation",
+        "serialize",
+        "series",
+        "setAnimationBoneTransform",
+        "setAnimationDebugDraw",
+        "setAnimationDrawableEnabled",
+        "setAnimationSource",
+        "setBoneDefinition",
+        "setCameraFacing",
+        "setCenterOffset",
+        "setFlipX",
+        "setFlipY",
+        "setFrame",
+        "setFrameCollisionMask",
+        "setGrowing",
+        "setHeight",
+        "setLocation",
+        "setMovement",
+        "setOpacity",
+        "setRigPhysicsDriveSettings",
+        "setRigPhysicsMode",
+        "setRigPhysicsRoot",
+        "setRigPhysicsRootMode",
+        "setRotation",
+        "setScale",
+        "setSize",
+        "setSpin",
+        "setStretching",
+        "setWantsAnimEndEvents",
+        "setWantsAnimLoopEvents",
+        "setWantsCollideWallEvents",
+        "setWidth",
+        "setupAnimationCollider",
+        "setupCollider",
+        "setupFrameCollider",
+        "setupPhysicsBody",
+        "setupRig",
+        "setupRigPhysics",
+        "slowDown",
+        "speedUp",
+        "stagger",
+        "startAnimation",
+        "startFrameAnimation",
+        "stopAnimation",
+        "stopFrameAnimation",
+        "stopGrowing",
+        "stopIt",
+        "stopMovement",
+        "stopSpinning",
+        "stopStretching",
+        "stretch",
+        "transferPart",
+        "transitionToAnimation",
+        "triggerEvent",
+        "unblockEvent",
+        "unregisterAnimatedValue",
+        "until",
+        "wait",
+        "when",
+        "yoyo"
+      ]
+    },
+    "SpriteLayer": {
+      "members": [
+        "addHandler",
+        "addParticle",
+        "addSprite",
+        "applyCharacterMapToAll",
+        "blockEvent",
+        "clear",
+        "clearGrid",
+        "clearGridCell",
+        "configureHexGrid",
+        "configureTileGrid",
+        "createParticle",
+        "createParticleEmitter",
+        "createSprite",
+        "createSpriteFromSpriterEntity",
+        "createSpriteFromSpriterFile",
+        "createTroupe",
+        "defineGridSheet",
+        "deserialize",
+        "disableCollisions",
+        "disableCollisionsWithLayer",
+        "enableCollisions",
+        "enableCollisionsWithLayer",
+        "enableSpriterEvents",
+        "fadeIn",
+        "fadeOut",
+        "findSprite",
+        "getCamera",
+        "getEffectiveCamera",
+        "getGridCell",
+        "getGridCoveredCount",
+        "getGridDrawnCount",
+        "getMaxParticles",
+        "getMyClassTag",
+        "getNthParticle",
+        "getNthSprite",
+        "getParticleCount",
+        "getParticleTrailCount",
+        "getQueryBits",
+        "getSerializedSize",
+        "getSpriteZOrder",
+        "getWorldBounds",
+        "getZOrder",
+        "gridToWorld",
+        "hasSprite",
+        "hide",
+        "isHidden",
+        "isSpriteBehind",
+        "loadGridChunk",
+        "loadGridRegion",
+        "moveBehind",
+        "moveInFrontOf",
+        "moveToBack",
+        "moveToFront",
+        "on",
+        "onAnimationComplete",
+        "onAnimationEnd",
+        "onAnimationLoop",
+        "onAnimationStart",
+        "onCollideSprite",
+        "onCollideWall",
+        "onDrawPortComplete",
+        "onErasePort",
+        "onExitLayer",
+        "onFadeComplete",
+        "onFadeInComplete",
+        "onFadeOutComplete",
+        "onLayerFadeInComplete",
+        "onLayerFadeOutComplete",
+        "onMouseClick",
+        "onMouseDown",
+        "onMouseEnter",
+        "onMouseLeave",
+        "onMouseMove",
+        "onMouseUp",
+        "onOffscreen",
+        "onOnscreen",
+        "onPostAnimateLayer",
+        "onPostDrawLayer",
+        "onPreAnimateLayer",
+        "onPreDrawLayer",
+        "removeAllParticleEmitters",
+        "removeAllParticles",
+        "removeAllSprites",
+        "removeCharacterMapFromAll",
+        "removeHandler",
+        "removeParticle",
+        "removeParticleEmitter",
+        "removeSprite",
+        "serialize",
+        "setCamera",
+        "setCameraParallax",
+        "setDamping",
+        "setDrawTileCallback",
+        "setGravity",
+        "setGridAnimation",
+        "setGridCallbackPadding",
+        "setGridCell",
+        "setGridIndexShift",
+        "setGridOrigin",
+        "setMaxParticles",
+        "setPostDrawTileCallback",
+        "setQueryBits",
+        "setSerializationFlags",
+        "setStaticLayer",
+        "setUseChipmunkPhysics",
+        "setWorldBounds",
+        "show",
+        "startAnimations",
+        "stopAnimations",
+        "unblockEvent",
+        "worldToGrid"
+      ]
+    },
+    "TileLayer": {
+      "members": [
+        "addHandler",
+        "addParticle",
+        "addSprite",
+        "blockEvent",
+        "checkCollision",
+        "clear",
+        "clearGrid",
+        "clearGridCell",
+        "configureHexGrid",
+        "configureTileGrid",
+        "createParticle",
+        "createParticleEmitter",
+        "createSprite",
+        "defineGridSheet",
+        "defineTileSet",
+        "disableCollisions",
+        "disableCollisionsWithLayer",
+        "enableCollisions",
+        "enableCollisionsWithLayer",
+        "fadeIn",
+        "fadeOut",
+        "findSprite",
+        "getCamera",
+        "getEffectiveCamera",
+        "getGridCell",
+        "getGridCoveredCount",
+        "getGridDrawnCount",
+        "getMapData",
+        "getMaxParticles",
+        "getNthParticle",
+        "getNthSprite",
+        "getParticleCount",
+        "getParticleTrailCount",
+        "getQueryBits",
+        "getSpriteZOrder",
+        "getTileSetImage",
+        "getTileSize",
+        "getTileTypeAndFacingAt",
+        "getTileTypeAt",
+        "getWorldBounds",
+        "getWorldSize",
+        "getZOrder",
+        "gridToWorld",
+        "hasSprite",
+        "hide",
+        "isHidden",
+        "isSpriteBehind",
+        "loadGridChunk",
+        "loadGridRegion",
+        "loadMapData",
+        "moveBehind",
+        "moveInFrontOf",
+        "moveToBack",
+        "moveToFront",
+        "on",
+        "onAnimationComplete",
+        "onAnimationEnd",
+        "onAnimationLoop",
+        "onAnimationStart",
+        "onCollideSprite",
+        "onCollideWall",
+        "onDrawPortComplete",
+        "onErasePort",
+        "onExitLayer",
+        "onFadeComplete",
+        "onFadeInComplete",
+        "onFadeOutComplete",
+        "onLayerFadeInComplete",
+        "onLayerFadeOutComplete",
+        "onMouseClick",
+        "onMouseDown",
+        "onMouseEnter",
+        "onMouseLeave",
+        "onMouseMove",
+        "onMouseUp",
+        "onOffscreen",
+        "onOnscreen",
+        "onPostAnimateLayer",
+        "onPostDrawLayer",
+        "onPreAnimateLayer",
+        "onPreDrawLayer",
+        "removeAllParticleEmitters",
+        "removeAllParticles",
+        "removeAllSprites",
+        "removeHandler",
+        "removeParticle",
+        "removeParticleEmitter",
+        "removeSprite",
+        "setCamera",
+        "setCameraParallax",
+        "setDamping",
+        "setDrawTileCallback",
+        "setGravity",
+        "setGridAnimation",
+        "setGridCallbackPadding",
+        "setGridCell",
+        "setGridIndexShift",
+        "setGridOrigin",
+        "setMaxParticles",
+        "setPostDrawTileCallback",
+        "setQueryBits",
+        "setSerializationFlags",
+        "setStaticLayer",
+        "setTileTypeAt",
+        "setUseChipmunkPhysics",
+        "setWorldBounds",
+        "setWorldSize",
+        "show",
+        "startAnimations",
+        "stopAnimations",
+        "unblockEvent",
+        "worldToGrid"
+      ]
+    },
+    "TimerManager": {
+      "members": [
+        "addHandler",
+        "blockEvent",
+        "cancelAllTimers",
+        "cancelTimer",
+        "clear",
+        "delayTimer",
+        "delayTimerUntil",
+        "getMilliseconds",
+        "getWhenTimerFiresNext",
+        "isPaused",
+        "isTimerPaused",
+        "onInterval",
+        "onTimeout",
+        "pause",
+        "pauseTimer",
+        "removeHandler",
+        "startTimer",
+        "unblockEvent",
+        "unpause",
+        "unpauseTimer"
+      ]
+    },
+    "Troupe": {
+      "members": [
+        "add",
+        "addAnimationHelper",
+        "ambientLight",
+        "andAlso",
+        "andThen",
+        "animateValueBy",
+        "animateValueTo",
+        "applyTwistTorque",
+        "batch",
+        "blendMode",
+        "breakTrail",
+        "cancelSchedule",
+        "changeAmbientLight",
+        "changeCenterOffsetBy",
+        "changeCenterOffsetTo",
+        "changeFillColor",
+        "changeFillGradient",
+        "changeFillOpacity",
+        "changeFillRadialGradient",
+        "changeFrames",
+        "changeGrowingBy",
+        "changeGrowingTo",
+        "changeLightOffset",
+        "changeLineColor",
+        "changeLineOpacity",
+        "changeLineThickness",
+        "changeMovementBy",
+        "changeMovementTo",
+        "changePan",
+        "changePitch",
+        "changePolarOffset",
+        "changeRoundedCorners",
+        "changeScaleBy",
+        "changeScaleTo",
+        "changeSkew",
+        "changeSphereRotation",
+        "changeSpinBy",
+        "changeSpinTo",
+        "changeStretchingBy",
+        "changeStretchingTo",
+        "changeSubsection",
+        "changeTextSize",
+        "changeTransform",
+        "clear",
+        "clearAnimationHelpers",
+        "clearContent",
+        "clearTarget",
+        "clearTrail",
+        "clipOverflow",
+        "contains",
+        "defineScript",
+        "deleteScript",
+        "diminish",
+        "endBatch",
+        "endOtherwise",
+        "endSeries",
+        "endWhen",
+        "fadeBy",
+        "fadeIn",
+        "fadeOut",
+        "fadeTo",
+        "fillColor",
+        "fillGradient",
+        "fillOpacity",
+        "fillRadialGradient",
+        "fitType",
+        "flash",
+        "flipX",
+        "flipY",
+        "frame",
+        "getBoundingBox",
+        "getCenterOffset",
+        "getHeight",
+        "getLayer",
+        "getLocation",
+        "getMemberCount",
+        "getMovement",
+        "getNthMember",
+        "getRotatedBounds",
+        "getRotation",
+        "getScale",
+        "getSize",
+        "getSpin",
+        "getStretching",
+        "getWidth",
+        "grow",
+        "hasScheduledAnimations",
+        "hide",
+        "increase",
+        "isFlippedX",
+        "isFlippedY",
+        "isSchedulePaused",
+        "jumpToMark",
+        "lightOffset",
+        "lineColor",
+        "lineOpacity",
+        "lineStyle",
+        "lineThickness",
+        "mark",
+        "moveBehind",
+        "moveBy",
+        "moveInFrontOf",
+        "moveTo",
+        "moveToBack",
+        "moveToFront",
+        "on",
+        "onFinished",
+        "onMark",
+        "onRepeat",
+        "onScriptFinished",
+        "onStarted",
+        "onUntilFired",
+        "onYoyo",
+        "otherwise",
+        "pause",
+        "pauseIt",
+        "pauseSchedule",
+        "playScript",
+        "polarOffset",
+        "registerAnimatedValue",
+        "remove",
+        "removeAnimationHelper",
+        "repeat",
+        "resizeBy",
+        "resizeTo",
+        "restartIt",
+        "resume",
+        "resumeIt",
+        "resumeSchedule",
+        "rotateBy",
+        "rotateTo",
+        "roundedCorners",
+        "series",
+        "setCenterOffset",
+        "setDrawing",
+        "setFlipX",
+        "setFlipY",
+        "setFrame",
+        "setGrowing",
+        "setHeight",
+        "setImage",
+        "setLayer",
+        "setLifetime",
+        "setLocation",
+        "setLooping",
+        "setMovement",
+        "setMute",
+        "setOpacity",
+        "setPan",
+        "setPitch",
+        "setPlaybackRange",
+        "setRotation",
+        "setScale",
+        "setSize",
+        "setSpin",
+        "setStretching",
+        "setTrail",
+        "setVolume",
+        "setWidth",
+        "setZoom",
+        "show",
+        "skip",
+        "skipTo",
+        "slowDown",
+        "speedUp",
+        "sphereRotation",
+        "stagger",
+        "start",
+        "startEmitting",
+        "stop",
+        "stopEmitting",
+        "stopGrowing",
+        "stopIt",
+        "stopMovement",
+        "stopSpinning",
+        "stopStretching",
+        "stretch",
+        "subsection",
+        "textSize",
+        "textStyle",
+        "texture",
+        "transform",
+        "translation",
+        "triggerEvent",
+        "twistBy",
+        "twistTo",
+        "unregisterAnimatedValue",
+        "until",
+        "wait",
+        "when",
+        "yoyo",
+        "zoom",
+        "zoomTo"
+      ]
+    },
+    "Vector": {
+      "members": [
+        "Vector",
+        "add",
+        "assign",
+        "div",
+        "dividedby",
+        "dotProduct",
+        "equals",
+        "minus",
+        "mul",
+        "normal",
+        "notEquals",
+        "plus",
+        "projection",
+        "sub",
+        "times",
+        "unit",
+        "vector",
+        "vectorAngle",
+        "vectorLength",
+        "x",
+        "y"
+      ]
+    }
+  }
+}

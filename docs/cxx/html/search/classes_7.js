@@ -1,13 +1,6 @@
 var searchData=
 [
-  ['ianimationhelper_0',['IAnimationHelper',['../classpdg_1_1_i_animation_helper.html',1,'pdg']]],
-  ['ideserializer_1',['IDeserializer',['../classpdg_1_1_i_deserializer.html',1,'pdg']]],
-  ['ieventhandler_2',['IEventHandler',['../classpdg_1_1_i_event_handler.html',1,'pdg']]],
-  ['image_3',['Image',['../classpdg_1_1_image.html',1,'pdg']]],
-  ['imagestrip_4',['ImageStrip',['../classpdg_1_1_image_strip.html',1,'pdg']]],
-  ['initializer_5',['Initializer',['../classpdg_1_1_initializer.html',1,'pdg']]],
-  ['internet_6',['Internet',['../classpdg_1_1_internet.html',1,'pdg']]],
-  ['iserializable_7',['ISerializable',['../classpdg_1_1_i_serializable.html',1,'pdg']]],
-  ['iserializer_8',['ISerializer',['../classpdg_1_1_i_serializer.html',1,'pdg']]],
-  ['ispritedrawhelper_9',['ISpriteDrawHelper',['../classpdg_1_1_i_sprite_draw_helper.html',1,'pdg']]]
+  ['hexcoord_0',['HexCoord',['../structpdg_1_1_hex_coord.html',1,'pdg']]],
+  ['hexlayer_1',['HexLayer',['../classpdg_1_1_hex_layer.html',1,'pdg']]],
+  ['hexlayout_2',['HexLayout',['../structpdg_1_1_hex_layout.html',1,'pdg']]]
 ];

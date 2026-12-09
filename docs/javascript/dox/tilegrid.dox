@@ -1,0 +1,123 @@
+/**
+\page tilegrid Packed tile grids and layer composition
+
+\warning The modern 16-bit TileLayer API, HexLayer, and shared LayerGroup grid composition are experimental and unstable. APIs, rendering behavior, and kit storage formats may change without backward compatibility. The existing byte-based TileLayer API is outside this experimental designation.
+
+Modern grid methods are inherited from SpriteLayer and are available on TileLayer
+and native hex layers returned by createHexLayer(). A configured grid replaces
+legacy TileLayer terrain rendering; its inherited sprites still draw above it.
+Configure a grid before uploading cells or defining a sheet. Reconfiguration
+clears its cells, sheet, animation definitions and callbacks.
+
+\section tilegrid_words Cell words and source sheets
+
+Each occupied cell holds an unsigned 16-bit word. getGridCell(q,r) returns that
+word or -1 for absence. Zero is an occupied cell using sheet slot zero. Coordinates
+are signed integers; hex coordinates are axial q/r. gridToWorld() returns a cell
+center. worldToGrid() returns a Point whose x/y are the corresponding q/r (or
+column/row for square grids), without testing occupancy. Use portToLayerPoint()
+before worldToGrid() for pointer picking, then check getGridCell().
+
+Bits 15 and 14 flip horizontally and vertically. Square bits 13–12 select clockwise
+quarter turns. Hex bits 13–11 select clockwise sixth turns; values 6 and 7 are
+invalid in sheet mode. Flips apply locally before rotation. Default 8x8 sheet
+indexing uses the low six bits; remaining payload bits are application data.
+Square 16x16/32x32/64x64 modes use 8/10/12 index bits and leave 4/2/0 user bits.
+Hex 16x16/32x32 modes leave 3/1 user bits; 64x64 cannot fit and throws.
+setGridIndexShift() relocates the contiguous index field within the payload;
+remaining bits are packed low-to-high into callback userData. Defining a new sheet
+resets the index shift to zero, so set a custom shift after defineGridSheet().
+
+Source width and height are independent powers of two. An NxN sheet must have
+exactly N times the source width/height. Destination square cell dimensions and
+hex radius are separate from source pixels. Sheets retain their image. Define
+animations through setGridAnimation(): little-endian pairs of uint16 source slot
+and uint16 positive duration in milliseconds. Empty bytes remove an animation.
+Playback uses scene time and respects scene pause and layer stopAnimations().
+
+loadGridRegion() takes row-major little-endian words in a Uint8Array. Every supplied
+cell becomes occupied, including word zero. Regions contain at most 1,048,576
+cells; lengths, coordinate bounds and hex rotations are validated before applying
+updates. loadGridChunk() atomically replaces a 32x32 chunk using 128 occupancy bytes
+followed by 2048 little-endian word bytes; its q/r arguments address chunks. An empty
+occupancy mask evicts the chunk. clearGridCell() removes occupancy, and clearGrid() clears all cells.
+
+\section tilegrid_callbacks Drawing callbacks
+
+setPostDrawTileCallback() adds a synchronous callback after each visible base
+cell. setDrawTileCallback() selects sheet-free drawing and forwards all sixteen
+bits without native decoding, including values invalid in sheet mode. Removing
+that callback validates existing words before returning to sheet mode.
+
+Callbacks receive TileDrawContext: word, decoded userData (zero in sheet-free
+mode), q, r, borrowed port and four or six corners already in port coordinates.
+Draw using those corners without applying a camera again. Configure
+setGridCallbackPadding() if artwork extends outside cells; its default is zero
+world units. Grid configuration, cell uploads and callback replacement during a
+draw callback throw. Do not keep the borrowed port past its owning lifetime.
+Promises are not accepted. Callback errors use the runtime's saved error path.
+
+Native sheet rendering batches triangles without per-cell script dispatch.
+Post-draw callbacks break batches and carry an explicit per-cell cost. Coverage
+optimization never suppresses callbacks.
+
+\section tilegrid_groups Composition and ownership
+
+LayerGroup contains ordered leaf layers and belongs to one Scene or is detached.
+Scene.createLayerGroup() creates a scene-owned group; new LayerGroup() creates a
+detached one. A group occupies a contiguous scene draw position, including when
+empty. Different child grid resolutions can share world alignment and a camera:
+large ocean tiles, quarter-side-length coastline tiles, then terrain details.
+The kit templates supply binary terrain transitions for these overlays.
+
+Group.addLayer() adopts a detached/legacy layer or reparents a child within the
+same scene. A layer belongs to one group or directly to a scene. Group.removeLayer()
+detaches one child without destruction. Scene.removeLayerGroup() detaches the
+whole group, preserving children. Dispose operations destroy still-owned layers;
+existing JS wrappers then reject calls. Changes to ownership during traversal
+are rejected; layer disposal uses the engine's deferred cleanup path.
+
+Group camera defaults resolve after an explicit child camera and before the scene
+camera. Scene timing and physics remain shared, with one camera advancement per
+tick. Group visibility and input gates do not overwrite children's local settings.
+Native groups are not nested and do not add another affine transform or render
+surface. Existing scene layer enumeration returns flattened child draw order.
+
+Within a group, fully opaque aligned square cells can suppress completely covered
+lower tile draws, including fine cells covering a coarse cell. Source alpha is
+classified when defining the sheet. Tracked source changes invalidate coverage;
+redefine the sheet after modifications to reclassify its alpha. Live offscreen
+images never prove coverage, and raw pixel-pointer edits require redefinition. Holes, transparent animation frames, unknown
+callbacks/hooks, nonopaque cameras and incompatible transforms retain lower
+rendering. Matching hex footprints also reject fully covered cells using polygon equality;
+mixed layouts/resolutions draw normally until more general containment is implemented. setCoverageEnabled(false) disables the optimization.
+getGridDrawnCount()/getGridCoveredCount() report the last native terrain pass.
+
+\note Native grid snapshots are currently unsupported; persist canonical map
+cells and resource/encoding metadata in the owning kit/model, then rebuild the
+render projection. C++ HexCoord supplies neighbors, distances, rings/ranges,
+lines and offset-coordinate conversions in addition to layer layout helpers.
+
+\par Example
+\code{.js}
+const scene = new pdg.Scene();
+const terrain = scene.createLayerGroup();
+const ocean = pdg.createTileLayer(port);
+ocean.configureTileGrid(128, 128, 8);
+ocean.defineGridSheet(sheet, 32, 32, 8); // 256x256 source image
+terrain.addLayer(ocean);
+ocean.setGridCell(0, 0, 1);
+
+const hex = pdg.createHexLayer(port);
+hex.configureHexGrid(true, 24);
+scene.addLayer(hex);
+hex.setDrawTileCallback(function(info) {
+    const polygon = new pdg.Polygon();
+    info.corners.forEach(function(p) { polygon.addPoint(p); });
+    info.port.drawPolygon(polygon, new pdg.Attributes().fillColor('#80aa60'));
+});
+hex.setGridCell(0, 0, 0xffff); // application-defined payload
+\endcode
+\see \ref kit_tilegrid for transition templates and autotiling, and \ref kit_hexgrid for map storage and native uploads. See \ref game_kits for kit setup and distribution details.
+
+*/

@@ -1,0 +1,9 @@
+<map id="IKSolverInput" name="IKSolverInput">
+<area shape="rect" id="Node000001" title="IKSolverInput." alt="" coords="128,102,228,128"/>
+<area shape="rect" id="Node000002" href="$group___structured_data_types.html#structpdg_1_1_i_k_options" title="IKOptions." alt="" coords="5,5,85,31"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="73,38,125,76,161,101,156,102,121,80,71,43"/>
+<area shape="rect" id="Node000003" href="$group___structured_data_types.html#structpdg_1_1_animation_transform" title="A plain transform record. All six fields must be finite numbers." alt="" coords="109,5,248,31"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="180,45,181,103,176,100,176,48"/>
+<area shape="rect" id="Node000004" href="$group___structured_data_types.html#structpdg_1_1_x_y" title="A plain pair of coordinates accepted by geometry constructors." alt="" coords="272,5,311,31"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="271,41,229,80,197,104,195,99,226,76,266,43"/>
+</map>

@@ -13,7 +13,12 @@
     ],
     "typeRoots": [
       "../../tools/typescript/node_modules/@types"
-    ]
+    ],
+    "paths": {
+      "pdg": [
+        "../../types/index.d.ts"
+      ]
+    }
   },
   "include": [
     "*.ts",

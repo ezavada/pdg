@@ -48,9 +48,13 @@
 #include "pdg_script_bindings.h"
 #endif
 
+#include "pdg/sys/sounddefinition.h"
 namespace pdg {
 
     class Drawing;
+    class AnimatedBase;
+    class Scene;
+    class ElementController;
 
     enum ElementType {
         type_Line = 1,
@@ -64,6 +68,7 @@ namespace pdg {
         type_ImageStrip,
         type_Drawing,  // a drawing can contain other drawings
         type_Text,
+        type_SoundEmitter,
     };
 
     class ElementRef {
@@ -74,6 +79,8 @@ namespace pdg {
      public:
 
         ElementType type() const;
+        /// Canonical borrowed controller, created lazily from current effective attributes.
+        ElementController* getAnimator() const;
 
         // control points vary by element type
         // points are in Drawing's coordinate system
@@ -85,11 +92,14 @@ namespace pdg {
         const char* getText() const;
         /// Copy replacement UTF-8 text without changing layout or styling.
         void setText(const char* text);
+        SoundEmitterDefinition getSoundEmitterDefinition() const;
+        void setSoundEmitterDefinition(const SoundEmitterDefinition& definition);
 
         void getAttributes(Attributes& attrs) const;
-        void setAttributes(const Attributes& attrs);
+        void resetAttributes(const Attributes& attrs);
         /// Use current values from attrs on every replay, bounds query and hit test.
-        /// Shared sources are advanced by the caller. Source destruction freezes its last sample.
+        /// Part attachment supplies a Scene clock; unattached sources use Scene::addAnimated().
+        /// Source destruction freezes its last sample.
         void setLiveAttributes(const Attributes& attrs);
         /// Freeze the current sample and stop following its source.
         void clearLiveAttributes();
@@ -127,6 +137,9 @@ namespace pdg {
       #endif // PDG_COMPILING_FOR_SCRIPT_BINDINGS
     public:
         static Drawing* create();
+        /// @cond INTERNAL
+        static uint64 soundDefinitionRevision();
+        /// @endcond
         // An owning handle to the same editable contents, independent of this wrapper's lifetime.
         virtual std::shared_ptr<Drawing> share() const = 0;
 
@@ -152,6 +165,10 @@ namespace pdg {
         /// Add owned UTF-8 text laid out in a local rectangle using text attributes.
         virtual ElementRef* addText(const char* text, const Rect& rect, const Attributes& attrs) = 0;
 
+        virtual ElementRef* addSoundEmitter(const SoundEmitterDefinition& definition)=0;
+#ifndef PDG_NO_SOUND
+        AnimatedBase* createSoundInstance(Scene* scene=nullptr) const;
+#endif
         virtual ElementRef* addDrawing(const Rect& rect, const Drawing& drawing, const Attributes& attrs) = 0;
 
 		    virtual size_t getElementCount() const = 0;
@@ -164,15 +181,18 @@ namespace pdg {
 		virtual bool empty() const = 0;
         /// @cond INTERNAL
         // Single-image artwork adapter; borrowed image, source pixels and local quad.
+        virtual void collectAnimated(std::vector<AnimatedBase*>& targets) const = 0;
+        virtual void collectSoundEmitters(std::vector<DrawingSoundOccurrence>& result) const=0;
         virtual bool getImageFrame(Image*& image, Rect& pixels, Quad& destination) const { return false; }
         /// @endcond
 
+        glm::mat3 destinationTransform(const Quad& destination) const;
     #ifndef PDG_NO_GUI
         // Replay with parent attributes. Local strokes scale by sqrt(abs(det(transform)));
         // otherwise thickness is in port pixels. Element attributes remain unchanged.
         virtual void drawTransformed(Port* port, const Attributes& parent, bool localStrokes = false) const = 0;
         // Map bounds into a finite affine parallelogram; degenerate source axes retain unit scale.
-        glm::mat3 destinationTransform(const Quad& destination) const;
+
     protected:
         /// @cond INTERNAL
         // Internal replay entry points; applications use Port::drawDrawing().

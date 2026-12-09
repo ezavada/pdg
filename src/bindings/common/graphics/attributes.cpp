@@ -50,12 +50,16 @@ ATTRIBUTES_METHODS_IMPL(Attributes, Attributes)
 Attributes* ExtractAttributes(VALUE_REF value) {
 %#ifdef PDG_USING_JAVASCRIPT_CORE
     JSContextRef ctx = gMainContext;
+    if (JSValueIsObjectOfClass(ctx, value, ElementController_class()))
+        return static_cast<Attributes*>(ElementController_getCppObject(JSValueToObject(ctx,value,nullptr)));
     if (JSValueIsObjectOfClass(ctx, value, AnimatedAttributesBase_class()))
         return static_cast<Attributes*>(AnimatedAttributesBase_getCppObject(JSValueToObject(ctx,value,nullptr)));
     if (JSValueIsObjectOfClass(ctx, value, Attributes_class()))
         return Attributes_getCppObject(JSValueToObject(ctx,value,nullptr));
 %#else
     auto* wrapper = v8script::safe_unwrap_object_wrap_or_prototype(v8::Isolate::GetCurrent(),value);
+    if (auto* element = dynamic_cast<ElementControllerWrap*>(wrapper))
+        return static_cast<Attributes*>(element->getCppObject());
     if (auto* animated = dynamic_cast<AnimatedAttributesBaseWrap*>(wrapper))
         return static_cast<Attributes*>(animated->getCppObject());
     if (auto* attributes = dynamic_cast<AttributesWrap*>(wrapper))

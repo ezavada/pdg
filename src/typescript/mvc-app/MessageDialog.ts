@@ -16,6 +16,7 @@ import { engine } from './engine';
 
 import { Dialog,DialogFlags } from "./Dialog";
 import { View } from "./View";
+import { MessageView } from "./MessageView";
 
 /**
  * MessageDialog view IDs
@@ -322,15 +323,12 @@ class MessageDialog extends Dialog {
 /**
  * MessageView for displaying text in MessageDialog
  */
-class MessageDialogView extends View {
-    message: string;
-    textColor: PDG.Color;
+class MessageDialogView extends MessageView {
 
     constructor(controller: Controller, rect: PDG.Rect, message: string) {
-        super(controller, rect);
-        this.message = message;
-        this.textSize(12);
-        this.textColor = new engine.Color(0.0, 0.0, 0.0, 1.0);
+        super(controller, rect, message);
+        this.setMargins({left: 10, right: 10, top: 10, bottom: 10});
+        this.setTextAlignment(engine.textStyle_Centered);
     }
 
     /**
@@ -343,13 +341,7 @@ class MessageDialogView extends View {
         var backgroundAttrs = new engine.Attributes().fillColor(new engine.Color(1.0, 1.0, 1.0, 1.0));
         port.drawRect(viewArea, this.getDrawingAttributes(backgroundAttrs));
 
-        // Draw message text
-        const textPoint = new engine.Point(
-            viewArea.left + 10,
-            viewArea.top + viewArea.height() / 2 + super.getTextSize() / 2
-        );
-        var textAttrs = new engine.Attributes().textSize(super.getTextSize()).textStyle(engine.textStyle_Centered).fillColor(this.textColor);
-        port.drawText(this.message, textPoint, this.getDrawingAttributes(textAttrs, true));
+        this.drawMessageText();
     }
 
     /**

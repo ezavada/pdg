@@ -1,32 +1,25 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <!-- custom header for pdg js docs -->
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" class="pdg-javascript">
 <head>
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Dust Game Engine: Member List</title>
-<script type="text/javascript" src="jquery.js"></script>
-<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
 <script type="text/javascript" src="cookie.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen_js.css" rel="stylesheet" type="text/css" />
 <link href="editor.css" rel="stylesheet" type="text/css"/>
-<!-- block added for inline editing support -->
-<script type="text/javascript" src="Markdown.Converter.js"></script>
-<script type="text/javascript" src="Markdown.Sanitizer.js"></script>
-<script type="text/javascript" src="Markdown.DoxyConverter.js"></script>
-<script type="text/javascript" src="Markdown.Editor.js"></script>
-<script type="text/javascript" src="Markdown.DoxyEditor.js"></script>
-<!-- end of block added for inline editing support -->
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
-   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust-purple.png" height="56"/></div>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -109,13 +102,29 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <table class="directory">
   <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_event_emitter.html#a1a8637e4144d64c8093ad39412de4a0c">addHandler</a>(IEventHandler inHandler, int inEventType=all_events)</td><td class="entry"><a class="el" href="classpdg_1_1_event_emitter.html">EventEmitter</a></td><td class="entry"></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_event_emitter.html#aba429c2b717331bb7e04dd9b923a55f4">blockEvent</a>(int inEventType)</td><td class="entry"><a class="el" href="classpdg_1_1_event_emitter.html">EventEmitter</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#af2ccbebe71dce1e7e15d69d281d7a7d5">changeOffsetX</a>(int targetOffset, int msDuration, int easing=linearTween)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#af9470a8545434300c40c59191ba0e2c5">changePitch</a>(number targetOffset, int msDuration, int easing=easeInOutQuad)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a941b7e27449ad0d4f1abac8fa16c92ea">changeVolume</a>(number level, uint fadeMs, int easing=linearTween)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_event_emitter.html#aa821bec12eaa7e0f649397c9675ff505">clear</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_event_emitter.html">EventEmitter</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_event_emitter.html#a1b064cb939c42c4886307e43ed070a18">EventEmitter</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_event_emitter.html">EventEmitter</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a7cc06854972d89847dd1555ac94e6362">fadeIn</a>(uint fadeMs, int easing=linearTween)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#ab73b9e43e09e376562e7456409d8ffab">fadeOut</a>(uint fadeMs, int easing=linearTween)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a38d4e565bd945c8f28bd5075b7228d71">changeOffsetX</a>(int targetOffset, number durationSeconds, int easing=linearTween)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#aab7a716a8a249f7e6374fc2f88527707">changePan</a>(number pan, number durationSeconds, int easing=linearTween)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a84f1d9461e0b417343836b6d91e6cf38">changePitch</a>(number targetOffset, number durationSeconds, int easing=easeInOutQuad)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a9af218f3bfa05dac93f4ea1114bf2c18">changeVolume</a>(number level, number durationSeconds, int easing=linearTween)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_event_emitter.html#aa821bec12eaa7e0f649397c9675ff505">clear</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_event_emitter.html">EventEmitter</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_event_emitter.html#a1b064cb939c42c4886307e43ed070a18">EventEmitter</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_event_emitter.html">EventEmitter</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a20eacf2f1c31a0e5dcabbf8899bcb974">fadeBy</a>(number delta, number durationSeconds, int easing=linearTween)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a0ca364464ec18ccb6c69b0bbe410b64a">fadeIn</a>(number durationSeconds, int easing=linearTween)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a947862e9e61e3fc2adf8712e349890e7">fadeOut</a>(number durationSeconds, int easing=linearTween)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a33e87f5f73784660c425736225de581a">fadeTo</a>(number level, number durationSeconds, int easing=linearTween)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#ac65536ef757ab67287dbce207aa16b5c">getChannelCount</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#aee6063bf5731f35ee1691f6500344103">getEffectivePlaybackRate</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#abc83339c0afc4be5d6b0fc21e4f36666">getEffectiveVolume</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a13b78fff8cfb566cd27d8f5a865ec20e">getFollowAnimClock</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a58ac2c72e882c9922d5a7a95f6d09a3a">getGroup</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a0a9270392732e04a1ba9f559e7a6fb6b">getPan</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a7726c9b9c3278ef4ac16a40d003d0d43">getPausePolicy</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a6f85687807406cf4ffd85f436531513b">getPitch</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#ab876306d759217a52d81ca0145d6a9c8">getPitchCapabilities</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a2673fee891661ec640ee7c01eae34805">getPlaybackError</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#aef5116999a16da0592348ad95156fab9">getPlaybackRate</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#ab2293f67b4f1ce4b71f4209616995428">getPlaybackState</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a50abb2e52e8f2ed1a98a4d66ed2e555a">getScene</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#aa239c89da04d1edc523720156743c76c">getVolume</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#aae435c39fca678e2cd76d7a3c0f84bf2">isLooping</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a9cfc516923ff1fa8f395f52fa6ff9927">isPaused</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
@@ -123,38 +132,33 @@ document.addEventListener('DOMContentLoaded', codefold.init);
   <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a3a22f0df4d0b23d14f1182ad62e8be44">onDonePlaying</a>(function func)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#aae25c5a62039ed81302b16620a1debc2">onFailedToPlay</a>(function func)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#ac427f72a4353bc0b428c9aae1d316f1b">onLooping</a>(function func)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#ab02121d4dfeb622a4ea3db42c0cb6676">pause</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a433071887b4a3dac91a279bb9b34a555">play</a>(number vol=1.0, int offsetX=0, number pitch=0, uint fromMs=0, int lenMs=ENTIRE_LENGTH)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a7a6325724924f191a6ca2e0477c0da8d">pause</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a51029037769fe9e1cf356962a21bfa4c">play</a>(number vol=1.0, int offsetX=0, number pitch=0, number fromSeconds=0, number lengthSeconds=-1)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_event_emitter.html#ae2aec6b415d052c4f9f8db6be8adcbe7">removeHandler</a>(IEventHandler inHandler, int inEventType=all_events)</td><td class="entry"><a class="el" href="classpdg_1_1_event_emitter.html">EventEmitter</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a041e41d280b044e403234e27bd864e71">resume</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#afb6d5fb87c4a2b112e68ff0050d3535d">resume</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a260fae1b88eba90b601c7953ae585250">setFollowAnimClock</a>(boolean follow)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a6917be11af8328124ef9a51c857991ce">setGroup</a>(SoundGroup value)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a6b8b740f0bb24331e45c38a56ca54904">setLooping</a>(boolean loopingOn)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a269cecccab48854d1191d3009871a5cf">setOffsetX</a>(int offsetX)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a65ed079af73c54359351bb67e7833d25">setPitch</a>(number pitchOffset)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a00f4481db220666eba5c76990793392c">setPan</a>(number pan)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a47ed6b504b018df2914ff8f4fcfa51e6">setPanSpanPixels</a>(number pixels)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#af7126ff975f0702c8a49f5ac7f941b50">setPausePolicy</a>(int policy)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a65ed079af73c54359351bb67e7833d25">setPitch</a>(number pitchOffset)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#ae9a116d3351c9f0126de6ad2267c5d32">setPlaybackRange</a>(number fromSeconds=0, number lengthSeconds=-1)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a5796de41cc375ad8493a834f3539fc25">setPlaybackRate</a>(number rate)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a77aceccbc55b3db44f7381aee9cf4f2b">setScene</a>(Scene value)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
   <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a4b0497f9b357916f7c10463fc452e1dd">setVolume</a>(number inVolume)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a2b372894ea489d74437ec5239df53d02">skip</a>(int skipMilliseconds)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#af4850afae1ad03c1b573ee04960b6285">skipTo</a>(uint timeMs)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a4262e5e976f63842931af30fbf376071">skip</a>(number deltaSeconds)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a3f09fd93236fe42714d08ecdc2991af4">skipTo</a>(number positionSeconds)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
   <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#acfeeb60c97971efcc57ecf06ee3641fe">Sound</a>(string filename)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#af8fa59992209e36dccb3eefb0f75531f">start</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
-  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a8b6fc76a620d7557d06e9a11a9ffb509">stop</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
-  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_event_emitter.html#ae23a415d502f48861eae1939744fe46b">unblockEvent</a>(int inEventType)</td><td class="entry"><a class="el" href="classpdg_1_1_event_emitter.html">EventEmitter</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#aec87204a3f0bf5f2678a53c7546ac938">start</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#abd3abefd59dabc92adf752e5de58aa82">stop</a>()</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classpdg_1_1_sound.html#a1b13208c55e8ff28d715a5739e88541b">supportsPitch</a>(number octaves)</td><td class="entry"><a class="el" href="classpdg_1_1_sound.html">Sound</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classpdg_1_1_event_emitter.html#ae23a415d502f48861eae1939744fe46b">unblockEvent</a>(int inEventType)</td><td class="entry"><a class="el" href="classpdg_1_1_event_emitter.html">EventEmitter</a></td><td class="entry"></td></tr>
 </table></div><!-- contents -->
-<div class="contents">
-	<h2 class="groupheader">User Comments</h2>
-	<div id="disqus_thread"></div>
-</div>
-<script type="text/javascript">
-var disqus_shortname = 'pdgdocs';
-(function() {
-	var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-	dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-	(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-})();
-</script>
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated by &#160;<a href="http://www.doxygen.org/index.html">
-<img class="footer" src="doxygen.png" alt="doxygen"/>
-</a> and a whole mess of custom scripts.
+Generated by &#160;<a href="https://www.doxygen.org/index.html">Doxygen 1.18.0</a> and a whole mess of custom scripts.
 </small></address>
 </body>
 </html>

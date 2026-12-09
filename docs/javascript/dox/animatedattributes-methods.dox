@@ -10,9 +10,9 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\note Advance a standalone object with animate(deltaSeconds). Drawing and ElementRef copy a sample of Attributes; use ElementRef.setLiveAttributes() to follow later samples. MVC controllers advance their Views automatically.
+\note Register a standalone object with Scene::addAnimated(). Drawing and ElementRef copy a sample of Attributes; use ElementRef.setLiveAttributes() to follow later samples. MVC controllers advance their Views automatically.
 
-\see lineColor(), Animated::wait(), animate()
+\see lineColor(), Animated::wait(), Scene::addAnimated()
 */
 
 /**
@@ -27,7 +27,7 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\see lineThickness(), Animated::wait(), animate()
+\see lineThickness(), Animated::wait(), Scene::addAnimated()
 */
 
 /**
@@ -42,7 +42,7 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\see lineOpacity(), Animated::wait(), animate()
+\see lineOpacity(), Animated::wait(), Scene::addAnimated()
 */
 
 /**
@@ -57,21 +57,21 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\note Advance a standalone object with animate(deltaSeconds). Drawing and ElementRef copy a sample of Attributes; use ElementRef.setLiveAttributes() to follow later samples. MVC controllers advance their Views automatically.
+\note Register a standalone object with Scene::addAnimated(). Drawing and ElementRef copy a sample of Attributes; use ElementRef.setLiveAttributes() to follow later samples. MVC controllers advance their Views automatically.
 
 \par Example
 \code{.js}
 const style = new pdg.AnimatedAttributes();
 style.fillColor(new pdg.Color(1, 0, 0));
 style.changeFillColor(new pdg.Color(0, 0, 1), 0.5);
-style.animate(0.25);
+scene.addAnimated(style); scene.advance(0.25);
 const drawing = pdg.createDrawing();
 const element = drawing.addRect(new pdg.Rect(0, 0, 20, 10), style);
-style.animate(0.25);
-element.setAttributes(style);
+scene.addAnimated(style); scene.advance(0.25);
+element.resetAttributes(style);
 \endcode
 
-\see fillColor(), Animated::wait(), animate()
+\see fillColor(), Animated::wait(), Scene::addAnimated()
 */
 
 /**
@@ -86,7 +86,7 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\see fillOpacity(), Animated::wait(), animate()
+\see fillOpacity(), Animated::wait(), Scene::addAnimated()
 */
 
 /**
@@ -101,7 +101,7 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\see roundedCorners(), Animated::wait(), animate()
+\see roundedCorners(), Animated::wait(), Scene::addAnimated()
 */
 
 /**
@@ -116,7 +116,7 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\see textSize(), Animated::wait(), animate()
+\see textSize(), Animated::wait(), Scene::addAnimated()
 */
 
 /**
@@ -131,7 +131,7 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\see subsection(), Animated::wait(), animate()
+\see subsection(), Animated::wait(), Scene::addAnimated()
 */
 
 /**
@@ -146,7 +146,7 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\see polarOffset(), Animated::wait(), animate()
+\see polarOffset(), Animated::wait(), Scene::addAnimated()
 */
 
 /**
@@ -161,7 +161,7 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\see lightOffset(), Animated::wait(), animate()
+\see lightOffset(), Animated::wait(), Scene::addAnimated()
 */
 
 /**
@@ -176,23 +176,10 @@ Replaces the matching pending transition and consumes the pending wait. The imme
 
 \return This object, for chaining.
 
-\see ambientLight(), Animated::wait(), animate()
+\see ambientLight(), Animated::wait(), Scene::addAnimated()
 */
 
-/**
-\fn pdg::AnimatedAttributes::animate(number deltaSeconds)
-\brief Advance appearance and transform animation.
 
-Advances programmed movement, scheduled transitions, frame sequences, and animation helpers. Tween pause affects transitions and delays; constant rates still run.
-
-\param deltaSeconds Finite nonnegative elapsed time in seconds.
-
-\return True if the update changed animation values; false otherwise.
-
-\note Advance a standalone object with animate(deltaSeconds). Drawing and ElementRef copy a sample of Attributes; use ElementRef.setLiveAttributes() to follow later samples. MVC controllers advance their Views automatically.
-
-\see Animated::pauseSchedule(), changeFillColor()
-*/
 
 /**
 \fn pdg::AnimatedAttributes::changeFillGradient(Point start, Color startColor, Point end, Color endColor, number seconds, int easing)
@@ -274,7 +261,7 @@ Visits first through last in either direction, with equal time per frame before 
 \par Example
 \code{.js}
 style.changeFrames(0, 7, 0.8);
-// Call style.animate(deltaSeconds) and reapply it each update.
+// Register style with scene.addAnimated(style), then reapply it when drawing.
 \endcode
 
 \see frame(), Animated::wait()

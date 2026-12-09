@@ -1,0 +1,37 @@
+/**
+\page native_chipmunk_factories Exact Chipmunk joint factories
+\ingroup Physics
+
+The `pdg::chipmunk` namespace supplies copied JointAttributes values for exact native constraints. Creation requires compiled Chipmunk support and two Chipmunk bodies in the same world.
+
+Anchors and groove endpoints are unscaled body-local points. Distances use world units; angles and phases use clockwise radians, speeds radians/second, and damping/stiffness use the engine’s mass units. Numeric arguments are finite except that a maximum torque budget may be infinity. Factory values can be cloned, saved and passed to Joint.resetAttributes(). Common collision and break/effort caps come from JointAttributes.
+
+These exact primitives do not expose the standard mechanical path for IK. Mechanical IK queries reject them. Use the standard hinge, arm and swivel presets for portable joint geometry and IK. Exact requests reject Basic bodies rather than substitute another solver.
+
+\code{.cpp}
+auto attrs = pdg::chipmunk::grooveJoint(
+    pdg::Point(-20, 0), pdg::Point(20, 0), pdg::Point());
+attrs.setMaxForce(500).setCollideBodies(false);
+auto& joint = bodyA.createJoint(bodyB, attrs);
+\endcode
+
+\anchor chipmunk_factory_methods
+<div class="shared-api-options">
+<h3>Native factory arguments</h3>
+<table class="doxtable">
+<tr><th>Call</th><th>Effect</th></tr>
+<tr><td><code>pinJoint(Point anchorA, Point anchorB)</code></td><td>Keeps the anchor distance captured when createJoint is called.</td></tr>
+<tr><td><code>slideJoint(Point anchorA, Point anchorB, double minimum, double maximum)</code></td><td>Keeps the anchor distance within nonnegative ordered limits.</td></tr>
+<tr><td><code>pivotJoint(Point anchorA, Point anchorB)</code></td><td>Keeps the two anchors coincident.</td></tr>
+<tr><td><code>grooveJoint(Point start, Point end, Point anchorB)</code></td><td>Moves body B’s anchor along the nondegenerate body A track.</td></tr>
+<tr><td><code>springJoint(Point anchorA, Point anchorB, double restLength, double stiffness, double damping)</code></td><td>Applies a damped linear spring; rest length and responses are nonnegative.</td></tr>
+<tr><td><code>rotarySpring(double restAngle, double stiffness, double damping)</code></td><td>Applies a damped angular spring; responses are nonnegative.</td></tr>
+<tr><td><code>rotaryLimit(double minimum, double maximum)</code></td><td>Constrains B’s angle relative to A to ordered limits.</td></tr>
+<tr><td><code>ratchet(double interval, double phase = 0)</code></td><td>Allows angular steps in the signed nonzero interval direction.</td></tr>
+<tr><td><code>gear(double ratio, double phase = 0)</code></td><td>Uses Chipmunk’s native angle equation ratio × B − A = phase; ratio is nonzero.</td></tr>
+<tr><td><code>motor(double speed, double maxTorque)</code></td><td>Drives B’s angular velocity relative to A toward speed with the torque budget.</td></tr>
+</table>
+</div>
+
+\see Joint, JointAttributes
+*/

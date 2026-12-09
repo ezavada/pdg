@@ -1,5 +1,5 @@
 /**
-\fn pdg::Sprite::setAnimationPhysicsMode(int mode, string bone, boolean includeDescendants, number recoveryTime, int direction)
+\fn pdg::Sprite::setRigPhysicsMode(int mode, string bone, boolean includeDescendants, number recoveryTime, int direction)
 \brief Select animation control for a physical rig or its bones.
 
 Kinematic follows the desired animation/IK pose using swept bodies. Dynamic
@@ -33,7 +33,7 @@ ticks; AsSpecified preserves unwrapped turns. Physical joint limits remain
 binding.
 
 Positive recoveryTime blends the requested target from the current physical pose.
-During recovery, the affected bodies remain dynamic and getAnimationPhysicsMode()
+During recovery, the affected bodies remain dynamic and getRigPhysicsMode()
 reports Driven, including when the destination is Kinematic. The requested time
 is a minimum transition duration: completion waits until position error is within
 0.1% of segment length (at least 0.000001 layer units) and angular error is within
@@ -53,14 +53,14 @@ bounded drive immediately. Dynamic release is always immediate.
 Overlapping mode commands cancel the old selection's completion notification;
 unaffected bodies can finish their existing recovery. Any new mode command
 cancels a pending disable. A completed selection emits one
-Sprite::action_AnimationPhysicsRecoveryComplete event on eventType_SpriteAnimate,
-with SpriteAnimationPhysicsRecoveryInfo: actingSprite, inLayer, id, bone,
+Sprite::action_RigPhysicsRecoveryComplete event on eventType_SpriteAnimate,
+with SpriteRigPhysicsRecoveryInfo: actingSprite, inLayer, id, bone,
 wholeRig, includeDescendants, mode, bodyCount and disabled. wholeRig means bone is
 animation_NoBone. Immediate takeover completes at the next physics update;
-disableAnimationPhysics(0) completes synchronously after teardown.
+removeRigPhysics(0) completes synchronously after teardown.
 
-\param mode animationPhysics_Kinematic, animationPhysics_Dynamic or animationPhysics_Driven.
-\param bone Bone name or current rig bone ID. Omit or pass undefined to select the whole rig; explicit null is invalid.
+\param mode rigPhysics_Kinematic, rigPhysics_Dynamic or rigPhysics_Driven.
+\param bone Bone name, current rig ID, Bone or bound Part (\ref rig_bone_references). Omit or pass undefined to select the whole rig; explicit null is invalid.
 \param includeDescendants Include skeletal descendants; default false. Whole-rig selection always includes all bodies.
 \param recoveryTime Finite nonnegative seconds; default 0.5.
 \param direction Rotation route for recovery; default rotationDirection_AsSpecified.
@@ -68,35 +68,35 @@ disableAnimationPhysics(0) completes synchronously after teardown.
 \note Requires an active physical rig. Call outside pose modifiers and locked solver callbacks. Initial Sprite/Layer snapshots preserve active control and recovery state. The example assumes a forearm bone.
 \par Example
 \code{.js}
-sprite.setAnimationPhysicsDriveSettings({maxForce: 120, maxTorque: 35}, 'forearm', true);
-sprite.setAnimationPhysicsMode(pdg.animationPhysics_Driven, 'forearm', true);
+sprite.setRigPhysicsDriveSettings({maxForce: 120, maxTorque: 35}, 'forearm', true);
+sprite.setRigPhysicsMode(pdg.rigPhysics_Driven, 'forearm', true);
 // Release rig tracking before installing a manual world-space target.
-sprite.setAnimationPhysicsMode(pdg.animationPhysics_Dynamic, 'forearm');
+sprite.setRigPhysicsMode(pdg.rigPhysics_Dynamic, 'forearm');
 sprite.findPart('forearm').physics.setDriveTarget(new pdg.Point(20, 10), 0, 120, 35);
 \endcode
-\see getAnimationPhysicsMode(), setAnimationPhysicsDriveSettings(), disableAnimationPhysics()
+\see getRigPhysicsMode(), setRigPhysicsDriveSettings(), removeRigPhysics()
 */
-/** \fn pdg::Sprite::setAnimationPhysicsMode(int mode, uint bone, boolean includeDescendants, number recoveryTime, int direction)
-\copydoc pdg::Sprite::setAnimationPhysicsMode(int,string,boolean,number,int)
+/** \fn pdg::Sprite::setRigPhysicsMode(int mode, uint bone, boolean includeDescendants, number recoveryTime, int direction)
+\copydoc pdg::Sprite::setRigPhysicsMode(int,string,boolean,number,int)
 */
 /**
-\fn pdg::Sprite::getAnimationPhysicsMode(string bone, boolean includeDescendants)
+\fn pdg::Sprite::getRigPhysicsMode(string bone, boolean includeDescendants)
 \brief Query the actual control mode of a skeleton selection.
-\param bone Bone name or ID; omit for the whole rig.
+\param bone Bone name, ID, Bone or bound Part (\ref rig_bone_references); omit for the whole rig.
 \param includeDescendants Include descendants; default false.
-\return Common AnimationPhysicsMode, or animationPhysics_Mixed. Recovery reports Driven until it completes. A manual drive remains Dynamic in this rig query. Missing rigs and empty selections throw.
-\see setAnimationPhysicsMode()
+\return Common RigPhysicsMode, or rigPhysics_Mixed. Recovery reports Driven until it completes. A manual drive remains Dynamic in this rig query. Missing rigs and empty selections throw.
+\see setRigPhysicsMode()
 */
 /**
-\fn pdg::Sprite::getAnimationPhysicsMode(uint bone, boolean includeDescendants)
+\fn pdg::Sprite::getRigPhysicsMode(uint bone, boolean includeDescendants)
 \brief Query the actual control mode of a skeleton selection.
-\param bone Bone name or ID; omit for the whole rig.
+\param bone Bone name, ID, Bone or bound Part (\ref rig_bone_references); omit for the whole rig.
 \param includeDescendants Include descendants; default false.
-\return Common AnimationPhysicsMode, or animationPhysics_Mixed. Recovery reports Driven until it completes. A manual drive remains Dynamic in this rig query. Missing rigs and empty selections throw.
-\see setAnimationPhysicsMode()
+\return Common RigPhysicsMode, or rigPhysics_Mixed. Recovery reports Driven until it completes. A manual drive remains Dynamic in this rig query. Missing rigs and empty selections throw.
+\see setRigPhysicsMode()
 */
 /**
-\fn pdg::Sprite::setAnimationPhysicsDriveSettings(AnimationPhysicsDriveOptions settings, string bone, boolean includeDescendants)
+\fn pdg::Sprite::setRigPhysicsDriveSettings(RigPhysicsDriveOptions settings, string bone, boolean includeDescendants)
 \brief Replace drive settings for a skeleton selection.
 
 \htmlonly[block]
@@ -115,42 +115,42 @@ sprite.findPart('forearm').physics.setDriveTarget(new pdg.Point(20, 10), 0, 120,
 \endhtmlonly
 
 \param settings Complete five-field drive configuration, with optional response defaults.
-\param bone Bone name or current bone ID; omit or pass undefined for the whole rig.
+\param bone Bone name, current ID, Bone or bound Part (\ref rig_bone_references); omit or pass undefined for the whole rig.
 \param includeDescendants Include descendants; default false.
 \return This Sprite, for chaining. Invalid settings or selections throw without changes.
 \note Requires an active rig. Call outside animation modifiers and locked solver callbacks.
-\see getAnimationPhysicsDriveSettings(), setAnimationPhysicsMode()
+\see getRigPhysicsDriveSettings(), setRigPhysicsMode()
 */
 /**
-\fn pdg::Sprite::setAnimationPhysicsDriveSettings(AnimationPhysicsDriveOptions settings, uint bone, boolean includeDescendants)
+\fn pdg::Sprite::setRigPhysicsDriveSettings(RigPhysicsDriveOptions settings, uint bone, boolean includeDescendants)
 \brief Replace drive settings for a skeleton selection.
 
 See the <a href="#animation-physics-drive-settings">drive settings record</a>.
 
 \param settings Complete five-field drive configuration, with optional response defaults.
-\param bone Bone name or current bone ID; omit or pass undefined for the whole rig.
+\param bone Bone name, current ID, Bone or bound Part (\ref rig_bone_references); omit or pass undefined for the whole rig.
 \param includeDescendants Include descendants; default false.
 \return This Sprite, for chaining. Invalid settings or selections throw without changes.
 \note Requires an active rig. Call outside animation modifiers and locked solver callbacks.
-\see getAnimationPhysicsDriveSettings(), setAnimationPhysicsMode()
+\see getRigPhysicsDriveSettings(), setRigPhysicsMode()
 */
 /**
-\fn pdg::Sprite::getAnimationPhysicsDriveSettings(string bone)
+\fn pdg::Sprite::getRigPhysicsDriveSettings(string bone)
 \brief Copy one physical bone's configured drive settings.
-\param bone Required included bone name or ID; no subtree or whole-rig query.
+\param bone Required included bone name, ID, Bone or bound Part (\ref rig_bone_references); no subtree or whole-rig query.
 \return Independent <a href="#animation-physics-drive-settings">settings record</a>, or null when unconfigured. Stored settings remain available in every mode. Missing rigs or unmapped bones throw.
-\see setAnimationPhysicsDriveSettings()
+\see setRigPhysicsDriveSettings()
 */
 /**
-\fn pdg::Sprite::getAnimationPhysicsDriveSettings(uint bone)
+\fn pdg::Sprite::getRigPhysicsDriveSettings(uint bone)
 \brief Copy one physical bone's configured drive settings.
-\param bone Required included bone name or ID; no subtree or whole-rig query.
+\param bone Required included bone name, ID, Bone or bound Part (\ref rig_bone_references); no subtree or whole-rig query.
 \return Independent <a href="#animation-physics-drive-settings">settings record</a>, or null when unconfigured. Stored settings remain available in every mode. Missing rigs or unmapped bones throw.
-\see setAnimationPhysicsDriveSettings()
+\see setRigPhysicsDriveSettings()
 */
-/** \fn pdg::Sprite::onAnimationPhysicsRecoveryComplete(function func)
+/** \fn pdg::Sprite::onRigPhysicsRecoveryComplete(function func)
 \brief Register a callback for completed physical recovery selections.
 \param func Synchronous callback receiving the animation event with actingSprite, inLayer, id, bone, wholeRig, includeDescendants, mode, bodyCount and disabled. Return true to mark handled; false permits further propagation. Retain the returned handler to remove it with removeHandler(handler, eventType_SpriteAnimate).
 \return Registered IEventHandler.
-\see setAnimationPhysicsMode(), disableAnimationPhysics()
+\see setRigPhysicsMode(), removeRigPhysics()
 */

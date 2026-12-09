@@ -1,3 +1,4 @@
+#include "../rig-profile.h"
 #include "pdg_spriter_pose.h"
 // Match sprite.h's guard for overload-hiding declarations in the unmodified
 // SpriterPlusPlus headers. Restore diagnostics before compiling PDG's adapter.
@@ -223,7 +224,7 @@ void SpriterRigCatalog::read(SpriterEngine::SpriterFileDocumentWrapper& document
     }
 }
 
-std::shared_ptr<const AnimationRig> SpriterRigSchema::referenceRig(SpriterEngine::SpriterModel& model, const std::string& referenceClip) {
+std::shared_ptr<const AnimationRigDefinition> SpriterRigSchema::referenceRig(SpriterEngine::SpriterModel& model, const std::string& referenceClip) {
     require(error.empty(), error);
     require(std::find(clips.begin(), clips.end(), referenceClip) != clips.end(), "Unknown reference clip: " + referenceClip);
     auto found = referenceRigs.find(referenceClip);
@@ -238,19 +239,19 @@ std::shared_ptr<const AnimationRig> SpriterRigSchema::referenceRig(SpriterEngine
         ids.emplace(object.name, static_cast<AnimationBoneId>(bones.size()));
         bones.push_back({object.name, animation_NoBone, readTransform(evaluator->getObjectInstance(object.name)), 0});
     }
-    std::vector<AnimationBinding> bindings;
+    std::vector<RigObject> bindings;
     std::vector<AnimationSocket> sockets;
     for (const auto& object : objects) {
         const auto parent = object.parent.empty() ? animation_NoBone : ids.at(object.parent);
         if (object.type == "bone") bones[ids.at(object.name)].parent = parent;
         else {
-            const auto kind = object.type == "point" ? animationBinding_Point
-                : object.type == "box" ? animationBinding_Box : animationBinding_Image;
+            const auto kind = object.type == "point" ? rigObject_Point
+                : object.type == "box" ? rigObject_Box : rigObject_Image;
             const auto local = readTransform(evaluator->getObjectInstance(object.name));
-            if (kind == animationBinding_Point)
-                sockets.push_back({object.name, parent, local, static_cast<AnimationBindingId>(bindings.size())});
+            if (kind == rigObject_Point)
+                sockets.push_back({object.name, parent, local, static_cast<RigObjectId>(bindings.size())});
             bindings.push_back({object.name, parent, kind, local});
-            if (kind == animationBinding_Image) {
+            if (kind == rigObject_Image) {
                 auto* evaluated = evaluator->getObjectInstance(object.name);
                 auto* image = evaluated->getImage();
                 const auto found = image ? imageSizes.find(image->path()) : imageSizes.end();
@@ -265,39 +266,45 @@ std::shared_ptr<const AnimationRig> SpriterRigSchema::referenceRig(SpriterEngine
     }
     // Bone width is display metadata, not an inferred IK length. The caller
     // explicitly chooses this clip at time zero as the reference pose.
-    auto rig = AnimationRig::create(std::move(bones), std::move(sockets), revision, std::move(bindings));
+    auto rig = AnimationRigDefinition::create(std::move(bones), std::move(sockets), revision, std::move(bindings));
     referenceRigs.emplace(referenceClip, rig);
     return rig;
 }
 
 SpriterPoseAdapter::SpriterPoseAdapter(SpriterEngine::EntityInstance& entity,
-        std::shared_ptr<SpriterRigSchema> schema, std::shared_ptr<const AnimationRig> rig)
-    : mEntity(entity), mSchema(std::move(schema)), mBase(rig), mFinal(rig) {}
-AnimationPose SpriterPoseAdapter::readLocal(SpriterEngine::EntityInstance& entity, std::shared_ptr<const AnimationRig> rig) {
+        std::shared_ptr<SpriterRigSchema> schema, std::shared_ptr<const AnimationRigDefinition> rig)
+    : mEntity(&entity), mSchema(std::move(schema)), mBase(rig), mFinal(rig) {}
+AnimationPose SpriterPoseAdapter::readLocal(SpriterEngine::EntityInstance& entity, std::shared_ptr<const AnimationRigDefinition> rig) {
     AnimationPose pose(rig);
     std::vector<AnimationTransform> transforms;
     transforms.reserve(rig->getBoneCount());
     for (AnimationBoneId id = 0; id < rig->getBoneCount(); ++id)
         transforms.push_back(readTransform(entity.getObjectInstance(rig->getBone(id).name)));
     pose.setLocalTransforms(transforms);
-    for (AnimationBindingId id = 0; id < rig->getBindingCount(); ++id)
-        pose.setBindingLocalTransform(id, readTransform(entity.getObjectInstance(rig->getBinding(id).name)));
+    for (RigObjectId id = 0; id < rig->getRigObjectCount(); ++id)
+        pose.setRigObjectLocalTransform(id, readTransform(entity.getObjectInstance(rig->getRigObject(id).name)));
     return pose;
 }
 void SpriterPoseAdapter::validateWorld(const AnimationPose& pose, const AnimationTransform& root) const {
     const auto& rig = pose.getRig();
     for (AnimationBoneId id = 0; id < rig->getBoneCount(); ++id) pose.getWorldTransform(id, root);
-    for (AnimationBindingId id = 0; id < rig->getBindingCount(); ++id) pose.getWorldBindingTransform(id, root);
+    for (RigObjectId id = 0; id < rig->getRigObjectCount(); ++id) pose.getWorldRigObjectTransform(id, root);
 }
 void SpriterPoseAdapter::evaluate(const std::string& blendTarget, double blendRatio, const AnimationTransform& root, AnimationPipeline* pipeline, double deltaSeconds, const std::function<void(AnimationPose&,bool)>& controls, double simulationDeltaSeconds) {
-    auto* source = animation(mEntity, mSchema->entityIndex, mEntity.currentAnimationName());
+    if (!mEntity) {
+        auto base=mBase.copy();
+        auto final=pipeline?pipeline->evaluate(base,root,deltaSeconds,mOverrides,controls,simulationDeltaSeconds):base.copy();
+        if(!pipeline)for(const auto& item:mOverrides)final.setLocalTransform(item.first,item.second);
+        publish(std::move(final),root);return;
+    }
+    auto* source = animation(*mEntity, mSchema->entityIndex, mEntity->currentAnimationName());
     source->processRefKeys(source->currentTime());
     if (!blendTarget.empty()) {
-        auto* target = animation(mEntity, mSchema->entityIndex, blendTarget);
+        auto* target = animation(*mEntity, mSchema->entityIndex, blendTarget);
         target->blendRefKeys(target->currentTime(), blendRatio);
     }
-    auto base = readLocal(mEntity, mBase.getRig());
-    base.setMetadata(readMetadata(mEntity, *mSchema, !blendTarget.empty() && blendRatio >= 0.5 ? blendTarget : source->getName()));
+    auto base = readLocal(*mEntity, mBase.getRig());
+    base.setMetadata(readMetadata(*mEntity, *mSchema, !blendTarget.empty() && blendRatio >= 0.5 ? blendTarget : source->getName()));
     if (mTransitionActive) {
         mTransitionTime += deltaSeconds;
         mTransitionElapsed = std::min(mTransitionDuration, mTransitionElapsed + deltaSeconds);
@@ -306,9 +313,10 @@ void SpriterPoseAdapter::evaluate(const std::string& blendTarget, double blendRa
         base = AnimationPose::blend(outgoing,base,transitionProgress());
         if (mTransitionElapsed >= mTransitionDuration) { mTransitionActive=false; mTransitionCompleted=true; mTransitionSnapshot.reset(); }
     }
-    auto final = base.copy();
-    if (pipeline) final = pipeline->evaluate(base, root, deltaSeconds, mOverrides,controls,simulationDeltaSeconds);
-    else for (const auto& override : mOverrides) final.setLocalTransform(override.first, override.second);
+    auto final = pipeline
+        ? pipeline->evaluate(base, root, deltaSeconds, mOverrides,controls,simulationDeltaSeconds)
+        : base.copy();
+    if (!pipeline) for (const auto& override : mOverrides) final.setLocalTransform(override.first, override.second);
     mBase = std::move(base);
     publish(std::move(final),root);
 }
@@ -322,10 +330,10 @@ void SpriterPoseAdapter::publish(AnimationPose final,const AnimationTransform& r
     require(final.getRig()==mFinal.getRig(),"Published pose belongs to another rig");
     validateWorld(final, root); // No partial world-pose publication on overflow.
     const auto& rig = final.getRig();
-    for (AnimationBoneId id = 0; id < rig->getBoneCount(); ++id)
-        writeTransform(mEntity.getObjectInstance(rig->getBone(id).name), final.getWorldTransform(id, root));
-    for (AnimationBindingId id = 0; id < rig->getBindingCount(); ++id)
-        writeTransform(mEntity.getObjectInstance(rig->getBinding(id).name), final.getWorldBindingTransform(id, root));
+    if(mEntity) for (AnimationBoneId id = 0; id < rig->getBoneCount(); ++id)
+        writeTransform(mEntity->getObjectInstance(rig->getBone(id).name), final.getWorldTransform(id, root));
+    if(mEntity) for (RigObjectId id = 0; id < rig->getRigObjectCount(); ++id)
+        writeTransform(mEntity->getObjectInstance(rig->getRigObject(id).name), final.getWorldRigObjectTransform(id, root));
     mFinal = std::move(final);
 }
 void SpriterPoseAdapter::setBoneOverride(AnimationBoneId id, const AnimationTransform& transform, const AnimationTransform& root) {
@@ -358,20 +366,31 @@ double SpriterPoseAdapter::normalizedTime(SpriterEngine::EntityInstance& entity,
 }
 
 AnimationPose SpriterPoseAdapter::sample(SpriterEngine::SpriterModel& model, const SpriterRigSchema& schema,
-        std::shared_ptr<const AnimationRig> rig, const std::string& clipName, double timeSeconds) {
+        std::shared_ptr<const AnimationRigDefinition> rig, const std::string& clipName, double timeSeconds) {
+    detail::RigProfile::Scope profile(detail::RigProfile::ClipSample);
     require(std::isfinite(timeSeconds), "Sample time must be finite seconds");
     require(std::find(schema.clips.begin(), schema.clips.end(), clipName) != schema.clips.end(), "Unknown sample clip");
-    std::unique_ptr<SpriterEngine::EntityInstance> evaluator(model.getNewEntityInstance(schema.entityName));
+    auto evaluator=[&]{
+        detail::RigProfile::Scope profile(detail::RigProfile::ClipCreate);
+        return std::unique_ptr<SpriterEngine::EntityInstance>(model.getNewEntityInstance(schema.entityName));
+    }();
     require(evaluator != nullptr, "Cannot create sample evaluator");
     auto* clip = animation(*evaluator, schema.entityIndex, clipName);
     const double seconds = normalizedTime(*evaluator,schema,clipName,timeSeconds);
     // The only public-time conversion; normalization avoids long evaluator wrap loops.
     const double time = seconds * 1000.0;
-    clip->findCurrentKeys(time, true);
-    const double easedTime = clip->processRefKeys(clip->currentTime());
-    clip->processCurrentTimelineKeys(easedTime);
+    {
+        detail::RigProfile::Scope profile(detail::RigProfile::ClipKeys);
+        clip->findCurrentKeys(time, true);
+        const double easedTime = clip->processRefKeys(clip->currentTime());
+        clip->processCurrentTimelineKeys(easedTime);
+    }
     auto pose = readLocal(*evaluator, std::move(rig));
     pose.setMetadata(readMetadata(*evaluator, schema, clipName));
+    if(detail::RigProfile::enabled()) {
+        detail::RigProfile::Scope profile(detail::RigProfile::ClipDestroy);
+        evaluator.reset();
+    }
     return pose;
 }
 }

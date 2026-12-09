@@ -17,6 +17,7 @@ if (typeof pdg === 'undefined') global.pdg = require('pdg');
     };
     var drawing = pdg.createDrawing();
     var animationLoops = [];
+    var animationScene = new pdg.Scene();animationScene.setManual(true);
     var openingPause = 5.0;
     var blink = { delay: 2.4, close: 0.10, hold: 0.07, open: 0.16 };
     var firstBlinkEnd = openingPause + blink.close + blink.hold + blink.open;
@@ -30,6 +31,7 @@ if (typeof pdg === 'undefined') global.pdg = require('pdg');
         var group = drawing;
         drawing = parent;
         var attributes = new pdg.AnimatedAttributes();
+        animationScene.addAnimated(attributes);
         attributes.setCenterOffset(new pdg.Offset(pivot.x, pivot.y));
         drawing.addDrawing(group.getBounds(), group, attributes).setLiveAttributes(attributes);
         return attributes;
@@ -75,24 +77,18 @@ if (typeof pdg === 'undefined') global.pdg = require('pdg');
     }
 
     function animate(seconds) {
-        // Step each source once per update, not once per shape or draw replay.
-        // Split at loop boundaries so the schedules do not drift with frame rate.
-        animationLoops.forEach(function (track) {
-            var remaining = seconds;
-            while (remaining > 0) {
-                var step = Math.min(remaining, track.remaining);
-                track.attributes.animate(step);
-                remaining -= step;
-                track.remaining -= step;
-                if (track.remaining < 1e-8) {
-                    track.attributes.cancelSchedule();
-                    track.remaining = track.schedule();
-                }
-            }
-        });
-        // This expression changes once, then holds through later blinks.
-        smile.animate(seconds);
-        dimples.animate(seconds);
+        // One Scene clock advances every shared source once. Split at loop
+        // boundaries so each repeating gust can reschedule without frame drift.
+        var remaining=seconds;
+        while(remaining>1e-12) {
+            var step=Math.min(.25,remaining);
+            animationLoops.forEach(function(track){step=Math.min(step,track.remaining);});
+            animationScene.advance(step);remaining-=step;
+            animationLoops.forEach(function(track){
+                track.remaining-=step;
+                if(track.remaining<1e-8){track.attributes.cancelSchedule();track.remaining=track.schedule();}
+            });
+        }
     }
 
     function ink(fill, stroke, width) {

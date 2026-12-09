@@ -85,6 +85,7 @@ JSObjectRef JSC_ObjectCreateEmpty(JSContextRef ctx, void* privateDataPtr = 0);
 
 JSObjectRef JSC_CreateClassConstructor(JSContextRef ctx, const char* className,
     JSObjectRef nativeConstructor, JSValueRef* exception);
+const JSStaticFunction* JSC_PublicClassFunctions(const char* className, const JSStaticFunction* functions);
 void JSC_RegisterClassConstructor(JSClassRef jsClass, JSObjectRef constructor);
 void JSC_SetObjectClassConstructor(JSContextRef ctx, JSObjectRef obj, JSClassRef jsClass);
 

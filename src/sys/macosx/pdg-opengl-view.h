@@ -41,6 +41,7 @@ unichar remapKeyboardChar(unichar character, int modifierFlags, BOOL& shift, BOO
 }
 - (BOOL) canBecomeKeyWindow;
 - (void) close;
+- (void) performClose:(id)sender;
 - (void) setGLView:(NSView *)view;
 @end
 

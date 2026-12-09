@@ -8,7 +8,7 @@ if (typeof pdg === 'undefined') global.pdg = require('pdg');
 // This gallery is a diagnostic executable, so keep the evidence in its output.
 global.PDG_CONTROL_DRAW_DIAGNOSTICS = { maxDrawsPerButton: automatedGalleryDiagnosticCount() };
 function automatedGalleryDiagnosticCount() { return process.argv.includes("--ui-test") ? 3 : 0; }
-const framework = require('../../src/js/mvc-app');
+const framework = require(process.ios ? '../src/js/mvc-app' : '../../src/js/mvc-app');
 const { Application } = framework.Application;
 const { Controller } = framework.Controller;
 const { View } = framework.View;
@@ -229,7 +229,7 @@ class GalleryController extends Controller {
             ScrollbarOrientation.HORIZONTAL, 35, 10, 110);
         const themedScrollbar = new Scrollbar(this, new pdg.Rect(535, 402, 850, 424),
             ScrollbarOrientation.HORIZONTAL, 65, 10, 110);
-        themedScrollbar.setAttributes(new ControlAttributes()
+        themedScrollbar.updateAttributes(new ControlAttributes()
             .stateAttributes(ControlState.Normal, new pdg.Attributes().fillColor(new pdg.Color(0.88, 0.85, 0.96, 1)))
             .stateAttributes(ControlState.Decrement, new pdg.Attributes().fillColor(new pdg.Color(0.53, 0.47, 0.81, 1)).roundedCorners(4))
             .stateAttributes(ControlState.Increment, new pdg.Attributes().fillColor(new pdg.Color(0.53, 0.47, 0.81, 1)).roundedCorners(4))
@@ -271,7 +271,12 @@ class GalleryController extends Controller {
             this.list.scrollbar.getParentView()===this.list && near(this.list.getWidth(),230);
         global.pdgControlGalleryTest = { passed, draws: probe.draws,
             intermediateColor: probe.sawIntermediateColor,
-            fillOpacity: probe.getFillOpacity(), buttonLeft: this.defaultButton.getViewArea().left };
+            fillOpacity: probe.getFillOpacity(), buttonLeft: this.defaultButton.getViewArea().left,
+            imageLoaded: this.exampleImageLoaded, probeTop: probe.getViewArea().top,
+            defaultHit: this.defaultButton.getPartClicked(this.defaultButton.getViewArea().centerPoint()),
+            animatedHit: this.animatedButton.getPartClicked(this.animatedButton.localToGlobal(new pdg.Point(40,18))),
+            reflectedHit: this.reflectedButton.getPartClicked(this.reflectedButton.localToGlobal(new pdg.Point(40,18))),
+            scrollbarParent: this.list.scrollbar.getParentView()===this.list, listWidth: this.list.getWidth() };
         console.log('CONTROL GALLERY ' + (passed ? 'PASS: ' : 'FAIL: ') + JSON.stringify(global.pdgControlGalleryTest));
         setTimeout(() => { this.app.cleanup(); process.exit(passed ? 0 : 1); }, 0);
         return false;
@@ -281,14 +286,14 @@ class GalleryController extends Controller {
         const button = new Button(this, area, id);
         button.setText(text);
         button.setID(id);
-        if (attributes) button.setAttributes(attributes);
+        if (attributes) button.updateAttributes(attributes);
         return button;
     }
 
     addCheckbox(area, text, attributes = null) {
         const checkbox = new Checkbox(this, area);
         checkbox.setString(text);
-        if (attributes) checkbox.setAttributes(attributes);
+        if (attributes) checkbox.updateAttributes(attributes);
         return checkbox;
     }
 
@@ -297,7 +302,7 @@ class GalleryController extends Controller {
         radio.setString(0, 'One');
         radio.setString(1, 'Two');
         radio.setString(2, 'Three');
-        if (attributes) radio.setAttributes(attributes);
+        if (attributes) radio.updateAttributes(attributes);
         return radio;
     }
 
@@ -349,7 +354,10 @@ class GalleryApplication extends Application {
     }
 
     preloadResources() {
-        this.resourceMgr.openResourceFile('test/data');
+        // Browser modules have source URLs; resources live in the virtual filesystem.
+        const dataDirectory = typeof __dirname === 'string' && !__dirname.includes('://')
+            ? __dirname.replace(/[\\/]js$/, '') + '/data' : 'test/data';
+        this.resourceMgr.openResourceFile(dataDirectory);
     }
 
     setupControllers() {

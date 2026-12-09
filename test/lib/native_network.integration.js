@@ -65,6 +65,7 @@ if(role){
     });}
     const base={PDG_CPP_NET_CERT:certificate.tls.certFile,PDG_CPP_NET_KEY:certificate.tls.keyFile};
     (async()=>{try{
+        await require('./raw_native_network.test')(driver);
         for(const kind of ['native','ws','wss','wt']){
             const cppServer=spawn(driver,['--server',kind,base.PDG_CPP_NET_CERT,base.PDG_CPP_NET_KEY]);
             const cppPort=await port(cppServer);
@@ -95,10 +96,27 @@ if(role){
             const client=spawn(driver,['--client',kind==='wt'?'wt-auto':kind,String(number)]);
             try{await client.completed;throw Error('Untrusted certificate was accepted');}catch(e){assert(client.output.includes('ERR_TLS_CERTIFICATE'),client.output);}finally{server.kill();}
         }
+        // Trusting the issuer must never bypass the peer hostname/IP check.
+        const wrongHost=require('../spec/fixtures/webtransport/certificate').create({subjectAltName:'DNS:wrong.example'});
+        try{
+            for(const kind of ['wss','wt']){
+                const server=spawn(runtime,[__filename],{PDG_CPP_NET_CERT:wrongHost.tls.certFile,PDG_CPP_NET_KEY:wrongHost.tls.keyFile,PDG_CPP_NET_ROLE:'server',PDG_CPP_NET_TRANSPORT:kind});
+                const number=await port(server);
+                const client=spawn(driver,['--client',kind,String(number),wrongHost.tls.certFile]);
+                try{await client.completed;throw Error('Wrong hostname was accepted');}
+                catch(e){assert(client.output.includes('ERR_TLS_CERTIFICATE'),client.output);}
+                finally{server.kill();}
+            }
+        }finally{wrongHost.remove();}
         console.log('PASS native C++ certificate rejection without automatic downgrade');
         const blocked=require('dgram').createSocket('udp4');
         try{
-            await new Promise(resolve=>blocked.bind(0,'127.0.0.1',resolve));
+            // Choose a port free for TCP as well as UDP. A random UDP port can
+            // collide with a TCP connection left in TIME_WAIT by earlier checks.
+            const probe=require('net').createServer();
+            await new Promise((resolve,reject)=>{probe.once('error',reject);probe.listen(0,'127.0.0.1',resolve);});
+            try{await new Promise((resolve,reject)=>{blocked.once('error',reject);blocked.bind(probe.address().port,'127.0.0.1',resolve);});}
+            finally{await new Promise(resolve=>probe.close(resolve));}
             const host=spawn(driver,['--server','native-blocked',String(blocked.address().port)]);const number=await port(host);
             const client=spawn(runtime,[__filename],{...base,PDG_CPP_NET_ROLE:'client',PDG_CPP_NET_TRANSPORT:'native',PDG_CPP_NET_PORT:String(number)});
             await Promise.all([host.completed,client.completed]);

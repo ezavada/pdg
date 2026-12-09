@@ -12,4 +12,6 @@ Sets the volume level for this specific sound.
 \sa SoundManager.setVolume
 \sa SoundManager.setMute
 
+\return this Sound for chaining
+
 **/ }

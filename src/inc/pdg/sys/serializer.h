@@ -42,6 +42,7 @@
 #endif
 
 namespace pdg {
+    class Drawing;
 	
 	// ==============================================
 	// Serializer class
@@ -123,6 +124,12 @@ namespace pdg {
 		 and then finally calling obj->serialize() to actually serialize the object's data
 		 */
 		virtual void   serialize_obj(const ISerializable* obj) override;
+#ifndef PDG_NO_GUI
+        /** Serialize retained drawing geometry, text, images and nested drawings.
+         * Image resources follow setResourceMode(); font files are not embedded.
+         * \param drawing Drawing to snapshot; may be null. */
+        void serializeDrawing(const Drawing* drawing);
+#endif
 		
 		//! Serialize a pdg::Color
 		/*! internal pointer gets advanced by total size of serialized color

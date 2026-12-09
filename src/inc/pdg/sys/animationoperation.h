@@ -2,6 +2,7 @@
 #define PDG_ANIMATION_OPERATION_H_INCLUDED
 
 #include "pdg/sys/serializable.h"
+#include "pdg/sys/polygon.h"
 #include <any>
 #include <memory>
 #include <functional>
@@ -54,7 +55,10 @@ template<class T> std::any captureAnimationArgument(const T& value) {
         auto* object=const_cast<std::remove_const_t<std::remove_pointer_t<U>>*>(value);
         return std::any(captureAnimationObject(object));
     } else if constexpr (requires { value.share(); }) return std::any(value.share());
-    else return std::any(value);
+    else if constexpr (std::is_same_v<U,Polygon>) {
+        std::vector<Point> points;for(size_t i=0;i<value.getPointCount();++i)points.push_back(value.getPoint(i));
+        return std::any(std::make_shared<Polygon>(points));
+    } else return std::any(value);
 }
 
 template<class... Args> AnimationArguments captureAnimationArguments(const Args&... args) {
@@ -75,7 +79,8 @@ template<class T> decltype(auto) animationArgument(const std::any& argument) {
         auto* object=dynamic_cast<U>(reference.get());
         if(reference.get() && !object) throw std::bad_any_cast();
         return object;
-    } else if constexpr (std::is_abstract_v<U>) return static_cast<T>(*std::any_cast<const std::shared_ptr<U>&>(value));
+    } else if constexpr (std::is_same_v<U,Polygon>) return static_cast<T>(*std::any_cast<const std::shared_ptr<Polygon>&>(value));
+    else if constexpr (std::is_abstract_v<U>) return static_cast<T>(*std::any_cast<const std::shared_ptr<U>&>(value));
     else if constexpr (std::is_reference_v<T>) return std::any_cast<T>(const_cast<std::any&>(value));
     else return std::any_cast<U>(value);
 }

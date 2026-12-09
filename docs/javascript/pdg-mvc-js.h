@@ -202,7 +202,7 @@ See \ref javascript_mvc_guide for imports, lifecycle, and a View example.
 | MessageDialog.MessageDialogViewIDs.VIEW_LAST_BUTTON_ID | number |  |
 | MessageDialog.MessageDialog | class | Dialog |
 | MessageDialog.MessageDialogBorderView | class | View |
-| MessageDialog.MessageDialogView | class | View |
+| MessageDialog.MessageDialogView | class | MessageView |
 | MessageDialogButtonText | object |  |
 | MessageDialogButtonText.CANCEL | number |  |
 | MessageDialogButtonText.LOAD | number |  |
@@ -390,7 +390,7 @@ Constructor signatures and instance properties are not inferred by constructing 
 - \c isMouseInToolArea (function).
 - \c isPressed (function).
 - \c loadImages (function).
-- \c setAttributes (function).
+- \c resetAttributes (function).
 - \c setClickSound (function).
 - \c setClickState (function).
 - \c setText (function).
@@ -398,6 +398,7 @@ Constructor signatures and instance properties are not inferred by constructing 
 - \c setTextSize (function).
 - \c setToolTipText (function).
 - \c showToolTip (function).
+- \c updateAttributes (function).
 - \c updateLayout (function).
 - \c viewAreaChanged (function).
 \section mvc_export_Checkbox_Checkbox Checkbox.Checkbox
@@ -419,13 +420,14 @@ Constructor signatures and instance properties are not inferred by constructing 
 - \c getTextSize (function).
 - \c isChecked (function).
 - \c loadImages (function).
-- \c setAttributes (function).
+- \c resetAttributes (function).
 - \c setChecked (function).
 - \c setClickSound (function).
 - \c setEnabled (function).
 - \c setString (function).
 - \c setTextSize (function).
 - \c toggle (function).
+- \c updateAttributes (function).
 \section mvc_export_ControlAttributes_ControlAttributes ControlAttributes.ControlAttributes
 Constructor signatures and instance properties are not inferred by constructing objects.
 - \c clickRoutine (function).
@@ -531,6 +533,8 @@ Constructor signatures and instance properties are not inferred by constructing 
 - \c drawSelf (function).
 \section mvc_export_EditText_EditText EditText.EditText
 Constructor signatures and instance properties are not inferred by constructing objects.
+- \c adjacentPosition (function).
+- \c animate (function).
 - \c calcClickableAreas (function).
 - \c canFitInDisplayArea (function).
 - \c clearSelection (function).
@@ -562,6 +566,9 @@ Constructor signatures and instance properties are not inferred by constructing 
 - \c isCharAllowed (function).
 - \c isPrintableChar (function).
 - \c loadString (function).
+- \c moveCaret (function).
+- \c positions (function).
+- \c processKeyPress (function).
 - \c replaceSelection (function).
 - \c selectAll (function).
 - \c setBackgroundColor (function).
@@ -660,6 +667,8 @@ Constructor signatures and instance properties are not inferred by constructing 
 - \c getScrollPercentage (function).
 - \c getTextAlignment (function).
 - \c getTextColor (function).
+- \c getTextHit (function).
+- \c getTextLayout (function).
 - \c getTextSize (function).
 - \c getTextStyle (function).
 - \c getTextX (function).
@@ -789,16 +798,17 @@ Constructor signatures and instance properties are not inferred by constructing 
 - \c loadStrings (function).
 - \c moveSelection (function).
 - \c removeString (function).
+- \c resetAttributes (function).
 - \c selectFirst (function).
 - \c selectLast (function).
 - \c selectNext (function).
 - \c selectPrevious (function).
 - \c setAllStrings (function).
-- \c setAttributes (function).
 - \c setClickSound (function).
 - \c setSelectedIndex (function).
 - \c setString (function).
 - \c setTextSize (function).
+- \c updateAttributes (function).
 \section mvc_export_Scrollbar_Scrollbar Scrollbar.Scrollbar
 Constructor signatures and instance properties are not inferred by constructing objects.
 - \c addObserver (function).
@@ -829,6 +839,7 @@ Constructor signatures and instance properties are not inferred by constructing 
 - \c loadImages (function).
 - \c notifyObservers (function).
 - \c removeObserver (function).
+- \c resetAttributes (function).
 - \c scrollDown (function).
 - \c scrollDownFullWindow (function).
 - \c scrollDownPressed (function).
@@ -839,7 +850,6 @@ Constructor signatures and instance properties are not inferred by constructing 
 - \c scrollUpFullWindow (function).
 - \c scrollUpPressed (function).
 - \c scrollUpReleased (function).
-- \c setAttributes (function).
 - \c setCurrentPosition (function).
 - \c setMaxRange (function).
 - \c setMinRange (function).
@@ -848,6 +858,7 @@ Constructor signatures and instance properties are not inferred by constructing 
 - \c setVisibleAmount (function).
 - \c thumbDimensions (function).
 - \c trackScrollSlider (function).
+- \c updateAttributes (function).
 - \c updateSliderPosition (function).
 - \c viewAreaChanged (function).
 \section mvc_export_ScrollingView_ScrollingView ScrollingView.ScrollingView
@@ -1016,6 +1027,8 @@ Constructor signatures and instance properties are not inferred by constructing 
 - \c getScrollPercentage (function).
 - \c getTextAlignment (function).
 - \c getTextColor (function).
+- \c getTextHit (function).
+- \c getTextLayout (function).
 - \c getTextSize (function).
 - \c getTextStyle (function).
 - \c getTextX (function).

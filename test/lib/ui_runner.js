@@ -97,7 +97,10 @@ function runUiTests() {
         var execResult = childProcess.spawnSync(pdgExecutable, args, {
             cwd: workingDir,
             encoding: 'utf8',
-            stdio: ['ignore', 'pipe', 'pipe']
+            stdio: ['ignore', 'pipe', 'pipe'],
+            timeout: forwardedArgs.indexOf('--wait') >= 0 ? undefined :
+                Math.max(120000, (testDef.smokeTimeoutMs || 0) + 30000),
+            killSignal: 'SIGKILL'
         });
 
         var stdoutText = execResult.stdout || '';

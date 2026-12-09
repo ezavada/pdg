@@ -11,7 +11,7 @@ These events are only sent for sprites that have setWantsCollideWallEvents(true)
 \sa eventType_SpriteCollide
 \sa action_ExitLayer
 
-\todo the impulse, force and kinetic energy values for the event are not calculated
+\todo Calculate wall-collision impulse, force and kinetic energy. These event fields currently contain zero; they are not measured collision results.
 
 \ingroup Physics
 

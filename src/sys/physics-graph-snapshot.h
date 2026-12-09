@@ -2,6 +2,7 @@
 #define PDG_PHYSICS_GRAPH_SNAPSHOT_H_INCLUDED
 #include "physics-snapshot-scope.h"
 #include "pdg/sys/platform.h"
+#include "pdg/sys/joint.h"
 namespace pdg {
 class Sprite;
 class SpriteLayer;
@@ -22,6 +23,7 @@ class PhysicsGraphSnapshot {
     void append(const Sprite& sprite);
     uint32 bodyId(const PhysicsBody* body) const;
     std::vector<PhysicsConstraint*> constraints() const;
+    std::vector<Joint*> mechanicalJoints() const;
     uint32 encode(ISerializer* writer, bool emit) const;
 public:
     explicit PhysicsGraphSnapshot(const Sprite& sprite);

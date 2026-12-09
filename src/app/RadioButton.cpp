@@ -51,6 +51,7 @@ RadioButton::RadioButton(Controller* controller, const Rect& viewArea, int resou
 		.stateForeground(ControlState::Selected, PDG_BLACK_COLOR)
 		.stateForeground(ControlState::Disabled, PDG_GRAY_30_COLOR)
 		.stateForeground(ControlState::SelectedDisabled, PDG_GRAY_30_COLOR);
+	mDefaultAttributes = mAttributes;
 	mAttributes.merge(mController->getTopController().getControlAttributes(ControlType::RadioButton));
 	loadStrings(resourceTextID, numStrings);
 	calcClickableAreas();
@@ -61,9 +62,14 @@ RadioButton::~RadioButton()
 	delete [] mStrings;
 }
 
-void RadioButton::setAttributes(const ControlAttributes& attributes)
+void RadioButton::updateAttributes(const ControlAttributes& attributes)
 {
 	mAttributes.merge(attributes);
+}
+
+void RadioButton::resetAttributes(const ControlAttributes& attributes) {
+    mAttributes = mDefaultAttributes;
+    mAttributes.merge(attributes);
 }
 
 void RadioButton::loadStrings(int resourceID, int numStrings)

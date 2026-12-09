@@ -1,0 +1,10 @@
+<map id="JointBreakInfo" name="JointBreakInfo">
+<area shape="rect" id="Node000001" title="JointBreakInfo." alt="" coords="98,219,203,245"/>
+<area shape="rect" id="Node000002" href="$classpdg_1_1_physics_body.html" title="Optional physical motion for a Sprite or Part, using seconds." alt="" coords="5,102,104,128"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="75,137,143,218,138,219,72,141"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="119,105,130,115,122,124,105,126,103,121,120,119,125,115,119,111"/>
+<area shape="rect" id="Node000003" href="$classpdg_1_1_joint.html" title=" " alt="" coords="223,102,272,128"/>
+<area shape="poly" id="edge3_Node000001_Node000003" title=" " alt="" coords="231,139,162,221,159,217,226,140"/>
+<area shape="rect" id="Node000004" href="$classpdg_1_1_joint_solvers.html" title=" " alt="" coords="201,5,294,31"/>
+<area shape="poly" id="edge4_Node000003_Node000004" title=" " alt="" coords="249,44,250,102,245,100,246,48"/>
+</map>

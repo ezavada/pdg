@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>PDG TypeScript MVC screen</title>
+<pre id="pdg-typescript-screen-result" hidden></pre>
+<canvas id="pdg-canvas" width="640" height="480"></canvas>
+<script>
+// In a browser release, examples/ is beside libpdg.js and mvc-app/.
+window.Module = {canvas:document.getElementById('pdg-canvas')};
+const runtime = document.createElement('script');
+runtime.src = new URLSearchParams(location.search).get('runtime') || '../libpdg.js';
+runtime.onload = function waitForPDG() {
+    if (!globalThis.pdg || !pdg.gfx || !pdg.pdgReady) return setTimeout(waitForPDG,20);
+    const mvc = document.createElement('script'); mvc.src = '../mvc-app/browser.js';
+    mvc.onload = function() {
+        const screen = PDGTypeScriptExamples.createScreen();
+        addEventListener('pagehide',()=>screen.dispose(),{once:true});
+        pdg.run();
+        if (new URLSearchParams(location.search).has('automated')) setTimeout(function() {
+            let result;
+            try {
+                screen.editor.setFocus(true);
+                screen.editor.doKeyPress({unicode:65,meta:true});
+                screen.editor.doKeyPress({unicode:0x1f600});
+                if (screen.editor.getText() !== String.fromCodePoint(0x1f600)) throw Error('Unicode input failed');
+                screen.dispose();
+                if (screen.controller.views.length) throw Error('Screen cleanup failed');
+                result = {status:'passed',example:'TypeScript MVC browser screen'};
+            } catch (error) { result = {status:'failed',error:error.stack || String(error)}; }
+            document.getElementById('pdg-typescript-screen-result').textContent = JSON.stringify(result);
+        },600);
+    };
+    document.body.appendChild(mvc);
+};
+document.body.appendChild(runtime);
+</script>
+</html>

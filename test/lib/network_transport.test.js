@@ -13,9 +13,9 @@ const {WebSocketTransport} = require('../../src/js/net_transport');
 const {WebSocket} = require('../../src/js/net_ws_bundle');
 global.pdg = {NetConnection, tm:{getMilliseconds:Date.now}};
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-function connection() {
+function connection(transport='websocket') {
     const socket = new EventEmitter();
-    Object.assign(socket, {transport:'websocket', secure:true, address:()=>({address:'',port:0}),
+    Object.assign(socket, {transport, secure:true, address:()=>({address:'',port:0}),
         write:()=>true, setKeepAlive:()=>{}, end:()=>{}, destroy:()=>socket.emit('close')});
     const conn = new NetConnection(socket);
     conn._alive = true;
@@ -41,6 +41,20 @@ async function test() {
         assert.equal(conn._pendingData, false);
     }
     const conn = connection(); const frames = [];
+    // The initial UDP start may be lost before the remote socket is bound.
+    // Receiving its retry must acknowledge readiness once, without a ping-pong.
+    const udp = connection('native');
+    udp.remoteAddr = '127.0.0.1'; udp.remotePort = 5000;
+    const starts = [];
+    udp._dgramSock = {send:(data,offset,length,port,host,callback)=>{
+        starts.push([bytes.decode(data.subarray(offset,offset+length)),port,host]);
+        callback(null,length);
+    }};
+    const start = bytes.encode('_pdg-dgram-start');
+    udp._handleDgram(start,{address:udp.remoteAddr,port:udp.remotePort});
+    udp._handleDgram(start,{address:udp.remoteAddr,port:udp.remotePort});
+    assert.equal(udp.hasDgram,true);
+    assert.deepEqual(starts,[['_pdg-dgram-start',5000,'127.0.0.1']]);
     conn._deserializeMessage = value => Array.from(value);
     conn.onMessage((msg, _, carrier) => frames.push([msg,carrier]));
     const frame = conn._frameTcpData(Uint8Array.from([1,2,3]));
@@ -123,6 +137,7 @@ async function test() {
     const embedded = makefile.split('RUNTIME_JS_FILES=')[1].split('# UI scripts')[0];
     assert(embedded.includes('/netclient.js@')); assert(embedded.includes('/netconnection.js@'));
     assert(!embedded.includes('netserver')); assert(!embedded.includes('net_websocket_server')); assert(!embedded.includes('net_ws_bundle'));
+    await require('./raw_network.test')();
     console.log('Network transport checks passed (framing, limits, WSS, origins, listener rollback, browser packaging)');
 }
 test().catch(err=>{console.error(err);process.exit(1);});

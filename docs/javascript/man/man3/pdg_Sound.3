@@ -1,4 +1,4 @@
-.TH "Sound" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "Sound" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -18,25 +18,74 @@ Inherits \fBEventEmitter\fP\&.
 .RI "\fBSound\fP (string filename)"
 .br
 .ti -1c
-.RI "\fBchangeOffsetX\fP (int targetOffset, int msDuration, int easing=\fBlinearTween\fP)"
+.RI "\fBSound\fP \fBchangeOffsetX\fP (int targetOffset, number durationSeconds, int easing=\fBlinearTween\fP)"
 .br
 .RI "change the left/right positioning of the sound's origin over time "
 .ti -1c
-.RI "\fBchangePitch\fP (number targetOffset, int msDuration, int easing=\fBeaseInOutQuad\fP)"
+.RI "\fBSound\fP \fBchangePan\fP (number pan, number durationSeconds, int easing=\fBlinearTween\fP)"
 .br
-.RI "change the pitch of a sound over time (NOT IMPLEMENTED) "
 .ti -1c
-.RI "\fBchangeVolume\fP (number level, uint fadeMs, int easing=\fBlinearTween\fP)"
+.RI "\fBSound\fP \fBchangePitch\fP (number targetOffset, number durationSeconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Animate the sound's pitch to a supported offset over time\&. "
+.ti -1c
+.RI "\fBSound\fP \fBchangeVolume\fP (number level, number durationSeconds, int easing=\fBlinearTween\fP)"
 .br
 .RI "change sounds volume to target level over time "
 .ti -1c
-.RI "\fBfadeIn\fP (uint fadeMs, int easing=\fBlinearTween\fP)"
+.RI "\fBSound\fP \fBfadeBy\fP (number delta, number durationSeconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBSound\fP \fBfadeIn\fP (number durationSeconds, int easing=\fBlinearTween\fP)"
 .br
 .RI "fade the sound in from zero to full volume over time "
 .ti -1c
-.RI "\fBfadeOut\fP (uint fadeMs, int easing=\fBlinearTween\fP)"
+.RI "\fBSound\fP \fBfadeOut\fP (number durationSeconds, int easing=\fBlinearTween\fP)"
 .br
 .RI "fade the sound out to silence over time "
+.ti -1c
+.RI "\fBSound\fP \fBfadeTo\fP (number level, number durationSeconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "uint \fBgetChannelCount\fP ()"
+.br
+.ti -1c
+.RI "number \fBgetEffectivePlaybackRate\fP ()"
+.br
+.ti -1c
+.RI "number \fBgetEffectiveVolume\fP ()"
+.br
+.ti -1c
+.RI "boolean \fBgetFollowAnimClock\fP ()"
+.br
+.ti -1c
+.RI "\fBSoundGroup\fP \fBgetGroup\fP ()"
+.br
+.ti -1c
+.RI "number \fBgetPan\fP ()"
+.br
+.ti -1c
+.RI "number \fBgetPausePolicy\fP ()"
+.br
+.ti -1c
+.RI "number \fBgetPitch\fP ()"
+.br
+.ti -1c
+.RI "string \fBgetPitchCapabilities\fP ()"
+.br
+.RI "Inspect the selected duration-preserving pitch path\&. "
+.ti -1c
+.RI "string \fBgetPlaybackError\fP ()"
+.br
+.ti -1c
+.RI "number \fBgetPlaybackRate\fP ()"
+.br
+.ti -1c
+.RI "number \fBgetPlaybackState\fP ()"
+.br
+.ti -1c
+.RI "\fBScene\fP \fBgetScene\fP ()"
+.br
 .ti -1c
 .RI "number \fBgetVolume\fP ()"
 .br
@@ -66,17 +115,24 @@ Inherits \fBEventEmitter\fP\&.
 .br
 .RI "set a handler for when the sound reaches the end and loops "
 .ti -1c
-.RI "\fBpause\fP ()"
+.RI "\fBSound\fP \fBpause\fP ()"
 .br
 .RI "stop a sound playing until resumed "
 .ti -1c
-.RI "\fBplay\fP (number vol=1\&.0, int offsetX=0, number pitch=0, uint fromMs=0, int lenMs=ENTIRE_LENGTH)"
+.RI "\fBSound\fP \fBplay\fP (number vol=1\&.0, int offsetX=0, number pitch=0, number fromSeconds=0, number lengthSeconds=\-1)"
 .br
 .RI "play a sound once with given settings "
 .ti -1c
-.RI "\fBresume\fP ()"
+.RI "\fBSound\fP \fBresume\fP ()"
 .br
 .RI "unpause a sound that was paused "
+.ti -1c
+.RI "\fBSound\fP \fBsetFollowAnimClock\fP (boolean follow)"
+.br
+.RI "Opt in to audible animation-clock following; defaults to false\&. The explicit playbackRate multiplies nested speedUp/slowDown derivatives and the owning \fBScene\fP timeScale\&. Zero or paused clocks pause audio independently of caller pause\&. Ordinary emitters inherit this resource flag until overridden; voice copies snapshot it\&. Raw \fBSound\&.setScene\fP selects its owning \fBScene\fP\&. Compounded positive rates outside [1/16,16], or conflicting concurrent rate scopes, throw\&. "
+.ti -1c
+.RI "\fBSound\fP \fBsetGroup\fP (\fBSoundGroup\fP value)"
+.br
 .ti -1c
 .RI "\fBSound\fP \fBsetLooping\fP (boolean loopingOn)"
 .br
@@ -86,29 +142,52 @@ Inherits \fBEventEmitter\fP\&.
 .br
 .RI "set the left/right positioning of the sound's origin "
 .ti -1c
+.RI "\fBSound\fP \fBsetPan\fP (number pan)"
+.br
+.ti -1c
+.RI "\fBSound\fP \fBsetPanSpanPixels\fP (number pixels)"
+.br
+.ti -1c
+.RI "\fBSound\fP \fBsetPausePolicy\fP (int policy)"
+.br
+.RI "Select \fBScene\fP pause behavior for retained and future independent voices\&. "
+.ti -1c
 .RI "\fBSound\fP \fBsetPitch\fP (number pitchOffset)"
 .br
-.RI "set the pitch of a sound "
+.RI "Set the sound's pitch offset in octaves\&. "
+.ti -1c
+.RI "\fBSound\fP \fBsetPlaybackRange\fP (number fromSeconds=0, number lengthSeconds=\-1)"
+.br
+.ti -1c
+.RI "\fBSound\fP \fBsetPlaybackRate\fP (number rate)"
+.br
+.RI "Set audible playback speed independently of octave pitch\&. "
+.ti -1c
+.RI "\fBSound\fP \fBsetScene\fP (\fBScene\fP value)"
+.br
 .ti -1c
 .RI "\fBSound\fP \fBsetVolume\fP (number inVolume)"
 .br
 .RI "set the volume level for a sound "
 .ti -1c
-.RI "\fBSound\fP \fBskip\fP (int skipMilliseconds)"
+.RI "\fBSound\fP \fBskip\fP (number deltaSeconds)"
 .br
 .RI "skip ahead or back in a sound "
 .ti -1c
-.RI "\fBSound\fP \fBskipTo\fP (uint timeMs)"
+.RI "\fBSound\fP \fBskipTo\fP (number positionSeconds)"
 .br
 .RI "skipTo a particular time position in a sound "
 .ti -1c
-.RI "\fBstart\fP ()"
+.RI "\fBSound\fP \fBstart\fP ()"
 .br
 .RI "start playing a sound "
 .ti -1c
-.RI "\fBstop\fP ()"
+.RI "\fBSound\fP \fBstop\fP ()"
 .br
 .RI "stop a sound from playing "
+.ti -1c
+.RI "boolean \fBsupportsPitch\fP (number octaves)"
+.br
 .in -1c
 
 Public Member Functions inherited from \fBEventEmitter\fP
@@ -178,13 +257,13 @@ PDG terminal v0\&.9\&.4
 > var snd = new pdg\&.Sound("test/data/Peppy_The\-Firing\-Squad_YMXB\&.mp3");
 > snd\&.start();
 > snd\&.setVolume(0\&.3);
-> snd\&.skip(2000);
-> snd\&.setPitch(1\&.0);  // doesn't work on Windows
+> snd\&.skip(2);
+> snd\&.setPitch(1\&.0);  // one octave above the original pitch
 > snd\&.setPitch(0);
-> snd\&.setOffsetX(1000); // full right 
-> snd\&.setOffsetX(\-500); // half left 
-> snd\&.setOffsetX(0); // center
-> snd\&.fadeOut(10000); // fade out over 10 seconds
+> snd\&.setPan(1); // full right
+> snd\&.setPan(\-0\&.5); // half left
+> snd\&.setPan(0); // center
+> snd\&.fadeOut(10); // fade out over 10 seconds
 .fi
 .PP
 
@@ -203,10 +282,10 @@ PDG terminal v0\&.9\&.4
 .SS "Sound (string filename)"
 
 .PP
-Referenced by \fBsetLooping()\fP, \fBsetOffsetX()\fP, \fBsetPitch()\fP, \fBsetVolume()\fP, \fBskip()\fP, and \fBskipTo()\fP\&.
+Referenced by \fBchangeOffsetX()\fP, \fBchangePan()\fP, \fBchangePitch()\fP, \fBchangeVolume()\fP, \fBfadeBy()\fP, \fBfadeIn()\fP, \fBfadeOut()\fP, \fBfadeTo()\fP, \fBpause()\fP, \fBplay()\fP, \fBresume()\fP, \fBsetFollowAnimClock()\fP, \fBsetGroup()\fP, \fBsetLooping()\fP, \fBsetOffsetX()\fP, \fBsetPan()\fP, \fBsetPanSpanPixels()\fP, \fBsetPausePolicy()\fP, \fBsetPitch()\fP, \fBsetPlaybackRange()\fP, \fBsetPlaybackRate()\fP, \fBsetScene()\fP, \fBsetVolume()\fP, \fBskip()\fP, \fBskipTo()\fP, \fBstart()\fP, and \fBstop()\fP\&.
 .SH "Member Function Documentation"
 .PP 
-.SS "changeOffsetX (int targetOffset, int msDuration, int easing = \fR\fBlinearTween\fP\fP)"
+.SS "\fBSound\fP changeOffsetX (int targetOffset, number durationSeconds, int easing = \fR\fBlinearTween\fP\fP)"
 
 .PP
 change the left/right positioning of the sound's origin over time 
@@ -233,7 +312,7 @@ On Mac OS X this only works if the sound is in stereo, and the OS is version 10\
 .RS 4
 \fItargetOffset\fP the target X offset from the center of the main view port 
 .br
-\fImsDuration\fP the amount of time to get there 
+\fIdurationSeconds\fP the amount of time to get there 
 .br
 \fIeasing\fP the function for calculating the movement rate\&. Defaults to linearTween (smooth movement with no acceleration or deceleration)\&.
 .RE
@@ -246,26 +325,67 @@ On Mac OS X this only works if the sound is in stereo, and the OS is version 10\
 \fBGraphicsManager\&.getMainPort\fP 
 
 .PP
-Easing 
+Easing
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+this \fBSound\fP for chaining 
 .RE
 .PP
 
 .PP
-References \fBpdg::linearTween\fP\&.
-.SS "changePitch (number targetOffset, int msDuration, int easing = \fR\fBeaseInOutQuad\fP\fP)"
+References \fBSound()\fP, and \fBpdg::linearTween\fP\&.
+.SS "\fBSound\fP changePan (number pan, number durationSeconds, int easing = \fR\fBlinearTween\fP\fP)"
 
 .PP
-change the pitch of a sound over time (NOT IMPLEMENTED) 
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBSound()\fP, and \fBpdg::linearTween\fP\&.
+.SS "\fBSound\fP changePitch (number targetOffset, number durationSeconds, int easing = \fR\fBeaseInOutQuad\fP\fP)"
+
+.PP
+Animate the sound's pitch to a supported offset over time\&. 
 .PP
 \fBNote\fP
 .RS 4
 Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .RE
 .PP
+The target is an octave offset, with zero preserving the original pitch\&. A duration of zero applies the target immediately\&. Use \fBsupportsPitch()\fP to check the target against the loaded sound's backend capabilities\&.
 
 .PP
-References \fBpdg::easeInOutQuad\fP\&.
-.SS "changeVolume (number level, uint fadeMs, int easing = \fR\fBlinearTween\fP\fP)"
+\fBParameters\fP
+.RS 4
+\fItargetOffset\fP Target pitch offset in octaves\&. 
+.br
+\fIdurationSeconds\fP Finite, nonnegative transition duration in seconds\&. 
+.br
+\fIeasing\fP Easing constant; defaults to easeInOutQuad when omitted\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBSound\fP for chaining\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetPitch()\fP 
+
+.PP
+\fBsupportsPitch()\fP 
+.RE
+.PP
+
+.PP
+References \fBSound()\fP, and \fBpdg::easeInOutQuad\fP\&.
+.SS "\fBSound\fP changeVolume (number level, number durationSeconds, int easing = \fR\fBlinearTween\fP\fP)"
 
 .PP
 change sounds volume to target level over time 
@@ -282,7 +402,7 @@ The change can go in either direction, louder or quieter\&.
 .RS 4
 \fIlevel\fP the target level 
 .br
-\fIfadeMs\fP the time to take for sound to reach the new volume level 
+\fIdurationSeconds\fP the time to take for sound to reach the new volume level 
 .br
 \fIeasing\fP the function that describes how the volume change should happen, defaults to linearTween (constant rate of change)
 .RE
@@ -292,13 +412,29 @@ The change can go in either direction, louder or quieter\&.
 Easing 
 
 .PP
-\fBlinearTween\fP 
+\fBlinearTween\fP
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+this \fBSound\fP for chaining 
 .RE
 .PP
 
 .PP
-References \fBpdg::linearTween\fP\&.
-.SS "fadeIn (uint fadeMs, int easing = \fR\fBlinearTween\fP\fP)"
+References \fBSound()\fP, and \fBpdg::linearTween\fP\&.
+.SS "\fBSound\fP fadeBy (number delta, number durationSeconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBSound()\fP, and \fBpdg::linearTween\fP\&.
+.SS "\fBSound\fP fadeIn (number durationSeconds, int easing = \fR\fBlinearTween\fP\fP)"
 
 .PP
 fade the sound in from zero to full volume over time 
@@ -310,7 +446,7 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 .PP
 \fBParameters\fP
 .RS 4
-\fIfadeMs\fP the time to take for sound to reach full volume 
+\fIdurationSeconds\fP the time to take for sound to reach full volume 
 .br
 \fIeasing\fP the function that describes how the fading should happen, defaults to linearTween (constant rate of change)
 .RE
@@ -326,13 +462,18 @@ Parameter \fReasing:\fP \fBEasingFunction\fP\&.
 Easing 
 
 .PP
-\fBlinearTween\fP 
+\fBlinearTween\fP
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+this \fBSound\fP for chaining 
 .RE
 .PP
 
 .PP
-References \fBpdg::linearTween\fP\&.
-.SS "fadeOut (uint fadeMs, int easing = \fR\fBlinearTween\fP\fP)"
+References \fBSound()\fP, and \fBpdg::linearTween\fP\&.
+.SS "\fBSound\fP fadeOut (number durationSeconds, int easing = \fR\fBlinearTween\fP\fP)"
 
 .PP
 fade the sound out to silence over time 
@@ -347,7 +488,7 @@ The sound is stopped once it fades out completely\&.
 .PP
 \fBParameters\fP
 .RS 4
-\fIfadeMs\fP the time to take for sound to fade out completely 
+\fIdurationSeconds\fP the time to take for sound to fade out completely 
 .br
 \fIeasing\fP the function that describes how the fading should happen, defaults to linearTween (constant rate of change)
 .RE
@@ -363,12 +504,63 @@ The sound is stopped once it fades out completely\&.
 Easing 
 
 .PP
-\fBlinearTween\fP 
+\fBlinearTween\fP
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+this \fBSound\fP for chaining 
 .RE
 .PP
 
 .PP
-References \fBpdg::linearTween\fP\&.
+References \fBSound()\fP, and \fBpdg::linearTween\fP\&.
+.SS "\fBSound\fP fadeTo (number level, number durationSeconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBSound()\fP, and \fBpdg::linearTween\fP\&.
+.SS "uint getChannelCount ()"
+
+.SS "number getEffectivePlaybackRate ()"
+
+.SS "number getEffectiveVolume ()"
+
+.SS "boolean getFollowAnimClock ()"
+
+.SS "\fBSoundGroup\fP getGroup ()"
+
+.SS "number getPan ()"
+
+.SS "number getPausePolicy ()"
+
+.SS "number getPitch ()"
+
+.SS "string getPitchCapabilities ()"
+
+.PP
+Inspect the selected duration-preserving pitch path\&. 
+.PP
+\fBReturns\fP
+.RS 4
+JSON text with processor, minimumOctaves, maximumOctaves, durationPreserving, channels, quantizationOctaves, and latencySeconds\&. Null latency indicates unavailable measurement\&. Apple selects native spectral processing when supported and Signalsmith otherwise\&. Other PCM paths use Signalsmith\&. Browser availability requires AudioWorklet support\&. 
+.RE
+.PP
+
+.SS "string getPlaybackError ()"
+
+.SS "number getPlaybackRate ()"
+
+.SS "number getPlaybackState ()"
+
+.SS "\fBScene\fP getScene ()"
+
 .SS "number getVolume ()"
 
 .PP
@@ -477,11 +669,20 @@ Parameter \fRfunc:\fP \fBSoundEventCallback\fP\&.
 .RE
 .PP
 
-.SS "pause ()"
+.SS "\fBSound\fP pause ()"
 
 .PP
 stop a sound playing until resumed 
-.SS "play (number vol = \fR1\&.0\fP, int offsetX = \fR0\fP, number pitch = \fR0\fP, uint fromMs = \fR0\fP, int lenMs = \fRENTIRE_LENGTH\fP)"
+.PP
+\fBReturns\fP
+.RS 4
+this \fBSound\fP for chaining 
+.RE
+.PP
+
+.PP
+References \fBSound()\fP\&.
+.SS "\fBSound\fP play (number vol = \fR1\&.0\fP, int offsetX = \fR0\fP, number pitch = \fR0\fP, number fromSeconds = \fR0\fP, number lengthSeconds = \fR\-1\fP)"
 
 .PP
 play a sound once with given settings Can be called multiple times on same sound object, creating overlapping sounds\&. Internally, \fBplay()\fP creates a new sound instance that is automatically cleaned up when the sound has finished playing\&.
@@ -500,9 +701,9 @@ Once you've called \fBplay()\fP, the sound will play without interruption as spe
 .br
 \fIpitch\fP the amount to shift the pitch -1\&.0 is down one octave, +1\&.0 is up one octave\&. 
 .br
-\fIfromMs\fP start the sound from a particular ms time mark 
+\fIfromSeconds\fP start the sound from a particular media position in seconds 
 .br
-\fIlenMs\fP the maximum number of ms to play the sound\&. If longer than the length of the sound this parameter is ignored\&. Defaults to playing the entire length of the sound\&.
+\fIlengthSeconds\fP the media interval to play in seconds, clamped to the resource end\&. -1 plays the remaining resource; other negative values reject\&. Zero produces no audible playback\&.
 .RE
 .PP
 \fBSee also\fP
@@ -510,11 +711,53 @@ Once you've called \fBplay()\fP, the sound will play without interruption as spe
 \fBstart\fP
 .RE
 .PP
-
-.SS "resume ()"
+All time arguments use fractional seconds\&. Nonfinite values and negative start positions are rejected\&. Pitch preserves duration; processing availability is backend dependent\&.
 
 .PP
-unpause a sound that was paused Play continues from where it was before it was paused\&. 
+\fBReturns\fP
+.RS 4
+this \fBSound\fP for chaining 
+.RE
+.PP
+
+.PP
+References \fBSound()\fP\&.
+.SS "\fBSound\fP resume ()"
+
+.PP
+unpause a sound that was paused Play continues from where it was before it was paused\&.
+
+.PP
+\fBReturns\fP
+.RS 4
+this \fBSound\fP for chaining 
+.RE
+.PP
+
+.PP
+References \fBSound()\fP\&.
+.SS "\fBSound\fP setFollowAnimClock (boolean follow)"
+
+.PP
+Opt in to audible animation-clock following; defaults to false\&. The explicit playbackRate multiplies nested speedUp/slowDown derivatives and the owning \fBScene\fP timeScale\&. Zero or paused clocks pause audio independently of caller pause\&. Ordinary emitters inherit this resource flag until overridden; voice copies snapshot it\&. Raw \fBSound\&.setScene\fP selects its owning \fBScene\fP\&. Compounded positive rates outside [1/16,16], or conflicting concurrent rate scopes, throw\&. 
+.PP
+\fBReturns\fP
+.RS 4
+This \fBSound\fP\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBSound::getFollowAnimClock()\fP, \fBSound::getEffectivePlaybackRate()\fP 
+.RE
+.PP
+
+.PP
+References \fBSound()\fP\&.
+.SS "\fBSound\fP setGroup (\fBSoundGroup\fP value)"
+
+.PP
+References \fBSound()\fP\&.
 .SS "\fBSound\fP setLooping (boolean loopingOn)"
 
 .PP
@@ -522,7 +765,12 @@ set if the sound should loop or not
 .PP
 \fBNote\fP
 .RS 4
-Sounds started with \fBplay()\fP never loop 
+Sounds started with \fBplay()\fP never loop
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+this \fBSound\fP for chaining 
 .RE
 .PP
 
@@ -554,7 +802,38 @@ On Mac OS X this only works if the sound is in stereo, and the OS is version 10\
 \fBchangeOffsetX\fP 
 
 .PP
-\fBGraphicsManager\&.getMainPort\fP 
+\fBGraphicsManager\&.getMainPort\fP
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+this \fBSound\fP for chaining 
+.RE
+.PP
+
+.PP
+References \fBSound()\fP\&.
+.SS "\fBSound\fP setPan (number pan)"
+
+.PP
+References \fBSound()\fP\&.
+.SS "\fBSound\fP setPanSpanPixels (number pixels)"
+
+.PP
+References \fBSound()\fP\&.
+.SS "\fBSound\fP setPausePolicy (int policy)"
+
+.PP
+Select \fBScene\fP pause behavior for retained and future independent voices\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIpolicy\fP soundPause_Automatic, soundPause_ContinuePlayback, or soundPause_WithScene\&. Automatic defaults nonlooping \fBplay()\fP to continuePlayback and \fBstart()\fP, looping, \fBfadeIn()\fP, and animation-oriented playback to pauseWithScene\&. Explicit playback pause and ancestor group pause always remain effective\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBSound\fP\&. 
 .RE
 .PP
 
@@ -563,19 +842,61 @@ References \fBSound()\fP\&.
 .SS "\fBSound\fP setPitch (number pitchOffset)"
 
 .PP
-set the pitch of a sound Raise or lower the pitch of a sound by up to an octave\&.
+Set the sound's pitch offset in octaves\&. Zero preserves the original pitch, -1 lowers it by an octave and +1 raises it by an octave\&. Call \fBsupportsPitch()\fP before selecting an offset: support depends on the loaded sound's backend\&. The portable PCM backend supports finite offsets from -2 through +2, including on Windows\&. The legacy Windows DirectShow fallback supports only zero and rejects nonzero offsets\&.
 
 .PP
 \fBParameters\fP
 .RS 4
-\fIpitchOffset\fP a value between -1\&.0 and 1\&.0, with -1\&.0 meaning down an octave, and +1\&.0 being up an octave\&.
+\fIpitchOffset\fP Desired pitch offset in octaves, supported by this sound\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBSound\fP for chaining\&. 
 .RE
 .PP
 \fBSee also\fP
 .RS 4
-\fBchangePitch\fP
+\fBsupportsPitch()\fP 
+
+.PP
+\fBgetPitchCapabilities()\fP 
+
+.PP
+\fBchangePitch()\fP 
 .RE
 .PP
+
+.PP
+References \fBSound()\fP\&.
+.SS "\fBSound\fP setPlaybackRange (number fromSeconds = \fR0\fP, number lengthSeconds = \fR\-1\fP)"
+
+.PP
+References \fBSound()\fP\&.
+.SS "\fBSound\fP setPlaybackRate (number rate)"
+
+.PP
+Set audible playback speed independently of octave pitch\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIrate\fP Positive multiplier in [1/16,16] for portable PCM/worklet playback\&. 1 is normal, 0\&.5 is half speed, 2 is double speed\&. Media seeks and intervals remain in original recording seconds\&. Changes affect the next unqueued PCM block; completion waits for audible queue drain\&. Legacy platform-only codecs may reject rates unavailable to their processor\&. Does not change existing \fBplay()\fP one-shots\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBSound\fP\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBSound::getPlaybackRate()\fP, \fBSoundEmitter::setPlaybackRate()\fP 
+.RE
+.PP
+
+.PP
+References \fBSound()\fP\&.
+.SS "\fBSound\fP setScene (\fBScene\fP value)"
 
 .PP
 References \fBSound()\fP\&.
@@ -598,39 +919,54 @@ set the volume level for a sound Sets the volume level for this specific sound\&
 \fBSoundManager\&.setVolume\fP 
 
 .PP
-\fBSoundManager\&.setMute\fP 
+\fBSoundManager\&.setMute\fP
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+this \fBSound\fP for chaining 
 .RE
 .PP
 
 .PP
 References \fBSound()\fP\&.
-.SS "\fBSound\fP skip (int skipMilliseconds)"
+.SS "\fBSound\fP skip (number deltaSeconds)"
 
 .PP
 skip ahead or back in a sound 
 .PP
 \fBParameters\fP
 .RS 4
-\fIskipMilliseconds\fP the amount of time to skip\&. Negative values are backwards\&. 
+\fIdeltaSeconds\fP the amount of time to skip\&. Negative values are backwards\&.
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+this \fBSound\fP for chaining 
 .RE
 .PP
 
 .PP
 References \fBSound()\fP\&.
-.SS "\fBSound\fP skipTo (uint timeMs)"
+.SS "\fBSound\fP skipTo (number positionSeconds)"
 
 .PP
 skipTo a particular time position in a sound 
 .PP
 \fBParameters\fP
 .RS 4
-\fItimeMs\fP the location within the sound to skip to 
+\fIpositionSeconds\fP the location within the sound to skip to
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+this \fBSound\fP for chaining 
 .RE
 .PP
 
 .PP
 References \fBSound()\fP\&.
-.SS "start ()"
+.SS "\fBSound\fP start ()"
 
 .PP
 start playing a sound Starts the sound playing\&. Use \fBstart()\fP instead of \fBplay()\fP when you want to manipulate the sound as it is playing, since this call allows the use of \fBsetVolume()\fP, \fBskip()\fP, \fBskipTo()\fP, \fBpause()\fP, set/changePitch(), and set/changeXOffset() to actually affect playback\&.
@@ -641,11 +977,18 @@ start playing a sound Starts the sound playing\&. Use \fBstart()\fP instead of \
 \fBplay\fP 
 
 .PP
-\fBstop\fP 
+\fBstop\fP
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+this \fBSound\fP for chaining 
 .RE
 .PP
 
-.SS "stop ()"
+.PP
+References \fBSound()\fP\&.
+.SS "\fBSound\fP stop ()"
 
 .PP
 stop a sound from playing This will free buffers and deallocate other memory, so use \fBpause()\fP if you want to restart the sound again\&.
@@ -656,9 +999,18 @@ stop a sound from playing This will free buffers and deallocate other memory, so
 \fBstart\fP 
 
 .PP
-\fBpause\fP 
+\fBpause\fP
 .RE
 .PP
+\fBReturns\fP
+.RS 4
+this \fBSound\fP for chaining 
+.RE
+.PP
+
+.PP
+References \fBSound()\fP\&.
+.SS "boolean supportsPitch (number octaves)"
 
 
 .SH "Author"

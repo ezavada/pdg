@@ -10,11 +10,11 @@ function createArmBlocker(pdg,layer,sprite,origin,scale,clock) {
     const gravity=980*scale, unitsPerMeter=100*scale;
     layer.enableCollisions(); layer.setGravity(gravity); layer.setDamping(1);
     // Rig geometry is in centimeters and the owning layer is in pixels.
-    sprite.setupPhysicsFromAnimationRig(totalMass,unitsPerMeter);
+    sprite.setupRigPhysics(totalMass,unitsPerMeter);
     // Spriter angles wrap across full turns during the wrist wave. Keep the
     // physical angles continuous, including while the arm is still kinematic,
     // so a later control handoff stays on the joint limits' angular branch.
-    sprite.setAnimationPhysicsMode(pdg.animationPhysics_Kinematic,undefined,false,0,pdg.rotationDirection_Shortest);
+    sprite.setRigPhysicsMode(pdg.rigPhysics_Kinematic,undefined,false,0,pdg.rotationDirection_Shortest);
     const parts=new Map();
     for(const bone of bones) {
         const part=sprite.findPart(bone.name);
@@ -44,21 +44,8 @@ function createArmBlocker(pdg,layer,sprite,origin,scale,clock) {
         // Share one torque budget between the center-position servo and the
         // angular servo. Their combined moment about the joint cannot exceed it.
         // A damping ratio of 3.5 settles contact/release without a springy bounce.
-        sprite.setAnimationPhysicsDriveSettings({maxForce:torque*.5/segment.lever,
+        sprite.setRigPhysicsDriveSettings({maxForce:torque*.5/segment.lever,
             maxTorque:torque*.5,frequency:[12,9,6][i],dampingRatio:3.5},segment.name);
-    });
-    // Bone angles can include full turns; align each limit with the physical
-    // bodies' current angular branch. The two elbows bend in opposite directions.
-    state.elbowLimits=['left','right'].map(side=> {
-        const upper=parts.get(side+'_upper_arm').physics, forearm=parts.get(side+'_forearm').physics;
-        const a=sprite.getAnimationBoneTransform(side+'_upper_arm',pdg.animationSpace_World);
-        const b=sprite.getAnimationBoneTransform(side+'_forearm',pdg.animationSpace_World);
-        const bend=Math.atan2(Math.sin(b.rotation-a.rotation),Math.cos(b.rotation-a.rotation));
-        const straight=forearm.getState().rotation-upper.getState().rotation-bend;
-        const margin=2*Math.PI/180;
-        return upper.createRotaryLimit(forearm,
-            straight+(side==='left'?-Math.PI:margin),
-            straight+(side==='left'?-margin:Math.PI));
     });
     const obstacle=layer.createSprite();
     obstacle.setupPhysicsBody().setMode(pdg.physicsBody_Static);
@@ -74,9 +61,9 @@ function createArmBlocker(pdg,layer,sprite,origin,scale,clock) {
             // the same Spriter clip again does not reset its playback time.
             // Lower the arm before enabling the bar, preserving angular turns.
             sprite.seekAnimation('wave_hello',0);
-            sprite.setAnimationPhysicsMode(pdg.animationPhysics_Kinematic,'left_upper_arm',true,0,pdg.rotationDirection_Shortest);
+            sprite.setRigPhysicsMode(pdg.rigPhysics_Kinematic,'left_upper_arm',true,0,pdg.rotationDirection_Shortest);
             for(const segment of arm)segment.body.setVelocity(0,0).setAngularVelocity(0);
-            sprite.setAnimationPhysicsMode(pdg.animationPhysics_Driven,'left_upper_arm',true,0);
+            sprite.setRigPhysicsMode(pdg.rigPhysics_Driven,'left_upper_arm',true,0);
             state.driven=true;
         }
         obstacle.collider.setEnabled(enabled);

@@ -1,32 +1,25 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <!-- custom header for pdg js docs -->
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" class="pdg-javascript">
 <head>
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Dust Game Engine: Class Members - Variables</title>
-<script type="text/javascript" src="jquery.js"></script>
-<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
 <script type="text/javascript" src="cookie.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen_js.css" rel="stylesheet" type="text/css" />
 <link href="editor.css" rel="stylesheet" type="text/css"/>
-<!-- block added for inline editing support -->
-<script type="text/javascript" src="Markdown.Converter.js"></script>
-<script type="text/javascript" src="Markdown.Sanitizer.js"></script>
-<script type="text/javascript" src="Markdown.DoxyConverter.js"></script>
-<script type="text/javascript" src="Markdown.Editor.js"></script>
-<script type="text/javascript" src="Markdown.DoxyEditor.js"></script>
-<!-- end of block added for inline editing support -->
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
-   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust-purple.png" height="56"/></div>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -100,6 +93,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
       <li><a href="functions_vars_n.html#index_n"><span>n</span></a></li>
       <li><a href="functions_vars_o.html#index_o"><span>o</span></a></li>
       <li><a href="functions_vars_p.html#index_p"><span>p</span></a></li>
+      <li><a href="functions_vars_q.html#index_q"><span>q</span></a></li>
       <li><a href="functions_vars_r.html#index_r"><span>r</span></a></li>
       <li><a href="functions_vars_s.html#index_s"><span>s</span></a></li>
       <li><a href="functions_vars_t.html#index_t"><span>t</span></a></li>
@@ -162,40 +156,30 @@ window.addEventListener('hashchange', updateNavHighlight);
 
 <h3 class="doxsection"><a id="index_b" name="index_b"></a>- b -</h3><ul>
 <li>b&#160;:&#160;<a class="el" href="group___structured_data_types.html#a1179d8132e225329909090623f75432f">AffineTransform</a></li>
-<li>bendDirection&#160;:&#160;<a class="el" href="group___structured_data_types.html#a74b5bfaaba076c9b3dafd770a4652a15">AnimationFABRIKOptions</a>, <a class="el" href="group___structured_data_types.html#a74b5bfaaba076c9b3dafd770a4652a15">AnimationIKOptions</a>, <a class="el" href="group___structured_data_types.html#a74b5bfaaba076c9b3dafd770a4652a15">PartFABRIKOptions</a></li>
-<li>bindings&#160;:&#160;<a class="el" href="group___structured_data_types.html#a9fa322bd49ad81cfdbaf0b2fd3f07ff4">AnimationPose</a></li>
+<li>bendDirection&#160;:&#160;<a class="el" href="group___structured_data_types.html#acfb13e8382c83050e229795431a4d703">IKOptions</a></li>
+<li>binding&#160;:&#160;<a class="el" href="group___structured_data_types.html#aa4af4751eaa63981faf940c6edd3288a">InputCaptureResult</a>, <a class="el" href="group___structured_data_types.html#aa4af4751eaa63981faf940c6edd3288a">InputOverride</a></li>
+<li>blocked&#160;:&#160;<a class="el" href="group___structured_data_types.html#a07cf03dcabc55a9c667e54f201d5282d">IKResult</a></li>
 <li>blue&#160;:&#160;<a class="el" href="classpdg_1_1_color.html#a2a6012b75255acea165de0d5ed07e278">Color</a></li>
-<li>bodies&#160;:&#160;<a class="el" href="group___structured_data_types.html#a9d4a7cb975ba6f99469f7c76db92c706">AnimationPhysicsDefinition</a></li>
 <li>body&#160;:&#160;<a class="el" href="group___structured_data_types.html#ab767050bf951a46272d47ec984455ba7">ParticleBreakEvent</a>, <a class="el" href="group___structured_data_types.html#ab767050bf951a46272d47ec984455ba7">SpriteBreakEvent</a></li>
+<li>bodyA&#160;:&#160;<a class="el" href="group___structured_data_types.html#ad04e700b03bb36fa6ed9c69a98955c48">JointBreakInfo</a></li>
+<li>bodyB&#160;:&#160;<a class="el" href="group___structured_data_types.html#adc1749e4592e8192406655afabd4d804">JointBreakInfo</a></li>
 <li>bodyCount&#160;:&#160;<a class="el" href="group___structured_data_types.html#a7d917c0fb4dbf14c90538c1ebf8fbd64">SpriteRecoveryEvent</a></li>
-<li>bone&#160;:&#160;<a class="el" href="group___structured_data_types.html#a05b8f76b1e29e948bd94e5e67fb2d687">AnimationDrawableOptions</a>, <a class="el" href="group___structured_data_types.html#a05b8f76b1e29e948bd94e5e67fb2d687">AnimationJiggleJointOptions</a>, <a class="el" href="group___structured_data_types.html#a05b8f76b1e29e948bd94e5e67fb2d687">AnimationPhysicsBodyDefinition</a>, <a class="el" href="group___structured_data_types.html#a19fca5524243aea2d68312610e087585">PartJiggleJointOptions</a>, <a class="el" href="group___structured_data_types.html#a2105cfbe679693c83a56b51e3b87506d">SpriteRecoveryEvent</a></li>
-<li>bones&#160;:&#160;<a class="el" href="group___structured_data_types.html#a7e36d2699f75a1dcfe6cb4f9bdda6c25">AnimationPose</a></li>
-<li>bottom&#160;:&#160;<a class="el" href="group___structured_data_types.html#a82db0b32bc199bbefb6e5c0e9a745eed">AnimationDrawBounds</a>, <a class="el" href="group___structured_data_types.html#a82db0b32bc199bbefb6e5c0e9a745eed">AnimationDrawingBounds</a>, <a class="el" href="classpdg_1_1_rect.html#a82db0b32bc199bbefb6e5c0e9a745eed">Rect</a>, <a class="el" href="classpdg_1_1_rotated_rect.html#a82db0b32bc199bbefb6e5c0e9a745eed">RotatedRect</a></li>
-<li>bounds&#160;:&#160;<a class="el" href="group___structured_data_types.html#af502e41a213dd75bdcb99fa60cda922e">AnimationDrawableOptions</a></li>
+<li>bone&#160;:&#160;<a class="el" href="group___structured_data_types.html#a05b8f76b1e29e948bd94e5e67fb2d687">AnimationDrawableOptions</a>, <a class="el" href="group___structured_data_types.html#a2105cfbe679693c83a56b51e3b87506d">SpriteRecoveryEvent</a></li>
+<li>bones&#160;:&#160;<a class="el" href="group___structured_data_types.html#a7e36d2699f75a1dcfe6cb4f9bdda6c25">AnimationPose</a>, <a class="el" href="group___structured_data_types.html#a7e36d2699f75a1dcfe6cb4f9bdda6c25">PartDrawingUpdate</a>, <a class="el" href="group___structured_data_types.html#a7e36d2699f75a1dcfe6cb4f9bdda6c25">PartDrawingUpdateOptions</a></li>
+<li>bottom&#160;:&#160;<a class="el" href="group___structured_data_types.html#a82db0b32bc199bbefb6e5c0e9a745eed">AnimationDrawBounds</a>, <a class="el" href="group___structured_data_types.html#a82db0b32bc199bbefb6e5c0e9a745eed">AnimationDrawingBounds</a>, <a class="el" href="group___structured_data_types.html#a82db0b32bc199bbefb6e5c0e9a745eed">InputBounds</a>, <a class="el" href="classpdg_1_1_rect.html#a82db0b32bc199bbefb6e5c0e9a745eed">Rect</a>, <a class="el" href="classpdg_1_1_rotated_rect.html#a82db0b32bc199bbefb6e5c0e9a745eed">RotatedRect</a></li>
+<li>bounds&#160;:&#160;<a class="el" href="group___structured_data_types.html#af502e41a213dd75bdcb99fa60cda922e">AnimationDrawableOptions</a>, <a class="el" href="group___structured_data_types.html#a483ece3eef66403acaeac08eec015f45">InputBinding</a>, <a class="el" href="group___structured_data_types.html#ad2c89b26edc32bf859fcd68c3e813dfa">PartDrawingUpdateOptions</a></li>
 <li>breakAngularSpeed&#160;:&#160;<a class="el" href="group___structured_data_types.html#adb54200ba71aa4da54347cec50eee2cb">ParticleBreakEvent</a>, <a class="el" href="group___structured_data_types.html#adb54200ba71aa4da54347cec50eee2cb">SpriteBreakEvent</a></li>
 <li>breakDistance&#160;:&#160;<a class="el" href="group___structured_data_types.html#a5bba8368720699e05c88fe08afc22da1">ParticleTrailOptions</a></li>
 <li>breakForce&#160;:&#160;<a class="el" href="group___structured_data_types.html#a1bff02a50d6539c113e04c8d015e6707">SpriteBreakEvent</a></li>
 <li>brief&#160;:&#160;<a class="el" href="group___structured_data_types.html#a4b55f407016ebf4fc2a69617ae148e1e">InterfaceMetadata</a></li>
-<li>buttonNumber&#160;:&#160;<a class="el" href="group___structured_data_types.html#a2c04b0324b5c20bad806bec8bbc39f8b">MouseEvent</a>, <a class="el" href="group___structured_data_types.html#a2c04b0324b5c20bad806bec8bbc39f8b">MouseTrackingEvent</a>, <a class="el" href="group___structured_data_types.html#a2c04b0324b5c20bad806bec8bbc39f8b">SpriteTouchEvent</a></li>
+<li>broken&#160;:&#160;<a class="el" href="group___structured_data_types.html#a8f34266b38d890dc208f9e19df36b263">JointState</a>, <a class="el" href="group___structured_data_types.html#a8f34266b38d890dc208f9e19df36b263">PartDrawingTwistSample</a></li>
+<li>button&#160;:&#160;<a class="el" href="group___structured_data_types.html#a9b2b17675cd6353995ba72fbc93fe955">InputBinding</a>, <a class="el" href="group___structured_data_types.html#a121accea6b74aacaca0716a15712fc48">InputRecordedSample</a>, <a class="el" href="group___structured_data_types.html#a121accea6b74aacaca0716a15712fc48">InputSample</a></li>
+<li>buttonNumber&#160;:&#160;<a class="el" href="group___structured_data_types.html#a2c04b0324b5c20bad806bec8bbc39f8b">MouseEvent</a>, <a class="el" href="group___structured_data_types.html#a2c04b0324b5c20bad806bec8bbc39f8b">SpriteTouchEvent</a></li>
 </ul>
 </div><!-- contents -->
-<div class="contents">
-	<h2 class="groupheader">User Comments</h2>
-	<div id="disqus_thread"></div>
-</div>
-<script type="text/javascript">
-var disqus_shortname = 'pdgdocs';
-(function() {
-	var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-	dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-	(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-})();
-</script>
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated by &#160;<a href="http://www.doxygen.org/index.html">
-<img class="footer" src="doxygen.png" alt="doxygen"/>
-</a> and a whole mess of custom scripts.
+Generated by &#160;<a href="https://www.doxygen.org/index.html">Doxygen 1.18.0</a> and a whole mess of custom scripts.
 </small></address>
 </body>
 </html>

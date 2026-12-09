@@ -12,6 +12,7 @@
 #include "graphics_macros.h"
 
 %#include "pdg_project.h"
+%#include <cmath>
 
 %#define PDG_COMPILING_SCRIPT_IMPL
 
@@ -36,6 +37,8 @@ WRAPPER_INITIALIZER_IMPL_CUSTOM(Port,
     OBJECT_SAVE(cppObj->mPortScriptObj, obj) )
       EXPORT_CLASS_SYMBOLS("Port", Port, , ,
           HAS_METHOD(Port, "getCamera", GetCamera)
+          HAS_METHOD(Port, "getCameraAt", GetCameraAt)
+          HAS_METHOD(Port, "getSpriteAt", GetSpriteAt)
           HAS_PROPERTY(Port, CameraAnchor)
           HAS_PROPERTY(Port, CameraDrawingEnabled)
           HAS_METHOD(Port, "worldToPort", WorldToPort)
@@ -89,6 +92,17 @@ WRAPPER_INITIALIZER_IMPL_CUSTOM(Port,
   METHOD_IMPL(Port, WorldToPort)
     METHOD_SIGNATURE("", [object Point], 1, ([object Point const&] point));
     try { REQUIRE_POINT_ARG(1, point); auto result=self->worldToPort(point); RETURN_POINT(result); } catch(const std::exception& error) { THROW_ERR(error.what()); }
+    END
+  METHOD_IMPL(Port, GetCameraAt)
+    METHOD_SIGNATURE("Enumerate unique cameras under a port point in front-to-back order; null when exhausted.", [object Camera*], 1, ([object Point const&] point, [number uint] index = 0));
+    try { REQUIRE_POINT_ARG(1, point); OPTIONAL_NUMBER_ARG(2, index, 0); if (!std::isfinite(index) || index<0 || index>4294967295.0 || std::floor(index)!=index) { THROW_RANGE_ERR("Expected unsigned integer camera index"); RETURN_NULL; } auto* camera=self->getCameraAt(point,static_cast<uint32>(index)); RETURN_CPP_OBJECT(camera,Camera); } catch(const std::exception& error) { THROW_ERR(error.what()); }
+    END
+  METHOD_IMPL(Port, GetSpriteAt)
+    METHOD_SIGNATURE("Enumerate Sprite hits through one camera in front-to-back order; null when exhausted.", [object Sprite*], 2, ([object Point const&] point, [object Camera*] camera, [number uint] index = 0));
+    try { REQUIRE_POINT_ARG(1,point); REQUIRE_CPP_OBJECT_ARG(2,camera,Camera); OPTIONAL_NUMBER_ARG(3,index,0);
+        if(!std::isfinite(index) || index<0 || index>4294967295.0 || std::floor(index)!=index){THROW_RANGE_ERR("Expected unsigned integer Sprite index");RETURN_NULL;}
+        auto* sprite=self->getSpriteAt(point,camera,static_cast<uint32>(index));RETURN_CPP_OBJECT(sprite,Sprite);
+    } catch(const std::exception& error){THROW_ERR(error.what());}
     END
   METHOD_IMPL(Port, PortToWorld)
     METHOD_SIGNATURE("", [object Point], 1, ([object Point const&] point));
@@ -403,3 +417,7 @@ METHOD_IMPL(Port, ResetClipRect)
 // @pdg-member {"name":"Port.drawDrawing","native_binding":{"adapter":"browser.emscriptenPortDrawDrawing"}}
 
 // @pdg-member {"name":"Port.drawText","native_binding":{"adapter":"browser.emscriptenPortDrawText"}}
+
+// @pdg-contract {"name":"Port.getCameraAt","value":{"returns":{"type":"object Camera","nullable":true}}}
+
+// @pdg-contract {"name":"Port.getSpriteAt","value":{"returns":{"type":"object Sprite","nullable":true}}}

@@ -34,6 +34,7 @@ SINGLETON_MANAGER_INITIALIZER_IMPL(EventManager, "evt")
     EXPORT_CLASS_SYMBOLS("EventManager", EventManager, , ,
     	// method section
 		HAS_EMITTER_METHODS(EventManager)
+        HAS_METHOD(EventManager, "_inputCommand", InputCommand)
 		HAS_METHOD(EventManager, "isKeyDown", IsKeyDown)
 		HAS_METHOD(EventManager, "isRawKeyDown", IsRawKeyDown)
 		HAS_METHOD(EventManager, "isButtonDown", IsButtonDown)
@@ -53,6 +54,14 @@ STATIC_METHOD_IMPL(EventManager, IsButtonDown)
     OPTIONAL_INT32_ARG(1, buttonNumber, 0);
 	RETURN_BOOL( OS::isButtonDown(buttonNumber) );
 	END
+
+METHOD_IMPL(EventManager, InputCommand)
+    METHOD_SIGNATURE("", string, 1, (string command));
+    REQUIRE_ARG_COUNT(1);
+    REQUIRE_STRING_ARG(1, command);
+    std::string result = self->_inputCommand(command);
+    RETURN_STRING(result.c_str());
+    END
 
 CPP_SINGLETON_CONSTRUCTOR_IMPL(EventManager)
 

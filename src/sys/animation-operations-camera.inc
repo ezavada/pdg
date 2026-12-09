@@ -128,6 +128,14 @@ namespace { const bool animationOperations_Camera=[] {
     }, [](const AnimationArguments& args) -> double {
         return 0;
     });
+    registerAnimationOperation("setInputEnabled", [](AnimatedBase& target,const AnimationArguments& args) {
+        auto* receiver=dynamic_cast<Camera*>(&target); if(!receiver) return false;
+        if(args.size()<1 || args.size()>1) return false;
+        try { receiver->setInputEnabled(animationArgument<bool>(args.at(0))); return true; }
+        catch(const std::bad_any_cast&) { return false; }
+    }, [](const AnimationArguments& args) -> double {
+        return 0;
+    });
     registerAnimationOperation("setOpacity", [](AnimatedBase& target,const AnimationArguments& args) {
         auto* receiver=dynamic_cast<Camera*>(&target); if(!receiver) return false;
         if(args.size()<1 || args.size()>1) return false;

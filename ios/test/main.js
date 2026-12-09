@@ -52,7 +52,9 @@ function runUiTest(testId) {
 var uiTestId = uiTestIdFromArgs(process.argv);
 try {
     var visualIndex = process.argv.indexOf('--visual-page');
-    if (visualIndex >= 0) {
+    if (process.argv.indexOf('--typescript-screen') >= 0) {
+        require('./typescript/examples/runtime-screen-main');
+    } else if (visualIndex >= 0) {
         require('./lib/visual_entry').launch(process.argv[visualIndex + 1],
             Number(process.argv[visualIndex + 2]), process.argv[visualIndex + 3], function(action) {
                 console.log('[PDG VISUAL ACTION] ' + action);

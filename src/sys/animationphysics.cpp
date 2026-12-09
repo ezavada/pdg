@@ -1,4 +1,6 @@
+#include "rig-profile.h"
 #include "pdg/sys/animationphysics.h"
+#include "pdg/sys/joint.h"
 #include "physics-scaling.h"
 #include "snapshot-codec.h"
 #include <cmath>
@@ -6,7 +8,7 @@
 #include <algorithm>
 namespace pdg {
 #include "animationphysics-generation.inc"
-AnimationPhysicsDefinition decodeAnimationPhysicsDefinition(const std::vector<double> &values) {
+RigPhysicsDefinition decodeRigPhysicsDefinition(const std::vector<double> &values) {
     size_t cursor = 0;
     auto number = [&]() {
         if (cursor >= values.size() || !std::isfinite(values[cursor]))
@@ -19,7 +21,7 @@ AnimationPhysicsDefinition decodeAnimationPhysicsDefinition(const std::vector<do
             throw std::invalid_argument("Invalid physical rig integer");
         return uint32_t(v);
     };
-    AnimationPhysicsDefinition def;
+    RigPhysicsDefinition def;
     def.version = integer(4294967295.0);
     def.rootMode = integer(1);
     def.rootBody = integer(4294967295.0);
@@ -27,7 +29,7 @@ AnimationPhysicsDefinition decodeAnimationPhysicsDefinition(const std::vector<do
     const auto count = integer(65536);
     def.bodies.reserve(count);
     for (uint32_t i = 0; i < count; ++i) {
-        AnimationPhysicsBody b;
+        RigPhysicsBody b;
         b.bone = integer(4294967294.0);
         b.mode = integer(1);
         b.mass = number();
@@ -45,7 +47,7 @@ AnimationPhysicsDefinition decodeAnimationPhysicsDefinition(const std::vector<do
     const auto joints = integer(65536);
     def.joints.reserve(joints);
     for (uint32_t i = 0; i < joints; ++i) {
-        AnimationPhysicsJoint j;
+        RigPhysicsJoint j;
         j.parent = integer(4294967295.0);
         j.child = integer(4294967295.0);
         j.parentX = number();
@@ -72,8 +74,8 @@ AnimationPhysicsDefinition decodeAnimationPhysicsDefinition(const std::vector<do
 #include <stdexcept>
 namespace pdg {
 namespace {
-std::map<cpBody *, AnimationPhysicsRig *> &registry() {
-    static std::map<cpBody *, AnimationPhysicsRig *> entries;
+std::map<cpBody *, RigPhysicsRig *> &registry() {
+    static std::map<cpBody *, RigPhysicsRig *> entries;
     return entries;
 }
 void require(bool ok, const char *message) {
@@ -99,7 +101,7 @@ AnimationTransform localFromWorld(const AnimationTransform &parent,
     return out;
 }
 } // namespace
-struct AnimationPhysicsRig::Storage {
+struct RigPhysicsRig::Storage {
     cpSpace *space;
     bool ownsSpace;
     std::vector<cpBody *> bodies;
@@ -129,7 +131,7 @@ struct AnimationPhysicsRig::Storage {
 };
 #include "animationphysics-control.inc"
 #include "animationphysics-snapshot.inc"
-void AnimationPhysicsRig::validatePose(const AnimationPose &pose,
+void RigPhysicsRig::validatePose(const AnimationPose &pose,
                                        const AnimationTransform &root) const {
     require(pose.getRig() == mRig, "Physical rig pose belongs to a different rig");
     require(root.isValid(), "Invalid physical rig root");
@@ -141,13 +143,13 @@ void AnimationPhysicsRig::validatePose(const AnimationPose &pose,
                      "Explicit physical rigs require unit effective bone scale magnitudes");
     }
 }
-AnimationPhysicsRig::AnimationPhysicsRig(cpSpace* space,const AnimationPhysicsDefinition& definition,
+RigPhysicsRig::RigPhysicsRig(cpSpace* space,const RigPhysicsDefinition& definition,
     const AnimationPose& pose,const AnimationTransform& root,double vx,double vy,double angular)
-    : AnimationPhysicsRig(space,definition,pose,root,vx,vy,angular,false) {
+    : RigPhysicsRig(space,definition,pose,root,vx,vy,angular,false) {
     require(space!=nullptr,"Standalone physical rigs require a physics world");
 }
-AnimationPhysicsRig::AnimationPhysicsRig(cpSpace *space,
-                                         const AnimationPhysicsDefinition &definition,
+RigPhysicsRig::RigPhysicsRig(cpSpace *space,
+                                         const RigPhysicsDefinition &definition,
                                          const AnimationPose &pose, const AnimationTransform &root,
                                          double vx, double vy, double angular, bool sharedComponents)
     : mDefinition(definition), mRig(pose.getRig()) {
@@ -157,8 +159,8 @@ AnimationPhysicsRig::AnimationPhysicsRig(cpSpace *space,
             "Create physical rigs outside locked physics callbacks");
     require(definition.version == 1, "Unsupported physical rig definition version");
     require(!definition.bodies.empty(), "Physical rig needs at least one body");
-    require(definition.rootMode == animationRoot_Fixed ||
-                definition.rootMode == animationRoot_Follow,
+    require(definition.rootMode == rigRoot_Fixed ||
+                definition.rootMode == rigRoot_Follow,
             "Invalid physical root mode");
     require(definition.rootBody < definition.bodies.size(), "Invalid physical root body");
     require(finite(vx) && finite(vy) && finite(angular),
@@ -167,7 +169,7 @@ AnimationPhysicsRig::AnimationPhysicsRig(cpSpace *space,
     for (const auto &b : definition.bodies) {
         require(b.bone < mRig->getBoneCount() && used.insert(b.bone).second,
                 "Duplicate or invalid physical bone");
-        require(b.mode == animationBody_Dynamic || b.mode == animationBody_Kinematic,
+        require(b.mode == rigBody_Dynamic || b.mode == rigBody_Kinematic,
                 "Invalid physical body mode");
         require(finite(b.mass) && b.mass > 0 && finite(b.length) && b.length >= 0 &&
                     finite(b.radius) && b.radius > 0,
@@ -181,20 +183,20 @@ AnimationPhysicsRig::AnimationPhysicsRig(cpSpace *space,
     // Sprite-owned bodies have the coordinator that separates gameplay targets
     // from the followed physical frame, including mixed kinematic/dynamic rigs.
     // The standalone passive adapter has no such controller.
-    if (definition.rootMode == animationRoot_Follow && !sharedComponents) {
+    if (definition.rootMode == rigRoot_Follow && !sharedComponents) {
         const auto &b = definition.bodies[definition.rootBody];
-        require(b.mode == animationBody_Dynamic,
+        require(b.mode == rigBody_Dynamic,
                 "Following root requires a dynamic top-level bone");
         require(std::none_of(definition.bodies.begin(), definition.bodies.end(),
-                             [](const auto &v) { return v.mode == animationBody_Kinematic; }),
+                             [](const auto &v) { return v.mode == rigBody_Kinematic; }),
                 "Passive following rigs cannot contain animated anchors");
     }
     for (const auto &j : definition.joints) {
         require(j.parent < definition.bodies.size() && j.child < definition.bodies.size() &&
                     j.parent != j.child,
                 "Invalid physical joint bodies");
-        require(definition.bodies[j.parent].mode == animationBody_Dynamic ||
-                    definition.bodies[j.child].mode == animationBody_Dynamic,
+        require(definition.bodies[j.parent].mode == rigBody_Dynamic ||
+                    definition.bodies[j.child].mode == rigBody_Dynamic,
                 "Joint needs a dynamic body");
         require(finite(j.parentX) && finite(j.parentY) && finite(j.childX) && finite(j.childY) &&
                     finite(j.minAngle) && finite(j.maxAngle) && j.minAngle <= j.maxAngle &&
@@ -224,7 +226,7 @@ AnimationPhysicsRig::AnimationPhysicsRig(cpSpace *space,
         const cpVect a = cpv(-def.length / 2, 0), b = cpv(def.length / 2, 0);
         const auto moment = cpMomentForSegment(def.mass, a, b, def.radius);
         require(finite(moment) && moment > 0, "Physical body moment is invalid");
-        auto *body = def.mode == animationBody_Kinematic ? cpBodyNewKinematic()
+        auto *body = def.mode == rigBody_Kinematic ? cpBodyNewKinematic()
                                                          : cpBodyNew(def.mass, moment);
         storage->bodies.push_back(body);
         cpBodySetPosition(body, cpv(t.x, t.y));
@@ -262,7 +264,7 @@ AnimationPhysicsRig::AnimationPhysicsRig(cpSpace *space,
     for (auto *b : mStorage->bodies)
         registry()[b] = this;
 }
-AnimationPhysicsRig::~AnimationPhysicsRig() {
+RigPhysicsRig::~RigPhysicsRig() {
     if(mControl)for(auto& entry:mControl->bodies)entry.body->detachSolver();
     releaseControls();
     if (!mStorage)
@@ -277,7 +279,7 @@ AnimationPhysicsRig::~AnimationPhysicsRig() {
             nullptr);
     }
 }
-void AnimationPhysicsRig::prepare(const AnimationPose &pose, const AnimationTransform &root,
+void RigPhysicsRig::prepare(const AnimationPose &pose, const AnimationTransform &root,
                                   double seconds) {
     require(finite(seconds) && seconds >= 0,
             "Physical animation step must be nonnegative finite seconds");
@@ -332,37 +334,37 @@ public:
     }
 };
 }
-std::unique_ptr<PhysicsBody::Solver> AnimationPhysicsRig::createBodySolver(uint32_t index, std::function<void()> moved) {
+std::unique_ptr<PhysicsBody::Solver> RigPhysicsRig::createBodySolver(uint32_t index, std::function<void()> moved) {
     return std::make_unique<RigBodySolver>(body(index), std::move(moved));
 }
-PhysicsBodyState AnimationPhysicsRig::getBodyState(uint32_t i) const {
+PhysicsBodyState RigPhysicsRig::getBodyState(uint32_t i) const {
     auto *b = body(i);
     auto p = cpBodyGetPosition(b), v = cpBodyGetVelocity(b);
     return {p.x, p.y, cpBodyGetAngle(b), v.x, v.y, cpBodyGetAngularVelocity(b)};
 }
-cpBody *AnimationPhysicsRig::body(uint32_t i) const {
+cpBody *RigPhysicsRig::body(uint32_t i) const {
     if (i >= mStorage->bodies.size())
         throw std::out_of_range("Unknown physical body index");
     return mStorage->bodies[i];
 }
-AnimationPhysicsRig *AnimationPhysicsRig::find(cpBody *b) {
+RigPhysicsRig *RigPhysicsRig::find(cpBody *b) {
     auto it = registry().find(b);
     return it == registry().end() ? nullptr : it->second;
 }
-uint32_t AnimationPhysicsRig::bodyIndex(cpBody *b) const {
+uint32_t RigPhysicsRig::bodyIndex(cpBody *b) const {
     auto it = std::find(mStorage->bodies.begin(), mStorage->bodies.end(), b);
     if (it == mStorage->bodies.end())
         throw std::invalid_argument("Body belongs to another physical rig");
     return it - mStorage->bodies.begin();
 }
-void AnimationPhysicsRig::setRootBody(uint32_t index) {
+void RigPhysicsRig::setRootBody(uint32_t index) {
     body(index); // validate before changing selection
     if (mControl && !mControl->requests.empty()) throw std::logic_error("Finish or cancel recovery before changing the physical root");
     mDefinition.rootBody = index;
 }
-AnimationTransform AnimationPhysicsRig::followingRoot(const AnimationPose &desired,
+AnimationTransform RigPhysicsRig::followingRoot(const AnimationPose &desired,
                                                       const AnimationTransform &root) const {
-    if (mDefinition.rootMode != animationRoot_Follow)
+    if (mDefinition.rootMode != rigRoot_Follow)
         return root;
     const auto &def = mDefinition.bodies[mDefinition.rootBody];
     auto state = getBodyState(mDefinition.rootBody);
@@ -378,7 +380,7 @@ AnimationTransform AnimationPhysicsRig::followingRoot(const AnimationPose &desir
     result.y += y - sampled.y;
     return result;
 }
-AnimationPose AnimationPhysicsRig::publish(const AnimationPose &desired,
+AnimationPose RigPhysicsRig::publish(const AnimationPose &desired,
                                            const AnimationTransform &root) const {
     validatePose(desired, root);
     auto pose = desired.copy();

@@ -30,6 +30,7 @@
 #include "pdg_project.h"
 
 #import "ESRenderer.h"
+#include "ios-canvas.h"
 
 #import <OpenGLES/ES1/gl.h>
 #import <OpenGLES/ES1/glext.h>
@@ -49,6 +50,8 @@
 
 - (void) render;
 - (BOOL) resizeFromLayer:(CAEAGLLayer *)layer;
+- (CGSize) drawableSize;
+- (void) presentCanvasTexture:(GLuint)texture layout:(PDGIOSCanvasLayout)layout;
 
 @end
 

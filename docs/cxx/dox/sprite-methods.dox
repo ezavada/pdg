@@ -20,9 +20,9 @@ If absent, creates a dynamic body at the owner's current transform and stops pro
 \fn void pdg::Sprite::removePhysicsBody()
 \brief Detach the optional physics body.
 
-Restores the physics property to PhysicsBody.NoPhysics. A retained body keeps its state, loses its owner/solver, and can be advanced with PhysicsBody.step(). Calling when no body exists is harmless.
+Restores the physics property to PhysicsBody.NoPhysics. A retained body keeps its state and loses its owner, solver and simulation clock. It no longer advances. Calling when no body exists is harmless.
 
-\see setupPhysicsBody(), PhysicsBody::step()
+\see setupPhysicsBody(), Scene::advance()
 */
 
 /**
@@ -91,7 +91,7 @@ The Sprite owns and advances the Part. Names must be nonempty and unique within 
 \fn bool pdg::Sprite::removePart(PartId id)
 \brief Remove an owned Part.
 
-Detaches any mounted Sprites in this Part's descendant chain. Direct child Parts stay owned by the Sprite and lose this explicit parent. Retained references to the removed Part remain valid, keep local state, and stop automatic updates; its bindings and physics body are detached. Removing a mapped physical-rig Part requires disableAnimationPhysics() first; otherwise this operation throws without changing the graph.
+Detaches any mounted Sprites in this Part's descendant chain. Direct child Parts stay owned by the Sprite and lose this explicit parent. Retained references to the removed Part remain valid, keep local state, and stop automatic updates; its bindings and physics body are detached. Removing a mapped physical-rig Part requires removeRigPhysics() first; otherwise this operation throws without changing the graph.
 
 \param id The Part ID, scoped to this Sprite.
 
@@ -104,7 +104,7 @@ Detaches any mounted Sprites in this Part's descendant chain. Direct child Parts
 \fn void pdg::Sprite::clearParts()
 \brief Remove all owned Parts.
 
-Detaches mounts, authored bindings, and physics bodies. Retained Part references remain usable with their local state, but no longer update with the Sprite. If any Part belongs to the active physical rig, throws before removing anything; call disableAnimationPhysics() first.
+Detaches mounts, authored bindings, and physics bodies. Retained Part references remain usable with their local state, but no longer update with the Sprite. If any Part belongs to the active physical rig, throws before removing anything; call removeRigPhysics() first.
 
 \see removePart(), Part::isAttached()
 */
@@ -156,92 +156,11 @@ Starts the destination clip at the requested time while blending from the curren
 \see transitionToAnimation(), isAnimationTransitioning()
 */
 
-/**
-\fn AnimationModifierId pdg::Sprite::addAnimationIK(const AnimationTwoBoneIK & config, int order)
-\brief Register a two-bone inverse-kinematics controller.
 
-Validates a trial solve before registration. The controller runs in animationStage_Constraint on each evaluation, using the freshly sampled joint offsets. Inspect its result to distinguish unreachable, limited, and stretched solutions.
 
-\param config AnimationTwoBoneIK configuration described below.
-\param order Signed integer ordering within the constraint stage; default 0.
 
-\return A modifier ID usable with setAnimationIKTarget(), getAnimationIKResult(), and removeAnimationModifier().
 
-\note Call enableAnimationPose() successfully before using this method.
 
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-
-\anchor animation_ik_options
-\par Two-bone IK configuration
-| Field | Default | Meaning |
-| --- | --- | --- |
-| `root`, `middle`, `tip` | Required | Bone IDs forming a contiguous parent-child-child chain. |
-| `targetX`, `targetY` | 0 | Finite target position in the selected space. |
-| `space` | animationSpace_Rig | Local uses the root bone's parent frame; World uses the owning layer. |
-| `rootLength`, `middleLength` | 0 | Zero derives length from the rig or child offset. Explicit positive lengths must match the joint offsets. Display widths are ignored. |
-| `influence` | 1 | Finite blend weight from 0 to 1. |
-| `bendDirection` | 1 | Integer +1 or -1 selecting the elbow side. |
-| `stretch` | animationIK_NoStretch | Use animationIK_Stretch to allow extending toward out-of-reach targets. |
-| `matchOrientation` | false | Whether to aim the tip rotation as well as its position. |
-| `targetRotation` | 0 | Finite clockwise target angle in radians. |
-| `rootMin`, `middleMin` | -pi | Minimum local joint angles in radians. |
-| `rootMax`, `middleMax` | pi | Maximum local joint angles in radians. |
-
-Nonuniform scales and reflections are supported when effective scales are nonsingular. Zero-length segments, incompatible offsets, invalid limits, and singular transforms are rejected atomically.
-
-\htmlonly[block]
-</div>
-\endhtmlonly
-
-\see setAnimationIKTarget(), getAnimationIKResult(), removeAnimationModifier()
-*/
-
-/**
-\fn void pdg::Sprite::setAnimationIKTarget(AnimationModifierId id, double x, double y, int space)
-\brief Change an IK controller's target.
-
-Invalidates the pose so the next evaluation uses the new target. Unknown IDs, nonfinite coordinates, and invalid spaces throw.
-
-\param id ID returned by addAnimationIK().
-\param x Finite target x coordinate.
-\param y Finite target y coordinate.
-\param space Integer coordinate-space constant: \c pdg::animationSpace_Local (parent frame), \c pdg::animationSpace_Rig, or \c pdg::animationSpace_World (owning layer). Local uses the root bone's parent frame.
-
-\see addAnimationIK(), getAnimationIKResult()
-*/
-
-/**
-\fn AnimationIKResult pdg::Sprite::getAnimationIKResult(AnimationModifierId id) const
-\brief Copy the latest IK solve result.
-
-Refreshes the pose first. Throws for an unknown IK ID or a controller whose last evaluation failed; getAnimationModifierError() exposes the diagnostic.
-
-\param id ID returned by addAnimationIK().
-
-\return An AnimationIKResult value described below.
-
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-
-\anchor animation_ik_result
-\par IK result fields
-| Field | Meaning |
-| --- | --- |
-| `reachError` | Remaining target distance in the owning-layer coordinates. |
-| `reachable` | Whether the resulting tip reaches the target within tolerance. |
-| `clamped` | Whether the target was clamped to available reach. |
-| `limited` | Whether joint-angle limits constrained the solve. |
-| `stretched` | Whether allowed stretch extended a segment. |
-
-\htmlonly[block]
-</div>
-\endhtmlonly
-
-\see setAnimationIKTarget(), getAnimationModifierError()
-*/
 
 /**
 \fn AnimationModifierId pdg::Sprite::addAnimationModifier(AnimationPipeline::Modifier callback, int stage, int order)
@@ -285,7 +204,7 @@ The callback returns void. An exception or invalid edit rolls back its changes, 
 </div>
 \endhtmlonly
 
-\see removeAnimationModifier(), getAnimationModifierError(), addAnimationIK()
+\see removeAnimationModifier(), getAnimationModifierError(), createIK()
 */
 
 /**
@@ -294,7 +213,7 @@ The callback returns void. An exception or invalid edit rolls back its changes, 
 
 Releases its callback and diagnostic. Unknown IDs are harmless. A removal requested during evaluation is applied after the current evaluation.
 
-\param id ID returned by addAnimationModifier() or addAnimationIK().
+\param id ID returned by addAnimationModifier().
 
 \see addAnimationModifier(), clearAnimationModifiers()
 */
@@ -495,136 +414,39 @@ Includes authored images and enabled custom drawings. Custom bounds come from th
 \see addAnimationDrawable(), getAnimationPose()
 */
 
-/**
-\fn void pdg::Sprite::setupAnimationPhysics(const AnimationPhysicsDefinition & definition)
-\brief Create a physical rig for the current pose.
 
-Validates the definition before creating bodies and joints. Creates an ordinary root PhysicsBody if needed, temporarily makes it kinematic, and suspends its collision filter. Clip/controller evaluation supplies the desired pose; physical bodies then supply the displayed result.
-
-Each configured bone has a Part named exactly after the bone. Obtain it with
-findPart() and operate on its PhysicsBody through the read-only `.physics`
-property. The Part's local transform is the capsule offset from the bone; its
-world transform follows the solved body. Positions and application points use
-owning-layer coordinates, and velocities use distance units or radians per second.
-
-A pre-existing Part with that name is reused only if it is bound directly to the
-same bone, has the same capsule offset and unit unreflected scale, has no parent
-Part, and has neither a PhysicsBody nor a Collider. Conflicts reject the configuration without replacing
-caller-owned Parts. While enabled, body mass, inertia, materials, velocities,
-impulses, forces, torque, damping and drive targets are available through `.physics`.
-The definition fixes bone bindings and capsule offsets: disable the
-physical rig before changing those or removing a mapped Part/body. Disable keeps
-the Parts and their names/IDs but returns their `.physics` properties to NoPhysics.
-Independently retained bodies keep their last state and detach to the basic solver.
-
-\param definition AnimationPhysicsDefinition described below.
-
-\note Enable pose access first. The Sprite must belong to a physics-enabled SpriteLayer, and supportsAnimationPhysics() must be true.
-
-\htmlonly[block]
-<div class="shared-api-options">
-\endhtmlonly
-
-\anchor animation_physics_definition
-\par Physical animation definition (native defaults)
-| Top-level field | Default | Meaning |
-| --- | --- | --- |
-| `version` | 1 | Definition format; only integer version 1 is supported. |
-| `bodies` | Required | Nonempty vector of body definitions (at most 65,536), described below. Vector indices identify bodies. |
-| `joints` | [] | Vector of joint definitions (at most 65,536), described below. |
-| `rootMode` | animationRoot_Fixed | Fixed keeps the Sprite frame independent; Follow publishes the selected body's translation to the Sprite. Both support mixed body modes. |
-| `rootBody` | 0 | Body index used for root follow and release velocity. |
-| `selfCollisions` | false | Whether physical animation bodies may collide with one another. |
-
-| Body field | Default | Meaning |
-| --- | --- | --- |
-| `bone` | Required | Bone ID in the current rig; one body per driven bone. |
-| `mass`, `length`, `radius` | 1, 1, 0.5 | Finite mass > 0, capsule length >= 0, and radius > 0 in rig distance units. |
-| `mode` | animationBody_Dynamic | Dynamic simulation or animationBody_Kinematic following the desired pose. |
-| `offsetX`, `offsetY`, `offsetRotation` | 0 | Bone-local placement; rotation is in radians. |
-| `friction` | 0.7 | Finite nonnegative contact friction. |
-| `elasticity` | 0 | Finite bounce coefficient from 0 to 1. |
-| `categories`, `mask` | 4294967295 | Unsigned 32-bit collision category and mask bits. |
-
-| Joint field | Default | Meaning |
-| --- | --- | --- |
-| `parent`, `child` | 0, 0 | Body indices connected by the joint. |
-| `parentX`, `parentY`, `childX`, `childY` | 0 | Joint anchor positions in the respective body frames. |
-| `minAngle`, `maxAngle` | -pi, pi | Finite relative angular limits in radians. |
-| `maxForce` | 1000000 | Finite positive joint force limit. |
-| `collide` | false | Whether the connected bodies may collide. |
-
-Fixed-root mode keeps the Sprite frame authoritative. Follow-root mode publishes
-the selected body's translation while preserving the Sprite's rotation and scale.
-The selected body can be Kinematic, Dynamic or Driven. Sprite movement and rotation
-edit the animation target frame: controlled root bodies sweep or drive toward it,
-and dynamic descendants react through their joints. Dynamic bodies are not
-teleported. Pose/Part queries between an edit and the next solve do not discard
-the target, and followed translation does not feed back into a drive target.
-Use scheduled movement/rotation or an animation helper for a continuous path.
-
-The Sprite and driven bones require unit effective scale magnitudes; reflection is
-supported. `setFlipX()`/`setFlipY()` also reflect an active rig about the Sprite's
-local axes through its origin. Positions, linear/angular velocities, collider
-frames, internal anchors, rotary limits and rig recovery state follow the flip.
-Body, collider, shape and constraint identities and mass/inertia are preserved.
-Detached parts remain independent. Bone/Part queries, artwork and mounts use the
-same reflected frames. World-space manual drives, IK targets, forces and torques
-retain their world targets; gravity is unchanged.
-
-External linear joints retain their outside anchors. Disconnect external angular
-joints before flipping; an unsupported boundary joint, a locked solver, or a pose
-callback rejects the flip without changing it. Arbitrary live scaling does not
-resize physical bodies. Create the rig outside callbacks and a locked physics
-step; existing Sprite joints and a second enabled rig are rejected.
-
-\htmlonly[block]
-</div>
-\endhtmlonly
-
-\see disableAnimationPhysics(), findPart(), PhysicsBody::getState(), supportsAnimationPhysics()
-
-The rig uses shared Collider capsules (a circle for zero length) and shared
-pivot/rotary-limit PhysicsConstraints. Edit them through each Part's collider and
-physics properties. Sprite physics mass is the sum of attached components;
-whole-Sprite mass edits scale those components, while Part mass edits and
-attach/detach change the total. Whole-Sprite impulses target the selected root.
-Contact notifications use eventType_ColliderContact; opt in with
-Collider::setWantsContactEvents(). Initial Sprite/Layer snapshots preserve active
-rigs, membership, edited components, drive ownership and recovery state.
-*/
 
 /**
-\fn void pdg::Sprite::disableAnimationPhysics(double recoveryTime, int direction)
+\fn void pdg::Sprite::removeRigPhysics(double recoveryTime, int direction)
 \brief Recover animation control before removing the physical rig.
 
-Uses the same collision-aware recovery as setAnimationPhysicsMode(), defaulting
+Uses the same collision-aware recovery as setRigPhysicsMode(), defaulting
 to 0.5 seconds. The rig and its colliders remain active until recovery actually
-completes; isAnimationPhysicsEnabled() remains true meanwhile. Blocked or
+completes; hasRigPhysics() remains true meanwhile. Blocked or
 force-limited recovery may take longer than the requested duration. A new mode
-command cancels pending disable. Zero removes the rig immediately.
+command cancels pending removal. Zero removes the rig immediately.
 
 On completion, restores the Sprite body's saved mode and collision filter and
 transfers the selected root body's linear/angular velocity. The explicit or generated rig's
 current total mass transfers to the single Sprite body, keeping that body's
 previous single-body inertia. This is not a momentum-conserving merge. Mapped
 colliders and joints detach; retained mapped Parts remain body-free, and retained body
-handles stop contributing mass. Emits action_AnimationPhysicsRecoveryComplete
+handles stop contributing mass. Emits action_RigPhysicsRecoveryComplete
 with disabled true after teardown. Calling without an active rig is harmless.
 
 \param recoveryTime Finite nonnegative seconds; default 0.5, zero for immediate teardown.
 \param direction Rotation route; default rotationDirection_AsSpecified.
-\note Call outside animation modifiers and locked physics callbacks. Release any manual or Part IK drives explicitly before disabling.
-\see setAnimationPhysicsMode(), isAnimationPhysicsEnabled()
+\note Call outside animation modifiers and locked physics callbacks. Release any manual or Part IK drives explicitly before removal.
+\see setRigPhysicsMode(), hasRigPhysics()
 */
 
 /**
-\fn bool pdg::Sprite::isAnimationPhysicsEnabled() const
-\brief Test for an active physical animation rig.
+\fn bool pdg::Sprite::hasRigPhysics() const
+\brief Test whether this Sprite has a physical rig assembly.
 
-\return True while a physical rig is attached to this Sprite.
+\return True while a physical rig is attached, including in Kinematic mode and during recovery before removal. The Sprite's own physics body may be present without a physical rig.
 
-\see setupAnimationPhysics(), disableAnimationPhysics()
+\see setupRigPhysics(), removeRigPhysics()
 */
 
 /**
@@ -632,6 +454,11 @@ with disabled true after teardown. Calling without an active rig is harmless.
 \brief Enable pose access using a reference clip.
 
 Builds a stable rig from the selected Spriter entity and reference clip. The rig requires compatible bone, image, point, and box tracks with a fixed hierarchy. Nested entities and changing hierarchies are unsupported. On success, clears previous bone overrides, modifiers, IK controllers, custom drawings, and debug flags. A failed attempt preserves the previous enabled pose and records a diagnostic.
+
+Creates a bone-named Part for every bone and a pose-only parent Joint for each
+non-root bone. Existing unparented, nonphysical Parts with matching names are
+reused. Conflicts reject the request before rig replacement. No physical bodies
+are created. See \ref shared_rig_connections.
 
 \param referenceAnimation Name of an existing reference clip in the current Spriter entity.
 
@@ -672,14 +499,14 @@ Disables animation physics and clears pose overrides, modifiers, IK, custom draw
 */
 
 /**
-\fn std::shared_ptr< const AnimationRig > pdg::Sprite::getAnimationRig() const
+\fn std::shared_ptr< const AnimationRigDefinition > pdg::Sprite::getAnimationRig() const
 \brief Share the current immutable rig.
 
 Rig IDs belong to this instance and revision; refresh cached IDs after replacing the pose rig.
 
-\return Shared ownership of the AnimationRig, or an empty shared_ptr when pose access is disabled.
+\return Shared ownership of the AnimationRigDefinition, or an empty shared_ptr when pose access is disabled.
 
-\see enableAnimationPose(), AnimationRig::findBone()
+\see enableAnimationPose(), AnimationRigDefinition::findBone()
 */
 
 /**
@@ -730,12 +557,12 @@ Samples the authored clip independently of the live clock, bone overrides, and c
 */
 
 /**
-\fn std::vector< std::string > pdg::Sprite::getAnimationBindingNames() const
+\fn std::vector< std::string > pdg::Sprite::getRigObjectNames() const
 \brief List current binding names.
 
 \return A vector of strings in binding-ID order, or an empty array when pose access is disabled. IDs belong to this rig and should not be reused after replacing it.
 
-\see enableAnimationPose(), getAnimationBindingTransform()
+\see enableAnimationPose(), getRigObjectTransform()
 */
 
 /**
@@ -755,19 +582,19 @@ Evaluates the current pose, including overrides and controllers. Unknown names, 
 */
 
 /**
-\fn AnimationTransform pdg::Sprite::getAnimationBindingTransform(const char * name, int space) const
+\fn AnimationTransform pdg::Sprite::getRigObjectTransform(const char * name, int space) const
 \brief Copy an evaluated binding transform.
 
 Evaluates the current pose, including overrides and controllers. Unknown names, unavailable poses, and invalid spaces throw. Returned values are independent of the live Sprite.
 
-\param name Exact binding name returned by getAnimationBindingNames().
+\param name Exact binding name returned by getRigObjectNames().
 \param space Integer coordinate-space constant: \c pdg::animationSpace_Local (parent frame), \c pdg::animationSpace_Rig, or \c pdg::animationSpace_World (owning layer).
 
 \return An AnimationTransform value in the selected space.
 
 \note Call enableAnimationPose() successfully before using this method.
 
-\see getAnimationBindingNames(), getAnimationPose()
+\see getRigObjectNames(), getAnimationPose()
 */
 
 /**
@@ -793,13 +620,4 @@ The next evaluation uses the selected source and modifiers without these overrid
 \note Call outside animation callbacks.
 
 \see setAnimationBoneTransform()
-*/
-
-/**
-\fn bool pdg::Sprite::supportsAnimationPhysics()
-\brief Test this build's physical-animation support.
-
-\return True when built with Chipmunk physics support. This does not test the Sprite's current layer, rig, or scale.
-
-\see setupAnimationPhysics(), isAnimationPhysicsEnabled()
 */

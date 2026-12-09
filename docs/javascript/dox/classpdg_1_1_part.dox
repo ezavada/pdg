@@ -15,7 +15,7 @@ part.moveTo(new pdg.Point(12, 0), 0.25, pdg.easeInOutQuad);
 
 Part inherits Animated's programmed movement, rotation and size operations.
 All animation durations are floating-point seconds. The owning Sprite advances
-its attached Parts; do not also call animate() on an attached Part every frame.
+its attached Parts. Parts do not expose a separate animation clock.
 
 Bone binding is optional. getBoneId() is safe on an unbound Part and returns
 \c pdg.boneId_None. Binding and hierarchy belong to Part, not Animated.

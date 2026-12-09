@@ -52,9 +52,21 @@ describe("Sound", function() {
       var sound = pdg.res.getSound('clink1.mp3');
       expect(sound).toBeDefined();
       expect(sound).not.toBeNull();
+      expect(sound.getPlaybackRate()).toBe(1);expect(sound.getFollowAnimClock()).toBe(false);
+      sound.setPlaybackRate(.5).setFollowAnimClock(true);
+      expect(sound.getPlaybackRate()).toBe(.5);expect(sound.getFollowAnimClock()).toBe(true);
+      sound.setPlaybackRate(1).setFollowAnimClock(false);
       sound.setLooping(true);
       expect(sound.isLooping()).toBe(true);
+      sound.start();
       sound.stop();
+      // Stopping releases the voice's reference; the resource handle must
+      // remain usable, including virtual calls and restarting the cached sound.
+      sound.setVolume(.5);
+      expect(sound.getVolume()).toBeCloseTo(.5,5);
+      sound.start();sound.stop();
+      expect(sound.isLooping()).toBe(true);
+      if(sound.delete)sound.delete();
     } finally { pdg.res.closeResourceFile(ref); }
   });
 

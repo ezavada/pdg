@@ -1,11 +1,11 @@
-// Single-bone release and explicit handoff between rig and manual hand drives.
+// Single-bone release and temporary physical IK through the hand endpoint.
 'use strict';
-function createHandControl(pdg,sprite,rig,blocker,scale) {
-    const hand=sprite.findPart('left_hand').physics;
-    const names=sprite.getAnimationBoneNames();
+function createHandControl(pdg,sprite,rig) {
+    const handPart=sprite.findPart('left_hand');
+    const names=sprite.getAnimationBoneNames(),chain=['left_upper_arm','left_forearm','left_hand'];
     const state={mode:'animation',target:null,limpCompletions:0,dragCompletions:0};
-    let returnMode,pending=null,grabOffset,dragAngle;
-    const point=()=>{const s=hand.getState();return {x:s.x,y:s.y};};
+    let returnMode,pending=null,grabOffset,dragController=null,dragReturnState,dragRecoveryBones;
+    const point=()=>{const s=sprite.getAnimationBoneTransform('left_hand',pdg.animationSpace_World);return {x:s.x,y:s.y};};
     state.getPoint=point;
     state.canStart=()=>rig.mode==='standing' && (state.mode==='animation' || state.mode==='limp');
     state.hitTest=p=>state.canStart() && Math.hypot(p.x-point().x,p.y-point().y)<=24;
@@ -14,58 +14,54 @@ function createHandControl(pdg,sprite,rig,blocker,scale) {
         if(state.mode==='limp') {
             pending={kind:'limp',bone:'left_hand',descendants:false,mode:returnMode};
             state.mode='recovering';
-            sprite.setAnimationPhysicsMode(returnMode,'left_hand',false,.5,pdg.rotationDirection_Shortest);
+            sprite.setRigPhysicsMode(returnMode,'left_hand',false,.5,pdg.rotationDirection_Shortest);
         } else {
-            returnMode=sprite.getAnimationPhysicsMode('left_hand');
-            sprite.setAnimationPhysicsMode(pdg.animationPhysics_Dynamic,'left_hand',false,0);
+            returnMode=sprite.getRigPhysicsMode('left_hand');
+            sprite.setRigPhysicsMode(pdg.rigPhysics_Dynamic,'left_hand',false,0);
             state.mode='limp';
         }
         return true;
     };
     state.beginDrag=p=> {
         if(!state.canStart())return false;
-        const before=hand.getState();
-        // Explicitly release the whole arm's rig tracking before the manual
-        // drive claims the hand. All pivots and angular limits remain active.
-        sprite.setAnimationPhysicsMode(pdg.animationPhysics_Dynamic,'left_upper_arm',true,0);
+        const before=point();dragReturnState=state.mode;
+        if(!handPart.ik.isPresent())dragController=sprite.createIK(chain);
+        dragRecoveryBones=chain.filter(name=>sprite.getRigPhysicsMode(name)!==pdg.rigPhysics_Dynamic);
+        handPart.ik.setPhysicsMode(pdg.rigPhysics_Driven);
         pending=null;state.mode='dragging';
-        grabOffset={x:before.x-p.x,y:before.y-p.y};dragAngle=before.rotation;
+        grabOffset={x:before.x-p.x,y:before.y-p.y};
         state.moveDrag(p);return true;
     };
     state.moveDrag=p=> {
         if(state.mode!=='dragging')return false;
         state.target={x:p.x+grabOffset.x,y:p.y+grabOffset.y};
         rig.armTwist.setTarget('left',state.target);
-        // A bounded pull of 60 N moves the hand's center. Leave wrist rotation
-        // free, so the grab does not fight the arm's anatomical angle limits.
-        hand.setDriveTarget(new pdg.Point(state.target.x,state.target.y),dragAngle,
-            60*100*scale,0,3,2.5,pdg.rotationDirection_Shortest);
+        // The rig's existing limb settings supply the force and torque budgets.
+        handPart.ik.moveTo(new pdg.Point(state.target.x,state.target.y));
         return true;
     };
     state.endDrag=()=> {
         if(state.mode!=='dragging')return false;
-        hand.clearDrive(); // Manual ownership must be released before rig control.
+        pending={kind:'drag',bones:new Set(dragRecoveryBones.map(name=>names.indexOf(name))),returnState:dragReturnState};
+        handPart.ik.clearTarget(.5);
+        if(dragController){dragController.dispose();dragController=null;}
         rig.armTwist.setTarget('left',null);
         state.target=null;state.mode='recovering';
-        pending={kind:'drag',bone:'left_upper_arm',descendants:true,mode:pdg.animationPhysics_Driven};
-        // Restore ordinary bounded tracking. It pulls the existing physical
-        // pose toward the animation without teleporting or forcing Kinematic.
-        sprite.setAnimationPhysicsMode(pdg.animationPhysics_Driven,'left_upper_arm',true,0,pdg.rotationDirection_Shortest);
-        blocker.driven=true;
         return true;
     };
     // Used before whole-rig pushes/recovery or a new blocker sequence. The
     // caller selects the next mode after this releases any current controller.
     state.release=()=> {
         rig.armTwist.setTarget('left',null);
-        if(state.mode==='dragging')hand.clearDrive();
-        if(pending)sprite.setAnimationPhysicsMode(pdg.animationPhysics_Dynamic,pending.bone,pending.descendants,0);
+        if(state.mode==='dragging'){handPart.ik.clearTarget(0);if(dragController){dragController.dispose();dragController=null;}}
+        if(pending){if(pending.bones){for(const id of pending.bones)sprite.setRigPhysicsMode(pdg.rigPhysics_Dynamic,names[id],false,0);}else sprite.setRigPhysicsMode(pdg.rigPhysics_Dynamic,pending.bone,pending.descendants,0);}
         state.mode='animation';state.target=null;pending=null;
     };
-    sprite.onAnimationPhysicsRecoveryComplete(event=> {
-        if(!pending || event.wholeRig || event.disabled || event.bone!==names.indexOf(pending.bone)
-            || event.includeDescendants!==pending.descendants || event.mode!==pending.mode)return false;
-        state[pending.kind+'Completions']++;pending=null;state.mode='animation';
+    sprite.onRigPhysicsRecoveryComplete(event=> {
+        if(!pending || event.wholeRig || event.disabled || event.includeDescendants)return false;
+        if(pending.bones){if(!pending.bones.delete(event.bone))return false;if(pending.bones.size)return true;}
+        else if(event.bone!==names.indexOf(pending.bone) || (pending.mode!==undefined && event.mode!==pending.mode))return false;
+        state[pending.kind+'Completions']++;state.mode=pending.returnState||'animation';pending=null;
         return true;
     });
     return state;

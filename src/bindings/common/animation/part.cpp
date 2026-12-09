@@ -51,6 +51,43 @@ static std::vector<double> proceduralBindingValues(PROCEDURAL_PARAMETERS, VALUE 
 }
 
 
+// Own the script callback independently of transient invocation handles.
+struct PartScriptDrawingUpdater {
+    %#ifdef PDG_USING_JAVASCRIPT_CORE
+    JSGlobalContextRef context;
+    JSObjectRef function;
+    PartScriptDrawingUpdater(JSContextRef ctx,JSObjectRef callback) : context(JSGlobalContextRetain(JSContextGetGlobalContext(ctx))),function(callback) { JSValueProtect(context,function); }
+    ~PartScriptDrawingUpdater(){JSValueUnprotect(context,function);JSGlobalContextRelease(context);}
+    %#else
+    v8::Isolate* isolate;
+    v8::Global<v8::Context> context;
+    v8::Global<v8::Function> function;
+    PartScriptDrawingUpdater(v8::Isolate* engine,v8::Local<v8::Function> callback) : isolate(engine),context(engine,engine->GetCurrentContext()),function(engine,callback) {}
+    %#endif
+    void invoke(const PartDrawingUpdate& update) {
+        std::vector<double> numbers{update.initial?1.0:0.0,update.cameraFacing.yaw,update.cameraFacing.pitch,update.previousCameraFacing.yaw,update.previousCameraFacing.pitch};
+        for(size_t i=0;i<update.bones.size();++i) {
+            const auto& now=update.bones[i];const auto& before=update.previousBones[i];
+            for(double value:{double(now.bone),now.twist,now.chainTwist,now.broken?1.0:0.0,before.twist,before.chainTwist,before.broken?1.0:0.0})numbers.push_back(value);
+        }
+        %#ifdef PDG_USING_JAVASCRIPT_CORE
+        JSContextRef ctx=context;JSValueRef error=nullptr;
+        auto values=JSObjectMakeArray(ctx,0,nullptr,&error);
+        for(unsigned i=0;i<numbers.size();++i)JSObjectSetPropertyAtIndex(ctx,values,i,JSValueMakeNumber(ctx,numbers[i]),&error);
+        JSValueRef args[]={values};auto result=JSObjectCallAsFunction(ctx,function,nullptr,1,args,&error);
+        if(error)throw std::runtime_error("Drawing updater script failed");
+        if(JSValueIsString(ctx,result)) { auto value=JSValueToStringCopy(ctx,result,&error);std::string message(JSStringGetMaximumUTF8CStringSize(value),'\0');JSStringGetUTF8CString(value,message.data(),message.size());JSStringRelease(value);throw std::runtime_error(message.c_str()); }
+        %#else
+        v8::HandleScope handles(isolate);auto ctx=context.Get(isolate);v8::Context::Scope scope(ctx);v8::TryCatch catcher(isolate);
+        auto values=v8::Array::New(isolate,numbers.size());
+        for(unsigned i=0;i<numbers.size();++i)(void)values->Set(ctx,i,v8::Number::New(isolate,numbers[i])).ToChecked();
+        v8::Local<v8::Value> args[]={values},result;
+        if(!function.Get(isolate)->Call(ctx,v8::Undefined(isolate),1,args).ToLocal(&result)) {v8::String::Utf8Value message(isolate,catcher.Exception());throw std::runtime_error(*message?*message:"Drawing updater script failed");}
+        if(result->IsString()){v8::String::Utf8Value message(isolate,result);throw std::runtime_error(*message?*message:"Drawing updater script failed");}
+        %#endif
+    }
+};
+
 // A wrapper owns one native reference, independently of the Sprite reference.
 // Native caches are weak, so they neither pin wrappers nor keep removed Parts alive.
 %#ifdef PDG_USING_JAVASCRIPT_CORE
@@ -84,13 +121,14 @@ WRAPPER_INITIALIZER_IMPL_REFCOUNTED_FACTORY(Part, "Sprite.createPart",
         HAS_METHOD(Part, "setupFrameCollider", SetupFrameCollider)
         HAS_METHOD(Part, "setupAnimationCollider", SetupAnimationCollider)
         HAS_METHOD(Part, "removeCollider", RemoveCollider)
+        HAS_METHOD(Part, "_readIK", ReadIK)
         HAS_METHOD(Part, "_readPhysics", ReadPhysics)
         HAS_METHOD(Part, "setupPhysicsBody", SetupPhysicsBody)
         HAS_METHOD(Part, "removePhysicsBody", RemovePhysicsBody)
 
-        HAS_METHOD(Part, "animate", Animate)
         HAS_METHOD(Part, "getId", GetId)
         HAS_METHOD(Part, "getName", GetName)
+        HAS_METHOD(Part, "getJoint", GetJoint)
         HAS_METHOD(Part, "getSprite", GetSprite)
         HAS_METHOD(Part, "isAttached", IsAttached)
         HAS_METHOD(Part, "getBoneId", GetBoneId)
@@ -99,32 +137,27 @@ WRAPPER_INITIALIZER_IMPL_REFCOUNTED_FACTORY(Part, "Sprite.createPart",
         HAS_METHOD(Part, "unbindFromBone", UnbindFromBone)
         HAS_METHOD(Part, "getParentPart", GetParentPart)
         HAS_METHOD(Part, "setParentPart", SetParentPart)
-        HAS_METHOD(Part, "_procedural", ProceduralControl)
-        HAS_METHOD(Part, "solveIK", SolveIK)
-        HAS_METHOD(Part, "setIKTarget", SetIKTarget)
-        HAS_METHOD(Part, "clearIKTarget", ClearIKTarget)
-        HAS_METHOD(Part, "hasIKTarget", HasIKTarget)
-        HAS_METHOD(Part, "isIKTargetReached", IsIKTargetReached)
-        HAS_METHOD(Part, "getIKError", GetIKError)
-        HAS_METHOD(Part, "getJiggleError", GetJiggleError)
-        HAS_METHOD(Part, "setIKLimits", SetIKLimits)
-        HAS_METHOD(Part, "clearIKLimits", ClearIKLimits)
-        HAS_METHOD(Part, "hasIKLimits", HasIKLimits)
-        HAS_METHOD(Part, "getIKMinAngle", GetIKMinAngle)
-        HAS_METHOD(Part, "getIKMaxAngle", GetIKMaxAngle)
-        HAS_METHOD(Part, "setIKDriveTarget", SetIKDriveTarget)
-        HAS_METHOD(Part, "isIKDriven", IsIKDriven)
+
         HAS_METHOD(Part, "attachSprite", AttachSprite)
         HAS_METHOD(Part, "getAttachedSprite", GetAttachedSprite)
         HAS_METHOD(Part, "detachSprite", DetachSprite)
         HAS_METHOD(Part, "getAttachmentError", GetAttachmentError)
         HAS_METHOD(Part, "getTransform", GetTransform)
-        HAS_METHOD(Part, "bindToAnimationBinding", BindToAnimationBinding)
-        HAS_METHOD(Part, "bindToAnimationSocket", BindToAnimationSocket)
-        HAS_METHOD(Part, "getAnimationBindingName", GetAnimationBindingName)
-        HAS_METHOD(Part, "getAnimationSocketName", GetAnimationSocketName)
+        HAS_METHOD(Part, "bindToRigObject", BindToRigObject)
+        HAS_METHOD(Part, "bindToSocket", BindToSocket)
+        HAS_METHOD(Part, "getRigObjectName", GetRigObjectName)
+        HAS_METHOD(Part, "getSocketName", GetSocketName)
+        HAS_METHOD(Part, "setDrawingUpdater", SetDrawingUpdater)
+        HAS_METHOD(Part, "clearDrawingUpdater", ClearDrawingUpdater)
+        HAS_METHOD(Part, "hasDrawingUpdater", HasDrawingUpdater)
+        HAS_METHOD(Part, "invalidateDrawing", InvalidateDrawing)
+        HAS_METHOD(Part, "updateDrawing", UpdateDrawing)
+        HAS_METHOD(Part, "getDrawingUpdateError", GetDrawingUpdateError)
         HAS_METHOD(Part, "clearContent", ClearContent)
         HAS_METHOD(Part, "hasContent", HasContent)
+%#ifndef PDG_NO_SOUND CR
+        HAS_METHOD(Part, "getDrawingSoundEmitter", GetDrawingSoundEmitter)
+%#endif CR
         HAS_METHOD(Part, "getContentBounds", GetContentBounds)
 %#ifndef PDG_NO_GUI CR
         HAS_METHOD(Part, "setDrawing", SetDrawing)
@@ -135,16 +168,16 @@ WRAPPER_INITIALIZER_IMPL_REFCOUNTED_FACTORY(Part, "Sprite.createPart",
 %#undef PART_SAVE_WEAK
 
 ANIMATED_BASE_CLASS_IMPL(Part)
-METHOD_IMPL(Part, Animate)
-    METHOD_SIGNATURE("advance local programming in seconds; owned Parts already step with their Sprite", boolean, 1, (number deltaSeconds));
-    REQUIRE_ARG_COUNT(1); REQUIRE_NUMBER_ARG(1, deltaSeconds);
-    try { RETURN_BOOL(self->animate(deltaSeconds)); }
-    catch (const std::exception& error) { THROW_ERR(error.what()); }
-    END
+
 METHOD_IMPL(Part, GetId)
     METHOD_SIGNATURE("stable per-Sprite Part ID", [number uint], 0, ()); REQUIRE_ARG_COUNT(0);
     RETURN_UINT32(self->getId());
     END
+METHOD_IMPL(Part, GetJoint)
+    METHOD_SIGNATURE("Read the shared connection to this element's parent.", [object Joint*], 0, ());
+    try { REQUIRE_ARG_COUNT(0); auto* result=self->getJoint(); if(!result){RETURN_NULL;} RETURN_CPP_OBJECT(result,Joint); } catch(const std::exception& error) { THROW_ERR(error.what()); }
+    END
+
 METHOD_IMPL(Part, GetName)
     METHOD_SIGNATURE("", string, 0, ()); REQUIRE_ARG_COUNT(0); RETURN_STRING(self->getName().c_str());
     END
@@ -163,6 +196,7 @@ METHOD_IMPL(Part, GetBoneId)
 METHOD_IMPL(Part, IsBoundToBone)
     METHOD_SIGNATURE("", boolean, 0, ()); REQUIRE_ARG_COUNT(0); RETURN_BOOL(self->isBoundToBone());
     END
+// @pdg-member {"name":"Part.bindToBone","native_binding":{"signature":"pdg::Part&(pdg::BoneId)"}}
 METHOD_IMPL(Part, BindToBone)
     METHOD_SIGNATURE("Follow a bone while preserving local offsets.", [this], 1, ([number uint] boneId));
     REQUIRE_ARG_COUNT(1); REQUIRE_NUMBER_ARG(1, boneId);
@@ -207,32 +241,32 @@ METHOD_IMPL(Part, GetTransform)
     } catch (const std::exception& error) { THROW_ERR(error.what()); }
     END
 
-METHOD_IMPL(Part, BindToAnimationBinding)
+METHOD_IMPL(Part, BindToRigObject)
     METHOD_SIGNATURE("Follow an authored binding.", [this], 1, (string name));
     try {
         REQUIRE_ARG_COUNT(1);
-        REQUIRE_STRING_ARG(1, name); self->bindToAnimationBinding(name); RETURN_THIS;
+        REQUIRE_STRING_ARG(1, name); self->bindToRigObject(name); RETURN_THIS;
     } catch (const std::exception& error) { THROW_ERR(error.what()); }
     END
-METHOD_IMPL(Part, BindToAnimationSocket)
+METHOD_IMPL(Part, BindToSocket)
     METHOD_SIGNATURE("Follow an authored socket.", [this], 1, (string name));
     try {
         REQUIRE_ARG_COUNT(1);
-        REQUIRE_STRING_ARG(1, name); self->bindToAnimationSocket(name); RETURN_THIS;
+        REQUIRE_STRING_ARG(1, name); self->bindToSocket(name); RETURN_THIS;
     } catch (const std::exception& error) { THROW_ERR(error.what()); }
     END
-METHOD_IMPL(Part, GetAnimationBindingName)
+METHOD_IMPL(Part, GetRigObjectName)
     METHOD_SIGNATURE("authored frame in the owning Sprite's enabled rig", string, 0, ());
     try {
         REQUIRE_ARG_COUNT(0);
-        RETURN_STRING(self->getAnimationBindingName().c_str());
+        RETURN_STRING(self->getRigObjectName().c_str());
     } catch (const std::exception& error) { THROW_ERR(error.what()); }
     END
-METHOD_IMPL(Part, GetAnimationSocketName)
+METHOD_IMPL(Part, GetSocketName)
     METHOD_SIGNATURE("authored frame in the owning Sprite's enabled rig", string, 0, ());
     try {
         REQUIRE_ARG_COUNT(0);
-        RETURN_STRING(self->getAnimationSocketName().c_str());
+        RETURN_STRING(self->getSocketName().c_str());
     } catch (const std::exception& error) { THROW_ERR(error.what()); }
     END
 METHOD_IMPL(Part, ClearContent)
@@ -266,101 +300,6 @@ METHOD_IMPL(Part, SetImage)
 %#endif
 
 
-METHOD_IMPL(Part, ProceduralControl)
-    METHOD_SIGNATURE("internal procedural value adapter", object, 2, (int operation, object values));
-    REQUIRE_ARG_COUNT(2); REQUIRE_NUMBER_ARG(1,operation);
-    try {
-        if(!std::isfinite(operation)||operation!=std::floor(operation)||operation<1||operation>16) { throw std::invalid_argument("Invalid procedural operation"); }
-        auto result=self->proceduralControl(int(operation),proceduralBindingValues(PROCEDURAL_ARGUMENTS,ARGV[1]));
-        %#ifdef PDG_USING_JAVASCRIPT_CORE
-        auto a=JSObjectMakeArray(ctx,0,nullptr,exception);for(unsigned i=0;i<result.size();++i)JSObjectSetPropertyAtIndex(ctx,a,i,NUM2VAL(result[i]),exception);
-        %#else
-        auto a=v8::Array::New(isolate);for(unsigned i=0;i<result.size();++i)(void)a->Set(isolate->GetCurrentContext(),i,NUM2VAL(result[i])).ToChecked();
-        %#endif
-        RETURN(a);
-    } catch(const std::exception& e){THROW_ERR(e.what());RETURN_NULL;}
-    END
-
-METHOD_IMPL(Part, SolveIK)
-    METHOD_SIGNATURE("solve a contiguous Part chain without bones; returns whether the target is reached", boolean, 6, ([object Part*] middle, [object Part*] tip, [object Point const&] target, [number int] space = partSpace_World, [number int] bendDirection = 1, number influence = 1));
-    REQUIRE_ARG_MIN_COUNT(3); REQUIRE_CPP_OBJECT_ARG(1, middle, Part); REQUIRE_CPP_OBJECT_ARG(2, tip, Part); REQUIRE_POINT_ARG(3, target);
-    OPTIONAL_NUMBER_ARG(4, space, 2); OPTIONAL_NUMBER_ARG(5, bend, 1); OPTIONAL_NUMBER_ARG(6, influence, 1);
-    if (!std::isfinite(space) || space<0 || space>2 || std::floor(space)!=space || (bend!=1 && bend!=-1)) { THROW_RANGE_ERR("Invalid Part IK integer constants"); RETURN_NULL; }
-    try { RETURN_BOOL(self->solveIK(middle,tip,target,static_cast<int>(space),static_cast<int>(bend),influence)); }
-    catch (const std::exception& error) { THROW_ERR(error.what()); }
-    END
-METHOD_IMPL(Part, SetIKTarget)
-    METHOD_SIGNATURE("Maintain a target for a contiguous two-segment Part chain.", [this], 6, ([object Part*] middle, [object Part*] tip, [object Point const&] target, [number int] space = partSpace_World, [number int] bendDirection = 1, number influence = 1));
-    REQUIRE_ARG_MIN_COUNT(3); REQUIRE_CPP_OBJECT_ARG(1, middle, Part); REQUIRE_CPP_OBJECT_ARG(2, tip, Part); REQUIRE_POINT_ARG(3, target);
-    OPTIONAL_NUMBER_ARG(4, space, 2); OPTIONAL_NUMBER_ARG(5, bend, 1); OPTIONAL_NUMBER_ARG(6, influence, 1);
-    if (!std::isfinite(space) || space<0 || space>2 || std::floor(space)!=space || (bend!=1 && bend!=-1)) { THROW_RANGE_ERR("Invalid Part IK integer constants"); RETURN_NULL; }
-    try { self->setIKTarget(middle,tip,target,static_cast<int>(space),static_cast<int>(bend),influence); RETURN_THIS; }
-    catch (const std::exception& error) { THROW_ERR(error.what()); }
-    END
-METHOD_IMPL(Part, ClearIKTarget)
-    METHOD_SIGNATURE("Stop this root's scheduled IK controller.", [this], 0, ());
-    REQUIRE_ARG_COUNT(0); self->clearIKTarget(); RETURN_THIS;
-    END
-METHOD_IMPL(Part, HasIKTarget)
-    METHOD_SIGNATURE("whether this Part has a scheduled IK controller", boolean, 0, ());
-    REQUIRE_ARG_COUNT(0); RETURN_BOOL(self->hasIKTarget());
-    END
-METHOD_IMPL(Part, IsIKTargetReached)
-    METHOD_SIGNATURE("whether the last scheduled solve reached its target", boolean, 0, ());
-    REQUIRE_ARG_COUNT(0); RETURN_BOOL(self->isIKTargetReached());
-    END
-METHOD_IMPL(Part, GetIKError)
-    METHOD_SIGNATURE("error from the last scheduled solve, or empty on success", string, 0, ());
-    REQUIRE_ARG_COUNT(0); RETURN_STRING(self->getIKError().c_str());
-    END
-METHOD_IMPL(Part, GetJiggleError)
-    METHOD_SIGNATURE("error from the last chain jiggle or FABRIK evaluation, or empty on success", string, 0, ());
-    REQUIRE_ARG_COUNT(0); RETURN_STRING(self->getJiggleError().c_str());
-    END
-METHOD_IMPL(Part, SetIKLimits)
-    METHOD_SIGNATURE("Share a live physical rotary limit with this IK joint.", [this], 1, ({ number minAngle, number maxAngle | [object PhysicsConstraint&] constraint }));
-    try {
-        if (ARGC==1) {
-%#ifdef PDG_USING_JAVASCRIPT_CORE
-            if (!JSValueIsObjectOfClass(ctx,ARGV[0],PhysicsConstraint_class())) { THROW_TYPE_ERR("Expected a PhysicsConstraint"); RETURN_NULL; }
-%#else
-            if (!PhysicsConstraintWrap::GetTemplate(isolate)->HasInstance(ARGV[0])) { THROW_TYPE_ERR("Expected a PhysicsConstraint"); RETURN_NULL; }
-%#endif
-            REQUIRE_CPP_OBJECT_ARG(1,constraint,PhysicsConstraint); self->setIKLimits(*constraint);
-        } else { REQUIRE_ARG_COUNT(2); REQUIRE_NUMBER_ARG(1,lo); REQUIRE_NUMBER_ARG(2,hi); self->setIKLimits(lo,hi); }
-        RETURN_THIS;
-    } catch(const std::exception& error) { THROW_ERR(error.what()); }
-    END
-METHOD_IMPL(Part, ClearIKLimits)
-    METHOD_SIGNATURE("Remove this joint's IK rotation limits.", [this], 0, ());
-    REQUIRE_ARG_COUNT(0); self->clearIKLimits(); RETURN_THIS;
-    END
-METHOD_IMPL(Part, HasIKLimits)
-    METHOD_SIGNATURE("whether this joint has local IK rotation limits", boolean, 0, ());
-    REQUIRE_ARG_COUNT(0); RETURN_BOOL(self->hasIKLimits());
-    END
-METHOD_IMPL(Part, GetIKMinAngle)
-    METHOD_SIGNATURE("minimum local IK rotation in radians, or zero without limits", number, 0, ());
-    try { REQUIRE_ARG_COUNT(0); RETURN_NUMBER(self->getIKMinAngle()); } catch(const std::exception& error) { THROW_ERR(error.what()); }
-    END
-METHOD_IMPL(Part, GetIKMaxAngle)
-    METHOD_SIGNATURE("maximum local IK rotation in radians, or zero without limits", number, 0, ());
-    try { REQUIRE_ARG_COUNT(0); RETURN_NUMBER(self->getIKMaxAngle()); } catch(const std::exception& error) { THROW_ERR(error.what()); }
-    END
-METHOD_IMPL(Part, IsIKDriven)
-    METHOD_SIGNATURE("whether the scheduled IK controller drives physical bodies", boolean, 0, ());
-    REQUIRE_ARG_COUNT(0); RETURN_BOOL(self->isIKDriven());
-    END
-METHOD_IMPL(Part, SetIKDriveTarget)
-    METHOD_SIGNATURE("Drive a two-segment Part chain toward an IK target using bounded forces and torques.", [this], 10, ([object Part*] middle, [object Part*] tip, [object Point const&] target, number maxForce, number maxTorque, [number int] space = partSpace_World, [number int] bendDirection = 1, number influence = 1, number frequency = 4, number dampingRatio = 1));
-    REQUIRE_ARG_MIN_COUNT(5); REQUIRE_CPP_OBJECT_ARG(1,middle,Part); REQUIRE_CPP_OBJECT_ARG(2,tip,Part); REQUIRE_POINT_ARG(3,target);
-    REQUIRE_NUMBER_ARG(4,force); REQUIRE_NUMBER_ARG(5,torque);
-    OPTIONAL_NUMBER_ARG(6,space,2); OPTIONAL_NUMBER_ARG(7,bend,1); OPTIONAL_NUMBER_ARG(8,influence,1);
-    OPTIONAL_NUMBER_ARG(9,frequency,4); OPTIONAL_NUMBER_ARG(10,damping,1);
-    if(!std::isfinite(space) || space<0 || space>2 || std::floor(space)!=space || (bend!=1 && bend!=-1)) { THROW_RANGE_ERR("Invalid Part IK integer constants"); RETURN_NULL; }
-    try { self->setIKDriveTarget(middle,tip,target,force,torque,static_cast<int>(space),static_cast<int>(bend),influence,frequency,damping); RETURN_THIS; }
-    catch(const std::exception& error) { THROW_ERR(error.what()); }
-    END
 METHOD_IMPL(Part, AttachSprite)
     METHOD_SIGNATURE("return a new animated mounting Part retaining an independent child Sprite", [object Part*], 1, ({ [object Sprite*] child, [number int] placement = partPlacement_Snap | [object Sprite*] child, [number int] placement, [object Part*] childMount }));
     REQUIRE_ARG_MIN_COUNT(1); REQUIRE_CPP_OBJECT_ARG(1, child, Sprite); OPTIONAL_NUMBER_ARG(2, placement, 0);
@@ -478,3 +417,68 @@ METHOD_IMPL(Part, RemoveCollider)
   }
 }
 */
+
+namespace pdg {
+METHOD_IMPL(Part, SetDrawingUpdater)
+    METHOD_SIGNATURE("install a cached drawing updater", [this], 2, ([function PartDrawingUpdateCallback] callback, [object PartDrawingUpdateOptions] options));
+    REQUIRE_ARG_COUNT(3);REQUIRE_FUNCTION_ARG(1,callback);REQUIRE_RECT_ARG(3,bounds);
+    try {
+        const auto values=proceduralBindingValues(PROCEDURAL_ARGUMENTS,ARGV[1]);std::vector<BoneId> bones;
+        for(double value:values){if(!std::isfinite(value)||value<0||value>=4294967295.0||value!=std::floor(value))throw std::invalid_argument("Invalid drawing bone ID");bones.push_back(static_cast<BoneId>(value));}
+        %#ifdef PDG_USING_JAVASCRIPT_CORE
+        auto saved=std::make_shared<PartScriptDrawingUpdater>(ctx,callback);
+        %#else
+        auto saved=std::make_shared<PartScriptDrawingUpdater>(isolate,callback);
+        %#endif
+        self->setDrawingUpdater([saved](const auto& update){saved->invoke(update);},bones,bounds);RETURN_THIS;
+    }catch(const std::exception& error){THROW_ERR(error.what());}
+    END
+METHOD_IMPL(Part, ClearDrawingUpdater)
+    METHOD_SIGNATURE("remove the cached artwork updater", [this], 0, ());REQUIRE_ARG_COUNT(0);
+    try{self->clearDrawingUpdater();RETURN_THIS;}catch(const std::exception& error){THROW_ERR(error.what());}
+    END
+METHOD_IMPL(Part, HasDrawingUpdater)
+    METHOD_SIGNATURE("whether a drawing updater is installed", boolean, 0, ());REQUIRE_ARG_COUNT(0);RETURN_BOOL(self->hasDrawingUpdater());
+    END
+METHOD_IMPL(Part, InvalidateDrawing)
+    METHOD_SIGNATURE("request an artwork update and retry a failed updater", [this], 0, ());REQUIRE_ARG_COUNT(0);self->invalidateDrawing();RETURN_THIS;
+    END
+METHOD_IMPL(Part, UpdateDrawing)
+    METHOD_SIGNATURE("explicitly prepare artwork without drawing or advancing time", boolean, 0, ());REQUIRE_ARG_COUNT(0);
+    try{RETURN_BOOL(self->updateDrawing());}catch(const std::exception& error){THROW_ERR(error.what());}
+    END
+METHOD_IMPL(Part, GetDrawingUpdateError)
+    METHOD_SIGNATURE("last updater error, empty on success", string, 0, ());REQUIRE_ARG_COUNT(0);RETURN_STRING(self->getDrawingUpdateError().c_str());
+    END
+
+// @pdg-member {"name":"Part.clearDrawingUpdater","native_binding":{"browser":{"generate":true}}}
+// @pdg-member {"name":"Part.hasDrawingUpdater","native_binding":{"browser":{"generate":true}}}
+// @pdg-member {"name":"Part.invalidateDrawing","native_binding":{"browser":{"generate":true}}}
+// @pdg-member {"name":"Part.updateDrawing","native_binding":{"browser":{"generate":true}}}
+// @pdg-member {"name":"Part.getDrawingUpdateError","native_binding":{"browser":{"generate":true}}}
+
+} // namespace pdg
+
+%#ifndef PDG_NO_SOUND
+namespace pdg {
+// @pdg-contract {"name":"Part.getDrawingSoundEmitter","value":{"returns":{"type":"object SoundEmitter","nullable":true}}}
+METHOD_IMPL(Part, GetDrawingSoundEmitter)
+    METHOD_SIGNATURE("Look up this owner's independent Drawing occurrence.", [object SoundEmitter*], 1, (string name, [number uint] occurrence = 0));
+    try {REQUIRE_STRING_ARG(1,name);OPTIONAL_UINT32_ARG(2,occurrence,0);RETURN_CPP_OBJECT(self->getDrawingSoundEmitter(name,occurrence),SoundEmitter);}
+    catch(const std::exception& error){THROW_ERR(error.what());}
+END
+}
+%#endif
+
+namespace pdg {
+}
+
+namespace pdg {
+}
+
+namespace pdg {
+METHOD_IMPL(Part, ReadIK)
+    METHOD_SIGNATURE("Read optional Animated endpoint control without registering a chain.", [object IKTarget*], 0, ());
+    REQUIRE_ARG_COUNT(0);try{auto* target=&static_cast<pdg::IKTarget&>(self->ik);RETURN_CPP_OBJECT(target,IKTarget);}catch(const std::exception& error){THROW_ERR(error.what());}
+    END
+}

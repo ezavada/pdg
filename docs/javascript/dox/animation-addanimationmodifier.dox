@@ -28,7 +28,7 @@ const modifierId = sprite.addAnimationModifier(function(view, context) {
 | Argument / operation | Meaning |
 | --- | --- |
 | `view.copy()` | Return an owned pose snapshot (\ref animation_pose_snapshot). |
-| `view.getLocalTransform(bone)` | Copy a bone's parent-local transform. Bone arguments accept a name or numeric ID. |
+| `view.getLocalTransform(bone)` | Copy a bone's parent-local transform. Bone arguments accept a name, numeric ID, Bone or bound Part; see \ref rig_bone_references. |
 | `view.getTransform(bone, space)` | Copy a Local, Rig, or World transform; Local is the default. |
 | `view.setLocalTransform(bone, transform)` | Replace all six finite parent-local components; alpha must be from 0 to 1. |
 | `view.rotateLocal(bone, radians)` | Add a finite clockwise rotation in radians. |
@@ -42,5 +42,5 @@ The view expires when the synchronous callback returns. Keep copies, not the vie
 </div>
 \endhtmlonly
 
-\see removeAnimationModifier(), getAnimationModifierError(), addAnimationIK()
+\see removeAnimationModifier(), getAnimationModifierError(), createIK()
 */

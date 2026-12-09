@@ -1,5 +1,9 @@
 <map id="NetServer" name="NetServer">
-<area shape="rect" id="Node000001" title="a network endpoint that can accept incoming connections" alt="" coords="19,102,100,128"/>
-<area shape="rect" id="Node000002" href="$classpdg_1_1_net_connection.html" title="sends data between two network endpoints" alt="" coords="5,5,114,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="62,45,62,102,57,101,57,48"/>
+<area shape="rect" id="Node000001" title="a network endpoint that can accept incoming connections" alt="" coords="74,239,154,265"/>
+<area shape="rect" id="Node000002" href="$classpdg_1_1_net_connection.html" title="sends data between two network endpoints" alt="" coords="5,143,114,168"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="65,181,78,214,100,239,95,239,74,217,63,186"/>
+<area shape="rect" id="Node000003" href="$group___structured_data_types.html#structpdg_1_1_network_listeners" title="NetworkListeners." alt="" coords="138,143,261,168"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="185,179,156,217,130,241,127,237,152,214,180,182"/>
+<area shape="rect" id="Node000004" href="$group___structured_data_types.html#structpdg_1_1_network_listener_address" title="NetworkListenerAddress." alt="" coords="117,5,282,31"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="201,44,202,143,197,141,198,48"/>
 </map>

@@ -1,3 +1,4 @@
+#include "test-clock.h"
 #include "pdg/sys/camera.h"
 #include "pdg/sys/events.h"
 #include "pdg/sys/ieventhandler.h"
@@ -60,7 +61,7 @@ static void checkTransformCaching() {
     check(pdg::Point(10,10),1,1,2,0,0,2,4,2);
     camera.getEffects().setLocation(0,0).setZoom(1);
     check(pdg::Point(),1,1,1,0,0,1,0,0);
-    camera.moveTo(10,20,1,linearTween).zoomTo(3,1,linearTween).animate(.5);
+    pdg_test::AnimationClock::advance(camera.moveTo(10,20,1,linearTween).zoomTo(3,1,linearTween), .5);
     check(pdg::Point(),1,1,2,0,0,2,-10,-20);
     camera.cancelSchedule().setLocation(0,0).setZoom(1);
     camera.setViewBounds(pdg::Rect(10,20,100,100));
@@ -80,39 +81,39 @@ int main() {
     try {
         checkTransformCaching();
         Camera controls; Animated<> target; target.setLocation(100,200);
-        controls.follow(target).animate(.1); near(controls.getLocation().x,100);
-        controls.setDeadzone(pdg::Rect(-10,-10,10,10)); target.setLocation(105,200); controls.animate(.1); near(controls.getLocation().x,100);
-        target.setLocation(120,200); controls.animate(.1); near(controls.getLocation().x,110);
+        pdg_test::AnimationClock::advance(controls.follow(target), .1); near(controls.getLocation().x,100);
+        controls.setDeadzone(pdg::Rect(-10,-10,10,10)); target.setLocation(105,200); pdg_test::AnimationClock::advance(controls, .1); near(controls.getLocation().x,100);
+        target.setLocation(120,200); pdg_test::AnimationClock::advance(controls, .1); near(controls.getLocation().x,110);
         controls.setLocation(0,0); if (controls.isFollowing()) throw std::runtime_error("Manual pose did not take controller ownership");
-        {Animated<> temporary; controls.follow(temporary);} controls.animate(.1); if (controls.isFollowing()) throw std::runtime_error("Following destroyed target");
-        controls.clearViewBounds().setDeadzone(pdg::Rect()).setSmoothing(1).follow(target).animate(1); near(controls.getLocation().x,120*(1-std::exp(-1.)));
+        {Animated<> temporary; controls.follow(temporary);} pdg_test::AnimationClock::advance(controls, .1); if (controls.isFollowing()) throw std::runtime_error("Following destroyed target");
+        pdg_test::AnimationClock::advance(controls.clearViewBounds().setDeadzone(pdg::Rect()).setSmoothing(1).follow(target), 1); near(controls.getLocation().x,120*(1-std::exp(-1.)));
         controls.stopFollowing().setSmoothing(0).setLocation(0,0).setViewBounds(pdg::Rect(0,0,100,100));
         const pdg::Rect viewport(0,0,20,20); controls.setViewport(viewport); const auto bounded=controls.viewToWorld(pdg::Point(0,0)); near(bounded.x,0); near(bounded.y,0);
         controls.setViewport(viewport); const auto restored=controls.viewToWorld(controls.worldToView(pdg::Point(50,60))); near(restored.x,50); near(restored.y,60);
-        controls.clearViewBounds().setLocation(100,200); controls.getEffects().playScript("shake"); controls.animate(.025);
+        controls.clearViewBounds().setLocation(100,200); controls.getEffects().playScript("shake"); pdg_test::AnimationClock::advance(controls, .025);
         near(controls.getLocation().x,100); if (controls.worldToView(pdg::Point(100,200)).x==10) throw std::runtime_error("Effects stage missing from rendered view");
-        controls.animate(.575); near(controls.getEffects().getLocation().x,0);
-        controls.flash(1,.25); controls.animate(.125); if (controls.getFlashOpacity()<=0) throw std::runtime_error("Flash preset missing"); controls.animate(.125); near(controls.getFlashOpacity(),0);
+        pdg_test::AnimationClock::advance(controls, .575); near(controls.getEffects().getLocation().x,0);
+        controls.flash(1,.25); pdg_test::AnimationClock::advance(controls, .125); if (controls.getFlashOpacity()<=0) throw std::runtime_error("Flash preset missing"); pdg_test::AnimationClock::advance(controls, .125); near(controls.getFlashOpacity(),0);
         Camera camera;
-        camera.hide().setOpacity(.25).moveTo(10,0,1,linearTween).animate(.5);
+        pdg_test::AnimationClock::advance(camera.hide().setOpacity(.25).moveTo(10,0,1,linearTween), .5);
         if (!camera.isHidden()) throw std::runtime_error("Hidden Camera became visible");
         near(camera.getLocation().x,5);near(camera.getOpacity(),.25);
-        camera.show().fadeTo(.75,1,linearTween).animate(.5);near(camera.getOpacity(),.5);
-        camera.pauseSchedule().animate(1);near(camera.getOpacity(),.5);
-        camera.resumeSchedule().animate(.5);near(camera.getOpacity(),.75);
+        pdg_test::AnimationClock::advance(camera.show().fadeTo(.75,1,linearTween), .5);near(camera.getOpacity(),.5);
+        pdg_test::AnimationClock::advance(camera.pauseSchedule(), 1);near(camera.getOpacity(),.5);
+        pdg_test::AnimationClock::advance(camera.resumeSchedule(), .5);near(camera.getOpacity(),.75);
         camera.cancelSchedule().setLocation(0,0).setOpacity(1);
         try {camera.setOpacity(-1);return 1;} catch(const std::invalid_argument&) {}
         try {camera.setOpacity(2);return 1;} catch(const std::invalid_argument&) {}
         {
             Camera source;
             auto* destination=new Camera(); destination->addRef();destination->hide();
-            source.wait(1).cutTo(*destination);source.animate(.5);
+            source.wait(1).cutTo(*destination);pdg_test::AnimationClock::advance(source, .5);
             if(source.isHidden() || !destination->isHidden()) throw std::runtime_error("Cut executed early");
-            source.pauseSchedule().animate(2);
+            pdg_test::AnimationClock::advance(source.pauseSchedule(), 2);
             if(!destination->isHidden()) throw std::runtime_error("Paused cut executed");
-            source.resumeSchedule().animate(.5);
+            pdg_test::AnimationClock::advance(source.resumeSchedule(), .5);
             if(!source.isHidden() || destination->isHidden()) throw std::runtime_error("Cut visibility handoff mismatch");
-            source.show();destination->hide();source.wait(1).cutTo(*destination).cancelSchedule().animate(2);
+            source.show();destination->hide();pdg_test::AnimationClock::advance(source.wait(1).cutTo(*destination).cancelSchedule(), 2);
             if(source.isHidden() || !destination->isHidden()) throw std::runtime_error("Cancelled cut executed");
             try {source.matchCutTo(*destination,CameraMatchOptions());throw std::runtime_error("Headless match cut accepted");}
             catch(const std::logic_error&) {}
@@ -128,14 +129,14 @@ int main() {
         point = view.inverse().transformPoint(view.transformPoint(pdg::Point(17,34))); near(point.x,17); near(point.y,34);
         camera.setLocation(10.2f,20.3f).setPixelSnapping();
         view = camera.getViewTransform(); near(view.tx,std::round(view.tx)); near(camera.getLocation().x,10.2);
-        Camera animated; animated.zoomTo(3,1,linearTween); animated.animate(.5); near(animated.getZoom(),2);
-        animated.wait(.5).zoomTo(5,.5,linearTween); animated.animate(1); near(animated.getZoom(),5);
+        Camera animated; animated.zoomTo(3,1,linearTween); pdg_test::AnimationClock::advance(animated, .5); near(animated.getZoom(),2);
+        animated.wait(.5).zoomTo(5,.5,linearTween); pdg_test::AnimationClock::advance(animated, 1); near(animated.getZoom(),5);
         ZoomHandler handler;
         animated.addHandler(&handler, eventType_ZoomComplete);
         animated.zoomTo(2,.5,linearTween).andThen().zoom(3,.5,linearTween);
-        animated.animate(1); near(animated.getZoom(),6); near(handler.zoom,6);
+        pdg_test::AnimationClock::advance(animated, 1); near(animated.getZoom(),6); near(handler.zoom,6);
         if (handler.count != 2 || !handler.valid) throw std::runtime_error("Camera completion mismatch");
-        animated.zoomTo(7,1).cancelSchedule().animate(1);
+        pdg_test::AnimationClock::advance(animated.zoomTo(7,1).cancelSchedule(), 1);
         if (handler.count != 2) throw std::runtime_error("Cancelled zoom emitted completion");
         animated.removeHandler(&handler,eventType_ZoomComplete);
         auto* shared = new Camera(); shared->attach(); shared->attach(); shared->setMovement(4,0);

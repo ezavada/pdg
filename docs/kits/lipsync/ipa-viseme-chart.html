@@ -1,0 +1,302 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPA viseme chart - front, 45 degrees and profile</title><style>
+    @page { size: A4; margin: 12mm; }
+    * { box-sizing:border-box; } body { margin:0; background:#e8edf1; color:#192e3b; font:13px/1.45 Arial,sans-serif; }
+    .page { background:white; max-width:900px; margin:20px auto; padding:32px; }
+    h1 { font-size:30px; margin:0 0 5px; letter-spacing:-.7px; } h2 { font-size:23px; margin:0 0 8px; }
+    .eyebrow { text-transform:uppercase; letter-spacing:2px; color:#237b85; font-size:11px; font-weight:bold; }
+    .intro { max-width:760px; } .small { font-size:11px; color:#52616d; }
+    .cards { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px; }
+    .card { border:1px solid #d8e1e5; border-radius:9px; padding:12px; break-inside:avoid; }
+    .card h3 { margin:0; font-size:15px; } .pid { color:#237b85; margin-right:7px; }
+    .views { display:grid; grid-template-columns:repeat(3,1fr); gap:3px; margin:7px 0; }
+    .art { display:block; width:100%; aspect-ratio:1.125; object-fit:contain; }
+    .caption { text-align:center; color:#62747e; font-size:9px; }
+    .ipa { font-family:'Arial Unicode MS','Charis SIL','Doulos SIL',Arial,sans-serif; font-size:18px; line-height:1.65; }
+    .card p { margin:4px 0; } .card .ipa { min-height:30px; }
+    table { width:100%; border-collapse:collapse; margin:12px 0; table-layout:fixed; font-size:11px; }
+    th { text-align:left; background:#eaf3f4; color:#185b65; } td,th { padding:6px 8px; border-bottom:1px solid #dbe4e8; vertical-align:top; overflow-wrap:anywhere; }
+    tr { break-inside:avoid; } td.ipa { font-size:16px; line-height:1.45; } .notice { border-left:3px solid #25818b; background:#f0f7f8; padding:10px 13px; margin:14px 0; }
+    a { color:#176d7b; } footer { border-top:1px solid #dbe4e8; margin-top:18px; padding-top:8px; font-size:10px; color:#61717b; }
+    button { margin:12px 0; padding:8px 15px; cursor:pointer; } .badge { font-weight:bold; color:#176d7b; }
+    @media print { body { background:white; font-size:10px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      .page { max-width:none; margin:0; padding:0; break-after:page; } .page:last-child { break-after:auto; }
+      h1 { font-size:26px; } h2 { font-size:21px; } .cards { grid-template-columns:1fr; gap:12px; margin-top:12px; }
+      .card { padding:10px; display:grid; grid-template-columns:58% 40%; column-gap:2%; align-items:center; }
+      .card h3 { grid-column:1/-1; } .card .views { grid-column:1; grid-row:2/4; }
+      .card p { grid-column:2; } .card .ipa { grid-row:2; }
+      .card h3 { font-size:13px; } .card .ipa { font-size:16px; min-height:26px; } .card p { font-size:10px; }
+      .small { font-size:9px; } table { font-size:9px; } td,th { padding:4px 6px; } td.ipa { font-size:14px; }
+      button { display:none; } a { text-decoration:none; color:inherit; }
+    }
+    </style><body>
+<section class="page"><div class="eyebrow">PDG / lipsync reference</div>
+<h1>IPA viseme chart</h1>
+<p class="intro">Poses 01-04 / front, 45 degrees, side. Each image serves every symbol listed on its card.</p>
+<p class="notice">A practical animation grouping of the IPA 2020 chart. Shared images mean similar external appearance, not identical pronunciation. Tongue, airflow and laryngeal distinctions often remain hidden. Match the speaker and surrounding sounds.</p><button onclick="window.print()">Print / save PDF</button>
+<div class="cards">
+<article class="card"><h3><span class="pid">P01</span>Closed lips</h3><div class="views">
+<div><img class="art" alt="Closed lips, FRONT" src="poses/P01-front.png"><div class="caption">FRONT</div></div>
+<div><img class="art" alt="Closed lips, 45°" src="poses/P01-45deg.png"><div class="caption">45°</div></div>
+<div><img class="art" alt="Closed lips, SIDE" src="poses/P01-side.png"><div class="caption">SIDE</div></div>
+</div><p class="ipa">p b m ʙ ʘ ɓ pʼ</p><p>Lips meet; use for the closure phase, then release toward the next sound.</p></article>
+<article class="card"><h3><span class="pid">P02</span>Lip / teeth</h3><div class="views">
+<div><img class="art" alt="Lip / teeth, FRONT" src="poses/P02-front.png"><div class="caption">FRONT</div></div>
+<div><img class="art" alt="Lip / teeth, 45°" src="poses/P02-45deg.png"><div class="caption">45°</div></div>
+<div><img class="art" alt="Lip / teeth, SIDE" src="poses/P02-side.png"><div class="caption">SIDE</div></div>
+</div><p class="ipa">ɱ ⱱ f v ʋ</p><p>Upper incisors touch the lower lip. A flap needs a brief contact-and-release.</p></article>
+<article class="card"><h3><span class="pid">P03</span>Dental tongue</h3><div class="views">
+<div><img class="art" alt="Dental tongue, FRONT" src="poses/P03-front.png"><div class="caption">FRONT</div></div>
+<div><img class="art" alt="Dental tongue, 45°" src="poses/P03-45deg.png"><div class="caption">45°</div></div>
+<div><img class="art" alt="Dental tongue, SIDE" src="poses/P03-side.png"><div class="caption">SIDE</div></div>
+</div><p class="ipa">θ ð ǀ</p><p>Tongue approaches or appears between the incisors; protrusion varies by speaker.</p></article>
+<article class="card"><h3><span class="pid">P04</span>Narrow / spread</h3><div class="views">
+<div><img class="art" alt="Narrow / spread, FRONT" src="poses/P04-front.png"><div class="caption">FRONT</div></div>
+<div><img class="art" alt="Narrow / spread, 45°" src="poses/P04-45deg.png"><div class="caption">45°</div></div>
+<div><img class="art" alt="Narrow / spread, SIDE" src="poses/P04-side.png"><div class="caption">SIDE</div></div>
+</div><p class="ipa">s z ʂ ʐ sʼ ɕ ʑ</p><p>Small aperture, teeth close. Tongue detail distinguishes sounds internally.</p></article>
+</div><footer>Shared pose IDs are stable across all views. P08 is a context fallback for many internal consonants, not their mandatory mouth shape. See the segment index for exceptions.</footer></section>
+<section class="page"><div class="eyebrow">PDG / lipsync reference</div>
+<h2>Mouth poses, three views</h2>
+<p class="intro">Poses 05-08 / front, 45 degrees, side. Each image serves every symbol listed on its card.</p>
+<div class="cards">
+<article class="card"><h3><span class="pid">P05</span>Raised tongue</h3><div class="views">
+<div><img class="art" alt="Raised tongue, FRONT" src="poses/P05-front.png"><div class="caption">FRONT</div></div>
+<div><img class="art" alt="Raised tongue, 45°" src="poses/P05-45deg.png"><div class="caption">45°</div></div>
+<div><img class="art" alt="Raised tongue, SIDE" src="poses/P05-side.png"><div class="caption">SIDE</div></div>
+</div><p class="ipa">t d ʈ ɖ n ɳ r ɾ ɽ ɬ ɮ l ɭ ǃ ǂ ǁ ɗ tʼ ɺ</p><p>Tongue tip approaches the upper gum ridge. Use a brief contact for stops/taps.</p></article>
+<article class="card"><h3><span class="pid">P06</span>Protruded / narrow</h3><div class="views">
+<div><img class="art" alt="Protruded / narrow, FRONT" src="poses/P06-front.png"><div class="caption">FRONT</div></div>
+<div><img class="art" alt="Protruded / narrow, 45°" src="poses/P06-45deg.png"><div class="caption">45°</div></div>
+<div><img class="art" alt="Protruded / narrow, SIDE" src="poses/P06-side.png"><div class="caption">SIDE</div></div>
+</div><p class="ipa">ʃ ʒ ɧ</p><p>A useful rounded postalveolar pose; rounding is speaker- and context-dependent.</p></article>
+<article class="card"><h3><span class="pid">P07</span>Close / unrounded</h3><div class="views">
+<div><img class="art" alt="Close / unrounded, FRONT" src="poses/P07-front.png"><div class="caption">FRONT</div></div>
+<div><img class="art" alt="Close / unrounded, 45°" src="poses/P07-45deg.png"><div class="caption">45°</div></div>
+<div><img class="art" alt="Close / unrounded, SIDE" src="poses/P07-side.png"><div class="caption">SIDE</div></div>
+</div><p class="ipa">ç ʝ j ɰ i ɨ ɯ ɪ</p><p>Small vertical opening; lips unrounded. Frontness changes the tongue, not this image.</p></article>
+<article class="card"><h3><span class="pid">P08</span>Mid / unrounded</h3><div class="views">
+<div><img class="art" alt="Mid / unrounded, FRONT" src="poses/P08-front.png"><div class="caption">FRONT</div></div>
+<div><img class="art" alt="Mid / unrounded, 45°" src="poses/P08-45deg.png"><div class="caption">45°</div></div>
+<div><img class="art" alt="Mid / unrounded, SIDE" src="poses/P08-side.png"><div class="caption">SIDE</div></div>
+</div><p class="ipa">c ɟ k ɡ q ɢ ʔ ɲ ŋ ɴ ʀ x ɣ χ ʁ ħ ʕ h ɦ ɹ ɻ ʎ ʟ e ɘ ɤ ə ɛ ɜ ʌ ʄ ɠ ʛ kʼ ʜ ʢ ʡ</p><p>Relaxed medium opening. Jaw height is an adjustable parameter, not a fixed phonetic measurement.</p></article>
+</div><footer>Shared pose IDs are stable across all views. P08 is a context fallback for many internal consonants, not their mandatory mouth shape. See the segment index for exceptions.</footer></section>
+<section class="page"><div class="eyebrow">PDG / lipsync reference</div>
+<h2>Mouth poses, three views</h2>
+<p class="intro">Poses 09-12 / front, 45 degrees, side. Each image serves every symbol listed on its card.</p>
+<div class="cards">
+<article class="card"><h3><span class="pid">P09</span>Open / unrounded</h3><div class="views">
+<div><img class="art" alt="Open / unrounded, FRONT" src="poses/P09-front.png"><div class="caption">FRONT</div></div>
+<div><img class="art" alt="Open / unrounded, 45°" src="poses/P09-45deg.png"><div class="caption">45°</div></div>
+<div><img class="art" alt="Open / unrounded, SIDE" src="poses/P09-side.png"><div class="caption">SIDE</div></div>
+</div><p class="ipa">æ ɐ a ɑ</p><p>Lowered jaw and unrounded lips. Internal consonants inherit neighboring vowel shapes.</p></article>
+<article class="card"><h3><span class="pid">P10</span>Close / rounded</h3><div class="views">
+<div><img class="art" alt="Close / rounded, FRONT" src="poses/P10-front.png"><div class="caption">FRONT</div></div>
+<div><img class="art" alt="Close / rounded, 45°" src="poses/P10-45deg.png"><div class="caption">45°</div></div>
+<div><img class="art" alt="Close / rounded, SIDE" src="poses/P10-side.png"><div class="caption">SIDE</div></div>
+</div><p class="ipa">ɸ β y ʉ u ʏ ʊ ʍ w ɥ</p><p>Small rounded aperture and protrusion. The oblique and profile views show projection.</p></article>
+<article class="card"><h3><span class="pid">P11</span>Mid / rounded</h3><div class="views">
+<div><img class="art" alt="Mid / rounded, FRONT" src="poses/P11-front.png"><div class="caption">FRONT</div></div>
+<div><img class="art" alt="Mid / rounded, 45°" src="poses/P11-45deg.png"><div class="caption">45°</div></div>
+<div><img class="art" alt="Mid / rounded, SIDE" src="poses/P11-side.png"><div class="caption">SIDE</div></div>
+</div><p class="ipa">ø ɵ o œ ɞ ɔ</p><p>Medium rounded aperture. Adjust degree of rounding to the speaker.</p></article>
+<article class="card"><h3><span class="pid">P12</span>Open / rounded</h3><div class="views">
+<div><img class="art" alt="Open / rounded, FRONT" src="poses/P12-front.png"><div class="caption">FRONT</div></div>
+<div><img class="art" alt="Open / rounded, 45°" src="poses/P12-45deg.png"><div class="caption">45°</div></div>
+<div><img class="art" alt="Open / rounded, SIDE" src="poses/P12-side.png"><div class="caption">SIDE</div></div>
+</div><p class="ipa">ɶ ɒ</p><p>Lowered jaw with rounded lips; preserve rounding as the aperture opens.</p></article>
+</div><footer>Shared pose IDs are stable across all views. P08 is a context fallback for many internal consonants, not their mandatory mouth shape. See the segment index for exceptions.</footer></section>
+<section class="page"><div class="eyebrow">Every printed segment / lookup</div><h2>Pulmonic consonants (1/3)</h2>
+<p class="small">Default poses are starting points. Apply context, modifiers and motion notes before choosing an animation frame.</p><table><colgroup><col style="width:9%"><col style="width:34%"><col style="width:9%"><col style="width:48%"></colgroup><thead><tr><th>IPA</th><th>Sound</th><th>Pose</th><th>Context / motion</th></tr></thead><tbody>
+<tr><td class="ipa">p</td><td>voiceless bilabial plosive</td><td class="badge">P01</td><td>Lip closure -&gt; release toward next segment.</td></tr>
+<tr><td class="ipa">b</td><td>voiced bilabial plosive</td><td class="badge">P01</td><td>Lip closure -&gt; release toward next segment.</td></tr>
+<tr><td class="ipa">t</td><td>voiceless alveolar plosive</td><td class="badge">P05</td><td>Brief tongue contact -&gt; release; dental realizations may use P03.</td></tr>
+<tr><td class="ipa">d</td><td>voiced alveolar plosive</td><td class="badge">P05</td><td>Brief tongue contact -&gt; release; dental realizations may use P03.</td></tr>
+<tr><td class="ipa">ʈ</td><td>voiceless retroflex plosive</td><td class="badge">P05</td><td>Proxy only: curled tongue tip is internal. Contact -&gt; release.</td></tr>
+<tr><td class="ipa">ɖ</td><td>voiced retroflex plosive</td><td class="badge">P05</td><td>Proxy only: curled tongue tip is internal. Contact -&gt; release.</td></tr>
+<tr><td class="ipa">c</td><td>voiceless palatal plosive</td><td class="badge">P08</td><td>Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure. Internal closure -&gt; release; glottal closure does not close the lips.</td></tr>
+<tr><td class="ipa">ɟ</td><td>voiced palatal plosive</td><td class="badge">P08</td><td>Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure. Internal closure -&gt; release; glottal closure does not close the lips.</td></tr>
+<tr><td class="ipa">k</td><td>voiceless velar plosive</td><td class="badge">P08</td><td>Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure. Internal closure -&gt; release; glottal closure does not close the lips.</td></tr>
+<tr><td class="ipa">ɡ</td><td>voiced velar plosive</td><td class="badge">P08</td><td>Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure. Internal closure -&gt; release; glottal closure does not close the lips.</td></tr>
+<tr><td class="ipa">q</td><td>voiceless uvular plosive</td><td class="badge">P08</td><td>Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure. Internal closure -&gt; release; glottal closure does not close the lips.</td></tr>
+<tr><td class="ipa">ɢ</td><td>voiced uvular plosive</td><td class="badge">P08</td><td>Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure. Internal closure -&gt; release; glottal closure does not close the lips.</td></tr>
+<tr><td class="ipa">ʔ</td><td>glottal plosive</td><td class="badge">P08</td><td>Context-driven: inherit the vowel aperture and rounding; no unique visible lip closure. Internal closure -&gt; release; glottal closure does not close the lips.</td></tr>
+<tr><td class="ipa">m</td><td>bilabial nasal</td><td class="badge">P01</td><td>Sustain the indicated contact/aperture; blend with surrounding sounds.</td></tr>
+<tr><td class="ipa">ɱ</td><td>labiodental nasal</td><td class="badge">P02</td><td>Sustain the indicated contact/aperture; blend with surrounding sounds.</td></tr>
+<tr><td class="ipa">n</td><td>alveolar nasal</td><td class="badge">P05</td><td>Dental realizations may use P03.</td></tr>
+<tr><td class="ipa">ɳ</td><td>retroflex nasal</td><td class="badge">P05</td><td>Proxy only: tongue curl is internal.</td></tr>
+<tr><td class="ipa">ɲ</td><td>palatal nasal</td><td class="badge">P08</td><td>Context-driven: inherit vowel aperture and rounding.</td></tr>
+<tr><td class="ipa">ŋ</td><td>velar nasal</td><td class="badge">P08</td><td>Context-driven: inherit vowel aperture and rounding.</td></tr>
+<tr><td class="ipa">ɴ</td><td>uvular nasal</td><td class="badge">P08</td><td>Context-driven: inherit vowel aperture and rounding.</td></tr>
+</tbody></table><footer>Coverage: 59 pulmonic consonants + 28 vowels + 10 non-pulmonic consonants + 10 other symbols = 107 base symbols. The 4 printed ejective examples are also indexed.</footer></section>
+<section class="page"><div class="eyebrow">Every printed segment / lookup</div><h2>Pulmonic consonants (2/3)</h2>
+<p class="small">Default poses are starting points. Apply context, modifiers and motion notes before choosing an animation frame.</p><table><colgroup><col style="width:9%"><col style="width:34%"><col style="width:9%"><col style="width:48%"></colgroup><thead><tr><th>IPA</th><th>Sound</th><th>Pose</th><th>Context / motion</th></tr></thead><tbody>
+<tr><td class="ipa">ʙ</td><td>bilabial trill</td><td class="badge">P01</td><td>P01 marks contact, not the complete trill. Repeated lip contact and opening; animate deformation.</td></tr>
+<tr><td class="ipa">r</td><td>alveolar trill</td><td class="badge">P05</td><td>Rapid tongue-tip contacts; lips follow context.</td></tr>
+<tr><td class="ipa">ʀ</td><td>uvular trill</td><td class="badge">P08</td><td>Context-driven; uvular vibration is hidden. Internal vibration; no mandatory lip cycle.</td></tr>
+<tr><td class="ipa">ⱱ</td><td>labiodental flap</td><td class="badge">P02</td><td>Brief lower-lip / upper-teeth contact -&gt; release.</td></tr>
+<tr><td class="ipa">ɾ</td><td>alveolar tap or flap</td><td class="badge">P05</td><td>Retroflex tongue curl is not shown. Single rapid tongue contact -&gt; release.</td></tr>
+<tr><td class="ipa">ɽ</td><td>retroflex flap</td><td class="badge">P05</td><td>Retroflex tongue curl is not shown. Single rapid tongue contact -&gt; release.</td></tr>
+<tr><td class="ipa">ɸ</td><td>voiceless bilabial fricative</td><td class="badge">P10</td><td>Approximation: near-contact lips with a slit, not a vowel-like round hole. Morph the aperture flatter; do not fully close.</td></tr>
+<tr><td class="ipa">β</td><td>voiced bilabial fricative</td><td class="badge">P10</td><td>Approximation: near-contact lips with a slit, not a vowel-like round hole. Morph the aperture flatter; do not fully close.</td></tr>
+<tr><td class="ipa">f</td><td>voiceless labiodental fricative</td><td class="badge">P02</td><td>Sustain the indicated contact/aperture; blend with surrounding sounds.</td></tr>
+<tr><td class="ipa">v</td><td>voiced labiodental fricative</td><td class="badge">P02</td><td>Sustain the indicated contact/aperture; blend with surrounding sounds.</td></tr>
+<tr><td class="ipa">θ</td><td>voiceless dental fricative</td><td class="badge">P03</td><td>Sustain the indicated contact/aperture; blend with surrounding sounds.</td></tr>
+<tr><td class="ipa">ð</td><td>voiced dental fricative</td><td class="badge">P03</td><td>Sustain the indicated contact/aperture; blend with surrounding sounds.</td></tr>
+<tr><td class="ipa">s</td><td>voiceless alveolar fricative</td><td class="badge">P04</td><td>Sustain the indicated contact/aperture; blend with surrounding sounds.</td></tr>
+<tr><td class="ipa">z</td><td>voiced alveolar fricative</td><td class="badge">P04</td><td>Sustain the indicated contact/aperture; blend with surrounding sounds.</td></tr>
+<tr><td class="ipa">ʃ</td><td>voiceless postalveolar fricative</td><td class="badge">P06</td><td>Rounding is common but not obligatory; use P04 for an unrounded realization.</td></tr>
+<tr><td class="ipa">ʒ</td><td>voiced postalveolar fricative</td><td class="badge">P06</td><td>Rounding is common but not obligatory; use P04 for an unrounded realization.</td></tr>
+<tr><td class="ipa">ʂ</td><td>voiceless retroflex fricative</td><td class="badge">P04</td><td>Neutral unrounded proxy; curl is internal. Add rounding only when supported by the speaker.</td></tr>
+<tr><td class="ipa">ʐ</td><td>voiced retroflex fricative</td><td class="badge">P04</td><td>Neutral unrounded proxy; curl is internal. Add rounding only when supported by the speaker.</td></tr>
+<tr><td class="ipa">ç</td><td>voiceless palatal fricative</td><td class="badge">P07</td><td>Tongue constriction is internal; lips follow context.</td></tr>
+<tr><td class="ipa">ʝ</td><td>voiced palatal fricative</td><td class="badge">P07</td><td>Tongue constriction is internal; lips follow context.</td></tr>
+</tbody></table><footer>Coverage: 59 pulmonic consonants + 28 vowels + 10 non-pulmonic consonants + 10 other symbols = 107 base symbols. The 4 printed ejective examples are also indexed.</footer></section>
+<section class="page"><div class="eyebrow">Every printed segment / lookup</div><h2>Pulmonic consonants (3/3)</h2>
+<p class="small">Default poses are starting points. Apply context, modifiers and motion notes before choosing an animation frame.</p><table><colgroup><col style="width:9%"><col style="width:34%"><col style="width:9%"><col style="width:48%"></colgroup><thead><tr><th>IPA</th><th>Sound</th><th>Pose</th><th>Context / motion</th></tr></thead><tbody>
+<tr><td class="ipa">x</td><td>voiceless velar fricative</td><td class="badge">P08</td><td>Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.</td></tr>
+<tr><td class="ipa">ɣ</td><td>voiced velar fricative</td><td class="badge">P08</td><td>Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.</td></tr>
+<tr><td class="ipa">χ</td><td>voiceless uvular fricative</td><td class="badge">P08</td><td>Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.</td></tr>
+<tr><td class="ipa">ʁ</td><td>voiced uvular fricative</td><td class="badge">P08</td><td>Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.</td></tr>
+<tr><td class="ipa">ħ</td><td>voiceless pharyngeal fricative</td><td class="badge">P08</td><td>Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.</td></tr>
+<tr><td class="ipa">ʕ</td><td>voiced pharyngeal fricative</td><td class="badge">P08</td><td>Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.</td></tr>
+<tr><td class="ipa">h</td><td>voiceless glottal fricative</td><td class="badge">P08</td><td>Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.</td></tr>
+<tr><td class="ipa">ɦ</td><td>voiced glottal fricative</td><td class="badge">P08</td><td>Context-driven: aperture and rounding follow neighboring vowels; constriction is internal.</td></tr>
+<tr><td class="ipa">ɬ</td><td>voiceless alveolar lateral fricative</td><td class="badge">P05</td><td>Lateral airflow is not visible in a still image.</td></tr>
+<tr><td class="ipa">ɮ</td><td>voiced alveolar lateral fricative</td><td class="badge">P05</td><td>Lateral airflow is not visible in a still image.</td></tr>
+<tr><td class="ipa">ʋ</td><td>labiodental approximant</td><td class="badge">P02</td><td>Lighter approach/contact than f or v; speaker-dependent.</td></tr>
+<tr><td class="ipa">ɹ</td><td>alveolar approximant</td><td class="badge">P08</td><td>No obligatory lip shape. Use P06/P11 only for a speaker with visible rounding; tongue bunching/curl is internal.</td></tr>
+<tr><td class="ipa">ɻ</td><td>retroflex approximant</td><td class="badge">P08</td><td>No obligatory lip shape. Use P06/P11 only for a speaker with visible rounding; tongue bunching/curl is internal.</td></tr>
+<tr><td class="ipa">j</td><td>palatal approximant</td><td class="badge">P07</td><td>Glide toward the following vowel.</td></tr>
+<tr><td class="ipa">ɰ</td><td>velar approximant</td><td class="badge">P07</td><td>Unrounded; internal tongue position differs from j. Glide toward the following vowel.</td></tr>
+<tr><td class="ipa">l</td><td>alveolar lateral approximant</td><td class="badge">P05</td><td>Tongue-tip contact proxy; retroflex curl and lateral opening are internal.</td></tr>
+<tr><td class="ipa">ɭ</td><td>retroflex lateral approximant</td><td class="badge">P05</td><td>Tongue-tip contact proxy; retroflex curl and lateral opening are internal.</td></tr>
+<tr><td class="ipa">ʎ</td><td>palatal lateral approximant</td><td class="badge">P08</td><td>Context-driven: contact is farther back and need not be visible.</td></tr>
+<tr><td class="ipa">ʟ</td><td>velar lateral approximant</td><td class="badge">P08</td><td>Context-driven: contact is farther back and need not be visible.</td></tr>
+</tbody></table><footer>Coverage: 59 pulmonic consonants + 28 vowels + 10 non-pulmonic consonants + 10 other symbols = 107 base symbols. The 4 printed ejective examples are also indexed.</footer></section>
+<section class="page"><div class="eyebrow">Every printed segment / lookup</div><h2>Vowels</h2>
+<p class="small">Default poses are starting points. Apply context, modifiers and motion notes before choosing an animation frame.</p><table><colgroup><col style="width:9%"><col style="width:34%"><col style="width:9%"><col style="width:48%"></colgroup><thead><tr><th>IPA</th><th>Sound</th><th>Pose</th><th>Context / motion</th></tr></thead><tbody>
+<tr><td class="ipa">i</td><td>close front unrounded vowel</td><td class="badge">P07</td><td>Shared external pose; tongue position differs.</td></tr>
+<tr><td class="ipa">ɨ</td><td>close central unrounded vowel</td><td class="badge">P07</td><td>Shared external pose; tongue position differs.</td></tr>
+<tr><td class="ipa">ɯ</td><td>close back unrounded vowel</td><td class="badge">P07</td><td>Shared external pose; tongue position differs.</td></tr>
+<tr><td class="ipa">y</td><td>close front rounded vowel</td><td class="badge">P10</td><td>Shared rounded pose; tongue position and protrusion/compression vary.</td></tr>
+<tr><td class="ipa">ʉ</td><td>close central rounded vowel</td><td class="badge">P10</td><td>Shared rounded pose; tongue position and protrusion/compression vary.</td></tr>
+<tr><td class="ipa">u</td><td>close back rounded vowel</td><td class="badge">P10</td><td>Shared rounded pose; tongue position and protrusion/compression vary.</td></tr>
+<tr><td class="ipa">ɪ</td><td>near-close near-front unrounded vowel</td><td class="badge">P07</td><td>Slightly greater aperture than i; adjust the pose continuously.</td></tr>
+<tr><td class="ipa">ʏ</td><td>near-close near-front rounded vowel</td><td class="badge">P10</td><td>Slightly greater aperture than y/u; adjust continuously.</td></tr>
+<tr><td class="ipa">ʊ</td><td>near-close near-back rounded vowel</td><td class="badge">P10</td><td>Slightly greater aperture than y/u; adjust continuously.</td></tr>
+<tr><td class="ipa">e</td><td>close-mid front unrounded vowel</td><td class="badge">P08</td><td>Use the smaller end of the mid aperture range.</td></tr>
+<tr><td class="ipa">ɘ</td><td>close-mid central unrounded vowel</td><td class="badge">P08</td><td>Use the smaller end of the mid aperture range.</td></tr>
+<tr><td class="ipa">ɤ</td><td>close-mid back unrounded vowel</td><td class="badge">P08</td><td>Use the smaller end of the mid aperture range.</td></tr>
+<tr><td class="ipa">ø</td><td>close-mid front rounded vowel</td><td class="badge">P11</td><td>Use the smaller end of the rounded mid aperture range.</td></tr>
+<tr><td class="ipa">ɵ</td><td>close-mid central rounded vowel</td><td class="badge">P11</td><td>Use the smaller end of the rounded mid aperture range.</td></tr>
+<tr><td class="ipa">o</td><td>close-mid back rounded vowel</td><td class="badge">P11</td><td>Use the smaller end of the rounded mid aperture range.</td></tr>
+<tr><td class="ipa">ə</td><td>mid central vowel</td><td class="badge">P08</td><td>Relaxed mid aperture; often a small opening in unstressed speech.</td></tr>
+<tr><td class="ipa">ɛ</td><td>open-mid front unrounded vowel</td><td class="badge">P08</td><td>Use the larger end of the mid aperture range.</td></tr>
+<tr><td class="ipa">ɜ</td><td>open-mid central unrounded vowel</td><td class="badge">P08</td><td>Use the larger end of the mid aperture range.</td></tr>
+<tr><td class="ipa">ʌ</td><td>open-mid back unrounded vowel</td><td class="badge">P08</td><td>Use the larger end of the mid aperture range.</td></tr>
+<tr><td class="ipa">œ</td><td>open-mid front rounded vowel</td><td class="badge">P11</td><td>Use the larger end of the rounded mid aperture range.</td></tr>
+<tr><td class="ipa">ɞ</td><td>open-mid central rounded vowel</td><td class="badge">P11</td><td>Use the larger end of the rounded mid aperture range.</td></tr>
+<tr><td class="ipa">ɔ</td><td>open-mid back rounded vowel</td><td class="badge">P11</td><td>Use the larger end of the rounded mid aperture range.</td></tr>
+<tr><td class="ipa">æ</td><td>near-open front unrounded vowel</td><td class="badge">P09</td><td>Use a smaller opening for near-open vowels; tongue position differs.</td></tr>
+<tr><td class="ipa">ɐ</td><td>near-open central vowel</td><td class="badge">P09</td><td>Use a smaller opening for near-open vowels; tongue position differs.</td></tr>
+<tr><td class="ipa">a</td><td>open front unrounded vowel</td><td class="badge">P09</td><td>Use a smaller opening for near-open vowels; tongue position differs.</td></tr>
+<tr><td class="ipa">ɑ</td><td>open back unrounded vowel</td><td class="badge">P09</td><td>Use a smaller opening for near-open vowels; tongue position differs.</td></tr>
+<tr><td class="ipa">ɶ</td><td>open front rounded vowel</td><td class="badge">P12</td><td>Shared external pose; tongue position differs.</td></tr>
+<tr><td class="ipa">ɒ</td><td>open back rounded vowel</td><td class="badge">P12</td><td>Shared external pose; tongue position differs.</td></tr>
+</tbody></table><footer>Coverage: 59 pulmonic consonants + 28 vowels + 10 non-pulmonic consonants + 10 other symbols = 107 base symbols. The 4 printed ejective examples are also indexed.</footer></section>
+<section class="page"><div class="eyebrow">Every printed segment / lookup</div><h2>Non-pulmonic consonants and additional symbols</h2>
+<p class="small">Default poses are starting points. Apply context, modifiers and motion notes before choosing an animation frame.</p><table><colgroup><col style="width:9%"><col style="width:34%"><col style="width:9%"><col style="width:48%"></colgroup><thead><tr><th>IPA</th><th>Sound</th><th>Pose</th><th>Context / motion</th></tr></thead><tbody>
+<tr><td class="ipa">ʘ</td><td>bilabial click</td><td class="badge">P01</td><td>P01 is the sealed phase; aperture/protrusion varies. Lip seal -&gt; sharp release. Requires motion.</td></tr>
+<tr><td class="ipa">ǀ</td><td>dental click</td><td class="badge">P03</td><td>Tongue is against teeth, not necessarily protruding like θ. Tongue seal -&gt; release; simultaneous rear closure is hidden.</td></tr>
+<tr><td class="ipa">ǃ</td><td>postalveolar click</td><td class="badge">P05</td><td>Contact proxy only; click cavity and release direction are internal. Seal -&gt; release; lateral click releases at the sides.</td></tr>
+<tr><td class="ipa">ǂ</td><td>palatoalveolar click</td><td class="badge">P05</td><td>Contact proxy only; click cavity and release direction are internal. Seal -&gt; release; lateral click releases at the sides.</td></tr>
+<tr><td class="ipa">ǁ</td><td>alveolar lateral click</td><td class="badge">P05</td><td>Contact proxy only; click cavity and release direction are internal. Seal -&gt; release; lateral click releases at the sides.</td></tr>
+<tr><td class="ipa">ɓ</td><td>voiced bilabial implosive</td><td class="badge">P01</td><td>Lip closure -&gt; release; inward airflow has no separate lip image.</td></tr>
+<tr><td class="ipa">ɗ</td><td>voiced dental/alveolar implosive</td><td class="badge">P05</td><td>Dental realization may use P03. Tongue closure -&gt; release.</td></tr>
+<tr><td class="ipa">ʄ</td><td>voiced palatal implosive</td><td class="badge">P08</td><td>Context-driven; internal closure and larynx movement. Internal closure -&gt; release.</td></tr>
+<tr><td class="ipa">ɠ</td><td>voiced velar implosive</td><td class="badge">P08</td><td>Context-driven; internal closure and larynx movement. Internal closure -&gt; release.</td></tr>
+<tr><td class="ipa">ʛ</td><td>voiced uvular implosive</td><td class="badge">P08</td><td>Context-driven; internal closure and larynx movement. Internal closure -&gt; release.</td></tr>
+<tr><td class="ipa">pʼ</td><td>bilabial ejective</td><td class="badge">P01</td><td>Lip closure -&gt; release; ejective mechanism is internal.</td></tr>
+<tr><td class="ipa">tʼ</td><td>dental/alveolar ejective</td><td class="badge">P05</td><td>Tongue closure -&gt; release.</td></tr>
+<tr><td class="ipa">kʼ</td><td>velar ejective</td><td class="badge">P08</td><td>Context-driven. Internal closure -&gt; release.</td></tr>
+<tr><td class="ipa">sʼ</td><td>alveolar fricative ejective</td><td class="badge">P04</td><td>Ejective mechanism adds no unique lip image.</td></tr>
+<tr><td class="ipa">ʍ</td><td>voiceless labial-velar fricative</td><td class="badge">P10</td><td>Voicing and velar constriction are not distinguished by the image. For w, glide from rounding into the next vowel.</td></tr>
+<tr><td class="ipa">w</td><td>voiced labial-velar approximant</td><td class="badge">P10</td><td>Voicing and velar constriction are not distinguished by the image. For w, glide from rounding into the next vowel.</td></tr>
+<tr><td class="ipa">ɥ</td><td>voiced labial-palatal approximant</td><td class="badge">P10</td><td>Internal tongue position differs from w. Glide into the following vowel.</td></tr>
+<tr><td class="ipa">ʜ</td><td>voiceless epiglottal fricative</td><td class="badge">P08</td><td>Context-driven: epiglottal articulation is hidden. ʡ has an internal closure and release.</td></tr>
+<tr><td class="ipa">ʢ</td><td>voiced epiglottal fricative</td><td class="badge">P08</td><td>Context-driven: epiglottal articulation is hidden. ʡ has an internal closure and release.</td></tr>
+<tr><td class="ipa">ʡ</td><td>epiglottal plosive</td><td class="badge">P08</td><td>Context-driven: epiglottal articulation is hidden. ʡ has an internal closure and release.</td></tr>
+<tr><td class="ipa">ɕ</td><td>voiceless alveolo-palatal fricative</td><td class="badge">P04</td><td>Usually less lip rounding than ʃ/ʒ; adjust for speaker and context.</td></tr>
+<tr><td class="ipa">ʑ</td><td>voiced alveolo-palatal fricative</td><td class="badge">P04</td><td>Usually less lip rounding than ʃ/ʒ; adjust for speaker and context.</td></tr>
+<tr><td class="ipa">ɺ</td><td>voiced alveolar lateral flap</td><td class="badge">P05</td><td>Brief lateral tongue-tip flap; use transition frames.</td></tr>
+<tr><td class="ipa">ɧ</td><td>simultaneous ʃ and x (chart description)</td><td class="badge">P06</td><td>Strongly language- and speaker-dependent. Match observed lip rounding; internal double articulation is not depicted.</td></tr>
+</tbody></table><footer>Coverage: 59 pulmonic consonants + 28 vowels + 10 non-pulmonic consonants + 10 other symbols = 107 base symbols. The 4 printed ejective examples are also indexed.</footer></section>
+<section class="page"><div class="eyebrow">Composition rules</div><h2>Diacritics and secondary gestures</h2><p>Modifiers inherit the base sound image. They may change its timing, tongue gesture, aperture or rounding; they do not each need a duplicate picture.</p><table><colgroup><col style="width:17%"><col style="width:28%"><col style="width:55%"></colgroup><thead><tr><th>Mark</th><th>Meaning</th><th>Animation rule</th></tr></thead><tbody>
+<tr><td class="ipa">◌̥ ◌̊</td><td>Voiceless</td><td>Keep base pose. Above-ring is the placement alternative for a descender.</td></tr>
+<tr><td class="ipa">◌̬</td><td>Voiced</td><td>Keep base pose; voicing is not a lip shape.</td></tr>
+<tr><td class="ipa">◌ʰ</td><td>Aspirated</td><td>Keep base pose and add the release/airflow timing.</td></tr>
+<tr><td class="ipa">◌̹</td><td>More rounded</td><td>Increase rounding/protrusion or blend toward P10/P11/P12 at the same jaw height.</td></tr>
+<tr><td class="ipa">◌̜</td><td>Less rounded</td><td>Reduce rounding; blend toward P07/P08/P09 at the same jaw height.</td></tr>
+<tr><td class="ipa">◌̟</td><td>Advanced</td><td>Adjust tongue position if visible; no mandatory new lip image.</td></tr>
+<tr><td class="ipa">◌̠</td><td>Retracted</td><td>Adjust tongue position if visible; no mandatory new lip image.</td></tr>
+<tr><td class="ipa">◌̈</td><td>Centralized</td><td>Keep base lip rounding; adjust tongue/relaxation as observed.</td></tr>
+<tr><td class="ipa">◌̽</td><td>Mid-centralized</td><td>Move toward a relaxed central vowel; adjust aperture as needed.</td></tr>
+<tr><td class="ipa">◌̩</td><td>Syllabic</td><td>Keep consonant pose; sustain it as a syllable nucleus.</td></tr>
+<tr><td class="ipa">◌̯</td><td>Non-syllabic</td><td>Keep base pose; shorten and blend as a glide.</td></tr>
+<tr><td class="ipa">◌˞</td><td>Rhoticity</td><td>Keep vowel aperture; adjust tongue internally and add rounding only if observed.</td></tr>
+<tr><td class="ipa">◌̤</td><td>Breathy voiced</td><td>Keep base pose; phonation changes internally.</td></tr>
+<tr><td class="ipa">◌̰</td><td>Creaky voiced</td><td>Keep base pose; phonation changes internally.</td></tr>
+<tr><td class="ipa">◌̼</td><td>Linguolabial</td><td>Move tongue to upper lip; adapt P03. This needs a tongue-contact morph beyond the base artwork.</td></tr>
+<tr><td class="ipa">◌ʷ</td><td>Labialized</td><td>Round/protrude lips during the consonant, blending toward P10/P11/P12.</td></tr>
+</tbody></table><p class="small">The dotted circle is a placeholder for the base symbol. Ejective ʼ appears in the non-pulmonic section of the IPA chart. Combining marks can have canonically equivalent Unicode spellings.</p></section>
+<section class="page"><div class="eyebrow">Composition rules</div><h2>Diacritics and secondary gestures</h2><p>Modifiers inherit the base sound image. They may change its timing, tongue gesture, aperture or rounding; they do not each need a duplicate picture.</p><table><colgroup><col style="width:17%"><col style="width:28%"><col style="width:55%"></colgroup><thead><tr><th>Mark</th><th>Meaning</th><th>Animation rule</th></tr></thead><tbody>
+<tr><td class="ipa">◌ʲ</td><td>Palatalized</td><td>Add palatal tongue gesture; keep lips unless the speaker changes them.</td></tr>
+<tr><td class="ipa">◌ˠ</td><td>Velarized</td><td>Add internal back-tongue gesture; no mandatory lip rounding.</td></tr>
+<tr><td class="ipa">◌ˤ</td><td>Pharyngealized</td><td>Keep base pose; internal throat gesture.</td></tr>
+<tr><td class="ipa">◌̴</td><td>Velarized or pharyngealized</td><td>Same base image; internal gesture. This mark does not select between the two.</td></tr>
+<tr><td class="ipa">◌̝</td><td>Raised</td><td>Raise tongue; adjust visible aperture only when observed, not automatically for every consonant.</td></tr>
+<tr><td class="ipa">◌̞</td><td>Lowered</td><td>Lower tongue; adjust visible aperture when observed.</td></tr>
+<tr><td class="ipa">◌̘</td><td>Advanced tongue root</td><td>Keep base pose; tongue-root movement is internal.</td></tr>
+<tr><td class="ipa">◌̙</td><td>Retracted tongue root</td><td>Keep base pose; tongue-root movement is internal.</td></tr>
+<tr><td class="ipa">◌̪</td><td>Dental</td><td>Move tongue contact to teeth; P03 is a proxy, without obligatory protrusion.</td></tr>
+<tr><td class="ipa">◌̺</td><td>Apical</td><td>Use tongue tip rather than blade; usually keep base external pose.</td></tr>
+<tr><td class="ipa">◌̻</td><td>Laminal</td><td>Use tongue blade rather than tip; usually keep base external pose.</td></tr>
+<tr><td class="ipa">◌̃</td><td>Nasalized</td><td>Keep base pose; velum opening is not a visible mouth shape.</td></tr>
+<tr><td class="ipa">◌ⁿ</td><td>Nasal release</td><td>Release into the nasal gesture; preserve lip closure when appropriate (e.g. bilabial).</td></tr>
+<tr><td class="ipa">◌ˡ</td><td>Lateral release</td><td>Release at the sides of the tongue; keep the relevant tongue contact.</td></tr>
+<tr><td class="ipa">◌̚</td><td>No audible release</td><td>Hold closure until the following segment; omit the release burst, not necessarily all later motion.</td></tr>
+<tr><td class="ipa">◌ʼ</td><td>Ejective</td><td>Keep base articulation; add ejective closure/release timing. The chart shows pʼ tʼ kʼ sʼ as examples, not an exhaustive set.</td></tr>
+</tbody></table><p class="small">The dotted circle is a placeholder for the base symbol. Ejective ʼ appears in the non-pulmonic section of the IPA chart. Combining marks can have canonically equivalent Unicode spellings.</p></section>
+<section class="page"><div class="eyebrow">Motion and prosody</div><h2>Timing, pitch and combined sounds</h2><table><colgroup><col style="width:27%"><col style="width:29%"><col style="width:44%"></colgroup><thead><tr><th>Symbols</th><th>Meaning</th><th>Animation rule</th></tr></thead><tbody>
+<tr><td class="ipa">ˈ ˌ</td><td>Primary / secondary stress</td><td>Timing and emphasis; aperture may increase with emphasis. No fixed extra image.</td></tr>
+<tr><td class="ipa">ː ˑ ◌̆</td><td>Long / half-long / extra-short</td><td>Scale pose duration; no new image.</td></tr>
+<tr><td class="ipa">| ‖</td><td>Minor / major group</td><td>Phrase timing; use a rest pose only if an actual pause is present.</td></tr>
+<tr><td class="ipa">.</td><td>Syllable break</td><td>Segment timing only; no forced lip closure.</td></tr>
+<tr><td class="ipa">‿</td><td>Linking / absence of a break</td><td>Blend continuously between adjacent segments.</td></tr>
+<tr><td class="ipa">◌̋ ◌́ ◌̄ ◌̀ ◌̏</td><td>Extra-high / high / mid / low / extra-low level tone</td><td>Pitch only; keep the segment pose.</td></tr>
+<tr><td class="ipa">˥ ˦ ˧ ˨ ˩</td><td>Equivalent level tone letters</td><td>Pitch only; keep the segment pose.</td></tr>
+<tr><td class="ipa">↓ ↑ (ꜜ ꜛ)</td><td>Downstep / upstep</td><td>Pitch register change; no new image. Parenthesized forms are Unicode modifier-letter alternatives.</td></tr>
+<tr><td class="ipa">◌̌ ◌̂ ◌᷄ ◌᷅ ◌᷈</td><td>Rising / falling / high rising / low rising / rising-falling</td><td>Contour tone diacritics; keep the segment pose.</td></tr>
+<tr><td class="ipa">˩˥ ˥˩ ˧˥ ˩˧ ˦˥˦</td><td>Equivalent contour tone letters</td><td>Pitch trajectory only; keep the segment pose.</td></tr>
+<tr><td class="ipa">↗ ↘</td><td>Global rise / global fall</td><td>Intonation only; no fixed extra image.</td></tr>
+<tr><td class="ipa">◌͡◌ ◌͜◌</td><td>Above / below tie bar</td><td>Combine segment gestures: affricates transition through both; double articulations may overlap.</td></tr>
+</tbody></table><h2>Example sequences</h2><table><colgroup><col style="width:20%"><col style="width:24%"><col style="width:56%"></colgroup>
+<tr><td class="ipa">t͡s</td><td>P05 → P04</td><td>Stop contact -&gt; narrow fricative; one coordinated affricate.</td></tr>
+<tr><td class="ipa">d͡z</td><td>P05 → P04</td><td>Voiced counterpart; identical visible sequence.</td></tr>
+<tr><td class="ipa">t͡ʃ d͡ʒ</td><td>P05 → P06</td><td>Stop contact -&gt; postalveolar fricative; anticipate rounding if present.</td></tr>
+<tr><td class="ipa">k͡p</td><td>P01</td><td>Simultaneous velar and bilabial closures; lips show P01 while the tongue closes internally.</td></tr>
+<tr><td class="ipa">aɪ</td><td>P09 → P07</td><td>Diphthong: interpolate continuously, without inserting a new consonant.</td></tr>
+<tr><td class="ipa">aʊ</td><td>P09 → P10</td><td>Diphthong: opening -&gt; close rounding.</td></tr>
+<tr><td class="ipa">oʊ</td><td>P11 → P10</td><td>Diphthong: mid rounding -&gt; close rounding.</td></tr>
+</table><p class="small">Diphthongs are examples, not an exhaustive inventory. Any vowel sequence can be interpolated. A still image is insufficient for trills, clicks, taps and release gestures.</p></section>
+<section class="page"><div class="eyebrow">Use and provenance</div><h2>Using this chart in a rig</h2>
+    <p>Begin with the symbol lookup, then apply modifiers and neighboring vowel shapes. For back-tongue, uvular, pharyngeal, epiglottal and glottal sounds, reuse the surrounding vowel aperture and rounding rather than forcing the default P08 image.</p>
+    <p>Anticipate rounding before a rounded vowel and preserve it through nearby consonants when the speaker does. Mouth shape varies continuously. Blend jaw height, lip width, rounding and tongue visibility instead of switching mechanically among still pictures.</p>
+    <p>The three angles show external appearance. A profile view is not a sagittal cutaway and does not reveal the hidden tongue root, soft palate, glottis or epiglottis. These illustrations are artistic rig references, not measured anatomical diagrams. Dental contact, lip compression and tongue protrusion require speaker-specific adjustments.</p>
+    <h2>Files</h2><p><b>ipa-viseme-map.json</b> contains the full symbol lookup, motion notes, modifier rules, aliases and image paths. <b>ipa-viseme-map.csv</b> is the flat segment lookup. <b>poses/</b> contains 36 reusable PNG images: 12 poses at three angles. Every sound sharing a pose refers to the same image file.</p>
+    <p>The atlases have four columns and three rows, in reading order P01-P12. Row gutters are unequal: use the reviewed pixel rectangles in atlas-layout.json instead of dividing the height into exact thirds. The individual PNGs are direct cell exports. There is no duplicate mouth image per sound.</p>
+    <h2>Scope and sources</h2><p>Symbol inventory follows the local <a href="IPA_chart_2020.svg">IPA_chart_2020.svg</a>. The official chart defines phonetic categories; the viseme grouping here is an authored, deliberately approximate animation scheme and is not endorsed by the International Phonetic Association.</p>
+    <p><a href="https://www.internationalphoneticassociation.org/content/ipa-chart-archive">International Phonetic Association: chart archive (2020)</a><br><a href="https://www.internationalphoneticassociation.org/IPAcharts/IPA_charts_EI/IPA_charts_EI.html">International Phonetic Association: interactive chart</a></p>
+    <p>No finite chart enumerates every possible modified sound or combination. This reference includes every segment symbol on the supplied chart and compositional handling of its diacritics and suprasegmentals. ExtIPA and additional specialist transcription systems are outside this inventory.</p>
+    <p class="small">Mouth artwork generated with the built-in imagegen tool. Prompts are recorded in artwork-prompts.json. The source IPA chart is retained unchanged. IPA chart copyright belongs to the International Phonetic Association; its chart is available under CC BY-SA 4.0. The newly authored pose groupings and artwork are distinct from the official chart.</p></section></body></html>

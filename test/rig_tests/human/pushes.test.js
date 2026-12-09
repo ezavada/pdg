@@ -44,7 +44,7 @@ layer.onPreAnimateLayer(()=> {
             assert(!pushes.push('hard'),'An active push should not queue another push');
             phase='push';started=now();
         } else if(phase==='push') {
-            assert(elapsed<15,'Push stalled on '+JSON.stringify(trials[trial])+': '+rig.phase);
+            assert(elapsed<15,'Push stalled on '+JSON.stringify(trials[trial])+': '+rig.phase+' '+JSON.stringify(rig.poseErrors));
             if(rig.phase==='blending')blendSeen=true;
             if(pushes.phase)return false;
             const result=pushes.lastResult;
@@ -54,12 +54,12 @@ layer.onPreAnimateLayer(()=> {
             assert(result.shoulderTravelCm>1,'No visible shoulder deflection');
             assert(result.footTravelCm>1,'Feet did not move during recovery');
             assert(trials[trial].kind==='hard'?result.wallContacts>0:result.wallContacts===0,'Wrong wall response: '+JSON.stringify(result));
-            assert.strictEqual(sprite.getAnimationPhysicsMode(),pdg.animationPhysics_Kinematic);
+            assert.strictEqual(sprite.getRigPhysicsMode(),pdg.rigPhysics_Kinematic);
             assert(sprite.isAnimationPlaying(),'Weight shift did not resume');
             for(const leg of ground.legs) {
                 const foot=sprite.getAnimationBoneTransform(leg.foot.name,pdg.animationSpace_Rig);
                 assert(Math.hypot(foot.x-leg.target.x,foot.y-leg.target.y)<.08,'Foot missed its IK placement');
-                const ik=sprite.getAnimationIKResult(leg.ik);assert(ik.reachable && !ik.stretched,'Recovery stretched a leg');
+                const ik=leg.ik.getResult();assert(ik.positionError<.001,'Recovery stretched a leg');
             }
             results.push({...trials[trial],...result});
             if(++trial===trials.length) {

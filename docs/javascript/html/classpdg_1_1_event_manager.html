@@ -1,32 +1,25 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <!-- custom header for pdg js docs -->
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" class="pdg-javascript">
 <head>
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Dust Game Engine: EventManager Class Reference</title>
-<script type="text/javascript" src="jquery.js"></script>
-<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
 <script type="text/javascript" src="cookie.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen_js.css" rel="stylesheet" type="text/css" />
 <link href="editor.css" rel="stylesheet" type="text/css"/>
-<!-- block added for inline editing support -->
-<script type="text/javascript" src="Markdown.Converter.js"></script>
-<script type="text/javascript" src="Markdown.Sanitizer.js"></script>
-<script type="text/javascript" src="Markdown.DoxyConverter.js"></script>
-<script type="text/javascript" src="Markdown.Editor.js"></script>
-<script type="text/javascript" src="Markdown.DoxyEditor.js"></script>
-<!-- end of block added for inline editing support -->
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
-   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust-purple.png" height="56"/></div>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -135,7 +128,7 @@ Collaboration diagram for EventManager:</div>
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a06e88b00d64484ee52dd6a23464173a4" id="r_a06e88b00d64484ee52dd6a23464173a4"><td class="memItemLeft"><a class="el" href="group___structured_data_types.html#structpdg_1_1_device_orientation">DeviceOrientation</a>&#160;</td><td class="memItemRight"><a class="el" href="#a06e88b00d64484ee52dd6a23464173a4">getDeviceOrientation</a> (boolean absolute=false)</td></tr>
-<tr class="memdesc:a06e88b00d64484ee52dd6a23464173a4"><td class="mdescLeft">&#160;</td><td class="mdescRight"><em>NOT IMPLEMENTED</em> get the roll, pitch and yaw of the device  <br /></td></tr>
+<tr class="memdesc:a06e88b00d64484ee52dd6a23464173a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get a device-orientation record; currently all three values are zero.  <br /></td></tr>
 <tr class="memitem:aa2bd55590e79e13cfa85c677640d71a9" id="r_aa2bd55590e79e13cfa85c677640d71a9"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#aa2bd55590e79e13cfa85c677640d71a9">isButtonDown</a> (int buttonNumber=0)</td></tr>
 <tr class="memdesc:aa2bd55590e79e13cfa85c677640d71a9"><td class="mdescLeft">&#160;</td><td class="mdescRight">check if button is down  <br /></td></tr>
 <tr class="memitem:a7773e0b5ac46e46550554de3cd983871" id="r_a7773e0b5ac46e46550554de3cd983871"><td class="memItemLeft">boolean&#160;</td><td class="memItemRight"><a class="el" href="#a7773e0b5ac46e46550554de3cd983871">isKeyDown</a> (string unicodeChar)</td></tr>
@@ -187,16 +180,16 @@ Related Symbols</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p><em>NOT IMPLEMENTED</em> get the roll, pitch and yaw of the device </p>
-<p>On mobile devices which allow the screen to be oriented different ways, this reports the current relative roll, pitch and yaw of the device. If absolute is if absolute is true, then yaw is compass direction from north around vertical axis, pitch is rotation around E -&gt; W axis, and roll is rotation around N -&gt; S axis</p>
+<p>Get a device-orientation record; currently all three values are zero. </p>
+<p>Current native platform backends and the browser wrapper return zero for roll, pitch and yaw. This API cannot currently be used to read device sensors.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">absolute</td><td>flag to indicate if roll, pitch and yaw are around compass directions (true) or relative (false) </td></tr>
+    <tr><td class="paramname">absolute</td><td>Requested compass-relative (true) or relative (false) readings; currently has no effect. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>object with roll, pitch and yaw values</dd></dl>
-<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000001">Todo</a></b></dt><dd>NOT IMPLEMENTED</dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>A record with numeric roll, pitch and yaw fields, all zero.</dd></dl>
+<dl class="todo"><dt><b><a class="el" href="todo.html#_todo000001">Todo</a></b></dt><dd>Connect device-orientation readings to the platform sensors and define the reported axes and units.</dd></dl>
 
 </div>
 </div>
@@ -353,23 +346,9 @@ Related Symbols</h2></td></tr>
 </div>
 </div>
 </div><!-- contents -->
-<div class="contents">
-	<h2 class="groupheader">User Comments</h2>
-	<div id="disqus_thread"></div>
-</div>
-<script type="text/javascript">
-var disqus_shortname = 'pdgdocs';
-(function() {
-	var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-	dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-	(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-})();
-</script>
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated by &#160;<a href="http://www.doxygen.org/index.html">
-<img class="footer" src="doxygen.png" alt="doxygen"/>
-</a> and a whole mess of custom scripts.
+Generated by &#160;<a href="https://www.doxygen.org/index.html">Doxygen 1.18.0</a> and a whole mess of custom scripts.
 </small></address>
 </body>
 </html>

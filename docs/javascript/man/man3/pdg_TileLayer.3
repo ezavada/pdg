@@ -1,4 +1,4 @@
-.TH "TileLayer" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "TileLayer" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -79,6 +79,18 @@ Public Member Functions inherited from \fBSpriteLayer\fP
 .br
 .RI "Applies a character map to all Spriter sprites in this layer\&. "
 .ti -1c
+.RI "\fBclearGrid\fP ()"
+.br
+.ti -1c
+.RI "\fBclearGridCell\fP (int q, int r)"
+.br
+.ti -1c
+.RI "\fBconfigureHexGrid\fP (boolean pointy, number radius, uint sheetSide=8)"
+.br
+.ti -1c
+.RI "\fBconfigureTileGrid\fP (number width, number height, uint sheetSide=8)"
+.br
+.ti -1c
 .RI "\fBParticle\fP \fBcreateParticle\fP ()"
 .br
 .RI "Create a layer-owned particle\&. "
@@ -98,6 +110,13 @@ Public Member Functions inherited from \fBSpriteLayer\fP
 .RI "\fBSprite\fP \fBcreateSpriteFromSpriterFile\fP (string inFileName, string inEntityName=null)"
 .br
 .RI "create a single sprite from SCML data "
+.ti -1c
+.RI "\fBTroupe\fP \fBcreateTroupe\fP ()"
+.br
+.RI "Create a \fBTroupe\fP owned by this layer and timed by its \fBScene\fP\&. "
+.ti -1c
+.RI "\fBdefineGridSheet\fP (\fBImage\fP image, int sourceWidth, int sourceHeight, uint side=8)"
+.br
 .ti -1c
 .RI "\fBdeserialize\fP (\fBDeserializer\fP deserializer)"
 .br
@@ -141,6 +160,19 @@ Public Member Functions inherited from \fBSpriteLayer\fP
 .RI "\fBCamera\fP \fBgetEffectiveCamera\fP ()"
 .br
 .ti -1c
+.RI "int \fBgetGridCell\fP (int q, int r)"
+.br
+.ti -1c
+.RI "uint \fBgetGridCoveredCount\fP ()"
+.br
+.ti -1c
+.RI "uint \fBgetGridDrawnCount\fP ()"
+.br
+.ti -1c
+.RI "boolean \fBgetHoverEnabled\fP ()"
+.br
+.RI "Read this layer's hover preference, initially false\&. "
+.ti -1c
 .RI "uint \fBgetMaxParticles\fP ()"
 .br
 .RI "Read the layer particle budget\&. "
@@ -172,10 +204,6 @@ Public Member Functions inherited from \fBSpriteLayer\fP
 .br
 .RI "Measure selected Layer state and shared \fBSprite\fP resources\&. "
 .ti -1c
-.RI "\fBCpSpace\fP \fBgetSpace\fP ()"
-.br
-.RI "get the Chipmunk Physics \fBCpSpace\fP for the layer "
-.ti -1c
 .RI "\fBPort\fP \fBgetSpritePort\fP ()"
 .br
 .RI "get the \fBPort\fP the layer renders into "
@@ -190,6 +218,9 @@ Public Member Functions inherited from \fBSpriteLayer\fP
 .RI "int \fBgetZOrder\fP ()"
 .br
 .RI "get the z-order of this layer compared to all others "
+.ti -1c
+.RI "\fBPoint\fP \fBgridToWorld\fP (int q, int r)"
+.br
 .ti -1c
 .RI "boolean \fBhasSprite\fP (\fBSprite\fP sprite)"
 .br
@@ -226,6 +257,12 @@ Public Member Functions inherited from \fBSpriteLayer\fP
 .RI "\fBVector\fP \fBlayerToPortVector\fP (\fBVector\fP v)"
 .br
 .RI "translate the point to account for the effective camera "
+.ti -1c
+.RI "\fBloadGridChunk\fP (int chunkQ, int chunkR, Uint8Array data)"
+.br
+.ti -1c
+.RI "\fBloadGridRegion\fP (int q, int r, uint width, uint height, Uint8Array data)"
+.br
 .ti -1c
 .RI "\fBmoveBehind\fP (\fBSpriteLayer\fP layer)"
 .br
@@ -319,6 +356,10 @@ Public Member Functions inherited from \fBSpriteLayer\fP
 .br
 .RI "set event handler for mouse pointer leaving a sprite it was over "
 .ti -1c
+.RI "\fBIEventHandler\fP \fBonMouseMove\fP (function func)"
+.br
+.RI "Subscribe to unconsumed \fBSprite\fP hover movement bubbling through this layer\&. "
+.ti -1c
 .RI "\fBIEventHandler\fP \fBonMouseUp\fP (function func)"
 .br
 .RI "set event handler for finger up or mouse up in a sprite "
@@ -410,13 +451,38 @@ Public Member Functions inherited from \fBSpriteLayer\fP
 .br
 .RI "set the overall resistance to motion over time (\fIChipmunk Physics Only\fP) "
 .ti -1c
+.RI "\fBsetDrawTileCallback\fP (function callback=null)"
+.br
+.ti -1c
 .RI "\fBsetGravity\fP (number gravity)"
 .br
 .RI "set the force of gravity pulling everything downward (\fIChipmunk Physics Only\fP) "
 .ti -1c
+.RI "\fBsetGridAnimation\fP (uint slot, Uint8Array frames)"
+.br
+.ti -1c
+.RI "\fBsetGridCallbackPadding\fP (number worldUnits)"
+.br
+.ti -1c
+.RI "\fBsetGridCell\fP (int q, int r, uint word)"
+.br
+.ti -1c
+.RI "\fBsetGridIndexShift\fP (uint shift)"
+.br
+.ti -1c
+.RI "\fBsetGridOrigin\fP (\fBPoint\fP origin)"
+.br
+.ti -1c
+.RI "\fBsetHoverEnabled\fP (boolean enabled=true)"
+.br
+.RI "Enable or disable hover delivery for this layer\&. "
+.ti -1c
 .RI "\fBSpriteLayer\fP \fBsetMaxParticles\fP (uint value)"
 .br
 .RI "Set the shared particle budget\&. "
+.ti -1c
+.RI "\fBsetPostDrawTileCallback\fP (function callback=null)"
+.br
 .ti -1c
 .RI "\fBsetQueryBits\fP (uint bits)"
 .br
@@ -452,6 +518,9 @@ Public Member Functions inherited from \fBSpriteLayer\fP
 .RI "\fBstopAnimations\fP ()"
 .br
 .RI "stop doing animation calculations for this layer "
+.ti -1c
+.RI "\fBPoint\fP \fBworldToGrid\fP (\fBPoint\fP world)"
+.br
 .in -1c
 
 Public Member Functions inherited from \fBEventEmitter\fP
@@ -528,6 +597,11 @@ efficiently handles large tile datasets, useful for backgrounds, terrains, etc\&
 \fBNote\fP
 .RS 4
 \fBAPI Stability: 2 — Evolving\fP\&. This API is implemented and supported, but its contract is still settling\&. Compatibility is preserved where practical; breaking changes are documented in release notes\&. See \fBAPI stability\fP\&.
+.RE
+.PP
+\fBWarning\fP
+.RS 4
+The modern 16-bit grid API is experimental and unstable; its API and rendering behavior may change without backward compatibility\&. See \fBPacked tile grids and layer composition\fP for packed cells, hex layers, and shared layer groups\&. The byte-based API documented below is outside this designation\&.
 .RE
 .PP
 .SS "Capabilities"

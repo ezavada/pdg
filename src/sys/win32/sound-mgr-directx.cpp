@@ -29,11 +29,13 @@
 
 
 #include "pdg_project.h"
+#ifndef PDG_NO_SOUND
 
 #ifndef PDG_NO_SOUND
 
 #include "pdg/msvcfix.h"
 #include "sound-mgr-directx.h"
+#include "pdg/sys/soundgroup.h"
 #include "pdg/framework.h"
 #include "sound-directx.h"
 #include "pdg-lib.h"
@@ -44,6 +46,9 @@
 #if defined( PDG_DONT_USE_DIRECTSHOW_SOUND )
     #error sound-mgr-directx.cpp should not be used when PDG_DONT_USE_DIRECTSHOW_SOUND is defined, remove this file from your project
 #endif
+
+#include <algorithm>
+#include <utility>
 
 namespace pdg {
 
@@ -62,28 +67,35 @@ SoundManagerDirectX::SoundManagerDirectX(EventManager* theEventManager) //, HWND
 
 SoundManagerDirectX::~SoundManagerDirectX() {
     DEBUG_ONLY( OS::_DOUT("SoundManagerDirectX::__dt"); )
+    const auto sounds=std::exchange(mSounds,{});
+    for(auto* sound:sounds){sound->stop();sound->release();}
 }
 
 // set volume for all sounds. Individual sounds may have separate volumes, but they are 
 // treated as a relative volume with this being max
 // 1.0 is max, 0.0 is silent
 void    
-SoundManagerDirectX::setVolume(float level) {
+SoundManagerDirectX::setVolume(float level) { getMasterGroup()->setVolume(level);
 }
 
 // turn on and off the playing of sounds altogether. setMute(false) restores all sounds 
 // to previous levels
 void    
-SoundManagerDirectX::setMute(bool muted) {
+SoundManagerDirectX::setMute(bool muted) { getMasterGroup()->setMute(muted);
 }
 
 // give time to the sound layer to do anything it may need to do, such as refilling buffers
 void    
 SoundManagerDirectX::idle() {
+    advanceAudio();
+    auto sounds=mSounds;
+    for (auto* sound:sounds) sound->addRef();
+    for (auto* sound:sounds) { static_cast<SoundDirectX*>(sound)->idle(); sound->release(); }
 }
 
 // inform the Sound Manager there is a new sound playing
 void SoundManagerDirectX::soundPlaying(Sound* sound) {
+    if (std::find(mSounds.begin(),mSounds.end(),sound)!=mSounds.end()) return;
     sound->addRef();
     mSounds.push_back(sound);   // track the sound
 
@@ -153,26 +165,7 @@ bool SoundManagerDirectX::isShuttingDown() const {
 }
 
 // stop all currently playing sounds (implements base class method)
-void SoundManagerDirectX::stopAllSounds()
-{
-    SoundsList sounds = mSounds; // Make a copy so we don't stomp ourselves when we stop the sounds.
-	SoundsList::iterator itr;
-	
-	// Set all volumes to 0 to prevent pops/clicks
-	for(itr=sounds.begin(); itr != sounds.end(); itr++) 
-	{
-        if(*itr) 
-		{
-			(*itr)->setVolume(0.0f);
-        }
-    }
-    
-    // Wait for volume change to propagate through the audio pipeline
-    Sleep(500); // 500ms
-    
-    // Now stop all sounds
-	stopAllSoundsAndMusic();
-}
+void SoundManagerDirectX::stopAllSounds() {stopGroup(getMasterGroup());}
 
 void SoundManagerDirectX::mute(bool muteOn)
 {
@@ -216,3 +209,5 @@ SoundManager* SoundManager::createSingletonInstance() {
 
 #endif // PDG_NO_SOUND
 
+
+#endif // PDG_NO_SOUND

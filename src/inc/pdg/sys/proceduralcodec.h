@@ -1,5 +1,6 @@
 #ifndef PDG_PROCEDURAL_CODEC_H
 #define PDG_PROCEDURAL_CODEC_H
+#ifdef PDG_INTERNAL_LIB
 #include "pdg/sys/animationcontroller.h"
 #include <cmath>
 #include <stdexcept>
@@ -25,4 +26,5 @@ inline std::vector<double> encodeJiggleState(const JiggleState& s){std::vector<d
 inline JiggleState decodeJiggleState(ProceduralValues& v){JiggleState s;s.initialized=v.flag();s.x=v.real();s.y=v.real();s.velocityX=v.real();s.velocityY=v.real();auto n=v.integer();if(n>4096)throw std::invalid_argument("Too many jiggle states");for(uint32_t i=0;i<n;++i)s.joints.push_back({v.real(),v.real(),v.real(),v.real(),v.real(),v.real(),v.real()});return s;}
 inline std::vector<double> encodeJiggleResult(const JiggleResult& r){return {r.lagDistance,r.influence,r.simulatedSeconds,r.desiredX,r.desiredY,r.filteredX,r.filteredY,r.effectiveX,r.effectiveY,double(r.substeps),double(r.limited),double(r.reset)};}
 }
+#endif // PDG_INTERNAL_LIB
 #endif

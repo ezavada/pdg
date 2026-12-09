@@ -4,6 +4,11 @@
 
 Builds a stable rig from the selected Spriter entity and reference clip. The rig requires compatible bone, image, point, and box tracks with a fixed hierarchy. Nested entities and changing hierarchies are unsupported. On success, clears previous bone overrides, modifiers, IK controllers, custom drawings, and debug flags. A failed attempt preserves the previous enabled pose and records a diagnostic.
 
+Creates a bone-named Part for each bone and a pose-only parent Joint for each
+non-root bone. Existing unparented, nonphysical Parts with matching names are
+reused. A conflict rejects the request before replacing the rig. No physical
+bodies are created. See \ref shared_rig_connections.
+
 \param referenceAnimation Name of an existing reference clip in the current Spriter entity.
 
 \return True on success; false if the rig cannot be enabled. Read getAnimationRigError() after failure.

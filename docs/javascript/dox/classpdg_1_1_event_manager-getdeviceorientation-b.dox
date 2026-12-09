@@ -1,14 +1,13 @@
 namespace pdg { /**
 
-\fn pdg::EventManager::getDeviceOrientation
+\fn pdg::EventManager::getDeviceOrientation(boolean absolute)
+\brief Get a device-orientation record; currently all three values are zero.
 
-\brief *NOT IMPLEMENTED* get the roll, pitch and yaw of the device
+Current native platform backends and the browser wrapper return zero for roll,
+pitch and yaw. This API cannot currently be used to read device sensors.
 
-On mobile devices which allow the screen to be oriented different ways, this reports the current relative roll, pitch and yaw of the device. If absolute is if absolute is true, then yaw is compass direction from north around vertical axis, pitch is rotation around E -> W axis, and roll is rotation around N -> S axis 
-
-\param absolute flag to indicate if roll, pitch and yaw are around compass directions (true) or relative (false)
-\return object with roll, pitch and yaw values
-
-\todo NOT IMPLEMENTED
+\param absolute Requested compass-relative (true) or relative (false) readings; currently has no effect.
+\return A record with numeric roll, pitch and yaw fields, all zero.
+\todo Connect device-orientation readings to the platform sensors and define the reported axes and units.
 
 **/ }

@@ -1,4 +1,4 @@
-.TH "LogManager" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "LogManager" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -25,7 +25,7 @@ LogManager \- used for doing logging with variable debug levels
 .br
 .RI "return the current logging level "
 .ti -1c
-.RI "\fBinitialize\fP (string inLogNameBase, int initMode=\fBLogManager\&.init_StdOut\fP)"
+.RI "\fBinitialize\fP (string inLogNameBase, int initMode=LogManager\&.init_StdOut)"
 .br
 .RI "initialize the \fBLogManager\fP, creating a new log file if necessary "
 .ti -1c
@@ -36,30 +36,6 @@ LogManager \- used for doing logging with variable debug levels
 .RI "\fBwriteLogEntry\fP (int level, string category, string message)"
 .br
 .RI "write a message to the log, if it is high enough priority "
-.in -1c
-.SS "Public Attributes"
-
-.in +1c
-.ti -1c
-.RI "const \fBinit_AppendToExisting\fP = 2"
-.br
-.RI "if an existing file is present, append to it "
-.ti -1c
-.RI "const \fBinit_CreateUniqueNewFile\fP = 0"
-.br
-.RI "append a timestamp to the base name to ensure a unique log files is created "
-.ti -1c
-.RI "const \fBinit_OverwriteExisting\fP = 1"
-.br
-.RI "if an existing file is present, overwrite it "
-.ti -1c
-.RI "const \fBinit_StdErr\fP = 4"
-.br
-.RI "don't create a file, send log output to stderr "
-.ti -1c
-.RI "const \fBinit_StdOut\fP = 3"
-.br
-.RI "don't create a file, send log output to stdout "
 .in -1c
 .SS "Related Symbols"
 (Note that these are not member symbols\&.) 
@@ -221,7 +197,7 @@ a numeric value representing the current logging level
 .RE
 .PP
 
-.SS "initialize (string inLogNameBase, int initMode = \fR\fBLogManager\&.init_StdOut\fP\fP)"
+.SS "initialize (string inLogNameBase, int initMode = \fRLogManager\&.init_StdOut\fP)"
 
 .PP
 initialize the \fBLogManager\fP, creating a new log file if necessary The following information is output to the log whenever the log manager is initialized: 
@@ -366,68 +342,6 @@ get the singleton instance of the \fBLogManager\fP used by the pdg framework
 References \fBgetLogManager()\fP\&.
 .PP
 Referenced by \fBgetLogManager()\fP\&.
-.SH "Member Data Documentation"
-.PP 
-.SS "const init_AppendToExisting = 2"
-
-.PP
-if an existing file is present, append to it This flag is passed as initMode to \fBLogManager\&.initialize()\fP to cause the new log entries to be appended to an existing file\&. If no file exists, a new one will be created\&.
-
-.PP
-\fBSee also\fP
-.RS 4
-\fBinitialize()\fP 
-.RE
-.PP
-
-.SS "const init_CreateUniqueNewFile = 0"
-
-.PP
-append a timestamp to the base name to ensure a unique log files is created This flag is passed as initMode to \fBLogManager\&.initialize()\fP to cause the a new unique log file to be created\&.
-
-.PP
-\fBSee also\fP
-.RS 4
-\fBinitialize()\fP 
-.RE
-.PP
-
-.SS "const init_OverwriteExisting = 1"
-
-.PP
-if an existing file is present, overwrite it This flag is passed as initMode to \fBLogManager\&.initialize()\fP to cause the new log entries to overwrite an existing file with the same name\&. If no file exists, a new one will be created\&.
-
-.PP
-\fBSee also\fP
-.RS 4
-\fBinitialize()\fP 
-.RE
-.PP
-
-.SS "const init_StdErr = 4"
-
-.PP
-don't create a file, send log output to stderr This flag is passed as initMode to \fBLogManager\&.initialize()\fP to cause the log entries to be sent to stderr instead of to a file\&. No existing files are altered and no new files are created\&.
-
-.PP
-\fBSee also\fP
-.RS 4
-\fBinitialize()\fP 
-.RE
-.PP
-
-.SS "const init_StdOut = 3"
-
-.PP
-don't create a file, send log output to stdout This flag is passed as initMode to \fBLogManager\&.initialize()\fP to cause the log entries to be sent to stdout instead of to a file\&. No existing files are altered and no new files are created\&.
-
-.PP
-\fBSee also\fP
-.RS 4
-\fBinitialize()\fP 
-.RE
-.PP
-
 
 .SH "Author"
 .PP 

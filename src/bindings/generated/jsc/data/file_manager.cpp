@@ -73,7 +73,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "FileManager";
-            definition.staticFunctions = FileManager_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("FileManager", FileManager_staticFunctions);
             definition.staticValues = FileManager_staticValues;
             definition.callAsConstructor = FileManager_new;
             jsClass = JSClassCreate(&definition);

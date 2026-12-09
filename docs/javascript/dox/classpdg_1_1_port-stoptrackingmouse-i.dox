@@ -1,9 +1,10 @@
 namespace pdg { /**
 
-\fn pdg::Port::stopTrackingMouse
-
-\brief NOT IMPLEMENTED
-
-\todo NOT IMPLEMENTED
+\fn pdg::Port::stopTrackingMouse(int trackingRef)
+\brief Reserved mouse-tracking cleanup API; currently does nothing.
+\param trackingRef Requested tracking reference.
+\return This Port for chaining.
+\todo Remove a registered tracking rectangle when rectangular mouse tracking is implemented.
+\see startTrackingMouse()
 
 **/ }

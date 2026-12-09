@@ -8,7 +8,8 @@ const driver=cp.spawn(process.argv[2]||path.resolve('build/webtransport/native/p
 const pending=[];
 readline.createInterface({input:driver.stdout}).on('line',line=>{const next=pending.shift();if(!next)return;try{next.resolve(JSON.parse(line));}catch(error){next.reject(error);}});
 driver.on('error',error=>{while(pending.length)pending.shift().reject(error);});
-const command=value=>new Promise((resolve,reject)=>{pending.push({resolve,reject});driver.stdin.write(JSON.stringify(value)+'\n');});
+const rawCommand=value=>new Promise((resolve,reject)=>{pending.push({resolve,reject});driver.stdin.write(value+'\n');});
+const command=value=>rawCommand(JSON.stringify(value));
 const sleep=()=>new Promise(resolve=>setTimeout(resolve,5));
 async function eventsUntil(id,predicate) {
     const events=[];const deadline=Date.now()+6000;
@@ -17,7 +18,14 @@ async function eventsUntil(id,predicate) {
 }
 async function open(options) {const result=await command(Object.assign({action:'open',host:'127.0.0.1'},options));assert(result.id,JSON.stringify(result));return result.id;}
 (async()=>{try {
-    for(const options of [{port:-1},{port:1.5},{maxPendingBytes:0},{maxConnectionsPerIP:-1},{idleTimeout:-1},{certificateHashes:['bad']}])
+    // The bridge preserves strict JSON validation and its public error codes.
+    for(const raw of ['{','{"action":"poll","id":0} trailing',
+        '{"action":"open","port":1e400}',
+        '{"action":"open","host":"\\ud800"}'])
+        assert.equal((await rawCommand(raw)).code,'ERR_TRANSPORT_CONFIG',raw);
+    for(const id of [-1,1.5,4294967296,9007199254740991])
+        assert.equal((await command({action:'poll',id})).code,'ERR_TRANSPORT_CONFIG');
+    for(const options of [{port:null},{port:true},{port:'5443'},{port:-1},{port:1.5},{maxPendingBytes:0},{maxConnectionsPerIP:-1},{idleTimeout:-1},{certificateHashes:['bad']}])
         assert.equal((await command(Object.assign({action:'open'},options))).code,'ERR_TRANSPORT_CONFIG');
     const server=await open({server:true,port:0,certFile:cert,keyFile:key,allowedOrigins:['*']});
     const port=(await eventsUntil(server,events=>events.some(e=>e.type==='ready'))).find(e=>e.type==='ready').value.port;
@@ -27,9 +35,21 @@ async function open(options) {const result=await command(Object.assign({action:'
         assert.equal(events.filter(e=>e.type==='error').length,1);assert.equal(events.find(e=>e.type==='error').value.code,'ERR_TLS_CERTIFICATE');
         assert.equal(events.filter(e=>e.type==='close').length,1);assert(!events.some(e=>e.type==='ready'));
     }
+    // A matching hash still requires a short-lived EC certificate.
+    const longLived=require('../spec/fixtures/webtransport/certificate').create({days:15});
+    try{
+        const longServer=await open({server:true,port:0,certFile:longLived.tls.certFile,keyFile:longLived.tls.keyFile,allowedOrigins:['*']});
+        const longPort=(await eventsUntil(longServer,events=>events.some(e=>e.type==='ready'))).find(e=>e.type==='ready').value.port;
+        const pinned=await open({port:longPort,certificateHashes:[Buffer.from(longLived.digest).toString('hex')]});
+        const rejected=await eventsUntil(pinned,events=>events.some(e=>e.type==='close'));
+        assert.equal(rejected.find(e=>e.type==='error').value.code,'ERR_TLS_CERTIFICATE');assert(!rejected.some(e=>e.type==='ready'));
+        await command({action:'close',id:longServer});
+    }finally{longLived.remove();}
     const client=await open({port,certificateHashes:[hash]});
     const ready=(await eventsUntil(client,events=>events.some(e=>e.type==='ready'))).find(e=>e.type==='ready');
     assert.equal(ready.value.maxDatagramSize,1100);
+    for(const data of [[-1],[256],[1.5],['1'],[null],{one:1}])
+        assert.equal((await command({action:'write',id:client,data})).accepted,false);
     const payload=[0,1,255,128,42];assert((await command({action:'write',id:client,data:payload})).accepted);
     const peer=(await eventsUntil(server,events=>events.some(e=>e.type==='accept'))).find(e=>e.type==='accept').value.id;
     assert.deepEqual((await eventsUntil(peer,events=>events.some(e=>e.type==='data'))).find(e=>e.type==='data').value,payload);

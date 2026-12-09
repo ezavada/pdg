@@ -1,4 +1,4 @@
-.TH "Scene" 3 "Version v1.2.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.TH "Scene" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
 .ad l
 .nh
 .SH NAME
@@ -18,7 +18,14 @@ Inherits \fBEventEmitter\fP\&.
 .RI "\fBScene\fP ()"
 .br
 .ti -1c
+.RI "\fBScene\fP \fBaddAnimated\fP (\fBAnimated\fP animated)"
+.br
+.RI "Advance a standalone animation using this \fBScene\fP's clock\&. "
+.ti -1c
 .RI "\fBaddLayer\fP (\fBSpriteLayer\fP layer)"
+.br
+.ti -1c
+.RI "\fBaddLayerGroup\fP (\fBLayerGroup\fP group)"
 .br
 .ti -1c
 .RI "\fBadvance\fP (number seconds)"
@@ -28,6 +35,9 @@ Inherits \fBEventEmitter\fP\&.
 .br
 .ti -1c
 .RI "\fBcancelTimer\fP (int id)"
+.br
+.ti -1c
+.RI "\fBLayerGroup\fP \fBcreateLayerGroup\fP ()"
 .br
 .ti -1c
 .RI "\fBSpriteLayer\fP \fBcreateSpriteLayer\fP ()"
@@ -42,6 +52,12 @@ Inherits \fBEventEmitter\fP\&.
 .RI "\fBdisposeLayer\fP (\fBSpriteLayer\fP layer)"
 .br
 .ti -1c
+.RI "\fBdisposeLayerGroup\fP (\fBLayerGroup\fP group)"
+.br
+.ti -1c
+.RI "string \fBexportAudioSettings\fP ()"
+.br
+.ti -1c
 .RI "\fBCamera\fP \fBgetCamera\fP ()"
 .br
 .ti -1c
@@ -51,6 +67,10 @@ Inherits \fBEventEmitter\fP\&.
 .RI "number \fBgetFixedStep\fP ()"
 .br
 .ti -1c
+.RI "boolean \fBgetHoverEnabled\fP ()"
+.br
+.RI "Read the scene-wide hover gate, initially true\&. "
+.ti -1c
 .RI "number \fBgetInterpolationAlpha\fP ()"
 .br
 .ti -1c
@@ -59,6 +79,19 @@ Inherits \fBEventEmitter\fP\&.
 .ti -1c
 .RI "int \fBgetLayerCount\fP ()"
 .br
+.ti -1c
+.RI "\fBSpriteLayer\fP \fBgetLayerEntry\fP (int entryIndex)"
+.br
+.ti -1c
+.RI "int \fBgetLayerEntryCount\fP ()"
+.br
+.ti -1c
+.RI "\fBLayerGroup\fP \fBgetLayerGroup\fP (int entryIndex)"
+.br
+.ti -1c
+.RI "number \fBgetPhysicsSolverBudget\fP ()"
+.br
+.RI "Get the configured optional joint-refinement budget in milliseconds\&. "
 .ti -1c
 .RI "number \fBgetSimulationTime\fP ()"
 .br
@@ -70,6 +103,9 @@ Inherits \fBEventEmitter\fP\&.
 .br
 .ti -1c
 .RI "number \fBgetWhenTimerFiresNext\fP (int id)"
+.br
+.ti -1c
+.RI "\fBScene\fP \fBimportAudioSettings\fP (string json)"
 .br
 .ti -1c
 .RI "boolean \fBisDisposed\fP ()"
@@ -88,6 +124,9 @@ Inherits \fBEventEmitter\fP\&.
 .br
 .ti -1c
 .RI "boolean \fBisTimerPaused\fP (int id)"
+.br
+.ti -1c
+.RI "\fBmoveLayerGroup\fP (\fBLayerGroup\fP group, uint entryIndex)"
 .br
 .ti -1c
 .RI "\fBCollisionQueryHit\fP \fBnearestPoint\fP (\fBPoint\fP point, number maxDistance, \fBCollisionQueryOptions\fP options=undefined)"
@@ -133,10 +172,38 @@ Inherits \fBEventEmitter\fP\&.
 .br
 .RI "Query matching scene geometry using shared result storage\&. "
 .ti -1c
+.RI "\fBScene\fP \fBremoveAnimated\fP (\fBAnimated\fP animated)"
+.br
+.RI "Remove explicit standalone animation registration\&. "
+.ti -1c
 .RI "\fBremoveLayer\fP (\fBSpriteLayer\fP layer)"
 .br
 .ti -1c
+.RI "\fBremoveLayerGroup\fP (\fBLayerGroup\fP group)"
+.br
+.ti -1c
+.RI "\fBScene\fP \fBresetAudioMotionHistory\fP ()"
+.br
+.ti -1c
 .RI "\fBresume\fP ()"
+.br
+.ti -1c
+.RI "\fBScene\fP \fBsetAudioDistances\fP (number referenceMeters, number maximumMeters, number panMeters=0)"
+.br
+.ti -1c
+.RI "\fBScene\fP \fBsetAudioDoppler\fP (number strength=1, number speedMetersPerSecond=343, number maximumRatio=2, number smoothingSeconds=0\&.02)"
+.br
+.ti -1c
+.RI "\fBScene\fP \fBsetAudioListener\fP (\fBPoint\fP point)"
+.br
+.ti -1c
+.RI "\fBScene\fP \fBsetAudioOrientation\fP (number radians)"
+.br
+.ti -1c
+.RI "\fBScene\fP \fBsetAudioScale\fP (number unitsPerMeter)"
+.br
+.ti -1c
+.RI "\fBScene\fP \fBsetAudioStereoListeners\fP (\fBPoint\fP left, \fBPoint\fP right)"
 .br
 .ti -1c
 .RI "\fBsetCamera\fP (\fBCamera\fP camera)"
@@ -144,6 +211,10 @@ Inherits \fBEventEmitter\fP\&.
 .ti -1c
 .RI "\fBsetFixedStep\fP (number seconds)"
 .br
+.ti -1c
+.RI "\fBsetHoverEnabled\fP (boolean enabled=true)"
+.br
+.RI "Gate hover delivery across all layers without changing their preferences\&. "
 .ti -1c
 .RI "\fBsetInputEnabled\fP (boolean enabled)"
 .br
@@ -153,6 +224,10 @@ Inherits \fBEventEmitter\fP\&.
 .ti -1c
 .RI "\fBsetManual\fP (boolean enabled)"
 .br
+.ti -1c
+.RI "\fBsetPhysicsSolverBudget\fP (number milliseconds)"
+.br
+.RI "Set an optional shared time budget for additional mechanical-joint refinement\&. "
 .ti -1c
 .RI "\fBsetTimeScale\fP (number scale)"
 .br
@@ -231,18 +306,28 @@ subscribe(emitter, eventType, callback) returns a cancellable external registrat
 Rendering requires a graphics-capable build\&. Manual simulation, timers and camera animation are available headlessly\&. Explicitly dispose scenes when leaving a level; garbage collection is not a lifecycle boundary\&.
 .RE
 .PP
+The example uses an existing graphics \fBPort\fP named port\&. Create the caret in the HUD layer so its timer and rendering belong to the same \fBScene\fP\&. This example uses manual clocks for reproducibility; omit setManual(true) and \fBadvance()\fP calls for normal host-driven animation\&.
+
+.PP
 .PP
 .nf
 const gameplay = new pdg\&.Scene();
+gameplay\&.setManual(true);
 gameplay\&.setFixedStep(1 / 60);
 gameplay\&.setInterpolation(true);
 const hud = new pdg\&.Scene();
+hud\&.setManual(true);
 const worldLayer = gameplay\&.createSpriteLayer();
 const hudLayer = hud\&.createSpriteLayer();
 worldLayer\&.setSpritePort(port);
 hudLayer\&.setSpritePort(port);
+const caret = hudLayer\&.createSprite();
 hud\&.onInterval(function () { caret\&.setOpacity(caret\&.getOpacity() ? 0 : 1); }, 500);
 gameplay\&.pause();     // HUD continues above the held gameplay image\&.
+gameplay\&.advance(0\&.25); // Paused: simulation time remains zero\&.
+hud\&.advance(0\&.25);
+hud\&.advance(0\&.25);     // HUD reaches 500 ms and toggles the caret\&.
+console\&.log(caret\&.getOpacity()); // 0
 gameplay\&.resume();
 // On leaving this level:
 gameplay\&.dispose();
@@ -254,15 +339,55 @@ hud\&.dispose();
 .PP 
 .SS "Scene ()"
 
+.PP
+Referenced by \fBaddAnimated()\fP, \fBimportAudioSettings()\fP, \fBremoveAnimated()\fP, \fBresetAudioMotionHistory()\fP, \fBsetAudioDistances()\fP, \fBsetAudioDoppler()\fP, \fBsetAudioListener()\fP, \fBsetAudioOrientation()\fP, \fBsetAudioScale()\fP, and \fBsetAudioStereoListeners()\fP\&.
 .SH "Member Function Documentation"
 .PP 
+.SS "\fBScene\fP addAnimated (\fBAnimated\fP animated)"
+
+.PP
+Advance a standalone animation using this \fBScene\fP's clock\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIanimated\fP A standalone \fBAnimated\fP or \fBAnimatedAttributes\fP object\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBScene\fP for chaining\&. Registration is idempotent and borrowed: keep a reference to the animated object\&. The \fBScene\fP supplies pause, time scale and fixed-step timing\&. An object may use only one \fBScene\fP clock\&. Registering it with a second \fBScene\fP throws without changing the first registration\&. Objects already updated by a \fBSprite\fP, layer, camera or audio owner use that owner's attachment API instead\&.
+.RE
+.PP
+Live animated attributes in a \fBPart\fP's \fBDrawing\fP are registered automatically, including nested Drawings\&. Reusing them within one \fBScene\fP advances them once; sharing them between Scenes throws\&. Static \fBDrawing\fP content can be shared freely\&. \fBTroupe\fP membership also supplies a \fBScene\fP clock to standalone members\&. 
+.PP
+.nf
+const glow = new pdg\&.AnimatedAttributes();
+scene\&.addAnimated(glow);
+glow\&.changeFillOpacity(0\&.2, 0\&.5);
+
+.fi
+.PP
+ 
+.PP
+\fBSee also\fP
+.RS 4
+\fBScene::removeAnimated()\fP 
+.RE
+.PP
+
+.PP
+References \fBScene()\fP\&.
 .SS "addLayer (\fBSpriteLayer\fP layer)"
+
+.SS "addLayerGroup (\fBLayerGroup\fP group)"
 
 .SS "advance (number seconds)"
 
 .SS "cancelAllTimers ()"
 
 .SS "cancelTimer (int id)"
+
+.SS "\fBLayerGroup\fP createLayerGroup ()"
 
 .SS "\fBSpriteLayer\fP createSpriteLayer ()"
 
@@ -272,17 +397,54 @@ hud\&.dispose();
 
 .SS "disposeLayer (\fBSpriteLayer\fP layer)"
 
+.SS "disposeLayerGroup (\fBLayerGroup\fP group)"
+
+.SS "string exportAudioSettings ()"
+
 .SS "\fBCamera\fP getCamera ()"
 
 .SS "number getDroppedTime ()"
 
 .SS "number getFixedStep ()"
 
+.SS "boolean getHoverEnabled ()"
+
+.PP
+Read the scene-wide hover gate, initially true\&. 
+.PP
+\fBReturns\fP
+.RS 4
+The stored scene gate; layer and \fBSprite\fP opt-ins are still required\&. 
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBsetHoverEnabled()\fP, \fBSpriteLayer\&.getHoverEnabled()\fP 
+.RE
+.PP
+
 .SS "number getInterpolationAlpha ()"
 
 .SS "\fBSpriteLayer\fP getLayer (int index)"
 
 .SS "int getLayerCount ()"
+
+.SS "\fBSpriteLayer\fP getLayerEntry (int entryIndex)"
+
+.SS "int getLayerEntryCount ()"
+
+.SS "\fBLayerGroup\fP getLayerGroup (int entryIndex)"
+
+.SS "number getPhysicsSolverBudget ()"
+
+.PP
+Get the configured optional joint-refinement budget in milliseconds\&. 
+.PP
+\fBReturns\fP
+.RS 4
+The configured budget, or zero when wall-clock budgeting is disabled\&. This reports the setting, not measured elapsed time or remaining frame budget\&. 
+.RE
+.PP
 
 .SS "number getSimulationTime ()"
 
@@ -292,6 +454,10 @@ hud\&.dispose();
 
 .SS "number getWhenTimerFiresNext (int id)"
 
+.SS "\fBScene\fP importAudioSettings (string json)"
+
+.PP
+References \fBScene()\fP\&.
 .SS "boolean isDisposed ()"
 
 .SS "boolean isInputEnabled ()"
@@ -303,6 +469,8 @@ hud\&.dispose();
 .SS "boolean isPaused ()"
 
 .SS "boolean isTimerPaused (int id)"
+
+.SS "moveLayerGroup (\fBLayerGroup\fP group, uint entryIndex)"
 
 .SS "\fBCollisionQueryHit\fP nearestPoint (\fBPoint\fP point, number maxDistance, \fBCollisionQueryOptions\fP options = \fRundefined\fP)"
 
@@ -529,19 +697,103 @@ Query matching scene geometry using shared result storage\&.
 .RE
 .PP
 
+.SS "\fBScene\fP removeAnimated (\fBAnimated\fP animated)"
+
+.PP
+Remove explicit standalone animation registration\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIanimated\fP The object previously registered with \fBaddAnimated()\fP\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBScene\fP for chaining\&. Unknown registrations are ignored\&. This does not cancel scheduled animation or remove registrations supplied by \fBDrawing\fP attachments or \fBTroupe\fP membership\&. When no attachment remains, the object's state stops advancing until registered again\&. Disposing a \fBScene\fP releases its registrations\&. 
+.RE
+.PP
+
+.PP
+References \fBScene()\fP\&.
 .SS "removeLayer (\fBSpriteLayer\fP layer)"
 
+.SS "removeLayerGroup (\fBLayerGroup\fP group)"
+
+.SS "\fBScene\fP resetAudioMotionHistory ()"
+
+.PP
+References \fBScene()\fP\&.
 .SS "resume ()"
 
+.SS "\fBScene\fP setAudioDistances (number referenceMeters, number maximumMeters, number panMeters = \fR0\fP)"
+
+.PP
+References \fBScene()\fP\&.
+.SS "\fBScene\fP setAudioDoppler (number strength = \fR1\fP, number speedMetersPerSecond = \fR343\fP, number maximumRatio = \fR2\fP, number smoothingSeconds = \fR0\&.02\fP)"
+
+.PP
+References \fBScene()\fP\&.
+.SS "\fBScene\fP setAudioListener (\fBPoint\fP point)"
+
+.PP
+References \fBScene()\fP\&.
+.SS "\fBScene\fP setAudioOrientation (number radians)"
+
+.PP
+References \fBScene()\fP\&.
+.SS "\fBScene\fP setAudioScale (number unitsPerMeter)"
+
+.PP
+References \fBScene()\fP\&.
+.SS "\fBScene\fP setAudioStereoListeners (\fBPoint\fP left, \fBPoint\fP right)"
+
+.PP
+References \fBScene()\fP\&.
 .SS "setCamera (\fBCamera\fP camera)"
 
 .SS "setFixedStep (number seconds)"
+
+.SS "setHoverEnabled (boolean enabled = \fRtrue\fP)"
+
+.PP
+Gate hover delivery across all layers without changing their preferences\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIenabled\fP \fBScene\fP hover gate; defaults to true when omitted\&.
+.RE
+.PP
+New scenes enable this gate\&. Disabling it suppresses hover across every owned layer; re-enabling it preserves each layer's enabled/disabled setting\&. Clicks and explicit hit queries are unaffected\&. Scene\&.setInputEnabled(false) separately suppresses all picking and \fBSprite\fP pointer delivery\&. 
+.PP
+\fBSee also\fP
+.RS 4
+\fBgetHoverEnabled()\fP, \fBSpriteLayer\&.setHoverEnabled()\fP 
+.RE
+.PP
 
 .SS "setInputEnabled (boolean enabled)"
 
 .SS "setInterpolation (boolean enabled)"
 
 .SS "setManual (boolean enabled)"
+
+.SS "setPhysicsSolverBudget (number milliseconds)"
+
+.PP
+Set an optional shared time budget for additional mechanical-joint refinement\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fImilliseconds\fP Finite nonnegative wall-clock milliseconds per \fBScene\fP update\&. Zero is the default\&. The setting is retained for optional engine refinement; built-in joints now use stock Chipmunk constraints and do not perform additional PDG local sweeps\&. Consequently this setting does not reduce their native world passes or change built-in physical results\&. Explicit custom closures also retain their requested iteration behavior\&.
+.RE
+.PP
+This setting is not a physics/frame-time deadline and does not alter the simulation clock, contacts, animation sampling or callbacks\&. Change it outside \fBScene\fP updates; invalid values throw and leave the previous setting unchanged\&. Disposed Scenes reject changes\&. 
+.PP
+\fBSee also\fP
+.RS 4
+\fBScene::getPhysicsSolverBudget()\fP 
+.RE
+.PP
 
 .SS "setTimeScale (number scale)"
 

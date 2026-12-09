@@ -7,9 +7,9 @@ JavaScript. TypeScript applications compile to
 JavaScript using the generated engine declarations and optional TypeScript MVC
 framework.
 
-Version **1.2.0** supports native desktop applications, headless servers, iOS,
+Version **1.3.0** supports native desktop applications, headless servers, iOS,
 and Emscripten/WebAssembly browser applications. See the
-[v1.2.0 release notes](docs/RELEASE_NOTES_1.2.md) for new features and breaking
+[v1.3.0 release notes](docs/RELEASE_NOTES_1.3.md) for new features and breaking
 API and snapshot changes, and [GitHub releases](https://github.com/ezavada/pdg/releases)
 for runtime bundles.
 
@@ -17,7 +17,7 @@ Features
 --------
 
 - **C++ and JavaScript runtimes:** C++20 APIs, V8 scripting integrated with
-  Node.js v24.21.0, a headless Node addon, Node inspector debugging and an
+  Node.js v26.13.1, a headless Node addon, Node inspector debugging and an
   interactive JavaScript console. Browser and iOS scripting use their own
   runtime integrations.
 - **Cross-platform rendering:** hardware-accelerated 2D OpenGL graphics on
@@ -33,6 +33,7 @@ Features
   luminance transitions and whip pans.
 - **Sprites and tile maps:** composable Sprite-owned Parts, attachments, artwork
   and colliders, plus repeating tile maps rendered through the camera transform.
+  Experimental packed square/hex grids add sparse chunks and composited layers.
 - **Skeletal animation:** [Spriter](https://brashmonkey.com/spriter-pro/) SCML
   playback, editable poses, blending, live Bone controls and IK. Procedural
   FABRIK solves longer chains; jiggle adds chain springs or filtered IK targets.
@@ -55,12 +56,21 @@ Features
 - **Application services:** input, events, timers, logging and sound on supported
   targets, plus MVC views, controllers, controls, dialogs and themes in C++,
   JavaScript and a separate TypeScript implementation.
+- **Input actions:** contexts, rebinding, camera-aware pointer picking and
+  input-stream recording/replay.
+- **Sound:** independent playback voices, hierarchical groups, animated emitters,
+  duration-preserving pitch, scene listeners, spatial attenuation/pan/Doppler,
+  and sound definitions in shared Drawings. Sound controls support C++ and
+  JavaScript animation chains and recorded scripts; public sound times use seconds.
 - **Development tools:** generated TypeScript declarations, TypeDoc and Doxygen
   references, examples, interactive demos, native/Node/browser tests, rig checks
   and performance benchmarks.
 
 Capabilities vary by build: headless builds omit graphics, the Node addon is
-headless, and the Linux desktop build currently omits sound. Spriter animation
+headless by default. Linux sound uses OpenAL and FFmpeg; select
+`PDG_SOUND=AUTO|ON|OFF` with CMake or `--sound=auto|on|off` with configure.
+Sound-free GUI builds preserve Drawing sound definitions without playing them.
+Spriter animation
 and Chipmunk physics can be disabled separately; physical animation rigs require
 both. See the [testing guide](test/README.md) and
 [TypeScript guide](docs/typescript/README.md) for runtime-specific workflows.
@@ -73,12 +83,33 @@ The iOS application requires **iOS 16.3 or later**; both Debug and Release
 configurations use that deployment target. Use an Xcode toolchain with C++20
 library support when building the iOS project.
 
-The `deps/node` submodule pins Node.js **v24.21.0**. After updating the checkout,
+The `deps/node` submodule pins Node.js **v26.13.1**. After updating the checkout,
 run `git submodule update --init --recursive`, `./configure`, and `make pdg pdg-node`
 (Windows: `configure.ps1` followed by `make pdg` and
 `make pdg-node`). Node builds record their source version so a version
 change triggers a rebuild of the cached runtime and libraries. Node builds
-accept Python 3.9 through 3.14.
+accept Python 3.10 through 3.15 and explicitly enable Temporal, requiring
+Rust and Cargo 1.86 or newer. Linux requires GCC 13.2+ or Clang 19.1+ and
+`libatomic`; macOS requires Xcode 16.4+. Windows requires Visual Studio 2022
+17.14+ or Visual Studio 2026, its Clang/LLVM tools, and the Windows 11 SDK.
+On macOS, use an upstream Rust toolchain from [rustup](https://rustup.rs/)
+when targeting older macOS releases; a Homebrew Rust standard library may require
+the macOS version it was built on. The Node addon requires Node 26+ and must be
+rebuilt after changing Node majors.
+For an 8 GiB Docker VM, limit Node, C++ and addon build parallelism:
+
+```sh
+PDG_NODE_BUILD_JOBS=2 make node
+make -j3 pdg
+PDG_NODE_GYP_JOBS=2 make pdg-node
+```
+
+Native release CI restores compiled Node/V8 builds before configuration and saves
+verified builds before PDG compilation and tests. Caches are isolated by the Node
+source revision, runner OS/architecture, compiler/SDK, Rust toolchain, build helpers
+and flags.
+See [the CI Node cache](.github/actions/node-build/README.md) for contents, cold
+build limits and cache sharing between branches/tags.
 
 `make pdg-node` builds and installs the local addon. For a release version update,
 run `tools/version-update.sh MAJOR.MINOR.PATCH` (requires Python 3), then regenerate
@@ -87,8 +118,9 @@ documentation and rebuild the release artifacts.
 Documentation
 -------------
 
-Read the [v1.2.0 release notes](docs/RELEASE_NOTES_1.2.md) for new features and
-upgrade guidance since v1.1.1. The
+Read the [v1.3.0 release notes](docs/RELEASE_NOTES_1.3.md) for new features and
+upgrade guidance since v1.2.0. The [v1.2.0 release notes](docs/RELEASE_NOTES_1.2.md)
+cover the preceding release. The
 [v1.1.1 release notes](docs/RELEASE_NOTES_1.1.1.md) cover fixes since v1.1.0. The [v1.1.0 release notes](docs/RELEASE_NOTES_1.1.md) cover features,
 changes from v1.0, and API migration guidance.
 
@@ -100,7 +132,7 @@ demos, see the [testing guide](test/README.md): `test/unit`, `test/rigs`,
 The [TypeScript guide](docs/typescript/README.md) covers generated engine declarations,
 the separate TypeScript MVC implementation, build commands, and deferred IDL contracts.
 
-Documentation (HTML and Man pages) are included in the docs directory, or as a [separate download](https://github.com/ezavada/pdg/releases/download/v1.2.0/pdg-docs-v1.2.0.zip).
+Documentation (HTML and Man pages) are included in the docs directory, or as a [separate download](https://github.com/ezavada/pdg/releases/download/v1.3.0/pdg-docs-v1.3.0.zip).
 
 To regenerate the documentation locally, run `make docs` after `./configure` (or run
 `./tools/build-docs.sh` directly). This runs TypeDoc for the TypeScript reference and Doxygen for the C++ HTML, JavaScript
@@ -159,8 +191,9 @@ PDG can be used as:
 - a TypeScript development workflow using generated declarations and compiled
   JavaScript, including the separate TypeScript MVC framework.
 
-TypeScript declarations are opt-in and describe the native GUI inventory;
-applications must select APIs available in their actual runtime. See the
+TypeScript release packages include declarations matched to native, Node, browser
+and iOS availability, with automatic Node package types. Graphical distributions
+include the separate compiled TypeScript MVC framework. See the
 [TypeScript guide](docs/typescript/README.md) for setup and limitations. Other
 language bindings can use the C++ API and existing bindings as a starting point.
 
@@ -186,19 +219,16 @@ What's missing?
 PDG still has gaps in authoring tools and specialized runtime support:
 
 - An integrated tile-map editor.
-- Dedicated isometric and hex-grid tile layers.
+- Dedicated isometric tile layers and completion of the experimental grid APIs.
 - Fluid simulation and gravitational-attraction layers.
 - An Android port.
 - Spriter SCON/JSON loading, atlas loading and authored soundline playback.
-- Sound support on Linux.
-- Input management to simplify mapping keyboard/mouse/control inputs to actions.
-- Improvements beyond just basic sound play and controls.
+- Sound occlusion, reverb and audio capture.
 
 Some existing features also have limits. Portable snapshots reject runtime
 callbacks and active camera transitions, and do not save every animation/physics
-configuration. The TypeScript declaration inventory does not yet provide
-separate browser/iOS capability profiles or automatic npm root types. Consult the
-[v1.2.0 migration notes](docs/RELEASE_NOTES_1.2.md#compatibility-and-migration) and
+configuration. Consult the
+[v1.3.0 migration notes](docs/RELEASE_NOTES_1.3.md#compatibility-and-migration) and
 [TypeScript guide](docs/typescript/README.md) before relying on those contracts.
 
 Examples, demos and automated tests are included in the repository. Start with
@@ -208,21 +238,74 @@ Examples, demos and automated tests are included in the repository. Start with
 Game Kits
 ---------
 
-PDG doesn't provide any implementation of higher level functionality commonly used in 
-games, such as AI, pathfinding, dialog trees, tooltips, character classes, dynamic map 
-generation, segmented loading of large maps, etc.. You should be able to build those 
-things as needed for your game.
+The public source repository includes five experimental reusable kits:
+[tile transitions](kits/tilegrid/README.md), [hex-map storage](kits/hexgrid/README.md),
+[planet textures](kits/planets/README.md), [vector atlas maps](kits/mapview/README.md),
+and [lip-sync](kits/lipsync/README.md). Start with the
+[Game kits catalog](kits/README.md) for setup, module paths, runtime requirements
+and checks. The complete guides are included in the generated API documentation.
 
-We do plan to build Game Kits for a variety of game genres on top of PDG, so check to
-see if they are available and have what you need.
+These JavaScript/TypeScript modules build on PDG's engine APIs. Their APIs and
+formats are experimental; they are not installed automatically with an engine
+binary or the `pdg` npm package. Game-specific AI, rules, pathfinding and other
+higher-level systems remain application concerns.
 
 
 Building From Source
 --------------------
 
+Configure feature switches accept `auto`, `on`, or `off`, defaulting to `auto`:
+`--sound`, `--graphics`, `--node`, `--ios`, `--chipmunk`, `--spriter`,
+`--bindings-gen`, `--docs-gen`, `--bcpp`, `--glfw`, `--jsc`, `--pure-js`,
+`--webtransport`, and `--xcode`. For example, `./configure --graphics=off --sound=off`
+selects a headless build. Windows uses the corresponding PowerShell parameters,
+for example `-Graphics OFF -BindingsGen ON`. Windows also exposes `-Simd` for
+bundled JPEG SIMD support; AUTO disables it when NASM is unavailable.
+
+`on` requires the feature's dependencies and rejects configuration if they remain
+unavailable. `auto` disables unavailable features. Configure offers missing
+package/source installation with an explicit confirmation; `--skip-install`
+(Windows: `-SkipInstall`) skips installation without prompting. Noninteractive
+POSIX configuration does not offer installation. The summary includes disabled
+features, dependency links and available installation commands. Explicitly
+invoking a disabled make target reports its reason and the configure option needed
+to enable it.
+
+On macOS, `--jsc=auto` excludes the legacy bundled JavaScriptCore source build.
+The current iOS project links the SDK JavaScriptCore framework and does not
+need that build. `--jsc=on` explicitly enables the historical bundled engine.
+Xcode output formatting uses the configured Python 3 interpreter.
+
+C++ Pretty Print (`bcpp`) builds on demand through `make bcpp` or
+`make js-interfaces` (Windows: `make -Target bcpp` / `js-interfaces`). Configure
+checks its source or cached executable without compiling it. Its architecture
+cache survives `make clean`; `make superclean` removes it.
+
+The Node addon and all its native dependencies, including WebTransport, build
+through node-gyp. The install helper fetches pinned WebTransport source and applies
+build-local compatibility patches; it does not invoke CMake. Source approved by
+configure is reused when packaging the addon. `PDG_WEBTRANSPORT_SOURCES` can point
+to offline pinned checkouts named `picoquic`, `picotls`, `mbedtls`, and `cjson`.
+The embedded Node runtime and standalone C++ application have separate targets.
+
 Note that PDG builds Node.js from source, which takes some time. However, it
 should only do this for the first build -- even `make clean` won't remove the
 cached Node build.
+
+Building the Node addon, TypeScript MVC framework, or release packages also
+requires the repository's local TypeScript compiler (`tsc`). After cloning,
+with Node.js and npm available, run this from the repository root on any platform:
+
+```sh
+npm ci --prefix tools/typescript --ignore-scripts
+```
+
+This installs the pinned TypeScript 5.9.3 compiler and its companion tools.
+Node packaging and TypeScript documentation builds also install this locked
+tooling workspace automatically when its packages are missing or outdated.
+The build scripts invoke this local compiler; a global `tsc` installation is
+unnecessary. See the [TypeScript guide](docs/typescript/README.md) for build and
+test commands.
 
 **Windows**:
 
@@ -231,7 +314,7 @@ Visual Studio C++ toolchain with C++20 standard-library support. In a developer
 PowerShell session:
 
 ```powershell
-git clone --recurse-submodules git@github.com:ezavada/pdg.git pdg
+git -c core.longpaths=true clone --recurse-submodules git@github.com:ezavada/pdg.git pdg
 cd pdg
 .\configure.ps1
 .\make pdg
@@ -239,6 +322,10 @@ cd pdg
 .\test\ui.ps1
 .\test\demo.ps1
 ```
+
+The Windows clone command enables Git's long-path handling for Node's vendored
+Rust files. Use `git -c core.longpaths=true submodule update --init --recursive`
+if an existing checkout needs its submodules populated under a long parent path.
 
 **macOS**:
 
@@ -261,6 +348,41 @@ Install Git, CMake, Python and a C++20 toolchain with the standard-library suppo
 listed above. Graphical builds also need OpenGL/GLU, FreeType, Fontconfig, JPEG
 and GLFW's X11/Wayland development dependencies; `./configure` checks the build
 setup.
+
+For sound support on Ubuntu 24.04, install the OpenAL and FFmpeg development
+packages:
+
+```sh
+sudo apt update
+sudo apt install libopenal-dev pkg-config \
+    libavformat-dev libavcodec-dev libavutil-dev libswresample-dev
+```
+
+Sound defaults to `AUTO`: a graphical Linux build enables sound when both OpenAL
+and the required FFmpeg development libraries are found. If either is missing,
+`AUTO` builds without sound. Use `./configure --sound=on` to require sound and
+fail configuration when its dependencies are missing; the flag is optional for
+a graphical build with the packages above installed. Headless Linux builds
+disable sound in `AUTO` mode. PDG requires FFmpeg 5 or later; Ubuntu 22.04's
+standard FFmpeg packages are too old.
+
+For the multilingual font fallback test on Ubuntu (including WSL), install
+the Noto core and CJK fonts and refresh the font cache:
+
+```sh
+sudo apt install fonts-noto-core fonts-noto-cjk
+fc-cache -f
+```
+
+The `pdg-unix-font` test skips when fonts covering Japanese, Chinese, Korean,
+or Thai are missing. After building, rerun it from the repository root with
+`./test/unit cpp:pdg-unix-font`; this test does not require a graphics display
+or Xvfb.
+
+Normal window tests use the current desktop and its default rendering driver;
+no software-rendering override or `xvfb-run` is needed. Optional desktop-event
+checks run in the same test applications with `PDG_TEST_DESKTOP_EVENTS=1`.
+See [the test runner guide](test/README.md) for unattended X11 integration runs.
 
 ```sh
 git clone --recurse-submodules git@github.com:ezavada/pdg.git pdg

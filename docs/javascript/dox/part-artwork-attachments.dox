@@ -6,7 +6,7 @@
 Create a Part with Sprite::createPart(name); names are unique within that Sprite.
 Its local transform is relative to the Sprite, an explicit parent Part, or an
 authored bone, binding or socket. setParentPart(), bindToBone(),
-bindToAnimationBinding() and bindToAnimationSocket() select one frame without
+bindToRigObject() and bindToSocket() select one frame without
 changing local offsets. getBoneId() is always safe and returns boneId_None for
 an unbound Part (including one whose parent follows a bone). Authored relationships
 are scoped to the current rig and safely invalidate on replacement.
@@ -50,24 +50,18 @@ without a PhysicsBody; physical holding constraints are not supported by this at
 
 \code{.js}
 const socket = hero.createPart("weaponGrip");
-socket.bindToAnimationSocket("grip");
+socket.bindToSocket("grip");
 const held = socket.attachSprite(sword, pdg.partPlacement_Snap);
 held.rotateTo(0.3, 0.25, pdg.easeInOutQuad);
 held.detachSprite();
 \endcode
-\section part_ik Explicit Part-chain IK
+\section part_ik Registered Part-chain IK
 
-solveIK(middle,tip,target,space,bendDirection,influence) solves two segments whose
-joint offsets come from the local locations of a contiguous three-Part chain.
-It requires neither artwork nor bones. The target defaults to owning-layer/world
-coordinates; partSpace_Local means the root Part's parent frame. The root's local
-scale must have equal absolute axes; ancestor transforms may be affine/reflected.
-The bend direction is +1 or -1, and influence is in [0,1]. Unreachable targets clamp
-to the available reach and return false. Invalid topology or dynamic bodies reject
-the operation before changing either joint. Direct IK replaces rotation programming;
-setIKTarget() and setIKDriveTarget() install recurring controllers, and
-setIKLimits() supplies fixed or shared rotary limits. Controller takeover requires
-explicit release with clearIKTarget().
+Sprite::createIK() registers a contiguous root-to-tip chain. Part::setIKTarget()
+targets the receiving Part through its shortest registered chain prefix; Parts
+in the middle of a chain may be targeted as well. Shared Joint attributes supply
+angular limits. Physics-body mode and configured drive budgets determine pose
+application or physical pursuit. See \ref ik_controller_contract for solver callbacks, ownership, overlap ordering and diagnostics.
 
 \section part_physics Part bodies
 

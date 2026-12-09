@@ -79,7 +79,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "ISerializable";
-            definition.staticFunctions = ISerializable_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("ISerializable", ISerializable_staticFunctions);
             definition.staticValues = ISerializable_staticValues;
             definition.callAsConstructor = ISerializable_new;
             jsClass = JSClassCreate(&definition);

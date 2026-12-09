@@ -1,32 +1,25 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <!-- custom header for pdg js docs -->
-<html xmlns="http://www.w3.org/1999/xhtml">
+<html xmlns="http://www.w3.org/1999/xhtml" class="pdg-javascript">
 <head>
 <meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel Dust Game Engine: LogManager Class Reference</title>
-<script type="text/javascript" src="jquery.js"></script>
-<script type="text/javascript" src="dynsections.js"></script>
+<script type="text/javascript" src="codefolding.js"></script>
+<script type="text/javascript" src="clipboard.js"></script>
 <script type="text/javascript" src="cookie.js"></script>
 <link href="search/search.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="search/searchdata.js"></script>
 <script type="text/javascript" src="search/search.js"></script>
 <link href="doxygen_js.css" rel="stylesheet" type="text/css" />
 <link href="editor.css" rel="stylesheet" type="text/css"/>
-<!-- block added for inline editing support -->
-<script type="text/javascript" src="Markdown.Converter.js"></script>
-<script type="text/javascript" src="Markdown.Sanitizer.js"></script>
-<script type="text/javascript" src="Markdown.DoxyConverter.js"></script>
-<script type="text/javascript" src="Markdown.Editor.js"></script>
-<script type="text/javascript" src="Markdown.DoxyEditor.js"></script>
-<!-- end of block added for inline editing support -->
 </head>
 <body>
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
 <div id="titlearea">
-   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust.png" height="56"/></div>
-   <div id="projectname">PDG <span id="projectnumber">engine v1.2.0</span>
+   <div id="projectlogo"><img alt="Pixel Dust Game Engine" src="pixeldust-purple.png" height="56"/></div>
+   <div id="projectname">PDG <span id="projectnumber">engine v1.3.0</span>
    </div>
 </div>
 <!-- end header part -->
@@ -103,7 +96,6 @@ document.addEventListener('DOMContentLoaded', codefold.init);
 <div class="header">
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
-<a href="#pub-attribs">Public Attributes</a> &#124;
 <a href="#related">Related Symbols</a> &#124;
 <a href="classpdg_1_1_log_manager-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">LogManager Class Reference<div class="ingroups"><a class="el" href="group___managers.html">Managers</a></div></div></div>
@@ -121,25 +113,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:a83f4b6c17a9ce6ee3c690b59f95027a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">get hex and ascii representations in a hex dump format.  <br /></td></tr>
 <tr class="memitem:a8592f2407ea21519c7761c9bd3c095d7" id="r_a8592f2407ea21519c7761c9bd3c095d7"><td class="memItemLeft">number&#160;</td><td class="memItemRight"><a class="el" href="#a8592f2407ea21519c7761c9bd3c095d7">getLogLevel</a> ()</td></tr>
 <tr class="memdesc:a8592f2407ea21519c7761c9bd3c095d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">return the current logging level  <br /></td></tr>
-<tr class="memitem:a2bd69db5ae34acce85e4d643a21ad741" id="r_a2bd69db5ae34acce85e4d643a21ad741"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a2bd69db5ae34acce85e4d643a21ad741">initialize</a> (string inLogNameBase, int initMode=<a class="el" href="#a90fb7f7cb4c30ab6ff46518f73dd6804">LogManager.init_StdOut</a>)</td></tr>
+<tr class="memitem:a2bd69db5ae34acce85e4d643a21ad741" id="r_a2bd69db5ae34acce85e4d643a21ad741"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a2bd69db5ae34acce85e4d643a21ad741">initialize</a> (string inLogNameBase, int initMode=LogManager.init_StdOut)</td></tr>
 <tr class="memdesc:a2bd69db5ae34acce85e4d643a21ad741"><td class="mdescLeft">&#160;</td><td class="mdescRight">initialize the <a class="el" href="classpdg_1_1_log_manager.html" title="used for doing logging with variable debug levels">LogManager</a>, creating a new log file if necessary  <br /></td></tr>
 <tr class="memitem:a128f70b759e785f51b511ee857e9f33e" id="r_a128f70b759e785f51b511ee857e9f33e"><td class="memItemLeft"><a class="el" href="classpdg_1_1_log_manager.html">LogManager</a>&#160;</td><td class="memItemRight"><a class="el" href="#a128f70b759e785f51b511ee857e9f33e">setLogLevel</a> (int inLogLevel)</td></tr>
 <tr class="memdesc:a128f70b759e785f51b511ee857e9f33e"><td class="mdescLeft">&#160;</td><td class="mdescRight">set the current logging level  <br /></td></tr>
 <tr class="memitem:a822027622ca087b8ec3df69489ca684f" id="r_a822027622ca087b8ec3df69489ca684f"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a822027622ca087b8ec3df69489ca684f">writeLogEntry</a> (int level, string category, string message)</td></tr>
 <tr class="memdesc:a822027622ca087b8ec3df69489ca684f"><td class="mdescLeft">&#160;</td><td class="mdescRight">write a message to the log, if it is high enough priority  <br /></td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
-Public Attributes</h2></td></tr>
-<tr class="memitem:a998a2cd6215c219460290a3a2efba61a" id="r_a998a2cd6215c219460290a3a2efba61a"><td class="memItemLeft">const&#160;</td><td class="memItemRight"><a class="el" href="#a998a2cd6215c219460290a3a2efba61a">init_AppendToExisting</a> = 2</td></tr>
-<tr class="memdesc:a998a2cd6215c219460290a3a2efba61a"><td class="mdescLeft">&#160;</td><td class="mdescRight">if an existing file is present, append to it  <br /></td></tr>
-<tr class="memitem:aa341cb6887756e7bf1f21b796eba15ef" id="r_aa341cb6887756e7bf1f21b796eba15ef"><td class="memItemLeft">const&#160;</td><td class="memItemRight"><a class="el" href="#aa341cb6887756e7bf1f21b796eba15ef">init_CreateUniqueNewFile</a> = 0</td></tr>
-<tr class="memdesc:aa341cb6887756e7bf1f21b796eba15ef"><td class="mdescLeft">&#160;</td><td class="mdescRight">append a timestamp to the base name to ensure a unique log files is created  <br /></td></tr>
-<tr class="memitem:a2d4ea718d62cd8c0f405e86bfcbca31a" id="r_a2d4ea718d62cd8c0f405e86bfcbca31a"><td class="memItemLeft">const&#160;</td><td class="memItemRight"><a class="el" href="#a2d4ea718d62cd8c0f405e86bfcbca31a">init_OverwriteExisting</a> = 1</td></tr>
-<tr class="memdesc:a2d4ea718d62cd8c0f405e86bfcbca31a"><td class="mdescLeft">&#160;</td><td class="mdescRight">if an existing file is present, overwrite it  <br /></td></tr>
-<tr class="memitem:a8c1f0a953049a8a469d70f20e623e88f" id="r_a8c1f0a953049a8a469d70f20e623e88f"><td class="memItemLeft">const&#160;</td><td class="memItemRight"><a class="el" href="#a8c1f0a953049a8a469d70f20e623e88f">init_StdErr</a> = 4</td></tr>
-<tr class="memdesc:a8c1f0a953049a8a469d70f20e623e88f"><td class="mdescLeft">&#160;</td><td class="mdescRight">don't create a file, send log output to stderr  <br /></td></tr>
-<tr class="memitem:a90fb7f7cb4c30ab6ff46518f73dd6804" id="r_a90fb7f7cb4c30ab6ff46518f73dd6804"><td class="memItemLeft">const&#160;</td><td class="memItemRight"><a class="el" href="#a90fb7f7cb4c30ab6ff46518f73dd6804">init_StdOut</a> = 3</td></tr>
-<tr class="memdesc:a90fb7f7cb4c30ab6ff46518f73dd6804"><td class="mdescLeft">&#160;</td><td class="mdescRight">don't create a file, send log output to stdout  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-related" class="groupheader"><a id="related" name="related"></a>
 Related Symbols</h2></td></tr>
@@ -320,7 +299,7 @@ Usage Examples:</h2>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>initMode</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="#a90fb7f7cb4c30ab6ff46518f73dd6804">LogManager.init_StdOut</a></span>&#160;)</td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>initMode</em></span><span class="paramdefsep"> = </span><span class="paramdefval">LogManager.init_StdOut</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -462,115 +441,10 @@ trace = 10,
 
 </div>
 </div>
-<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
-<a id="a998a2cd6215c219460290a3a2efba61a" name="a998a2cd6215c219460290a3a2efba61a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a998a2cd6215c219460290a3a2efba61a">&#9670;&#160;</a></span>init_AppendToExisting</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">const init_AppendToExisting = 2</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>if an existing file is present, append to it </p>
-<p>This flag is passed as initMode to <a class="el" href="#a2bd69db5ae34acce85e4d643a21ad741" title="initialize the LogManager, creating a new log file if necessary">LogManager.initialize()</a> to cause the new log entries to be appended to an existing file. If no file exists, a new one will be created.</p>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a2bd69db5ae34acce85e4d643a21ad741" title="initialize the LogManager, creating a new log file if necessary">initialize()</a> </dd></dl>
-
-</div>
-</div>
-<a id="aa341cb6887756e7bf1f21b796eba15ef" name="aa341cb6887756e7bf1f21b796eba15ef"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa341cb6887756e7bf1f21b796eba15ef">&#9670;&#160;</a></span>init_CreateUniqueNewFile</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">const init_CreateUniqueNewFile = 0</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>append a timestamp to the base name to ensure a unique log files is created </p>
-<p>This flag is passed as initMode to <a class="el" href="#a2bd69db5ae34acce85e4d643a21ad741" title="initialize the LogManager, creating a new log file if necessary">LogManager.initialize()</a> to cause the a new unique log file to be created.</p>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a2bd69db5ae34acce85e4d643a21ad741" title="initialize the LogManager, creating a new log file if necessary">initialize()</a> </dd></dl>
-
-</div>
-</div>
-<a id="a2d4ea718d62cd8c0f405e86bfcbca31a" name="a2d4ea718d62cd8c0f405e86bfcbca31a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2d4ea718d62cd8c0f405e86bfcbca31a">&#9670;&#160;</a></span>init_OverwriteExisting</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">const init_OverwriteExisting = 1</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>if an existing file is present, overwrite it </p>
-<p>This flag is passed as initMode to <a class="el" href="#a2bd69db5ae34acce85e4d643a21ad741" title="initialize the LogManager, creating a new log file if necessary">LogManager.initialize()</a> to cause the new log entries to overwrite an existing file with the same name. If no file exists, a new one will be created.</p>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a2bd69db5ae34acce85e4d643a21ad741" title="initialize the LogManager, creating a new log file if necessary">initialize()</a> </dd></dl>
-
-</div>
-</div>
-<a id="a8c1f0a953049a8a469d70f20e623e88f" name="a8c1f0a953049a8a469d70f20e623e88f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8c1f0a953049a8a469d70f20e623e88f">&#9670;&#160;</a></span>init_StdErr</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">const init_StdErr = 4</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>don't create a file, send log output to stderr </p>
-<p>This flag is passed as initMode to <a class="el" href="#a2bd69db5ae34acce85e4d643a21ad741" title="initialize the LogManager, creating a new log file if necessary">LogManager.initialize()</a> to cause the log entries to be sent to stderr instead of to a file. No existing files are altered and no new files are created.</p>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a2bd69db5ae34acce85e4d643a21ad741" title="initialize the LogManager, creating a new log file if necessary">initialize()</a> </dd></dl>
-
-</div>
-</div>
-<a id="a90fb7f7cb4c30ab6ff46518f73dd6804" name="a90fb7f7cb4c30ab6ff46518f73dd6804"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a90fb7f7cb4c30ab6ff46518f73dd6804">&#9670;&#160;</a></span>init_StdOut</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">const init_StdOut = 3</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>don't create a file, send log output to stdout </p>
-<p>This flag is passed as initMode to <a class="el" href="#a2bd69db5ae34acce85e4d643a21ad741" title="initialize the LogManager, creating a new log file if necessary">LogManager.initialize()</a> to cause the log entries to be sent to stdout instead of to a file. No existing files are altered and no new files are created.</p>
-<dl class="section see"><dt>See also</dt><dd><a class="el" href="#a2bd69db5ae34acce85e4d643a21ad741" title="initialize the LogManager, creating a new log file if necessary">initialize()</a> </dd></dl>
-
-</div>
-</div>
 </div><!-- contents -->
-<div class="contents">
-	<h2 class="groupheader">User Comments</h2>
-	<div id="disqus_thread"></div>
-</div>
-<script type="text/javascript">
-var disqus_shortname = 'pdgdocs';
-(function() {
-	var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-	dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-	(document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-})();
-</script>
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated by &#160;<a href="http://www.doxygen.org/index.html">
-<img class="footer" src="doxygen.png" alt="doxygen"/>
-</a> and a whole mess of custom scripts.
+Generated by &#160;<a href="https://www.doxygen.org/index.html">Doxygen 1.18.0</a> and a whole mess of custom scripts.
 </small></address>
 </body>
 </html>

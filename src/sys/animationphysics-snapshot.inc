@@ -1,5 +1,5 @@
 // Rig coordination sits above the shared body/collider/constraint snapshot.
-uint32 AnimationPhysicsRig::snapshotRecord(ISerializer* writer, bool emit) const {
+uint32 RigPhysicsRig::snapshotRecord(ISerializer* writer, bool emit) const {
     if(!mControl || cpSpaceIsLocked(mStorage->space))throw std::logic_error("Save rig state outside the physical solve");
     SnapshotWriter out(writer,emit);
     out.byte(1);out.flag(mDefinition.generated);out.byte(mDefinition.rootMode);
@@ -43,28 +43,28 @@ uint32 AnimationPhysicsRig::snapshotRecord(ISerializer* writer, bool emit) const
     }
     return out.size();
 }
-std::unique_ptr<AnimationPhysicsRig> AnimationPhysicsRig::restoreSnapshot(IDeserializer* reader,
+std::unique_ptr<RigPhysicsRig> RigPhysicsRig::restoreSnapshot(IDeserializer* reader,
     const AnimationPose& desired,const AnimationTransform& root,const std::vector<PhysicsBody*>& bodies,std::function<void()> moved) {
     SnapshotReader in(reader);
     auto valid=[](bool ok){if(!ok)throw std::runtime_error("Invalid animation physics snapshot");};
     auto count=[&]{auto n=in.integer();valid(n<=65536);return n;};
     auto number=[&](double fallback=0){double n=in.real(fallback);valid(std::isfinite(n));return n;};
-    valid(in.byte()==1);AnimationPhysicsDefinition def;
+    valid(in.byte()==1);RigPhysicsDefinition def;
     def.generated=in.flag();def.rootMode=in.byte();def.rootBody=in.integer();def.selfCollisions=in.flag();
     const auto size=count();valid(size && size==bodies.size());
     for(uint32 i=0;i<size;++i) {
-        AnimationPhysicsBody b;b.bone=in.integer();b.mode=in.byte();
+        RigPhysicsBody b;b.bone=in.integer();b.mode=in.byte();
         for(auto* n:{&b.mass,&b.length,&b.radius,&b.offsetX,&b.offsetY,&b.offsetRotation,&b.friction,&b.elasticity})*n=number();
         b.categories=in.integer();b.mask=in.integer();def.bodies.push_back(b);
     }
     for(auto n=count();n;--n) {
-        AnimationPhysicsJoint j;j.parent=in.integer();j.child=in.integer();
+        RigPhysicsJoint j;j.parent=in.integer();j.child=in.integer();
         for(auto* v:{&j.parentX,&j.parentY,&j.childX,&j.childY,&j.minAngle,&j.maxAngle})*v=number();
         j.maxForce=in.real(INFINITY);j.collide=in.flag();def.joints.push_back(j);
     }
-    valid(def.rootMode==animationRoot_Fixed || def.rootMode==animationRoot_Follow);
-    auto construction=def;construction.rootMode=animationRoot_Fixed; // Initial-mode restrictions do not describe the saved mixed state.
-    auto rig=std::make_unique<AnimationPhysicsRig>(nullptr,construction,desired,root,0,0,0,true);
+    valid(def.rootMode==rigRoot_Fixed || def.rootMode==rigRoot_Follow);
+    auto construction=def;construction.rootMode=rigRoot_Fixed; // Initial-mode restrictions do not describe the saved mixed state.
+    auto rig=std::make_unique<RigPhysicsRig>(nullptr,construction,desired,root,0,0,0,true);
     rig->mDefinition=def;
     auto control=std::make_unique<Control>();control->bodies.resize(size);
     auto transform=[&]{AnimationTransform t;for(auto* n:{&t.x,&t.y,&t.rotation,&t.scaleX,&t.scaleY,&t.alpha})*n=number();valid(t.isValid());return t;};
@@ -77,19 +77,19 @@ std::unique_ptr<AnimationPhysicsRig> AnimationPhysicsRig::restoreSnapshot(IDeser
         b.routeDirection=in.byte();validatePhysicalDirection(b.routeDirection);
         for(auto* n:{&b.duration,&b.elapsed,&b.routeOffset,&b.previousTargetAngle,&b.recoveryX,&b.recoveryY,&b.motorSeconds})*n=number();
         b.start=transform();b.target=transform();b.desired=transform();b.localTarget=transform();
-        valid(b.mode<=animationPhysics_Driven && b.destination<=animationPhysics_Driven && b.parent>=-1 && b.parent<int(size) && b.parent!=int(i));
+        valid(b.mode<=rigPhysics_Driven && b.destination<=rigPhysics_Driven && b.parent>=-1 && b.parent<int(size) && b.parent!=int(i));
         valid(b.duration>=0 && b.elapsed>=0 && b.motorSeconds>=0);
-        valid(!b.recovering || (b.attached && b.mode==animationPhysics_Driven && b.destination!=animationPhysics_Dynamic && b.duration>0));
-        valid(b.attached || (b.mode==animationPhysics_Dynamic && !b.recovering));
-        valid(b.body && b.body->getMode()==(b.mode==animationPhysics_Kinematic?physicsBody_Kinematic:physicsBody_Dynamic));
+        valid(!b.recovering || (b.attached && b.mode==rigPhysics_Driven && b.destination!=rigPhysics_Dynamic && b.duration>0));
+        valid(b.attached || (b.mode==rigPhysics_Dynamic && !b.recovering));
+        valid(b.body && b.body->getMode()==(b.mode==rigPhysics_Kinematic?physicsBody_Kinematic:physicsBody_Dynamic));
         if(in.flag()) {
-            AnimationPhysicsDriveSettings s;for(auto* n:{&s.maxForce,&s.maxTorque,&s.frequency,&s.dampingRatio})*n=number();s.direction=in.byte();
+            RigPhysicsDriveSettings s;for(auto* n:{&s.maxForce,&s.maxTorque,&s.frequency,&s.dampingRatio})*n=number();s.direction=in.byte();
             validatePhysicalDirection(s.direction);
             const double w=physicsTurn*s.frequency;
             valid(s.maxForce>=0 && s.maxTorque>=0 && s.frequency>0 && s.dampingRatio>=0 && finite(w*w) && finite(2*s.dampingRatio*w));
             b.settings=s;
         }
-        valid(b.mode!=animationPhysics_Driven || b.recovering || b.settings.has_value());
+        valid(b.mode!=rigPhysics_Driven || b.recovering || b.settings.has_value());
     }
     valid(control->bodies[def.rootBody].attached);
     for(size_t i=0;i<size;++i) {
@@ -103,8 +103,8 @@ std::unique_ptr<AnimationPhysicsRig> AnimationPhysicsRig::restoreSnapshot(IDeser
     for(auto bone:rig->mOrder)for(uint32 i=0;i<size;++i)if(def.bodies[i].bone==bone)control->order.push_back(i);
     std::set<uint32> requested;
     for(auto n=count();n;--n) {
-        AnimationPhysicsRecovery r;r.bone=in.integer();r.includeDescendants=in.flag();r.disabled=in.flag();r.mode=in.byte();
-        valid((r.bone==animation_NoBone || r.bone<rig->mRig->getBoneCount()) && r.mode<=animationPhysics_Driven);
+        RigPhysicsRecovery r;r.bone=in.integer();r.includeDescendants=in.flag();r.disabled=in.flag();r.mode=in.byte();
+        valid((r.bone==animation_NoBone || r.bone<rig->mRig->getBoneCount()) && r.mode<=rigPhysics_Driven);
         for(auto c=count();c;--c){auto i=in.integer();valid(i<size && control->bodies[i].attached && requested.insert(i).second);r.bodies.push_back(i);}
         valid(!r.bodies.empty());control->requests.push_back(std::move(r));
     }
@@ -114,11 +114,11 @@ std::unique_ptr<AnimationPhysicsRig> AnimationPhysicsRig::restoreSnapshot(IDeser
     for(size_t i=0;i<size;++i) {
         auto& b=rig->mControl->bodies[i];
         b.body->attachSolver(rig->createBodySolver(i,moved));
-        if(b.mode!=animationPhysics_Dynamic){b.body->mDriveController=rig.get();b.body->mRigDrive=true;}
+        if(b.mode!=rigPhysics_Dynamic){b.body->mDriveController=rig.get();b.body->mRigDrive=true;}
     }
     return rig;
 }
-void AnimationPhysicsRig::moveToSpace(cpSpace* space) {
+void RigPhysicsRig::moveToSpace(cpSpace* space) {
     require(space && !cpSpaceIsLocked(space),"Restore physical rigs into an unlocked physics world");
     if(space==mStorage->space)return;
     // Remove native graph observers before moving the bodies. Shared collider
@@ -133,7 +133,7 @@ void AnimationPhysicsRig::moveToSpace(cpSpace* space) {
     mStorage->space=space;mStorage->ownsSpace=false;
 }
 
-void AnimationPhysicsRig::adoptMovedSpace(cpSpace* space) {
+void RigPhysicsRig::adoptMovedSpace(cpSpace* space) {
     if(mStorage->ownsSpace && mStorage->space!=space)cpSpaceFree(mStorage->space);
     mStorage->space=space;mStorage->ownsSpace=false;
 }

@@ -32,13 +32,13 @@ For longer sound effects and music, you will often want more dynamic control ove
     > var snd = new pdg.Sound("test/data/Peppy_The-Firing-Squad_YMXB.mp3");
     > snd.start();
     > snd.setVolume(0.3);
-    > snd.skip(2000);
-    > snd.setPitch(1.0);  // doesn't work on Windows
+    > snd.skip(2);
+    > snd.setPitch(1.0);  // one octave above the original pitch
     > snd.setPitch(0);
-    > snd.setOffsetX(1000); // full right 
-    > snd.setOffsetX(-500); // half left 
-    > snd.setOffsetX(0); // center
-    > snd.fadeOut(10000); // fade out over 10 seconds
+    > snd.setPan(1); // full right
+    > snd.setPan(-0.5); // half left
+    > snd.setPan(0); // center
+    > snd.fadeOut(10); // fade out over 10 seconds
 \endcode
 
 \sa play

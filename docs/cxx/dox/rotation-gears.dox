@@ -1,0 +1,142 @@
+/**
+\page rotation_gears Rotation gear couplings
+
+A gear supplies the relationship `targetAngle = ratio * sourceAngle + phase`.
+It does not constrain positions or create a parent relationship. Negative ratios
+reverse direction. Angles are continuous clockwise radians.
+
+\htmlonly[block]
+<div class="shared-api-options">
+\endhtmlonly
+\anchor gear_attributes
+\par Gear attributes
+
+| Setting | Default | Meaning |
+|---|---|---|
+| ratio | 1 | Finite, nonzero target/source rotation ratio. |
+| phase | Captured | Initial target angle minus ratio times initial source angle. Explicit zero means zero. |
+| maxTorque | Unlimited | Physical source-side torque budget; target reaction scales inversely with ratio. Ignored in animated mode. |
+| mode | auto | Select animated input coupling or physical torque coupling. |
+
+Auto selects physical mode when both endpoints have bodies, otherwise animated
+mode. Physical mode requires distinct bodies in the same world and at least one
+dynamic body. It couples world body angles and preserves their collision filters.
+A physical rig Sprite uses its selected root body at creation. Changing that root
+does not retarget an existing coupling.
+
+Animated mode controls local programmed rotations using the endpoints' existing
+animation clocks. It propagates acyclic chains independently of update order;
+multiple animated drivers for one target and cycles throw. It does not overwrite
+physical body poses. Bone targets can receive desired rotation even when their
+bodies are physical; subsequent IK, limits and physics determine the final pose.
+Use Bone handles to control an animated rig's desired rotation.
+
+Physical graphs can contain cycles and shared targets; duplicate body-endpoint
+pairs are rejected. Source/target replacement requires a new coupling. Invalid
+attribute updates leave the previous coupling intact.
+
+Animated couplings are runtime controls: dispose them before saving endpoint
+animation snapshots. Physical constraints are included in body graph snapshots,
+but the Gear control handle itself is not serialized.
+
+\htmlonly[block]
+</div>
+\endhtmlonly
+*/
+/** \class pdg::Gear
+ * \ingroup Physics
+ * \brief A retained rotation coupling created with pdg::gear().
+ */
+/** \struct pdg::GearAttributes
+ * \ingroup Physics
+ * \brief Copied partial gear settings; see \ref gear_attributes.
+ * C++ mode values are gear_Auto, gear_Animated and gear_Physical.
+ */
+/**
+\fn Gear * pdg::gear(AnimatedBase & source, AnimatedBase & target, const GearAttributes & attributes)
+\brief Couple the rotations of two Animated endpoints.
+\param source Rotation source; must be distinct from target.
+\param target Rotation follower in animated mode; torque-exchanging endpoint in physical mode.
+\param attributes Copied settings; see \ref gear_attributes.
+\return A heap Gear owned by the caller. Use unique_ptr, or addRef/release. Unretained native endpoints must outlive the coupling.
+\note This call never advances clocks or teleports bodies. Configure outside animation/physics callbacks. Invalid or detached endpoints and unsupported modes throw.
+\par Example
+\code{.cpp}
+pdg::AnimatedBase source, target;
+pdg::GearAttributes settings;
+settings.ratio = -2;
+settings.phase = 0;
+std::unique_ptr<pdg::Gear> coupling(pdg::gear(source, target, settings));
+source.setRotation(0.25f);
+scene.addAnimated(source); scene.advance(0);
+// target.getRotation() is -0.5 radians.
+coupling->dispose();
+\endcode
+*/
+/**
+\fn GearAttributes pdg::Gear::getAttributes() const
+\brief Copy the resolved gear settings.
+
+Returns an independent settings value. The reported mode is the resolved animated/physical mode. Disposed handles throw.
+\return Copied resolved ratio, phase, maxTorque and mode.
+*/
+/**
+\fn Gear & pdg::Gear::updateAttributes(const GearAttributes & attributes)
+\brief Apply a copied partial gear patch.
+
+Unspecified fields retain their values, including the captured phase. Changing the relation rebuilds its registrations without moving either body. Invalid updates throw without replacing the previous relation.
+\param attributes See \ref gear_attributes.
+\return This Gear for chaining.
+*/
+/**
+\fn Gear & pdg::Gear::resetAttributes(const GearAttributes & attributes)
+\brief Replace gear settings and resolve defaults.
+
+Unspecified fields return to defaults. An omitted phase is captured again from the current endpoint angles. Invalid replacements leave the previous relation intact.
+\param attributes See \ref gear_attributes.
+\return This Gear for chaining.
+*/
+/**
+\fn bool pdg::Gear::isActive() const
+\brief Test whether the coupling is active.
+
+False after disposal, endpoint removal, lost helper registrations or physical constraint disconnection.
+\return Whether the coupling remains active.
+*/
+/**
+\fn std::string pdg::Gear::getError() const
+\brief Read the last coupling error.
+
+An empty string means no recorded error. Callback-time failures disable the affected animated coupling; other branches continue.
+\return The latest error text, or an empty string.
+*/
+/**
+\fn void pdg::Gear::dispose()
+\brief Release the coupling and its endpoints.
+
+Removes registered helpers or the physical constraint. Safe to call repeatedly; does not remove bodies or reset their poses. Other retained Gear handles become inactive.
+*/
+/**
+\fn pdg::Gear::Gear(AnimatedBase & source, AnimatedBase & target, const GearAttributes & attributes)
+\brief Construct a rotation coupling without advancing either endpoint.
+\param source Rotation source; distinct from target.
+\param target Rotation follower or physical endpoint.
+\param attributes Copied settings; see \ref gear_attributes.
+Existing intrusive references are retained. Unretained native endpoints must
+outlive this coupling. Invalid endpoints/settings throw before activation.
+*/
+/**
+\fn pdg::Gear::~Gear()
+\brief Remove the coupling registrations and release retained endpoints.
+Bodies and their current poses are preserved.
+*/
+/**
+\enum pdg::GearMode
+\brief Select desired rotation control or physical torque exchange.
+\var pdg::gear_Auto
+Use physical mode when both endpoints have bodies, otherwise animated mode.
+\var pdg::gear_Animated
+Control local desired rotations; physical Bone targets feed their pose controls.
+\var pdg::gear_Physical
+Couple world angles of two distinct bodies, requiring at least one dynamic body.
+*/

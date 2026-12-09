@@ -101,6 +101,10 @@ namespace pdg
             { "deserialize_str", Deserializer_Deserialize_str, kJSPropertyAttributeDontDelete },
             { "deserialize_mem", Deserializer_Deserialize_mem, kJSPropertyAttributeDontDelete },
             { "deserialize_memGetLen", Deserializer_Deserialize_memGetLen, kJSPropertyAttributeDontDelete },
+
+#ifndef PDG_NO_GUI
+            { "deserializeDrawing", Deserializer_DeserializeDrawing, kJSPropertyAttributeDontDelete },
+#endif
             { "deserialize_obj", Deserializer_Deserialize_obj, kJSPropertyAttributeDontDelete },
             { "deserialize_ref", Deserializer_Deserialize_ref, kJSPropertyAttributeDontDelete },
             { "setDataPtr", Deserializer_SetDataPtr, kJSPropertyAttributeDontDelete },
@@ -111,7 +115,7 @@ namespace pdg
         {
             JSClassDefinition definition = kJSClassDefinitionEmpty;
             definition.className = "Deserializer";
-            definition.staticFunctions = Deserializer_staticFunctions;
+            definition.staticFunctions = JSC_PublicClassFunctions("Deserializer", Deserializer_staticFunctions);
             definition.staticValues = Deserializer_staticValues;
             definition.callAsConstructor = Deserializer_new;
             jsClass = JSClassCreate(&definition);
@@ -725,6 +729,15 @@ namespace pdg
 #endif
                 camera->release(); return result;
             }
+            if(auto* rig=dynamic_cast<AnimationRig*>(obj))
+            {
+#ifdef PDG_USING_V8
+                auto result=rig->mAnimationRigScriptObj.IsEmpty()?AnimationRigWrap::NewFromCpp(isolate,rig):v8::Local<v8::Object>::New(isolate,rig->mAnimationRigScriptObj);
+#else
+                auto result=rig->mAnimationRigScriptObj?rig->mAnimationRigScriptObj:AnimationRig_newFromCpp(ctx,rig);
+#endif
+                rig->release();return result;
+            }
             if (auto* sprite = dynamic_cast<Sprite*>(obj))
             {
 #ifdef PDG_USING_V8
@@ -743,6 +756,26 @@ namespace pdg
                 auto result = troupe->mAnimatedScriptObj ? troupe->mAnimatedScriptObj : Troupe_newFromCpp(ctx,troupe);
 #endif
                 troupe->release(); return result;
+            }
+#ifndef PDG_NO_SOUND
+            if(auto* emitter=dynamic_cast<SoundEmitter*>(obj))
+            {
+#ifdef PDG_USING_V8
+                auto result=emitter->mSoundEmitterScriptObj.IsEmpty()?SoundEmitterWrap::NewFromCpp(isolate,emitter):v8::Local<v8::Object>::New(isolate,emitter->mSoundEmitterScriptObj);
+#else
+                auto result=emitter->mSoundEmitterScriptObj?emitter->mSoundEmitterScriptObj:SoundEmitter_newFromCpp(ctx,emitter);
+#endif
+                emitter->release();return result;
+            }
+#endif
+            if(auto* controller=dynamic_cast<ElementController*>(obj))
+            {
+#ifdef PDG_USING_V8
+                auto result=controller->mElementControllerScriptObj.IsEmpty()?ElementControllerWrap::NewFromCpp(isolate,controller):v8::Local<v8::Object>::New(isolate,controller->mElementControllerScriptObj);
+#else
+                auto result=controller->mElementControllerScriptObj?controller->mElementControllerScriptObj:ElementController_newFromCpp(ctx,controller);
+#endif
+                controller->release();return result;
             }
             if (auto* animated = dynamic_cast<AnimatedBase*>(obj))
             {
@@ -915,3 +948,31 @@ namespace pdg
     }
 
 }
+
+
+#ifndef PDG_NO_GUI
+namespace pdg
+{
+    JSValueRef Deserializer_DeserializeDrawing(JSContextRef ctx, JSObjectRef function, JSObjectRef thisObject, size_t argumentCount, const JSValueRef arguments[], JSValueRef* exception)
+    {
+        Deserializer* self = static_cast<Deserializer*>(JSObjectGetPrivate(thisObject));
+        ;
+        if (argumentCount != 0)
+            return JSC_ThrowArgCountException(ctx, exception, argumentCount, 0);
+        try
+        {
+            auto* drawing = self->deserializeDrawing();
+            if (!drawing) { return JSValueMakeNull(ctx); }
+            if (!drawing) return JSValueMakeNull(ctx);
+            return Drawing_newFromCpp(ctx, drawing);;
+        }
+        catch (const std::exception& error)
+        {
+            std::ostringstream excpt_;
+            excpt_ << "throw "<< "Error" << "('" << "Error: " << error.what() << "')";
+            JSEvaluateScript(ctx, JSStringCreateWithUTF8CString( excpt_.str().c_str()), NULL, 0, 1, exception);
+            return JSValueMakeNull(ctx); return JSValueMakeNull(ctx);
+        }
+    }
+}
+#endif

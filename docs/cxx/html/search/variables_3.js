@@ -1,17 +1,23 @@
 var searchData=
 [
   ['d_0',['d',['../structpdg_1_1_spatial_transform.html#a873684cefeb665f3d5e6b495de57fc0d',1,'pdg::SpatialTransform']]],
-  ['dampingratio_1',['dampingRatio',['../structpdg_1_1_animation_jiggle_joint.html#aca66f1a52d8b103e68214e487e934cc6',1,'pdg::AnimationJiggleJoint::dampingRatio'],['../structpdg_1_1_animation_jiggle.html#a742e60f891941eed4808a7ec05cb5a0d',1,'pdg::AnimationJiggle::dampingRatio'],['../structpdg_1_1_animation_physics_drive_settings.html#a742e60f891941eed4808a7ec05cb5a0d',1,'pdg::AnimationPhysicsDriveSettings::dampingRatio'],['../structpdg_1_1_physics_drive_state.html#a742e60f891941eed4808a7ec05cb5a0d',1,'pdg::PhysicsDriveState::dampingRatio']]],
+  ['dampingratio_1',['dampingRatio',['../structpdg_1_1_rig_physics_drive_settings.html#a742e60f891941eed4808a7ec05cb5a0d',1,'pdg::RigPhysicsDriveSettings::dampingRatio'],['../structpdg_1_1_physics_drive_state.html#a742e60f891941eed4808a7ec05cb5a0d',1,'pdg::PhysicsDriveState::dampingRatio']]],
   ['data_2',['data',['../classpdg_1_1_user_data.html#a735984d41155bc1032e09bece8f8d66d',1,'pdg::UserData']]],
   ['datalen_3',['dataLen',['../structpdg_1_1_net_data.html#a3c2eacec93341d28f8bc631d0a972df9',1,'pdg::NetData']]],
   ['dataptr_4',['dataPtr',['../structpdg_1_1_net_data.html#acdceed2ca086a1119208d84c4614c542',1,'pdg::NetData']]],
-  ['deltaseconds_5',['deltaSeconds',['../structpdg_1_1_animation_modifier_context.html#ac80dd97786863b86ae89ecd5b6183334',1,'pdg::AnimationModifierContext']]],
-  ['desired_6',['desired',['../structpdg_1_1_jiggle_joint_state.html#a2e80c273c42826a570507c6c1816824f',1,'pdg::JiggleJointState']]],
-  ['desiredx_7',['desiredX',['../structpdg_1_1_jiggle_result.html#a1090960df016cc0977ee961a2c832a04',1,'pdg::JiggleResult']]],
-  ['desiredy_8',['desiredY',['../structpdg_1_1_jiggle_result.html#ae59c7190c02881bb1b0c4733ef557f32',1,'pdg::JiggleResult']]],
-  ['direction_9',['direction',['../structpdg_1_1_animation_physics_drive_settings.html#a886d551d5381dc3e53f17825ffc51641',1,'pdg::AnimationPhysicsDriveSettings']]],
-  ['disabled_10',['disabled',['../structpdg_1_1_sprite_animation_physics_recovery_info.html#a4295e1a543aa3694e2987c6731c226ad',1,'pdg::SpriteAnimationPhysicsRecoveryInfo']]],
-  ['distance_11',['distance',['../structpdg_1_1_collision_query_hit.html#a79b8e036dca6911e3295a47d99f21f43',1,'pdg::CollisionQueryHit']]],
-  ['drawable_12',['drawable',['../structpdg_1_1_animation_drawing_submission.html#a68d8deb33fcfe3d6f8e11b489171c82a',1,'pdg::AnimationDrawingSubmission']]],
-  ['drawing_13',['drawing',['../structpdg_1_1_animation_drawing_submission.html#a60891326460c419d8df160d56c9ba2d2',1,'pdg::AnimationDrawingSubmission::drawing'],['../classpdg_1_1_element_ref.html#a60891326460c419d8df160d56c9ba2d2',1,'pdg::ElementRef::drawing']]]
+  ['deltaseconds_5',['deltaSeconds',['../structpdg_1_1_animation_modifier_context.html#ac80dd97786863b86ae89ecd5b6183334',1,'pdg::AnimationModifierContext::deltaSeconds'],['../structpdg_1_1_input_replay_status.html#ac80dd97786863b86ae89ecd5b6183334',1,'pdg::InputReplayStatus::deltaSeconds']]],
+  ['devices_6',['devices',['../structpdg_1_1_input_capture_options.html#acb8635d54c49bc9c2e1e7b350eac52c6',1,'pdg::InputCaptureOptions']]],
+  ['direction_7',['direction',['../structpdg_1_1_rig_physics_drive_settings.html#a886d551d5381dc3e53f17825ffc51641',1,'pdg::RigPhysicsDriveSettings']]],
+  ['disabled_8',['disabled',['../structpdg_1_1_sprite_rig_physics_recovery_info.html#a4295e1a543aa3694e2987c6731c226ad',1,'pdg::SpriteRigPhysicsRecoveryInfo']]],
+  ['displaylabel_9',['displayLabel',['../structpdg_1_1_input_sample.html#a9ed8f678b90e95fae350b169e02ea404',1,'pdg::InputSample']]],
+  ['distance_10',['distance',['../structpdg_1_1_collision_query_hit.html#a79b8e036dca6911e3295a47d99f21f43',1,'pdg::CollisionQueryHit']]],
+  ['distancegain_11',['distanceGain',['../structpdg_1_1_sound_emitter_definition.html#a04d750ca1bfa02ffe05d8375d4f77b20',1,'pdg::SoundEmitterDefinition']]],
+  ['doppler_12',['doppler',['../structpdg_1_1_sound_emitter_definition.html#a3a620fc976b3644e72335ec239fed902',1,'pdg::SoundEmitterDefinition']]],
+  ['doppleroctaves_13',['dopplerOctaves',['../structpdg_1_1_sound_spatial_result.html#a0c80021f6243aabd6910228d4cfb22f0',1,'pdg::SoundSpatialResult']]],
+  ['dopplerstrength_14',['dopplerStrength',['../structpdg_1_1_sound_spatial_profile.html#a705fc2581c1602691ca6fdf851bded99',1,'pdg::SoundSpatialProfile']]],
+  ['down_15',['down',['../structpdg_1_1_input_binding.html#aa114a5a6a3667e0eed738dd8d8ed0dde',1,'pdg::InputBinding::down'],['../structpdg_1_1_input_sample.html#ac30355235d44e8f7b0a538a510bcbbeb',1,'pdg::InputSample::down']]],
+  ['drawable_16',['drawable',['../structpdg_1_1_animation_drawing_submission.html#a68d8deb33fcfe3d6f8e11b489171c82a',1,'pdg::AnimationDrawingSubmission']]],
+  ['drawcallback_17',['drawCallback',['../classpdg_1_1_tile_grid.html#abe8e589243740b97b90f21781e9a041a',1,'pdg::TileGrid']]],
+  ['drawing_18',['drawing',['../structpdg_1_1_animation_drawing_submission.html#a60891326460c419d8df160d56c9ba2d2',1,'pdg::AnimationDrawingSubmission::drawing'],['../classpdg_1_1_element_ref.html#a60891326460c419d8df160d56c9ba2d2',1,'pdg::ElementRef::drawing'],['../structpdg_1_1_part_drawing_update.html#a60891326460c419d8df160d56c9ba2d2',1,'pdg::PartDrawingUpdate::drawing'],['../classpdg_1_1_tile_grid.html#aeefb08c4a72afbd9bd8a888996f1e426',1,'pdg::TileGrid::drawing']]],
+  ['drawncells_19',['drawnCells',['../classpdg_1_1_tile_grid.html#a07d13578fbb6ec18ff72ef3ea26c4add',1,'pdg::TileGrid']]]
 ];

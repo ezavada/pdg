@@ -1,0 +1,1 @@
+{"name":"pdg-tilegrid-kit","private":true,"scripts":{"build":"node ../../tools/typescript/node_modules/typescript/bin/tsc -p tsconfig.json","test":"npm run build && node test/transitions.cjs","templates":"npm run build && node tools/templates.cjs"}}

@@ -90,7 +90,7 @@ void physicsGraphSnapshots() {
         int contacts=0;copiedBall->collider.setContactHandler([&](const ColliderContact&){++contacts;});
         for(int i=0;i<100;++i) {
 #ifdef PDG_USE_CHIPMUNK_PHYSICS
-            SpriteManager::getSingletonInstance()->stepAnimationPhysics(10);
+            SpriteManager::getSingletonInstance()->stepRigPhysics(10);
 #endif
             copy->animateLayer(10);
         }

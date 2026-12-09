@@ -1,9 +1,12 @@
 var searchData=
 [
-  ['effects_0',['Particle effects',['../_particle_effects.html',1,'']]],
-  ['effects_20and_20split_20screen_1',['Camera following, effects and split-screen',['../camera_controllers.html',1,'']]],
-  ['engine_20pdg_2',['Pixel Dust Game Engine (PDG)',['../index.html',1,'']]],
-  ['events_3',['Animation events',['../group___animation.html#animation_events',1,'']]],
-  ['explicit_20part_20chain_20ik_4',['Explicit Part-chain IK',['../classpdg_1_1_part.html#part_ik',1,'']]],
-  ['explore_5',['Build and explore',['../index.html#cxx_examples',1,'']]]
+  ['decisions_20and_20future_20work_0',['Reference catalog decisions and future work',['../kit_planets.html#autotoc_md12',1,'']]],
+  ['deprecated_20list_1',['Deprecated List',['../deprecated.html',1,'']]],
+  ['descent_20ik_2',['Cyclic coordinate descent IK',['../ik_ccd_solver.html',1,'']]],
+  ['detail_3',['Historical London street detail',['../kit_mapview_assets.html#autotoc_md36',1,'']]],
+  ['dimensions_4',['Sphere texture dimensions',['../kit_planets.html#autotoc_md14',1,'']]],
+  ['drawing_20and_20geographic_20registration_5',['Drawing and geographic registration',['../kit_map_reader.html#autotoc_md43',1,'']]],
+  ['drawing_20element_20animation_20and_20polygon_20morphing_6',['Drawing element animation and polygon morphing',['../drawing_element_animator.html',1,'']]],
+  ['drawing_20integration_7',['Language and Drawing integration',['../classpdg_1_1_animated_attributes.html#animated_attributes_types',1,'']]],
+  ['dust_20game_20engine_20pdg_8',['Pixel Dust Game Engine (PDG)',['../index.html',1,'']]]
 ];

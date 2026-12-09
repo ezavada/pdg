@@ -1,0 +1,10 @@
+.TH "ik_ccd_solver" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+ik_ccd_solver \- Cyclic coordinate descent IK 
+.PP
+solverCCDIK is an optional builtin solver accepted by Sprite::createIK() alongside solverFABRIK\&. FABRIK remains the default\&. CCD rotates joints from the tip toward the root, applying the input local angle limits on each coordinate update\&. It preserves translations, scales and endpoint rotation\&. tolerance and maxIterations bound solving; unreachable or constrained targets can finish with a residual error\&. bendDirection biases a straight chain's escape seed, rather than imposing a permanent joint constraint\&. Use angle limits to enforce a bend branch\&.
+
+.PP
+Both builtin solvers use the same controller ownership, target spaces, live limits, influence, diagnostics and runtime bindings\&. Registered CCD controllers preserve solver identity in snapshots\&. Older FABRIK snapshots restore with their original solver\&. Arbitrary callback solvers keep their existing runtime-only snapshot restriction\&. 

@@ -1,0 +1,78 @@
+/**
+\fn pdg::Joint::updateAttributes(JointAttributes attributes)
+\brief Apply an atomic partial tuning patch.
+
+Unspecified settings remain unchanged. Geometry and path structure cannot be changed by a patch; use resetAttributes().
+Edits during a physical solve throw. The definition is copied.
+\param attributes Partial tuning patch.
+\return This joint for chaining.
+*/
+/**
+\fn pdg::Joint::resetAttributes(JointAttributes attributes)
+\brief Replace the connection definition and resolve omitted settings to defaults.
+
+May change anchors, slots and path structure. Coordinates and velocities with matching IDs are preserved, with coordinates clamped to new limits. Ratchet history is preserved only when its settings match. Remove custom coordinate responses before removing their coordinates. Bodies are not teleported.
+Edits during a physical solve throw. The definition is copied.
+\param attributes Complete replacement definition.
+\return This joint for chaining.
+*/
+/**
+\fn pdg::JointAttributes::setAngleLimits(number minimum, number maximum)
+\brief Set limits for the primary angular pivot.
+
+The primary pivot is the first pivot added to the path: the only pivot on a
+hinge or arm, or pivotA on a swivel preset. An empty tuning patch selects the
+destination joint's primary pivot when applied. Applying angle tuning to a path
+without a pivot throws. Limits use radians relative to that pivot's reference angle.
+Configure additional pivots through addPivot() motion attributes, or update them
+with setSegmentAttributes().
+
+\param minimum Finite lower bound in clockwise radians.
+\param maximum Finite upper bound, at least minimum.
+\return This attributes value for chaining.
+*/
+/**
+\page control_attribute_updates Updating and replacing control attributes
+
+Button, Checkbox, RadioButton and Scrollbar expose the same attribute operations:
+
+| Method | Behavior |
+|---|---|
+| `updateAttributes(attributes)` | Copy and merge supplied ControlAttributes fields; unspecified fields retain their values. |
+| `resetAttributes(attributes)` | Replace overrides starting from built-in control defaults; previous local overrides and theme settings are discarded. |
+| `getAttributes()` | Read the control's current attributes. |
+
+Both update/reset methods accept ControlAttributes. Native methods return void.
+JavaScript resetAttributes returns the control; updateAttributes returns undefined.
+Neither method changes the control identity, position, selection or text.
+Drawing elements separately support resetAttributes only; they do not merge patches.
+*/
+
+/**
+\fn pdg::JointAttributes::clearAngleLimits()
+\brief Release both angular bounds on the primary pivot.
+
+The primary pivot is the first pivot in the path. An empty patch selects the
+destination joint's primary pivot when applied. Paths without a pivot reject the
+patch. Other pivots and all other tuning are preserved.
+
+\return This attributes value for chaining.
+*/
+/**
+\fn pdg::JointAttributes::getMinimumAngle()
+\brief Read the lower angular bound on the primary pivot.
+The primary pivot is the first pivot in the path.
+\return The lower bound in radians, negative infinity after clearing, or unspecified if no bound was supplied.
+*/
+/**
+\fn pdg::JointAttributes::getMaximumAngle()
+\brief Read the upper angular bound on the primary pivot.
+The primary pivot is the first pivot in the path.
+\return The upper bound in radians, positive infinity after clearing, or unspecified if no bound was supplied.
+*/
+/**
+\fn pdg::JointAttributes::getAngleLimitsEnabled()
+\brief Read whether the primary angular pivot has a finite bound.
+The primary pivot is the first pivot in the path.
+\return True if either bound is finite, false if both are unbounded, or unspecified if neither bound was supplied.
+*/

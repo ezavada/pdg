@@ -8,9 +8,9 @@ build/darwin/arm64/pdg/src/pdg-rig-perf
 ```
 
 Requires Spriter and Chipmunk. Links the optimized native engine and opens no
-window. Each rig is the wheel demo's 16 physical Parts plus a Kinematic axle and
-the coordinating Sprite body. Thirty internal constraints and one axle pivot
-connect each assembly. A sustained 30 N m torque powers each wheel against gravity.
+window. Each rig uses the arm fixture’s three generated physical Parts, shared incoming
+joints, a Kinematic axle and the coordinating Sprite body. A sustained torque
+powers the root segment against gravity.
 Collision masks exclude contacts, isolating articulated control and joint costs.
 
 CSV reports total setup time, mean/p95 wall time per 10 ms simulation interval,

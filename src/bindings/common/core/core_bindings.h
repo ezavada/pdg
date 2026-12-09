@@ -72,6 +72,7 @@ SINGLETON_CLASS(LogManager)
 DECL_END
 
 SINGLETON_CLASS(EventManager)
+  METHOD(EventManager, InputCommand)
   EMITTER_METHODS(EventManager)
   METHOD(EventManager, IsKeyDown)
   METHOD(EventManager, IsRawKeyDown)

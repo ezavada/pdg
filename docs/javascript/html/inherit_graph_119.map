@@ -1,3 +1,7 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$group___structured_data_types.html#structpdg_1_1_part_jiggle_kick" title="PartJiggleKick." alt="" coords="5,5,111,31"/>
+<area shape="rect" id="Node000000" href="$classpdg_1_1_joint_motion_attributes.html" title=" " alt="" coords="5,31,150,56"/>
+<area shape="rect" id="Node000001" href="$classpdg_1_1_pivot_motion_attributes.html" title=" " alt="" coords="198,5,344,31"/>
+<area shape="poly" id="edge32_Node000000_Node000001" title=" " alt="" coords="164,29,200,27,195,28,165,35"/>
+<area shape="rect" id="Node000002" href="$classpdg_1_1_slide_attributes.html" title=" " alt="" coords="218,55,324,80"/>
+<area shape="poly" id="edge33_Node000000_Node000002" title=" " alt="" coords="165,52,220,61,215,61,165,57"/>
 </map>

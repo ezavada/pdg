@@ -1,9 +1,15 @@
 namespace pdg { /**
 
-\fn pdg::Port::startTrackingMouse
+\fn pdg::Port::startTrackingMouse(Rect rect)
+\brief Reserved rectangular mouse-tracking API; currently returns zero.
 
-\brief NOT IMPLEMENTED
+No tracking region is registered and no enter or leave events are generated for
+this rectangle. Sprite hover handlers work independently of this API.
 
-\todo NOT IMPLEMENTED
+\param rect Requested tracking rectangle in port coordinates.
+\return Zero; no valid tracking reference is created.
+\todo Implement rectangular mouse tracking and return usable tracking references.
+\see Sprite.onMouseEnter()
+\see stopTrackingMouse()
 
 **/ }

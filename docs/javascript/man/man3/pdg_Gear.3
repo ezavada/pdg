@@ -1,0 +1,124 @@
+.TH "Gear" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+Gear \- A retained rotation coupling created with \fBpdg::gear()\fP\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBdispose\fP ()"
+.br
+.RI "Release the coupling and its endpoints\&. "
+.ti -1c
+.RI "\fBGearAttributes\fP \fBgetAttributes\fP ()"
+.br
+.RI "Copy the resolved gear settings\&. "
+.ti -1c
+.RI "string \fBgetError\fP ()"
+.br
+.RI "Read the last coupling error\&. "
+.ti -1c
+.RI "boolean \fBisActive\fP ()"
+.br
+.RI "Test whether the coupling is active\&. "
+.ti -1c
+.RI "\fBGear\fP \fBresetAttributes\fP (\fBGearAttributes\fP attributes)"
+.br
+.RI "Replace gear settings and resolve defaults\&. "
+.ti -1c
+.RI "\fBGear\fP \fBupdateAttributes\fP (\fBGearAttributes\fP attributes)"
+.br
+.RI "Apply a copied partial gear patch\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+A retained rotation coupling created with \fBpdg::gear()\fP\&. 
+.SH "Member Function Documentation"
+.PP 
+.SS "dispose ()"
+
+.PP
+Release the coupling and its endpoints\&. Removes registered helpers or the physical constraint\&. Safe to call repeatedly; does not remove bodies or reset their poses\&. Other retained \fBGear\fP handles become inactive\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Undefined\&. 
+.RE
+.PP
+
+.SS "\fBGearAttributes\fP getAttributes ()"
+
+.PP
+Copy the resolved gear settings\&. Returns an independent settings value\&. The reported mode is the resolved animated/physical mode\&. Disposed handles throw\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Copied resolved ratio, phase, maxTorque and mode\&. 
+.RE
+.PP
+
+.SS "string getError ()"
+
+.PP
+Read the last coupling error\&. An empty string means no recorded error\&. Callback-time failures disable the affected animated coupling; other branches continue\&. 
+.PP
+\fBReturns\fP
+.RS 4
+The latest error text, or an empty string\&. 
+.RE
+.PP
+
+.SS "boolean isActive ()"
+
+.PP
+Test whether the coupling is active\&. False after disposal, endpoint removal, lost helper registrations or physical constraint disconnection\&. 
+.PP
+\fBReturns\fP
+.RS 4
+Whether the coupling remains active\&. 
+.RE
+.PP
+
+.SS "\fBGear\fP resetAttributes (\fBGearAttributes\fP attributes)"
+
+.PP
+Replace gear settings and resolve defaults\&. Unspecified fields return to defaults\&. An omitted phase is captured again from the current endpoint angles\&. Invalid replacements leave the previous relation intact\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIattributes\fP See \fBgear_attributes\fP\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBGear\fP for chaining\&. 
+.RE
+.PP
+
+.SS "\fBGear\fP updateAttributes (\fBGearAttributes\fP attributes)"
+
+.PP
+Apply a copied partial gear patch\&. Unspecified fields retain their values, including the captured phase\&. Changing the relation rebuilds its registrations without moving either body\&. Invalid updates throw without replacing the previous relation\&. 
+.PP
+\fBParameters\fP
+.RS 4
+\fIattributes\fP See \fBgear_attributes\fP\&. 
+.RE
+.PP
+\fBReturns\fP
+.RS 4
+This \fBGear\fP for chaining\&. 
+.RE
+.PP
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

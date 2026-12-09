@@ -1,0 +1,1507 @@
+.TH "ElementController" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+ElementController
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.PP
+Inherits \fBAnimatedAttributes\fP, and \fBAttributes\fP\&.
+.SS "Public Member Functions"
+
+.in +1c
+.ti -1c
+.RI "\fBElementController\fP \fBchangeAmbientLight\fP (\fBColor\fP target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeAmbientLight\fP (number targetRGBA, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeAmbientLight\fP (string targetColorName, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillColor\fP (\fBColor\fP target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillColor\fP (number targetRGBA, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillColor\fP (string targetColorName, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillGradient\fP (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, \fBColor\fP endColor, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillGradient\fP (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, number endRGBA, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillGradient\fP (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, string endColorName, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillGradient\fP (\fBPoint\fP start, number startRGBA, \fBPoint\fP end, \fBColor\fP endColor, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillGradient\fP (\fBPoint\fP start, number startRGBA, \fBPoint\fP end, number endRGBA, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillGradient\fP (\fBPoint\fP start, number startRGBA, \fBPoint\fP end, string endColorName, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillGradient\fP (\fBPoint\fP start, string startColorName, \fBPoint\fP end, \fBColor\fP endColor, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillGradient\fP (\fBPoint\fP start, string startColorName, \fBPoint\fP end, number endRGBA, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillGradient\fP (\fBPoint\fP start, string startColorName, \fBPoint\fP end, string endColorName, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillOpacity\fP (number target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillRadialGradient\fP (\fBPoint\fP center, \fBColor\fP centerColor, number radius, \fBColor\fP endColor, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillRadialGradient\fP (\fBPoint\fP center, \fBColor\fP centerColor, number radius, number endRGBA, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillRadialGradient\fP (\fBPoint\fP center, \fBColor\fP centerColor, number radius, string endColorName, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillRadialGradient\fP (\fBPoint\fP center, number centerRGBA, number radius, \fBColor\fP endColor, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillRadialGradient\fP (\fBPoint\fP center, number centerRGBA, number radius, number endRGBA, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillRadialGradient\fP (\fBPoint\fP center, number centerRGBA, number radius, string endColorName, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillRadialGradient\fP (\fBPoint\fP center, string centerColorName, number radius, \fBColor\fP endColor, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillRadialGradient\fP (\fBPoint\fP center, string centerColorName, number radius, number endRGBA, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFillRadialGradient\fP (\fBPoint\fP center, string centerColorName, number radius, string endColorName, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeFrames\fP (int first, int last, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeLightOffset\fP (\fBOffset\fP target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeLineColor\fP (\fBColor\fP target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeLineColor\fP (number targetRGBA, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeLineColor\fP (string targetColorName, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeLineOpacity\fP (number target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeLineThickness\fP (number target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangePolarOffset\fP (\fBOffset\fP target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeRoundedCorners\fP (number target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeSkew\fP (number x, number y, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeSphereRotation\fP (number radians, number seconds, int easing=\fBlinearTween\fP, int direction=\fBrotationDirection_AsSpecified\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeSubsection\fP (\fBRect\fP target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeTextSize\fP (number target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBchangeTransform\fP (array number matrix, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBPolygon\fP \fBgetPolygon\fP ()"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBmorph\fP (\fBPolygon\fP target, number seconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.ti -1c
+.RI "\fBElementController\fP \fBsetPolygon\fP (\fBPolygon\fP polygon)"
+.br
+.in -1c
+
+Public Member Functions inherited from \fBAnimatedAttributes\fP
+.in +1c
+.ti -1c
+.RI "\fBAnimatedAttributes\fP (\fBAttributes\fP initial=undefined)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeAmbientLight\fP (\fBColor\fP target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate ambient light color\&. "
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeAmbientLight\fP (number targetRGBA, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeAmbientLight\fP (string targetColorName, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillColor\fP (\fBColor\fP target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate solid fill color\&. "
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillColor\fP (number targetRGBA, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillColor\fP (string targetColorName, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillGradient\fP (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, \fBColor\fP endColor, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate a linear fill gradient\&. "
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillGradient\fP (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, number endRGBA, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillGradient\fP (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, string endColorName, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillGradient\fP (\fBPoint\fP start, number startRGBA, \fBPoint\fP end, \fBColor\fP endColor, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillGradient\fP (\fBPoint\fP start, number startRGBA, \fBPoint\fP end, number endRGBA, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillGradient\fP (\fBPoint\fP start, number startRGBA, \fBPoint\fP end, string endColorName, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillGradient\fP (\fBPoint\fP start, string startColorName, \fBPoint\fP end, \fBColor\fP endColor, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillGradient\fP (\fBPoint\fP start, string startColorName, \fBPoint\fP end, number endRGBA, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillGradient\fP (\fBPoint\fP start, string startColorName, \fBPoint\fP end, string endColorName, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillOpacity\fP (number target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate fill opacity\&. "
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillRadialGradient\fP (\fBPoint\fP center, \fBColor\fP centerColor, number radius, \fBColor\fP endColor, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate a radial fill gradient\&. "
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillRadialGradient\fP (\fBPoint\fP center, \fBColor\fP centerColor, number radius, number endRGBA, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillRadialGradient\fP (\fBPoint\fP center, \fBColor\fP centerColor, number radius, string endColorName, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillRadialGradient\fP (\fBPoint\fP center, number centerRGBA, number radius, \fBColor\fP endColor, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillRadialGradient\fP (\fBPoint\fP center, number centerRGBA, number radius, number endRGBA, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillRadialGradient\fP (\fBPoint\fP center, number centerRGBA, number radius, string endColorName, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillRadialGradient\fP (\fBPoint\fP center, string centerColorName, number radius, \fBColor\fP endColor, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillRadialGradient\fP (\fBPoint\fP center, string centerColorName, number radius, number endRGBA, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFillRadialGradient\fP (\fBPoint\fP center, string centerColorName, number radius, string endColorName, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeFrames\fP (int first, int last, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate an inclusive sequence of image frames\&. "
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeLightOffset\fP (\fBOffset\fP target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate sphere light offset\&. "
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeLineColor\fP (\fBColor\fP target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate stroke color\&. "
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeLineColor\fP (number targetRGBA, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeLineColor\fP (string targetColorName, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeLineOpacity\fP (number target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate stroke opacity\&. "
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeLineThickness\fP (number target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate stroke thickness\&. "
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangePolarOffset\fP (\fBOffset\fP target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate sphere polar offset\&. "
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeRoundedCorners\fP (number target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate corner radius\&. "
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeSkew\fP (number x, number y, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate a relative shear\&. "
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeSphereRotation\fP (number radians, number seconds, int easing=\fBlinearTween\fP, int direction=\fBrotationDirection_AsSpecified\fP)"
+.br
+.RI "Animate spherical-image rotation\&. "
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeSubsection\fP (\fBRect\fP target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate image subsection\&. "
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeTextSize\fP (number target, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate text size\&. "
+.ti -1c
+.RI "\fBAnimatedAttributes\fP \fBchangeTransform\fP (array number matrix, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate a replacement affine matrix\&. "
+.in -1c
+
+Public Member Functions inherited from \fBAnimated\fP
+.in +1c
+.ti -1c
+.RI "\fBAnimated\fP ()"
+.br
+.ti -1c
+.RI "\fBAnimated\fP \fBaddAnimationHelper\fP (\fBIAnimationHelper\fP helper)"
+.br
+.RI "Register a callback after the object's normal animation step\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBandAlso\fP ()"
+.br
+.RI "Join the following operand to the preceding parallel chain\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBandThen\fP ()"
+.br
+.RI "Start the next timed operation after the most recently scheduled operation finishes\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBanimateValueBy\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Tween a registered property by a relative numeric amount\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBanimateValueTo\fP (string name, number value, number seconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Tween a registered property to an absolute numeric value\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBbatch\fP ()"
+.br
+.RI "Open an anonymous animation block\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBcancelSchedule\fP ()"
+.br
+.RI "Discard scheduled animations and pending sequencing\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBchangeCenterOffsetBy\fP (number x, number y, number durationSeconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Animate the rotation-center offset by a delta\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBchangeCenterOffsetBy\fP (\fBOffset\fP value, number durationSeconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Animate the rotation-center offset by a delta\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBchangeCenterOffsetTo\fP (number x, number y, number durationSeconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Animate the rotation-center offset to a target\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBchangeCenterOffsetTo\fP (\fBOffset\fP value, number durationSeconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Animate the rotation-center offset to a target\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBchangeGrowingBy\fP (number amountPerSecond, number durationSeconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate the growing rate by an additive delta\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBchangeGrowingTo\fP (number amountPerSecond, number durationSeconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate the growing rate to a target\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBchangeMovementBy\fP (number xPerSecond, number yPerSecond, number durationSeconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate the movement rate by an additive delta\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBchangeMovementBy\fP (\fBVector\fP value, number durationSeconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate the movement rate by an additive delta\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBchangeMovementTo\fP (number xPerSecond, number yPerSecond, number durationSeconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate the movement rate to a target\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBchangeMovementTo\fP (\fBVector\fP value, number durationSeconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate the movement rate to a target\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBchangeScaleBy\fP (number x, number y, number durationSeconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Animate independent scale by additive deltas\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBchangeScaleTo\fP (number x, number y, number durationSeconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Animate independent scale to a target\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBchangeSpinBy\fP (number radiansPerSecond, number durationSeconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate the spin rate by an additive delta\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBchangeSpinTo\fP (number radiansPerSecond, number durationSeconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate the spin rate to a target\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBchangeStretchingBy\fP (number widthPerSecond, number heightPerSecond, number durationSeconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate the stretching rate by an additive delta\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBchangeStretchingTo\fP (number widthPerSecond, number heightPerSecond, number durationSeconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Animate the stretching rate to a target\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBclearAnimationHelpers\fP ()"
+.br
+.RI "Retire all helpers on this object\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBdiminish\fP (number factor, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Reduce the preceding block amplitude around its baseline\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBendBatch\fP ()"
+.br
+.RI "Close and select the innermost anonymous block\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBendOtherwise\fP ()"
+.br
+.RI "Close a conditional with an alternative\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBendSeries\fP ()"
+.br
+.RI "Close and select the innermost series\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBendWhen\fP ()"
+.br
+.RI "Close a conditional without an alternative\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBflipX\fP ()"
+.br
+.RI "Toggle the x reflection flag immediately\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBflipY\fP ()"
+.br
+.RI "Toggle the y reflection flag immediately\&. "
+.ti -1c
+.RI "\fBRect\fP \fBgetBoundingBox\fP ()"
+.br
+.RI "Read axis-aligned logical bounds\&. "
+.ti -1c
+.RI "\fBOffset\fP \fBgetCenterOffset\fP ()"
+.br
+.RI "Read the rotation-center offset\&. "
+.ti -1c
+.RI "\fBSoundEmitter\fP \fBgetDrawingSoundEmitter\fP (string name, uint occurrence=0)"
+.br
+.ti -1c
+.RI "number \fBgetHeight\fP ()"
+.br
+.RI "Read logical height\&. "
+.ti -1c
+.RI "\fBPoint\fP \fBgetLocation\fP ()"
+.br
+.RI "Read the location in the container coordinate system\&. "
+.ti -1c
+.RI "\fBOffset\fP \fBgetMovement\fP ()"
+.br
+.RI "Read the programmed movement rate\&. "
+.ti -1c
+.RI "\fBRotatedRect\fP \fBgetRotatedBounds\fP ()"
+.br
+.RI "Read rotated logical bounds\&. "
+.ti -1c
+.RI "number \fBgetRotation\fP ()"
+.br
+.RI "Read the current rotation in radians\&. "
+.ti -1c
+.RI "\fBOffset\fP \fBgetScale\fP ()"
+.br
+.RI "Read independent transform scale\&. "
+.ti -1c
+.RI "\fBOffset\fP \fBgetSize\fP ()"
+.br
+.RI "Read logical width and height\&. "
+.ti -1c
+.RI "number \fBgetSpin\fP ()"
+.br
+.RI "Read the programmed angular rate\&. "
+.ti -1c
+.RI "\fBOffset\fP \fBgetStretching\fP ()"
+.br
+.RI "Read logical width and height change rates\&. "
+.ti -1c
+.RI "number \fBgetWidth\fP ()"
+.br
+.RI "Read logical width\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBgrow\fP (number factor, number durationSeconds=0, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Multiply logical width and height by one factor\&. "
+.ti -1c
+.RI "boolean \fBhasScheduledAnimations\fP ()"
+.br
+.RI "Test whether animations are running or queued\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBincrease\fP (number factor, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Increase the preceding block amplitude around its baseline\&. "
+.ti -1c
+.RI "boolean \fBisFlippedX\fP ()"
+.br
+.RI "Read the x reflection flag\&. "
+.ti -1c
+.RI "boolean \fBisFlippedY\fP ()"
+.br
+.RI "Read the y reflection flag\&. "
+.ti -1c
+.RI "boolean \fBisSchedulePaused\fP ()"
+.br
+.RI "Test whether scheduled animation advancement is paused\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBjumpToMark\fP (string name, boolean restoreState=true)"
+.br
+.RI "Continue execution at the operation following a mark\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBmark\fP (string name, boolean saveState=true)"
+.br
+.RI "Create a named script location and optionally save state on arrival\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBmoveBy\fP (number x, number y, number durationSeconds=0, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Move by an offset\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBmoveBy\fP (\fBOffset\fP value, number durationSeconds=0, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Move by an offset\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBmoveTo\fP (number x, number y, number durationSeconds=0, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Move to a location\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBmoveTo\fP (\fBPoint\fP value, number durationSeconds=0, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Move to a location\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBon\fP (string event, function handler)"
+.br
+.RI "Observe a selected animation block's lifecycle\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBonFinished\fP (function handler)"
+.br
+.RI "Observe finished events on the selected animation block\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBonMark\fP (function handler)"
+.br
+.RI "Observe mark events on the selected animation block\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBonRepeat\fP (function handler)"
+.br
+.RI "Observe repeat events on the selected animation block\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBonScriptFinished\fP (function handler)"
+.br
+.RI "Observe scriptFinished events on the selected animation block\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBonStarted\fP (function handler)"
+.br
+.RI "Observe started events on the selected animation block\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBonUntilFired\fP (function handler)"
+.br
+.RI "Observe untilFired events on the selected animation block\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBonYoyo\fP (function handler)"
+.br
+.RI "Observe yoyo events on the selected animation block\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBotherwise\fP ()"
+.br
+.RI "Open the alternative of the innermost conditional\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBpauseIt\fP ()"
+.br
+.RI "Pause the most recently selected animation element\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBpauseSchedule\fP ()"
+.br
+.RI "Pause scheduled animations and their delays\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBplayScript\fP (string name)"
+.br
+.RI "Instantiate a named animation script on this target\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, function getter, function setter)"
+.br
+.RI "Bind a named numeric property to synchronous accessors\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBregisterAnimatedValue\fP (string name, object object, string property)"
+.br
+.RI "Bind a named numeric property on an application object\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBremoveAnimationHelper\fP (\fBIAnimationHelper\fP helper)"
+.br
+.RI "Retire a specific animation helper\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBrepeat\fP ()"
+.br
+.ti -1c
+.RI "\fBAnimated\fP \fBrepeat\fP (int additionalExecutions)"
+.br
+.RI "Repeat the preceding block\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBresizeBy\fP (number deltaWidth, number deltaHeight, number durationSeconds=0, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Change logical size by additive deltas\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBresizeTo\fP (number width, number height, number durationSeconds, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Animate logical size to a target\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBrestartIt\fP ()"
+.br
+.RI "Restart the most recently selected animation element from its baseline\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBresumeIt\fP ()"
+.br
+.RI "Resume the most recently selected paused animation element\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBresumeSchedule\fP ()"
+.br
+.RI "Resume scheduled animations and their delays\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBrotateBy\fP (number radians, number durationSeconds=0, int easing=\fBeaseInOutQuad\fP, int direction=\fBrotationDirection_AsSpecified\fP)"
+.br
+.RI "Rotate through a relative angle\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBrotateTo\fP (number radians, number durationSeconds=0, int easing=\fBeaseInOutQuad\fP, int direction=\fBrotationDirection_AsSpecified\fP)"
+.br
+.RI "Rotate to an absolute angle\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBseries\fP ()"
+.br
+.RI "Open a block whose successive operands wait for completion\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBsetCenterOffset\fP (\fBOffset\fP offset)"
+.br
+.RI "Set the rotation-center offset immediately\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBsetFlipX\fP (boolean flip)"
+.br
+.RI "Set the x reflection flag immediately\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBsetFlipY\fP (boolean flip)"
+.br
+.RI "Set the y reflection flag immediately\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBsetGrowing\fP (number value)"
+.br
+.RI "Set equal constant growth rates immediately\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBsetHeight\fP (number value)"
+.br
+.RI "Set logical height immediately\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBsetLocation\fP (number x, number y)"
+.br
+.RI "Set the location immediately\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBsetLocation\fP (\fBPoint\fP value)"
+.br
+.RI "Set the location immediately\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBsetMovement\fP (number xPerSecond, number yPerSecond)"
+.br
+.RI "Set a constant programmed movement rate immediately\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBsetMovement\fP (\fBVector\fP value)"
+.br
+.RI "Set a constant programmed movement rate immediately\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBsetRotation\fP (number value)"
+.br
+.RI "Set rotation immediately\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBsetScale\fP (number x, number y=x)"
+.br
+.RI "Set independent transform scale immediately\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBsetSize\fP (number width, number height)"
+.br
+.RI "Set logical width and height immediately\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBsetSize\fP (\fBOffset\fP value)"
+.br
+.RI "Set logical width and height immediately\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBsetSpin\fP (number value)"
+.br
+.RI "Set a constant programmed angular rate immediately\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBsetStretching\fP (number widthPerSecond, number heightPerSecond)"
+.br
+.RI "Set independent constant growth rates immediately\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBsetWidth\fP (number value)"
+.br
+.RI "Set logical width immediately\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBslowDown\fP (number factor, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Divide the preceding block playback rate\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBspeedUp\fP (number factor, number seconds, int easing=\fBlinearTween\fP)"
+.br
+.RI "Increase the preceding block playback rate\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBstagger\fP (number intervalSeconds, \fBStaggerOptions\fP options=undefined)"
+.br
+.RI "\fBOffset\fP the selected block's start across successive \fBTroupe\fP members\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBstopGrowing\fP ()"
+.br
+.RI "Stop all programmed changes to logical size\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBstopIt\fP ()"
+.br
+.RI "Stop the most recently selected animation element\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBstopMovement\fP ()"
+.br
+.RI "Stop all programmed changes to position\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBstopSpinning\fP ()"
+.br
+.RI "Stop all programmed changes to rotation\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBstopStretching\fP ()"
+.br
+.RI "Stop all programmed changes to logical size\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBstretch\fP (number widthFactor, number heightFactor, number durationSeconds=0, int easing=\fBeaseInOutQuad\fP)"
+.br
+.RI "Multiply logical width and height by independent factors\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBtriggerEvent\fP (string name)"
+.br
+.RI "Emit a custom named animation event or record an event step\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBunregisterAnimatedValue\fP (string name)"
+.br
+.RI "Release a runtime property binding while the schedule is empty\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBuntil\fP (function evaluator)"
+.br
+.RI "Finish the preceding block when its evaluator returns true\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBwait\fP (number durationSeconds)"
+.br
+.RI "Delay the next timed animation request\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBwhen\fP (function evaluator)"
+.br
+.RI "Open a conditional animation branch\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fByoyo\fP ()"
+.br
+.RI "Play the preceding trajectory forward and back\&. "
+.in -1c
+
+Public Member Functions inherited from \fBAttributes\fP
+.in +1c
+.ti -1c
+.RI "\fBAttributes\fP ()"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBambientLight\fP (\fBColor\fP color)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBambientLight\fP (number rgba)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBambientLight\fP (string colorName)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBblendMode\fP (int blendMode)"
+.br
+.RI "sets the blend mode for rendering operations "
+.ti -1c
+.RI "\fBAttributes\fP \fBclipOverflow\fP (boolean clip)"
+.br
+.RI "Confine drawing overflow to the operation's bounds\&. "
+.ti -1c
+.RI "\fBAttributes\fP \fBfillColor\fP (\fBColor\fP color)"
+.br
+.RI "sets the fill color for shapes and drawings "
+.ti -1c
+.RI "\fBAttributes\fP \fBfillColor\fP (number rgba)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBfillColor\fP (string colorName)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBfillGradient\fP (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, \fBColor\fP endColor)"
+.br
+.RI "sets a linear gradient fill from start point to end point "
+.ti -1c
+.RI "\fBAttributes\fP \fBfillGradient\fP (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, number endRGBA)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBfillGradient\fP (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, string endColorName)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBfillGradient\fP (\fBPoint\fP start, number startRGBA, \fBPoint\fP end, \fBColor\fP endColor)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBfillGradient\fP (\fBPoint\fP start, number startRGBA, \fBPoint\fP end, number endRGBA)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBfillGradient\fP (\fBPoint\fP start, number startRGBA, \fBPoint\fP end, string endColorName)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBfillGradient\fP (\fBPoint\fP start, string startColorName, \fBPoint\fP end, \fBColor\fP endColor)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBfillGradient\fP (\fBPoint\fP start, string startColorName, \fBPoint\fP end, number endRGBA)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBfillGradient\fP (\fBPoint\fP start, string startColorName, \fBPoint\fP end, string endColorName)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBfillOpacity\fP (number float opacity)"
+.br
+.RI "sets the opacity for fill operations (0\&.0 to 1\&.0) "
+.ti -1c
+.RI "\fBAttributes\fP \fBfillRadialGradient\fP (\fBPoint\fP center, \fBColor\fP centerColor, number float radius, \fBColor\fP endColor)"
+.br
+.RI "Create a radial gradient fill from center point to outer radius\&. "
+.ti -1c
+.RI "\fBAttributes\fP \fBfillRadialGradient\fP (\fBPoint\fP center, \fBColor\fP centerColor, number float radius, number endRGBA)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBfillRadialGradient\fP (\fBPoint\fP center, \fBColor\fP centerColor, number float radius, string endColorName)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBfillRadialGradient\fP (\fBPoint\fP center, number centerRGBA, number float radius, \fBColor\fP endColor)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBfillRadialGradient\fP (\fBPoint\fP center, number centerRGBA, number float radius, number endRGBA)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBfillRadialGradient\fP (\fBPoint\fP center, number centerRGBA, number float radius, string endColorName)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBfillRadialGradient\fP (\fBPoint\fP center, string centerColorName, number float radius, \fBColor\fP endColor)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBfillRadialGradient\fP (\fBPoint\fP center, string centerColorName, number float radius, number endRGBA)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBfillRadialGradient\fP (\fBPoint\fP center, string centerColorName, number float radius, string endColorName)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBfitType\fP (int fit)"
+.br
+.RI "Sets how an image should be fitted into a target rectangle\&. "
+.ti -1c
+.RI "\fBAttributes\fP \fBfont\fP (\fBFont\fP font=null)"
+.br
+.RI "Sets the font to use for drawing text\&. "
+.ti -1c
+.RI "\fBAttributes\fP \fBframe\fP (int frame)"
+.br
+.RI "Sets which frame of an \fBImageStrip\fP to draw\&. "
+.ti -1c
+.RI "\fBColor\fP \fBgetAmbientLight\fP ()"
+.br
+.ti -1c
+.RI "int \fBgetBlendMode\fP ()"
+.br
+.RI "returns the current blend mode "
+.ti -1c
+.RI "boolean \fBgetClipOverflow\fP ()"
+.br
+.RI "Gets whether image overflow should be clipped when drawn\&. "
+.ti -1c
+.RI "\fBColor\fP \fBgetFillColor\fP ()"
+.br
+.RI "returns the current fill color "
+.ti -1c
+.RI "number float \fBgetFillOpacity\fP ()"
+.br
+.RI "returns the current fill opacity "
+.ti -1c
+.RI "int \fBgetFitType\fP ()"
+.br
+.RI "Gets how an image should be fitted into a target rectangle\&. "
+.ti -1c
+.RI "\fBFont\fP \fBgetFont\fP ()"
+.br
+.RI "Gets the font to use for drawing text\&. "
+.ti -1c
+.RI "int \fBgetFrame\fP ()"
+.br
+.RI "Gets which frame of an \fBImageStrip\fP to draw\&. "
+.ti -1c
+.RI "\fBPoint\fP \fBgetGradientEnd\fP ()"
+.br
+.RI "returns the gradient end point "
+.ti -1c
+.RI "\fBColor\fP \fBgetGradientEndColor\fP ()"
+.br
+.RI "returns the gradient end color "
+.ti -1c
+.RI "\fBPoint\fP \fBgetGradientStart\fP ()"
+.br
+.RI "returns the gradient start point "
+.ti -1c
+.RI "\fBColor\fP \fBgetGradientStartColor\fP ()"
+.br
+.RI "returns the gradient start color "
+.ti -1c
+.RI "int \fBgetGradientType\fP ()"
+.br
+.RI "returns the current gradient type "
+.ti -1c
+.RI "\fBOffset\fP \fBgetLightOffset\fP ()"
+.br
+.RI "Gets the light source offset in spherical coordinates (radians) for sphere lighting\&. "
+.ti -1c
+.RI "\fBColor\fP \fBgetLineColor\fP ()"
+.br
+.RI "returns the current line color "
+.ti -1c
+.RI "number float \fBgetLineOpacity\fP ()"
+.br
+.RI "Get the current line opacity value\&. "
+.ti -1c
+.RI "uint \fBgetLineStyle\fP ()"
+.br
+.RI "returns the current line style "
+.ti -1c
+.RI "number float \fBgetLineThickness\fP ()"
+.br
+.RI "returns the current line thickness "
+.ti -1c
+.RI "\fBOffset\fP \fBgetPolarOffset\fP ()"
+.br
+.RI "Gets the polar offset for rotating a textured sphere\&. "
+.ti -1c
+.RI "\fBPoint\fP \fBgetRadialGradientCenter\fP ()"
+.br
+.RI "returns the radial gradient center point "
+.ti -1c
+.RI "\fBColor\fP \fBgetRadialGradientCenterColor\fP ()"
+.br
+.RI "returns the radial gradient center color "
+.ti -1c
+.RI "\fBColor\fP \fBgetRadialGradientEndColor\fP ()"
+.br
+.RI "returns the radial gradient end color "
+.ti -1c
+.RI "number float \fBgetRadialGradientRadius\fP ()"
+.br
+.RI "returns the radial gradient radius "
+.ti -1c
+.RI "number float \fBgetRoundedCornerRadius\fP ()"
+.br
+.RI "returns the rounded corner radius "
+.ti -1c
+.RI "number float \fBgetSphereRotation\fP ()"
+.br
+.RI "Gets the rotation angle in radians for a textured sphere\&. "
+.ti -1c
+.RI "\fBRect\fP \fBgetSubsection\fP ()"
+.br
+.RI "Gets the subsection of an image to draw\&. "
+.ti -1c
+.RI "number float \fBgetTextSize\fP ()"
+.br
+.RI "Gets the text size in points for drawing text\&. "
+.ti -1c
+.RI "int \fBgetTextStyle\fP ()"
+.br
+.RI "Gets text style flags (bold, italic, underline, alignment)\&. "
+.ti -1c
+.RI "\fBImage\fP \fBgetTexture\fP ()"
+.br
+.RI "Gets the texture image to use for drawing a sphere\&. "
+.ti -1c
+.RI "array number \fBgetTransform\fP ()"
+.br
+.RI "returns the current transformation matrix "
+.ti -1c
+.RI "\fBAttributes\fP \fBlightOffset\fP (\fBOffset\fP offset)"
+.br
+.RI "Sets light source with spherical coordinates in radians\&. "
+.ti -1c
+.RI "\fBAttributes\fP \fBlineColor\fP (\fBColor\fP color)"
+.br
+.RI "sets the line color for strokes and outlines "
+.ti -1c
+.RI "\fBAttributes\fP \fBlineColor\fP (number rgba)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBlineColor\fP (string colorName)"
+.br
+.ti -1c
+.RI "\fBAttributes\fP \fBlineOpacity\fP (number float opacity)"
+.br
+.RI "sets the opacity for line strokes (0\&.0 to 1\&.0) "
+.ti -1c
+.RI "\fBAttributes\fP \fBlineStyle\fP (int lineStyle)"
+.br
+.RI "sets the style of line strokes (solid, dashed, etc\&.) "
+.ti -1c
+.RI "\fBAttributes\fP \fBlineThickness\fP (number float thickness)"
+.br
+.RI "sets the thickness of line strokes in pixels "
+.ti -1c
+.RI "\fBAttributes\fP \fBpolarOffset\fP (\fBOffset\fP offset)"
+.br
+.RI "Sets the polar offset for rotating a textured sphere\&. "
+.ti -1c
+.RI "\fBAttributes\fP \fBrotation\fP (number float radians, \fBPoint\fP center=\fBPoint\fP(0, 0))"
+.br
+.RI "sets the rotation angle and center point for transformations "
+.ti -1c
+.RI "\fBAttributes\fP \fBroundedCorners\fP (number float radius)"
+.br
+.RI "sets the radius for rounded corners "
+.ti -1c
+.RI "\fBAttributes\fP \fBscale\fP (number float xFactor, number float yFactor=xFactor, \fBPoint\fP center=\fBPoint\fP(0, 0))"
+.br
+.RI "sets the scaling factors for x and y axes "
+.ti -1c
+.RI "\fBAttributes\fP \fBsetTransform\fP (array number matrix)"
+.br
+.RI "Replace the affine transform immediately\&. "
+.ti -1c
+.RI "\fBAttributes\fP \fBskew\fP (number float xSkew, number float ySkew, \fBPoint\fP center=\fBPoint\fP(0, 0))"
+.br
+.RI "sets the skew transformation for x and y axes "
+.ti -1c
+.RI "\fBAttributes\fP \fBsphereRotation\fP (number float rotation)"
+.br
+.RI "Sets the rotation angle in radians for a textured sphere\&. "
+.ti -1c
+.RI "\fBAttributes\fP \fBsubsection\fP (\fBRect\fP section)"
+.br
+.RI "Sets a subsection of an image to draw\&. "
+.ti -1c
+.RI "\fBAttributes\fP \fBtextSize\fP (number float size)"
+.br
+.RI "Sets the text size in points for drawing text\&. "
+.ti -1c
+.RI "\fBAttributes\fP \fBtextStyle\fP (int style)"
+.br
+.RI "Sets text style flags (bold, italic, underline, alignment)\&. "
+.ti -1c
+.RI "\fBAttributes\fP \fBtexture\fP (\fBImage\fP texture)"
+.br
+.RI "Sets the texture image to use for drawing a sphere\&. "
+.ti -1c
+.RI "\fBAttributes\fP \fBtransform\fP (array number matrix)"
+.br
+.RI "sets the transformation matrix directly "
+.ti -1c
+.RI "\fBAttributes\fP \fBtranslation\fP (\fBOffset\fP offset)"
+.br
+.RI "sets the translation offset for transformations "
+.ti -1c
+.RI "\fBAttributes\fP \fBwithAppearance\fP (\fBAttributes\fP overrides, boolean textOnly=false)"
+.br
+.RI "Copy this drawing style with explicitly assigned appearance overrides\&. "
+.in -1c
+.SS "Additional Inherited Members"
+
+
+Static Public Member Functions inherited from \fBAnimated\fP
+.in +1c
+.ti -1c
+.RI "static \fBAnimationScript\fP \fBdefineScript\fP (string name)"
+.br
+.RI "Create a library-owned named animation recorder\&. "
+.ti -1c
+.RI "static boolean \fBdeleteScript\fP (string name)"
+.br
+.RI "Remove a definition and release its memory in the shared script library\&. "
+.in -1c
+.SH "Member Function Documentation"
+.PP 
+.SS "\fBElementController\fP changeAmbientLight (\fBColor\fP target, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeAmbientLight (number targetRGBA, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeAmbientLight (string targetColorName, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillColor (\fBColor\fP target, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillColor (number targetRGBA, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillColor (string targetColorName, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillGradient (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, \fBColor\fP endColor, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillGradient (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, number endRGBA, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillGradient (\fBPoint\fP start, \fBColor\fP startColor, \fBPoint\fP end, string endColorName, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillGradient (\fBPoint\fP start, number startRGBA, \fBPoint\fP end, \fBColor\fP endColor, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillGradient (\fBPoint\fP start, number startRGBA, \fBPoint\fP end, number endRGBA, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillGradient (\fBPoint\fP start, number startRGBA, \fBPoint\fP end, string endColorName, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillGradient (\fBPoint\fP start, string startColorName, \fBPoint\fP end, \fBColor\fP endColor, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillGradient (\fBPoint\fP start, string startColorName, \fBPoint\fP end, number endRGBA, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillGradient (\fBPoint\fP start, string startColorName, \fBPoint\fP end, string endColorName, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillOpacity (number target, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillRadialGradient (\fBPoint\fP center, \fBColor\fP centerColor, number radius, \fBColor\fP endColor, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillRadialGradient (\fBPoint\fP center, \fBColor\fP centerColor, number radius, number endRGBA, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillRadialGradient (\fBPoint\fP center, \fBColor\fP centerColor, number radius, string endColorName, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillRadialGradient (\fBPoint\fP center, number centerRGBA, number radius, \fBColor\fP endColor, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillRadialGradient (\fBPoint\fP center, number centerRGBA, number radius, number endRGBA, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillRadialGradient (\fBPoint\fP center, number centerRGBA, number radius, string endColorName, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillRadialGradient (\fBPoint\fP center, string centerColorName, number radius, \fBColor\fP endColor, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillRadialGradient (\fBPoint\fP center, string centerColorName, number radius, number endRGBA, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFillRadialGradient (\fBPoint\fP center, string centerColorName, number radius, string endColorName, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeFrames (int first, int last, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeLightOffset (\fBOffset\fP target, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeLineColor (\fBColor\fP target, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeLineColor (number targetRGBA, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeLineColor (string targetColorName, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeLineOpacity (number target, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeLineThickness (number target, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changePolarOffset (\fBOffset\fP target, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeRoundedCorners (number target, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeSkew (number x, number y, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeSphereRotation (number radians, number seconds, int easing = \fR\fBlinearTween\fP\fP, int direction = \fR\fBrotationDirection_AsSpecified\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP, and \fBpdg::rotationDirection_AsSpecified\fP\&.
+.SS "\fBElementController\fP changeSubsection (\fBRect\fP target, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeTextSize (number target, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBElementController\fP changeTransform (array number matrix, number seconds, int easing = \fR\fBlinearTween\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fReasing:\fP \fBEasingFunction\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::linearTween\fP\&.
+.SS "\fBPolygon\fP getPolygon ()"
+
+.SS "\fBElementController\fP morph (\fBPolygon\fP target, number seconds, int easing = \fR\fBeaseInOutQuad\fP\fP)"
+
+.PP
+\fBNote\fP
+.RS 4
+Parameter \fRtarget:\fP \fR\fBPolygon\fP\fP or \fR\fBElementRef\fP\fP or \fR\fBElementController\fP\fP\&. 
+.RE
+.PP
+
+.PP
+References \fBpdg::easeInOutQuad\fP\&.
+.SS "\fBElementController\fP setPolygon (\fBPolygon\fP polygon)"
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

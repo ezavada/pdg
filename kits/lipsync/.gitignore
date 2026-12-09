@@ -1,0 +1,2 @@
+# The compressed illustration contours are a required runtime asset.
+!src/realistic/mouth-traces.json.gz
