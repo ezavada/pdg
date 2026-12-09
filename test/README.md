@@ -193,6 +193,19 @@ Browser and iOS supported spec lists live in `lib/unit_spec_catalog.js` and
 are shared by execution and `--list`. C++ tests run on the native host, not in
 the Node plugin, browser, or iOS JavaScript harness.
 
+`./test/ios-native-network` separately builds the optional C++20 `pdg-net`
+library with Mbed TLS and runs a native C++ app on an iPhone and an iPad
+simulator. It uses the native iOS core and JavaScript peers on the Mac to check
+TCP, UDP, WS, WSS, WebTransport, serialization, TLS rejection, secure fallback,
+callback ownership/threading, and application-managed background close and
+foreground reconnect. This lane requires a built native `pdg` executable,
+CMake and Xcode. Use `--pdg /path/to/pdg` to select the host runtime,
+`--device UDID` to select specific simulators, or `--no-build` to reuse its
+separate test build. `PDG_WEBTRANSPORT_SOURCES` can point to an offline source
+cache containing `picoquic`, `picotls` and `mbedtls`. Results and build logs go
+under `artifacts/test-results/ios/native-network` by default. Simulator results
+do not establish physical-device networking or interruption behavior.
+
 `node_runtime` includes nested CommonJS imports and isolated garbage-collection
 regressions. With native graphics it also checks benchmark frame pacing on
 existing and newly opened windows. These subprocess fixtures live in

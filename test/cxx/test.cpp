@@ -243,7 +243,7 @@ void  SetUpSpriteWorld() {
         // Create the Sprite Layers
 	gSpriteLayer = pdg::createSpriteLayer(gPort);
     gSpriteLayer->setUseChipmunkPhysics();
-	gSpriteLayer->zoomTo(0.25, 10);
+	gPort->getCamera()->zoomTo(0.25f, 0.010);
     
     	// Set the background color
     gSpriteLayer->addHandler(gMyHandler, pdg::eventType_SpriteLayer);

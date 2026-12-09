@@ -1,0 +1,185 @@
+#!/usr/bin/env python3
+"""Build native pdg-net, then exercise it inside iPhone/iPad simulator apps.
+
+Requires macOS/Xcode, CMake, and a built native JavaScript PDG executable.
+Uses the existing native iOS target and real serialization/core, without JSC.
+"""
+import argparse
+import hashlib
+import json
+import os
+import platform
+from pathlib import Path
+import plistlib
+import shutil
+import subprocess
+import time
+
+ROOT = Path(__file__).resolve().parent.parent
+BUNDLE = 'com.dreamrockstudios.pdg-native-network-test'
+
+
+def run(args, **kwargs):
+    return subprocess.run([str(a) for a in args], check=True, text=True, **kwargs)
+
+
+def output(args):
+    return run(args, stdout=subprocess.PIPE).stdout.strip()
+
+
+def digest(path):
+    result = hashlib.sha256()
+    with path.open('rb') as source:
+        for block in iter(lambda: source.read(1024 * 1024), b''):
+            result.update(block)
+    return result.hexdigest()
+
+
+def wait_result(path, phase, deadline=40):
+    end = time.monotonic() + deadline
+    while time.monotonic() < end:
+        try:
+            result = json.loads(path.read_text())
+            if result['phase'] == 'failed':
+                raise RuntimeError(json.dumps(result, indent=2))
+            if result['phase'] == phase:
+                return result
+        except (FileNotFoundError, json.JSONDecodeError):
+            pass
+        time.sleep(0.2)
+    raise RuntimeError(f'Timed out waiting for {phase}: {path}')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--pdg', type=Path, default=ROOT/'pdg')
+    parser.add_argument('--device', action='append', help='simulator UDID; default: one iPhone and one iPad')
+    parser.add_argument('--no-build', action='store_true')
+    parser.add_argument('--output', type=Path, default=ROOT/'artifacts/test-results/ios/native-network')
+    args = parser.parse_args()
+    results = args.output.resolve()
+    results.mkdir(parents=True, exist_ok=True)
+    build = ROOT/'build/native-network/ios-acceptance'
+    derived = ROOT/'build/ios/NativeNetworkDerivedData'
+    app = derived/'Build/Products/Debug-iphonesimulator/pdg.app'
+    source_cache = Path(os.environ.get('PDG_WEBTRANSPORT_SOURCES', ROOT/'build/webtransport/sources'))
+    arch = platform.machine()
+    sim = ['xcrun', 'simctl']
+    devices = json.loads(output(sim+['list', 'devices', 'available', '-j']))['devices']
+    available = [d for group in devices.values() for d in group if d['isAvailable']]
+    if args.device:
+        selected = [next(d for d in available if d['udid'] == udid) for udid in args.device]
+    else:
+        selected = []
+        for family in ('iPhone', 'iPad'):
+            candidates = sorted((d for d in available if family in d['name']), key=lambda d: d['state'] != 'Booted')
+            if not candidates:
+                raise RuntimeError(f'No available {family} simulator')
+            selected.append(candidates[0])
+    if not args.no_build:
+        cmake = ['cmake', '-S', ROOT/'src/sys/net', '-B', build,
+                 '-DCMAKE_SYSTEM_NAME=iOS', '-DCMAKE_OSX_SYSROOT=iphonesimulator',
+                 f'-DCMAKE_OSX_ARCHITECTURES={arch}', '-DCMAKE_OSX_DEPLOYMENT_TARGET=16.3',
+                 '-DCMAKE_BUILD_TYPE=Debug', '-DPDG_NATIVE_NETWORK_CRYPTO=MBEDTLS',
+                 '-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY']
+        for name in ('picoquic', 'picotls', 'mbedtls'):
+            if (source_cache/name).is_dir():
+                cmake.append(f'-DFETCHCONTENT_SOURCE_DIR_{name.upper()}={source_cache/name}')
+        with (results/'native-library-build.log').open('w') as log:
+            run(cmake, stdout=log, stderr=subprocess.STDOUT)
+            run(['cmake', '--build', build, '--target', 'pdg_net', 'pdg_webtransport_bundle', '--parallel', '8'], stdout=log, stderr=subprocess.STDOUT)
+        with (results/'app-build.log').open('w') as log:
+            with (ROOT/'ios/pdg-Info.plist').open('rb') as source:
+                info = plistlib.load(source)
+            info['CFBundleIdentifier'] = BUNDLE
+            info_path = build/'Acceptance-Info.plist'
+            info_path.write_bytes(plistlib.dumps(info))
+            run(['xcodebuild', '-quiet', '-project', ROOT/'ios/pdg.xcodeproj', '-scheme', 'pdg',
+                 '-configuration', 'Debug', '-sdk', 'iphonesimulator', '-derivedDataPath', derived,
+                 '-destination', 'generic/platform=iOS Simulator', f'ARCHS={arch}',
+                 'CODE_SIGNING_ALLOWED=NO', 'EXCLUDED_SOURCE_FILE_NAMES=test.cpp',
+                 f'INFOPLIST_FILE={info_path}',
+                 'GCC_PREPROCESSOR_DEFINITIONS=$(inherited) PLATFORM_IPHONE PDG_INTERNAL_LIB DEBUG=1 PDG_PROJECT=PDG_PROJECT_IOS_APP PDG_IOS_NATIVE_NETWORK_TEST=1',
+                 f'OTHER_LDFLAGS=$(inherited) "{build}/libpdg_net.a" "{build}/webtransport/libpdg_webtransport_all.a" -framework Security -framework CoreFoundation',
+                 f'PRODUCT_BUNDLE_IDENTIFIER={BUNDLE}', 'build'], stdout=log, stderr=subprocess.STDOUT)
+    # Fixture servers start after the potentially long initial app build.
+    for name in ('network-config.json', 'server-results.json'):
+        (results/name).unlink(missing_ok=True)
+    server_log = (results/'server.log').open('w')
+    server = subprocess.Popen([str(args.pdg.resolve()), str(ROOT/'test/lib/ios_native_network_server.js'), str(results)],
+                              cwd=ROOT, stdout=server_log, stderr=subprocess.STDOUT)
+    summary = {'status': 'running', 'source': output(['git', '-C', ROOT, 'rev-parse', 'HEAD']),
+               'xcode': output(['xcodebuild', '-version']), 'devices': [],
+               'simulatorSDK': output(['xcrun', '--sdk', 'iphonesimulator', '--show-sdk-version']),
+               'architecture': arch,
+               'scope': 'native C++ pdg-net with Mbed TLS in iOS simulator; no JavaScriptCore bridge',
+               'lifecyclePolicy': 'application closes on background and recreates runtime/reconnects on foreground'}
+    sources = ['ios/pdg.xcodeproj/project.pbxproj', 'test/cxx/ios_native_network.mm',
+               'test/ios-native-network', 'test/lib/ios_native_network_server.js',
+               'src/inc/pdg/net/network.h', 'src/sys/net/CMakeLists.txt',
+               'src/sys/net/network.cpp', 'src/sys/net/socket.cpp', 'src/sys/net/webtransport.cpp',
+               'src/sys/webtransport/pdg_webtransport.cpp', 'src/js/netconnection.js',
+               'src/bindings/node/pdg_natives.h', 'src/bindings/jsc-ios/pdg_natives.h']
+    summary['sourceSHA256'] = {name: digest(ROOT/name) for name in sources}
+    summary['binarySHA256'] = {str(path.relative_to(ROOT)): digest(path) for path in
+                               (app/'pdg', build/'libpdg_net.a', build/'webtransport/libpdg_webtransport_all.a')}
+    summary['hostRuntimeSHA256'] = digest(args.pdg.resolve())
+    try:
+        config = results/'network-config.json'
+        end = time.monotonic()+20
+        while not config.exists() or 'READY' not in (results/'server.log').read_text():
+            if server.poll() is not None or time.monotonic() > end:
+                raise RuntimeError('Fixture servers failed: '+(results/'server.log').read_text())
+            time.sleep(0.2)
+        for name in ('network-config.json', 'trusted.pem', 'wrong.pem'):
+            shutil.copyfile(results/name, app/name)
+        for device in selected:
+            udid = device['udid']
+            print(f"Testing {device['name']} ({udid})", flush=True)
+            if device['state'] != 'Booted':
+                run(sim+['boot', udid])
+                run(sim+['bootstatus', udid, '-b'])
+            # Uninstall only this dedicated test app to avoid stale evidence.
+            subprocess.run(sim+['uninstall', udid, BUNDLE], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            run(sim+['install', udid, app])
+            container = Path(output(sim+['get_app_container', udid, BUNDLE, 'data']))
+            result_file = container/'Documents/native-network-result.json'
+            for channel in ('stdout', 'stderr'):
+                (results/(udid+'-'+channel+'.log')).unlink(missing_ok=True)
+            run(sim+['launch', '--stdout='+str(results/(udid+'-stdout.log')), '--stderr='+str(results/(udid+'-stderr.log')), udid, BUNDLE])
+            initial = wait_result(result_file, 'await-background')
+            run(sim+['launch', udid, 'com.apple.mobilesafari'])
+            background = wait_result(result_file, 'backgrounded')
+            # Relaunching a running app brings it forward; no process restart.
+            run(sim+['launch', udid, BUNDLE])
+            final = wait_result(result_file, 'passed')
+            assert initial['pid'] == background['pid'] == final['pid'], 'lifecycle restarted process'
+            assert final['backgroundEvents'] == final['foregroundReconnects'] == 1, 'missing lifecycle events'
+            final.update(name=device['name'], udid=udid)
+            summary['devices'].append(final)
+            (results/(udid+'-result.json')).write_text(json.dumps(final, indent=2)+'\n')
+            run(sim+['terminate', udid, BUNDLE])
+            print(f"PASS {device['name']}: {len(final['passed'])} cases", flush=True)
+        stats = json.loads((results/'server-results.json').read_text())
+        assert stats['forbidden-certificate-fallback']['connections'] == 0, 'certificate failure downgraded'
+        for name in ('native-datagrams', 'wt-datagrams'):
+            assert stats[name]['datagrams'] == len(selected), f'missing actual datagrams: {name}'
+        for name in ('native', 'ws', 'wss', 'wt'):
+            assert stats[name]['drains'] >= len(selected), f'close(false) lost queued data: {name}'
+        summary['serverStats'] = stats
+        summary['status'] = 'passed'
+    except Exception as error:
+        summary.update(status='failed', error=str(error))
+        raise
+    finally:
+        server.terminate()
+        try:
+            server.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            server.kill(); server.wait()
+        server_log.close()
+        (results/'summary.json').write_text(json.dumps(summary, indent=2)+'\n')
+
+
+if __name__ == '__main__':
+    main()

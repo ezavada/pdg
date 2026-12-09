@@ -736,8 +736,16 @@ class NetConnection {
 			NET_CONN_LOG((this._client ? 'Client' : 'Server') + ' dgram from ' + rinfo.address+':'+rinfo.port);
 			if (this.transport === 'native' && netBytes.decode(netBytes.bytes(msg)) == '_pdg-dgram-start') {
 				NET_CONN_LOG((this._client ? 'Client' : 'Server') + ' got dgram start from ' + this.remoteAddr+':'+this.remotePort);
+				var firstStart = !this._dgramAlive;
 				this._dgramAlive = true;	// we got our Datagram start
 				this.hasDgram = true;		// and now we know that Datagram communication is possible
+                // Our first start can arrive before the peer binds its UDP
+                // socket. Acknowledge its start once so both sides can become
+                // ready without depending on a later engine timer tick.
+                if (firstStart && this._dgramSock) {
+                    var start = netBytes.encode('_pdg-dgram-start');
+                    this._dgramSock.send(start, 0, start.length, this.remotePort, this.remoteAddr, this._dgramSendCallback.bind(this));
+                }
 			} else if (this._messageCallback) {
 				try {
 					var message = this._deserializeMessage(msg);

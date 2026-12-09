@@ -7,6 +7,21 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		ED2026120800030000000001 /* CoreText.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F1A0030E26A2000000000001 /* CoreText.framework */; };
+		ED2026120800020000000000 /* attributes.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030026A2000000000001 /* attributes.cpp */; };
+		ED2026120800020000000001 /* animatedattributes.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030026A2000000000099 /* animatedattributes.cpp */; };
+		ED2026120800020000000002 /* drawing.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030126A2000000000001 /* drawing.cpp */; };
+		ED2026120800020000000003 /* font-fallback.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030226A2000000000001 /* font-fallback.cpp */; };
+		ED2026120800020000000004 /* imagecache-opengl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030326A2000000000001 /* imagecache-opengl.cpp */; };
+		ED2026120800020000000005 /* imagecache-opengl-v2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030426A2000000000001 /* imagecache-opengl-v2.cpp */; };
+		ED2026120800020000000006 /* opengl-state-cache.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030526A2000000000001 /* opengl-state-cache.cpp */; };
+		ED2026120800020000000007 /* polygon.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030626A2000000000001 /* polygon.cpp */; };
+		ED2026120800020000000008 /* port-renderer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030726A2000000000001 /* port-renderer.cpp */; };
+		ED2026120800020000000009 /* tinyxml2.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030926A2000000000001 /* tinyxml2.cpp */; };
+		ED202612080002000000000A /* tinyxmlspriterfiledocumentwrapper.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030B26A2000000000001 /* tinyxmlspriterfiledocumentwrapper.cpp */; };
+		ED202612080002000000000B /* tinyxmlspriterfileelementwrapper.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030C26A2000000000001 /* tinyxmlspriterfileelementwrapper.cpp */; };
+		ED202612080002000000000C /* tinyxmlspriterfileattributewrapper.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F1A0030D26A2000000000001 /* tinyxmlspriterfileattributewrapper.cpp */; };
+		ED2026120800010000000001 /* ios_native_network.mm in Sources */ = {isa = PBXBuildFile; fileRef = ED2026120800010000000002 /* ios_native_network.mm */; };
         A10000000000000000000001 /* inputmanager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* inputmanager.cpp */; };
         A10000000000000000000002 /* inputmanager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* inputmanager.cpp */; };
         A10000000000000000000003 /* inputmanager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000004 /* inputmanager.cpp */; };
@@ -490,6 +505,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		ED2026120800010000000002 /* ios_native_network.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = test/cxx/ios_native_network.mm; sourceTree = "<group>"; };
         A10000000000000000000004 /* inputmanager.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = inputmanager.cpp; path = src/sys/inputmanager.cpp; sourceTree = "<group>"; };
 		ED2026100700030000000003 /* pdg_ios_network.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = pdg_ios_network.mm; sourceTree = "<group>"; };
 		ED2026100700030000000004 /* pdg_ios_network.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = pdg_ios_network.h; sourceTree = "<group>"; };
@@ -913,6 +929,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				ED2026120800030000000001 /* CoreText.framework in Frameworks */,
 				ABC330C417B9C61200AC84AC /* AudioToolbox.framework in Frameworks */,
 				AB4006A317B99C8100A66604 /* UIKit.framework in Frameworks */,
 				AB4006A517B99C8100A66604 /* Foundation.framework in Frameworks */,
@@ -1305,6 +1322,7 @@
 				AB26240B1A66B7AC009E7936 /* step.wav */,
 				AB2624051A66B775009E7936 /* Peppy_The-Firing-Squad_YMXB.mp3 */,
 				AB2623FF1A649F7D009E7936 /* test.cpp */,
+				ED2026120800010000000002 /* ios_native_network.mm */,
 				ABA5DD641A96B6D700C32813 /* main.js */,
 				AB39C7EE17ED1611003CF18E /* main.js */,
 				ABE24AE8182C2DC200EAFEDB /* hero */,
@@ -1742,6 +1760,19 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				ED2026120800020000000000 /* attributes.cpp in Sources */,
+				ED2026120800020000000001 /* animatedattributes.cpp in Sources */,
+				ED2026120800020000000002 /* drawing.cpp in Sources */,
+				ED2026120800020000000003 /* font-fallback.cpp in Sources */,
+				ED2026120800020000000004 /* imagecache-opengl.cpp in Sources */,
+				ED2026120800020000000005 /* imagecache-opengl-v2.cpp in Sources */,
+				ED2026120800020000000006 /* opengl-state-cache.cpp in Sources */,
+				ED2026120800020000000007 /* polygon.cpp in Sources */,
+				ED2026120800020000000008 /* port-renderer.cpp in Sources */,
+				ED2026120800020000000009 /* tinyxml2.cpp in Sources */,
+				ED202612080002000000000A /* tinyxmlspriterfiledocumentwrapper.cpp in Sources */,
+				ED202612080002000000000B /* tinyxmlspriterfileelementwrapper.cpp in Sources */,
+				ED202612080002000000000C /* tinyxmlspriterfileattributewrapper.cpp in Sources */,
 				43E92F82D9CA2119EDACB766 /* sound-pcm-stream.cpp in Sources */,
 				5DB5442738D87B895573D798 /* sound-decoders.cpp in Sources */,
 				982C5A293F32B2187E871F65 /* sound-pitch.cpp in Sources */,
@@ -1788,6 +1819,7 @@
 				ABF1953617B9A23A007B2570 /* log.cpp in Sources */,
 				ABF1953717B9A23A007B2570 /* pdg-lib.cpp in Sources */,
 				AB2624001A649F7D009E7936 /* test.cpp in Sources */,
+				ED2026120800010000000001 /* ios_native_network.mm in Sources */,
 				ABF1953817B9A23A007B2570 /* pdg-main.cpp in Sources */,
 				ABF1953917B9A23A007B2570 /* resource.cpp in Sources */,
 				ABF1953A17B9A23A007B2570 /* serializer.cpp in Sources */,
