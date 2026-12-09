@@ -1,0 +1,104 @@
+.TH "CollisionQueryOptions" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+CollisionQueryOptions \- \fBCollisionQueryOptions\fP\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "number uint \fBcategoryMask\fP"
+.br
+.RI "categoryMask Type: \fRnumber\fP uint\&. Optional\&. "
+.ti -1c
+.RI "object \fBexcludedBodies\fP"
+.br
+.RI "excludedBodies Type: Array of \fR\fBPhysicsBody\fP\fP\&. Optional\&. "
+.ti -1c
+.RI "object \fBexcludedColliders\fP"
+.br
+.RI "excludedColliders Type: Array of \fR\fBCollider\fP\fP\&. Optional\&. "
+.ti -1c
+.RI "boolean \fBincludeSensors\fP"
+.br
+.RI "includeSensors Type: \fRboolean\fP\&. Optional\&. "
+.ti -1c
+.RI "number uint \fBlayerMask\fP"
+.br
+.RI "layerMask Type: \fRnumber\fP uint\&. Optional\&. "
+.ti -1c
+.RI "object \fBlayers\fP"
+.br
+.RI "layers Type: Array of \fR\fBSpriteLayer\fP\fP\&. Optional\&. "
+.ti -1c
+.RI "number uint \fBmaxHits\fP"
+.br
+.RI "maxHits Type: \fRnumber\fP uint\&. Optional\&. Default: \fR16\fP\&. "
+.ti -1c
+.RI "\fBCollisionQueryPredicate\fP \fBpredicate\fP"
+.br
+.RI "predicate Type: \fBCollisionQueryPredicate\fP\&. Optional\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+\fBCollisionQueryOptions\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  categoryMask  \fRnumber\fP uint  Optional  excludedBodies  Array of \fR\fBPhysicsBody\fP\fP  Optional  excludedColliders  Array of \fR\fBCollider\fP\fP  Optional  includeSensors  \fRboolean\fP  Optional  layerMask  \fRnumber\fP uint  Optional  layers  Array of \fR\fBSpriteLayer\fP\fP  Optional  maxHits  \fRnumber\fP uint  16  predicate  \fBCollisionQueryPredicate\fP  Optional   
+.RE
+.PP
+
+.SH "Member Data Documentation"
+.PP 
+.SS "number uint categoryMask"
+
+.PP
+categoryMask Type: \fRnumber\fP uint\&. Optional\&. 
+.SS "object excludedBodies"
+
+.PP
+excludedBodies Type: Array of \fR\fBPhysicsBody\fP\fP\&. Optional\&. 
+.SS "object excludedColliders"
+
+.PP
+excludedColliders Type: Array of \fR\fBCollider\fP\fP\&. Optional\&. 
+.SS "boolean includeSensors"
+
+.PP
+includeSensors Type: \fRboolean\fP\&. Optional\&. 
+.SS "number uint layerMask"
+
+.PP
+layerMask Type: \fRnumber\fP uint\&. Optional\&. 
+.SS "object layers"
+
+.PP
+layers Type: Array of \fR\fBSpriteLayer\fP\fP\&. Optional\&. 
+.SS "number uint maxHits"
+
+.PP
+maxHits Type: \fRnumber\fP uint\&. Optional\&. Default: \fR16\fP\&. 
+.SS "\fBCollisionQueryPredicate\fP predicate"
+
+.PP
+predicate Type: \fBCollisionQueryPredicate\fP\&. Optional\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

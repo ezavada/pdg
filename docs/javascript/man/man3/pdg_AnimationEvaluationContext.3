@@ -1,0 +1,56 @@
+.TH "AnimationEvaluationContext" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+AnimationEvaluationContext \- Borrowed synchronous evaluator context\&. Do not retain it after the call\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "number \fBelapsedSeconds\fP"
+.br
+.RI "Elapsed local time of the conditional or until wrapper\&. Type: \fRnumber\fP\&. Required\&. "
+.ti -1c
+.RI "\fBAnimated\fP \fBtarget\fP"
+.br
+.RI "Current playback target; observe its state without editing the executing graph\&. Type: \fR\fBAnimated\fP\fP\&. Required\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+Borrowed synchronous evaluator context\&. Do not retain it after the call\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  elapsedSeconds  \fRnumber\fP  Required  Elapsed local time of the conditional or until wrapper\&.  target  \fR\fBAnimated\fP\fP  Required  Current playback target; observe its state without editing the executing graph\&.   
+.RE
+.PP
+
+.SH "Member Data Documentation"
+.PP 
+.SS "number elapsedSeconds"
+
+.PP
+Elapsed local time of the conditional or until wrapper\&. Type: \fRnumber\fP\&. Required\&. 
+.SS "\fBAnimated\fP target"
+
+.PP
+Current playback target; observe its state without editing the executing graph\&. Type: \fR\fBAnimated\fP\fP\&. Required\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

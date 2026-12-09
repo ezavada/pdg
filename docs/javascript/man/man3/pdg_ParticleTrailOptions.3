@@ -1,0 +1,112 @@
+.TH "ParticleTrailOptions" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+ParticleTrailOptions \- \fBParticleTrailOptions\fP\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "number \fBbreakDistance\fP"
+.br
+.RI "Per-step displacement that resets history; 0 disables (default 256)\&. Type: \fRnumber\fP\&. Optional\&. "
+.ti -1c
+.RI "object \fBcolor\fP"
+.br
+.RI "Trail color, CSS color name or packed RGBA (default orange)\&. Type: \fR\fBColor\fP\fP or \fRstring\fP or \fRnumber\fP\&. Optional\&. "
+.ti -1c
+.RI "number \fBendOpacity\fP"
+.br
+.RI "Opacity multiplier at the oldest end, 0\&.\&.1 (default 0)\&. Type: \fRnumber\fP\&. Optional\&. "
+.ti -1c
+.RI "number \fBendWidth\fP"
+.br
+.RI "Width at the oldest end (default 0)\&. Type: \fRnumber\fP\&. Optional\&. "
+.ti -1c
+.RI "number \fBlifetime\fP"
+.br
+.RI "History lifetime in simulation seconds (default 0\&.4)\&. Type: \fRnumber\fP\&. Optional\&. "
+.ti -1c
+.RI "number \fBmaxPoints\fP"
+.br
+.RI "History capacity, integer 2\&.\&.4096 (default 32)\&. Type: \fRnumber\fP\&. Optional\&. "
+.ti -1c
+.RI "number \fBminDistance\fP"
+.br
+.RI "Minimum distance between stored samples (default 2)\&. Type: \fRnumber\fP\&. Optional\&. "
+.ti -1c
+.RI "number \fBsampleInterval\fP"
+.br
+.RI "Sampling interval in simulation seconds, at least 0\&.0001 (default 1/60)\&. Type: \fRnumber\fP\&. Optional\&. "
+.ti -1c
+.RI "number \fBwidth\fP"
+.br
+.RI "Width at the head in layer units (default 6)\&. Type: \fRnumber\fP\&. Optional\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+\fBParticleTrailOptions\fP\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  breakDistance  \fRnumber\fP  Optional  Per-step displacement that resets history; 0 disables (default 256)\&.  color  \fR\fBColor\fP\fP or \fRstring\fP or \fRnumber\fP  Optional  Trail color, CSS color name or packed RGBA (default orange)\&.  endOpacity  \fRnumber\fP  Optional  Opacity multiplier at the oldest end, 0\&.\&.1 (default 0)\&.  endWidth  \fRnumber\fP  Optional  Width at the oldest end (default 0)\&.  lifetime  \fRnumber\fP  Optional  History lifetime in simulation seconds (default 0\&.4)\&.  maxPoints  \fRnumber\fP  Optional  History capacity, integer 2\&.\&.4096 (default 32)\&.  minDistance  \fRnumber\fP  Optional  Minimum distance between stored samples (default 2)\&.  sampleInterval  \fRnumber\fP  Optional  Sampling interval in simulation seconds, at least 0\&.0001 (default 1/60)\&.  width  \fRnumber\fP  Optional  Width at the head in layer units (default 6)\&.   
+.RE
+.PP
+
+.SH "Member Data Documentation"
+.PP 
+.SS "number breakDistance"
+
+.PP
+Per-step displacement that resets history; 0 disables (default 256)\&. Type: \fRnumber\fP\&. Optional\&. 
+.SS "object color"
+
+.PP
+Trail color, CSS color name or packed RGBA (default orange)\&. Type: \fR\fBColor\fP\fP or \fRstring\fP or \fRnumber\fP\&. Optional\&. 
+.SS "number endOpacity"
+
+.PP
+Opacity multiplier at the oldest end, 0\&.\&.1 (default 0)\&. Type: \fRnumber\fP\&. Optional\&. 
+.SS "number endWidth"
+
+.PP
+Width at the oldest end (default 0)\&. Type: \fRnumber\fP\&. Optional\&. 
+.SS "number lifetime"
+
+.PP
+History lifetime in simulation seconds (default 0\&.4)\&. Type: \fRnumber\fP\&. Optional\&. 
+.SS "number maxPoints"
+
+.PP
+History capacity, integer 2\&.\&.4096 (default 32)\&. Type: \fRnumber\fP\&. Optional\&. 
+.SS "number minDistance"
+
+.PP
+Minimum distance between stored samples (default 2)\&. Type: \fRnumber\fP\&. Optional\&. 
+.SS "number sampleInterval"
+
+.PP
+Sampling interval in simulation seconds, at least 0\&.0001 (default 1/60)\&. Type: \fRnumber\fP\&. Optional\&. 
+.SS "number width"
+
+.PP
+Width at the head in layer units (default 6)\&. Type: \fRnumber\fP\&. Optional\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

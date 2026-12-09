@@ -1,0 +1,63 @@
+.TH "IKController" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+IKController \- A registered IK chain with a retained target and solver\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.SH "Detailed Description"
+.PP 
+A registered IK chain with a retained target and solver\&. 
+
+Sprite\&.createIK() registers an ordered root-to-tip chain of at least two distinct, contiguous Parts in one Sprite\&. In JavaScript, Bone handles or bone/Part names may replace Part handles, and may be mixed in one chain\&. All handles must belong to this Sprite; Bone handles must be from its current rig\&. See \fBrig_bone_references\fP\&. Duplicate ordered chains are rejected\&. A chain remains registered until its controller is disposed or its Sprite is destroyed\&. Unreachable targets produce residual diagnostics rather than stretching the chain\&.
+
+.PP
+The controller uses \fBpdg\&.solverFABRIK\fP by default in JavaScript and \fBpdg::solverFABRIK\fP in C++\&. Supply a custom synchronous solver function through the same contract\&. Immediate controller targets preserve endpoint rotation\&. Part::ik also supports timed endpoint orientation\&. For rig chains, the endpoint and actual-error diagnostics use the bone origin, independently of a physical capsule’s center offset\&. This controller supports rotational hinge chains with positive segment lengths and nonsingular uniform frames\&. Use the advanced JointPath APIs for other mechanical freedoms\&.
+
+.PP
+Animation supplies the incoming pose\&. IK blends solved rotations by the controller influence and applies shared Joint limits\&. Post-constraint callbacks receive the constrained desired pose; shared limits are enforced again after callback edits\&. Shorter active prefixes solve first; their rotations are fixed for later targets in that update\&. Equal-length targets use ascending stable Part IDs\&. Later targets report blocked when locked rotations leave insufficient freedom\&. Independent dynamic Parts pursue the pose using their configured PhysicsBody drive budgets; missing drive budgets are a solve error\&. Rig bodies use the rig’s selected kinematic, driven or dynamic modes\&.
+
+.PP
+Targets solve on engine updates\&. solve() explicitly reevaluates the active targets without advancing animation or physics clocks\&. Pose queries never integrate physics\&. Changes that detach or reparent a chain are reported by getError(); a bad callback result preserves the incoming rotations and can be corrected on a later solve\&. Custom callbacks must not modify controllers, Part graphs or transforms during their solve\&.
+
+.PP
+Built-in chains, enabled/influence settings and targets are portable in initial Sprite snapshots\&. getIKControllers() returns the restored registrations\&. Custom solver callbacks are runtime resources; saving rejects them instead of silently discarding them\&. Dispose each custom controller before saving\&. Native createIK() returns a Sprite-owned pointer: addRef()/release() if retaining it across disposal\&. JavaScript retains the native controller and its Sprite until dispose()/collection\&. dispose() releases the registration and Part leases; it is idempotent\&.
+
+.PP
+ 
+.SS "Options, solver input, and results"
+
+.PP
+ FieldMeaningoptions\&.tolerancePositive world/layer distance tolerance; default 0\&.01\&.options\&.maxIterationsInteger 1–256; default 64\&.options\&.bendDirection0 preserves the incoming bend by default; −1 or +1 prefers the negative or positive two-segment elbow branch when compatible with Joint limits\&. Longer chains use the direction to seed folded solves\&.input\&.transformsCopied local transforms, root first and tip last\&. Each has x, y, rotation, scaleX, scaleY\&.input\&.parentThe world/layer frame of the root’s parent\&.input\&.targetA copied world/layer point\&.input\&.minimum, input\&.maximumLocal angular bounds, one pair per solved rotation, excluding the tip\&. Unlimited angles use a finite equivalent branch for the solve\&. Equal bounds fix a rotation through authored limits or an earlier target\&.input\&.locked (JavaScript)Boolean per solved rotation, true where the bounds are equal\&.output\&.rotationsOne finite local rotation in radians per transform excluding the tip\&. The engine blends influence and enforces bounds before applying the result\&.output\&.iterationsInteger 0–256; defaults to zero for custom JavaScript solvers\&.result\&.positionErrorDesired-pose endpoint distance after IK influence and limits, before jiggle\&.result\&.actualError, result\&.reachedCurrent resulting-pose endpoint distance and whether it is within tolerance\&. Physical pursuit and joint effects can leave actualError above positionError\&.result\&.limited, result\&.blockedlimited is true when a rotation was clamped or an unreachable desired pose reaches an authored angular bound\&. blocked is true when previously solved rotations leave a residual above tolerance\&.
+
+.PP
+\fBNote\fP
+.RS 4
+The example requires an enabled rig with the contiguous shoulder, forearm, and hand bones\&. 
+.PP
+.nf
+const ik = sprite\&.createIK(["shoulder", "forearm", "hand"], pdg\&.solverFABRIK);
+const hand = sprite\&.findPart("hand");
+hand\&.ik\&.setSpace(pdg\&.partSpace_Sprite)\&.setLocation(new pdg\&.Point(12, 8));
+const result = ik\&.solve();
+// The same callable contract supports custom behavior\&.
+ik\&.dispose();
+const alternate = sprite\&.createIK(["shoulder", "forearm", "hand"], input => {
+    const output = pdg\&.solverFABRIK(input);
+    return output;
+});
+// Dispose custom registrations before snapshotting\&.
+alternate\&.dispose();
+
+.fi
+.PP
+ 
+.RE
+.PP
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

@@ -1,0 +1,96 @@
+.TH "AnimationDrawableOptions" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+AnimationDrawableOptions \- Options shared by both \fBSprite\&.addAnimationDrawable\fP overloads\&.  
+
+.SH SYNOPSIS
+.br
+.PP
+.PP
+\fR#include <pdg\-js\&.h>\fP
+.SS "Public Attributes"
+
+.in +1c
+.ti -1c
+.RI "object \fBbone\fP"
+.br
+.RI "Existing bone name or zero-based bone ID\&. Type: \fRstring\fP or \fRnumber\fP int or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&. Required\&. "
+.ti -1c
+.RI "\fBAnimationDrawingBounds\fP \fBbounds\fP"
+.br
+.RI "Omit if safe bounds are unknown\&. Type: \fBAnimationDrawingBounds\fP\&. Optional\&. "
+.ti -1c
+.RI "int \fBorder\fP"
+.br
+.RI "Lower values draw first within the same placement and slot; ties preserve registration order\&. Type: \fRnumber\fP int\&. Optional\&. Default: \fR0\fP\&. "
+.ti -1c
+.RI "int \fBplacement\fP"
+.br
+.RI "Use an animationDraw placement constant\&. Type: \fRnumber\fP int\&. Optional\&. Default: \fRanimationDraw_AfterAll\fP\&. "
+.ti -1c
+.RI "string \fBslot\fP"
+.br
+.RI "Required for slot placements; omit for BeforeAll and AfterAll\&. Type: \fRstring\fP\&. Optional\&. Default: \fR""\fP\&. "
+.ti -1c
+.RI "int \fBstrokeSpace\fP"
+.br
+.RI "Use an animationStroke constant\&. Type: \fRnumber\fP int\&. Optional\&. Default: \fRanimationStroke_PortPixels\fP\&. "
+.ti -1c
+.RI "boolean \fBuncullable\fP"
+.br
+.RI "Defaults to true without bounds and false with bounds\&. Type: \fRboolean\fP\&. Optional\&. "
+.in -1c
+.SH "Detailed Description"
+.PP 
+Options shared by both \fBSprite\&.addAnimationDrawable\fP overloads\&. 
+
+
+.PP
+\fBNote\fP
+.RS 4
+Documentation-only JavaScript shape, not a runtime constructor\&.
+.RE
+.PP
+ 
+.PP
+\fBFields\fP
+.RS 4
+Field  Type  Required/default  Meaning  bone  \fRstring\fP or \fRnumber\fP int or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP  Required  Existing bone name or zero-based bone ID\&.  bounds  \fBAnimationDrawingBounds\fP  Optional  Omit if safe bounds are unknown\&.  order  \fRnumber\fP int  0  Lower values draw first within the same placement and slot; ties preserve registration order\&.  placement  \fRnumber\fP int  animationDraw_AfterAll  Use an animationDraw placement constant\&.  slot  \fRstring\fP  ""  Required for slot placements; omit for BeforeAll and AfterAll\&.  strokeSpace  \fRnumber\fP int  animationStroke_PortPixels  Use an animationStroke constant\&.  uncullable  \fRboolean\fP  Optional  Defaults to true without bounds and false with bounds\&.   
+.RE
+.PP
+
+.SH "Member Data Documentation"
+.PP 
+.SS "object bone"
+
+.PP
+Existing bone name or zero-based bone ID\&. Type: \fRstring\fP or \fRnumber\fP int or \fR\fBBone\fP\fP or \fR\fBPart\fP\fP\&. Required\&. 
+.SS "\fBAnimationDrawingBounds\fP bounds"
+
+.PP
+Omit if safe bounds are unknown\&. Type: \fBAnimationDrawingBounds\fP\&. Optional\&. 
+.SS "int order"
+
+.PP
+Lower values draw first within the same placement and slot; ties preserve registration order\&. Type: \fRnumber\fP int\&. Optional\&. Default: \fR0\fP\&. 
+.SS "int placement"
+
+.PP
+Use an animationDraw placement constant\&. Type: \fRnumber\fP int\&. Optional\&. Default: \fRanimationDraw_AfterAll\fP\&. 
+.SS "string slot"
+
+.PP
+Required for slot placements; omit for BeforeAll and AfterAll\&. Type: \fRstring\fP\&. Optional\&. Default: \fR""\fP\&. 
+.SS "int strokeSpace"
+
+.PP
+Use an animationStroke constant\&. Type: \fRnumber\fP int\&. Optional\&. Default: \fRanimationStroke_PortPixels\fP\&. 
+.SS "boolean uncullable"
+
+.PP
+Defaults to true without bounds and false with bounds\&. Type: \fRboolean\fP\&. Optional\&. 
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.

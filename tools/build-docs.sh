@@ -176,6 +176,7 @@ run_doxygen "$PDG_ROOT/docs/javascript" Doxyfile "$SITE_DIR/javascript" "$WORK_D
 run_doxygen "$PDG_ROOT/docs/javascript" Doxyfile-man "$SITE_DIR/javascript" "$WORK_DIR/man-warnings.log" "JavaScript manual pages"
 
 "${PDG_DOCS_PYTHON:-python3}" "$PDG_ROOT/tools/fix-doxygen-man-paths.py" "$SITE_DIR/javascript/man"
+"${PDG_DOCS_PYTHON:-python3}" "$PDG_ROOT/tools/check-man-links.py" "$SITE_DIR/javascript/man"
 
 {
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8">'

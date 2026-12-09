@@ -1,0 +1,85 @@
+.TH "SpriteAnimateEvent" 3 "Version v1.3.0" "Pixel Dust Game Engine" \" -*- nroff -*-
+.ad l
+.nh
+.SH NAME
+SpriteAnimateEvent \- a Sprite did some animation (\fIOptional\fP)  
+
+.SH SYNOPSIS
+.br
+.PP
+.SH "Detailed Description"
+.PP 
+a Sprite did some animation (\fIOptional\fP) 
+
+A Sprite will generate one of these events when it completes an animation including fades (opacity animations), and moving on/offscreen or outside of the layer\&.
+
+.PP
+For frame based animations -- that is, calls to \fBpdg\&.Sprite\&.startFrameAnimation()\fP -- if it reaches the last frame and is not set to loop, action will be \fBpdg\&.action_AnimationEnd\fP\&. For looping animations \fBpdg\&.action_AnimationLoop\fP will be received each time the animation completes and starts over with the first frame\&.
+
+.PP
+When a Spriter animation blend started by \fBpdg::Sprite::blendToAnimation()\fP or \fBpdg::Sprite::transitionToAnimation()\fP completes, action is \fBpdg::action_AnimationBlendComplete\fP\&.
+
+.PP
+Authored Spriter triggers are delivered as \fBpdg::eventType_SpriteTriggerEvent\fP with a \fBpdg::SpriteTriggerEvent\fP payload\&. Subscribe to that event type for triggers\&.
+
+.PP
+For fades, one of three action types are possible: \fBpdg\&.action_FadeComplete\fP for calls to \fBpdg\&.Sprite\&.fadeTo()\fP, \fBpdg\&.action_FadeInComplete\fP for calls to \fBpdg\&.Sprite\&.fadeIn()\fP, and \fBpdg\&.action_FadeOutComplete\fP for calls to \fBpdg\&.Sprite\&.fadeOut()\fP\&.
+
+.PP
+When a Sprite has setWantsOffscreenEvents(true), \fBpdg\&.action_Offscreen\fP and \fBpdg\&.action_Onscreen\fP events will be generated for that sprite whenever it enters or departs the visible area of the port the layer is being rendered into\&.
+
+.PP
+When a Sprite has setWantsCollideWallEvents(true), \fBpdg\&.action_ExitLayer\fP events will be generated for that sprite whenever it moves completely outside the boundaries of the layer\&. (It will also get a \fBSpriteCollideEvent\fP when it hits the boundary)\&. 
+.PP
+.nf
+{
+    emitter: {},       // the emitter that generated this event
+    eventType: 17,     // the event type (eventType_SpriteAnimate)
+    action: 0,         // what happened (action_AnimationEnd/Loop or action_Fade/In/OutComplete)
+    actingSprite: {},  // the Sprite that was animating
+    inLayer: {}        // the SpriteLayer that contains the Sprite
+}
+
+.fi
+.PP
+
+.PP
+\fBNote\fP
+.RS 4
+Spriter eventline notifications require pdg::Sprite::enableSpriterEvents(true)\&. See \fBAuthored Spriter triggers\fP for crossing, looping, seek, and transition rules\&.
+.RE
+.PP
+\fBSee also\fP
+.RS 4
+\fBpdg\&.eventType_SpriteAnimate\fP 
+
+.PP
+\fBpdg\&.Sprite\&.startFrameAnimation()\fP 
+
+.PP
+\fBpdg\&.Sprite\&.blendToAnimation()\fP 
+
+.PP
+\fBpdg\&.Sprite\&.startAnimation()\fP 
+
+.PP
+\fBpdg\&.Sprite\&.fadeTo()\fP 
+
+.PP
+\fBpdg\&.Sprite\&.fadeIn()\fP 
+
+.PP
+\fBpdg\&.Sprite\&.fadeOut()\fP 
+
+.PP
+\fBpdg\&.Sprite\&.setWantsOffscreenEvents()\fP 
+
+.PP
+\fBpdg\&.Sprite\&.setWantsCollideWallEvents()\fP 
+.RE
+.PP
+
+
+.SH "Author"
+.PP 
+Generated automatically by Doxygen for Pixel Dust Game Engine from the source code\&.
